@@ -54,8 +54,8 @@ final class Predictor {
 		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
 	}
 
-	/** Whether coarse words are offered like any other; off. */
-	static final String COARSE = "wordsCoarse",
+	/** Whether coarse words are neither offered nor written by a correction; off: they are words like any other. */
+	static final String MILD = "wordsMild",
 		/** Whether two words that make one are offered as one; off. */
 		WHOLE = "wordsWhole",
 		/** Whether a language is corrected, by its code; on. */
@@ -135,7 +135,7 @@ final class Predictor {
 				Region own = Region.of(c, g[0], r);
 				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
-				if (!Store.prefs(c).getBoolean(COARSE, false)) coarse.put(g[0], coarse(g[0]));
+				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -301,7 +301,7 @@ final class Predictor {
 			: null;
 	}
 
-	/** The words of a language that are only offered on request. */
+	/** The words of a language that some want hidden. */
 	private List<String> coarse(String code) throws IOException {
 		List<String> words = new ArrayList<String>();
 		for (String line : Store.asset(c, "words/never_" + code + ".txt").split("\n"))

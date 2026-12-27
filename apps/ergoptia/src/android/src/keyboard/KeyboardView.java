@@ -98,6 +98,12 @@ final class KeyboardView extends View {
 		void value(String v);
 		/** A finger wrote this, where it fell, in key widths. */
 		void touched(String v, float x, float y);
+
+		/** A sign was taken from the ones a long press offers. */
+		default void picked(String v) {
+			value(v);
+		}
+
 		void enter();
 		void back();
 		void move(int by);
@@ -287,7 +293,39 @@ final class KeyboardView extends View {
 	static final int NUMBERS = 10;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	private static final List<Integer> TOOL_ORDER = java.util.Arrays.asList(
+		EMOJI_TOOL,
+		GIF_TOOL,
+		STAND_TOOL,
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7
+	);
+	/** The buttons the user put first, by their numbers, parted by commas. */
+	static final String TOOLS_FIRST = "toolsFirst";
+
+	/** The buttons of the bar in the user's order. A number this version does not know is passed over. */
+	static List<Integer> ordered(SharedPreferences p) {
+		List<Integer> all = new ArrayList<Integer>();
+		for (String s : p.getString(TOOLS_FIRST, "").split(","))
+			for (int i : TOOL_ORDER) if (s.equals("" + i) && !all.contains(i)) all.add(i);
+		for (int i : TOOL_ORDER) if (!all.contains(i)) all.add(i);
+		return all;
+	}
+
+	/** Puts a button before all the others. */
+	static void first(SharedPreferences p, int tool) {
+		List<Integer> all = ordered(p);
+		all.remove((Integer) tool);
+		all.add(0, tool);
+		p.edit().putString(TOOLS_FIRST, android.text.TextUtils.join(",", all)).apply();
+	}
+
 	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
 		4,
 		6,
@@ -423,7 +461,7 @@ final class KeyboardView extends View {
 							press(k);
 						}
 					}
-				).holding(k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(), host::value)
+				).holding(k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(), host::picked)
 			);
 		}
 		if (!nameBox.isEmpty()) l.add(
@@ -1624,7 +1662,7 @@ final class KeyboardView extends View {
 			pass--;
 		}
 		if (!tips.isEmpty() && !(typing && shownTools)) return;
-		for (int i : TOOL_ORDER)
+		for (int i : ordered(prefs()))
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
@@ -1632,8 +1670,10 @@ final class KeyboardView extends View {
 				(wide || i != HANDS_TOOL)
 			) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
+		// Whoever ordered them keeps the first ones.
+		boolean own = prefs().contains(TOOLS_FIRST);
 		while (!tools.isEmpty() && (limit - x) / tools.size() < 40 * dp)
-			tools.remove(tools.size() > 1 && tools.get(0) == EMOJI_TOOL ? 1 : 0);
+			tools.remove(own ? tools.size() - 1 : tools.size() > 1 && tools.get(0) == EMOJI_TOOL ? 1 : 0);
 		for (int t : tools) {
 			float tw = Math.min((limit - x) / (tools.size() - toolBoxes.size()), TOOL_WIDEST * dp);
 			RectF r = new RectF(x, top, x + tw, bottom);
@@ -2315,7 +2355,7 @@ final class KeyboardView extends View {
 		if (f.done) return;
 		Set<String> s = held(f.key);
 		if (s.size() < 2) return;
-		f.pick = new ArrayList<String>(s);
+		f.pick = HeldUses.sorted(prefs(), s);
 		f.at = 1;
 		float cell = 46 * dp,
 			w = cell * f.pick.size(),
@@ -2462,7 +2502,7 @@ final class KeyboardView extends View {
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;
-			host.value(v);
+			host.picked(v);
 			return;
 		}
 		long t = SystemClock.uptimeMillis();

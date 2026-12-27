@@ -224,7 +224,7 @@ function downloads() {
 	);
 }
 
-/** The letters a word may hold, the numbers the engine decides with, and the words only offered on request. */
+/** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
 	for (const file of ['common/charset.txt', 'languages/context.toml'])
 		fs.copyFileSync(

@@ -535,28 +535,27 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
-	/** Coarse words are typed freely, and only offered or written on request. */
+	/** Coarse words are words like any other, until the user hides them; typed, they stay. */
 	@Test
-	public void coarseWordsWaitToBeAsked() throws Exception {
+	public void coarseWordsAreHiddenOnRequest() throws Exception {
 		start(1170);
 		ready();
 		Predictor p = (Predictor) f(k, "words");
-		Assert.assertFalse(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
-		Assert.assertNull("typed as it is, it stays", p.correct("oh putain", " "));
+		Assert.assertTrue(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertEquals("putain", p.correct("oh putian", "il"));
 		words(k, "es");
-		chosen(Predictor.LANGUAGE + "es", p, "voy co", "con");
-		Assert.assertFalse("still held in French", p.suggest("oh puta", 8).contains("putain"));
-		chosen(Predictor.COARSE, p, "oh puta", "putain");
-	}
-
-	/** Turns a setting on, then waits until the words read again offer this one. */
-	private void chosen(String setting, Predictor p, String before, String word) throws Exception {
-		Store.prefs(k).edit().putBoolean(setting, true).commit();
-		for (int i = 0; i < 400 && !p.suggest(before, 8).contains(word); i++) {
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "es", true)
+			.commit();
+		Store.prefs(k).edit().putBoolean(Predictor.MILD, true).commit();
+		for (int i = 0; i < 400 && p.suggest("oh puta", 8).contains("putain"); i++) {
 			Thread.sleep(50);
 			ShadowLooper.idleMainLooper();
 		}
-		Assert.assertTrue(p.suggest(before, 8).toString(), p.suggest(before, 8).contains(word));
+		Assert.assertTrue("an everyday word in Spanish", p.suggest("voy co", 8).contains("con"));
+		Assert.assertFalse(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertNull("typed as it is, it stays", p.correct("oh putain", " "));
 	}
 
 	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */
