@@ -665,6 +665,99 @@
 			"original": "i >= 3",
 			"replacement": "true",
 			"reason": "Earlier cells are never numbers, so the extra condition changes nothing."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-scrub.py",
+			"source": "with arguments.target.open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as target:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-tidy.py",
+			"source": "(folder / MAIN / \"README.md\").write_text(\"\\n\".join(lines), encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/scrub-release-notes.py",
+			"source": "body = release.get(\"body\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A release without a body scrubs to itself, so it is skipped whatever text stands for the missing body."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-ips-summary.py",
+			"source": "if \"/\" in text or \"@\" in text or not SAFE_VALUE.match(text):",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The allow list SAFE_VALUE refuses both / and @ itself; the two tests are a second privacy guard behind it."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "\"llm.\",",
+			"original": "\"llm.\"",
+			"replacement": "\"\"",
+			"reason": "This name is never read: the pattern has a kind group, which builds the metric."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "\"{:.0f}\".format(value) if value >= 100 else \"{:.2f}\".format(value).rstrip(\"0\").rstrip(\".\")",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "At exactly 100 both formats print 100."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "with (arguments.out / ANALYSIS_JSON).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "with (arguments.out / ANALYSIS_MD).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-facts.py",
+			"source": "with (folder / name).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-facts.py",
+			"source": "(folder / TIMELINE_TXT).write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-todo-summary.py",
+			"source": "0, os.path.join(os.path.dirname(os.path.abspath(__file__)), \"..\", \"..\", \"lib\", \"_generated\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No repo_paths module sits beside the script, so the first or second search place finds the same one."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-todo-summary.py",
+			"source": "os.path.join(args.report, \"todo_summary.md\"), \"w\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-todo-summary.py",
+			"source": "os.path.join(args.report, \"todo_summary.json\"), \"w\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
 		}
 	]
 }
