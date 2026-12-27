@@ -1748,7 +1748,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-caret",
-			"ordinal": 1297,
+			"ordinal": 1298,
 			"name": "behavior of the shared data caret",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-caret.cjs"],
@@ -1756,7 +1756,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-pac-network",
-			"ordinal": 1298,
+			"ordinal": 1299,
 			"name": "behavior of the shared data pac network",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-pac-network.cjs"],
@@ -1764,7 +1764,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-pac-time",
-			"ordinal": 1299,
+			"ordinal": 1300,
 			"name": "behavior of the shared data pac time",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-pac-time.cjs"],
@@ -1772,7 +1772,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-profiles",
-			"ordinal": 1300,
+			"ordinal": 1301,
 			"name": "behavior of the shared data profiles",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-profiles.cjs"],
@@ -1780,7 +1780,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-prompt",
-			"ordinal": 1301,
+			"ordinal": 1302,
 			"name": "behavior of the shared data prompt",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-prompt.cjs"],
@@ -1788,7 +1788,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-tint",
-			"ordinal": 1302,
+			"ordinal": 1303,
 			"name": "behavior of the shared data tint",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-tint.cjs"],
@@ -1796,7 +1796,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-s-pac-clock",
-			"ordinal": 1303,
+			"ordinal": 1304,
 			"name": "behavior of the shared data s pac clock",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-s-pac-clock.cjs"],
@@ -1804,7 +1804,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-s-profile-vectors",
-			"ordinal": 1304,
+			"ordinal": 1305,
 			"name": "behavior of the shared data s profile vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-s-profile-vectors.cjs"],

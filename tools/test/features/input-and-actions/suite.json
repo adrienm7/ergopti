@@ -1267,6 +1267,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
 			"repro": "node tools/test/test-mutation-tap-hold-s-chords.cjs"
+		},
+		{
+			"id": "word-grammar",
+			"ordinal": 1297,
+			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
+			"cmd": "node",
+			"args": ["tools/test/test-word-grammar.cjs"],
+			"repro": "npm run test:word-grammar"
 		}
 	]
 }

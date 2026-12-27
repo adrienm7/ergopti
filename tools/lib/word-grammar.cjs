@@ -22,6 +22,7 @@
 'use strict';
 
 const { fold, readCharset } = require('../build/build-dictionaries.cjs');
+const { seeded } = require('./seeded-random.cjs');
 const { BREAK, START } = require('./word-context-inputs.cjs');
 
 /** What is no word of the vocabulary, as a class: the engines read the same numbers. */
@@ -32,27 +33,14 @@ const POSITIONS = Object.freeze([-3, -2, -1, 1]);
 
 const SCORE_UNIT = Math.LN10 / 10;
 const HIGHEST = 127;
+/** A smaller change is not worth its time. */
+const LEAST_SLOPE = 1e-3;
 
 // =========================================
 // =========================================
 // ======= 1/ Numbers ======================
 // =========================================
 // =========================================
-
-/**
- * A seeded generator (mulberry32).
- * @param {number} seed The seed.
- * @returns {() => number} Numbers from 0 to 1.
- */
-function seeded(seed) {
-	let state = seed | 0;
-	return () => {
-		state = (state + 0x6d2b79f5) | 0;
-		let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-		mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-		return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
-	};
-}
 
 /**
  * Numbers the tokens of the learned sentences, one sentence after the other.
@@ -323,6 +311,75 @@ function look(ids, at, classOf, isFollowed, around) {
 	});
 }
 
+/** The scores being learned, and how one word of the texts moves them. */
+class Tables {
+	/**
+	 * @param {number} classes How many classes there are.
+	 * @param {number} rate The size of a step.
+	 */
+	constructor(classes, rate) {
+		this.classes = classes;
+		this.rate = rate;
+		this.scores = new Float32Array(POSITIONS.length * classes * classes);
+		this.steps = new Float32Array(this.scores.length).fill(0.01);
+		this.around = new Int32Array(POSITIONS.length);
+	}
+
+	/** Where the scores of the class around at a position start. */
+	row(position) {
+		return (position * this.classes + this.around[position]) * this.classes;
+	}
+
+	/** What the classes around say of a class. */
+	scoreOf(own) {
+		let score = 0;
+		for (let p = 0; p < this.around.length; p++) {
+			if (this.around[p] >= 0) score += this.scores[this.row(p) + own];
+		}
+		return score;
+	}
+
+	/** Makes a class less likely here when the slope is positive, likelier when it is negative. */
+	move(own, slope) {
+		for (let p = 0; p < this.around.length; p++) {
+			if (this.around[p] < 0) continue;
+			const cell = this.row(p) + own;
+			this.steps[cell] += slope * slope;
+			this.scores[cell] -= (this.rate * slope) / Math.sqrt(this.steps[cell]);
+		}
+	}
+
+	/**
+	 * Learns from one word: it should win over those written in its place.
+	 * @param {Float64Array} alone The score of each candidate anywhere, in natural logarithms, the right one first.
+	 * @param {Int32Array} owns Their classes.
+	 * @param {Float64Array} share Room for their chances.
+	 * @param {number} count How many they are.
+	 * @returns {void}
+	 */
+	tell(alone, owns, share, count) {
+		let highest = -Infinity;
+		for (let j = 0; j < count; j++) {
+			share[j] = alone[j] + this.scoreOf(owns[j]);
+			highest = Math.max(highest, share[j]);
+		}
+		let total = 0;
+		for (let j = 0; j < count; j++) total += share[j] = Math.exp(share[j] - highest);
+		for (let j = 0; j < count; j++) {
+			const slope = share[j] / total - (j === 0 ? 1 : 0);
+			if (Math.abs(slope) >= LEAST_SLOPE) this.move(owns[j], slope);
+		}
+	}
+
+	/** The scores as an engine reads them; one under `least` is none. */
+	rounded(least) {
+		return Int8Array.from(this.scores, (value) => {
+			const score = Math.round(value / SCORE_UNIT);
+			return Math.abs(score) < least ? 0 : Math.max(-HIGHEST, Math.min(HIGHEST, score));
+		});
+	}
+}
+
 /**
  * Learns the tables: each word of the texts against those written in its place.
  * @param {{word: string, score: number}[]} vocabulary The words.
@@ -332,52 +389,31 @@ function look(ids, at, classOf, isFollowed, around) {
  * @returns {Int8Array} By position, class there, then class of the word.
  */
 function learn(vocabulary, { ids, weights }, classOf, rules) {
-	const { classes, passes, rate, alone_share: unfollowed } = rules;
 	const others = mixedUp(vocabulary, rules);
-	const table = new Float32Array(POSITIONS.length * classes * classes);
-	const steps = new Float32Array(table.length).fill(0.01);
-	const around = new Int32Array(POSITIONS.length);
+	const tables = new Tables(rules.classes, rules.rate);
 	const chance = seeded(2);
-	const most = Math.max(...others.map((places) => places.length)) + 1;
-	const share = new Float64Array(most);
 	const heaviest = weights.reduce((a, b) => Math.max(a, b), 0);
-	const rowOf = (p) => (p * classes + around[p]) * classes;
-	for (let pass = 0; pass < passes; pass++) {
+	// The candidates of each word, itself first: how likely they are anywhere, and their classes.
+	const candidates = others.map((places, right) => {
+		const all = [right, ...places];
+		return {
+			alone: Float64Array.from(all, (place) => vocabulary[place].score * SCORE_UNIT),
+			owns: Int32Array.from(all, (place) => classOf[place + FIRST_CLASS])
+		};
+	});
+	const share = new Float64Array(Math.max(...others.map((places) => places.length)) + 1);
+	for (let pass = 0; pass < rules.passes; pass++) {
 		for (let i = 1; i < ids.length; i++) {
 			const right = ids[i] - FIRST_CLASS;
 			if (right < 0 || others[right].length === 0) continue;
 			// A text that counts less is read less often.
 			if (chance() * heaviest > weights[i] * rules.reading) continue;
-			look(ids, i, classOf, chance() >= unfollowed, around);
-			const rivals = others[right];
-			let highest = -Infinity;
-			for (let j = 0; j <= rivals.length; j++) {
-				const place = j === 0 ? right : rivals[j - 1];
-				const own = classOf[place + FIRST_CLASS];
-				let score = vocabulary[place].score * SCORE_UNIT;
-				for (let p = 0; p < around.length; p++) if (around[p] >= 0) score += table[rowOf(p) + own];
-				share[j] = score;
-				highest = Math.max(highest, score);
-			}
-			let total = 0;
-			for (let j = 0; j <= rivals.length; j++) total += share[j] = Math.exp(share[j] - highest);
-			for (let j = 0; j <= rivals.length; j++) {
-				const slope = share[j] / total - (j === 0 ? 1 : 0);
-				if (Math.abs(slope) < 1e-3) continue;
-				const own = classOf[(j === 0 ? right : rivals[j - 1]) + FIRST_CLASS];
-				for (let p = 0; p < around.length; p++) {
-					if (around[p] < 0) continue;
-					const cell = rowOf(p) + own;
-					steps[cell] += slope * slope;
-					table[cell] -= (rate * slope) / Math.sqrt(steps[cell]);
-				}
-			}
+			look(ids, i, classOf, chance() >= rules.alone_share, tables.around);
+			const { alone, owns } = candidates[right];
+			tables.tell(alone, owns, share, owns.length);
 		}
 	}
-	return Int8Array.from(table, (value) => {
-		const score = Math.round(value / SCORE_UNIT);
-		return Math.abs(score) < rules.least ? 0 : Math.max(-HIGHEST, Math.min(HIGHEST, score));
-	});
+	return tables.rounded(rules.least);
 }
 
 // =========================================
