@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:58 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:06 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -36,6 +36,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-lua`: every file has tests, no official score yet; its about 100 proposed equivalents in `keyboard_shortcuts.lua` and `tap_keys.lua` are to be read closely before they are accepted.
 - `rename-drill-lists` (`fd0d7bcb06`, fleet): take it with the next push to dev, unless `ci-green-3` has already landed its own fix.
 - **`web-dialogs`: first lot nearly ready** (`d448c3b83c`): 8,564 mutants, 215 survivors, 97.5 %, three code fixes read by the coordinator and accepted. Under way before dev: a second, independent look at the survivors, the unreachable language editor of `action_picker`. Its container then takes `tools-dev-bench` (with the sudo fault of `install-cloud-host.sh`).
+- `gestures-macos` pushed `61cf5654d6`: 94.8 % (323 survivors of 6,264, reduced test list), one bug fixed (a refused third contact left the two-finger scroll blocked). Working on the survivors.
+- `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
 
 ## Branches
 
@@ -46,10 +48,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-lua-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/gestures-macos-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/gestures-macos-tests` | 27/12 00:56 | 12 | `61cf5654d6` | docs(mutation): record the measured scores of the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 23:54 | 15 | `fc723d0566` | test(keyboard): waiting, undecided and busy keys of the pair engine |
+| `mutation/keyboard-macos-adapters-tests` | 27/12 00:34 | 62 | `e013c03e93` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
@@ -57,9 +60,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/tools-build-python-a-tests` | 27/12 00:16 | 30 | `2b42d46123` | fix(tools): refuse a source folder the remap patch cannot resolve |
+| `mutation/tools-build-python-a-tests` | 27/12 00:40 | 37 | `ef4b4a2f54` | test(tools): refuse altered receipts and name refusals on the build log |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:24 | 58 | `d36028dd15` | fix(hotstrings): read RTF on the oldest supported WebView |
 | `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
