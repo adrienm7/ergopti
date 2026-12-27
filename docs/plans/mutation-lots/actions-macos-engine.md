@@ -2,58 +2,70 @@
 
 Action dispatcher, clicks, Apple Shortcuts. Branch `mutation/actions-macos-engine`. Tests: macos. Rules: [README.md](README.md).
 
-## Progress (27 December, 01:56 Paris)
+## Progress (27 December, 04:25 Paris)
 
-Branch `mutation/actions-macos-engine-tests`. The new tests are in
+Branch `mutation/actions-macos-engine-tests`. Every file is closed; what is left is the
+confirming run, the merge of `dev` and the last checks. The new tests are in
 `{gestures}/tests/macos/unit/engine/actions/`, one folder per topic; their fixtures in
-`{ergoptia.macos}/tests/support/gestures/`. « Equivalent »: claimed, then attacked by a
-second reader, whose refutations became tests; no entry is in the configuration yet.
+`{ergoptia.macos}/tests/support/gestures/`.
 
-| File                                                                                                                           | State                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `action_confirm`, `session_actions`, `pointer_actions`, `ai_actions`, `window_actions`, `speech_actions`, `screen_text_native` | 100 %                                                                                                                    |
-| `system_actions` (`system/`)                                                                                                   | 392 of 395 killed, 3 equivalent                                                                                          |
-| `user_actions` (`small/`)                                                                                                      | 178 of 179, 1 equivalent                                                                                                 |
-| `app_switch` (`small/`)                                                                                                        | 167 of 168, 1 equivalent                                                                                                 |
-| `mouse_control` (`small/`)                                                                                                     | 270 of 278, 8 equivalent                                                                                                 |
-| `apple_shortcuts_cli` (`apple_shortcuts/`)                                                                                     | 262 of 262                                                                                                               |
-| `apple_shortcuts_native` (`apple_shortcuts/`)                                                                                  | 503 of 512, 9 equivalent                                                                                                 |
-| `apple_shortcuts` (`apple_shortcuts/`)                                                                                         | 633 of 648, 15 equivalent                                                                                                |
-| `apple_shortcut_action` (`apple_shortcuts/`)                                                                                   | 402 of 415, 13 equivalent                                                                                                |
-| `actions_click` (`clicks/`)                                                                                                    | two fixes came after the last measure (1048 of 1108, 60 equivalent): being measured again                                |
-| `actions_aux_owner` (`aux_owner/`)                                                                                             | 970 of 1054, 84 equivalent                                                                                               |
-| `actions`, lines 541-1699 (`registry/`)                                                                                        | 1247 of 1256, the 9 others are equivalent (below)                                                                        |
-| `actions`, lines 1-540 and 1700-2204 (`typing/`), 2205-end (`dispatch/`)                                                       | 1700-2204: 680 of 749; 1-540: 24 open; 2205-end: being measured, 734 killed so far                                       |
-| `apple_shortcuts_query.js`                                                                                                     | left out of the measure: no shipped code loads it, and the lot `tools-diagnostics-python` deletes it with its two probes |
+« Equivalent »: claimed by the author of the tests, then attacked by a second reader; of
+319 claims, 79 fell and became tests. The 251 that hold are in the configuration.
 
-Equivalents of `actions.lua` 541-1699, checked: line 543 (assigned again before anything
-reads it), 574 (time never read before it is set), 662 twice (a jump is at least two
-steps), 697 (exactly one step), 957 and 967 three times (a counter only compared for
-equality), 1040 (only comments follow the return).
+| File                                                                                                                           | Mutants |                                                        Equivalent |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------: | ----------------------------------------------------------------: |
+| `action_confirm`, `session_actions`, `pointer_actions`, `ai_actions`, `window_actions`, `speech_actions`, `screen_text_native` |     287 |                                                                 0 |
+| `apple_shortcuts_cli`                                                                                                          |     262 |                                                                 0 |
+| `apple_shortcuts`                                                                                                              |     648 |                                                                15 |
+| `apple_shortcuts_native`                                                                                                       |     512 |                                                                 9 |
+| `apple_shortcut_action`                                                                                                        |     415 |                                                                13 |
+| `system_actions`                                                                                                               |     395 |                                                                 3 |
+| `mouse_control`                                                                                                                |     278 |                                                                 8 |
+| `user_actions`                                                                                                                 |     179 |                                                                 1 |
+| `app_switch`                                                                                                                   |     168 |                                                                 1 |
+| `actions_click`                                                                                                                |    1139 |                                                                62 |
+| `actions_aux_owner`                                                                                                            |    1054 |                                                                84 |
+| `actions`, lines 1-2206                                                                                                        |    2420 |                                                                55 |
+| `actions`, lines 2207-end                                                                                                      |    1408 | 26 claimed, in their second reading, not in the configuration yet |
 
-Bugs fixed, each with its test: a held click relied on a key watcher macOS had refused to
-stop; a program whose deadline timer was refused was no longer followed; a finished
-process stayed pending when its late deadline ended last; the listing of Apple Shortcuts
-called `sleep` through the PATH of the user, and so did the restart after a permission
-(`privacy_settings_probe.lua`, given to this lot); a pause was told a refused press was settled while
-its button was down; a new click was taken inside such a press; a click
-taken while another was released lost its owner, and one taken while the key watcher
-stopped was held without it (these four need a call that comes back inside a native call:
-seen with test doubles only). The first six were looked
-for on Windows and Linux: only the PATH one exists there (`keep_awake.lua` of Linux,
-`user_actions.ahk` of Windows), reported to the coordinator for their lots.
+`apple_shortcuts_query.js` is left out of the measure: no shipped code loads it, and the
+lot `tools-diagnostics-python` deletes it with its two probes.
 
-To resume, as a normal user, one file at a time (the survivors are in the report):
+To confirm, as a normal user (each listed equivalent meets every test):
 
 ```bash
 node tools/mutation/run.cjs tools/mutation/modules/actions-macos-engine.mutation.json \
-	--file=packages/features/actions/src/macos/engine/actions.lua --report=$HOME/actions.json
+	--check-equivalents --report=$HOME/actions-macos-engine.json
 ```
 
-A survivor meets every test that reaches it, and four of them take more than a minute
-under the line hook: measure `actions.lua` last. A `describe` body counts as a function
-(80 lines at most): before a commit, run `npm run test:code-quality-ratchet` and
-`node tools/test/test-product-name-literals.cjs`.
+### Bugs fixed, each with a test seen red first
+
+- `actions_click`: a held click relied on a key watcher macOS had refused to stop; a pause
+  was told a refused press was settled while its button was down; a new click was taken
+  inside such a press; a click taken while another was released lost its owner; a click was
+  held after its key watcher had stopped. The last four need a call that comes back inside
+  a native call: seen with test doubles only.
+- `actions_aux_owner`: a program whose deadline timer was refused was no longer followed; a
+  finished process stayed pending when its late deadline ended last.
+- `actions`: a search stopped the timer that gives the clipboard back twice; a lookup click
+  built during a pause was never discarded; a failed search stopped the timer of the one
+  that replaced it.
+- `apple_shortcuts_cli`, and `privacy_settings_probe.lua` given to this lot: `sleep` came
+  from the PATH of the user.
+
+Looked for on Windows and Linux: only the PATH one exists there (`keep_awake.lua` of Linux,
+`user_actions.ahk` of Windows), reported to the coordinator for their lots.
+
+### Seen, not fixed
+
+- A pause inside the timer stop of a failed search copy leaves `_search_recovery_only` set:
+  a second gesture during the next search then cancels it instead of being ignored.
+- A search of one feature overwrites a restore timer the other still owes (read only).
+- `commit_after` called by an action on its own timer would run it twice; no caller does.
+- No code of a search or a lookup looks at a lost window, so nothing tests it.
+- On Windows, a button-up the system drops in silence (an elevated window in front) would
+  count as released: to check on a real PC.
+- `actions.lua` is at its limit of 3,300 lines: split it before any other fix there.
 
 ## Work to do
 
