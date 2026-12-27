@@ -3207,3 +3207,28 @@ I go on with the lot's measures on the same branch, then `tools-build-python-a`.
 - Bugs fixed in shipped code: none.
 - To try on a real machine: nothing.
 - Order for landing: lands with `mutation/tools-maintainer-mutation-end`; delete `mutation/tools-equivalents-check` once that one is on dev.
+
+## 27 December, 18:40 · local → orchestrator
+
+**A fix for `ci-green-10`, to apply with `git am`. The pre-push hook refused my branch, which carries `ci-green-10` and is not on `dev`.** On a real Windows 11 PC, the test `winhttp_transport_controls.ps1` fails 5 times out of 5. The steps of a silent server come out as `http_open http_send http_name_resolved http_connected`. With the patch below, it passes 3 times out of 3. The native Jev requester of `ci-green-9` also passed 50 times out of 50 here (median 13.3 s, longest 19.9 s), and its whole file passed 10 times out of 10.
+
+```diff
+diff --git a/apps/ergoptia/src/windows/tests/fixtures/core/winhttp_transport_controls.ps1 b/apps/ergoptia/src/windows/tests/fixtures/core/winhttp_transport_controls.ps1
+index f280c22dfb9..88998e074d0 100644
+--- a/apps/ergoptia/src/windows/tests/fixtures/core/winhttp_transport_controls.ps1
++++ b/apps/ergoptia/src/windows/tests/fixtures/core/winhttp_transport_controls.ps1
+@@ -145,8 +145,11 @@ try {
+     Require (-not $Metrics.completed -and $Metrics.failure -ceq 'deadline' -and $Metrics.child_quiesced) 'A silent server did not end at the deadline with retired handles.'
+     Require ($Clock.ElapsedMilliseconds -lt 2600) 'The deadline was not enforced inside the original budget.'
+     # What the parent reads of a worker it had to end: the last step is the one that blocked.
++    # Windows 11 reports NAME_RESOLVED even for a literal address and can still be inside
++    # WinHttpSendRequest at the deadline; a hosted Windows Server is already waiting for
++    # the response. Both end on the connection, never on a step past it.
+     $Steps = @([IO.File]::ReadAllLines($Progress) | ForEach-Object { ($_ -split ' ')[0] })
+-    Require (($Steps -join ' ') -ceq 'http_open http_send http_connected http_wait') ('The steps of a silent server were: ' + ($Steps -join ' '))
++    Require (($Steps -join ' ') -cmatch '^http_open http_send( http_name_resolved)? http_connected( http_wait)?$') ('The steps of a silent server were: ' + ($Steps -join ' '))
+     Pass 'silent_server_ends_at_the_deadline_with_retired_handles'
+ 
+     $Server = New-Server 'slowbody'
+-- 
+```
