@@ -129,4 +129,4 @@ function assetsSandbox({ choices, presets, families, data }) {
 	return { ...box, make, asset };
 }
 
-module.exports = { assetsSandbox, item, APP, CATALOG };
+module.exports = { assetsSandbox, item, APP, CATALOG, SHARED_ID };

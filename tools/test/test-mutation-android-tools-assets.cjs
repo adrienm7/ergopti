@@ -18,7 +18,13 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { assetsSandbox, item, APP, CATALOG } = require('./lib/mutation-android-tools-assets.cjs');
+const {
+	assetsSandbox,
+	item,
+	APP,
+	CATALOG,
+	SHARED_ID
+} = require('./lib/mutation-android-tools-assets.cjs');
 
 const DEAD = '\u0001';
 const data = {
@@ -166,7 +172,7 @@ const refused = (message) => {
 };
 for (const id of ['../up', 'a/', '/a', 'a b', '']) {
 	plant(
-		'ergoptia.shared/ui/layout_analysis/_generated/analysis_data.js',
+		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify({ ...data, layouts: [{ id, rows: {} }] })};`
 	);
 	refused(`Error: layout id: ${id}`);

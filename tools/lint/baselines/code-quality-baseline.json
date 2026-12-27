@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4080,
-		"total": 17596,
+		"files": 4078,
+		"total": 17582,
 		"complex_function": 3020,
-		"dead_export": 456,
+		"dead_export": 442,
 		"long_function": 4876,
 		"duplicate_block": 3300,
 		"long_file": 5636,
@@ -175,11 +175,7 @@
 		},
 		"apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js": {
 			"complex_function": 1,
-			"dead_export": 3,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js": {
-			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/core/text/data/domain/Registry.spec.js": {
 			"duplicate_block": 2,
@@ -240,9 +236,6 @@
 		"apps/ergoptia/src/_shared/core/timing/engine/owned_timer_slots.lua": {
 			"complex_function": 1,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js": {
-			"dead_export": 8
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/cursor_window_policy.lua": {
 			"complex_function": 1,

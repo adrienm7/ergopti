@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./hang-bound.cjs');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -59,7 +60,7 @@ module.exports = { REPO_ROOT: __dirname, abs: (...parts) => path.join(__dirname,
 				cwd: root,
 				encoding: 'utf8',
 				env: { ...process.env, ANDROID_SANDBOX: root, ...env },
-				timeout: 30000
+				timeout: HANG_BOUND_MS
 			}
 		);
 
