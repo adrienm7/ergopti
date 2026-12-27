@@ -139,8 +139,15 @@ function settled(wanted) {
 	return text;
 }
 
+/**
+ * The key that Android takes for A. Since its version 15 it gives a keyboard nobody set up the layout of the language of
+ * the keyboard in use: ours is French, so an AZERTY one, where the letter is on the place of Q.
+ */
+const FRENCH_SINCE = 35;
+const keyOfA = (api) => (api >= FRENCH_SINCE ? 'KeyQ' : 'KeyA');
+
 /** What is typed, in order, and what the field must hold then; the field is emptied before each. */
-const TYPED = [
+const typed = (api) => [
 	{ name: 'letters', strokes: written('le chat et la souris'), wanted: 'le chat et la souris' },
 	{ name: 'levels', strokes: written('Ab{}(1)'), wanted: 'Ab{}(1)' },
 	{
@@ -153,17 +160,25 @@ const TYPED = [
 	{
 		// Ctrl and the key of A for Android: all is selected, and the next letter takes its place.
 		name: 'shortcut',
-		strokes: [...written('le chat'), ...chord('KeyA', ['ControlLeft']), ...written('b')],
+		strokes: [...written('le chat'), ...chord(keyOfA(api), ['ControlLeft']), ...written('b')],
+		wanted: 'b'
+	}
+];
+/** The same once a shortcut follows the letter our layout has on the key, whatever Android has there. */
+const followed = () => [
+	{
+		name: 'shortcut of the layout',
+		strokes: [...written('le chat'), ...chord(placeOf('a').code, ['ControlLeft']), ...written('b')],
 		wanted: 'b'
 	}
 ];
 /** The same once the keys have two roles, as the computers advise them. */
-const ROLES = [
+const roles = (api) => [
 	{
 		name: 'Caps Lock tapped, then held',
 		strokes: [
 			...[...written('le'), ...chord('CapsLock'), ...written('la')],
-			...[...chord('KeyA', ['CapsLock'], HOLD_MS), ...written('b')]
+			...[...chord(keyOfA(api), ['CapsLock'], HOLD_MS), ...written('b')]
 		],
 		wanted: 'b'
 	},
@@ -233,11 +248,14 @@ function main() {
 	ask('KEYBOARD', 'write-french');
 	// The capital of a sentence is not what is measured here
 	ask('KEYBOARD', 'turn-off:caps');
-	const lines = TYPED.filter(({ words }) => CARRIES_WORDS || !words);
+	const lines = typed(api).filter(({ words }) => CARRIES_WORDS || !words);
 	const results = lines.map((line) => play(api, line));
 	results.push(...around(api));
+	ask('KEYBOARD', 'choose:physicalShortcuts:layout');
+	results.push(...followed().map((line) => play(api, line)));
+	ask('KEYBOARD', 'choose:physicalShortcuts:place');
 	ask('KEYBOARD', 'turn-on:roles');
-	results.push(...ROLES.map((line) => play(api, line)));
+	results.push(...roles(api).map((line) => play(api, line)));
 	for (const { name, ok, why } of results)
 		console.log(`${ok ? 'ok ' : 'RED'}  ${name}  ${why && ok ? `at last: ${why}` : why}`);
 	const log = logged();
@@ -249,4 +267,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ ROLES, TYPED, chord, uinput });
+module.exports = Object.freeze({ chord, followed, roles, typed, uinput });

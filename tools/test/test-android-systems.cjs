@@ -28,7 +28,7 @@ const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
-const { ROLES, TYPED, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { followed, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -193,7 +193,8 @@ function checkBundleUpload() {
 
 /** A key left down by one line would hold in the next, and Android wants each command of uinput whole. */
 function checkStrokes() {
-	for (const { name, strokes } of [...TYPED, ...ROLES]) {
+	const lines = [34, 35].flatMap((api) => [...typed(api), ...followed(), ...roles(api)]);
+	for (const { name, strokes } of lines) {
 		const down = new Set();
 		for (const { key, down: pressed } of strokes) {
 			assert.equal(down.has(key), !pressed, `${name}: ${key}`);
@@ -202,13 +203,23 @@ function checkStrokes() {
 		}
 		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
 	}
-	const [plugged, ...rest] = uinput(TYPED[0].strokes);
+	const [plugged, ...rest] = uinput(lines[0].strokes);
 	const first = rest.find(({ command }) => command === 'inject');
 	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
 	assert.equal(plugged.command, 'register');
 	const { data } = plugged.configuration.find(({ type }) => type === 101);
 	assert.ok(data.includes(first.events[1]), 'The keyboard has the keys it strikes');
 	assert.deepEqual(first.events.slice(3), [0, 0, 0], 'Each key ends with its report');
+	// Android 15 gives a new keyboard the French layout, where the place of Q is the letter A
+	const under = (api, set, wanted) => {
+		const { strokes } = set(api).find(({ name }) => name.startsWith(wanted));
+		return strokes.filter(({ key, down }) => down && /^Key[AQ]$/.test(key)).at(-1).key;
+	};
+	for (const [set, wanted] of [
+		[typed, 'shortcut'],
+		[roles, 'Caps Lock tapped']
+	])
+		assert.notEqual(under(34, set, wanted), under(35, set, wanted), wanted);
 }
 
 /** The layouts given to Android: each key once, its letter for the shortcuts, and none that lost its accents. */
