@@ -406,20 +406,6 @@
 			"original": "not chosen",
 			"replacement": "false",
 			"reason": "The dialog answers nil when canceled, and a list holding only nil runs no file, the same empty outcomes."
-		},
-		{
-			"file": "{ergoptia.windows}/Ergoptia.ahk",
-			"source": "A_MaxHotkeysPerInterval := 150 ; Reduce messages saying too many hotkeys pressed in the interval",
-			"original": "A_MaxHotkeysPerInterval := 150",
-			"replacement": "",
-			"reason": "nav_layer.ahk assigns 1000 later in the same load, and nothing reads the limit in between."
-		},
-		{
-			"file": "{ergoptia.windows}/Ergoptia.ahk",
-			"source": "A_MaxHotkeysPerInterval := 150 ; Reduce messages saying too many hotkeys pressed in the interval",
-			"original": "150",
-			"replacement": "151",
-			"reason": "nav_layer.ahk assigns 1000 later in the same load, and nothing reads the limit in between."
 		}
 	]
 }
