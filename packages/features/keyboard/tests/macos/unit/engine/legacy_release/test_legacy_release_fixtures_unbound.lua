@@ -41,6 +41,17 @@ helpers.describe("an unbound key or pair of an older release", function()
 		end
 	end)
 
+	helpers.it("ran the hold at once for a pair without a tap", function()
+		local state = { tap_hold_config = {}, mod_combos_config = { Pair = { hold = "open" } } }
+		for _, built in ipairs(Replay.every_release(state, false)) do
+			local pair = built.rules[2]
+			helpers.assert_eq(pair.description, "Pair (left_command→tab): Nothing (tap) / Open (hold) [var-based]", built.id)
+			helpers.assert_nil(pair.manipulators[1].to_if_alone, built.id)
+			helpers.assert_eq(#pair.manipulators[1].to, 1, built.id)
+			helpers.assert_eq(#pair.manipulators[1].to_after_key_up, 1, built.id)
+		end
+	end)
+
 	helpers.it("lost its chord to the other half, without taking a nameless one", function()
 		local context = Replay.context()
 		context.non_canonical.Pair = true

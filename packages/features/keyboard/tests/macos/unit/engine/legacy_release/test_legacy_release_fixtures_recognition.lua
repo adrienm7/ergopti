@@ -21,23 +21,12 @@ local GRAPH = {
 	["v0.0.0-dev.72-v0.0.0-dev.74"] = 4, ["v0.0.0-dev.75-v0.0.0-dev.107"] = 5,
 }
 
---- Puts the one letter of the replayed settings on a key, as a layout did.
---- @param rules table Rules of one release.
---- @param key any Physical key.
---- @return table rules The same ones.
-local function typed_on(rules, key)
-	local tab = rules[#rules - 1].manipulators[1]
-	helpers.assert_eq(tab.to_if_alone[1].modifiers, { "left_shift" })
-	tab.to_if_alone[1].key_code = key
-	return rules
-end
-
 helpers.describe("the same settings in every older release", function()
 	for _, symmetric in ipairs({ false, true }) do
 		helpers.it("are told apart, halves " .. (symmetric and "alike" or "apart"), function()
 			local releases = Replay.every_release(Replay.state(), symmetric)
 			for _, deployed in ipairs(Replay.every_release(Replay.state(), symmetric)) do
-				typed_on(deployed.rules, "slash")
+				Replay.typed_on(deployed.rules, "slash")
 				for _, release in ipairs(releases) do
 					helpers.assert_eq(Releases.graph_equal(deployed.rules, release.rules),
 						GRAPH[deployed.id] == GRAPH[release.id], deployed.id .. " against " .. release.id)
@@ -49,7 +38,7 @@ helpers.describe("the same settings in every older release", function()
 	helpers.it("are nobody's with a letter on a key that types none", function()
 		local releases = Replay.every_release(Replay.state(), false)
 		for index, deployed in ipairs(Replay.every_release(Replay.state(), false)) do
-			helpers.assert_eq(Releases.graph_equal(typed_on(deployed.rules, "f1"), releases[index].rules), false, deployed.id)
+			helpers.assert_eq(Releases.graph_equal(Replay.typed_on(deployed.rules, "f1"), releases[index].rules), false, deployed.id)
 		end
 	end)
 

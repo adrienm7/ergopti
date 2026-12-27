@@ -59,4 +59,15 @@ function M.every_release(state, symmetric, context)
 	return built
 end
 
+--- Puts the one letter of the settings, Tab's tap, on a key, as a layout did.
+--- @param rules table Rules of one release, changed in place.
+--- @param key string Physical key.
+--- @return table rules The same ones.
+function M.typed_on(rules, key)
+	local tab = rules[#rules - 1].manipulators[1]
+	assert(tab.to_if_alone[1].modifiers[1] == "left_shift", "Tab types its letter with Shift")
+	tab.to_if_alone[1].key_code = key
+	return rules
+end
+
 return M
