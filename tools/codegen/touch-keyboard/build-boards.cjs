@@ -1,0 +1,458 @@
+// tools/codegen/touch-keyboard/build-boards.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Boards Of Big Keys
+ * DESCRIPTION:
+ * Places the letters of each board (board-designs.cjs) and writes the boards the
+ * phone keyboards draw, with the figures its documentation shows. The search takes
+ * a minute, so the files are kept in the repository; --check only reads them.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Every board, and the keyboards of today beside them, are judged by one model
+ *    (thumb-model.cjs) on the same texts.
+ * 2. Each board is searched in a process of its own, as many as the computer has.
+ *
+ * USAGE:  node tools/codegen/touch-keyboard/build-boards.cjs [--check]
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vm = require('node:vm');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { arrange, score, speed } = require('./arrange.cjs');
+const designs = require('./board-designs.cjs');
+const { trigrams, words } = require('./language-counts.cjs');
+const nine = require('./nine-keys.cjs');
+const model = require('./thumb-model.cjs');
+
+const { BELOW, CHARACTERS, FAN } = designs;
+const FOLDER = repoPaths.abs(
+	'packages',
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common',
+	'boards'
+);
+const FIGURES = 'figures.json';
+/** The widths of the screens judged, in dp: a phone, and a foldable once open. */
+const PHONE = 390;
+const OPEN = 700;
+/** The keyboard's own row of keys, and how long a key is held for what it hides. */
+const TODAY_ROW = 54;
+const HOLD = 320;
+/** What an Ergopti key has besides two neighbors. */
+const ERGOPTI_MORE = {
+	c: { s: 'ç', ne: 'z' },
+	r: { ne: 'q' },
+	l: { ne: "'" },
+	o: {},
+	e: { ne: 'ù' }
+};
+const ERGOPTI_ROWS = [
+	['èy', 'ow', 'bf', 'gh', 'cx'],
+	['ai', 'eu', '.v', 'sn', 'tr'],
+	['êé', 'àj', ',k', 'md', 'lp']
+];
+
+const BOARDS = {
+	'board-thumb-fr': {
+		name: 'Un pouce, français',
+		hint: 'Neuf grandes touches : un appui, ou un glissé vers un bord',
+		design: designs.ONE_THUMB,
+		languages: ['fr']
+	},
+	'board-thumb': {
+		name: 'Un pouce, français et anglais',
+		hint: 'Neuf grandes touches, pour écrire dans les deux langues',
+		design: designs.ONE_THUMB,
+		languages: ['fr', 'en']
+	},
+	'board-thumbs': {
+		name: 'Deux pouces',
+		hint: 'Neuf grandes touches sous chaque pouce, pour un grand écran',
+		design: designs.TWO_THUMBS,
+		languages: ['fr', 'en'],
+		screen: OPEN
+	},
+	'board-nine': {
+		name: 'Neuf touches',
+		hint: 'Un appui par lettre, et le clavier trouve le mot',
+		design: designs.NINE,
+		languages: ['fr', 'en'],
+		groups: 9
+	},
+	'board-twelve': {
+		name: 'Douze touches',
+		hint: 'Un appui par lettre, et le mot est trouvé encore plus souvent',
+		design: designs.TWELVE,
+		languages: ['fr', 'en'],
+		groups: 12
+	},
+	'board-ergopti': {
+		name: 'Ergopti en grand',
+		hint: 'La disposition Ergopti, deux lettres voisines par touche',
+		design: designs.PAIRS,
+		languages: ['fr', 'en'],
+		pairs: ERGOPTI_ROWS
+	},
+	'board-honeycomb': {
+		name: 'Nid d’abeille',
+		hint: 'Dix-sept hexagones, les lettres rares en glissant',
+		design: designs.HONEYCOMB,
+		languages: ['fr', 'en']
+	},
+	'board-wheel': {
+		name: 'Roue',
+		hint: 'Huit secteurs autour du pouce, tous à la même distance',
+		design: designs.WHEEL,
+		languages: ['fr', 'en']
+	}
+};
+
+/** The middle of a key and its smaller side, in columns and rows of these sizes. */
+function middle(key, column, row) {
+	if (key.shape !== 'sector')
+		return {
+			x: (key.x + key.w / 2) * column,
+			y: (key.y + key.h / 2) * row,
+			width: Math.min(key.w * column, key.h * row)
+		};
+	const outer = Math.min(key.w * column, key.h * row) / 2;
+	const inner = key.inner * Math.min(column, row);
+	const far = (outer + inner) / 2;
+	const [dx, dy] = model.vector(key.turn);
+	return {
+		x: (key.x + key.w / 2) * column + dx * far,
+		y: (key.y + key.h / 2) * row + dy * far,
+		width: Math.min(outer - inner, (far * Math.PI) / 4)
+	};
+}
+
+/** The slots of a design on a screen, those of its letters and those of its space bars. */
+function slotsOf(design, screen) {
+	const mm = model.MM_PER_DP;
+	const column = Math.min(design.most, screen / design.columns) * mm;
+	const row = design.row * mm;
+	const gap = design.split ? screen * mm - design.columns * column : 0;
+	const across = design.split ?? design.columns;
+	const slot = (key, index, direction) => {
+		const at = middle(key, column, row);
+		const right = design.split !== undefined && key.x >= design.split;
+		const left = design.split === undefined ? false : !right;
+		const own = at.x / column - (right ? design.split : 0);
+		return {
+			key: index,
+			...at,
+			x: at.x + (right ? gap : 0),
+			direction,
+			left,
+			reach: model.reach(left ? 1 - own / across : own / across, at.y / row / design.rows)
+		};
+	};
+	const slides = (key) =>
+		(key.slides ?? design.slides ?? model.DIRECTIONS).map((name) => model.DIRECTIONS.indexOf(name));
+	const letters = design.keys.flatMap((key, i) =>
+		key.does ? [] : [null, ...slides(key)].map((direction) => slot(key, i, direction))
+	);
+	const spaces = design.keys.flatMap((key, i) =>
+		key.does === 'space' ? [slot(key, i, null)] : []
+	);
+	return { slots: byThumb(design, letters), spaces: thumbSpaces(design, spaces) };
+}
+
+/** Two thumbs over one block: each takes its half. */
+const together = (design) => design.thumbs === 2 && design.split === undefined;
+function byThumb(design, slots) {
+	if (!together(design)) return slots;
+	const half = (Math.min(...slots.map(({ x }) => x)) + Math.max(...slots.map(({ x }) => x))) / 2;
+	return slots.map((slot) => ({ ...slot, left: slot.x < half, reach: 1 }));
+}
+const thumbSpaces = (design, spaces) =>
+	together(design)
+		? [true, false].map((left) => ({ ...spaces[0], left, reach: 1 }))
+		: [...spaces].sort((a, b) => Number(b.left) - Number(a.left));
+
+/** The keyboards of today, each letter on its own key; what no key shows is held for. */
+function today(id) {
+	const context = vm.createContext({});
+	const file = repoPaths.abs('packages', 'analysis', 'analyzer', '_generated', 'analysis_data.js');
+	vm.runInContext(
+		`${fs.readFileSync(file, 'utf8')};this.all = LAYOUT_ANALYSIS_DATA.layouts;`,
+		context
+	);
+	const { rows } = context.all.find((layout) => layout.id === id);
+	const shapes = JSON.parse(fs.readFileSync(path.join(FOLDER, '..', 'shapes.json'), 'utf8')).rows;
+	const isLetter = (value) => typeof value === 'string' && /^\p{L}$/u.test(value);
+	return ['upper', 'home', 'lower'].flatMap((name, y) =>
+		shapes[name]
+			.filter((code) => rows[code] && typeof rows[code][0] === 'string')
+			.filter((code, i) => i < 10 || isLetter(rows[code][0]))
+			.map((code, x) => ({ character: rows[code][0].replace('’', "'"), x, y }))
+	);
+}
+
+/** The slots of a keyboard of today under one thumb or two. */
+function todaySlots(id, thumbs) {
+	const mm = model.MM_PER_DP;
+	const keys = today(id);
+	const columns = Math.max(...keys.map(({ x }) => x)) + 1;
+	const column = (PHONE / columns) * mm;
+	const row = TODAY_ROW * mm;
+	const width = Math.min(column, row);
+	const slot = (x, y) => ({
+		x: (x + 0.5) * column,
+		y: (y + 0.5) * row,
+		width,
+		direction: null,
+		left: thumbs === 2 && x < 5,
+		reach: thumbs === 2 ? 1 : model.reach((x + 0.5) / columns, (y + 0.5) / 4)
+	});
+	const places = new Map(keys.map(({ character, x, y }) => [character, slot(x, y)]));
+	for (const character of CHARACTERS) {
+		if (places.has(character)) continue;
+		const base = places.get(character.normalize('NFD')[0]) ?? places.get('l');
+		// The key is held, then the finger slides to the one it wants.
+		places.set(character, {
+			...base,
+			extra: HOLD + model.slideTime(model.DIRECTIONS.indexOf('ne'), base.left)
+		});
+	}
+	const bar = slot(columns / 2 - 0.5, 3);
+	const spaces = thumbs === 2 ? [true, false].map((left) => ({ ...bar, left })) : [bar];
+	return { places, spaces };
+}
+
+const SPACE = ' ';
+const texts = (languages) => trigrams(languages, new Set([...CHARACTERS, SPACE]));
+const round = (value) => Math.round(value * 10) / 10;
+
+/** The speed the model gives in each language, in words a minute. */
+const speeds = (placeOf, spaces) =>
+	Object.fromEntries(
+		['fr', 'en'].map((language) => [
+			language,
+			round(speed(score(texts([language]), placeOf, spaces)))
+		])
+	);
+
+/** The letters of a board as they are written in its file: a touch and its slides, by key. */
+function written(places) {
+	const keys = new Map();
+	for (const [character, slot] of places) {
+		const key = keys.get(slot.key) ?? {};
+		key[slot.direction === null ? 'tap' : model.DIRECTIONS[slot.direction]] = character;
+		keys.set(slot.key, key);
+	}
+	return keys;
+}
+
+/** The two letters of each key of the Ergopti board: the more frequent one is touched, the other is on its own side. */
+function pairsOf(rows, all) {
+	const frequency = {};
+	for (const [text, share] of all) frequency[text[2]] = (frequency[text[2]] ?? 0) + share;
+	const often = (character) => frequency[character] ?? 0;
+	return new Map(
+		rows.flat().map(([left, right], i) => {
+			const first = often(left) >= often(right);
+			const pair = first ? { tap: left, e: right } : { tap: right, w: left };
+			return [i, { ...pair, ...ERGOPTI_MORE[left], ...ERGOPTI_MORE[right] }];
+		})
+	);
+}
+
+/** The slot of each character of a board already filled; an accent without a slot is held for. */
+function placesOf(keys, slots) {
+	const places = new Map();
+	for (const [index, gestures] of keys)
+		for (const [gesture, character] of Object.entries(gestures)) {
+			const direction = gesture === 'tap' ? null : model.DIRECTIONS.indexOf(gesture);
+			places.set(
+				character,
+				slots.find((slot) => slot.key === index && slot.direction === direction)
+			);
+		}
+	for (const character of CHARACTERS)
+		if (!places.has(character))
+			places.set(character, {
+				...(places.get(character.normalize('NFD')[0]) ?? places.get(',') ?? slots[0]),
+				extra: HOLD
+			});
+	return places;
+}
+
+/** What the letters of a guessing board are: the keys in the order they are read. */
+function groupsOf(board, spelled) {
+	const groups = nine.alphabetical(
+		board.groups,
+		board.languages.map((language) => spelled[language])
+	);
+	return new Map(
+		groups.map((letters, i) => [
+			i,
+			{
+				tap: letters,
+				...Object.fromEntries(FAN[letters.length].map((way, j) => [way, letters[j]])),
+				s: BELOW[i]
+			}
+		])
+	);
+}
+
+const percent = (value) => Math.round(value * 1000) / 10;
+
+/** One board with its letters and its figures. */
+function build(id) {
+	const board = BOARDS[id];
+	const { design } = board;
+	const { slots, spaces } = slotsOf(design, board.screen ?? PHONE);
+	const all = texts(board.languages);
+	const figures = { size: size(design, board.screen ?? PHONE) };
+	let keys;
+	if (board.groups) {
+		const spelled = Object.fromEntries(['fr', 'en'].map((l) => [l, nine.spellings(words(l))]));
+		keys = groupsOf(board, spelled);
+		const groups = [...keys.values()].map(({ tap }) => tap);
+		const touch = new Map(
+			[...keys].flatMap(([index, { tap }]) =>
+				[...tap].map((letter) => [
+					letter,
+					slots.find((slot) => slot.key === index && slot.direction === null)
+				])
+			)
+		);
+		const placeOf = (c) => touch.get(c.normalize('NFD')[0]) ?? touch.get('l');
+		figures.speed = speeds(placeOf, spaces);
+		figures.found = Object.fromEntries(
+			['fr', 'en'].map((l) => [
+				l,
+				[1, 3].map((among) => percent(nine.found(groups, spelled[l], among)))
+			])
+		);
+	} else if (board.pairs) {
+		keys = pairsOf(board.pairs, all);
+		const places = placesOf(keys, slots);
+		figures.speed = speeds((c) => places.get(c), spaces);
+	} else {
+		const { places } = arrange({ slots, spaces, trigrams: all, characters: CHARACTERS });
+		keys = written(places);
+		figures.speed = speeds((c) => places.get(c), spaces);
+	}
+	if (!board.groups) figures.touched = touched(keys, all);
+	return { file: fileOf(id, board, keys), figures };
+}
+
+/** The share of the characters written that a touch alone gives. */
+function touched(keys, all) {
+	const taps = new Set([...keys.values()].map(({ tap }) => tap));
+	let sum = 0;
+	let whole = 0;
+	for (const [text, share] of all) {
+		if (text[2] === SPACE) continue;
+		whole += share;
+		if (taps.has(text[2])) sum += share;
+	}
+	return percent(sum / whole);
+}
+
+/** The size of a key of letters, in mm. */
+function size(design, screen) {
+	const column = Math.min(design.most, screen / design.columns) * model.MM_PER_DP;
+	const key = design.keys.find(({ does, shape }) => !does && shape !== 'disc');
+	if (key.shape === 'sector')
+		return [round(middle(key, column, design.row * model.MM_PER_DP).width)].flatMap((w) => [w, w]);
+	return [round(key.w * column), round(key.h * design.row * model.MM_PER_DP)];
+}
+
+/** What the phone reads of a board. */
+function fileOf(id, { name, hint, languages, design }, keys) {
+	const { columns, rows, row, most, split, guess } = design;
+	return {
+		_comment:
+			'Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.',
+		id,
+		name,
+		hint,
+		languages,
+		columns,
+		rows,
+		row,
+		most,
+		...(split === undefined ? {} : { split }),
+		...(guess ? { guess } : {}),
+		keys: design.keys.map((key, i) => {
+			const { numbers, slides: _, ...place } = key;
+			if (key.does) return place;
+			const { tap, ...slides } = keys.get(i) ?? {};
+			return { ...place, ...(tap ? { tap } : {}), slides: ordered(slides), numbers };
+		})
+	};
+}
+const ordered = (slides) =>
+	Object.fromEntries(
+		Object.entries(slides).sort(
+			([a], [b]) => model.DIRECTIONS.indexOf(a) - model.DIRECTIONS.indexOf(b)
+		)
+	);
+
+/** The keyboards of today under the same model. */
+const TODAY = [
+	['azerty', 'AZERTY'],
+	['qwerty', 'QWERTY'],
+	['bepo', 'BÉPO'],
+	['ergopti', 'Ergopti']
+];
+function reference(id) {
+	const [first, second] = [1, 2].map((thumbs) => {
+		const { places, spaces } = todaySlots(id, thumbs);
+		return speeds((c) => places.get(c), spaces);
+	});
+	const columns = Math.max(...today(id).map(({ x }) => x)) + 1;
+	return {
+		size: [round((PHONE / columns) * model.MM_PER_DP), round(TODAY_ROW * model.MM_PER_DP)],
+		one: first,
+		two: second
+	};
+}
+
+const json = (value) => `${JSON.stringify(value, null, '\t')}\n`;
+
+/** Runs every board in its own process. */
+async function buildAll() {
+	const waiting = Object.keys(BOARDS);
+	const results = {};
+	const run = promisify(execFile);
+	const work = async () => {
+		for (let id = waiting.shift(); id; id = waiting.shift()) {
+			const { stdout } = await run(process.execPath, [__filename, '--one', id]);
+			results[id] = JSON.parse(stdout);
+		}
+	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, work));
+	fs.mkdirSync(FOLDER, { recursive: true });
+	for (const id of Object.keys(BOARDS))
+		fs.writeFileSync(path.join(FOLDER, `${id}.json`), json(results[id].file));
+	const figures = {
+		_comment:
+			'Written by tools/codegen/touch-keyboard/build-boards.cjs. Speeds are words a minute of the model.',
+		boards: Object.fromEntries(Object.keys(BOARDS).map((id) => [id, results[id].figures])),
+		today: Object.fromEntries(TODAY.map(([id, name]) => [name, reference(id)]))
+	};
+	fs.writeFileSync(path.join(FOLDER, FIGURES), json(figures));
+	return figures;
+}
+
+module.exports = { BOARDS, FIGURES, FOLDER, build, placesOf, reference, slotsOf, speeds };
+
+if (require.main === module) {
+	const [flag, id] = process.argv.slice(2);
+	if (flag === '--one') process.stdout.write(JSON.stringify(build(id)));
+	else buildAll().then((figures) => console.log(JSON.stringify(figures, null, 1)));
+}

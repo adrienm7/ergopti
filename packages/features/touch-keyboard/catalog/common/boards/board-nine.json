@@ -1,0 +1,234 @@
+{
+	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-nine",
+	"name": "Neuf touches",
+	"hint": "Un appui par lettre, et le clavier trouve le mot",
+	"languages": ["fr", "en"],
+	"columns": 4,
+	"rows": 4,
+	"row": 64,
+	"most": 104,
+	"guess": true,
+	"keys": [
+		{
+			"x": 0,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "abc",
+			"slides": {
+				"n": "b",
+				"e": "c",
+				"s": "'",
+				"w": "a"
+			},
+			"numbers": {
+				"tap": "1",
+				"w": "(",
+				"e": ")",
+				"n": "°",
+				"s": "~"
+			}
+		},
+		{
+			"x": 1,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "de",
+			"slides": {
+				"e": "e",
+				"s": ",",
+				"w": "d"
+			},
+			"numbers": {
+				"tap": "2",
+				"w": "[",
+				"e": "]",
+				"n": "^",
+				"s": "|"
+			}
+		},
+		{
+			"x": 2,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "fghij",
+			"slides": {
+				"n": "h",
+				"ne": "i",
+				"e": "j",
+				"s": ".",
+				"w": "f",
+				"nw": "g"
+			},
+			"numbers": {
+				"tap": "3",
+				"w": "{",
+				"e": "}",
+				"n": "`",
+				"s": "\\"
+			}
+		},
+		{
+			"x": 0,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "klm",
+			"slides": {
+				"n": "l",
+				"e": "m",
+				"s": "-",
+				"w": "k"
+			},
+			"numbers": {
+				"tap": "4",
+				"w": "«",
+				"e": "»",
+				"n": "#",
+				"s": "\""
+			}
+		},
+		{
+			"x": 1,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "nop",
+			"slides": {
+				"n": "o",
+				"e": "p",
+				"s": "?",
+				"w": "n"
+			},
+			"numbers": {
+				"tap": "5",
+				"w": "<",
+				"e": ">",
+				"n": "+",
+				"s": "-"
+			}
+		},
+		{
+			"x": 2,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "qrs",
+			"slides": {
+				"n": "r",
+				"e": "s",
+				"s": "!",
+				"w": "q"
+			},
+			"numbers": {
+				"tap": "6",
+				"w": "…",
+				"e": ":",
+				"n": "@",
+				"s": ";"
+			}
+		},
+		{
+			"x": 0,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "t",
+			"slides": {
+				"s": ":"
+			},
+			"numbers": {
+				"tap": "7",
+				"w": "/",
+				"e": "*",
+				"n": "_",
+				"s": "€"
+			}
+		},
+		{
+			"x": 1,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "uvwx",
+			"slides": {
+				"ne": "w",
+				"e": "x",
+				"s": ";",
+				"w": "u",
+				"nw": "v"
+			},
+			"numbers": {
+				"tap": "8",
+				"w": "×",
+				"e": "÷",
+				"n": "=",
+				"s": "0"
+			}
+		},
+		{
+			"x": 2,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "yz",
+			"slides": {
+				"e": "z",
+				"s": "…",
+				"w": "y"
+			},
+			"numbers": {
+				"tap": "9",
+				"w": "%",
+				"e": "&",
+				"n": "$",
+				"s": "£"
+			}
+		},
+		{
+			"does": "back",
+			"x": 3,
+			"y": 0,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "alt",
+			"x": 3,
+			"y": 1,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "shift",
+			"x": 3,
+			"y": 2,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 0,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 1,
+			"y": 3,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 3,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		}
+	]
+}
