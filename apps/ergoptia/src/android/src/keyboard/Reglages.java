@@ -1041,7 +1041,7 @@ public final class Reglages
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);
-		final List<Bottom.Cell> cells = Bottom.keys(now);
+		final List<Bottom.Cell> cells = Bottom.keys(now.equals(Bottom.SIDE) ? Bottom.SIDE_CLIPS : now);
 		ask.lines(
 			l,
 			cells,

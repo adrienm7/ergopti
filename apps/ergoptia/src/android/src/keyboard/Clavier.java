@@ -66,6 +66,8 @@ public class Clavier
 	private Hotstrings.Entry lesson;
 	private String written = "";
 	private boolean secret, dirty;
+	/** Whether the field itself is for a password; a locked screen is as secret, but its letters may be seen. */
+	private boolean password;
 	private Hotstrings.Edit last;
 	private long lastAt;
 	private Captures captures;
@@ -647,13 +649,13 @@ public class Clavier
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
 		locked = ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
-		secret =
-			locked ||
+		password =
 			(c == InputType.TYPE_CLASS_TEXT &&
 				(v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
 					v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+		secret = locked || password;
 		if (view != null) view.dead = null;
 		hearing = false;
 		if (!restarting || secret) history.clear();
@@ -666,6 +668,7 @@ public class Clavier
 		view.stop();
 		view.shift = view.alt = 0;
 		view.byHand = false;
+		view.discreet = password;
 		view.mods.clear();
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));

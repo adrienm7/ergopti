@@ -345,6 +345,13 @@ final class Board {
 		String beyond
 	) {
 		Board b = new Board();
+		// The key of the layout that a computer has before its 1; the copied texts keep its place when there is none.
+		String lead = "";
+		if (side.startsWith(OF_LAYOUT)) {
+			int cut = side.indexOf(',');
+			lead = side.substring(OF_LAYOUT.length(), cut);
+			side = "clips" + side.substring(cut);
+		}
 		List<Bottom.Cell> before = Bottom.keys(side);
 		float edge = side.equals(AS_KEYBOARD) || !before.isEmpty() ? 1 : 0,
 			far = beyond.isEmpty() ? 0 : 1;
@@ -428,7 +435,9 @@ final class Board {
 		int height = b.rows + 1;
 		for (int i = 0; i < Math.min(height, before.size()); i++) {
 			Bottom.Cell c = before.get(before.size() - 1 - i);
-			b.put(c, 0, edge, height - 1 - i);
+			boolean first = !lead.isEmpty() && digits && height - 1 - i == 0;
+			if (first && b.brings(l, lead)) b.put(CHAR, lead, 0, edge).y = 0;
+			else b.put(c, 0, edge, height - 1 - i);
 		}
 		if (side.equals(AS_KEYBOARD)) b.column(l, digits, R0[0], new int[] { TAB, CAPS, SHIFT }, 0);
 		float outside = cols + gap + edge;
@@ -470,6 +479,14 @@ final class Board {
 
 	/** A side column with the keys a real keyboard has there. */
 	static final String AS_KEYBOARD = "keyboard";
+
+	/** Whether this key of the layout types a sign that no key of the board has yet. */
+	private boolean brings(Layout l, String code) {
+		String sign = l.rows.containsKey(code) ? l.at(code, 0) : null;
+		if (sign == null || sign.trim().isEmpty()) return false;
+		for (Key k : keys) if (sign.equals(k.kind == CHAR ? l.at(k.code, 0) : k.kind == TEXT ? k.code : null)) return false;
+		return true;
+	}
 
 	/** One key of the layout beside the digits when it types something, then these three beside the letters. */
 	private void column(Layout l, boolean digits, String code, int[] kinds, float x) {

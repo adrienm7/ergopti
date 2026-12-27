@@ -250,6 +250,8 @@ final class KeyboardView extends View {
 			"Changer de clavier",
 			"Masquer le clavier",
 		};
+	/** The button of the copied texts in the bar. */
+	static final int CLIPS_TOOL = 4;
 	/** The tools from left to right, and those the bar shows until the user chooses. */
 	private static final int EMOJI_TOOL = 8,
 		GIF_TOOL = 9,
@@ -258,6 +260,8 @@ final class KeyboardView extends View {
 	static final int KEYBOARDS_TOOL = 11,
 		HIDE_TOOL = 12;
 	boolean signs;
+	/** Whether the field is for a password: no letter shows over the finger, for whoever looks at the screen. */
+	boolean discreet;
 	/** Whether nothing moves by itself: the star keeps still. */
 	boolean calm;
 	/** Whether a finger carries the whole keyboard: it is then one picture, that nothing may draw again. */
@@ -1083,7 +1087,7 @@ final class KeyboardView extends View {
 		for (Finger f : fingers.values())
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.pick != null) drawPick(c, f);
-			else if (bubble && !f.done && f.key.kind == Board.CHAR && value(f.key, lv) != null) {
+			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && value(f.key, lv) != null) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
 					x = Math.max(w / 2 + 2 * dp, Math.min(getWidth() - w / 2 - 2 * dp, r.centerX())),
