@@ -108,7 +108,9 @@ helpers.describe("script control: the observer of a refused transition", functio
 			end)
 		end
 	end)
+end)
 
+helpers.describe("script control: the observer of a committed transition", function()
 	helpers.it("is told a committed local pause is complete", function()
 		observed(function(desk, records)
 			desk.enabled = false
