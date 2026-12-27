@@ -3508,6 +3508,27 @@
 			"original": "state.terminator_consume = saved.terminator_consume",
 			"replacement": "do end",
 			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
+			"source": "local state = { session = token, path = opts.path, keys = {}, status = \"empty\" }",
+			"original": "\"empty\"",
+			"replacement": "\"\"",
+			"reason": "The state leaves the session only after a refresh, which writes its own status over this first one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
+			"source": "scan = nil",
+			"original": "scan = nil",
+			"replacement": "do end",
+			"reason": "Every handler answers nothing once the session is closed, before it reads the preview, and a running removal already holds its own copy of the keys."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
+			"source": "result = { status = \"unreadable\", keys = {} }",
+			"original": "\"unreadable\"",
+			"replacement": "\"\"",
+			"reason": "Any status but ok reads as failed, and the reason shown is set for every preview alike."
 		}
 	]
 }
