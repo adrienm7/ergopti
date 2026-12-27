@@ -39,7 +39,14 @@ function main() {
 		.replaceAll('{application_id}', `${manifest.reverse_dns.current}.clavier`);
 	fs.writeFileSync(path.join(folder, 'AndroidManifest.xml'), text);
 	const [api] = libraries.files('api');
-	run('aapt', ['package', '-f', '-M', 'AndroidManifest.xml', '-I', api, '-F', 'raw.apk'], folder);
+	run(
+		'aapt',
+		[
+			...['package', '-f', '-M', 'AndroidManifest.xml', '-S', path.join(SOURCES, 'res')],
+			...['-I', api, '-F', 'raw.apk']
+		],
+		folder
+	);
 	const sources = fs
 		.readdirSync(SOURCES)
 		.filter((file) => file.endsWith('.java'))

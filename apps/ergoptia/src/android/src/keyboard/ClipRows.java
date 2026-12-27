@@ -53,12 +53,18 @@ final class ClipRows extends BaseAdapter {
 		rows.clear();
 		String title = "";
 		Row last = null;
+		// The day of the line before, from its midnight to the next: a date is long to write, and thousands share one.
+		long from = 0,
+			to = 0;
 		for (Clips.Clip k : l) {
-			String t = k.pinned ? "Épinglés" : ClipTimes.day(k.at);
 			// The other styles hold more without titles: the pin on the first ones says why they are first.
-			if (style == ClipCell.DAYS && !t.equals(title)) {
-				rows.add(new Row(t));
-				title = t;
+			if (style == ClipCell.DAYS && (k.pinned ? title.isEmpty() : k.at < from || k.at >= to)) {
+				if (!k.pinned) {
+					from = ClipFilter.midnight(k.at, 0);
+					to = ClipFilter.midnight(k.at, 1);
+				}
+				title = k.pinned ? "Épinglés" : ClipTimes.day(k.at);
+				rows.add(new Row(title));
 				last = null;
 			}
 			if (last == null || last.clips.size() == columns) rows.add((last = new Row(null)));

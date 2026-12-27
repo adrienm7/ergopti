@@ -27,17 +27,25 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
       `site-phone-2`, `ci-green-3`.
-- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
-      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
-      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
-      installed (15 and 16); the cause is not known.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): a public
+      privacy policy for the store page. An emulated Android 16 sometimes misses the Home gesture or a turn of the
+      screen: Google's keyboard fails there too (`tools/compare-keyboards.cjs` of the application), so no cause in ours is
+      known. On an emulated Android 14 with three buttons, a page made anew by a turn loses its keyboard until its field
+      is touched: Android makes the page anew a second time (`34-remade`; with gestures it comes back 8 times of 8).
+- [ ] **Phone keyboard after 0.50.0, what is left** (`apps/ergoptia/src/android`): a letter touched in place of Enter or ★
+      is not repaired as one touched in place of Backspace or the comma is (which neighbor was meant is not measured); an
+      application's own « Send » button does not tell the keyboard, so only the Enter key corrects the last word; try on a
+      real phone the new bar, the repaired strays and the time of a drag of the floating keyboard: only emulators and
+      tests saw them.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
-      keys of its own; pictures of the user as memes, found by the words they give them.
+      keys of its own; try a sticker in WhatsApp and Signal; receive a picture shared by the gallery in « Mes images ».
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
-      a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
-      thousand copies.
+      a kept screenshot or a copied picture to an application and the swipes; move its texts to the catalog; time a
+      history of 5,000 copies there (3 ms for a letter of a search on a computer); check there the Android Keystore, the
+      alarm that forgets the sensitive copies (Android may delay it by some minutes) and what password fields tell of their
+      text; try there a sensitive picture in applications that may refuse to read one through a pipe.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
   - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
@@ -81,9 +89,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         in `personal_hotstrings.toml` only, macOS in every file of the user; a truncated personal file is loaded without
         its unreadable lines in place of the last valid version, and no test holds that choice.
   - [ ] **7. `swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
-  - [ ] **Android build tools** (`web-packages`): the tests of `build-apk.cjs` and `make-assets.mjs`
-        (`tools/test/test-mutation-android-tools-*.cjs`, commit `b0db5d865e`) were written before the words became a
-        download. Give their stand-ins `#products` and `ANDROID_RELEASE_TAG`, then bring them to `dev`.
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.

@@ -130,14 +130,21 @@ function checkDownloads() {
 	assert.equal(refused.status, Android.NETWORK_EXIT);
 	assert.match(refused.stderr, /^Network: https:.*could not resolve host/m);
 	assert.deepEqual(refused.kept, []);
+	// Maven Central refused our machines for hours; its mirror holds the same files, which the lock checks.
+	const mirror = new URL(LOCK.mirrors.central).host;
+	const busy = fetchWith(
+		`case "$*" in *${mirror}*) echo mirror >&2;; *) echo "error: 429" >&2; exit 22;; esac; exit 6`
+	);
+	assert.match(busy.stderr, /429[\s\S]*mirror/, 'The mirror is asked after a refusal');
 	const wrong = fetchWith('while [ "$1" != -o ]; do shift; done; echo other > "$2"');
 	assert.equal(wrong.status, 1);
 	assert.match(wrong.stderr, /not the locked/);
 	assert.deepEqual(wrong.kept, []);
 	// A server that answers and then sends nothing held a push for nine minutes.
 	const bounded = fetchWith(
-		'case " $* " in *" --connect-timeout "*" --speed-time "*) echo bounded >&2;; esac; exit 28'
+		'case " $* " in *" --connect-timeout "*" --speed-time "*" --max-time "*" --retry-max-time "*) echo bounded >&2;; esac; exit 28'
 	);
+	// Another one asked for a wait that lasted fourteen minutes.
 	assert.match(bounded.stderr, /bounded/, 'A download that stands still is given up');
 	const kept = new Map(LOCK.libraries.map((library) => [library.path, library.sha256]));
 	const names = [...kept.keys()].map((file) => path.posix.basename(file));
@@ -237,6 +244,34 @@ function checkCarriedWords() {
 				/ANDROID_CARRY_WORDS/,
 				file
 			);
+}
+
+/** The styles of emojis the app names are those the pinned sources make, written as their tool writes them. */
+function checkEmojiStyles() {
+	const { SETS } = require(path.join(TOOLS, 'emoji-font-sources.mjs'));
+	const file = repoPaths.abs(
+		'packages',
+		'features/touch-keyboard/catalog/common/emoji/styles.json'
+	);
+	const text = fs.readFileSync(file, 'utf8');
+	const styles = JSON.parse(text);
+	assert.equal(text, `${JSON.stringify(styles, null, '\t')}\n`, 'its tool compares every byte');
+	// Its release stands beside those of the app: no program may take it for a version (channel_vectors.json).
+	assert.doesNotMatch(styles.release, /^v?\d/);
+	const release = fs.readFileSync(
+		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
+		'utf8'
+	);
+	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
+		assert.ok(release.includes(told), told);
+	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
+	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
+	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
+	for (const { published, fonts, archive } of SETS)
+		for (const { url, hash } of [published, archive, ...(fonts ?? [])].filter(Boolean)) {
+			assert.match(url, /^https:/);
+			assert.match(hash, /^sha512-/);
+		}
 }
 
 /** An error of the lint is refused, and so is one warning more than a rule has left. */
@@ -357,6 +392,7 @@ checkHost();
 checkAction();
 checkCallers();
 checkCarriedWords();
+checkEmojiStyles();
 checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

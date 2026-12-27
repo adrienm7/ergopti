@@ -50,6 +50,10 @@ you chose, with your key. So are the words you type in it. That site is
 from the storage servers these sites name. Nothing is sent before you open the
 search.
 
+**Style of the emojis in the phone keyboard** (that of the phone by default,
+Android). The font of the style you choose is downloaded once from
+`github.com`. Nothing you type is sent.
+
 **Remote AI** (off by default). A local model runs on your computer. If you add
 a remote provider, Ergoptia sends it your key, the model name and the request.
 Depending on the feature, the request holds:

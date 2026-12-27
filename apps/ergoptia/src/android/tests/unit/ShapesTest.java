@@ -118,6 +118,10 @@ public class ShapesTest extends Bench {
 		shot(fr, name + "_words");
 		Assert.assertEquals("it does not move under the words", end, ((RectF) g("hideBox")).right, 0);
 		Assert.assertTrue(((RectF) g("emojiBox")).right <= ((RectF) g("hideBox")).left);
+		Assert.assertEquals(first.left, ((RectF) ((java.util.List<?>) g("pills")).get(0)).left, 1);
+		after("je suis ");
+		lay();
+		shot(fr, name + "_space");
 		Assert.assertEquals(first.left, ((RectF) g("moreBox")).left, 1);
 	}
 

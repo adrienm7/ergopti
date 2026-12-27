@@ -1,0 +1,188 @@
+// tools/test/lib/mutation-android-tools-assets.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Assets Sandbox
+ * DESCRIPTION:
+ * The sandbox of make-assets.mjs: small dictionaries and data files, and
+ * stand-ins of the ranking, the catalogue and the web engine, which answer from
+ * what they were asked so that the written cases show it.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { plantSharedData, TOUCH } = require('./mutation-android-tools-data.cjs');
+const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
+
+const APP = 'ergoptia.android';
+const PACKAGES = repoPaths.rel('packages');
+const FEATURES = `${PACKAGES}/features`;
+const CATALOG = `${FEATURES}/dictionary/catalog`;
+const HOTSTRINGS = `${FEATURES}/hotstrings`;
+// The sandbox names its folders by path id.
+const SHARED_ID = 'ergoptia.shared';
+const BUILD_ID = 'tools.build';
+const CODEGEN_ID = 'tools.codegen';
+
+const CATALOGUE = `export const defaultSelection = (index, preset) => new Set(index.presets[preset]);
+export const catalogueHotstrings = (index, families, selection) =>
+	selection.flatMap((entry) => {
+		const [family, section] = entry.split('.');
+		return families[family].items.filter((item) => !section || item.section === section);
+	});
+export const matcherOptions = (index) => index.options;
+`;
+const MATCHER = `export class HotstringMatcher {
+	constructor(list: unknown[], options: { tag: string }) {
+		this.tag = options.tag + list.length;
+		this.last = 'never';
+	}
+	applied(key: string) {
+		this.last = key === '\\u0000' ? 'fresh' : 'stale';
+	}
+	match(before: string, key: string) {
+		const state = this.last;
+		this.last = 'used';
+		if (key === ' ') return null;
+		if (key === '.') return { deleteCount: 0, insert: '' };
+		return { deleteCount: before.length, insert: this.tag + '\\t' + state, restore: before + '\\n' };
+	}
+}
+`;
+const PLACEHOLDERS = `export const expandOutput = (output: string) => ({
+	text: output.replace('{date}', 'today'),
+	cursor: output.includes('{cursor}') ? 0 : null
+});
+`;
+const RANKING = `const metric = (base) => [base, base + 1];
+module.exports = {
+	defaultRanking: (corpus) => ({
+		ids: [corpus + '-a', 'b'],
+		columns: {
+			total: metric(10.126),
+			metrics: {
+				sfb: metric(1), lsb: metric(2), distance: metric(3), alternation: metric(4),
+				roll_in: metric(5), unsupported: metric(6), ignored: metric(9)
+			}
+		}
+	})
+};
+`;
+/** A net that likes the last letters best, and shapes of two letters. */
+const PEN_NET = `module.exports = {
+	featuresOf: (strokes) => strokes.flat(),
+	Net: {
+		of: ({ letters, digits }) => ({
+			middle: (features) => features,
+			scores: () => [...(letters + digits)].map((_, i) => i),
+			setOf: (i) => (i < letters.length ? [0, letters.length] : [letters.length])
+		})
+	}
+};
+`;
+const PEN_SHAPES = "module.exports = { a: ['0 0 1 1', '2 2'], 1: ['5 5'] };\n";
+const PEN = {
+	...{ letters: 'aé', digits: '12' },
+	first: { bias: [0.5, 1], scales: [2, 3], weights: Buffer.from([1, 2]).toString('base64') },
+	second: { bias: [4], scales: [5], weights: Buffer.from([3]).toString('base64') }
+};
+/** A board of big keys with one key of each kind: a letter with slides, letters to guess, a signal, an action. */
+const BOARD = {
+	...{ id: 'big-one', name: 'Big one', hint: 'Two thumbs', languages: ['fr', 'en'] },
+	...{ columns: 2, rows: 2, row: 60, most: 3, guess: true },
+	keys: [
+		{ x: 0, tap: 'a', slides: { n: 'b' }, numbers: { tap: '1', s: '2' } },
+		{ x: 1, tap: 'cd', slides: {}, numbers: {} },
+		{ x: 2, signal: '.', other: '-' },
+		{ x: 3, does: 'space' }
+	]
+};
+const DICTIONARY = (word) =>
+	`@words\\n${word}\\n@end\\n@completions\\ndrop ${word}\\ndrop more\\n@end\\n@next\\nkept\\n@end\\n`;
+
+/** The languages of the phone, by their code, with their folder. */
+const LANGUAGES = [
+	['fr', 'french'],
+	['en', 'english'],
+	['de', 'german'],
+	['es', 'spanish'],
+	['it', 'italian'],
+	['pt', 'portuguese'],
+	['nl', 'dutch']
+];
+const SHIPPED = ['fr', 'en'];
+const STYLE = {
+	...{ id: 'flat', name: 'Flat', credit: 'Somebody', license: 'Free' },
+	...{ file: 'flat.ttf', bytes: 12, sha256: 'abc', share: 90 }
+};
+
+const item = (trigger, output, more = {}) => ({
+	trigger,
+	output,
+	section: 'main',
+	priority: 0,
+	expand: 'end',
+	...more
+});
+
+/**
+ * A sandbox with the data make-assets.mjs reads.
+ * @param {object} input Families offered, catalogue presets and family files, layout data.
+ */
+function assetsSandbox({ offered, presets, families, data }) {
+	const box = sandbox();
+	const { plant } = box;
+	const json = (file, value) => plant(file, JSON.stringify(value));
+	plant(`${PACKAGES}/package.json`, '{"type":"module"}');
+	plant(`${HOTSTRINGS}/src/web/catalogue.js`, CATALOGUE);
+	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
+	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
+	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
+	json(`${TOUCH}/pen.json`, PEN);
+	json(`${TOUCH}/boards/board-one.json`, BOARD);
+	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });
+
+	const index = {
+		options: { tag: 'engine' },
+		presets,
+		families: Object.keys(families).map((id) => ({ id, file: `${id}-file.json` }))
+	};
+	json(`${HOTSTRINGS}/_generated/web/catalogue/index.json`, index);
+	for (const [id, items] of Object.entries(families))
+		json(`${HOTSTRINGS}/_generated/web/catalogue/${id}-file.json`, { items });
+
+	plantSharedData(plant, offered);
+	for (const name of ['list', 'words', 'license'])
+		plant(`${TOUCH}/emoji/${name}.txt`, `content of emoji ${name}\n`);
+	plant(
+		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
+		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
+	);
+
+	for (const [language, folder] of LANGUAGES) {
+		// The desktops ship the words of the first two; those of the others stay with their context.
+		const shipped = SHIPPED.includes(language);
+		plant(
+			shipped
+				? `${CATALOG}/common/dictionaries/${language}.txt`
+				: `${CATALOG}/languages/${folder}/words.txt`,
+			DICTIONARY(language).replaceAll('\\n', '\n')
+		);
+		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
+	}
+	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
+	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
+	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
+	plant(`${CATALOG}/languages/context.toml`, 'weight = 1\n');
+
+	const make = (env) => box.node([toolSource('make-assets.mjs')], env);
+	const asset = (file) => box.read(`${APP}/out/assets/${file}`);
+	return { ...box, make, asset };
+}
+
+module.exports = { assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES, SHARED_ID, STYLE };

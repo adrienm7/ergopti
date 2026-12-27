@@ -30,7 +30,8 @@
 		"!catalog/common/{braille,chords,morse,pen,practice}.json",
 		"types",
 		"README.md",
-		"CHANGELOG.md"
+		"CHANGELOG.md",
+		"!catalog/common/emoji/styles*"
 	],
 	"sideEffects": false,
 	"engines": {

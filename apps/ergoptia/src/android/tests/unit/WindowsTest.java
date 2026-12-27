@@ -14,32 +14,6 @@ import org.robolectric.shadows.*;
 @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 public class WindowsTest extends Options {
 
-	void press(int page, String row) throws Exception {
-		a.show(page);
-		settle(a);
-		for (View w : body())
-			if (words(w).startsWith(row)) {
-				w.performClick();
-				settle(a);
-				return;
-			}
-		Assert.fail(Reglages.PAGES[page] + " has no " + row);
-	}
-
-	/** The first view of this kind that says this. */
-	static <T extends View> T find(View w, Class<T> kind, String says) {
-		CharSequence said =
-			w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
-		if (
-			kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription()))
-		) return kind.cast(w);
-		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
-			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
-			if (f != null) return f;
-		}
-		return null;
-	}
-
 	void fill(String hint, String text) {
 		EditText e = find(dialog().getWindow().getDecorView(), EditText.class, hint);
 		Assert.assertNotNull(hint, e);
@@ -298,7 +272,11 @@ public class WindowsTest extends Options {
 		int closed;
 
 		@Override
-		public void requestHideSelf(int flags) {
+		public void requestHideSelf(int flags) {}
+
+		/** Android may believe it already hidden: what counts is that its own window leaves. */
+		@Override
+		public void hideWindow() {
 			closed++;
 		}
 	}

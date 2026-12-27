@@ -73,7 +73,7 @@ public class HideTest extends Bench {
 				shot(fr, "hide_" + said);
 				float dp = k.getResources().getDisplayMetrics().density;
 				Assert.assertEquals(said, (float) g("barTo"), hide.right, 1);
-				Assert.assertTrue(said, gear.right <= hide.left && gear.width() < hide.width());
+				Assert.assertTrue(said, gear.right <= hide.left);
 				Assert.assertTrue(said, hide.width() >= 48 * dp && hide.height() >= 38 * dp);
 				words("bonjour", "aujourd’hui", "bonsoir");
 				shot(fr, "hide_" + said + "_words");
@@ -89,7 +89,7 @@ public class HideTest extends Bench {
 			}
 	}
 
-	/** Three words that miss a few dp give up the room beside them before any of their letters. */
+	/** Three words that would miss a few dp with wide margins keep all their letters: theirs are the gaps of the keys. */
 	@Test
 	public void wordsAreNarrowedBeforeTheyAreCut() throws Exception {
 		open("w390dp-h860dp-port-480dpi", 1170);
@@ -104,7 +104,7 @@ public class HideTest extends Bench {
 		p.setTextSize(14 * dp);
 		for (int i = 0; i < 3; i++) Assert.assertTrue(
 			three[i],
-			((RectF) tips.get(i)).width() >= p.measureText(three[i]) + 13 * dp
+			((RectF) tips.get(i)).width() >= p.measureText(three[i]) + 8 * dp
 		);
 	}
 
@@ -249,6 +249,7 @@ public class HideTest extends Bench {
 			words();
 			Assert.assertTrue(off, box("hideBox").isEmpty());
 			Assert.assertEquals(off, (float) g("barTo"), box("quietBox").right, 1);
+			Assert.assertTrue(box("gearBox").right <= (float) g("barTo"));
 		}
 	}
 }

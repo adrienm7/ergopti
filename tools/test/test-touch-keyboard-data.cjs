@@ -94,9 +94,10 @@ for (const id of androidOnly)
 	);
 
 /** What a copy is must be told by its form, and by one form only. */
-const { kinds, days, styles, usualDays } = JSON.parse(
+const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
+const { kinds, days, usualDays } = clipboard;
 const recognized = (text) =>
 	Object.entries(kinds)
 		.filter(([, { pattern }]) => pattern)
@@ -115,6 +116,15 @@ assert.ok(
 	days.some(({ count }) => count === usualDays),
 	'the usual number of days is one of the choices'
 );
+/** Each part of a copy has a kind with a name, and each tracker is written as the code compares it. */
+for (const { kind } of clipboard.parts) assert.ok(kinds[kind]?.name, `no kind « ${kind} »`);
+const { everywhere, sites, redirects } = clipboard.trackers;
+for (const list of [everywhere, ...sites.map(({ names }) => names)]) {
+	assert.equal(new Set(list).size, list.length, 'a tracker is written twice');
+	for (const name of list) assert.match(name, /^[a-z0-9_.-]{2,}\*?$|^r$|^s$|^t$/, name);
+}
+for (const { site } of [...sites, ...redirects])
+	assert.match(site, /^[a-z.]+\.(?:[a-z]+|\*)$/, site);
 
 /** The settings: every setting once, every default among its choices, every condition on a setting that exists. */
 const { pages } = JSON.parse(data('settings', 'pages.json'));
@@ -127,7 +137,7 @@ assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is de
 const lists = {
 	choices,
 	look: JSON.parse(data('look.json')),
-	clipboard: { days, styles }
+	clipboard
 };
 /** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */
 const wraps = JSON.parse(

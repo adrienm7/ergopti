@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
-const { APP, OUT, SERVICE, adb, shell, sleep, tap, until } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
 const { BARS_SINCE, barsOf, buttonsOf, covered, middle, moved, placed, viewsOf, withControls } =
 	Places;
 
@@ -44,10 +44,7 @@ const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
 /** The time a slow phone takes to unpack and read the words of a language just chosen. */
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
-/** Android has gestures since its version 10. */
-const GESTURES_SINCE = 29;
-/** Android turns by a command of its own since its version 12, and no longer by the settings. */
-const TURNED_BY_COMMAND_SINCE = 31;
+const GESTURES_SINCE = 29; // Android 10
 const BAR = 'com.android.internal.systemui.navbar';
 const MODES = [
 	{ name: 'gestures', overlay: `${BAR}.gestural`, setting: '2' },
@@ -116,14 +113,7 @@ function keep(name) {
 	return state;
 }
 
-const openPage = (page) => shell('am', 'start', '-W', '-n', `${APP}.probe/probe.${page}`);
 const openField = () => openPage('Field');
-
-/** Turns the screen. */
-function turnTo(api, { rotation }) {
-	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
-	else shell('settings', 'put', 'system', 'user_rotation', rotation);
-}
 
 /** What the keyboard's window holds, after asking for the keyboard while it is not there. */
 function shown() {
@@ -132,10 +122,11 @@ function shown() {
 	return state;
 }
 
-/** Closes the keyboard and opens it again. */
-function reopen() {
+/** Closes the keyboard and opens it again, at once or after a pause. */
+function reopen(pause = 0) {
 	shell('input', 'keyevent', 'KEYCODE_HOME');
 	until('The closed keyboard', () => !look());
+	sleep(pause);
 	openField();
 	until('The keyboard opened again', shown);
 	sleep(SETTLE_MS);
@@ -154,7 +145,6 @@ function turnRemade(api) {
 	try {
 		for (let i = 1; i <= TURNINGS; i++) {
 			const when = `at turn ${i} of ${TURNINGS}`;
-			// From the Home screen Android forgets a turn that is asked for: the page comes first
 			openPage('Remade');
 			turnTo(api, upright);
 			until(`The keyboard of the page made anew, ${when}`, () => {
@@ -197,6 +187,7 @@ function correct(api) {
 		const said = text.trim().toLowerCase().replaceAll('’', "'");
 		return { name, text, problems: said === CORRECTED ? [] : [`« ${MISTAKE} » gives « ${text} »`] };
 	} catch (error) {
+		Phone.keepStacks(SYSTEMS);
 		return { name, problems: [error.message] };
 	}
 }
@@ -247,8 +238,9 @@ function press(name) {
 
 /** Makes the keyboard float, as low as it goes, and says what is wrong there; then puts it back. */
 function float(name) {
-	// Without a word before the cursor, the bar shows its buttons
-	ask('FIELD', 'clear');
+	// Android 15 sometimes shows nothing of a keyboard opened while its home screen still turns
+	reopen(SETTLE_MS);
+	ask('FIELD', 'clear'); // Without a word before the cursor, the bar shows its buttons
 	press('À une main ou flottant');
 	press('Flottant');
 	const [grip] = viewsOf(look().tree, ({ says }) => says === 'Déplacer le clavier');
@@ -289,14 +281,16 @@ function measure(api, mode, turn) {
 	const problems = [];
 	const row = { name, problems };
 	try {
-		turnTo(api, turn);
+		// The page first: from the Home screen Android forgets a turn
 		openField();
+		turnTo(api, turn);
 		until(`The screen ${turn.name}`, () => {
 			const state = shown();
 			return state && turn.turned(state.screen);
 		});
 		sleep(SETTLE_MS);
-		const before = look();
+		// Android 15 may give up its own show while the bar changes and the screen turns: it is asked again
+		const before = until('The keyboard once turned', shown);
 		row.text = type(before);
 		const jump = moved(before, look());
 		if (jump) problems.push(`the keys moved while typing: ${jump}`);
@@ -397,4 +391,7 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ WANTED, start, type });
+module.exports = Object.freeze({
+	...{ MODES, SETTLE_MS, TURNS, WANTED },
+	...{ start, type, useMode }
+});

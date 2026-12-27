@@ -2409,7 +2409,7 @@
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
-				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept.",
+				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. A password you copied stays for one hour, encrypted, unless you choose otherwise.",
 				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it.",
 				"names": "The names of your contacts, only if you turn this on: in the memory of the keyboard while it is on, written nowhere and sent to nobody."
 			},
@@ -2496,7 +2496,7 @@
 				},
 				"passwords": {
 					"question": "What does it do in a password field?",
-					"answer": "It turns off hotstrings and suggestions, learns nothing and keeps nothing."
+					"answer": "It turns off hotstrings and word suggestions, and learns nothing. A password you copied stays in the history for one hour, encrypted on the phone, and is offered there; you can change that time or turn it off. The passwords you type are not kept, unless you turn that option on."
 				},
 				"learned": {
 					"question": "Can it forget the words it learned?",

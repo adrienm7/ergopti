@@ -57,6 +57,24 @@ public class KeptTest extends Bench {
 		}
 	}
 
+	/** Shown while its hotstrings are still being read, the keyboard waits for nothing; the bar has them once they are. */
+	@Test
+	public void shownBeforeItIsRead() throws Exception {
+		start(1170);
+		ready();
+		java.lang.reflect.Field read = Clavier.class.getDeclaredField("hotstrings");
+		read.setAccessible(true);
+		Hotstrings all = Store.waited((java.util.concurrent.Future<Hotstrings>) read.get(k));
+		java.util.concurrent.CompletableFuture<Hotstrings> reading = new java.util.concurrent.CompletableFuture<>();
+		k.f.commitText("bjr", 1);
+		read.set(k, reading);
+		k.onStartInputView(k.i, false);
+		Assert.assertFalse(bar(), bar().contains("bonjour"));
+		reading.complete(all);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertTrue(bar(), bar().contains("bonjour"));
+	}
+
 	/** Every alphabet loses the capital of a sentence and is found without its accents; a word keeps its own capitals. */
 	@Test
 	public void alphabets() throws Exception {

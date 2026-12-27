@@ -330,6 +330,7 @@ public class PhysicalTest extends Bench {
 	@Test
 	public void theButtonsHideTheNumbers() throws Exception {
 		open();
+		Store.prefs(k).edit().putBoolean(KeyboardView.MORE_STAYS, true).commit();
 		letters("mer");
 		draws();
 		press(0, (android.graphics.RectF) g("moreBox"));

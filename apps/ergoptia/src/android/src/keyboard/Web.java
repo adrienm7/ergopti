@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -42,7 +43,9 @@ final class Web {
 		KLIPY_GIF("Klipy", "GIF", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
 		KLIPY_MEME("Klipy", "Mèmes", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
 		GIPHY("GIPHY", "GIF", "giphy", "https://developers.giphy.com/dashboard", "Powered By GIPHY", "https://giphy.com"),
-		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com");
+		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com"),
+		/** The user's own pictures: nothing of this one goes on the Internet (Memes). */
+		MINE("Mes images", "", null, null, "", null);
 
 		/** The credit is in the words each site asks for, and opens its page. */
 		final String name, kind, key, site, credit, home;
@@ -81,6 +84,11 @@ final class Web {
 		default byte[] read(String address, int most, Progress told) throws IOException {
 			return read(address, most);
 		}
+
+		/** The same, written as it comes. */
+		default void save(String address, int most, OutputStream to, Progress told) throws IOException {
+			to.write(read(address, most, told));
+		}
 	}
 
 	/** Told on the thread that reads. */
@@ -95,6 +103,12 @@ final class Web {
 		}
 
 		public byte[] read(String address, int most, Progress told) throws IOException {
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			save(address, most, out, told);
+			return out.toByteArray();
+		}
+
+		public void save(String address, int most, OutputStream to, Progress told) throws IOException {
 			URL u = new URL(address);
 			if (!u.getProtocol().equals("https")) throw new IOException("not https");
 			HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -105,15 +119,15 @@ final class Web {
 				int code = c.getResponseCode();
 				if (code != 200) throw new Refused(code);
 				InputStream in = c.getInputStream();
-				ByteArrayOutputStream out = new ByteArrayOutputStream();
 				byte[] b = new byte[16384];
-				int n;
+				int n,
+					all = 0;
 				while ((n = in.read(b)) > 0) {
-					out.write(b, 0, n);
-					if (out.size() > most) throw new IOException("too large");
-					if (told != null) told.read(out.size());
+					all += n;
+					if (all > most) throw new IOException("too large");
+					to.write(b, 0, n);
+					if (told != null) told.read(all);
 				}
-				return out.toByteArray();
 			} finally {
 				c.disconnect();
 			}
@@ -137,10 +151,17 @@ final class Web {
 		return p.getBoolean(ON, false);
 	}
 
+	/** Whether the page of pictures has something to show: a site, or a picture of the user's own. */
+	static boolean shown(SharedPreferences p) {
+		return on(p) || Memes.any(p);
+	}
+
 	/** The sources that can be asked. */
 	static List<Source> sources(SharedPreferences p) {
 		List<Source> r = new ArrayList<Source>();
-		for (Source s : Source.values()) if (s.ready(p) && p.getBoolean("gif_" + s.name(), true)) r.add(s);
+		if (Memes.any(p)) r.add(Source.MINE);
+		if (on(p)) for (Source s : Source.values())
+			if (s != Source.MINE && s.ready(p) && p.getBoolean("gif_" + s.name(), true)) r.add(s);
 		return r;
 	}
 

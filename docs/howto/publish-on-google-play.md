@@ -61,8 +61,8 @@ page for the keyboard yet: [network connections](../network-connections.md) hold
 Read in the code: a search sends its words, the user's own key for the site, the language
 and the country. Before that, the page proposes the last words written, four at most, and sends
 them only when the user starts the search. Imgflip receives no word: its list is searched on the phone.
-The words of a language chosen in the settings are one file downloaded from our release on GitHub, which learns
-the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
+The words of a language and the font of a style of emojis chosen in the settings are files downloaded from our
+releases on GitHub, which learns the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
 
 ## Permissions
 
@@ -79,12 +79,12 @@ the address of the phone as any site does, and nothing of what is typed. There i
 
 The texts are in `apps/ergoptia/src/android/store/`, French and English, in the lengths
 Google takes: title 30 signs, short description 80, full description 4,000.
-`node tools/build/android.cjs store` writes them with the name of the app, ready to paste,
+`node tools/build/android.cjs store` writes them with the name of the app, ready to paste, in `out/store`,
 and `npm run test:android-store` checks them. The app is in French only, and the English page says it.
 
-Still to make: an icon of 512 × 512 (PNG), a banner of 1024 × 500 without transparency,
-and 2 to 8 pictures of the phone, each side from 320 to 3,840 pixels and no longer
-than 2.3 times its width.
+The same command draws the icon of 512 × 512, the banner of 1024 × 500 and eight pictures of the
+phone, light and dark, for each language, from the pictures of the website:
+`npm run pictures:android` draws those again when the look changes.
 
 ## And F-Droid?
 

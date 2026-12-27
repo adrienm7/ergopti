@@ -1,23 +1,23 @@
 {app} est un clavier libre pour Android, gratuit et sans publicité.
 
-TA DISPOSITION
-• Ergopti, AZERTY, BÉPO, QWERTY et des centaines d’autres, ou la tienne depuis un fichier.
+TOUTES LES DISPOSITIONS
+• Ergopti, AZERTY, BÉPO, QWERTY et des centaines d’autres, ou une disposition personnelle depuis un fichier.
 • Un clavier Bluetooth ou USB branché au téléphone suit la même disposition.
 
 DES ABRÉVIATIONS QUI S’ÉCRIVENT EN ENTIER
-• Tape « bjr★ » : le clavier écrit « bonjour ». Les accents oubliés se corrigent pendant la frappe.
-• Tu choisis les familles d’abréviations et tu ajoutes les tiennes.
+• « bjr★ » écrit « bonjour ». Les accents oubliés se corrigent pendant la frappe.
+• Les familles d’abréviations se choisissent une à une, et chacun peut ajouter les siennes.
 
 TOUT SOUS LES DOIGTS
-• Suggestions de mots dans les langues que tu choisis.
-• Emojis avec leur recherche, historique des textes copiés, dictée, lecture à voix haute.
+• Suggestions de mots dans les langues choisies.
+• Emojis avec leur recherche et leur style au choix, historique des textes copiés, dictée, lecture à voix haute.
 • Clavier pour une main ou flottant, thèmes, couleurs, image de fond.
 • Les touches ont un nom pour les lecteurs d’écran.
 
 VIE PRIVÉE
-• Ce que tu tapes reste sur ton téléphone. Pas de compte, pas de statistiques.
-• Dans un champ de mot de passe, le clavier n’apprend rien et ne garde rien.
-• Internet ne sert qu’à chercher des GIF, si tu l’actives : les mots cherchés partent alors vers le site que tu as choisi.
-• La dictée utilise le moteur que tu choisis ; celui d’Android peut passer par Internet.
+• Ce qui est tapé reste sur le téléphone. Pas de compte, pas de statistiques.
+• Dans un champ de mot de passe, le clavier n’apprend rien. Un mot de passe copié reste une heure dans l’historique, chiffré sur le téléphone : cette durée se change ou se coupe.
+• Internet sert à télécharger les mots des langues et les styles d’emojis choisis, et à chercher des GIF si cette recherche est activée : les mots cherchés partent alors vers le site choisi.
+• La dictée utilise le moteur choisi ; celui d’Android peut passer par Internet.
 
-{app} est un logiciel libre (licence MIT). Cette version est encore une préversion : tes retours sont les bienvenus sur GitHub.
+{app} est un logiciel libre (licence MIT). Cette version est encore une préversion : les retours sont les bienvenus sur GitHub.

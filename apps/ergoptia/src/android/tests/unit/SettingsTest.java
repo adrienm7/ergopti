@@ -150,4 +150,30 @@ public class SettingsTest extends Bench {
 		k.onStartInputView(k.i, false);
 		settle();
 	}
+
+	/** What is written in a card never touches its edge, whatever the lines of the menu are made of. */
+	@Test
+	public void nothingTouchesTheEdgeOfACard() throws Exception {
+		Reglages a = Robolectric.buildActivity(Reglages.class).setup().get();
+		android.view.View all = a.getWindow().getDecorView();
+		float dp = a.getResources().getDisplayMetrics().density;
+		all.measure(
+			android.view.View.MeasureSpec.makeMeasureSpec((int) (390 * dp), android.view.View.MeasureSpec.EXACTLY),
+			android.view.View.MeasureSpec.makeMeasureSpec((int) (900 * dp), android.view.View.MeasureSpec.EXACTLY)
+		);
+		all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
+		java.util.ArrayList<android.view.View> found = new java.util.ArrayList<android.view.View>();
+		all.findViewsWithText(found, "Proposer les captures", android.view.View.FIND_VIEWS_WITH_TEXT);
+		all.findViewsWithText(found, "Format et rangées", android.view.View.FIND_VIEWS_WITH_TEXT);
+		Assert.assertEquals(2, found.size());
+		for (android.view.View t : found) {
+			int left = 0;
+			android.view.View v = t;
+			while (!v.getClipToOutline()) {
+				left += v.getLeft();
+				v = (android.view.View) v.getParent();
+			}
+			Assert.assertTrue(((android.widget.TextView) t).getText() + ": " + left, left >= 16 * dp);
+		}
+	}
 }

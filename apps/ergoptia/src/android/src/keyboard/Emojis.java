@@ -65,6 +65,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 	Emojis(Context c, final Host host, Palette colors, int width, boolean counts) {
 		super(c, colors, width);
 		this.host = host;
+		EmojiStyle.open(c);
 		this.counts = counts;
 		catalog = Emoji.catalog(c);
 		uses = new EmojiUses(Store.prefs(c));
@@ -219,6 +220,11 @@ final class Emojis extends Page implements EmojiTones.Host {
 		host.typing(search);
 		field.live(true);
 		fill();
+	}
+
+	/** The font of the emojis changed. */
+	void restyled() {
+		rows.notifyDataSetChanged();
 	}
 
 	private void browse() {

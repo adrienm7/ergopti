@@ -245,6 +245,13 @@ async function checksOptionalFile() {
 	assert.equal(older.button.href, 'https://dl.test/new.apk');
 	assert.deepEqual(said(older.button), ['Download', ' ', '2 MB']);
 
+	// A release that holds only the fonts of the emojis, the newest there is, gives no application.
+	const fonts = await optional(lacking, [
+		release(asset('emojis-noto3d.ttf', 17e6), asset('styles-license.txt', 6e3)),
+		release(asset('app.apk', 2e6))
+	]);
+	assert.equal(fonts.button.href, 'https://dl.test/app.apk');
+
 	const none = await optional(lacking, [release(), release(asset('x.zip', 1))]);
 	assert.equal(none.button.textContent, 'None yet');
 	assert.equal('href' in none.button, false);

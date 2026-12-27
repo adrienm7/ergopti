@@ -25,7 +25,9 @@ final class Backup {
 		Clavier.LEARNED,
 		PerApp.SEEN,
 		// The network is turned on by hand, on each phone.
-		Web.ON
+		Web.ON,
+		// The pictures are not in the file, so their number is not either.
+		Memes.COUNT
 	);
 
 	/** Whether a setting stays on this phone: no file holds it, and none changes it. The keys of the sites are secrets. */

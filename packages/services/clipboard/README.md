@@ -31,7 +31,7 @@ saves another's temporary text as the user's.
 
 `catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to
 what size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a
-password field, is never kept. The computers keep no history, so no driver mounts this file.
+password field, leaves after an hour unless the user chooses otherwise, and is only written encrypted. The computers keep no history, so no driver mounts this file.
 
 ## Tests
 

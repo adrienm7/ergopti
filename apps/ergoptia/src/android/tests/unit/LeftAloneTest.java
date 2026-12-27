@@ -148,8 +148,8 @@ public class LeftAloneTest extends Bench {
 		}) {
 			Tip emoji = null;
 			String said = "";
-			// Some are offered as hotstrings instead, which take the place of the word.
-			for (String word : new String[] { "chat", "banane", "robot", "guitare", "avion" }) {
+			// Some are offered as hotstrings instead, and one emoji is enough.
+			for (String word : new String[] { "chat", "banane", "robot", "girafe", "parapluie", "tortue", "maison" }) {
 				if (emoji != null) break;
 				said = "un " + word;
 				field(SENTENCES);

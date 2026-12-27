@@ -752,6 +752,11 @@
 			"files": ["{workflows}/catalog/common/steps.json"],
 			"version": 1,
 			"field": "schema_version"
+		},
+		{
+			"id": "touch-keyboard-emoji-styles",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji/styles.json"],
+			"version": 1
 		}
 	],
 	"unversioned": [

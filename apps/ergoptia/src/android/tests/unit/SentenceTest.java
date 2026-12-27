@@ -69,6 +69,174 @@ public class SentenceTest extends Bench {
 		typed("bon cœur ", "bon cœur ");
 	}
 
+	/** Two words after it tell what one alone did not; the word between stays, and Backspace gives everything back. */
+	@Test
+	public void theSecondWordAfterTellsMore() throws Exception {
+		open();
+		typed("Quelle et la ", "Quelle et la ");
+		typed("Quelle et la plus ", "Quelle est la plus ");
+		k.back();
+		eq("Quelle et la plus ");
+		typed("Je paye par carte ", "Je paye par carte ");
+	}
+
+	/** « ; » is on the key of « , », beside « j »: the letter missed is known once the next word is. */
+	@Test
+	public void aSignInThePlaceOfALetterIsThatLetter() throws Exception {
+		open();
+		typed(";e ", ";e ");
+		typed(";e suis ", "Je suis ");
+		typed(",e suis ", "Je suis ");
+		// Typed with fingers, the place where they fell is known for the word before too.
+		k.f.e.clear();
+		field();
+		letters(",e");
+		k.value(" ");
+		letters("suis");
+		k.value(" ");
+		eq("Je suis ");
+		k.back();
+		eq(",e suis ");
+		write(",e suis ");
+		eq(",e suis ,e suis ");
+		// Shift writes the sign after its French space, which goes with it.
+		k.f.e.clear();
+		field();
+		k.value("\u202f;");
+		write("e suis ");
+		eq("Je suis ");
+		k.back();
+		eq("\u202f;e suis ");
+		Assert.assertFalse("a sign is never learned as a word", k.learned().owns(";e"));
+	}
+
+	/** The sign ended a word that was corrected at once; signs meant, codes and addresses stay. */
+	@Test
+	public void aSignThatWasMeantStays() throws Exception {
+		open();
+		typed("oui,merci beaucoup ", "oui,merci beaucoup ");
+		typed("la version 3.5 est là ", "la version 3.5 est là ");
+		typed("un fichier mp3 et du covid19 ", "un fichier mp3 et du covid19 ");
+		k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI;
+		typed(";e suis ", ";e suis ");
+	}
+
+	/** The comma missed for the letter beside it. */
+	@Test
+	public void aLetterInThePlaceOfTheCommaIsTheComma() throws Exception {
+		open();
+		typed("demainj je viens ", "demain, je viens ");
+		typed("demainj ", "demain, ");
+		k.back();
+		eq("demainj ");
+	}
+
+	/** Shift is beside « é » here: a finger that fell on its edge inside a word wanted the letter. */
+	@Test
+	public void aTouchOnShiftIsTheLetterBesideIt() throws Exception {
+		open();
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("pr");
+		slip(Board.SHIFT, "KeyZ");
+		letters("sentation");
+		k.value(" ");
+		letters("est");
+		k.value(" ");
+		eq("une présentation est ");
+		// Twice at once it was meant, or taken back; and what is erased takes its touch along.
+		for (boolean erased : new boolean[] { false, true }) {
+			k.f.e.clear();
+			field();
+			write("une ");
+			letters("pr");
+			slip(Board.SHIFT, "KeyZ");
+			if (erased) for (int i = 0; i < 2; i++) tap(Board.BACK, null);
+			else slip(Board.SHIFT, "KeyZ");
+			v.shift = 0;
+			letters(erased ? "prsentation" : "sentation");
+			k.value(" ");
+			Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith("entation "));
+		}
+		// In the middle of the key it was meant.
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("pr");
+		tap(Board.SHIFT, null);
+		letters("sentation");
+		k.value(" ");
+		letters("est");
+		k.value(" ");
+		eq("une prSentation est ");
+	}
+
+	/** Backspace, under « x » on the columns of a Kinesis, took the letter before away where that one was meant. */
+	@Test
+	public void aTouchOnBackspaceIsTheLetterBesideIt() throws Exception {
+		open();
+		Store.prefs(k).edit().putString("shapeFold", "kinesis_advantage").commit();
+		Store.choose(k, "qwerty");
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
+		lay();
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("conne");
+		slip(Board.BACK, codeOf("x"));
+		eq("une conn");
+		letters("ion");
+		k.value(" ");
+		letters("est");
+		k.value(" ");
+		eq("une connexion est ");
+		// Twice, the letters had to go.
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("conner");
+		slip(Board.BACK, codeOf("x"));
+		slip(Board.BACK, codeOf("x"));
+		letters("ion");
+		k.value(" ");
+		letters("est");
+		k.value(" ");
+		Assert.assertFalse(k.f.e.toString(), k.f.e.toString().contains("connexion"));
+	}
+
+	private String codeOf(String letter) throws Exception {
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == Board.CHAR && letter.equals(((Layout) g("layout")).at(q.code, 0))) return q.code;
+		throw new IllegalArgumentException("no key for " + letter);
+	}
+
+	private void letters(String all) throws Exception {
+		for (char c : all.toCharArray()) {
+			v.shift = Character.isUpperCase(c) ? 1 : v.shift;
+			tap(Board.CHAR, codeOf(String.valueOf(c)));
+		}
+	}
+
+	/** Presses a key at its point the nearest to another one. */
+	private void slip(int kind, String beside) throws Exception {
+		float unit = (float) g("unit"),
+			row = (float) g("rowH");
+		float[] to = at(Board.CHAR, beside);
+		for (Board.Key q : ((Board) g("board")).keys) {
+			if (q.kind != kind) continue;
+			float left = (float) g("side") + q.x * unit,
+				top = (float) g("keysTop") + q.y * row,
+				x = Math.max(left + unit * .05f, Math.min(to[0], left + (q.w - .05f) * unit)),
+				y = Math.max(top + row * .05f, Math.min(to[1], top + (q.h - .05f) * row));
+			ev(0, x, y);
+			ev(1, x, y);
+			lay();
+			return;
+		}
+		throw new IllegalArgumentException("no key " + kind);
+	}
+
 	/** A word sent away does not come back by joining its halves. */
 	@Test
 	public void aWordSentAwayIsNotJoined() throws Exception {
@@ -102,6 +270,49 @@ public class SentenceTest extends Bench {
 		typed("j'ai manger ce soir.", "j’ai mangé ce soir.");
 		typed("j’ai manger.", "j’ai mangé.");
 		typed("bon jour ", "bonjour ");
+	}
+
+	/** Enter ends the sentence as a period does, before it sends or goes to the next line; Backspace gives the word back. */
+	@Test
+	public void enterCorrectsTheLastWord() throws Exception {
+		open();
+		int[][] fields = {
+			{
+				android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+				android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION,
+			},
+			{ 0, android.view.inputmethod.EditorInfo.IME_ACTION_SEND },
+		};
+		java.util.Iterator<String> verbs = java.util.Arrays.asList("manger", "regarder", "terminer", "demander").iterator();
+		for (int[] f : fields) {
+			String line = f[0] == 0 ? "" : "\n";
+			k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT | f[0];
+			k.i.imeOptions = f[1];
+			for (String gap : new String[] { "", " " }) {
+				// A word given back stays from then on: each time another one.
+				String verb = verbs.next(),
+					stem = verb.substring(0, verb.length() - 2);
+				k.f.e.clear();
+				field();
+				write("j’ai " + verb + gap);
+				k.enter();
+				eq("j’ai " + stem + "é" + gap + line);
+				k.back();
+				eq("j’ai " + verb + gap + line);
+			}
+			k.f.e.clear();
+			field();
+			write("je vais trouver");
+			k.enter();
+			eq("je vais trouver" + line);
+			Store.prefs(k).edit().putBoolean(Clavier.CORRECT_SENT, false).commit();
+			k.f.e.clear();
+			field();
+			write("j’ai trouver");
+			k.enter();
+			eq("j’ai trouver" + line);
+			Store.prefs(k).edit().putBoolean(Clavier.CORRECT_SENT, true).commit();
+		}
 	}
 
 	/** A word given back stays, whatever the sentence. */
