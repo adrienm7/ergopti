@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/src/core/KeyboardModel.swift
 
+import ErgoptiDictionary
 import Foundation
 
 /// A layer the user opens for one key, or keeps.
@@ -74,6 +75,7 @@ public final class KeyboardModel {
 		typist.options.tips = settings.number("tips")
 		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
 		typist.options.hasSpaceAfterStar = settings.flag("starSpace")
+		typist.options.correctsBeforeEnter = settings.flag("correctSend")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
@@ -204,6 +206,35 @@ public final class KeyboardModel {
 
 	// ======= Touches =======
 
+	/// The height of a row for the width of a key, as drawn: distances are measured in widths.
+	public var ratio: Float = 1
+	/// The part of a key, from its middle, that a finger aiming at it seldom leaves.
+	private static let aimed: Float = 0.3
+
+	private func scaled(_ touch: (x: Float, y: Float)) -> (x: Float, y: Float) { (touch.x, touch.y * ratio) }
+
+	/// Where a finger fell when it was near the edge of a key, and may have been for the one beside.
+	private func edge(_ key: Key, _ touch: (x: Float, y: Float)?) -> (x: Float, y: Float)? {
+		guard let touch else { return nil }
+		let isAimed = abs(touch.x - key.x - key.width / 2) <= KeyboardModel.aimed * key.width
+			&& abs(touch.y - key.y - key.height / 2) <= KeyboardModel.aimed * key.height
+		return isAimed ? nil : scaled(touch)
+	}
+
+	/// The keys that write one character, in key widths, for what is measured from them.
+	public var neighbours: [KeyNeighbours.Key] {
+		func single(_ value: String?) -> UInt16? { value?.utf16.count == 1 ? value!.utf16.first : nil }
+		return board.keys.compactMap { key in
+			let value = key.kind == .space ? " " : key.text ?? key.code.flatMap { typist.layout.value($0, []) }
+			guard let letter = single(value) else { return nil }
+			// « ; » after its space, on the key of « , ».
+			let shifted = key.code.flatMap { typist.layout.value($0, .shift) }
+			let sign = shifted.flatMap { Layout.deadKey($0) == nil ? $0.unicodeScalars.last : nil }.flatMap { $0.isLetter ? nil : single(String($0)) }
+			return KeyNeighbours.Key(letter: letter, left: key.x, top: key.y * ratio, width: key.width, height: key.height * ratio)
+				.typing(sign.map { [$0] } ?? [])
+		}
+	}
+
 	/// A key was pressed.
 	/// - Parameters:
 	///   - level: The layer a slide or a long press opened for this key.
@@ -214,16 +245,18 @@ public final class KeyboardModel {
 		switch key.kind {
 		case .character, .text:
 			guard let value = key.text ?? key.code.flatMap({ typist.layout.value($0, level ?? self.level) }) else { return nil }
-			// Only a letter as the key shows it says where the finger aimed.
-			typist.type(value, touch: value == key.code.flatMap { typist.layout.value($0, []) } ? touch : nil)
+			// Only what the key writes alone or with Shift says where the finger aimed.
+			let isOwn = [[], .shift].contains(level ?? self.level)
+			typist.type(value, touch: isOwn ? touch.map(scaled) : nil)
 		case .space: typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
 		case .star: typist.type(Hotstrings.magic)
 		case .tab: typist.type("\t")
 		case .enter: typist.enter()
-		case .back: typist.back()
+		case .back: typist.back(edge: edge(key, touch))
 		case .word: typist.backWord()
 		case .shift:
 			if shift == .off, typist.recase(isHeld: false) { return nil }
+			if let edge = edge(key, touch) { typist.slip(x: edge.x, y: edge.y) }
 			let isDouble = shiftPressed.map { time - $0 < KeyboardModel.lockSeconds } ?? false
 			shift = shift == .locked ? .off : isDouble ? .locked : shift == .once ? .off : .once
 			shiftPressed = time

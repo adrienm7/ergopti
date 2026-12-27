@@ -150,6 +150,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		return CGSize(width: area.width / CGFloat(model.board.width), height: area.height / CGFloat(model.board.height))
 	}
 
+	/// The height of a row for the width of a key.
+	var ratio: Float { bounds.isEmpty ? 1 : Float(unit.height / unit.width) }
+
 	private func frame(_ key: Key) -> CGRect {
 		let (unit, area) = (unit, area)
 		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.

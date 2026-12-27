@@ -279,11 +279,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.
 	private func placeWords() {
 		guard model.page == .letters else { return }
-		words.place(model.board.keys.compactMap { key in
-			let letter = key.kind == .space ? " " : key.code.flatMap { model.typist.layout.value($0, []) }
-			guard let letter, letter.utf16.count == 1 else { return nil }
-			return .init(letter: letter.utf16.first!, left: key.x, top: key.y, width: key.width, height: key.height)
-		})
+		model.ratio = keys.ratio
+		words.place(model.neighbours)
 	}
 
 	// ======= Keys =======

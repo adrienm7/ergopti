@@ -5,10 +5,8 @@ import Foundation
 
 /// The words the keyboard expects: which come next, which letter follows, and
 /// what a finished word should have been. The decisions are those of the shared
-/// engine; this remembers where the fingers fell on the word being typed.
+/// engine; Fingers.swift remembers where the fingers fell on the word being typed.
 public final class WordService {
-	/// The longest word whose touches are kept.
-	private static let longest = 40
 
 	/// What is known of what follows a finished word.
 	public enum Following {
@@ -35,11 +33,7 @@ public final class WordService {
 	private let strength: Strength
 	/// Whether French is among the languages the user writes.
 	let writesFrench: Bool
-	/// The letters just typed on the keys, and where each finger fell.
-	private var touched: [(letter: UInt16, touch: WordEngine.Touch)] = []
-	/// Where they fell for the last words, which the next one may still correct, the last one first.
-	private var earlier: [(word: Units, touches: [WordEngine.Touch])] = []
-	private static let mostEarlier = 4
+	private var fingers = Fingers()
 
 	/// - Parameters:
 	///   - charset: The content of charset.txt.
@@ -166,14 +160,16 @@ public final class WordService {
 
 	/// What a finished word should have been, or nil.
 	public func correct(_ before: String, next: Following = .open) -> String? {
-		let context = context(before)
 		// Nobody types « œ » by mistake.
 		if WordService.isJoined(word(before)) { return unmixed(word(before)) }
+		let typed = context(before).typed
+		let fell = fingers.fell(typed)
+		let context = context(WordService.ending(before, typed, with: fell.meant(typed)))
 		guard let next = told(next),
-			let made = engine.correct(context, next: next, strength, touches: touches(context.typed))
+			let made = engine.correct(context, next: next, strength, touches: fell.touches, strays: fell.strays)
 		else { return nil }
-		// A word left before its end is not a longer way to write a shorter one.
-		if made.text.utf16.count < context.typed.count {
+		// A word left before its end is not a longer way to write a shorter one; the comma given back is no letter of it.
+		if made.text.utf16.count - (made.text.hasSuffix(",") ? 1 : 0) < context.typed.count {
 			let start = letters.toLower(context.typed).map(letters.fold) ?? []
 			let isBegun = engine.suggest(context, strength).contains {
 				(letters.toLower(WordService.units($0.text)).map(letters.fold) ?? []).starts(with: start)
@@ -183,14 +179,37 @@ public final class WordService {
 		return written(made.text, before)
 	}
 
+	/// A text with other letters at its end.
+	private static func ending(_ text: String, _ typed: Units, with meant: Units) -> String {
+		meant == typed ? text : String(decoding: Array(apart(text).utf16.dropLast(typed.count)) + meant, as: UTF16.self)
+	}
+
 	/// What the word that ends a text should have been, now that the word after it is known; or nil.
-	/// - Parameter typed: What the keys wrote there, which a correction may have changed since.
-	public func correct(_ before: String, typed: String, next: Following) -> String? {
-		guard !WordService.isJoined(typed), let next = told(next) else { return nil }
+	/// - Parameters:
+	///   - typed: What the keys wrote there, which a correction may have changed since.
+	///   - beyond: The word after the next one, for a word left as it was typed.
+	public func correct(_ before: String, typed: String, next: Following, beyond: Following = .open) -> String? {
+		guard !WordService.isJoined(typed), let next = told(next), next != nil else { return nil }
 		let text = String(before.unicodeScalars.dropLast(word(before).unicodeScalars.count)) + typed
-		let context = context(text)
-		let touches = earlier.first { $0.word == context.typed }?.touches
-		return engine.correct(context, next: next, strength, touches: touches).map { written($0.text, text) }
+		let last = context(text).typed
+		let fell = fingers.fellBefore(last)
+		let context = context(WordService.ending(text, last, with: fell.meant(last)))
+		return engine.correct(
+			context, next: next, beyond: told(beyond) ?? nil, strength, touches: fell.touches, strays: fell.strays
+		).map { written($0.text, text) }
+	}
+
+	/// What letters should have been when a finger missed one of them for the sign or the digit beside it, « ;e » for « Je »;
+	/// or nil.
+	/// - Parameters:
+	///   - before: The text up to the last space.
+	///   - typed: What the keys wrote since.
+	func mended(_ before: String, typed: String, next: Following) -> String? {
+		guard !WordService.isJoined(typed), let next = told(next) else { return nil }
+		let letters = WordService.units(typed)
+		let touches = fingers.fell(letters).touches ?? fingers.fellBefore(letters).touches
+		return engine.mend(WordService.apart(before) + typed, next: next, strength, touches: touches)
+			.map { written($0.text, before + typed) }
 	}
 
 	/// The one word that a space cut in two at the end of a text, with the capital of its first part; or nil.
@@ -263,24 +282,15 @@ public final class WordService {
 
 	/// A letter was typed by a finger that fell there, in key widths.
 	public func touch(_ letter: String, x: Float, y: Float) {
-		guard letter.utf16.count == 1 else { return lift() }
-		if touched.count == WordService.longest { lift() }
-		touched.append((letter.utf16.first!, .init(x: x, y: y)))
+		letter.utf16.count == 1 ? fingers.touch(letter.utf16.first!, x: x, y: y) : fingers.lift()
 	}
 
-	/// The last letter was erased.
-	public func erase() { _ = touched.popLast() }
+	/// The last letter was erased, by a finger that fell there when it was near the edge of Backspace.
+	public func erase(edge: (x: Float, y: Float)? = nil) { fingers.erase(edge: edge) }
+
+	/// Shift was tapped by a finger that fell there, near its edge: a second tap at once says that it was meant.
+	public func slip(x: Float, y: Float) { fingers.slip(x: x, y: y) }
 
 	/// The next letters begin another word.
-	public func lift() {
-		if touched.isEmpty { return }
-		earlier = Array(([(touched.map(\.letter), touched.map(\.touch))] + earlier).prefix(WordService.mostEarlier))
-		touched = []
-	}
-
-	/// Where the fingers fell for a word, or nil when it was not typed letter by letter on the keys.
-	private func touches(_ word: Units) -> [WordEngine.Touch]? {
-		let last = touched.suffix(word.count)
-		return !word.isEmpty && last.map(\.letter) == word ? last.map(\.touch) : nil
-	}
+	public func lift() { fingers.lift() }
 }

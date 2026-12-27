@@ -112,6 +112,7 @@ rows = [
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
+	{ id = "correctSend" },
 	{ id = "wordsBold" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
@@ -160,6 +161,10 @@ gifSafe = "see gifs"
 
 [skipped.later]
 # Possible, and not written yet.
+barMore = "the bar scrolls, and its buttons stand there without offers"
+tipGapAsKeys = "the margins around the offers"
+tipGap = "see tipGapAsKeys"
+"slot:emojiStyle" = "other drawings of the emojis; other applications would show those of iOS"
 momentary = "keeping a layer while its key is held"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
