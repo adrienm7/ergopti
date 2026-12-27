@@ -79,10 +79,10 @@ Test("capsword state: a CapsWord that ends while its light goes on leaves it off
 
 _STI_TrayOfASecondLayerKey() {
 	global LayerEnabled
-	Tray := "Ergoptia", Second := 0, Saved := _NavLayerIndicator.Owner
+	Tray := "before the layer", Second := 0, Saved := _NavLayerIndicator.Owner
 	Write(Text) {
 		Tray := Text
-		if (Text == "Ergoptia")
+		if (Text == "before the layer")
 			Second.Step()
 		return true
 	}
@@ -100,7 +100,7 @@ _STI_TrayOfASecondLayerKey() {
 		Second.Finish()
 		AssertEqual("Layer", Tray, "the second key holds the layer")
 		Turn(false)
-		AssertEqual("Ergoptia", Tray, "and gives the tray back when it goes up")
+		AssertEqual("before the layer", Tray, "and gives the tray back when it goes up")
 	}
 	_NavLayerIndicator.Owner := 0
 	try
