@@ -151,6 +151,17 @@ for (const row of rows) {
 	if (row.type === 'slider')
 		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
 }
+for (const { id, slot, more } of rows)
+	assert.ok(
+		more === undefined || (more === true && !slot),
+		`${id ?? slot}: more is true, or absent`
+	);
+assert.ok(
+	Object.values(pages).every((sections) =>
+		sections.some((section) => section.rows.some((row) => !row.more))
+	),
+	'a page would open empty'
+);
 for (const { when } of [...rows, ...Object.values(pages).flat()])
 	if (when)
 		assert.ok(

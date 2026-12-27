@@ -117,9 +117,7 @@ public final class Reglages
 		PHOTOS = 2,
 		CONTACTS = 7,
 		MICRO = 3,
-		LAYOUT = 4,
-		SAVE = 5,
-		RESTORE = 6;
+		LAYOUT = 4;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -149,6 +147,14 @@ public final class Reglages
 	private UndoBar undo;
 	private TryField tried;
 	private WordsPage words;
+	private SearchBox search;
+	private BackupPage backup;
+	/** Whether every page shows all its lines from the start. */
+	static final String ALL = "allSettings";
+	/** The pages whose other lines were asked for. */
+	private final java.util.Set<Integer> whole = new java.util.HashSet<Integer>();
+	/** The line the search opened, until its page is drawn. */
+	private Finder.Aim aim;
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
@@ -170,7 +176,18 @@ public final class Reglages
 			rest = wide ? all - left : all;
 		menu = column(left);
 		menus = new ScrollView(this);
-		menus.addView(menu);
+		LinearLayout holder = new LinearLayout(this),
+			top = column(left);
+		holder.setOrientation(LinearLayout.VERTICAL);
+		top.setPadding(top.getPaddingLeft(), 0, top.getPaddingRight(), 0);
+		holder.addView(top);
+		holder.addView(menu);
+		menus.addView(holder);
+		ui.begin(top);
+		TextView name = ui.text(label(), 24, ui.ink, true);
+		name.setPadding(ui.px(6), ui.px(18), ui.px(6), ui.px(4));
+		ui.put(name);
+		search = new SearchBox(ui, searched());
 		body = column(rest);
 		scroll = new ScrollView(this);
 		scroll.addView(body);
@@ -247,6 +264,7 @@ public final class Reglages
 				}
 			}
 		);
+		backup = new BackupPage(ui, undo, whole());
 		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
@@ -265,6 +283,28 @@ public final class Reglages
 		setContentView(root);
 		show(page);
 		choose(getIntent());
+		backup.tell();
+	}
+
+	/** What the page of the backup asks of this one. */
+	private BackupPage.Host whole() {
+		return new BackupPage.Host() {
+			public void again() {
+				recreate();
+			}
+
+			public byte[] read(Uri u) throws IOException {
+				return Reglages.this.read(u);
+			}
+
+			public KeyboardView.Host picture() {
+				return Reglages.this;
+			}
+
+			public Mode mode() {
+				return Mode.now(prefs, wide);
+			}
+		};
 	}
 
 	/** What stays at the bottom of every page: what can be taken back, the field to try, and the button of the picture. */
@@ -334,11 +374,20 @@ public final class Reglages
 
 	/** Whether Back stays in the settings, rather than returning to the application before. */
 	private boolean inside() {
-		return (page == APPS && only != null) || (!wide && page != MENU);
+		return looking() || (page == APPS && only != null) || (!wide && page != MENU);
 	}
 
-	/** One level up: from one application to all of them, from a page to the menu. */
+	/** Whether the search stands in the place of the menu now. */
+	private boolean looking() {
+		return (wide || page == MENU) && search.on();
+	}
+
+	/** One level up: from what the search found to the menu, from one application to all of them, from a page to the menu. */
 	private void up() {
+		if (looking()) {
+			search.clear();
+			return;
+		}
 		boolean one = page == APPS && only != null;
 		only = null;
 		show(one ? APPS : MENU);
@@ -415,6 +464,129 @@ public final class Reglages
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
 		if (both) states();
+		settings.whole = prefs.getBoolean(ALL, false) || whole.contains(i);
+		settings.left = 0;
+		ui.lines = aim;
+		content(i);
+		ui.lines = null;
+		final View target = aim == null ? null : aim.found;
+		aim = null;
+		if (settings.left > 0) more(i, settings.left);
+		scroll.post(
+			new Runnable() {
+				public void run() {
+					if (target == null) scroll.scrollTo(0, same ? at : 0);
+					else point(target);
+				}
+			}
+		);
+	}
+
+	/** Opens the lines most people never change. */
+	private void more(final int i, int left) {
+		ui.begin(body);
+		ui.button(
+			"Plus de réglages (" + left + ")",
+			false,
+			new Act() {
+				void run() {
+					whole.add(i);
+					show(i);
+				}
+			}
+		);
+	}
+
+	/** How long a line found stays colored. */
+	private static final int POINTED_MS = 2500;
+
+	/** Brings a line in sight and colors it for a moment, for who comes from the search. */
+	private void point(final View v) {
+		android.graphics.Rect r = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
+		// The page may have been drawn again since.
+		if (!v.isAttachedToWindow()) return;
+		scroll.offsetDescendantRectToMyCoords(v, r);
+		scroll.scrollTo(0, Math.max(0, r.top - scroll.getHeight() / 4));
+		final android.graphics.drawable.Drawable was = v.getBackground();
+		v.setBackground(Ui.shape(ui.soft, ui.px(8)));
+		v.postDelayed(
+			new Runnable() {
+				public void run() {
+					v.setBackground(was);
+				}
+			},
+			POINTED_MS
+		);
+		v.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+	}
+
+	/** What the search asks of the pages. */
+	private SearchBox.Host searched() {
+		return new SearchBox.Host() {
+			public boolean read(Finder into, int i) {
+				if (i >= PAGES.length) return false;
+				unseen(i, into.reading(i, PAGES[i]));
+				return true;
+			}
+
+			public String title(int i) {
+				return PAGES[i];
+			}
+
+			public String icon(int i) {
+				return PAGE_ICONS[i];
+			}
+
+			public void open(Finder.Line l) {
+				ime().hideSoftInputFromWindow(menus.getWindowToken(), 0);
+				if (!reached(l)) {
+					// It is one of the lines the page keeps for later.
+					whole.add(l.page);
+					reached(l);
+				}
+			}
+
+			private boolean reached(Finder.Line l) {
+				Finder.Aim to = new Finder.Aim(l);
+				aim = to;
+				show(l.page);
+				return to.found != null;
+			}
+
+			public void searching(boolean on) {
+				menu.setVisibility(on ? View.GONE : View.VISIBLE);
+				takeBack();
+			}
+		};
+	}
+
+	/** Draws a page nobody sees, for the search to read its lines; the one in sight keeps all it holds. */
+	private void unseen(int i, Finder.Listener lines) {
+		LinearLayout seen = body;
+		Runnable changed = Languages.changed;
+		String one = only;
+		WordsPage list = words;
+		boolean every = settings.whole;
+		body = column(0);
+		only = null;
+		words = new WordsPage(ui, undo, null);
+		ui.begin(body);
+		ui.lines = lines;
+		settings.whole = true;
+		try {
+			content(i);
+		} finally {
+			ui.lines = null;
+			settings.whole = every;
+			words = list;
+			only = one;
+			Languages.changed = changed;
+			body = seen;
+			ui.begin(body);
+		}
+	}
+
+	private void content(int i) {
 		switch (i) {
 			case LAYOUTS:
 				layouts();
@@ -462,7 +634,7 @@ public final class Reglages
 				voices();
 				break;
 			case BACKUP:
-				backup();
+				backup.draw();
 				break;
 			case APPS:
 				apps();
@@ -480,13 +652,6 @@ public final class Reglages
 				privacy();
 				break;
 		}
-		scroll.post(
-			new Runnable() {
-				public void run() {
-					scroll.scrollTo(0, same ? at : 0);
-				}
-			}
-		);
 	}
 
 	private void picture() {
@@ -524,9 +689,6 @@ public final class Reglages
 	private void menu() {
 		menu.removeAllViews();
 		ui.begin(menu);
-		TextView t = ui.text(label(), 24, ui.ink, true);
-		t.setPadding(ui.px(6), ui.px(18), ui.px(6), 0);
-		ui.put(t);
 		boolean on = false;
 		for (InputMethodInfo i : ime().getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
 		String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
@@ -609,7 +771,7 @@ public final class Reglages
 		entry(CLIPS, "Historique, dernière capture");
 		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
-		entry(BACKUP, "Exporter, importer, remettre d’origine");
+		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
 		ui.link(
@@ -650,6 +812,12 @@ public final class Reglages
 					picture();
 				}
 			}
+		);
+		ui.toggle(
+			"Toujours tous les réglages",
+			"Sinon, chaque page montre les plus utiles, puis « Plus de réglages »",
+			ALL,
+			false
 		);
 	}
 
@@ -785,7 +953,10 @@ public final class Reglages
 			"digits" + e,
 			mode.digits(prefs)
 		);
-		if (compact) follow(
+		boolean every = settings.whole;
+		for (String k : new String[] { "zero", "beyond", "edge", "middle" }) every |= prefs.contains(k + e);
+		if (compact && !every) settings.left += 4;
+		if (compact && every) follow(
 			"À droite du 0",
 			"Chaque chiffre garde alors la largeur d’une touche",
 			"zero",
@@ -805,7 +976,7 @@ public final class Reglages
 			mode.last(prefs),
 			null
 		);
-		if (compact) {
+		if (compact && every) {
 			follow(
 				"Une colonne de plus à droite",
 				"Après les dernières lettres",
@@ -1239,6 +1410,7 @@ public final class Reglages
 			all.add(tile);
 		}
 		grid(all, 3, ui.px(76));
+		ui.known("Thème", Palette.THEME_NAMES, ui.column());
 	}
 
 	/** The accents to try. */
@@ -1264,6 +1436,7 @@ public final class Reglages
 			all.add(b);
 		}
 		grid(all, 5, ui.px(48));
+		ui.known("Couleur d’accent", Palette.ACCENT_NAMES, ui.column());
 	}
 
 	private void presets() {
@@ -2099,62 +2272,6 @@ public final class Reglages
 		settings.draw(mode, "voice");
 	}
 
-	private void backup() {
-		ui.card("Sauvegarde");
-		ui.link(
-			"Exporter les réglages",
-			"Réglages, hotstrings et dispositions importées ; ni textes copiés, ni image de fond",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(
-						new Intent(Intent.ACTION_CREATE_DOCUMENT)
-							.addCategory(Intent.CATEGORY_OPENABLE)
-							.setType("application/json")
-							.putExtra(Intent.EXTRA_TITLE, "reglages-clavier.json"),
-						SAVE
-					);
-				}
-			}
-		);
-		ui.link(
-			"Importer des réglages",
-			"Remplace ceux d’aujourd’hui",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(document("*/*"), RESTORE);
-				}
-			}
-		);
-		ui.link(
-			"Tout remettre d’origine",
-			"",
-			"",
-			new Act() {
-				void run() {
-					new AlertDialog.Builder(Reglages.this)
-						.setTitle("Tout remettre d’origine ?")
-						.setMessage("Les réglages, les touches changées et les hotstrings personnelles seront effacés.")
-						.setNegativeButton("Annuler", null)
-						.setPositiveButton(
-							"Effacer",
-							new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface d, int w) {
-									prefs.edit().clear().apply();
-									Memes.recount(Reglages.this);
-									Aims.forget(Reglages.this);
-									Fond.file(Reglages.this).delete();
-									recreate();
-								}
-							}
-						)
-						.show();
-				}
-			}
-		);
-	}
-
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
@@ -2245,27 +2362,7 @@ public final class Reglages
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
-			else if (words.chosen(q, d.getData())) return;
-			else if (q == RESTORE) {
-				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
-				ui.say(
-					"Réglages importés" +
-						(left == 0
-							? ""
-							: left == 1
-								? ", sauf 1 que cette version ne connaît pas"
-								: ", sauf " + left + " que cette version ne connaît pas")
-				);
-			} else if (q == SAVE) {
-				OutputStream o = getContentResolver().openOutputStream(d.getData());
-				if (o == null) throw new IOException("fichier inaccessible");
-				try {
-					o.write(Backup.write(this).getBytes("UTF-8"));
-				} finally {
-					o.close();
-				}
-				ui.say("Réglages exportés");
-			}
+			else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
 			show(page);
 		} catch (IOException e) {
 			ui.say("Rien n’a changé : " + e.getMessage());
@@ -2329,6 +2426,7 @@ public final class Reglages
 
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
 		redraw();
 	}
