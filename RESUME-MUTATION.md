@@ -54,7 +54,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
 - `keyboard-macos-engine` pushed `285ffd3e7c` (62 commits): waiting for its author to say whether it is final. `keyboard-macos-runtime` told to check against it.
-- Orchestrator at 02:24: its push runs again after a full disk; next `ci-green-3` (26 commits), then `site-phone-2`, `packages-wave-2`.
+- dev is `0e16aa8071` since 02:52 (Windows pause fixed). Next push: `ci-green-3` of the orchestrator, then my first batch.
 - `keyboard-macos-engine`: `285ffd3e7c` is not final; two pushes follow, then three independent agents try to refute its 738 equivalents, and the complete run takes hours. Seven bug fixes.
 - « Purger » at 02:29: Windows feature commits in the second hook run (`d8f991c05c`), macOS refused once (new check `test-metrics-web-recorder.cjs` missing from `check-scans.json`), being redone on its branch: take dev's side of that file at integration, then `npm run record:check-scans`. Measure not started. The try list for a real Mac and Windows is in the lot pages (local).
 - **`tools-build-python-b`: finished, read and accepted for dev, `ba55f27837`** (99.99 %, one mutant pins the hash of an upstream file). At integration: ordinal of `ai-and-network/suite.json`, one `package.json` alias, dev's side of `check-scans.json` then record again. Its container takes `tools-diagnostics-rest`.
