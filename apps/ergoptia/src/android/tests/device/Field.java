@@ -3,6 +3,7 @@ package probe;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 /** An application of its own with one field, the same on every Android; it says what the field holds. */
@@ -25,6 +26,8 @@ public final class Field extends Activity {
 			new Answers.Source() {
 				public String answer(String what) {
 					if ("clear".equals(what)) field.setText("");
+					// What a touch on the field asks: an old Android forgets it while the keyboard is still starting.
+					if ("show".equals(what)) getSystemService(InputMethodManager.class).showSoftInput(field, 0);
 					return field.getText().toString();
 				}
 			}

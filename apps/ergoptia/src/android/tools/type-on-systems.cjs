@@ -152,12 +152,25 @@ function keep(name) {
 
 const openField = () => shell('am', 'start', '-W', '-n', `${APP}.probe/probe.Field`);
 
+/** Turns the screen. */
+function turnTo(api, { rotation }) {
+	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
+	else shell('settings', 'put', 'system', 'user_rotation', rotation);
+}
+
+/** What the keyboard's window holds, after asking for the keyboard while it is not there. */
+function shown() {
+	const state = look();
+	if (!state) ask('FIELD', 'show');
+	return state;
+}
+
 /** Closes the keyboard and opens it again. */
 function reopen() {
 	shell('input', 'keyevent', 'KEYCODE_HOME');
 	until('The closed keyboard', () => !look());
 	openField();
-	until('The keyboard opened again', look);
+	until('The keyboard opened again', shown);
 	sleep(SETTLE_MS);
 }
 
@@ -197,11 +210,10 @@ function measure(api, mode, turn) {
 	const problems = [];
 	const row = { name, problems, tries: [] };
 	try {
-		if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', turn.rotation);
-		else shell('settings', 'put', 'system', 'user_rotation', turn.rotation);
+		turnTo(api, turn);
 		openField();
 		until(`The screen ${turn.name}`, () => {
-			const state = look();
+			const state = shown();
 			return state && turn.turned(state.screen);
 		});
 		sleep(SETTLE_MS);
@@ -246,10 +258,13 @@ function start(install, folder) {
 	for (const other of Phone.keyboards().filter((id) => id !== SERVICE))
 		shell('ime', 'enable', other);
 	Phone.choose();
+	// The emulated phone has keys of its own: a recent Android would then show no keyboard
+	shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1');
 	shell('settings', 'put', 'system', 'accelerometer_rotation', '0');
+	turnTo(Number(shell('getprop', 'ro.build.version.sdk')), TURNS[0]);
 	openField();
 	try {
-		return until('The keyboard', look);
+		return until('The keyboard', shown);
 	} catch (error) {
 		console.log(`The probe says: ${ask('KEYBOARD', 'state')?.slice(0, 2000)}`);
 		Phone.keepWhy(folder, logged);
@@ -273,6 +288,8 @@ function main() {
 			console.log(JSON.stringify(row, null, '\t'));
 		}
 	}
+	// The next test finds the phone upright
+	turnTo(api, TURNS[0]);
 	const log = logged();
 	fs.writeFileSync(path.join(SYSTEMS, 'logcat.txt'), log);
 	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
