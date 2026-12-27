@@ -168,7 +168,7 @@ _SFI_Catalogue() {
 		return [_SFI_Entry("autocorrection"), _SFI_Entry("ext:old:words", "old.toml", false, "old"),
 			_SFI_Entry("personal:main", "main.toml", true)]
 	}
-	Scan(_This, Roots) => Roots == "the roots" ? [{ id: "sample", toml_files: [
+	Scan(_This, Roots, *) => Roots == "the roots" ? [{ id: "sample", toml_files: [
 		{ category: "ext:sample:words", path: "words.toml" }, { category: "ext:sample:names", path: "names.toml" }] }] : []
 	Ports := Map(_HCW_BuildCategoryList, Build, HotstringExtensions_Scan, Scan,
 		_HotstringExtensions_CurrentRoots, (*) => "the roots")

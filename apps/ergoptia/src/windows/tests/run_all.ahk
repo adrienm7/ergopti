@@ -1028,6 +1028,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
 #Include unit/settings/engine/persistence/test_typed_transactions.ahk
 #Include unit/settings/engine/persistence/test_unused_keys.ahk
+#Include unit/settings/engine/persistence/test_unused_extension_choices.ahk
 #Include unit/settings/engine/persistence/test_volume.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_entries.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_root.ahk
@@ -2461,6 +2462,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/read_write_rules/test_category_registration.ahk
 #Include unit/core/text/toml/read_write_rules/test_long_and_broken_entries.ahk
 #Include unit/core/text/toml/read_write_rules/test_long_names.ahk
+#Include unit/core/text/toml/read_write_rules/test_priority_of_damaged_lines.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_document_edits.ahk
 #Include unit/core/text/toml/read_write_rules/test_rewritten_line_comments.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_value_rules.ahk

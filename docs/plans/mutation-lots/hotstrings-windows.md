@@ -43,6 +43,15 @@ The figures of « State » and of « Scores » are those **before** this work: n
   `ai/engine/defaults.ahk` read short shipped files, `ollama_payload.ahk` and `settings/profiles.ahk` hold it in
   functions no shipped code calls. `keyboard/engine/layers/loader.ahk` goes to the lot keyboard-windows, and a damaged
   line that makes macOS and Linux refuse a whole file to hotstrings-macos.
+- **Repaired after the reviews**, each with a test seen red first: a damaged priority no longer loses the other
+  hotstrings; the editor names the damaged line when it cannot save; a power of a template refuses what is no number;
+  a broken extension is left alone when another is switched (Windows) or loaded (Linux; macOS was right).
+- **Dotted keys (Windows only):** `keys.KeyF = "ctrl"` under `[home_row]` of `tap_hold.toml`, a binding of an extension's manifest
+  and the Win shortcuts read again after a change were read as flat rows. They are read as documents now, and
+  `home_row/settings.json` and `extension_binding_vectors.json` hold the three systems. `config.toml` was already read so.
+  `ParseTomlFile` stays flat: its other readers read shipped files only.
+- **Seen, not repaired:** `enabled = 1` under `[home_row]` turns it on under Windows and is refused elsewhere; the macOS and
+  Linux editors do not name the damaged line; Linux `shortcuts/ui/menu/shortcuts.lua` lists a broken extension without telling it.
 - **Latent, not reachable:** if the path of the personal information file changed while
   its editor opens, the opening would stop but report success. The path is only set at the start.
 - **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then

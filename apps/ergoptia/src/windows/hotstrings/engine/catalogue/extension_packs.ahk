@@ -39,7 +39,6 @@ global _HotstringBoundSources := Map()
 ; The only fields a binding may carry: it says where a historical section's
 ; rules live, never whether they are on, so an `enabled` key is refused.
 global HOTSTRING_BINDING_FIELDS := Map("category", true, "feature_section", true, "sections", true, "source", true)
-global HOTSTRING_BINDING_TABLE := "extension.hotstring_bindings"
 ; Identifier shapes shared with the Lua scanner and the layout inventory.
 global HOTSTRING_BINDING_STEM_PATTERN := "^[a-z][a-z0-9_-]*$"
 global HOTSTRING_BINDING_ID_PATTERN := "^[a-z][a-z0-9_]*$"
@@ -258,16 +257,30 @@ _HotstringExtensions_PackDir(Root) {
 	return RTrim(Root.pack, "\/")
 }
 
+; The [extension] table of a pack's manifest, empty when it has none. The manifest
+; is decoded as a document: every spelling of a table is the same table, as in the
+; Lua scanner, and one that cannot be decoded refuses its pack.
+_HotstringExtensions_Metadata(ManifestPath) {
+	Source := ReadTomlFile(ManifestPath)
+	try Document := TOML_ParseDocument(Source)
+	catch as Err
+		throw ValueError("manifest.toml, " . TOML_DocumentFault(Source, Err))
+	if TOML_UnreadableFile(ManifestPath)
+		throw Error("Extension manifest read did not commit.")
+	Extension := Document.Get("extension", Map())
+	if !(Extension is Map)
+		throw TypeError("Extension metadata must be a table.")
+	return Extension
+}
+
 ; Reads one extension folder. With OnError a file that cannot be read costs that
 ; file; the pack is still refused when it was a bound one.
 _HotstringExtensions_ReadPack(PackDir, Id, OnError := unset) {
-	Manifest := ParseTomlFile(PackDir . "\manifest.toml")
-	if TOML_UnreadableFile(PackDir . "\manifest.toml")
-		throw Error("Extension manifest read did not commit.")
-	Name := Manifest.Has("extension") ? Manifest["extension"].Get("name", Id) : Id
+	Extension := _HotstringExtensions_Metadata(PackDir . "\manifest.toml")
+	Name := Extension.Get("name", Id)
 	if !(Name is String)
 		throw TypeError("Extension name must be a string.")
-	Bindings := HotstringExtensions_Bindings(Manifest)
+	Bindings := HotstringExtensions_Bindings(Extension)
 	Files := [], BoundFiles := []
 	for FilePath in FSListDirectoryStrict(PackDir . "\hotstrings") {
 		if !RegExMatch(FilePath, "i)\.toml$")
@@ -319,36 +332,70 @@ _HotstringExtensions_LeftOut(Place, Err) {
 }
 
 /**
+ * Discovers the packs a switch or a scope works on, as the start does: what cannot
+ * be read is logged and left out, so one broken extension costs neither the
+ * switches of the others nor its own stored choices, which nothing then rewrites.
+ * @param {Array} Roots Absolute roots in overlay order.
+ * @param {VarRef} Failures Receives what was left out: {owner, place, error}, where
+ *   owner is the start of the categories it held (a root "ext:", a pack "ext:id:",
+ *   a file "ext:id:stem.").
+ * @returns {Array} The packs that can be read.
+ */
+HotstringExtensions_ScanReadable(Roots, &Failures := unset) {
+	Found := []
+	LeaveOut(Place, Err) {
+		_HotstringExtensions_LeftOut(Place, Err)
+		Found.Push({ owner: _HotstringExtensions_PlaceOwner(Roots, Place), place: Place, error: Err })
+	}
+	Packs := HotstringExtensions_Scan(Roots, LeaveOut)
+	Failures := Found
+	return Packs
+}
+
+; The start of every category the unreadable place held.
+_HotstringExtensions_PlaceOwner(Roots, Place) {
+	global HOTSTRING_EXTENSION_PREFIX
+	if RegExMatch(Place, "i)([^\\/]+)[\\/]hotstrings[\\/]([^\\/]+)\.toml$", &Found)
+		return HOTSTRING_EXTENSION_PREFIX . Found[1] . ":" . Found[2] . "."
+	for Root in Roots {
+		if Root is String && Root == Place
+			return HOTSTRING_EXTENSION_PREFIX
+	}
+	SplitPath Place, &Id
+	return HOTSTRING_EXTENSION_PREFIX . Id . ":"
+}
+
+/**
+ * Why a selection no readable pack holds is refused: the broken extension it
+ * belongs to, by its place, or the reason given.
+ * @param {Array} Failures What HotstringExtensions_ScanReadable left out.
+ * @param {String} Selection "ext:id:" for a pack, "ext:id:stem" for a file, with
+ *   ".section" for a section.
+ * @param {String} Reason The refusal when nothing broken explains it.
+ * @returns {String}
+ */
+HotstringExtensions_Refusal(Failures, Selection, Reason) {
+	for Failure in Failures {
+		; A whole pack is also told by the one file of it that is broken.
+		if InStr(Selection . ".", Failure.owner) == 1
+			|| (SubStr(Selection, -1) == ":" && InStr(Failure.owner, Selection) == 1)
+			return "'" . Failure.place . "' cannot be read, its stored choices stay as they are: " . Failure.error.Message
+	}
+	return Reason
+}
+
+/**
  * Reads and validates the historical source bindings of one manifest.
- * The per-file table headers, one [extension.hotstring_bindings] table of
- * inline tables and an inline hotstring_bindings key of [extension] are the
- * spellings the Lua decoder accepts, so each is read; a stem declared twice is
- * refused rather than resolved by spelling.
- * @param {Map} Manifest - ParseTomlFile result, one Map per section header.
+ * @param {Map} Extension - The manifest's decoded [extension] table.
  * @returns {Map} Validated bindings keyed by hotstring file stem.
  */
-HotstringExtensions_Bindings(Manifest) {
-	global HOTSTRING_BINDING_TABLE
-	Declared := []
-	if Manifest.Has("extension") && Manifest["extension"].Has("hotstring_bindings")
-		Declared.Push(Manifest["extension"]["hotstring_bindings"])
-	if Manifest.Has(HOTSTRING_BINDING_TABLE)
-		Declared.Push(Manifest[HOTSTRING_BINDING_TABLE])
-	Prefix := HOTSTRING_BINDING_TABLE . "."
-	for Header, Values in Manifest {
-		if SubStr(Header, 1, StrLen(Prefix)) == Prefix
-			Declared.Push(Map(SubStr(Header, StrLen(Prefix) + 1), Values))
-	}
+HotstringExtensions_Bindings(Extension) {
+	Declared := Extension.Get("hotstring_bindings", Map())
+	if !(Declared is Map)
+		throw ValueError("Invalid extension hotstring bindings.")
 	Bindings := Map()
-	for Table in Declared {
-		if !(Table is Map)
-			throw ValueError("Invalid extension hotstring bindings.")
-		for Stem, Binding in Table {
-			if Bindings.Has(Stem)
-				throw ValueError("An extension hotstring binding is declared twice.")
-			Bindings[Stem] := _HotstringExtensions_ValidBinding(Stem, Binding)
-		}
-	}
+	for Stem, Binding in Declared
+		Bindings[Stem] := _HotstringExtensions_ValidBinding(Stem, Binding)
 	return Bindings
 }
 
@@ -511,7 +558,7 @@ HotstringExtensions_SetEnabled(Path, Value, Options := unset) {
 	Operations() {
 		; Rescan under the configuration lease: a menu opened before uninstall
 		; cannot persist activation for content which is no longer owned.
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			for PackFile in Pack.toml_files {
 				if Path == "hotstrings.groups." . PackFile.category
 					return [ManifestSparseOperation(Path, Value)]
@@ -521,7 +568,8 @@ HotstringExtensions_SetEnabled(Path, Value, Options := unset) {
 				}
 			}
 		}
-		throw ValueError("The extension no longer owns this preference.")
+		throw ValueError(HotstringExtensions_Refusal(Failures, RegExReplace(Path, "^hotstrings\.(groups|modules)\."),
+			"The extension no longer owns this preference."))
 	}
 	return ConfigScopeCommitOperations("hotstrings", "extension_preference", Operations, Options)
 }
@@ -544,7 +592,7 @@ HotstringExtensions_SetCategoryEnabled(Category, Value, Options := unset) {
 		Inventory := Map()
 		; Resolve current ownership under the configuration lease, including a
 		; file removed since the tray was built. No cached menu metadata can write.
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			for PackFile in Pack.toml_files {
 				if Inventory.Has(PackFile.category)
 					throw ValueError("Extension category ownership is ambiguous.")
@@ -555,7 +603,8 @@ HotstringExtensions_SetCategoryEnabled(Category, Value, Options := unset) {
 		}
 		Changes := HotstringsCategoryScopePlan(Inventory, [Category], Value, &Reason)
 		if !(Changes is Array)
-			throw ValueError("Extension category selection refused: " . Reason)
+			throw ValueError(HotstringExtensions_Refusal(Failures, Category,
+				"Extension category selection refused: " . Reason))
 		Rows := []
 		for Change in Changes {
 			Path := Change.Has("section")

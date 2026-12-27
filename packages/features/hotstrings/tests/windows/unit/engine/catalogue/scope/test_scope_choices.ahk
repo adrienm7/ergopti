@@ -250,7 +250,7 @@ _SCC_Pack(Id, Files, Bound := unset) {
 ; the answer holds what it receives and the rows, or the refusal, it gets.
 _SCC_ApplyExtension(ExtensionId, Enabled, Packs, Options := unset) {
 	Seen := { roots: "", commits: 0 }
-	Scan(_This, Roots) {
+	Scan(_This, Roots, *) {
 		Seen.roots := Roots
 		return Packs
 	}

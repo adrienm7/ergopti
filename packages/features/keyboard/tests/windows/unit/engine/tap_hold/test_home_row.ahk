@@ -34,7 +34,7 @@ _THR_With(Text, Body) {
 	World := Map("now", 1000, "log", "", "held", Map())
 	Log := (Text) => World["log"] .= (World["log"] == "" ? "" : " ") . Text
 	Board := ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
-	Settings := HomeRowReadSettings(_ParseTomlFileImpl("", false, false, Text), Board, "windows", (*) => 0)
+	Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument(Text)), Board, "windows", (*) => 0)
 	try {
 		LayerEnabled := false
 		_TapHoldModifierIsHeld := (Name) => World["held"].Has(Name)

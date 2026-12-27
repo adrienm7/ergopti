@@ -55,7 +55,7 @@ _HotstringFiles_Entries() {
 		"line of the output last", "k|o|false|||||7 |",
 		"hints of a comment", "'' template 0 off 0 priority 4 |",
 		"hints of a list alone", "'' template 0 off 0 priority 'usual' |",
-		"hints of a list never closed", "raised ValueError Unterminated TOML inline table |",
+		"hints of a list never closed", "'' template 1 off 1 priority 'usual' |",
 		"hints of a negative one", "'' template 0 off 0 priority 'usual' |",
 		"hints of a pick", "'' template 1 off 0 priority 'usual' |",
 		"hints of a table alone", "'' template 1 off 1 priority 'usual' |",
@@ -67,12 +67,12 @@ _HotstringFiles_Entries() {
 		"hints of as text", "'' template 1 off 1 priority 'usual' |",
 		"hints of capitals", "'' template 1 off 1 priority 4 |",
 		"hints of in the output", "'' template 0 off 0 priority 'usual' |",
-		"hints of no assignment", "raised ValueError Unterminated TOML inline table |",
-		"hints of no table", "raised ValueError Unterminated TOML inline table |",
+		"hints of no assignment", "'' template 1 off 1 priority 'usual' |",
+		"hints of no table", "'' template 1 off 1 priority 'usual' |",
 		"hints of not a template", "'' template 0 off 0 priority 'usual' |",
 		"hints of one language as text", "'' template 0 off 0 priority 'usual' | E<Hotstring entry ignores unknown conflicts languages: de.>",
 		"hints of unknown languages", "'de' template 0 off 0 priority 'usual' | E<Hotstring entry ignores unknown conflicts languages: xx, Integer, yy.>",
-		"hints of unreadable", "raised ValueError Empty TOML inline table member |"]
+		"hints of unreadable", "'' template 1 off 1 priority 'usual' |"]
 }
 
 ; What an entry line gives its options.
