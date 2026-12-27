@@ -1751,14 +1751,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"occurrence": 3,
-			"reason": "PreviousCritical already holds the value read earlier in the function, so only a thread interrupt inside these lines could tell; no input can be timed there. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "Job[\"cleanup_done\"] := true",
 			"original": "Job[\"cleanup_done\"] := true",
 			"replacement": "",
@@ -1881,13 +1873,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "\"worker_id\", 0,",
-			"original": "\"worker_id\"",
-			"replacement": "\"\"",
-			"reason": "worker_id is read through Get, or once a save worker has assigned it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "|| !IsObject(_GestureRegionCaptureState(Epoch)) {",
 			"original": "||",
 			"replacement": "&&",
@@ -1907,14 +1892,6 @@
 			"replacement": "\"\"",
 			"occurrence": 7,
 			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "State := _GestureRegionCaptureState(Epoch)",
-			"original": "State := _GestureRegionCaptureState(Epoch)",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "ClipWait finds the image at once and CB_HasImage runs no port, so only a timer interrupting these two calls could end the capture there. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -1972,14 +1949,6 @@
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"stage_captured\"] := true",
-			"original": "Job[\"stage_captured\"] := true",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "The absent-stage branch recomputes the same snapshot and flag on the next call. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2065,25 +2034,11 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "\"worker_id\", 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "No save worker has id 0 or 1 to cancel or match before save_started. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if !_GestureRegionCaptureStartCurrent(Epoch)",
 			"original": "!_GestureRegionCaptureStartCurrent(Epoch)",
 			"replacement": "(false)",
 			"occurrence": 7,
 			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "_GestureScreenshotRegionCapture(Stage, ExpectedSequence, MaxEdge := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every production caller passes this argument, so the default is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2107,13 +2062,6 @@
 			"replacement": "",
 			"occurrence": 6,
 			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, Reason, CancelWorker := false) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every production caller passes this argument, so the default is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2272,13 +2220,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureDirectCaptureFinish(Epoch, Ok, Reason := \"\", CancelWorker := false) {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Every production caller passes this argument, so the default is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
 			"original": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
 			"replacement": "",
@@ -2309,13 +2250,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if (Type(OldClip) == \"String\" && OldClip == \"__CB_SAVE_ERROR__\")",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "CB_SaveAll returns a ClipboardAll object or the error sentinel, never another String. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "\"save_started_tick\", 0,",
 			"original": "0",
 			"replacement": "1",
@@ -2328,14 +2262,6 @@
 			"replacement": "",
 			"occurrence": 1,
 			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !IsObject(State)",
-			"original": "!IsObject(State)",
-			"replacement": "(false)",
-			"occurrence": 3,
-			"reason": "ClipWait finds the image at once and CB_HasImage runs no port, so only a timer interrupting these two calls could end the capture there. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2435,13 +2361,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "|| Job[\"cancel_requested\"] || Job[\"worker_done\"] || Job.Get(\"stage_acquired\", false)",
-			"original": "\"stage_acquired\"",
-			"replacement": "\"\"",
-			"reason": "CREATE_NEW refuses a second acquisition of an existing stage, so the call throws either way. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -2531,13 +2450,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"start failure\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if ExpectedChange",
 			"original": "ExpectedChange",
 			"replacement": "(true)",
@@ -2558,13 +2470,6 @@
 			"replacement": "\"\"",
 			"occurrence": 24,
 			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if CancelWorker && State.Get(\"worker_id\", 0)",
-			"original": "CancelWorker && State.Get(\"worker_id\", 0)",
-			"replacement": "(true)",
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2762,22 +2667,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !WorkerId",
-			"original": "!WorkerId",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "A worker that could not be built is refused again by the start call, which returns false. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 4,
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "GestureRegionCaptureFinish(Epoch, \"selection timeout\", true)",
 			"original": "true",
 			"replacement": "false",
@@ -2828,13 +2717,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "_GestureScreenshotDefaultPublishClipboard(Stage, AdmissionFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "CB_WriteBitmapFile receives an admission function from the only production caller. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if !(Observed is Map) || !Observed.Get(\"ok\", false)",
 			"original": "false",
 			"replacement": "true",
@@ -2877,14 +2759,6 @@
 			"replacement": "\"\"",
 			"occurrence": 5,
 			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "ExitCode := 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "Every reader of a worker exit code only compares it with 0. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2971,14 +2845,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureDirectCaptureFinish(Epoch, false, \"driver suspended\", true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "DiscardUnstartedWorker, called next, cancels the worker. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "return 0",
 			"original": "0",
 			"replacement": "1",
@@ -3048,14 +2914,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if StatePublished",
 			"original": "StatePublished",
 			"replacement": "(true)",
@@ -3079,33 +2937,10 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if WorkerId {",
-			"original": "WorkerId",
-			"replacement": "(true)",
-			"occurrence": 2,
-			"reason": "The capture is finished at once by its caller, whatever these fields hold. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if IsObject(_GestureRegionCaptureState(Epoch))",
 			"original": "IsObject(_GestureRegionCaptureState(Epoch))",
 			"replacement": "(true)",
 			"reason": "Writing a sequence into a finished capture state has no reader. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if CancelWorker && State.Get(\"worker_id\", 0)",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
