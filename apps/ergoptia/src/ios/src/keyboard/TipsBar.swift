@@ -19,6 +19,10 @@ final class TipsBar: UIView {
 	private let recalls: Bool
 	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
 	var hasGlobe = false
+	/// Whether a key under the bar leads to the emojis already: the bar then gives its place to the rest.
+	var keysHaveEmojis = false {
+		didSet { if keysHaveEmojis != oldValue { shown = nil } }
+	}
 	var onTip: ((Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
@@ -69,7 +73,8 @@ final class TipsBar: UIView {
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
 		shown = tips
-		fill(tips.isEmpty ? withGlobe(TipsBar.buttons) : tips.map(button), besideAlways: !tips.isEmpty)
+		let buttons = TipsBar.buttons.filter { $0 != .emoji || !keysHaveEmojis }
+		fill(tips.isEmpty ? withGlobe(buttons) : tips.map(button), besideAlways: !tips.isEmpty)
 	}
 
 	func showPageButtons() {
@@ -98,9 +103,10 @@ final class TipsBar: UIView {
 	}
 
 	private func fill(_ views: [UIView], besideAlways: Bool = false) {
-		always.isHidden = !besideAlways
+		let showsEmojis = besideAlways && keepsEmojis && !keysHaveEmojis
+		always.isHidden = !showsEmojis
 		// Without a width of its own, the empty place of the button took a third of the bar.
-		alwaysWidth.constant = besideAlways && keepsEmojis ? TipsBar.target : 0
+		alwaysWidth.constant = showsEmojis ? TipsBar.target : 0
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
 		stack.distribution = besideAlways ? .fillProportionally : .fillEqually
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }

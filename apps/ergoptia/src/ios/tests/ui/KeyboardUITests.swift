@@ -82,7 +82,9 @@ final class KeyboardUITests: XCTestCase {
 		picture("altgr")
 		press("alt", "alt")
 		// The offers are still there: they must leave a way to the emojis.
-		app.buttons["bar-emoji"].tap()
+		let (inBar, inKeys) = (app.buttons["bar-emoji"], key("emoji"))
+		XCTAssertNotEqual(inBar.exists, inKeys.exists, "one way to the emojis, in the bar or among the keys")
+		(inBar.exists ? inBar : inKeys).tap()
 		XCTAssertTrue(app.collectionViews["emojis"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("emojis")
 		app.buttons["bar-clips"].tap()

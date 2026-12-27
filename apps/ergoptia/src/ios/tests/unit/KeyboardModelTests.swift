@@ -112,6 +112,15 @@ final class KeyboardModelTests: XCTestCase {
 		}
 	}
 
+	/// The way to the emojis is a key on a wide screen, and a button of the bar on a narrow one: never both.
+	func testTheEmojisHaveAKeyOnAWideScreenAlone() throws {
+		let model = try model()
+		XCTAssertFalse(model.keysHaveEmojis)
+		model.setWide(true)
+		XCTAssertEqual(model.board.keys.filter { $0.kind == .emoji }.count, 1)
+		XCTAssertTrue(model.keysHaveEmojis)
+	}
+
 	/// Without the key that erases between them, the last row has it again.
 	func testTheLastRowErasesWhenTheCenterDoesNot() throws {
 		let model = try model { $0["center"] = .text("") }

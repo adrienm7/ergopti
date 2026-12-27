@@ -46,6 +46,8 @@ public final class KeyboardModel {
 	public private(set) var settings: Settings
 	public let typist: Typist
 	public private(set) var board: Board
+	/// Whether a key leads to the emojis, so that the bar need not.
+	public var keysHaveEmojis: Bool { board.keys.contains { $0.kind == .emoji } }
 	public private(set) var page = Page.letters
 	public private(set) var shift = LayerState.off
 	public private(set) var altgr = LayerState.off

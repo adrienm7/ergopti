@@ -219,6 +219,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	/// Draws what a key, the app or the user changed.
 	private func changed() {
 		likely = model.typist.nextLetters()
+		bar.keysHaveEmojis = model.keysHaveEmojis
 		switch model.page {
 		case .letters: bar.show(model.typist.tips())
 		case .signs, .numbers: bar.show([])
