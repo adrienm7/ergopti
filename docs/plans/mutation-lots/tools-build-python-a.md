@@ -18,6 +18,9 @@ entries, now killed too. The mutants left after that:
 - 156 mutants in code that cannot run, listed with that reason: `_DistributionSink` after its refused
   `snapshot_inputs` (`remap_runtime_distribution.py` was never committed, see `--export-owned` below) and
   the `staged_image` branches after the early return of `_compile_product_images`.
+- four mutants of the same unreachable `_DistributionSink`, on the providers it would capture (lines
+  2248-2252: the statement and the three names): not listed, as their text holds repository paths the path
+  ratchet refuses.
 
 The run that confirms this score is to be read from `--report` of the last command below.
 
