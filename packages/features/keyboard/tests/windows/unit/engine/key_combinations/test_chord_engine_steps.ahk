@@ -118,9 +118,13 @@ _KCES_EachScene() {
 		"drain of a held key", "'' | {Blind}{SC01C down} at 1 as enter! | waiting '' taken {} queue []", "look, still waiting", "'' | | waiting 'caps_lock' taken {} queue [] busy", "look, too long", "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []", "look, released", "'' | {Blind}{SC03A} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []",
 		"look, one key up", "'' | | waiting '' taken {caps_lock: 1} queue []", "look, both up", "'' | poll 0 | waiting '' taken {} queue []")
 	Expected["drain of a pair"] := "'' | pair of enter | waiting '' taken {} queue []", Expected["AltGr of a pair"] := "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:alt_gr'] busy", Expected["look, AltGr down"] := "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []"
-	for Name in _KCES_Scenes()
-		AssertEqual(Expected[Name], _KCES_Play(Name).Text, Name)
-	AssertEqual(Level, A_SendLevel, "the send level is given back")
+	SendLevel(0)
+	try {
+		for Name in _KCES_Scenes() {
+			AssertEqual(Expected[Name], _KCES_Play(Name).Text, Name)
+			AssertEqual(0, A_SendLevel, Name . ": the send level is given back")
+		}
+	} finally SendLevel(Level)
 }
 Test("key chord steps: each step of a wait sends, runs and keeps what it should", _KCES_EachScene)
 
