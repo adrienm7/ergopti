@@ -123,6 +123,37 @@ public class Clavier
 		plugged(getResources().getConfiguration());
 	}
 
+	/**
+	 * Android lacks memory and may stop the keyboard, which would then open slowly: it gives back all that the next field
+	 * can do without for a moment. The words stay, since they are the longest to read and mostly in files the system
+	 * already takes back; so do the drawings while the keyboard is only hidden, which is not lacking memory.
+	 */
+	@Override
+	public void onTrimMemory(int level) {
+		super.onTrimMemory(level);
+		if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return;
+		boolean seen = isInputViewShown();
+		if (view != null) view.forgetDrawings();
+		if (seen) return;
+		spared = true;
+		if (fond != null) fond.release();
+		drawing.release();
+		emojis = null;
+		Emoji.forget();
+		Store.forget();
+	}
+
+	/** Whether something was given back that a field needs. */
+	private boolean spared;
+
+	/** Reads again what onTrimMemory() gave back, each on its own thread. */
+	private void regain() {
+		if (!spared) return;
+		spared = false;
+		drawing.refresh(false);
+		readEmojis();
+	}
+
 	@Override
 	public void onDestroy() {
 		Languages.arrived = null;
@@ -680,6 +711,7 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		super.onStartInputView(a, restarting);
+		regain();
 		closeList();
 		view.stop();
 		view.shift = view.alt = 0;

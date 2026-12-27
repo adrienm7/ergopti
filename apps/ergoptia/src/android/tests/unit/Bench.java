@@ -106,8 +106,11 @@ public abstract class Bench {
 			return i;
 		}
 
+		/** Whether the keys are on the screen. */
+		boolean shown = true;
+
 		public boolean isInputViewShown() {
-			return true;
+			return shown;
 		}
 
 		public void sendDownUpKeyEvents(int c) {

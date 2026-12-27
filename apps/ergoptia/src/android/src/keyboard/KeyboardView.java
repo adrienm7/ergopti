@@ -166,6 +166,8 @@ final class KeyboardView extends View {
 		/** Where it went, in pixels, while a word may be drawn; null when none may. */
 		float[] tx, ty;
 		int tn;
+		/** The same as a line to draw: a frame adds its end to it, where it used to make the whole of it again. */
+		android.graphics.Path line;
 		/** Whether it left its key: it draws a word. */
 		boolean draws;
 		/** What it does on a big key, null on another; and whether it lifted while one that landed before still writes. */
@@ -181,6 +183,10 @@ final class KeyboardView extends View {
 			}
 			tx[tn] = px;
 			ty[tn++] = py;
+			if (line == null) {
+				line = new android.graphics.Path();
+				line.moveTo(px, py);
+			} else line.lineTo(px, py);
 		}
 	}
 
@@ -756,10 +762,15 @@ final class KeyboardView extends View {
 
 	/** The keys that write a letter or a space, in key widths, for what is measured from them. */
 	List<KeyNeighbours.Key> neighbours() {
+		float h = rowH / unit;
+		if (near != null && nearBoard == board && nearHigh == h && nearAims == aims.turn()) return near;
 		List<KeyNeighbours.Key> r = new ArrayList<KeyNeighbours.Key>();
 		if (board == null) return r;
-		if (big() != null) return big().neighbours(layout, board);
-		float h = rowH / unit;
+		near = r;
+		nearBoard = board;
+		nearHigh = h;
+		nearAims = aims.turn();
+		if (big() != null) return (near = big().neighbours(layout, board));
 		for (Board.Key k : board.keys) {
 			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : k.kind == Board.SPACE ? " " : null;
 			float[] m = aims.shift(k);
@@ -769,6 +780,12 @@ final class KeyboardView extends View {
 		}
 		return r;
 	}
+
+	/** The answer above, and what it was made from: each display asks, and nearly none changes it. */
+	private List<KeyNeighbours.Key> near;
+	private Board nearBoard;
+	private float nearHigh;
+	private int nearAims;
 
 	/** A key of the letters is never made narrower than this, in dp, by the margins of the middle. */
 	private static final int KEY_LEAST = 26,
@@ -826,8 +843,7 @@ final class KeyboardView extends View {
 		lying = lies;
 		stale = false;
 		builtFor = w;
-		recorded.clear();
-		barDrawn = null;
+		forgetDrawings();
 		SharedPreferences s = Lying.of(prefs(), lies);
 		colors(s);
 		if (layout == null || w == 0) return;
@@ -1065,7 +1081,7 @@ final class KeyboardView extends View {
 		}
 		if (look.equals("relief") && fill >>> 24 > 100) {
 			p.setColor(Palette.clear(colors.shadow, fill >>> 24));
-			c.drawRoundRect(new RectF(r.left, r.top + 1.5f * dp, r.right, r.bottom + 1.5f * dp), x, x, p);
+			c.drawRoundRect(r.left, r.top + 1.5f * dp, r.right, r.bottom + 1.5f * dp, x, x, p);
 		}
 		p.setColor(fill);
 		c.drawRoundRect(r, x, x, p);
@@ -1081,7 +1097,7 @@ final class KeyboardView extends View {
 		p.setStyle(Paint.Style.STROKE);
 		p.setStrokeWidth(w);
 		p.setColor(colors.edge(fill));
-		c.drawRoundRect(new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in), round, round, p);
+		c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, round, round, p);
 		p.setStyle(Paint.Style.FILL);
 	}
 
@@ -1102,13 +1118,30 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead + "," + inked();
+		int now = shift | (alt << 2) | (held() ? 1 << 4 : 0) | (listening ? 1 << 5 : 0) | (mods.state() << 6) | (inked() ? 1 << 8 : 0);
+		// The state of the last frame is that of nearly every one: naming it anew would make four texts for each.
+		if (current != null && now == currentState && java.util.Objects.equals(dead, currentDead)) return current;
+		currentState = now;
+		currentDead = dead;
+		String state = now + "," + dead;
 		Picture[] l = recorded.get(state);
-		if (l != null) return l;
+		if (l != null) return (current = l);
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
 		l = new Picture[board.keys.size()];
 		recorded.put(state, l);
-		return l;
+		return (current = l);
+	}
+
+	/** The keys of the last frame, and the state they stand for; null once they must be drawn anew. */
+	private Picture[] current;
+	private int currentState;
+	private String currentDead;
+
+	/** Lets go of every drawing: the next frame makes those it needs. */
+	void forgetDrawings() {
+		recorded.clear();
+		current = null;
+		barDrawn = null;
 	}
 
 	/** The bar as it was last drawn, and what it showed; its boxes stay those of that drawing. */
@@ -1134,18 +1167,17 @@ final class KeyboardView extends View {
 		else bar().draw(c);
 		spoken.told();
 		if (alone) return;
-		RectF r = new RectF();
+		RectF r = shape;
 		int lv = level();
 		Picture[] drawn = still ? null : keys();
 		for (int i = 0; i < board.keys.size(); i++) {
 			Board.Key k = board.keys.get(i);
-			boolean hit = false;
-			for (Finger f : fingers.values()) hit |= f.key == k && !f.done && !f.draws;
+			boolean hit = !fingers.isEmpty() && struck(k);
 			hit |= scan != null && scan.lights(i);
 			// The line drawn there tells enough.
 			hit &= !drawnOn(k, lv);
-			// The star moves by itself.
-			if (drawn == null || hit || k.kind == Board.STAR) {
+			// The star moves by itself while it glows.
+			if (drawn == null || hit || (k.kind == Board.STAR && glows())) {
 				drawKey(c, k, r, lv, hit);
 				continue;
 			}
@@ -1169,7 +1201,7 @@ final class KeyboardView extends View {
 			ink.draw(c, p);
 			p.setStyle(Paint.Style.FILL);
 		}
-		for (Finger f : fingers.values())
+		if (!fingers.isEmpty()) for (Finger f : fingers.values())
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.pick != null) drawPick(c, f);
 			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && value(f, lv) != null) {
@@ -1191,6 +1223,24 @@ final class KeyboardView extends View {
 					false
 				);
 			}
+	}
+
+	/** The place of the key being drawn: a frame draws forty of them, and makes no object for any. */
+	private final RectF shape = new RectF();
+
+	/** Whether a finger is on this key and has not used it up. */
+	private boolean struck(Board.Key k) {
+		for (Finger f : fingers.values()) if (f.key == k && !f.done && !f.draws) return true;
+		return false;
+	}
+
+	/** Whether the star is drawn otherwise from one moment to the next. */
+	private boolean glows() {
+		String how = starStyle();
+		return (
+			(how.startsWith("shift") || how.equals("glow")) &&
+			(readied > 0 || prefs().getString(GLOW_WHEN, GLOW_WHENS[0]).equals("always"))
+		);
 	}
 
 	/** One key as it stands on the current layer, under a finger or not. */
@@ -1679,6 +1729,8 @@ final class KeyboardView extends View {
 	static final String[] GLOW_WHENS = Shared.Choices.GLOW_WHEN_ID,
 		GLOW_WHEN_NAMES = Shared.Choices.GLOW_WHEN_NAME;
 	private static final float GLOW_IN_MS = 700;
+	/** How far its light goes, in dp: a wide one, then a bright one over it. */
+	private static final float[] GLOW_SPREADS = { 12, 5 };
 	/** When the text before the cursor became one that ★ completes; 0 while it is not. */
 	private long readied;
 
@@ -1723,7 +1775,7 @@ final class KeyboardView extends View {
 				: GLOW_FROM;
 			float force = (prefs().getInt(GLOW_FORCE, GLOW_FORCE_USUAL) / 100f) * risen;
 			ink = Palette.readable(Palette.mix(ink, Palette.mix(color, Palette.WHITE, .55f), risen), fill, Palette.SIGN);
-			for (float spread : new float[] { 12, 5 }) {
+			for (float spread : GLOW_SPREADS) {
 				p.setShadowLayer(spread * dp * (.5f + force / 2), 0, 0, Palette.clear(color, Math.round(255 * force)));
 				text(c, "★", x, y, size, r.width(), ink, false);
 			}
@@ -1759,7 +1811,7 @@ final class KeyboardView extends View {
 		p.setStyle(Paint.Style.STROKE);
 		p.setStrokeWidth(w);
 		p.setColor(color);
-		c.drawRoundRect(new RectF(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2), corner, corner, p);
+		c.drawRoundRect(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2, corner, corner, p);
 		p.setStyle(Paint.Style.FILL);
 	}
 
@@ -2143,13 +2195,25 @@ final class KeyboardView extends View {
 			case MotionEvent.ACTION_POINTER_DOWN:
 				down(id, e.getX(i), e.getY(i));
 				break;
-			case MotionEvent.ACTION_MOVE:
-				for (int j = 0; j < e.getPointerCount(); j++) if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
-					fingers.get(e.getPointerId(j)),
-					e.getX(j),
-					e.getY(j)
-				);
-				break;
+			case MotionEvent.ACTION_MOVE: {
+				// A finger never keeps still: most of its moves change nothing on the screen.
+				boolean seen = false;
+				for (int j = 0; j < e.getPointerCount(); j++) {
+					Finger f = fingers.get(e.getPointerId(j));
+					if (f == null) continue;
+					int at = f.at;
+					boolean done = f.done;
+					if (draw(f, e, j)) {
+						seen = true;
+						continue;
+					}
+					slide(f, e.getX(j), e.getY(j));
+					// On a big key the letter that is meant follows the slide, and the one that is drawn grows with it.
+					seen |= at != f.at || done != f.done || f.stroke != null;
+				}
+				if (seen) invalidate();
+				return true;
+			}
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
 				Finger lifts = fingers.get(id);
@@ -2662,13 +2726,10 @@ final class KeyboardView extends View {
 	}
 
 	private void trace(Canvas c, Finger f) {
-		android.graphics.Path l = new android.graphics.Path();
-		l.moveTo(f.tx[0], f.ty[0]);
-		for (int i = 1; i < f.tn; i++) l.lineTo(f.tx[i], f.ty[i]);
 		pen();
 		// The letters stay readable under it.
 		p.setColor(Palette.clear(Palette.readable(colors.accent, colors.key, Palette.SIGN), SEEN));
-		c.drawPath(l, p);
+		c.drawPath(f.line, p);
 		p.setStyle(Paint.Style.FILL);
 	}
 

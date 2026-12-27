@@ -228,8 +228,18 @@ final class Glide {
 	}
 
 	private static char plain(char c) {
-		return c < 128 ? c : Words.fold(String.valueOf(c)).charAt(0);
+		if (c < 128) return c;
+		if (c >= PLAIN.length) return bare(c);
+		if (PLAIN[c] == 0) PLAIN[c] = bare(c);
+		return PLAIN[c];
 	}
+
+	private static char bare(char c) {
+		return Words.fold(String.valueOf(c)).charAt(0);
+	}
+
+	/** The Latin letters without their accents, each once it was met: a trace asks for thousands of them. */
+	private static final char[] PLAIN = new char['\u0250'];
 
 	/** The same trace with points at equal distances. */
 	private void cut(float[] x, float[] y, int n) {

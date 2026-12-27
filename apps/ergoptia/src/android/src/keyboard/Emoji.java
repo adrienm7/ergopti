@@ -212,6 +212,11 @@ final class Emoji {
 
 	private static Catalog catalog;
 
+	/** Lets go of the list: a page that is open keeps its own. */
+	static synchronized void forget() {
+		catalog = null;
+	}
+
 	/** The list of this phone, read once. */
 	static synchronized Catalog catalog(Context c) {
 		if (catalog == null) {

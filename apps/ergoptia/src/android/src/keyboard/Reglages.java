@@ -2312,6 +2312,9 @@ public final class Reglages
 		}
 	}
 
+	/** Whether the page is still the one onCreate() made. */
+	private boolean fresh = true;
+
 	@Override
 	protected void onResume() {
 		super.onResume();
@@ -2320,7 +2323,9 @@ public final class Reglages
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
-		if (page == MENU || wide) show(page);
+		// The page was just made: making it again would double the opening.
+		if ((page == MENU || wide) && !fresh) show(page);
+		fresh = false;
 	}
 
 	@Override
