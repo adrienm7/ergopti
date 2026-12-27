@@ -77,7 +77,7 @@ _SQRE_HintsOff() {
 		; A timer armed by an earlier runtime carries a low generation: leave them behind.
 		World["runtime"]["generation"] := A_TickCount
 		_SQRD_Press(World, "Ctrl+K")
-		Sleep(80)
+		Sleep(80) ; host-bound: a hint timer armed by mistake needs time and a message turn to show
 		AssertFalse(World["runtime"]["hints_shown"], "hints switched off stay off while waiting")
 	}
 }
@@ -184,7 +184,7 @@ _SQRE_CaptureHears() {
 		_SQRD_Press(World, "Ctrl+K")
 		try {
 			_SQRE_Send("{LShift down}")
-			Sleep(100)
+			Sleep(100) ; host-bound: the injected key has to travel the system input queue
 			AssertTrue(GetKeyState("LShift"), "a modifier is not kept from the applications")
 		} finally _SQRE_Send("{LShift up}")
 		AssertTrue(Runtime["engine"].Waiting())

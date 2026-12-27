@@ -143,6 +143,11 @@ _TAPO_ClosedThenFails(F) {
 Test("action picker open: a failure after the user closed stays silent (action-picker-ui-open)",
 	(*) => TAPW_With(TAPW_Host(), _TAPO_ClosedThenFails))
 
+; Registers one case of a table: the closure reads these parameters, not a loop variable.
+_TAPO_Register(Name, Body) {
+	Test(Name, (*) => TAPW_With(TAPW_Host(), Body))
+}
+
 ; A close while the browser answers one call: nothing later is asked of it and
 ; the browser is closed again.
 _TAPO_ClosedAt(Step, Forbidden, F) {
@@ -176,8 +181,8 @@ for _TAPO_Case in [["create", ["core"]], ["core", ["settings", "subscribe messag
 		["set AreBrowserAcceleratorKeysEnabled", ["set IsSwipeNavigationEnabled"]],
 		["set IsSwipeNavigationEnabled", ["subscribe message"]], ["subscribe message", ["subscribe navigation"]],
 		["subscribe navigation", ["map"]], ["map", ["seed"]], ["seed", ["navigate"]]]
-	Test("action picker open: closed during " . _TAPO_Case[1] . " leaves nothing (action-picker-ui-open)",
-		((Step, Forbidden) => (*) => TAPW_With(TAPW_Host(), _TAPO_ClosedAt.Bind(Step, Forbidden)))(_TAPO_Case*))
+	_TAPO_Register("action picker open: closed during " . _TAPO_Case[1] . " leaves nothing (action-picker-ui-open)",
+		_TAPO_ClosedAt.Bind(_TAPO_Case*))
 
 ; A close after the references are published: the reset owns them.
 _TAPO_ClosedAfterPublication(Step, Forbidden, F) {
@@ -191,8 +196,8 @@ _TAPO_ClosedAfterPublication(Step, Forbidden, F) {
 	AssertEqual(0, F.Logged("SUCCESS", "Action picker shown"))
 }
 for _TAPO_Case in [["navigate", ["fill"]], ["fill", ["focus 0"]], ["focus 0", []]]
-	Test("action picker open: closed during " . _TAPO_Case[1] . " is not reported shown (action-picker-ui-open)",
-		((Step, Forbidden) => (*) => TAPW_With(TAPW_Host(), _TAPO_ClosedAfterPublication.Bind(Step, Forbidden)))(_TAPO_Case*))
+	_TAPO_Register("action picker open: closed during " . _TAPO_Case[1] . " is not reported shown (action-picker-ui-open)",
+		_TAPO_ClosedAfterPublication.Bind(_TAPO_Case*))
 
 ; A browser that refuses one cosmetic or navigation call still opens the picker.
 _TAPO_Tolerated(Step, F) {
@@ -203,8 +208,8 @@ _TAPO_Tolerated(Step, F) {
 	AssertEqual(1, F.Browser.Count("fill"), "the page is still laid out after " . Step)
 }
 for _TAPO_Step in ["settings", "set AreDevToolsEnabled", "map", "seed", "navigate"]
-	Test("action picker open: a refused " . _TAPO_Step . " is tolerated (action-picker-ui-open)",
-		((Step) => (*) => TAPW_With(TAPW_Host(), _TAPO_Tolerated.Bind(Step)))(_TAPO_Step))
+	_TAPO_Register("action picker open: a refused " . _TAPO_Step . " is tolerated (action-picker-ui-open)",
+		_TAPO_Tolerated.Bind(_TAPO_Step))
 
 _TAPO_SubscriptionRefused(Step, F) {
 	global _ActPickWeb_Gui, _ActPickWeb_SubscriptionOwner, _ActPickWeb_RetiredHosts, _ActPickWeb_ResetDone
@@ -229,5 +234,5 @@ _TAPO_SubscriptionRefused(Step, F) {
 	AssertFalse(DllCall("IsWindow", "Ptr", Hwnds[1]), "the window of a failed opening is destroyed")
 }
 for _TAPO_Step in ["subscribe message", "subscribe navigation"]
-	Test("action picker open: a refused " . _TAPO_Step . " closes the half-built picker (action-picker-ui-open)",
-		((Step) => (*) => TAPW_With(TAPW_Host(), _TAPO_SubscriptionRefused.Bind(Step)))(_TAPO_Step))
+	_TAPO_Register("action picker open: a refused " . _TAPO_Step . " closes the half-built picker (action-picker-ui-open)",
+		_TAPO_SubscriptionRefused.Bind(_TAPO_Step))

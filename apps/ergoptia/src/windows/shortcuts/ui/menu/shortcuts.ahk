@@ -634,7 +634,7 @@ _WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
 		Box.Show("AutoSize Center")
 		; Windows can deliver a Close or Escape before Show returns: the box and
 		; its controls are then already destroyed.
-		if DllCall("IsWindow", "ptr", OpenHwnd) {
+		if GuiFromHwnd(OpenHwnd) {
 			Field.Focus()
 			WinWaitClose("ahk_id " . OpenHwnd)
 		}
