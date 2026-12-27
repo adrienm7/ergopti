@@ -239,6 +239,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- **A resume inside the pause of one action owner, not reproduced (2026-12-27).** `rollback_resume` (`actions.lua` of
+  `packages/features/actions/src/macos/engine`) could leave paused an owner whose own `pause` ran a whole resume, then
+  closed. No owner does: a resume was forced at each call made inside the `pause` of the seven real ones, and each stays
+  open once it has set its pause flag. Before that flag they only look up their scope, which calls nobody back. Only a
+  double that closes last shows it, so no code changed. An owner that sets its flag after a native call would bring it.
+
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
       transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
       flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check
@@ -277,6 +283,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- [ ] **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
+      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
+      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
+      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
       three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
       moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
