@@ -35,6 +35,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
+		Names["unit/gestures/engine/gesture_child.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
@@ -1725,6 +1726,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/gesture_child.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
