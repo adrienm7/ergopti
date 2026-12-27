@@ -35,6 +35,7 @@ const source = (name) => android('src', 'keyboard', `${name}.java`);
 const PERMISSIONS = Object.freeze([
 	'android.permission.ACCESS_NETWORK_STATE',
 	'android.permission.INTERNET',
+	'android.permission.READ_CONTACTS',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
 	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
@@ -73,8 +74,8 @@ const texts = Object.fromEntries(
 
 const manifest = android('AndroidManifest.xml');
 assert.deepEqual(untold(manifest), [], 'a permission the page does not tell');
-const planted = '<uses-permission android:name="android.permission.READ_CONTACTS"/>';
-assert.deepEqual(untold(manifest + planted), ['android.permission.READ_CONTACTS']);
+const planted = '<uses-permission android:name="android.permission.CAMERA"/>';
+assert.deepEqual(untold(manifest + planted), ['android.permission.CAMERA']);
 
 /** Whether a Java source opens a connection. */
 const connects = (java) => /\bopenConnection\b|\bopenStream\b|\bWebView\b|Socket\b/.test(java);
@@ -133,6 +134,16 @@ assert.equal(named(settings, 'aims').default, true, 'the areas are learned at fi
 for (const id of ['barBelow', 'digitsBelow'])
 	assert.equal(named(settings, id).default, false, 'the letters move up once it is asked');
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
+for (const id of ['sizesApart', 'lowBattery', 'nameApps'])
+	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
+for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller'])
+	assert.equal(named(settings, id).default, true, `${id} is on at first`);
+assert.match(source('Names'), /getBoolean\(CONTACTS, false\)/, 'no contact is read at first');
+assert.deepEqual(
+	classes.filter((file) => /\bContactsContract\b/.test(source(path.basename(file, '.java')))),
+	['Names.java'],
+	'one class alone reads the contacts'
+);
 assert.equal(
 	named(hotstrings, 'distances_reduction.qu').on,
 	true,
@@ -163,6 +174,14 @@ const EXAMPLES = [
 const typed = android('tests', 'unit', 'SearchBarTest.java');
 for (const [before, after] of EXAMPLES)
 	assert.ok(typed.includes(before) && typed.includes(after), `no test corrects « ${before} »`);
+
+// The pictures start the keyboard as its tests do, which find its words by this property.
+if (android('tests', 'unit', 'Bench.java').includes('getProperty("ergopti.words")'))
+	assert.match(
+		android('tools', 'make-pictures.cjs'),
+		/\[WORDS, '-cp'/,
+		'the pictures have no words'
+	);
 
 const folder = repoPaths.abs('site_img', 'phone');
 const scenes = Object.keys(texts.en.phone.pictures).sort();

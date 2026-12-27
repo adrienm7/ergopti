@@ -125,6 +125,35 @@ public class Pictures extends Bench {
 		offers("bonjour");
 		Assert.assertTrue("the bar is below the keys", v.barTop > v.keysTop);
 		draw("thumbs", look);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(KeyboardView.BAR_BELOW, false)
+			.putBoolean(KeyboardView.DIGITS_BELOW, false)
+			.commit();
+		k.onStartInputView(k.i, false);
+		typed("12,5 × 4 =");
+		offers("50");
+		draw("sum", look);
+		physical(look);
+	}
+
+	/** The bar alone, once a letter comes from a Bluetooth keyboard: B, O, N by their places. */
+	private void physical(String look) throws Exception {
+		typed("");
+		java.lang.reflect.Field places = Clavier.class.getDeclaredField("SCAN");
+		places.setAccessible(true);
+		String[] scan = (String[]) places.get(null);
+		Layout l = (Layout) g("layout");
+		for (String letter : new String[] { "b", "o", "n" })
+			for (int i = 1; i < scan.length; i++) {
+				if (scan[i] == null || !letter.equals(l.at(scan[i], 0))) continue;
+				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
+				break;
+			}
+		settle();
+		Assert.assertTrue("the keys left the screen", v.alone);
+		Assert.assertTrue("suggestions to choose from", v.tips.size() > 1);
+		draw("physical", look);
 	}
 
 	/** The keyboard for the right hand, with the stage that puts it there. */

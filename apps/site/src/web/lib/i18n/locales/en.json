@@ -2208,6 +2208,14 @@
 			"thumbs": {
 				"alt": "The keyboard with its letters at the top, the digits below the space bar and the word “bonjour” at the very bottom.",
 				"caption": "Letters raised to the thumbs"
+			},
+			"sum": {
+				"alt": "The keyboard after “12,5 × 4 =” is typed. Its bar offers “50”.",
+				"caption": "“12,5 × 4 =” is typed: the bar offers the result."
+			},
+			"physical": {
+				"alt": "A bar of suggestions alone at the bottom of the screen, each word with its number.",
+				"caption": "With a Bluetooth keyboard, the bar stays alone."
 			}
 		},
 		"layouts": {
@@ -2237,6 +2245,14 @@
 				"qu": {
 					"title": "“qu” from one key",
 					"text": "A q alone writes “qu” before a vowel, on every layout: “qe” becomes “que”. It is on from the start, and you can turn it off."
+				},
+				"sum": {
+					"title": "The result of a sum",
+					"text": "Type “12,5 × 4 =” and the bar offers “50”."
+				},
+				"case": {
+					"title": "Capitals changed at once",
+					"text": "Hold Shift with the cursor in a word: it goes from small letters to one capital, then to all capitals. On selected text, a tap is enough."
 				}
 			},
 			"link": "All about hotstrings"
@@ -2292,6 +2308,14 @@
 				"back": {
 					"title": "You decide",
 					"text": "Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off."
+				},
+				"underline": {
+					"title": "In your other apps too",
+					"text": "The app is also a spell checker for Android. Once you choose it in the settings of Android, it underlines mistakes, even with another keyboard."
+				},
+				"names": {
+					"title": "Names it knows",
+					"text": "The names of your contacts and of your apps can be offered as you type, and are then never corrected. Both are off until you turn them on."
 				}
 			}
 		},
@@ -2314,7 +2338,7 @@
 				},
 				"gestures": {
 					"title": "Gestures",
-					"text": "Two or three fingers can copy, paste, undo, or do what you choose."
+					"text": "One finger that slides from a letter, or two or three fingers together, can copy, paste, undo, or do what you choose."
 				},
 				"colors": {
 					"title": "Colors",
@@ -2322,7 +2346,7 @@
 				},
 				"bluetooth": {
 					"title": "A real keyboard too",
-					"text": "A Bluetooth or USB keyboard types with the same layout."
+					"text": "A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one."
 				},
 				"computer": {
 					"title": "The keys of a computer",
@@ -2339,6 +2363,14 @@
 				"thumbs": {
 					"title": "Letters near the thumbs",
 					"text": "Suggestions and digits can go below the letters, which move up toward your thumbs. This is off until you turn it on."
+				},
+				"flat": {
+					"title": "A phone on its side",
+					"text": "It can have sizes of its own, which leave those of the upright screen as they are. This is off until you turn it on."
+				},
+				"battery": {
+					"title": "A low battery",
+					"text": "The keyboard can then do less: no glow, no moving background, no guessed word. Corrections and abbreviations stay. This is off until you turn it on."
 				}
 			}
 		},
@@ -2353,7 +2385,8 @@
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
 				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept.",
-				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it."
+				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it.",
+				"names": "The names of your contacts, only if you turn this on: in the memory of the keyboard while it is on, written nowhere and sent to nobody."
 			},
 			"gifs": {
 				"title": "What the search of GIFs sends, once turned on",
@@ -2462,7 +2495,7 @@
 				},
 				"bluetooth": {
 					"question": "Does it work with a physical keyboard?",
-					"answer": "Yes. A Bluetooth or USB keyboard types with the layout chosen in the app. You can turn this off."
+					"answer": "Yes. A Bluetooth or USB keyboard types with the layout chosen in the app, and the suggestions stay in a bar at the bottom of the screen. You can turn both off."
 				},
 				"wide": {
 					"question": "Does it suit a foldable phone or a tablet?",
@@ -2494,11 +2527,15 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants two others without asking you: access to the Internet, and the state of the network, to wait for Wi-Fi when the data saver is on. {internet}"
+					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants two others without asking you: access to the Internet, and the state of the network, to wait for Wi-Fi when the data saver is on. {internet}"
 				},
 				"corrected": {
 					"question": "Which languages does it correct?",
 					"answer": "French, English, German, Spanish, Italian, Portuguese and Dutch. Choose those you write: the words of each one are downloaded by themselves, and a language that is off takes no space on the phone."
+				},
+				"checker": {
+					"question": "Does the spell checker send my texts anywhere?",
+					"answer": "No. It judges them on the phone, with the words of the languages you chose, and keeps none. Android only gives it the texts of your apps if you choose it in the settings of Android."
 				}
 			}
 		}

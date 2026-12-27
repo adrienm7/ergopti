@@ -15,14 +15,14 @@
 	const { t, list, link } = pageTranslator();
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
-	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo'];
+	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo', 'sum', 'case'];
 	const HANDS = ['center', 'joined', 'apart', 'one'];
-	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'back'];
+	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'names', 'underline', 'back'];
 	const ADJUST = [
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
-		...['touch', 'aims', 'gestures', 'colors', 'bluetooth']
+		...['touch', 'aims', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']
 	];
-	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches'];
+	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches', 'names'];
 	const LISTS = ['file', 'site', 'off'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];
@@ -62,6 +62,7 @@
 	lead={t('phone.hotstrings.lead')}
 >
 	<Ideas path="phone.hotstrings.items" ids={HOTSTRINGS} pairs />
+	<PhonePictures pictures={show('sum')} />
 	<p class="next-page">
 		<a class="more" {...link(ROUTES.expansion)}>{t('phone.hotstrings.link')}</a>
 	</p>
@@ -98,7 +99,7 @@
 >
 	<PhonePictures pictures={show('themes', 'list')} />
 	<Ideas path="phone.adjust.items" ids={ADJUST} pairs />
-	<PhonePictures pictures={show('thumbs', 'computer')} />
+	<PhonePictures pictures={show('thumbs', 'computer', 'physical')} />
 </Section>
 
 <Section

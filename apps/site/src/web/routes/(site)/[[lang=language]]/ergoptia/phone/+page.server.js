@@ -9,7 +9,8 @@ import { phonePictures } from '#lib/server/phone-pictures.server.js';
 /** The pictures of the page, by the names Pictures.java gives them. */
 const SCENES = [
 	...['star', 'azerty', 'bepo', 'altgr', 'hands'],
-	...['side', 'accents', 'glued', 'themes', 'list', 'computer', 'thumbs', 'start']
+	...['side', 'accents', 'glued', 'themes', 'list', 'computer', 'thumbs'],
+	...['sum', 'physical', 'start']
 ];
 
 /** The keyboard for phones: its pictures, its file and the size of the library, read at build time. */
