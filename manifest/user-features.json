@@ -1,0 +1,269 @@
+{
+	"_comment": "What every user-features.json of a module refers to: the languages its words are in, the categories, why a system lacks a feature, the facts of the whole project, the pages of the stores and the modules with no feature of their own. A feature itself is never listed here: it lives beside its module. Format: manifest/user-features.schema.json; reader: tools/lib/features/user-features.cjs; gate: npm run test:user-features.",
+	"schema": 1,
+	"languages": ["en", "fr"],
+	"categories": [
+		{
+			"id": "typing",
+			"en": "Typing",
+			"fr": "Taper"
+		},
+		{
+			"id": "writing",
+			"en": "Write faster",
+			"fr": "Écrire plus vite"
+		},
+		{
+			"id": "correcting",
+			"en": "Corrections",
+			"fr": "Corrections"
+		},
+		{
+			"id": "keys",
+			"en": "Keys",
+			"fr": "Touches"
+		},
+		{
+			"id": "control",
+			"en": "Shortcuts, gestures and actions",
+			"fr": "Raccourcis, gestes et actions"
+		},
+		{
+			"id": "ai",
+			"en": "Artificial intelligence",
+			"fr": "Intelligence artificielle"
+		},
+		{
+			"id": "statistics",
+			"en": "Statistics",
+			"fr": "Statistiques"
+		},
+		{
+			"id": "layout",
+			"en": "Layouts",
+			"fr": "Dispositions"
+		},
+		{
+			"id": "hands",
+			"en": "Shape and size",
+			"fr": "Forme et taille"
+		},
+		{
+			"id": "look",
+			"en": "Look",
+			"fr": "Apparence"
+		},
+		{
+			"id": "tools",
+			"en": "Small tools",
+			"fr": "Petits outils"
+		},
+		{
+			"id": "comfort",
+			"en": "Everyday use",
+			"fr": "Au quotidien"
+		}
+	],
+	"reasons": {
+		"real_keys": {
+			"state": "absent",
+			"en": "Made for a touch screen: a computer has real keys.",
+			"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+		},
+		"phone_only": {
+			"state": "absent",
+			"en": "Only in the phone keyboard for now.",
+			"fr": "Seulement dans le clavier du téléphone pour l’instant."
+		},
+		"touch_keys": {
+			"state": "absent",
+			"en": "Made for the keys of a computer keyboard.",
+			"fr": "Fait pour les touches d’un clavier d’ordinateur."
+		},
+		"phone_actions": {
+			"state": "impossible",
+			"en": "A phone lets no keyboard act on its other applications.",
+			"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
+		},
+		"phone_has_it": {
+			"state": "absent",
+			"en": "The phone measures it already, in its own settings.",
+			"fr": "Le téléphone le mesure déjà, dans ses propres réglages."
+		},
+		"phone_lab": {
+			"state": "absent",
+			"en": "Made for a computer. The same tool is on the website.",
+			"fr": "Fait pour un ordinateur. Le même outil est sur le site."
+		},
+		"absent_internal": {
+			"state": "absent",
+			"en": "Has no use in a phone keyboard.",
+			"fr": "N’a pas d’usage dans un clavier de téléphone."
+		},
+		"ios_spell_checker": {
+			"state": "impossible",
+			"en": "iOS has its own spell checker, and lets no application add one.",
+			"fr": "iOS a son propre correcteur, et ne laisse aucune application en ajouter un."
+		},
+		"ios_microphone": {
+			"state": "impossible",
+			"en": "iOS keeps the microphone from every added keyboard. Its own dictation stays.",
+			"fr": "iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste."
+		},
+		"ios_pictures": {
+			"state": "impossible",
+			"en": "iOS lets a keyboard insert text only, no picture.",
+			"fr": "iOS laisse un clavier insérer du texte seulement, pas d’image."
+		},
+		"ios_real_keyboard": {
+			"state": "impossible",
+			"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+			"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+		},
+		"ios_computer_keys": {
+			"state": "impossible",
+			"en": "iOS lets a keyboard write text, but not press Ctrl, Alt or Esc.",
+			"fr": "iOS laisse un clavier écrire du texte, mais pas presser Ctrl, Alt ou Échap."
+		},
+		"ios_fills": {
+			"state": "impossible",
+			"en": "iOS offers the passwords itself, above the keyboard.",
+			"fr": "iOS propose lui-même les mots de passe, au-dessus du clavier."
+		},
+		"ios_store": {
+			"state": "absent",
+			"en": "The App Store updates applications itself.",
+			"fr": "L’App Store met lui-même les applications à jour."
+		}
+	},
+	"unpublished": {
+		"ios": {
+			"name": "iOS",
+			"en": "The iPhone and iPad keyboard is being written: there is nothing to download yet.",
+			"fr": "Le clavier pour iPhone et iPad est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+		}
+	},
+	"facts": [
+		{
+			"id": "free",
+			"en": "Free and open source, under the MIT license.",
+			"fr": "Gratuit et libre, sous licence MIT."
+		},
+		{
+			"id": "account",
+			"en": "No account.",
+			"fr": "Aucun compte."
+		},
+		{
+			"id": "ads",
+			"en": "No ads.",
+			"fr": "Aucune publicité."
+		},
+		{
+			"id": "subscription",
+			"en": "No subscription.",
+			"fr": "Aucun abonnement."
+		},
+		{
+			"id": "tracking",
+			"en": "No tracking in the app, and no server of the project behind it.",
+			"fr": "Aucun pistage dans l’application, et aucun serveur du projet derrière elle."
+		},
+		{
+			"id": "internet",
+			"systems": ["android"],
+			"en": "The Internet is used for two things only: the words of the languages you choose, and the search of GIFs, which is off until you turn it on.",
+			"fr": "Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ."
+		},
+		{
+			"id": "offline",
+			"systems": ["ios"],
+			"en": "The keyboard never uses the Internet.",
+			"fr": "Le clavier n’utilise jamais Internet."
+		}
+	],
+	"without": {
+		"analyzer": "Measures layouts for the Lab, whose feature is layout-lab.",
+		"corpus": "The texts the measures count.",
+		"optimizer": "Part of the Lab, whose feature is layout-lab.",
+		"emulator": "Runs the features in the pages of the site only.",
+		"ergotype-engine": "The engine of the trainer, whose feature is typing-trainer.",
+		"keyboard-web": "Runs the keyboard features in the pages of the site only.",
+		"hotstrings-web": "Runs the abbreviations in the pages of the site only.",
+		"editor": "Part of the Lab, whose feature is layout-lab.",
+		"format": "The file format of the layouts.",
+		"generator": "Builds the files of the layouts.",
+		"keyviz": "Draws the keyboards of the other features.",
+		"layout-optimot": "One layout, as a file.",
+		"clipboard": "Lends the clipboard to the other features.",
+		"site": "The website itself.",
+		"video": "The film and the clips of the project."
+	},
+	"states": {
+		"done": {
+			"en": "Yes",
+			"fr": "Oui"
+		},
+		"beta": {
+			"en": "Beta",
+			"fr": "Bêta"
+		},
+		"planned": {
+			"en": "Not yet",
+			"fr": "Pas encore"
+		},
+		"impossible": {
+			"en": "Not possible",
+			"fr": "Impossible"
+		},
+		"absent": {
+			"en": "No",
+			"fr": "Non"
+		},
+		"other": {
+			"en": "In another form",
+			"fr": "Sous une autre forme"
+		}
+	},
+	"stages": {
+		"alpha": {
+			"en": "This is an early version: features are missing, and others can change. Reports are welcome on GitHub.",
+			"fr": "C’est une première version : des fonctions manquent, et d’autres peuvent changer. Les retours sont les bienvenus sur GitHub."
+		},
+		"beta": {
+			"en": "This is a beta: it can be used every day, with a few known gaps.",
+			"fr": "C’est une bêta : elle s’utilise tous les jours, avec quelques manques connus."
+		}
+	},
+	"stores": {
+		"google-play": {
+			"system": "android"
+		},
+		"app-store": {
+			"system": "ios"
+		},
+		"texts": {
+			"en": {
+				"title": "{@app}: open keyboard",
+				"subtitle": "Your layout, your words",
+				"short": "A free, open keyboard: any layout, abbreviations and corrections, without ads.",
+				"promotion": "Type with the layout you like. A few letters write a whole word, mistakes are corrected on the phone, and there is no account and no ad.",
+				"intro": "{@app} is a free and open keyboard for people who care about how they type.",
+				"private": "PRIVATE BY DESIGN",
+				"french_only": "The menus of the keyboard are in French for now.",
+				"new": "New in this version:",
+				"no_new": "Corrections and small improvements."
+			},
+			"fr": {
+				"title": "{@app} : clavier libre",
+				"subtitle": "Sa disposition, ses mots",
+				"short": "Un clavier gratuit et libre : toute disposition, abréviations, sans publicité.",
+				"promotion": "Écrire avec la disposition que l’on aime. Quelques lettres donnent un mot entier, les fautes sont corrigées sur le téléphone, sans compte ni publicité.",
+				"intro": "{@app} est un clavier gratuit et libre, pour qui tient à sa façon d’écrire.",
+				"private": "VIE PRIVÉE",
+				"new": "Nouveau dans cette version :",
+				"no_new": "Corrections et petites améliorations."
+			}
+		}
+	}
+}

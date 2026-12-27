@@ -1,0 +1,51 @@
+Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrire.
+
+TAPER
+• Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
+• Un mot tracé d’un doigt : Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.
+• Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
+• Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
+• Des touches qui suivent les doigts : Après 200 appuis, la zone de chaque touche se décale là où les doigts se posent.
+• Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
+• Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix.
+
+ÉCRIRE PLUS VITE
+• Abréviations sur le téléphone : Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.
+• Mots proposés : La barre propose la fin du mot, puis le mot suivant.
+• Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
+• Les textes déjà copiés : Les textes copiés restent à portée, pour être collés de nouveau.
+• Le résultat d’un calcul : Après le signe égal, la barre propose le résultat.
+• Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
+• Dictée : La touche du micro écrit ce qui est dit.
+• GIF et mèmes : Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.
+
+CORRECTIONS
+• Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
+• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
+• Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
+• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
+• Des mots et des applications laissés tels quels : Un mot, ou toute une application, peut échapper aux corrections.
+• Un correcteur pour les autres applications : Il souligne les fautes dans les autres applications, même avec un autre clavier.
+
+FORME ET TAILLE
+• Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
+• Un vrai clavier aussi : Un clavier Bluetooth ou USB écrit avec la même disposition.
+• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
+• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre.
+• Les touches d’un ordinateur : Une rangée peut réunir Échap, Tab, Ctrl, Alt et les flèches, pour un terminal.
+
+APPARENCE
+• Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
+
+AU QUOTIDIEN
+• Lecteurs d’écran : Chaque touche a un nom qu’un lecteur d’écran prononce.
+
+VIE PRIVÉE
+• Gratuit et libre, sous licence MIT.
+• Aucun compte.
+• Aucune publicité.
+• Aucun abonnement.
+• Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
+• Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ.
+
+C’est une première version : des fonctions manquent, et d’autres peuvent changer. Les retours sont les bienvenus sur GitHub.

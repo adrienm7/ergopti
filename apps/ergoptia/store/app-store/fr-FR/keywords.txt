@@ -1,0 +1,1 @@
+disposition,azerty,bépo,qwerty,dvorak,abréviation,raccourci de texte,hotstring,remplacement,modèle

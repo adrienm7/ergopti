@@ -1455,6 +1455,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-touch-keyboard-data.cjs"],
 			"repro": "npm run test:touch-keyboard-data"
+		},
+		{
+			"id": "user-features",
+			"ordinal": 1309,
+			"name": "every feature of the app is described once, and nothing describes one it does not have",
+			"cmd": "node",
+			"args": ["tools/test/test-user-features.cjs"],
+			"repro": "npm run test:user-features",
+			"always": true
 		}
 	]
 }

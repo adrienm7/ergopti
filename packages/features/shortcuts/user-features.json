@@ -1,0 +1,151 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "keyboard-shortcuts",
+			"category": "control",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"shortcuts.a_grave.letter",
+					"shortcuts.star.letter",
+					"shortcuts.e_acute.letter",
+					"shortcuts.e_circ.letter",
+					"shortcuts.e_grave.letter"
+				],
+				"repeats": ["shortcuts.keyboard.*"],
+				"internal": {
+					"shortcuts.enabled": "The master switch of two systems; each shortcut has its own.",
+					"category_enabled.shortcuts": "The same switch, stored by Windows."
+				}
+			},
+			"names": {
+				"shortcuts.a_grave.letter": {
+					"en": "Ctrl + à types the shortcut of another letter",
+					"fr": "Ctrl + à lance le raccourci d’une autre lettre"
+				},
+				"shortcuts.star.letter": {
+					"en": "Ctrl + ★ types the shortcut of another letter",
+					"fr": "Ctrl + ★ lance le raccourci d’une autre lettre"
+				},
+				"shortcuts.e_acute.letter": {
+					"en": "Ctrl + é types the shortcut of another letter",
+					"fr": "Ctrl + é lance le raccourci d’une autre lettre"
+				},
+				"shortcuts.e_circ.letter": {
+					"en": "Ctrl + ê types the shortcut of another letter",
+					"fr": "Ctrl + ê lance le raccourci d’une autre lettre"
+				},
+				"shortcuts.e_grave.letter": {
+					"en": "Ctrl + è types the shortcut of another letter",
+					"fr": "Ctrl + è lance le raccourci d’une autre lettre"
+				}
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"clip": "shortcuts",
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own",
+					"summary": "Any action of the app can be given to a shortcut.",
+					"details": "A window records the keys while they are pressed. The accented letters of a French layout can also serve in shortcuts.",
+					"example": "Win + T opens a program.",
+					"keywords": ["shortcuts", "hotkeys", "keys"]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels",
+					"summary": "Chaque action de l’application peut être donnée à un raccourci.",
+					"details": "Une fenêtre enregistre les touches pendant qu’elles sont pressées. Les lettres accentuées d’une disposition française peuvent aussi servir dans les raccourcis.",
+					"example": "Win + T ouvre un programme.",
+					"keywords": ["raccourcis", "touches"]
+				}
+			}
+		},
+		{
+			"id": "shortcut-sequences",
+			"category": "control",
+			"importance": 3,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"covers": {
+				"settings": [
+					"shortcuts.sequence_settings.double_tap_window_ms",
+					"shortcuts.sequence_settings.next_key_timeout_ms",
+					"shortcuts.sequence_settings.leader",
+					"shortcuts.sequence_settings.unknown_continuation",
+					"shortcuts.sequence_settings.show_hints",
+					"shortcuts.sequence_settings.hint_delay_ms"
+				],
+				"repeats": ["shortcuts.sequences.*"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Double taps and sequences",
+					"summary": "Keys pressed one after the other can run an action.",
+					"details": "While a sequence waits, a small list shows the keys that can follow.",
+					"example": "A leader key, then W, then M: the window is maximized.",
+					"keywords": ["sequence", "leader key", "double tap"]
+				},
+				"fr": {
+					"name": "Doubles appuis et suites de touches",
+					"summary": "Des touches pressées l’une après l’autre peuvent lancer une action.",
+					"details": "Pendant l’attente, une petite liste montre les touches qui peuvent suivre.",
+					"example": "Une touche de départ, puis W, puis M : la fenêtre s’agrandit.",
+					"keywords": ["séquence", "double appui", "suite de touches"]
+				}
+			}
+		},
+		{
+			"id": "keep-awake",
+			"category": "control",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Keep the computer awake",
+					"summary": "One action keeps the screen from sleeping, and can also click at intervals.",
+					"details": "Several presets can be kept in a small library.",
+					"keywords": ["anti-sleep", "caffeine", "auto click"]
+				},
+				"fr": {
+					"name": "Garder l’ordinateur éveillé",
+					"summary": "Une action empêche la mise en veille, et peut aussi cliquer à intervalles réguliers.",
+					"details": "Plusieurs réglages se gardent dans une petite bibliothèque.",
+					"keywords": ["anti-veille", "caféine", "clic automatique"]
+				}
+			}
+		}
+	]
+}

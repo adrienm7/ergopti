@@ -1,0 +1,47 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "touchpad-gestures",
+			"category": "control",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["gestures.enabled"],
+			"covers": {
+				"settings": ["gestures.enabled"],
+				"repeats": [
+					"gestures.swipe_*",
+					"gestures.tap_*",
+					"gestures.modes.*",
+					"gestures.sensitivities.*"
+				]
+			},
+			"systems": {
+				"android": {
+					"see": "phone-gestures"
+				},
+				"ios": "planned"
+			},
+			"page": "keys",
+			"clip": "gestures",
+			"text": {
+				"en": {
+					"name": "Touchpad gestures",
+					"summary": "A tap or a swipe with two to five fingers runs the action of your choice.",
+					"details": "The sensitivity of each one can be set. Windows only gives the gestures of three and four fingers to applications.",
+					"example": "Three fingers to the left: the next tab.",
+					"keywords": ["touchpad", "trackpad", "swipe", "fingers"]
+				},
+				"fr": {
+					"name": "Gestes du pavé tactile",
+					"summary": "Un appui ou un glissement de deux à cinq doigts lance l’action choisie.",
+					"details": "La sensibilité de chacun se règle. Windows ne confie aux applications que les gestes à trois et quatre doigts.",
+					"example": "Trois doigts vers la gauche : l’onglet suivant.",
+					"keywords": ["pavé tactile", "trackpad", "glisser", "doigts"]
+				}
+			}
+		}
+	]
+}

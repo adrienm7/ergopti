@@ -657,6 +657,12 @@
 			"data_keys": [""]
 		},
 		{
+			"id": "touch-keyboard-settings-english",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/en.json"],
+			"version": 1,
+			"data_keys": ["rows"]
+		},
+		{
 			"id": "touch-keyboard-settings-pages",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/pages.json"],
 			"version": 1,

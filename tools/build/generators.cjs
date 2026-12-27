@@ -36,6 +36,7 @@ const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/modules/commit-scopes.cjs');
 const products = require('../lib/product/products.cjs');
+const { FEATURE_GENERATORS } = require('./feature-generators.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
@@ -602,12 +603,7 @@ const GENERATORS = [
 		script: 'codegen/site/codegen-site-tokens.cjs',
 		outputs: ['{site}/lib/design/_generated/tokens.css']
 	},
-	{
-		// Reads the action inventory above, the hotstring catalogue and the
-		// analyzer library, so it runs after their generators.
-		script: 'codegen/site/codegen-site-content.cjs',
-		outputs: ['{site}/content/data/_generated/site_content.json']
-	},
+	...FEATURE_GENERATORS,
 	{
 		// 2.5 s of analyses: the pre-commit regeneration runs it only when the
 		// engine, its data or the selection is staged.
