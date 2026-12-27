@@ -49,6 +49,12 @@ helpers.describe("hotstring editor: saved document shape", function()
 			leading = { [2] = "one" } }) do
 			assert_refused(sectioned(function(d) d.sections_order = order end), "section order", label)
 		end
+		-- A hole with as many keys as the length still is no sequence.
+		for label, extra in pairs({ named = "extra", half = 1.5, zero = 0, negative = -1, past = 9 }) do
+			-- Built in one constructor, so the length operator answers 3.
+			local order = { "one", nil, "-", [extra] = "one" }
+			assert_refused(sectioned(function(d) d.sections_order = order end), "section order", label .. " key")
+		end
 		assert_refused(sectioned(function(d) d.sections = "one" end), "section map")
 		assert_refused(sectioned(function(d) d.sections_order = { 4 } end), "section name")
 		assert_refused(sectioned(function(d) d.sections_order = { "" } end), "section name")
