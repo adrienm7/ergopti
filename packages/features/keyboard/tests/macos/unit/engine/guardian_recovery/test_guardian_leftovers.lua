@@ -62,6 +62,14 @@ local function nothing() end
 --- Cases of a helper that will not stop.
 local function describe_helpers(asker)
 	helpers.describe("a guardian helper of " .. asker.name .. " that will not stop", function()
+		helpers.it("is what the next wait is for", function()
+			with_question(asker, function(probe) probe.give_up_fault = "false" end, function(calls, probe)
+				probe.fire()
+				probe.fire(3.0)
+				helpers.assert_eq(count_logs(calls, "debug", "previous-probe-termination-pending"), 1)
+			end)
+		end)
+
 		helpers.it("is named when its time was up", function()
 			with_question(asker, function(probe) probe.give_up_fault = "false" end, function(calls, probe)
 				probe.fire()
@@ -190,6 +198,19 @@ helpers.describe("a rebuild that waits for the guardian", function()
 			probe.take()
 			helpers.assert_eq(remap.regenerate(), true)
 			probe.expect("give-up", "arm:3.0")
+			helpers.assert_eq(count_logs(calls, "debug", "previous-probe-termination-pending"), 1)
+		end)
+	end)
+
+	helpers.it("is refused, with its reason, when nothing can make it wait", function()
+		fixture.with_remap({ guardian_status = "ready", guardian_probe_deferred = true }, function(remap, calls)
+			local probe, reasons = RecoveryProbe.attach(), {}
+			probe.give_up_fault = "false"
+			calls.publish_failed(TOKENS[1])
+			remap.pause()
+			probe.arm_faults = { "raise", "raise", "raise" }
+			helpers.assert_eq(remap.regenerate(function(_, reason) reasons[#reasons + 1] = reason end), false)
+			helpers.assert_eq(table.concat(reasons, " "), "guardian-status-timer-unavailable")
 		end)
 	end)
 end)
@@ -331,6 +352,7 @@ helpers.describe("the second attempt of a recovery", function()
 			pacing.recheck_after = recheck_after
 			probe.expect("cancel:2.0", "arm:3.0")
 			helpers.assert_eq(count_logs(calls, "error", "ready continuation failed"), 1)
+			helpers.assert_eq(count_logs(calls, "debug", "ready-continuation-failed"), 1)
 			probe.fire()
 			calls.deliver_guardian_probe("ready")
 			probe.expect("ask:probe", "arm:2.0", "cancel:2.0", "arm:10.0")

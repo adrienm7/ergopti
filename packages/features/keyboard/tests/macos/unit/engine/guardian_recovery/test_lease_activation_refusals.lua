@@ -270,6 +270,8 @@ local ANSWERS = {
 	{ "does not take that pause for a resume", "resume", { "paused", false, "pause-intent-pending" },
 		{ TAKEN_BACK, "classifier.clear" }, false, "pause-intent-pending", nil,
 		"prepared lease resume failed: pause-intent-pending" },
+	{ "is fenced when it is paused after all", "public", { "paused", true, "resumed" },
+		{ "fence", TAKEN_BACK, ENDED }, false, FAILED, "paused", "resumed did not publish the captured active generation" },
 	{ "is fenced when it is not live after all", "public", { "resuming", true, "resumed" },
 		{ "fence", TAKEN_BACK }, false, FAILED, "resuming", "resumed did not publish the captured active generation" },
 }

@@ -289,6 +289,21 @@ local function with_unheard_rules(arrange, check)
 	end)
 end
 
+helpers.describe("a shutdown while a lease starts", function()
+	helpers.it("is the reason its caller gets, not a layout change", function()
+		Probe.with_started_lease("public", function(calls, probe, answers, remap)
+			package.loaded[LEASE].stop = function() return true end
+			remap.revoke("synthetic-reload")
+			probe.take()
+			calls.deliver_ready()
+			for _, event in ipairs(probe.take()) do
+				helpers.assert_true(not event:find("^bind:") and event ~= "resume", event)
+			end
+			assert_answer(answers, false, "layout-regeneration-cancelled")
+		end)
+	end)
+end)
+
 helpers.describe("rules found live before their inputs", function()
 	helpers.it("are fenced, and recovered from once the fence is proven", function()
 		with_unheard_rules(function() end, function(_, probe)
