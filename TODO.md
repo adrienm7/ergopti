@@ -33,6 +33,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] `tap-hold-windows`: no known survivor, but only 1 file of 12 confirmed with the corrected tool. Judge the 11
+        others again (`writer`, `loader` and `roll_keys` were never finished), then list the stale equivalents. One Windows
+        bug left: dotted keys under `[home_row]`. How to resume:
+        [its page](docs/plans/mutation-lots/tap-hold-windows.md), « Progress ».
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

@@ -119,16 +119,59 @@ No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHo
 
 ## Progress
 
-Written 27 December, 02:45 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
-`packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables above are the measure made before this work.
+Written 27 December, 09:30 (Paris): stopped before the end because the quota ran out. Branch
+`mutation/tap-hold-windows-tests`, tests in `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables
+above and [tap-hold-windows.survivors.tsv](tap-hold-windows.survivors.tsv) are the measure made before this work.
 
-To resume: `bash tools/dev/install-cloud-host.sh`, `npm ci`, then as the user `runner`, one source file at a time:
-`node tools/mutation/run.cjs tools/mutation/modules/tap-hold-windows.mutation.json --file='**/<file>.ahk' --quick --mutant-budget=60 --report=<path outside the checkout>`.
-The first run measures the coverage of every test (about 8 minutes on four cores); the next ones start in 40 s.
-Kill what each report lists or enter it in `equivalents`, then follow « Writing », step 5, of the README.
+**No survivor is known, but the 100 % is not confirmed.** The tool used so far believed one red run, which a loaded host
+can cause by itself. The corrected tool (`56288bac93`, branch `mutation/tools-maintainer-mutation-tests`) counts a kill
+only when the same test fails twice with the mutant and passes without it.
 
-The proposed equivalents already in the configuration still need the final run with `--check-equivalents`. A note that
-names an `equiv-*.json` file speaks of a working copy of these entries.
+| File                           | Score with the earlier tool, equivalents judged | Kills never confirmed | Confirmed |
+| ------------------------------ | ----------------------------------------------- | --------------------: | --------- |
+| `home_row_settings`            | 100 %                                           |                     0 | yes       |
+| `buffered_data_snapshot_owner` | 100 %                                           |                     3 | no        |
+| `home_row`                     | 100 %                                           |                     9 | no        |
+| `home_row_window`              | 100 %                                           |                    21 | no        |
+| `migration`                    | 100 %                                           |                    21 | no        |
+| `roll`                         | 100 %                                           |                    51 | no        |
+| `menu_taphold`                 | 100 %                                           |                    88 | no        |
+| `home_row_input`               | 100 %                                           |                   136 | no        |
+| `tap_dance`                    | 100 %                                           |                   152 | no        |
+| `loader`                       | not finished, 18 mutants without a verdict      |                    39 | no        |
+| `writer`                       | not finished, 65 mutants without a verdict      |                    83 | no        |
+| `roll_keys`                    | 100 % with its own test only (2 mutants)        |                     2 | no        |
+
+The verdicts were in a container that is gone: the next run judges everything again. `loader`, `writer`, `roll` and
+`roll_keys` take hours, because a mutant of code that runs at load meets the whole suite (about 10 minutes each).
+
+To resume:
+
+1. `bash tools/dev/install-cloud-host.sh`, `npm ci`, then work as the user `runner`.
+2. Take the tool of `56288bac93` or later without committing it, and leave `tools/mutation/modules/` out: its copy of
+   this lot's configuration is an old one. Not needed once that tool is on `dev`.
+3. One file at a time, without a time budget:
+   `node tools/mutation/run.cjs tools/mutation/modules/tap-hold-windows.mutation.json --file='**/<file>.ahk' --check-equivalents --report=<path outside the checkout>`.
+   Two runs of two workers fill four cores; more makes tests unstable.
+4. A survivor gets a deterministic test, or an entry in `equivalents` once reviewed. Each of the 309 entries names one
+   mutant (checked by script).
+5. One whole run without `--file`: only that one lists the stale entries. Then « Writing », step 5, of the README.
+
+`test_copilot_chord.ahk` fails under Wine without any mutant, so it judges nothing here; this can only hide a kill.
+
+Bugs corrected, each with a test seen red first (macOS and Linux are not concerned): a tap-dance press heard late lost its
+modifier (`bab955fb`); inline home row tables were ignored in silence (`222b9e46`); a home row release only the key ledger
+saw cost the next press its modifier (`0b70f863`).
+
+Seen and not corrected, outside this lot:
+
+- Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` works on macOS and Linux, and
+  is refused on Windows.
+- `keyboard/ui/keyboard_map_window.ahk:124` still passes the `IsHold` argument of `_TH_MakeDancePickerFn`, read by nothing.
+- `Machine:reconcile` in the shared `home_row.lua` has no production caller on macOS or Linux.
+- `test:ahk-home-row-live` failed once in four runs on a loaded host (« ff » instead of « ffff »); cause not proven.
+
+The last push left 1,235 Windows test files to CI (time budget of the hook).
 
 ### State of each part, as its author left it
 
