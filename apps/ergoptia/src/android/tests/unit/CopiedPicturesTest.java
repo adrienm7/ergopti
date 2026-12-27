@@ -12,7 +12,7 @@ import org.robolectric.*;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.*;
 
-/** The pictures copied in other applications: kept only when asked for, within their limits, and given back whole. */
+/** The pictures copied in other applications: kept unless turned off, within their limits, and given back whole. */
 @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 public class CopiedPicturesTest extends Bench {
 
@@ -60,8 +60,18 @@ public class CopiedPicturesTest extends Bench {
 		return l == null ? 0 : l.length;
 	}
 
+	/** The maintainer's choice: a copied picture is in the history without anything to turn on. */
 	@Test
-	public void onlyWhenAsked() throws Exception {
+	public void keptFromTheStart() throws Exception {
+		start(1170);
+		clips = (Clips) f(k, "clips");
+		Assert.assertFalse(Store.prefs(k).contains(ClipPictures.ON));
+		copy("a", "image/png", png(0x2266cc, 255));
+		Assert.assertEquals(ClipKind.IMAGE, clips.all.get(0).kind());
+	}
+
+	@Test
+	public void noneOnceTurnedOff() throws Exception {
 		open(false);
 		copy("a", "image/png", png(0x2266cc, 255));
 		Assert.assertEquals(0, clips.all.size());
