@@ -328,12 +328,15 @@ _TDCO_WatchedDeadline() {
 	Set := [], Redraws := 0
 	UpdaterInstall_With(Check, [[NotifierSend, (*) => true], [_Updater_RebuildMenuSoon, (*) => Redraws += 1]])
 	Check(Install) {
-		global _UpdaterDownloadStartedTick, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
+		global UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
 		Worker := _TDCO_Started(Install)
 		_Updater_MonitorStagingWorker()
 		AssertEqual(0, Worker.Ended, "a download in time goes on")
-		_UpdaterDownloadStartedTick := A_TickCount - UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
-		UpdaterDoubles_With([[SetTimer, (Fn, Period := 250) => Set.Push([Fn, Period])]], _Updater_MonitorStagingWorker)
+		; A start in the past would be before the computer's own on one just switched on.
+		Allowed := UPDATER_HTTP_DOWNLOAD_DEADLINE_MS
+		UPDATER_HTTP_DOWNLOAD_DEADLINE_MS := 0
+		try UpdaterDoubles_With([[SetTimer, (Fn, Period := 250) => Set.Push([Fn, Period])]], _Updater_MonitorStagingWorker)
+		finally UPDATER_HTTP_DOWNLOAD_DEADLINE_MS := Allowed
 		AssertTrue(Worker.Ended > 0)
 		AssertEqual(1, Redraws, "the tray row leaves its « downloading » words")
 		Stopped := 0
