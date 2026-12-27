@@ -610,16 +610,16 @@
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The extra column or row is empty and compared with nothing.",
-			"occurrence": 1
+			"reason": "The second test, to < 0: to is searched from the place of the score sum, found or not, so it is -1 or at least that place; it is 0 only if from is 0 too, where the score sum stands and results.push cannot, so to is never 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The extra column or row is empty and compared with nothing.",
-			"occurrence": 1
+			"reason": "The second test, to < 0: to is searched from the place of the score sum, found or not, so it is -1 or at least that place; it is 0 only if from is 0 too, where the score sum stands and results.push cannot, so to is never 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
@@ -749,13 +749,6 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
-		},
-		{
-			"file": "{tools}/dev/field-report/field-todo-summary.py",
-			"source": "0, os.path.join(os.path.dirname(os.path.abspath(__file__)), \"..\", \"..\", \"lib\", \"_generated\")",
-			"original": "0",
-			"replacement": "1",
-			"reason": "No repo_paths module sits beside the script, so the first or second search place finds the same one."
 		},
 		{
 			"file": "{tools}/dev/field-report/field-todo-summary.py",
