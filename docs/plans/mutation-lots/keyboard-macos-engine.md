@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 00:49 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 01:22 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -25,9 +25,12 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 - Open, minor: a refused disable can be answered `(false, "ready")` when the lease controller gives no reason (`init.lua`, `finish_recovery`).
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
 - Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
+- Open, minor: after `M.revoke()` a layout change still arms a refresh, which can bind the shortcuts again while the application ends (`init.lua`, input source callback); no rule is written.
+- Open, log only: « N combo(s) deployed » counts a combination that has no entry in the settings (`M.regenerate`, `M.init`).
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
 The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
+The equivalents of `init.lua` were argued from the code and never judged again. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant.
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 
@@ -61,43 +64,60 @@ The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second re
 
 **Agent 2: regeneration and layout changes (init.lua 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901)**
 
-Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (11 files at most), fixture
+Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (10 files), fixture
 apps/ergoptia/src/macos/tests/support/keyboard/regeneration_fixture.lua.
 
-Measured with a quick harness over the mutants of the tool's own lister, new tests only, first pass:
+Commits cdd1b464f1..38558ed86f on lot-a2; nothing uncommitted.
 
-- 362-431 and 494-643 (output set, managed rules, handles, fences): 153/184
-- 1180-1540 (retain, restart, replay): 349/468
-- 2846-3191 (settled refresh, retries, timers): 346/422
-- 6340-6901 (M.regenerate): 628/708
-
-Most of those survivors received tests since; a second pass over the survivors is running.
-Left: list the equivalents (a2.equivalents.json), then the official run over the whole test list.
-Good to know: the enable intent, the navigation inventory (6423, 6443, 6594) and _deploy_serial (6658) are pinned by the existing
-layout/test_activation_layout_barrier\_\_, enable*transaction/test_bulk_owner*_ tests, not by the new ones.
+Measured on the committed tests, quick harness over the mutants of the tool's own lister (1,782):
+| Lines | Mutants | Killed | Equivalent | Alive |
+| 362-431 | 63 | 61 | 2 | 0 |
+| 494-643 | 121 | 110 | 11 | 0 |
+| 1180-1540 | 468 | 408 | 60 | 0 |
+| 2846-3191 | 422 | 370 | 52 | 0 |
+| 6340-6901 | 708 | 661 | 47 | 0 |
+Confirmed with the official tool on 362-431 and 494-643 only (171 killed of 184, the 13 others are the listed equivalents).
+Left: the official run over the other lines with the whole test list; put a2.equivalents.json in the lot's configuration.
+Trap: a run limited with LINES renumbers the "occurrence" of an equivalent, so a listed one can show as a survivor there.
+Good to know: some mutants of 1278, 1334-1337, 6443 and 6594 are killed only by existing files
+(layout/test_activation_layout_barrier_layout_fenced_activation_intent.lua, layout/test_virtual_keyboard_choice_source.lua,
+enable_transaction/test_bulk_owner_snapshots.lua): keep them in the test list. Two small suspected bugs: a2.bugs.md.
 
 ### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
 
 **Agent 3: lease and guardian recovery (engine/init.lua 432-493, 644-1179, 1541-2845)**
 
-**Done (tests written and green, committed)**
+All tests are committed on lot-a3 (last commit 18f80d86d3), green, quality 0. Nothing is under way.
 
-- `guardian_recovery/test_lease_input_release.lua`, `test_lease_input_mount.lua`: stop_lease_bound_inputs, rollback, start_lease_bound_inputs.
-- `test_lease_activation_refusals.lua`, `test_lease_activation_intents.lua`: activate_lease_generation, start_or_join_lease_activation, input-start fence.
-- `test_recovery_attempts.lua`, `test_recovery_series.lua`: run_lease_recovery_attempt, schedule, begin, on_lease_phase, timer cleanup.
-- `test_guardian_questions.lua`, `test_guardian_wait_callers.lua`, `test_recovery_layout_barrier.lua`: probe, poll, waiters, layout deferral.
+**Measured with the real tool (tools/mutation)**
 
-**Measured**
+- 960-1160: 203/248 killed, 20 alive, 17 not run, 8 left out as listed equivalents (see the caution below).
+- 2409-2560 (run_lease_recovery_attempt): 188/210 killed, 22 alive.
 
-- 432-493 and 644-850 with the first version of the two input files only: 263/320 killed, 57 alive. Most of the 57 are aimed at by later files;
-  not measured again since. Nothing else is measured.
+**Screened in process only (a3q/quick.lua, agent 1's method), not by the real tool: judged / killed / alive / equivalent**
+
+- stop_lease_bound_inputs 72/70/0/2; input-start failure and rollback 101/101/0/0; start_lease_bound_inputs 186/182/0/4;
+  refresh_managed_output_set 22/22/0/0; activate_lease_generation 268/236/14/18; start_or_join_lease_activation 58/37/14/7
+- cleanup and cancel_lease_recovery 123/116/1/6; defer for layout 56/51/4/1; block reason, environment, observation 52/46/6/0
+- waiters and queue helpers 177/125/28/24; enable waiter and replay 71/53/16/2; regeneration poll and probe 224/190/30/4
+- probe_guardian_for_recovery 192/146/26/20; run_lease_recovery_attempt 210/187/18/5; schedule_lease_recovery 95/82/7/6
+- schedule_guardian_status_poll 86/67/13/6; begin and resume after layout 75/65/10/0; on_lease_phase 128/111/11/6
+- Lines 1162-1179 were not judged. Tests were added after some of these screenings, so a few alive may be dead.
+
+**Left**
+
+- Run the real tool over the whole range with the full test list, then judge the equivalents with --check-equivalents.
+- Alive mutants: a3q/left.json ([line, operator, original, replacement, nth]). Many repeat a check made elsewhere (current record, current wait);
+  not listed as equivalent because that was not proven one by one. Worth a test first: 1573 (two helpers held at once), 1716 (loss after teardown),
+  1836-1872 (bulk edit waiters), 1996-2020 (a switch saved for later), 2332 (0 -> 1), 2479 (timer cleanup before a typing wait), 978.
 
 **A successor must know**
 
-- Two bugs in a3.bugs.md (a layout change during the guardian poll stops recovery for good). No test pins that behavior.
+- Two bugs in a3.bugs.md: a layout change while a recovery polls the guardian stops that recovery for good. No test pins it.
+- a3.equivalents.json has 111 entries, never judged by --check-equivalents. Their `occurrence` counts over the whole file: the `mut` wrapper filters
+  lines before counting, so on a slice the entries can name the wrong mutant. Use them only on a run of the whole file.
 - Fixtures: tests/support/keyboard/lease_inputs_probe.lua (inputs, fence, faults), recovery_probe.lua (timers, guardian questions, faults).
-- Equivalent candidates: 447 `-1` -> `-2` (the gesture backlog never holds two), 455 `_state` (never nil there), `already-started` and `inputs-ready`
-  (reasons read only on refusal), layout_guard raising (the guard calls nothing that can raise).
+- The in-process screener skips a case when a condition of several lines stops before the mutant's line: such a survivor needs the real tool.
 
 ### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
 

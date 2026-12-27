@@ -1009,13 +1009,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.warn(LOG, \"Duplicate Ergopti Karabiner revocation completion ignored.\")",
-			"original": "Logger.warn(LOG, \"Duplicate Ergopti Karabiner revocation completion ignored.\")",
-			"replacement": "do end",
-			"reason": "settle_join_if_ready returns once callback_fired is set and is the only caller of settle_revoke, so a second settlement never reaches it."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if onboarding_done then",
 			"original": "onboarding_done",
 			"replacement": "false",
@@ -1103,20 +1096,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.start(LOG, \"Stopping the exact Ergopti Karabiner lease by user request…\")",
-			"original": "Logger.start(LOG, \"Stopping the exact Ergopti Karabiner lease by user request…\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.success(LOG, \"Exact Ergopti Karabiner lease stopped by user request.\")",
-			"original": "Logger.success(LOG, \"Exact Ergopti Karabiner lease stopped by user request.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.info(LOG, \"Karabiner pause already satisfied by fail-closed lease phase '%s'.\", phase)",
 			"original": "Logger.info(LOG, \"Karabiner pause already satisfied by fail-closed lease phase '%s'.\", phase)",
 			"replacement": "do end",
@@ -1138,36 +1117,8 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.start(LOG, \"Pausing ErgoptiPlus Karabiner remapping…\")",
-			"original": "Logger.start(LOG, \"Pausing ErgoptiPlus Karabiner remapping…\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping paused (script-control rules retained).\")",
-			"original": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping paused (script-control rules retained).\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.debug(LOG, \"Resume skipped — Karabiner disable fencing is in progress.\")",
 			"original": "Logger.debug(LOG, \"Resume skipped — Karabiner disable fencing is in progress.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.start(LOG, \"Resuming ErgoptiPlus Karabiner remapping…\")",
-			"original": "Logger.start(LOG, \"Resuming ErgoptiPlus Karabiner remapping…\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping resumed after paused preparation.\")",
-			"original": "Logger.success(LOG, \"ErgoptiPlus Karabiner remapping resumed after paused preparation.\")",
 			"replacement": "do end",
 			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
 		},
@@ -1187,13 +1138,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Reloading so that Ergopti's own Karabiner runtime starts again.\")",
-			"original": "Logger.info(LOG, \"Reloading so that Ergopti's own Karabiner runtime starts again.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.success(LOG, \"Owned Karabiner runtime bound.\")",
 			"original": "Logger.success(LOG, \"Owned Karabiner runtime bound.\")",
 			"replacement": "do end",
@@ -1203,13 +1147,6 @@
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.info(LOG, \"Shared karabiner.json left alone: this boot's output path is overridden.\")",
 			"original": "Logger.info(LOG, \"Shared karabiner.json left alone: this boot's output path is overridden.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.debug(LOG, \"No earlier ErgoptiPlus rule in '%s' (%s).\", shared, detail)",
-			"original": "Logger.debug(LOG, \"No earlier ErgoptiPlus rule in '%s' (%s).\", shared, detail)",
 			"replacement": "do end",
 			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
 		},
@@ -1243,13 +1180,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Ergopti's own Karabiner runtime is selected.\")",
-			"original": "Logger.info(LOG, \"Ergopti's own Karabiner runtime is selected.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.info(LOG, \"Owned KE config path resolved: '%s'.\", KARABINER_OUT)",
 			"original": "Logger.info(LOG, \"Owned KE config path resolved: '%s'.\", KARABINER_OUT)",
 			"replacement": "do end",
@@ -1259,13 +1189,6 @@
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.debug(LOG,",
 			"original": "Logger.debug(LOG,\n\t\t\t\t\"Ignoring obsolete variable-writer failure for retired Karabiner generation %s.\",\n\t\t\t\ttostring(token))",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Ergopti does not use Karabiner — no lease or guardian will be acquired.\")",
-			"original": "Logger.info(LOG, \"Ergopti does not use Karabiner — no lease or guardian will be acquired.\")",
 			"replacement": "do end",
 			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
 		},
@@ -1299,17 +1222,2109 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.start(LOG, \"Revoking the exact Ergopti Karabiner lease…\")",
-			"original": "Logger.start(LOG, \"Revoking the exact Ergopti Karabiner lease…\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+			"source": "for index = #_gesture_cleanup_backlog, 1, -1 do",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The backlog never holds two watchers: a retained one taints the inputs, and no mount starts before it is released."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.success(LOG, \"Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.\")",
-			"original": "Logger.success(LOG, \"Ergopti Karabiner lease revocation requested; stock Karabiner left untouched.\")",
+			"source": "if _state then",
+			"original": "_state",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The function runs only after init created the state."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true, \"already-started\"",
+			"original": "\"already-started\"",
+			"replacement": "\"\"",
+			"reason": "The reason of a successful mount is read by no one: the caller only reads the reason of a refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_lease_inputs_tainted = false",
+			"original": "_lease_inputs_tainted = false",
 			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
+			"reason": "A mount only starts after stop_lease_bound_inputs cleared the flag, and nothing between the two sets it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Lease-owned F17 hotkeys bound atomically before activation.\")",
+			"original": "Logger.debug(LOG, \"Lease-owned F17 hotkeys bound atomically before activation.\")",
+			"replacement": "do end",
+			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true, \"inputs-ready\"",
+			"original": "\"inputs-ready\"",
+			"replacement": "\"\"",
+			"reason": "The reason of a successful mount is read by no one: the caller only reads the reason of a refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "options = options or {}",
+			"original": "options = options or {}",
+			"replacement": "do end",
+			"reason": "The only caller passes a table."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if settled then return end",
+			"original": "settled",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "on_done is always the settle function of start_or_join_lease_activation, which ignores a second answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "on_done is always the settle function of start_or_join_lease_activation, which ignores a second answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "on_done is always the settle function of start_or_join_lease_activation, which ignores a second answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and (guard_reason or \"layout-refresh-pending\") or \"layout-guard-raised\"",
+			"original": "\"layout-refresh-pending\"",
+			"replacement": "\"\"",
+			"reason": "The only layout guard calls nothing that can raise and always gives a reason, so the fallback text is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and (guard_reason or \"layout-refresh-pending\") or \"layout-guard-raised\"",
+			"original": "\"layout-guard-raised\"",
+			"replacement": "\"\"",
+			"reason": "The only layout guard calls nothing that can raise and always gives a reason, so the fallback text is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(false, public_reason or \"layout-refresh-pending\")",
+			"original": "\"layout-refresh-pending\"",
+			"replacement": "\"\"",
+			"reason": "The only layout guard calls nothing that can raise and always gives a reason, so the fallback text is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 13,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 14,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 10,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 15,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 16,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 17,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if reject_stale_layout(\"layout changed before RESUME\") then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 11,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 18,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 19,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.ok = ok == true",
+			"original": "transaction.ok = ok == true",
+			"replacement": "do end",
+			"reason": "transaction.ok only feeds a return value that is read when the callback did not fire, and settling fires it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.ok = ok == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "transaction.ok only feeds a return value that is read when the callback did not fire, and settling fires it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.ok = ok == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "transaction.ok only feeds a return value that is read when the callback did not fire, and settling fires it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _activation_transaction == transaction then _activation_transaction = nil end",
+			"original": "_activation_transaction == transaction",
+			"replacement": "true",
+			"reason": "A settled transaction left in place is ignored: the only reader asks for one that is not settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _activation_transaction == transaction then _activation_transaction = nil end",
+			"original": "_activation_transaction == transaction",
+			"replacement": "false",
+			"reason": "A settled transaction left in place is ignored: the only reader asks for one that is not settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _activation_transaction == transaction then _activation_transaction = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A settled transaction left in place is ignored: the only reader asks for one that is not settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _activation_transaction == transaction then _activation_transaction = nil end",
+			"original": "_activation_transaction = nil",
+			"replacement": "do end",
+			"reason": "A settled transaction left in place is ignored: the only reader asks for one that is not settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.cancelled = true",
+			"original": "recovery.cancelled = true",
+			"replacement": "do end",
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.guardian_probe = nil",
+			"original": "recovery.guardian_probe = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = false",
+			"original": "recovery.waiting_for_guardian = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.timer = nil",
+			"original": "recovery.timer = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The record is already detached from _lease_recovery, and every later reader first checks that the record is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if recovery.in_flight then recovery.refund_current_attempt = true end",
+			"original": "recovery.in_flight",
+			"replacement": "true",
+			"reason": "run_lease_recovery_attempt clears the flag before each attempt, and only a layout change during the attempt matters."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not handle then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and terminated_or_err == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 30,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not timeout then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and cancelled_or_err == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 31,
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not wait then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.cancelled = true",
+			"original": "wait.cancelled = true",
+			"replacement": "do end",
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local all_clean = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.timer = nil",
+			"original": "wait.timer = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "all_clean = false",
+			"original": "all_clean = false",
+			"replacement": "do end",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "all_clean = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.probe = nil",
+			"original": "wait.probe = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.cancelled = true",
+			"original": "probe.cancelled = true",
+			"replacement": "do end",
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not cancel_guardian_regeneration_probe_timeout(probe) then all_clean = false end",
+			"original": "not",
+			"replacement": "",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not cancel_guardian_regeneration_probe_timeout(probe) then all_clean = false end",
+			"original": "all_clean = false",
+			"replacement": "do end",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not cancel_guardian_regeneration_probe_timeout(probe) then all_clean = false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not terminate_guardian_regeneration_probe(",
+			"original": "not",
+			"replacement": "",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") then all_clean = false end",
+			"original": "all_clean = false",
+			"replacement": "do end",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") then all_clean = false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.contexts = {}",
+			"original": "wait.contexts = {}",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The wait is already detached from _guardian_regeneration_wait, and every later callback first checks that the wait is the current one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return all_clean",
+			"original": "all_clean",
+			"replacement": "nil",
+			"reason": "cancel_guardian_regeneration_wait and its two helpers answer whether the cleanup is proven, and no caller reads it: the retained handle is in the cleanup backlog, whose retry decides a teardown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.completed = true",
+			"original": "wait.completed = true",
+			"replacement": "do end",
+			"reason": "Nothing in the driver reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.completed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing in the driver reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if schedule_ok then timer = timer_or_err end",
+			"original": "schedule_ok",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG,",
+			"original": "Logger.debug(LOG,\n\t\t\"Karabiner regeneration remains fail-closed pending guardian readiness \"\n\t\t\t.. \"(next check in %.1f s; %s).\",\n\t\tLEASE_GUARDIAN_STATUS_POLL_SEC, tostring(reason))",
+			"replacement": "do end",
+			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _guardian_notice then _guardian_notice.observe(status) end",
+			"original": "_guardian_notice",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "init creates the notice before anything can ask the guardian, and nothing clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if timer_ok then timeout = timeout_or_err end",
+			"original": "timer_ok",
+			"replacement": "true",
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 33,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 34,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not timeout then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and cancelled_or_err == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 35,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not handle then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and terminated_or_err == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 36,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.completed = true",
+			"original": "probe.completed = true",
+			"replacement": "do end",
+			"reason": "Nothing in the driver reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.completed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing in the driver reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.guardian_timer_arm_attempts = 0",
+			"original": "recovery.guardian_timer_arm_attempts = 0",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The count is already 0: arming the wait that led here reset it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _guardian_notice then _guardian_notice.observe(status) end",
+			"original": "_guardian_notice",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "init creates the notice before anything can ask the guardian, and nothing clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local wait_status = status or \"probe-failed\"",
+			"original": "\"probe-failed\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The value is only compared with the previous one and with other statuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 37,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if callback_fired then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 38,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if timer_ok then timer = timer_or_err end",
+			"original": "timer_ok",
+			"replacement": "true",
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 39,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 30,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if recheck_ok then recheck_timer = recheck_or_err end",
+			"original": "recheck_ok",
+			"replacement": "true",
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.refund_current_attempt = false",
+			"original": "recovery.refund_current_attempt = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The flag is only set during an attempt and is cleared when that attempt fails; a success ends the series."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner lease auto-recovery completed with a fresh generation.\")",
+			"original": "Logger.info(LOG, \"Karabiner lease auto-recovery completed with a fresh generation.\")",
+			"replacement": "do end",
+			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.refund_current_attempt = false",
+			"original": "recovery.refund_current_attempt = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "run_lease_recovery_attempt clears the flag before each attempt, and only a layout change during the attempt matters."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.refund_current_attempt = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "run_lease_recovery_attempt clears the flag before each attempt, and only a layout change during the attempt matters."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 40,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if schedule_ok then timer = timer_or_err end",
+			"original": "schedule_ok",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.timer_arm_attempts = (recovery.timer_arm_attempts or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The field is always a number: begin_lease_recovery creates it as 0."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 41,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 31,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if schedule_ok then timer = timer_or_err end",
+			"original": "schedule_ok",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "A scheduler that raised gives an error text, which the type test below refuses and reject_lease_recovery_timer ignores, exactly like nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "(recovery.guardian_timer_arm_attempts or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The field is always a number: begin_lease_recovery creates it as 0."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 42,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG,",
+			"original": "Logger.debug(LOG,\n\t\t\"Karabiner lease recovery is waiting for guardian readiness (next check in %.1f s; %s).\",\n\t\tLEASE_GUARDIAN_STATUS_POLL_SEC, tostring(reason))",
+			"replacement": "do end",
+			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 32,
+			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"recovering\" then return end",
+			"original": "phase == \"recovering\"",
+			"replacement": "false",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"recovering\" then return end",
+			"original": "\"recovering\"",
+			"replacement": "\"\"",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"fencing\" then return end",
+			"original": "phase == \"fencing\"",
+			"replacement": "false",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"fencing\" then return end",
+			"original": "\"fencing\"",
+			"replacement": "\"\"",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"stopping\" then return end",
+			"original": "phase == \"stopping\"",
+			"replacement": "false",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"stopping\" then return end",
+			"original": "\"stopping\"",
+			"replacement": "\"\"",
+			"reason": "The phase is in none of the lists that follow, so the function does nothing for it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false, \"rule-removal-raised\", 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both callers read the count only after a removal that succeeded."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false, tostring(detail), 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both callers read the count only after a removal that succeeded."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not _running or _shutdown_requested then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every write of _running = false or _shutdown_requested = true after init() also advances _lifecycle_epoch, which the first term of the same test compares."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(begin_lease_recovery) ~= \"function\" then",
+			"original": "type(begin_lease_recovery) ~= \"function\"",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "begin_lease_recovery is assigned once while the module loads and never cleared, so its type is always function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.error(LOG, \"Failure-driven Karabiner recovery API is unavailable after STOPPED.\")",
+			"original": "Logger.error(LOG, \"Failure-driven Karabiner recovery API is unavailable after STOPPED.\")",
+			"replacement": "do end",
+			"reason": "Unreachable: begin_lease_recovery is assigned while the module loads and never cleared."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if exact_phase == \"paused\" or exact_phase == \"prepared\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads this result: the failed deploy calls contain_ambiguous_deploy_failure() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "No caller reads this result: the failed deploy calls contain_ambiguous_deploy_failure() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "No caller reads this result: the failed deploy calls contain_ambiguous_deploy_failure() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "No caller reads this result: the failed deploy calls contain_ambiguous_deploy_failure() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if exact_generation_phase(expected_token) ~= \"active\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads this result: the layout refresh calls fence_failed_active_layout_generation() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "No caller reads this result: the layout refresh calls fence_failed_active_layout_generation() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "No caller reads this result: the layout refresh calls fence_failed_active_layout_generation() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "No caller reads this result: the layout refresh calls fence_failed_active_layout_generation() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending or not _running or _shutdown_requested",
+			"original": "_pending_layout_refresh ~= pending or not _running or _shutdown_requested\n\t\tor _state == nil or _lifecycle_epoch ~= pending.epoch",
+			"replacement": "false",
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending or not _running or _shutdown_requested",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending or not _running or _shutdown_requested",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _state == nil or _lifecycle_epoch ~= pending.epoch then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, and neither reads the result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _state == nil or _lifecycle_epoch ~= pending.epoch then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, and neither reads the result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _state == nil or _lifecycle_epoch ~= pending.epoch then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, and neither reads the result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 13,
+			"reason": "No caller reads this result: both call retain_layout_refresh() as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not pending then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads this result: replay_pending_layout_refresh() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _lifecycle_epoch ~= pending.epoch then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "_state is set before the first event and never cleared; the epoch cannot differ because every teardown clears the pending record."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 23,
+			"reason": "No caller reads this result: replay_pending_layout_refresh() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 14,
+			"reason": "No caller reads this result: replay_pending_layout_refresh() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(schedule_layout_refresh) ~= \"function\" then",
+			"original": "type(schedule_layout_refresh) ~= \"function\"",
+			"replacement": "false",
+			"reason": "schedule_layout_refresh is assigned while the module loads and never cleared."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.error(LOG, \"Deferred layout refresh scheduler is unavailable.\")",
+			"original": "Logger.error(LOG, \"Deferred layout refresh scheduler is unavailable.\")",
+			"replacement": "do end",
+			"reason": "Unreachable: schedule_layout_refresh is assigned while the module loads and never cleared."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 24,
+			"reason": "Unreachable: schedule_layout_refresh is assigned while the module loads and never cleared."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "pending.tis_settled and 0 or nil,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "schedule_layout_refresh() computes the same delay itself when it receives no number: 0 for a settled record. An unsettled record always owns its timer and returns above."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "pending.tis_settled and 0 or nil,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "schedule_layout_refresh() computes the same delay itself when it receives no number: 0 for a settled record. An unsettled record always owns its timer and returns above."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") == true",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "No caller reads this result: replay_pending_layout_refresh() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") == true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "No caller reads this result: replay_pending_layout_refresh() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "nil is as false as false: every caller tests the first result for truth and ignores the second."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _state then",
+			"original": "_state",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every caller has proven _state first (require_state or is_current_lifecycle)."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not ok then return false, nil, nil end",
+			"original": "false, nil, nil",
+			"replacement": "nil",
+			"reason": "nil is as false as false: every caller tests the first result for truth and stops."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(context) ~= \"table\" or context.settled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only contexts reach this test, and settle() empties the retained slot before anybody asks about a settled one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and _enabled_transition == context.enabled_transaction",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "A transaction settles its own regeneration before another one can open, and an enabling one never changes kind."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and _enabled_transition.kind == \"enabling\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A transaction settles its own regeneration before another one can open, and an enabling one never changes kind."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and _enabled_transition == context.enabled_transaction",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The context is created while its own transaction is already recovering, which stays its kind until it ends."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and _enabled_transition.kind == \"recovering\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The context is created while its own transaction is already recovering, which stays its kind until it ends."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.intent == \"resume\" then",
+			"original": "context.intent == \"resume\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only a recovery context would answer differently, and every caller excludes it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and (_enabled_transition == nil or _enabled_transition.kind ~= \"disabling\")",
+			"original": "\"disabling\"",
+			"replacement": "\"\"",
+			"reason": "Turning the switch off cancels the retained request, and a resume is refused while the switch is being turned off."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.intent == \"public\" then",
+			"original": "context.intent == \"public\"",
+			"replacement": "true",
+			"reason": "Only a recovery context would answer differently, and every caller excludes it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 26,
+			"reason": "Only a recovery context would reach this line, and every caller excludes it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_deferred_layout_regeneration = nil",
+			"original": "_deferred_layout_regeneration = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "context:settle() below clears the same slot when it still holds this context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads this result: cancel_deferred_layout_regeneration() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "context.waiting_for_layout = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "context:settle() below clears the flag, and it is read only through the slot this function just emptied."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "context:settle() below clears the flag, and it is read only through the slot this function just emptied."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled and type(context.settle) == \"function\" then",
+			"original": "not context.settled and type(context.settle) == \"function\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The retained context is never settled while it is in the slot (settle() empties it) and always carries settle()."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled and type(context.settle) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The retained context is never settled while it is in the slot (settle() empties it) and always carries settle()."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context:settle(false, reason or \"layout-regeneration-cancelled\")",
+			"original": "\"layout-regeneration-cancelled\"",
+			"replacement": "\"\"",
+			"reason": "Every caller passes a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 16,
+			"reason": "No caller reads this result: cancel_deferred_layout_regeneration() is only called as a statement."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.built_layout_serial == _layout_event_serial",
+			"original": "context.built_layout_serial == _layout_event_serial\n\t\tand context.built_after_tis_settle == true",
+			"replacement": "false",
+			"reason": "A context reaches this function only after its layout was found stale or before its first build, so the test never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and context.built_after_tis_settle == true then",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "A context reaches this function only after its layout was found stale or before its first build, so the test never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and context.built_after_tis_settle == true then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A context reaches this function only after its layout was found stale or before its first build, so the test never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 27,
+			"reason": "A context reaches this function only after its layout was found stale or before its first build, so this line never runs."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and existing.capability == context.capability",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Capability and intent always change together: the intent is derived from the capability when the context is created."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and context.enabled_transaction == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A context with an enabled transaction never meets a retained public or resume one: turning the switch off cancels the retained request, and none is accepted while it is off."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and ((existing.intent == \"public\" and context.intent == \"resume\")",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Without an enabled transaction only the public and resume intents exist, and any pair of them is compatible or already the same intent."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and ((existing.intent == \"public\" and context.intent == \"resume\")",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "Without an enabled transaction only the public and resume intents exist, and any pair of them is compatible or already the same intent."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or (existing.intent == \"resume\" and context.intent == \"public\"))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without an enabled transaction only the public and resume intents exist, and any pair of them is compatible or already the same intent."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.callbacks = {}",
+			"original": "context.callbacks = {}",
+			"replacement": "do end",
+			"reason": "The joined context is settled on the next lines and settle() then ignores its callbacks."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "context.waiting_for_layout = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is read only through the retained slot, which holds the other context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The flag is read only through the retained slot, which holds the other context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.settled = true",
+			"original": "context.settled = true",
+			"replacement": "do end",
+			"reason": "Its callbacks are emptied above, so a later settle() reaches nobody; the retained slot holds the other context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Its callbacks are emptied above, so a later settle() reaches nobody; the retained slot holds the other context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_regeneration_contexts[context] = nil",
+			"original": "_regeneration_contexts[context] = nil",
+			"replacement": "do end",
+			"reason": "The only reader of the table skips a settled context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(context.lease_token) == \"string\" then",
+			"original": "type(context.lease_token) == \"string\"",
+			"replacement": "true",
+			"reason": "A context whose layout was resolved has its token two statements later in the same synchronous call, so a stale one always carries it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context then return false end",
+			"original": "not context",
+			"replacement": "false",
+			"reason": "With no context the next test answers false for nil, cancels nothing and returns the same false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if pending.tis_settled ~= true or pending.layout_serial ~= _layout_event_serial",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The timer callback sets tis_settled before it runs the refresh, and the pending record is always the one of the newest event."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "context.waiting_for_layout = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The flag is read only through the retained slot, emptied on the line above."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.waiting_for_layout = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The flag is read only through the retained slot, emptied on the line above."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.attempt_finished = false",
+			"original": "context.attempt_finished = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "M.regenerate() clears the same flag before it uses the context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.attempt_finished = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "M.regenerate() clears the same flag before it uses the context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return paused == true and \"paused\" or \"inactive\", nil",
+			"original": "\"inactive\"",
+			"replacement": "\"\"",
+			"reason": "The caller compares the mode with paused, active and disabled only; any other text takes the same branch."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending then return end",
+			"original": "_pending_layout_refresh ~= pending",
+			"replacement": "false",
+			"reason": "The only caller has just proven or adopted this pending record."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _layout_rebuild_timer then",
+			"original": "_layout_rebuild_timer",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "With no timer the protected call fails harmlessly and nil is assigned to nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_layout_rebuild_timer = nil",
+			"original": "_layout_rebuild_timer = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The pending record is cleared below, so the stopped timer is inert, and the next event replaces the handle."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if deferred and deferred.waiting_for_layout",
+			"original": "deferred and deferred.waiting_for_layout\n\t\tand pending.layout_serial == _layout_event_serial",
+			"replacement": "true",
+			"reason": "The retained slot always holds a waiting context of the newest event, and canceling an empty slot does nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and pending.layout_serial == _layout_event_serial then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The retained slot always holds a waiting context of the newest event."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "tostring(pending.source), pending.retry_attempt or 0, tostring(reason))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "retry_attempt is set when the record is created, so the default is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "tostring(pending.source), pending.retry_attempt or 0, tostring(reason))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "retry_attempt is set when the record is created, so the default is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if current ~= pending then",
+			"original": "current ~= pending",
+			"replacement": "true",
+			"reason": "For the same record the lineage test below holds and the record replaces itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not current or current.retry_lineage ~= pending.retry_lineage then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "No caller reads this result: retry_pending_layout_refresh() results end in schedule_layout_refresh(), whose result nobody uses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "pending = current",
+			"original": "pending = current",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The replayed record copies every field the rest of the function reads from the older one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(pending.epoch) then",
+			"original": "not is_current_lifecycle(pending.epoch)",
+			"replacement": "false",
+			"reason": "The current pending record always belongs to the current lifecycle: every teardown clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 43,
+			"reason": "No caller reads this result: retry_pending_layout_refresh() results end in schedule_layout_refresh(), whose result nobody uses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local next_attempt = (lineage.retry_attempt or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "retry_attempt is set when the lineage is created, so the default is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 44,
+			"reason": "No caller reads this result: retry_pending_layout_refresh() results end in schedule_layout_refresh(), whose result nobody uses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "lineage.retry_attempt = next_attempt",
+			"original": "lineage.retry_attempt = next_attempt",
+			"replacement": "do end",
+			"reason": "schedule_layout_refresh() writes the same number to the same lineage from its retry_attempt argument."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "pending.retry_attempt = next_attempt",
+			"original": "pending.retry_attempt = next_attempt",
+			"replacement": "do end",
+			"reason": "schedule_layout_refresh() builds a new record with this number; the old one is not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") == true",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "No caller reads this result: retry_pending_layout_refresh() results end in schedule_layout_refresh(), whose result nobody uses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": ") == true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "No caller reads this result: retry_pending_layout_refresh() results end in schedule_layout_refresh(), whose result nobody uses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(epoch) then return end",
+			"original": "not is_current_lifecycle(epoch)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The timer callback has just proven the pending record, which every teardown clears."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not pending or pending.epoch ~= epoch then return end",
+			"original": "not pending or pending.epoch ~= epoch",
+			"replacement": "false",
+			"reason": "The timer callback has just proven the pending record of this epoch."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not pending or pending.epoch ~= epoch then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The timer callback has just proven the pending record of this epoch."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retry_pending_layout_refresh(pending, unsettled_reason or \"layout-mode-unavailable\")",
+			"original": "\"layout-mode-unavailable\"",
+			"replacement": "\"\"",
+			"reason": "settled_layout_refresh_mode() names a reason whenever it names no mode."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if current == pending then return true end",
+			"original": "current == pending",
+			"replacement": "false",
+			"reason": "For the same record the lineage test below holds and the record replaces itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "pending = current",
+			"original": "pending = current",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "retry_pending_layout_refresh() adopts the current record of the lineage by itself, and consuming clears whichever record is pending."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(epoch) or not adopt_current_lineage() then return end",
+			"original": "not is_current_lifecycle(epoch) or not adopt_current_lineage()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Every caller has just made the same two tests in the same synchronous call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(epoch) or not adopt_current_lineage() then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every caller has just made the same two tests in the same synchronous call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(shortcuts.rebind_for_layout) == \"function\" then",
+			"original": "type(shortcuts.rebind_for_layout) == \"function\"",
+			"replacement": "true",
+			"reason": "The type was proven a few lines above."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _layout_deployed_serial >= (pending.layout_serial or 0) then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "layout_serial is always a number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(epoch) then return false end",
+			"original": "not is_current_lifecycle(epoch)",
+			"replacement": "false",
+			"reason": "Every caller has just proven the lifecycle, and none reads the result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not is_current_lifecycle(epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller has just proven the lifecycle, and none reads the result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _layout_rebuild_timer then",
+			"original": "_layout_rebuild_timer",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "With no timer the protected call fails harmlessly and nil is assigned to nil."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_layout_rebuild_timer = nil",
+			"original": "_layout_rebuild_timer = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The handle is replaced below, or cleared by the exhaustion that follows refused timers; the older callback is inert because its record is no longer pending."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retry_attempt = retry_attempt or 0,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every reader of the lineage supplies the same default 0."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if retry_attempt ~= nil then lineage.retry_attempt = retry_attempt end",
+			"original": "retry_attempt ~= nil",
+			"replacement": "true",
+			"reason": "retry_pending_layout_refresh() has already written the same number to the lineage it passes, and a new lineage starts from the argument."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if retry_attempt ~= nil then lineage.retry_attempt = retry_attempt end",
+			"original": "retry_attempt ~= nil",
+			"replacement": "false",
+			"reason": "retry_pending_layout_refresh() has already written the same number to the lineage it passes, and a new lineage starts from the argument."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if retry_attempt ~= nil then lineage.retry_attempt = retry_attempt end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "retry_pending_layout_refresh() has already written the same number to the lineage it passes, and a new lineage starts from the argument."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if retry_attempt ~= nil then lineage.retry_attempt = retry_attempt end",
+			"original": "lineage.retry_attempt = retry_attempt",
+			"replacement": "do end",
+			"reason": "retry_pending_layout_refresh() has already written the same number to the lineage it passes, and a new lineage starts from the argument."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(lineage.layout_serial) ~= \"number\" then",
+			"original": "type(lineage.layout_serial) ~= \"number\"",
+			"replacement": "true",
+			"reason": "Every lineage carries the serial of its event, and only the newest event keeps a lineage alive."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(lineage.layout_serial) ~= \"number\" then",
+			"original": "type(lineage.layout_serial) ~= \"number\"",
+			"replacement": "false",
+			"reason": "Every lineage carries the serial of its event, and only the newest event keeps a lineage alive."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(lineage.layout_serial) ~= \"number\" then",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Every lineage carries the serial of its event, and only the newest event keeps a lineage alive."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(lineage.layout_serial) ~= \"number\" then",
+			"original": "\"number\"",
+			"replacement": "\"\"",
+			"reason": "Every lineage carries the serial of its event, and only the newest event keeps a lineage alive."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "lineage.layout_serial = _layout_event_serial",
+			"original": "lineage.layout_serial = _layout_event_serial",
+			"replacement": "do end",
+			"reason": "Unreachable: every lineage is created with its serial."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retry_attempt = lineage.retry_attempt or 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "retry_attempt is set or defaulted by the lineage; the default is never used."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending then return _layout_rebuild_timer ~= nil end",
+			"original": "~=",
+			"replacement": "==",
+			"occurrence": 2,
+			"reason": "No caller reads this result: replay, retry and the event callbacks ignore whether a refresh was scheduled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _pending_layout_refresh ~= pending then return _layout_rebuild_timer ~= nil end",
+			"original": "_layout_rebuild_timer ~= nil",
+			"replacement": "nil",
+			"reason": "No caller reads this result: replay, retry and the event callbacks ignore whether a refresh was scheduled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and delay_override or (pending.tis_settled and 0 or LAYOUT_TIS_SETTLE_SEC)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every caller passes a delay with a settled record."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _layout_rebuild_timer ~= timer or _pending_layout_refresh ~= pending then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A replaced timer comes with a replaced record; after a teardown the refresh itself stops at the missing record."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_layout_settled_serial = math.max(_layout_settled_serial, pending.layout_serial or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "layout_serial is always a number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if timer_ok and (timer_type == \"table\" or timer_type == \"userdata\")",
+			"original": "timer_ok and (timer_type == \"table\" or timer_type == \"userdata\")\n\t\t\tand type(timer_or_err.stop) == \"function\"",
+			"replacement": "true",
+			"reason": "The stop is a protected call: without a handle to stop it fails harmlessly."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if timer_ok and (timer_type == \"table\" or timer_type == \"userdata\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The stop is a protected call: without a handle to stop it fails harmlessly."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 34,
+			"reason": "No caller reads this result: replay, retry and the event callbacks ignore whether a refresh was scheduled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Appending nil does nothing, and invoke_public_callback() ignores anything but a function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "attempt = 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The attempt number is only compared for equality with itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "attempt_finished = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The attempt that follows in the same call writes the flag again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "waiting_for_layout = false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The flag is read only through the retained slot, whose writer sets it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "layout_invalidated = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The attempt that follows in the same call writes the flag again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_regeneration_contexts[context] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set: only its keys are read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then context.callbacks[1] = on_done end",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"reason": "Storing nil does nothing, and invoke_public_callback() ignores anything but a function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if self.settled then return end",
+			"original": "self.settled",
+			"replacement": "false",
+			"reason": "The callbacks are emptied by the first settlement, so a second one reaches nobody."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "self.waiting_for_layout = false",
+			"original": "self.waiting_for_layout = false",
+			"replacement": "do end",
+			"reason": "The flag is read only through the retained slot, which settle() empties."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "self.waiting_for_layout = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is read only through the retained slot, which settle() empties."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_regeneration_contexts[self] = nil",
+			"original": "_regeneration_contexts[self] = nil",
+			"replacement": "do end",
+			"reason": "The only reader of the table skips a settled context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "self.callbacks = {}",
+			"original": "self.callbacks = {}",
+			"replacement": "do end",
+			"reason": "A settled context returns at the top of settle(), so its callbacks are never read again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.attempt_finished = false",
+			"original": "context.attempt_finished = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is already false: a new context starts with it and a restart clears it first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if callback_settled then return end",
+			"original": "callback_settled",
+			"replacement": "false",
+			"reason": "Each path calls finish() once, and settle() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "callback_settled = true",
+			"original": "callback_settled = true",
+			"replacement": "do end",
+			"reason": "Each path calls finish() once, and settle() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "callback_settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Each path calls finish() once, and settle() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.settled or context.attempt ~= attempt then return end",
+			"original": "context.settled or context.attempt ~= attempt",
+			"replacement": "false",
+			"reason": "A restart waits for attempt_finished, so no older attempt is left; a settled context ignores settle()."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.settled or context.attempt ~= attempt then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A restart waits for attempt_finished, so no older attempt is left; a settled context ignores settle()."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local layout_invalidated = reason == \"layout-refresh-pending\"",
+			"original": "\"layout-refresh-pending\"",
+			"replacement": "\"\"",
+			"reason": "Both places that give this reason set layout_invalidated first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if context.intent ~= \"lease-recovery\" and layout_invalidated then",
+			"original": "\"lease-recovery\"",
+			"replacement": "\"\"",
+			"reason": "A recovery context is refused by retain_regeneration_for_layout(), then settled with the same reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context:settle(false, reason or \"layout-refresh-pending\")",
+			"original": "\"layout-refresh-pending\"",
+			"replacement": "\"\"",
+			"reason": "Every invalidated attempt ends with a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.layout_invalidated = true",
+			"original": "context.layout_invalidated = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The attempt that follows a retained request clears the flag, and without a retained slot the same reason is settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.layout_invalidated = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The attempt that follows a retained request clears the flag, and without a retained slot the same reason is settled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if M.AVAILABLE_ACTIONS then",
+			"original": "M.AVAILABLE_ACTIONS",
+			"replacement": "true",
+			"reason": "resolve_current_layout_actions() answers true at once when there is no action list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if observed then navigation_receipt = receipt end",
+			"original": "observed",
+			"replacement": "true",
+			"reason": "Settling anything but the prepared receipt does nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_deploy_serial = _deploy_serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only compared for equality with an earlier value of itself, so any constant step tells a deploy from none."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_deploy_serial = _deploy_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality with an earlier value of itself, so any constant step tells a deploy from none."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "on_ready(true, \"already-active\")",
+			"original": "\"already-active\"",
+			"replacement": "\"\"",
+			"reason": "The activation gives its own reason to the caller; this one is only a default."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.layout_invalidated = true",
+			"original": "context.layout_invalidated = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The layout event that made the build stale has already set the flag, and the reason returned below has the same effect."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context.layout_invalidated = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The layout event that made the build stale has already set the flag, and the reason returned below has the same effect."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= captured_recovery or captured_recovery.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "cancel_lease_recovery() always clears the slot and sets canceled together."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "captured_recovery.waiting_for_layout = true",
+			"original": "captured_recovery.waiting_for_layout = true",
+			"replacement": "do end",
+			"reason": "A pending layout event has already marked the recovery as waiting (defer_lease_recovery_for_layout)."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "captured_recovery.waiting_for_layout = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pending layout event has already marked the recovery as waiting (defer_lease_recovery_for_layout)."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if activation_callback_fired then return end",
+			"original": "activation_callback_fired",
+			"replacement": "false",
+			"reason": "start_or_join_lease_activation() settles its callbacks once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "activation_callback_fired = true",
+			"original": "activation_callback_fired = true",
+			"replacement": "do end",
+			"reason": "start_or_join_lease_activation() settles its callbacks once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "activation_callback_fired = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "start_or_join_lease_activation() settles its callbacks once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(false, activation_reason or \"activation-failed\")",
+			"original": "\"activation-failed\"",
+			"replacement": "\"\"",
+			"reason": "Every failed activation gives a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(true, activation_reason or reason or \"ready\")",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every successful activation gives a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(true, activation_reason or reason or \"ready\")",
+			"original": "\"ready\"",
+			"replacement": "\"\"",
+			"reason": "Every successful activation gives a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not activation_callback_fired then finish(false, failure_reason) end",
+			"original": "not activation_callback_fired",
+			"replacement": "true",
+			"reason": "finish() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "elseif activation_requested_or_err ~= true and not activation_callback_fired then",
+			"original": "activation_requested_or_err ~= true and not activation_callback_fired",
+			"replacement": "false",
+			"reason": "start_or_join_lease_activation() always answers its callback when it returns false, and finish() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "elseif activation_requested_or_err ~= true and not activation_callback_fired then",
+			"original": "not",
+			"replacement": "",
+			"reason": "start_or_join_lease_activation() always answers its callback when it returns false, and finish() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(false, \"activation-request-rejected\")",
+			"original": "finish(false, \"activation-request-rejected\")",
+			"replacement": "do end",
+			"reason": "Unreachable: start_or_join_lease_activation() always answers its callback when it returns false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(false, \"activation-request-rejected\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: start_or_join_lease_activation() always answers its callback when it returns false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "finish(false, \"activation-request-rejected\")",
+			"original": "\"activation-request-rejected\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: start_or_join_lease_activation() always answers its callback when it returns false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not start_callback_fired then finish(false, \"activation-request-raised\") end",
+			"original": "not start_callback_fired",
+			"replacement": "true",
+			"reason": "finish() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not start_callback_fired then finish(false, \"activation-request-rejected\") end",
+			"original": "not start_callback_fired",
+			"replacement": "true",
+			"reason": "finish() ignores a second call."
 		}
 	]
 }
