@@ -1,4 +1,4 @@
---- tests/unit/settings/test_program_parameter_values.lua
+--- tests/unit/settings/scope/test_program_parameter_values.lua
 
 --- ==============================================================================
 --- MODULE: Program Parameter Values
