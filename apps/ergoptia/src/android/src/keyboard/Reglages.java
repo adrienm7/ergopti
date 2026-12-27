@@ -63,7 +63,8 @@ public final class Reglages
 		PAD = 17,
 		GIFS = 18,
 		APPS = 19,
-		WORDS = 20;
+		WORDS = 20,
+		HELD = 21;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -86,6 +87,7 @@ public final class Reglages
 		"GIF et mèmes",
 		"Selon l’application",
 		"Mots appris",
+		"Appui long",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -109,6 +111,7 @@ public final class Reglages
 		Icons.GIF,
 		Icons.CARDS,
 		Icons.BOOK,
+		Icons.CORNER,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -642,6 +645,9 @@ public final class Reglages
 			case WORDS:
 				words.draw();
 				break;
+			case HELD:
+				new HeldPage(ui, again).draw();
+				break;
 			case GIFS:
 				gifs();
 				break;
@@ -753,6 +759,7 @@ public final class Reglages
 		int own = mine().size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
+		entry(HELD, prefs.getBoolean(Held.BY_USE, false) ? "Par usage" : "Accents et signes, touche par touche");
 		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
@@ -895,7 +902,8 @@ public final class Reglages
 
 	@Override
 	public void edit(String code) {
-		ask.key(code);
+		if (page == HELD) new HeldPage(ui, again).ask(code);
+		else ask.key(code);
 	}
 
 	@Override
@@ -1976,17 +1984,10 @@ public final class Reglages
 		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
 		else if (slot.equals("between")) between("", prefs);
-		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true));
-		else if (slot.equals("resetFlat")) ui.button(
-			"Comme écran debout",
-			false,
-			new Act() {
-				void run() {
-					Lying.forget(prefs, mode);
-					show(page);
-				}
-			}
-		);
+		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true, false));
+		else if (slot.equals("betweenUnfolded")) between(Lying.OPEN_END, Lying.of(prefs, false, true));
+		else if (slot.equals("resetUnfolded")) apart("Comme les autres écrans", Lying.OPEN_END);
+		else if (slot.equals("resetFlat")) apart("Comme écran debout", Lying.END);
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
@@ -1998,12 +1999,37 @@ public final class Reglages
 	}
 
 	private void tools() {
-		for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
-			KeyboardView.TOOL_NAMES[i],
-			"",
-			"tool" + i,
-			KeyboardView.TOOLS_ON.contains(i)
+		LinearLayout card = ui.column();
+		Sorted list = new Sorted(
+			ui,
+			new Sorted.Host() {
+				public void moved(int from, int to) {
+					Tools.move(prefs, from, to);
+					show(page);
+				}
+			}
 		);
+		ui.put(list);
+		ui.into(list);
+		for (int i : Tools.order(prefs)) list.handle((LinearLayout) toolRow(i).getParent(), KeyboardView.TOOL_NAMES[i]);
+		ui.into(card);
+		// These two keep the ends of the bar.
+		toolRow(KeyboardView.KEYBOARDS_TOOL);
+		toolRow(KeyboardView.HIDE_TOOL);
+		if (prefs.contains(Tools.ORDER)) ui.button(
+			"Remettre l’ordre d’origine",
+			false,
+			new Act() {
+				void run() {
+					prefs.edit().remove(Tools.ORDER).apply();
+					show(page);
+				}
+			}
+		);
+	}
+
+	private Switch toolRow(int i) {
+		return ui.toggle(KeyboardView.TOOL_NAMES[i], "", "tool" + i, KeyboardView.TOOLS_ON.contains(i), null);
 	}
 
 	private void languages() {
@@ -2168,6 +2194,20 @@ public final class Reglages
 			0,
 			35,
 			1
+		);
+	}
+
+	/** Forgets the sizes that a kind of screen has of its own. */
+	private void apart(String name, final String end) {
+		ui.button(
+			name,
+			false,
+			new Act() {
+				void run() {
+					Lying.forget(prefs, mode, end);
+					show(page);
+				}
+			}
 		);
 	}
 

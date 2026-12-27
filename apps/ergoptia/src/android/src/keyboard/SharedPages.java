@@ -56,6 +56,8 @@ final class SharedPages {
 				JSONObject s = sections.getJSONObject(i);
 				JSONArray rows = s.getJSONArray("rows");
 				List<JSONObject> drawn = new ArrayList<JSONObject>();
+				// A section for wide screens has nothing to say of a narrow one, not even to the search.
+				if (s.optBoolean("wide") && mode == Mode.NARROW) continue;
 				boolean open = shown(s);
 				for (int k = 0; k < rows.length(); k++) {
 					JSONObject r = rows.getJSONObject(k);

@@ -16,10 +16,8 @@ import android.view.View;
 import ergopti.dictionary.KeyNeighbours;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Draws the keyboard and turns touches into keys. It never touches the text itself: Host does. */
 final class KeyboardView extends View {
@@ -285,7 +283,6 @@ final class KeyboardView extends View {
 	static final int NUMBERS = 10;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
 	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
 		4,
 		6,
@@ -342,7 +339,6 @@ final class KeyboardView extends View {
 		CORNER_BOTH = "cornerBoth";
 	private boolean cornerShift, cornerAlt, cornerBoth;
 	private int solid;
-	private static final String[] ACCENTS = { "aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß" };
 
 	KeyboardView(Context c, Host h) {
 		super(c);
@@ -763,18 +759,20 @@ final class KeyboardView extends View {
 	private boolean stale = true;
 	private int builtFor;
 	/** Whether the screen was on its side then. */
-	private boolean lying;
+	private boolean lying, unfolded;
 
 	private void build(int w) {
 		// Each display measures and lays out several times; a preview follows the settings, which change under it.
 		boolean lies = Lying.lies(getContext());
-		if (!stale && !still && board != null && w == builtFor && lies == lying) return;
+		boolean open = Lying.unfolded(getContext());
+		if (!stale && !still && board != null && w == builtFor && lies == lying && open == unfolded) return;
 		lying = lies;
+		unfolded = open;
 		stale = false;
 		builtFor = w;
 		recorded.clear();
 		barDrawn = null;
-		SharedPreferences s = Lying.of(prefs(), lies);
+		SharedPreferences s = Lying.of(prefs(), lies, open);
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
@@ -820,13 +818,7 @@ final class KeyboardView extends View {
 		if (!padded && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
 		aims.at(
-			layout.id +
-				"/" +
-				mode.key +
-				"/" +
-				place +
-				(size < 1 && hand > 0 && !padded ? "-" + hand : "") +
-				(s instanceof Lying ? Lying.END : "")
+			layout.id + "/" + mode.key + "/" + place + (size < 1 && hand > 0 && !padded ? "-" + hand : "") + Lying.end(s)
 		);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
@@ -1541,7 +1533,7 @@ final class KeyboardView extends View {
 			pass--;
 		}
 		if (!tips.isEmpty() && !(typing && shownTools)) return;
-		for (int i : TOOL_ORDER)
+		for (int i : Tools.order(prefs()))
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
@@ -2179,19 +2171,9 @@ final class KeyboardView extends View {
 
 	private void hold(Finger f) {
 		if (f.done) return;
-		Set<String> s = new LinkedHashSet<String>();
-		int lv = level();
-		String now = value(f.key, lv);
-		if (now != null) s.add(now);
-		if (f.key.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
-			if (layout.at(f.key.code, l) != null) s.add(layout.at(f.key.code, l));
-		if (now != null) for (String a : ACCENTS)
-			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
-				String q = a.substring(i, i + 1);
-				s.add(now.equals(a.substring(0, 1)) ? q : Hotstrings.upper(q));
-			}
+		List<String> s = Held.signs(prefs(), layout, f.key.kind == Board.CHAR ? f.key.code : null, value(f.key, level()));
 		if (s.size() < 2) return;
-		f.pick = new ArrayList<String>(s);
+		f.pick = s;
 		f.at = 1;
 		float cell = 46 * dp,
 			w = cell * f.pick.size(),
@@ -2323,6 +2305,7 @@ final class KeyboardView extends View {
 		if (f.hold != null) hand.removeCallbacks(f.hold);
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
+			if (!discreet && f.at > 0) Held.picked(prefs(), v);
 			f.pick = null;
 			host.value(v);
 			return;

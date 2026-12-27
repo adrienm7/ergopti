@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
 	"pages": {
 		"typing": [
 			{
@@ -349,7 +349,7 @@
 			},
 			{
 				"title": "Ses boutons",
-				"help": "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.",
+				"help": "Quand il n’y a rien à proposer. La poignée les range, en glissant ou d’un appui. La place manque ? Les premiers cèdent la leur.",
 				"when": {
 					"id": "bar",
 					"in": [true]
@@ -1149,6 +1149,158 @@
 						"slot": "resetFlat",
 						"when": {
 							"id": "sizesApart",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Écran déplié",
+				"help": "Des tailles à part pour l’écran intérieur d’un téléphone pliable ou celui d’une tablette, debout comme couché. Chacune suit les autres réglages tant qu’elle n’est pas changée.",
+				"wide": true,
+				"rows": [
+					{
+						"type": "switch",
+						"id": "openApart",
+						"label": "Tailles à part, écran déplié",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "height_open",
+						"label": "Hauteur des touches",
+						"default": 54,
+						"min": 34,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "height",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "width_open",
+						"label": "Largeur du clavier",
+						"unit": " %",
+						"default": 100,
+						"min": 55,
+						"max": 100,
+						"step": 1,
+						"perMode": true,
+						"follows": "width",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "betweenUnfolded",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "side_open",
+						"label": "Marge sur les côtés",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "side",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "below_open",
+						"label": "Marge sous le clavier",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "below",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "text_open",
+						"label": "Taille des lettres",
+						"unit": " %",
+						"default": 100,
+						"min": 70,
+						"max": 140,
+						"step": 1,
+						"follows": "text",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "space_open",
+						"label": "Espace entre les touches",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1,
+						"follows": "space",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "lines_open",
+						"label": "Espace entre les lignes",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1,
+						"follows": "lines",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "barHeight_open",
+						"label": "Hauteur de la barre",
+						"default": 48,
+						"min": 36,
+						"max": 64,
+						"step": 1,
+						"follows": "barHeight",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "resetUnfolded",
+						"when": {
+							"id": "openApart",
 							"in": [true]
 						}
 					}

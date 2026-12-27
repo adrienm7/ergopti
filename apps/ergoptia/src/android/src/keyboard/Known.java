@@ -79,6 +79,23 @@ final class Known {
 				return true;
 			}
 		},
+		/** An object that gives each of its names a text or a number. */
+		NAMED = new Rule() {
+			boolean takes(Object v) {
+				try {
+					JSONObject o = new JSONObject((String) v);
+					for (Iterator<String> i = o.keys(); i.hasNext(); ) {
+						Object x = o.get(i.next());
+						if (!(x instanceof String) && !(x instanceof Integer)) return false;
+					}
+					return true;
+				} catch (JSONException e) {
+					return false;
+				} catch (ClassCastException e) {
+					return false;
+				}
+			}
+		},
 		KEYS = new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && keys((String) v);
@@ -176,12 +193,13 @@ final class Known {
 			Reglages.PREVIEW,
 			TryField.ON,
 			Reglages.ALL,
-			Backup.WORDS
+			Backup.WORDS,
+			Held.BY_USE
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
-		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		put(TEXT, "layout", "last", "mine", "voiceEngine", Tools.ORDER, Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");
@@ -204,12 +222,14 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
-		put(number(0, 35), "gap*", "gap" + Lying.END + "*");
-		put(number(0, 150), "apart*", "apart" + Lying.END + "*");
+		put(number(0, 35), "gap*", "gap" + Lying.END + "*", "gap" + Lying.OPEN_END + "*");
+		put(number(0, 150), "apart*", "apart" + Lying.END + "*", "apart" + Lying.OPEN_END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
+		put(NAMED, Held.USES);
+		BEGINNINGS.put(Held.KEYS, NAMED);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);

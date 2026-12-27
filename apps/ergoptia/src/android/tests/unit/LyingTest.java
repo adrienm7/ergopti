@@ -111,14 +111,74 @@ public class LyingTest extends Bench {
 	/** Each size of the page is one the keyboard asks for, or a slider would move nothing. */
 	@Test
 	public void everySizeOfThePageIsRead() {
-		int found = 0;
-		for (String id : Shared.Settings.SLIDERS_ID) {
-			if (!id.contains(Lying.END)) continue;
-			found++;
-			String name = id.substring(0, id.indexOf(Lying.END));
-			Assert.assertTrue(id, Arrays.asList(id.endsWith("*") ? Lying.OF_MODE : Lying.OF_ALL).contains(name));
+		for (String end : new String[] { Lying.END, Lying.OPEN_END }) {
+			int found = 0;
+			for (String id : Shared.Settings.SLIDERS_ID) {
+				if (!id.contains(end)) continue;
+				found++;
+				String name = id.substring(0, id.indexOf(end));
+				Assert.assertTrue(id, Arrays.asList(id.endsWith("*") ? Lying.OF_MODE : Lying.OF_ALL).contains(name));
+			}
+			// Those of the two halves are drawn by the page itself.
+			Assert.assertEquals(end, Lying.OF_MODE.length + Lying.OF_ALL.length - 2, found);
 		}
-		// Those of the two halves are drawn by the page itself.
-		Assert.assertEquals(Lying.OF_MODE.length + Lying.OF_ALL.length - 2, found);
+	}
+
+	/** A phone on its side is as wide as an unfolded one: each keeps its own sizes, whichever way the latter is held. */
+	@Test
+	@Config(qualifiers = SIDE)
+	public void unfoldedApartFromTheSide() throws Exception {
+		String inner = "w700dp-h780dp-port-160dpi",
+			turned = "w780dp-h700dp-land-160dpi";
+		p()
+			.edit()
+			.putBoolean(Lying.APART, true)
+			.putInt("height" + MODE, 40)
+			.putInt("height" + Lying.END + MODE, 34)
+			.putInt("height" + Lying.OPEN_END + MODE, 60)
+			.putInt("text" + Lying.END, 130)
+			.commit();
+		start(860);
+		Assert.assertEquals(34, rowH(), .01f);
+		RuntimeEnvironment.setQualifiers(turned);
+		start(780);
+		Assert.assertEquals("not asked for: that of any screen on its side", 34, rowH(), .01f);
+		p().edit().putBoolean(Lying.OPEN_APART, true).commit();
+		for (String s : new String[] { turned, inner }) {
+			RuntimeEnvironment.setQualifiers(s);
+			start(s == inner ? 700 : 780);
+			Assert.assertEquals(s, 60, rowH(), .01f);
+		}
+		RuntimeEnvironment.setQualifiers(turned);
+		start(780);
+		Assert.assertEquals("not chosen, so that of the side", 1.3f, (Float) g("scale"), .001f);
+		RuntimeEnvironment.setQualifiers(SIDE);
+		start(860);
+		Assert.assertEquals("the outer screen keeps its own", 34, rowH(), .01f);
+	}
+
+	/** The page of a wide screen offers them, that of a narrow one does not. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-port-160dpi")
+	public void thePageOfAnUnfoldedScreen() throws Exception {
+		p()
+			.edit()
+			.putBoolean(Lying.OPEN_APART, true)
+			.putInt("text" + Lying.OPEN_END, 77)
+			.commit();
+		Reglages a = org.robolectric.Robolectric.buildActivity(
+			Reglages.class,
+			new android.content.Intent().putExtra(Reglages.PAGE, Reglages.SIZE)
+		)
+			.setup()
+			.get();
+		android.view.View all = a.getWindow().getDecorView();
+		Assert.assertNotNull(says(all, "Écran déplié"));
+		Assert.assertEquals(1, count(all, "77 %"));
+		says(all, "Comme les autres écrans").performClick();
+		Assert.assertFalse(p().contains("text" + Lying.OPEN_END));
+		says(all, Mode.NARROW.title).performClick();
+		org.robolectric.shadows.ShadowLooper.runUiThreadTasks();
+		Assert.assertNull(says(all, "Écran déplié"));
 	}
 }
