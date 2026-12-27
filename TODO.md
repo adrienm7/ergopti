@@ -291,6 +291,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- [ ] **A list of lists over several lines in `personal_hotstrings.toml` is taken for a section by the Windows editor**
+      (seen 2026-12-27). `k = [`, then `[[1]]` alone on a line, then `]`: `ReadPersonalToml` scans lines and shows a section
+      « 1 »; a save is then refused with an inexact message. Nothing is lost.
 - [ ] **`enabled = 1` under `[home_row]` of `tap_hold.toml` turns the home row on under Windows only** (seen 2026-12-27).
       macOS and Linux want a boolean, report the number and keep the default. `HomeRowSections` hands Windows the
       booleans as 1 and 0, so `_HomeRowReadValues` cannot tell them from a number. Add the case to `home_row/settings.json`.
@@ -367,6 +370,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
+
+- [ ] **An apostrophe after a pause and a Backspace stays straight** (seen 2026-12-27, the three systems). Type `l`, pause,
+      type `a`, Backspace, then `'`: the screen shows `l'`, not `l’`. `Typography_Typed` and `Engine:typed` forget the text kept
+      from before the pause. Maybe a wanted caution: the maintainer decides.
 
 ### Linux
 
