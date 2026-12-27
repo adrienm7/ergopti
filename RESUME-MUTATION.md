@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:29 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:31 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -112,6 +112,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `ai-linux`: nothing of its own on GitHub yet; key masking done (`63ffbb4ca3`), push refused by two structure rules, being repaired; 5,553 mutants never judged being measured.
 - `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, being corrected. `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
 - Product question for Adrien: on Linux the menu refuses an update while paused, the update window accepts it.
+- **Tool**: `6eb8649e` (`tools-maintainer-mutation`) holds the Node and Lua repairs; `9111a20c` the Windows one. To verify still: `judgeStage`.
 
 ## Branches
 
@@ -127,7 +128,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/entry-points-tests` | 27/12 06:53 | 34 | `ebdea875db` | docs(tools): update the Encryptor scores of the entry points lot |
 | `mutation/gestures-linux-tests` | 27/12 06:31 | 61 | `03a84669d9` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 07:12 | 74 | `9a4ef01e3b` | test(gestures): recheck Windows equivalent mutants |
+| `mutation/gestures-windows-tests` | 27/12 07:15 | 75 | `1774013185` | docs(tests): name the touchpad restart trial that needs a real Windows |
 | `mutation/gestures-windows-wip` | 27/12 07:15 | 75 | `1774013185` | docs(tests): name the touchpad restart trial that needs a real Windows |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
