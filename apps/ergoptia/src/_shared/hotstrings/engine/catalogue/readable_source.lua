@@ -10,7 +10,9 @@
 --- FEATURES & RATIONALE:
 --- 1. The editors open on the thread that types: the longest stretch that reads
 ---    is found by halving, so a broken line costs a few reads of the file.
---- 2. A stretch is read behind the metadata and its section header only. The
+--- 2. The loaders register a personal file through `M.registered`: a damaged
+---    line costs only itself, is told by its number and stays in the file.
+--- 3. A stretch is read behind the metadata and its section header only. The
 ---    whole of what was kept is read once more at the end, and if that refuses,
 ---    the file is gone through again behind everything kept.
 --- ==============================================================================
@@ -18,7 +20,8 @@
 local M = {}
 local Reader = require("core.text.engine.toml_codec.reader")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
-local Logger = require("core.logger.engine.shim")
+local _ok_logger, Logger = pcall(require, "core.logger.engine.logger")
+if not _ok_logger or type(Logger) ~= "table" then Logger = require("core.logger.engine.shim") end
 local LOG = "hotstrings.readable_source"
 
 -- A value left open is looked for no further than this.
@@ -28,6 +31,8 @@ local MAX_RECORD_LINES = 200
 -- an entry, then a header the reader must still find.
 local NEXT_SECTION = "ergopti_next_section"
 local AFTER = '\n"ergopti_next_entry" = { output = "x" }\n[[' .. NEXT_SECTION .. "]]"
+-- A file damaged throughout is told by its first line numbers only.
+local MAX_TOLD_LINES = 20
 
 --- Whether some lines read after their context. The reader is stricter inside a
 --- section the metadata lists, so a line is never tried alone.
@@ -79,13 +84,15 @@ end
 --- @param lines table The physical lines.
 --- @param full boolean Read each stretch behind everything kept.
 --- @return table kept
---- @return integer left_out
+--- @return table kept_at The number of each kept line in the file.
+--- @return table left_out The numbers of the lines left out.
 local function gather(lines, full)
 	local state = { kept = {}, meta = {}, context = {}, in_meta = true }
-	local index, left_out = 1, 0
+	local index, kept_at, left_out = 1, {}, {}
 	local function context() return full and state.kept or state.context end
 	while index <= #lines do
 		for _ = 1, readable_stretch(lines, index, context()) do
+			kept_at[#kept_at + 1] = index
 			keep(state, lines[index])
 			index = index + 1
 		end
@@ -93,32 +100,69 @@ local function gather(lines, full)
 		local last = value_end(lines, index)
 		if last and reads(context(), table.concat(lines, "\n", index, last)) then
 			while index <= last do
+				kept_at[#kept_at + 1] = index
 				keep(state, lines[index])
 				index = index + 1
 			end
 		else
-			left_out, index = left_out + 1, index + 1
+			left_out[#left_out + 1], index = index, index + 1
 		end
 	end
-	return state.kept, left_out
+	return state.kept, kept_at, left_out
 end
 
 --- Parses the lines of a file the reader can read, leaving the others out.
 --- @param content string|nil Source bytes the reader or the codec refused.
 --- @return table|nil document The reader's projection, to show and never to save.
 --- @return integer left_out How many lines it could not read.
+--- @return table numbers Every line missing from the document, in file order.
 function M.parse(content)
-	if type(content) ~= "string" then return nil, 0 end
+	if type(content) ~= "string" then return nil, 0, {} end
 	local whole, committed = Reader.parse_text(content)
-	if committed == true then return whole, 0 end
+	if committed == true then return whole, 0, whole.refused_lines or {} end
 	local lines = {}
 	for line in (RecordScanner.unify_breaks(content) .. "\n"):gmatch("([^\n]*)\n") do lines[#lines + 1] = line end
 	for _, full in ipairs({ false, true }) do
-		local kept, left_out = gather(lines, full)
+		local kept, kept_at, left_out = gather(lines, full)
 		local readable, all = Reader.parse_text(table.concat(kept, "\n"))
-		if all == true then return readable, left_out end
+		if all == true then
+			local numbers = {}
+			for _, line in ipairs(left_out) do numbers[#numbers + 1] = line end
+			for _, line in ipairs(readable.refused_lines or {}) do numbers[#numbers + 1] = kept_at[line] end
+			table.sort(numbers)
+			return readable, #left_out, numbers
+		end
 	end
-	return nil, 0
+	return nil, 0, {}
+end
+
+--- @param numbers table Line numbers.
+--- @return string The first of them, for a log line.
+local function told(numbers)
+	local text = table.concat(numbers, ", ", 1, math.min(#numbers, MAX_TOLD_LINES))
+	if #numbers > MAX_TOLD_LINES then text = text .. " and " .. (#numbers - MAX_TOLD_LINES) .. " more" end
+	return text
+end
+
+--- What a personal file gives those who only read it: every line but the damaged ones,
+--- each told by its number, never by its text. Nothing is written.
+--- @param path string The user's file.
+--- @param projection table|nil The reader's document, when it accepted the file.
+--- @return boolean ok Always true: this call replaces the reader's.
+--- @return table|nil document nil when nothing of the file can be read.
+--- @return boolean committed Whether there is a document.
+function M.registered(path, projection)
+	local document, numbers = projection, projection and projection.refused_lines
+	if not projection then
+		local content, status = require("core.text.engine.toml_codec.writer").read_classified(path)
+		local _
+		document, _, numbers = M.parse(status == "ok" and content or nil)
+	end
+	if document and numbers and #numbers > 0 then
+		Logger.error(LOG, "Personal hotstrings: line(s) %s cannot be read and are left out; the others load.",
+			told(numbers))
+	end
+	return true, document, document ~= nil
 end
 
 --- What an editor lists when the codec or the reader refused a file: nil when no
@@ -129,9 +173,10 @@ end
 --- @return table|nil document
 function M.opening(content, valid, projection)
 	if valid and projection then return projection end
-	local readable, left_out = M.parse(content)
+	local readable, left_out, numbers = M.parse(content)
 	if valid and left_out == 0 then return nil end
-	Logger.warn(LOG, "A line of the personal hotstrings cannot be read: the editor lists the others and saves nothing.")
+	Logger.warn(LOG, "Line(s) %s of the personal hotstrings cannot be read: the editor lists the others and saves nothing.",
+		told(numbers))
 	return readable
 end
 

@@ -715,6 +715,9 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 			ok, data, committed = pcall(require("core.text.engine.toml_codec.reader").parse_text, source_content)
 		else
 			ok, data, committed = pcall(toml_reader.parse, path)
+			if name == require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY or owned_source then -- damaged lines only
+				ok, data, committed = require("hotstrings.engine.catalogue.readable_source").registered(path, committed == true and data or nil)
+			end
 		end
 		if not ok or type(data) ~= "table" or committed ~= true then
 			Logger.error(LOG, "Failed to parse TOML '%s': %s.", path, tostring(data))

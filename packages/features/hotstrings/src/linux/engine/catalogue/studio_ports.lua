@@ -61,7 +61,13 @@ function M.ports(deps)
 			table.sort(sources, function(left, right) return left.group < right.group end)
 			return sources
 		end,
-		parse = function(path) return reader.parse(path) end,
+		-- Every source here is personal: a damaged line costs only itself.
+		parse = function(path)
+			local document, committed = reader.parse(path)
+			local whole = committed == true and document or nil
+			local _, readable, found = require("hotstrings.engine.catalogue.readable_source").registered(path, whole)
+			return readable, found
+		end,
 		terminators = {
 			defs = function() return terminators.get_terminator_defs() end,
 			enabled = function(key) return terminators.is_terminator_enabled(key) end,

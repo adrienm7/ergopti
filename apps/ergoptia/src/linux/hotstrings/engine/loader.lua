@@ -42,6 +42,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Reader = require("core.text.engine.toml.reader")
+local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 local Priority = require("hotstrings.engine.priority")
 local Paths  = require("core.fs.engine.paths")
 local NativeDirectory = require("core.fs.engine.native_directory")
@@ -266,6 +267,11 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
 			ok, data, committed = pcall(Reader.parse, path)
+		end
+		-- A damaged line of a personal file costs only itself. Prepared bytes are
+		-- ours and about to be published: they stay refused as a whole.
+		if prepared == nil and (personal_source ~= nil or path:match("/personal_hotstrings%.toml$")) then
+			ok, data, committed = ReadableSource.registered(path, ok and committed == true and data or nil)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1
