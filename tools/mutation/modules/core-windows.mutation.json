@@ -5462,6 +5462,259 @@
 			"original": "NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)",
 			"replacement": "(false)",
 			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _SuspendPendingSince := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only _SuspendPendingPoll reads it, after ToggleSuspend has written it before it sets _SuspendPending."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _LifecycleShutdownReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only _LifecycleRefuseShutdown reads it, and every path of Ergopti_OnShutdown to it writes the reason first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _LifecycleAiShutdownAttempt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Until the first Begin the private state holds attempt 0 and generation 0: the refusal of attempt 1 and the local-server repair (which wants generation 2) both answer false, as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if !IsSet(_PathsFile) or (_PathsFile == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The locator is a full path or empty, and SuspendHandoffMarkerPath already answers \"\" for an empty one; a bare file name mutated, which boot never sets, is no locator to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "ReloadPreservingSuspend(SuccessFn := 0, ExistingBundle := 0, RefusedFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "ReloadPreservingSuspend(SuccessFn := 0, ExistingBundle := 0, RefusedFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "StageFailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "Intent := A_IsSuspended ? _SuspendHandoffNewIntent() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Intent is used under the same pause test. A pause landing between the two reads leaves Path empty, and both strings then end in a commit that does not publish."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "static Serial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The serial only tells one intent of this process from another: any start keeps them distinct."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "Serial += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The serial only tells one intent of this process from another: any step keeps them distinct."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_ScriptShortcutPausedChordsFromReload := false",
+			"original": "_ScriptShortcutPausedChordsFromReload := false",
+			"replacement": "",
+			"reason": "The global is false from its declaration until this function, which the watchdog runs once, sets it: a raising probe leaves it false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_SuspendPending := false",
+			"original": "_SuspendPending := false",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Line 499 is reached only past the two branches that return or are suspended whenever a suspend is pending; only a second toggle landing inside the key probe itself could differ."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns it on as Critical(\"On\"): the state read is uninterrupted and restored (seen with test_lifecycle_moments)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LifecycleTransitionMarkStarted(Transition)",
+			"original": "LifecycleTransitionMarkStarted(Transition)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Only LifecycleTransitionNeedsCompensation reads started, and it is asked for \"suspend\" alone."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if IsSet(_LifecycleAnswerVetoedQuit)",
+			"original": "IsSet(_LifecycleAnswerVetoedQuit)",
+			"replacement": "(true)",
+			"reason": "_LifecycleAnswerVetoedQuit is a function of this file, always set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 13,
+			"reason": "The only caller is the timer ReloadTerminalHandoffPrepareAbandon arms, which reads no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return _LifecycleRefuseShutdown(\"a key already taken is not served yet\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The claimed record holds an unstopped successor, so NativeStopPending already honors the veto past the ceiling; under it the only addition is KL_CancelShutdown before any keystats lease was taken, which does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsFlushReason := \"\"",
+			"original": "KeystatsFlushReason := \"\"",
+			"replacement": "",
+			"reason": "KL_FlushShutdownReady sets the reference to \"\" on its first statement, before anything can raise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsFlushReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "KL_FlushShutdownReady sets the reference on its first statement, over whatever it held."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if (TerminalHandoff is Map)",
+			"original": "(TerminalHandoff is Map)",
+			"replacement": "(true)",
+			"reason": "Without a claimed reload ReloadTerminalHandoffDeferClaim answers false for the retry, as for none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRefusal := 0",
+			"original": "LoggerRefusal := 0",
+			"replacement": "",
+			"reason": "LoggerPrepareShutdown sets the reference to 0 on its first statement."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRefusal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LoggerPrepareShutdown sets the reference to 0 on its first statement, over whatever it held."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return _LifecycleRefuseNativeRetirement(\"a reload successor still owns native retirement\")",
+			"original": "\"a reload successor still owns native retirement\"",
+			"replacement": "\"\"",
+			"reason": "The gate name is read only when the veto ceiling is reached or for a Reload: this veto passes the ceiling and its reason is never Reload."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if (SupersededReload is Map)",
+			"original": "(SupersededReload is Map)",
+			"replacement": "(true)",
+			"reason": "ReloadTerminalHandoffAbandon answers false for what is no record it owns, and the call is under try."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": ". (IsSet(Published) ? String(Published) : \"unset\") . \"); the build will be retried\")",
+			"original": "\"unset\"",
+			"replacement": "\"\"",
+			"reason": "initMenu always gives a value to Published (\"\" when it returns none), so the other side of the ternary is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return (Record is Map) && Record.Get(\"stop_mode\", \"\") == \"abandon\" && HasMethod(Record.Get(\"resume_exit\", 0), \"Call\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every record ReloadTerminalHandoffPrepare makes holds stop_mode."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return (Record is Map) && Record.Get(\"stop_mode\", \"\") == \"abandon\" && HasMethod(Record.Get(\"resume_exit\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every record ReloadTerminalHandoffPrepare makes holds resume_exit, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/transition.ahk",
+			"source": "global _LifecycleLatestTransition := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only through « is Object », false for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/transition.ahk",
+			"source": "_LifecycleRestoreKeepAwake(StartFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A start that is not callable is replaced by StartActivitySimulation, 1 as 0."
 		}
 	]
 }
