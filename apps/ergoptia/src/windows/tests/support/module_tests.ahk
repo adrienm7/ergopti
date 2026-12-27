@@ -627,11 +627,13 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_screenshots_release.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_workers.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_exact_travel.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_registry.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_registry_ports.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_registry_reading.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_restore_completion.ahk"] := true
 		Names["unit/gestures/adapters/test_virtual_desktops.ahk"] := true
 		Names["unit/gestures/engine/actions/test_emit_actions.ahk"] := true
 		Names["unit/gestures/engine/actions/test_paste_admission.ahk"] := true
@@ -658,12 +660,14 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_gesture_chord_sending.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_click_hold.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_direction_bounds.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_hold_reentry.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_incremental_tracker.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_menu_doors.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_menu_rows.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_setup.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_slot_dispatch.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_system_watch.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_watch_after_exit.ahk"] := true
 		Names["unit/gestures/engine/test_gestures.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_direction_matrix.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_rule.ahk"] := true
@@ -2335,11 +2339,13 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_release.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_workers.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_exact_travel.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry_ports.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry_reading.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_restore_completion.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_virtual_desktops.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_emit_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_paste_admission.ahk
@@ -2366,12 +2372,14 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_chord_sending.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_click_hold.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_direction_bounds.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_hold_reentry.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_incremental_tracker.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_doors.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_rows.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_setup.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_slot_dispatch.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_system_watch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_watch_after_exit.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gestures.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_direction_matrix.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_rule.ahk
