@@ -443,6 +443,7 @@ module.exports = Object.freeze({
 	covered,
 	emptyBelow,
 	moved,
+	placed,
 	start,
 	type,
 	withControls

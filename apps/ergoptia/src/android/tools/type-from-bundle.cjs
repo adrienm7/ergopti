@@ -18,7 +18,7 @@ const path = require('node:path');
 const Phone = require('./phone.cjs');
 const { TEST_APKS, bundletool } = require('./build-bundle.cjs');
 const libraries = require('./libraries.cjs');
-const { WANTED, start, type } = require('./type-on-systems.cjs');
+const { WANTED, placed, start, type } = require('./type-on-systems.cjs');
 const { APP, OUT, adb, shell } = Phone;
 
 const SHOTS = path.join(OUT, 'from-bundle');
@@ -60,12 +60,17 @@ function main() {
 	const logged = Phone.listen();
 	const state = start(installFromBundle, SHOTS);
 	const pieces = shell('pm', 'path', APP).trim();
+	// A key under the buttons of Android would press Home, and only the home screen would tell of it
+	fs.writeFileSync(path.join(SHOTS, 'opened.json'), JSON.stringify(state, null, '\t'));
+	fs.writeFileSync(path.join(SHOTS, 'opened.png'), adb(['exec-out', 'screencap', '-p']));
+	const problems = placed(state, ' just after the installation');
 	const text = type(state);
 	fs.writeFileSync(path.join(SHOTS, 'typed.png'), adb(['exec-out', 'screencap', '-p']));
 	const log = logged();
 	fs.writeFileSync(path.join(SHOTS, 'logcat.txt'), log);
 	console.log(`Installed from the bundle:\n${pieces}\nThe field holds « ${text} »`);
 	const crashes = Phone.crashes(log);
+	if (problems.length > 0) throw new Error(problems.join('; '));
 	if (crashes.length > 0) throw new Error(crashes.join('\n'));
 	if (!text.toLowerCase().includes(WANTED)) throw new Error(`« ${WANTED} » was expected`);
 }
