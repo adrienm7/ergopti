@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:23 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:25 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -80,6 +80,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Tool defects given to `tools-maintainer-mutation`: Node modules imported with a query; `included()` of `ahk-runner.cjs`; text of an AHK continuation section woven as code (`radio_actions.ahk:41`); constant tables without coverage under LuaJIT.
 - **Priority for dev: `hotstrings-windows` `92485773c1`** (whole branch, hook green). It fixes the loss of all personal Windows hotstrings (a text over about 3,000 characters, or one damaged line). The fix does not apply alone. Squash on `3d92237fb0`: three conflicts, all generated or recorded (`data_keys.json`, `site_content.json`, `check-scans.json`): dev's side, `npm run gen`, `npm run record:check-scans` with `js-0219`. It also rewrites the Windows engine: four fresh readers are reviewing the shipped code before it goes to dev (started 05:25). Its measure (43,479 mutants) is running.
 - `actions-workflows-lua`: second reading done, 75 of 162 equivalents fell (40 by tests or a fix, 35 on dead code removed), 87 stay. Two more bugs fixed (8 in all). Final measure and push running, final SHA to come. Goes to dev before `keyboard-linux`. `runner.ahk` may have the same fault with a deadline during `on_step`: given to `actions-workflows-windows`.
+- Review of `hotstrings-windows`, 1 of 4 back (catalogue, personal files, windows): no data loss, accepted. Three follow-ups given to its container: a trailing comma after a row with a priority still hides the whole personal file (older than the branch); the editor gives a wrong reason when it refuses to save a damaged file; one unreadable extension blocks the switches of the others.
 
 ## Branches
 
@@ -97,7 +98,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-wip` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/hotstrings-windows-end` | 27/12 04:50 | 260 | `92485773c1` | test(hotstrings): read the log of a created personal file without its product |
+| `mutation/hotstrings-windows-end` | 27/12 05:22 | 261 | `6d86690a05` | docs(hotstrings): list what to try on a real Windows |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:55 | 86 | `886384550e` | chore(site): count the new keyboard tests |
@@ -116,12 +117,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:03 | 36 | `5a4e3c3b61` | docs(repo): note the picker texts the drivers still send unread |
 | `mutation/tools-diagnostics-python-tests` | 27/12 04:48 | 42 | `00b4d239ef` | test(mutation): kill the owner module name rather than list it |
-| `mutation/tools-diagnostics-rest-tests` | 27/12 04:18 | 42 | `49d975125c` | test(tools): record what the checks read with the split diagnostics tests |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 05:11 | 47 | `9b31f1b787` | chore(site): regenerate the test counts with the diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
 | `mutation/updater-lua-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 04:02 | 67 | `0e91f2b924` | test(editor): register the survivor tests and record their equivalents |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 04:32 | 80 | `298cea5fe6` | test(ui): hold what a change of layout leaves behind |
-| `mutation/web-metrics-tests` | 27/12 04:50 | 124 | `8f727191b0` | test(metrics): record what the new dashboard checks read |
+| `mutation/web-metrics-tests` | 27/12 05:03 | 133 | `bfd88e54b6` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 03:18 | 41 | `6136864bd8` | docs(repo): record the state of the web packages mutation lot |
