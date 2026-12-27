@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:28 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:29 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -52,7 +52,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `hotstrings-windows-end` pushed `f1f72d6958` (tests of the 390 survivors), measuring. At integration: remove its workaround in `run_all.ahk`; keep both corrections of `test_hotstring_files_steps.ahk` (`ci-green-3` changes it too); `npm run record:check-scans -- js-0219`.
 - **First batch of the coordinator** (local branch `batch-1`, on `0e16aa8071`): `tools-build-python-b` then `web-imports-palette`, one squashed commit each, then the check-scans record. Checks running since 02:58. If this session is gone: redo it with the recipe of the README of the lots (only the two `_generated` files of the site and `check-scans.json` conflict).
 - `keyboard-macos-adapters`: second reading done, 120 equivalents instead of 484, 19 bugs fixed in all; its push and final SHA are coming (GitHub `21e9562f` is not final). Its container began `core-windows-b`.
-- `keyboard-macos-engine` pushed `6a54fc7a5e` (75 commits, green), one more push follows (two more real bugs), 671 equivalents confirmed by others; complete run going, some hours.
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
@@ -82,6 +81,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - About 04:20 several containers restarted (coordinator, `actions-workflows-lua`, `hotstrings-windows`, perhaps more). Pushes cut and started again. **Only in their container: the fix of the lost personal hotstrings (`28ab32d8ab`, `hotstrings-windows`), 27 commits of `entry-points`** (push refused again at about 04:10).
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
 - `entry-points`: the push of 03:29 failed on one Linux test only, fixed; `18db6f9ffb` (28 commits) being pushed.
+- `keyboard-macos-engine`: local head `886384550e`, 11 commits ahead of GitHub (`6a54fc7a5e`), in the hook since 02:56. Official measure slow: small files 791 of 1,621, `init.lua` 68 of 7,991 in 95 minutes; asked for reduced test lists first, then slices of `init.lua` for freed containers.
 
 ## Branches
 
