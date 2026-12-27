@@ -2485,6 +2485,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/terminal_output/test_attempt_and_packet_refusals.ahk
 #Include unit/core/ui/windows/terminal_output/test_route_and_record_refusals.ahk
 #Include unit/core/ui/windows/test_caret_geometry_boundaries.ahk
+#Include unit/core/ui/windows/test_caret_geometry_ties.ahk
 #Include unit/core/ui/windows/test_layered_window_renderer.ahk
 #Include unit/core/ui/windows/test_native_font_sizes.ahk
 #Include unit/core/ui/windows/test_native_text_scans.ahk
@@ -2600,6 +2601,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/tooltip/test_request_answers_at_the_edges.ahk
 #Include unit/core/ui/tooltip/test_tooltip_position_steps.ahk
 #Include unit/core/ui/webview/page_hosting/test_page_host_steps.ahk
+#Include unit/core/ui/webview/page_hosting/test_page_host_untouched.ahk
 #Include unit/core/ui/windows/steps/test_native_dialogs_steps.ahk
 #Include unit/core/ui/windows/steps/test_small_windows_steps.ahk
 #Include unit/core/ui/windows/steps/test_spotlight_steps.ahk
