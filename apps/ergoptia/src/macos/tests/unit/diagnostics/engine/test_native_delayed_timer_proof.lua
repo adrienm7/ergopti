@@ -193,6 +193,7 @@ helpers.describe("native delayed-timer proof refusals", function()
 				probe.run(receipt, NONCE)
 				act(state)
 				incomplete(state, fragment)
+				helpers.assert_eq(state.after[1].stops, 1, "The watchdog must not outlive the receipt")
 				helpers.assert_true(exists(receipt))
 			end)
 		end
