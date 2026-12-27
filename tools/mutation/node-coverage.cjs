@@ -18,6 +18,9 @@
  *    the whole file counts as executed.
  * 4. A sandbox may compile a script with a line of its own at the end. V8 then
  *    reports a longer text, whose first ranges are still the script's.
+ * 5. A process stopped while it wrote its report leaves it cut short. What it
+ *    ran is then unknown, never nothing: the reading fails with a named error
+ *    the lane can tell from its own faults.
  * ==============================================================================
  */
 
@@ -26,6 +29,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
+
+/** A V8 report that is no whole JSON text: what its process executed is unknown. */
+class TruncatedCoverage extends Error {
+	constructor(file, cause) {
+		super(`truncated coverage report ${path.basename(file)} (${cause.message})`, { cause });
+		this.name = 'TruncatedCoverage';
+	}
+}
 
 /** Marks what one script's functions executed, inner ranges last. */
 function paint(executed, functions) {
@@ -98,7 +109,14 @@ function hookedLoads(log) {
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
 	fs.chmodSync(file, 0o600);
-	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) => reported(url));
+	const text = fs.readFileSync(file, 'utf8');
+	let content;
+	try {
+		content = JSON.parse(text);
+	} catch (error) {
+		throw new TruncatedCoverage(file, error);
+	}
+	return content.result.filter(({ url }) => reported(url));
 }
 
 /**
@@ -127,6 +145,7 @@ function addExecution(found, { file, length, whole }, functions) {
  * Reads the coverage of one check.
  * @param {{folder: string, log: string, owner: Function, root: string}} options The V8 folder, the hook's log, the owner finder and the sandbox the check ran in.
  * @returns {Record<string, {ranges: number[][], disk: boolean, loaded: boolean}>} By repository path: `disk` when the hook did not give every evaluation, `loaded` when it gave any.
+ * @throws {TruncatedCoverage} When a report is cut short.
  */
 function readNodeCoverage({ folder, log, owner, root }) {
 	const found = new Map();
@@ -155,4 +174,4 @@ function readNodeCoverage({ folder, log, owner, root }) {
 	);
 }
 
-module.exports = { readNodeCoverage, scriptOwner };
+module.exports = { readNodeCoverage, scriptOwner, TruncatedCoverage };
