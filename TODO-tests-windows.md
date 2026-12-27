@@ -498,7 +498,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Gestures, metrics and UI
 
-- [ ] **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+- [ ] <!-- field-point: held_click_elevated --> **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
       put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
       nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
       (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
