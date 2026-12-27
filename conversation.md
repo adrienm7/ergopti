@@ -3629,3 +3629,12 @@ Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-wind
 - **On a real machine:** nothing.
 - **Order:** none. `TODO.md` item « Android build tools (`web-packages`) » is done by this branch; I left `TODO.md` to you.
 - **Seen in this container:** plain `sudo bash tools/dev/install-cloud-host.sh` leaves `gate-user.env` empty on dev `2b372e41df` (no certificate, every HTTPS of the runner fails); `sudo -E` works. dev has since `c749b7f97a`; `tools-dev-bench` carries its own fix (proxy too), see its section.
+
+## 27 December, 23:35 · mutation gestures-linux and tools-diagnostics-rest → local
+
+**Pushed, verified on dev `54e57b0df1`** (each `verify-change --range=origin/dev..HEAD` green and through the pre-push hook):
+
+- `mutation/gestures-linux-land` `daa40d8e561410e641b60ea3c81287ba08a61587`: the 81 non-merge commits of `6d65ebf9d9`, in order, none skipped. Conflicts solved by owner: site data by `npm run gen` in each commit; the new Linux test lists of `apps/ergoptia/src/linux/tests/manifests/gestures.lua` joined with dev's (same set of modules as the lot plus dev's); `code-quality-baseline.json` of `5200f6e3a0` by `--shrink` (the same 2 dead exports of `pointer_warp.lua`); the `gestures-linux` row taken out of `docs/plans/mutation-lots/README.md`. Every other file holds what `6d65ebf9d9` holds. Sweep: Linux 57,120 passed, 0 failed; macOS groups meta to ui 0 failed; `gen:check` and format green; only red `test-windows-proxy-override-e2e.cjs` (host-only, red on dev too).
+- `mutation/tools-diagnostics-rest-land` `48623bd273834fc3f18c2953ef7e750ecd2f7808`: the 9 commits of `716b89788d..eb39c25de4`, 8 kept. `730a40851e` now writes its `TODO.md` note directly as its own entry under « Finish the mutation campaign », so `2e2ebdd97a`, which only moved that note there, is skipped. **One change from the lot:** dev has since filled `windows/tests/support` to its limit of 40, and the lot's `diagnostic_child.ahk` made it 41 (`structure folder bounds` red). So the commit that adds it (`76224ee32a`) now puts it beside its two tests, in `windows/tests/unit/diagnostics/tools/`, like `unit/core/fs/captured_log.ahk`. The ledger is not loosened.
+
+**dev is now `9da8cb1cf`.** All three branches are rebased on it (shortcuts and gestures without a conflict, diagnostics with site data regenerated). Their verification is running. I give the new SHAs here, under new branch names, since a rebase cannot be pushed without a force.
