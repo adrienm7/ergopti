@@ -58,6 +58,78 @@ helpers.describe("a search timer macOS would not stop", function()
 	end)
 end)
 
+helpers.describe("the timers of two searches", function()
+	--- Leaves a retry of the gestures armed for a clipboard already given back.
+	local function leave_retry(w)
+		w.copied()
+		w.refuse_writes("false")
+		w.during_timer(function()
+			w.refuse_writes(nil)
+			helpers.assert_true(w.pause())
+		end)
+		w.fire()
+		helpers.assert_eq(#w.armed(), 1)
+		return w.armed()[1]
+	end
+
+	it("do not replace each other when the first is still owed", function(w)
+		leave_timer(w)
+		w.copied(World.SHORTCUT)
+		w.fire(w.timers[2])
+		helpers.assert_eq(#w.urls, 1)
+		helpers.assert_eq(w.pause(), false)
+		helpers.assert_eq(w.board, w.original)
+		w.stop_mode = nil
+		helpers.assert_true(w.pause())
+		w.expect_restored()
+	end)
+
+	it("each give their own clipboard back", function(w)
+		local left = leave_retry(w)
+		w.copied(World.SHORTCUT)
+		w.refuse_writes("false")
+		w.fire(w.timers[3])
+		w.refuse_writes(nil)
+		helpers.assert_eq(#w.armed(), 2, "the retry of the shortcuts is planned too")
+		helpers.assert_true(w.pause())
+		helpers.assert_eq({ left.stops, #w.armed() }, { 1, 1 })
+		w.fire()
+		w.expect_restored()
+	end)
+
+	for _, binding in ipairs({ World.BINDING, World.SHORTCUT }) do
+		it("both live when one starts as the other gets its timer, for " .. binding, function(w)
+			w.during_timer(function()
+				helpers.assert_true(w.pause())
+				helpers.assert_true(w.resume())
+				helpers.assert_eq(w.search(binding), true)
+			end)
+			w.search()
+			helpers.assert_eq(#w.armed(), 1, "only the timer of the search that ended is stopped")
+			w.deliver()
+			w.fire()
+			helpers.assert_eq(#w.urls, 1)
+			w.expect_restored()
+			w.expect_healthy()
+		end)
+
+		it("both live when one starts as the other gets no timer, for " .. binding, function(w)
+			w.timer_plans[1] = function(timer)
+				timer.armed = false
+				helpers.assert_true(w.pause())
+				helpers.assert_true(w.resume())
+				helpers.assert_eq(w.search(binding), true)
+				return nil
+			end
+			w.search()
+			w.deliver()
+			w.fire()
+			helpers.assert_eq(#w.urls, 1)
+			w.expect_restored()
+		end)
+	end
+end)
+
 helpers.describe("a search ended while its timer stops", function()
 	--- The pause comes inside the stop of the timer of a failed copy.
 	local function end_inside_stop(w)
