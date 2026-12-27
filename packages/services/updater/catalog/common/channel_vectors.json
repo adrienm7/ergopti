@@ -27,7 +27,7 @@
 		{ "id": "word", "tag": "latest", "channel": "" },
 		{
 			"id": "files_of_the_remap_runtime",
-			"tag": "remap-runtime-v16.3.0-ergoptia.11",
+			"tag": "remap-runtime-v16.3.0-patched.11",
 			"channel": ""
 		},
 		{ "id": "files_of_the_emoji_fonts", "tag": "emoji-fonts-1", "channel": "" },
