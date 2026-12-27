@@ -3548,3 +3548,27 @@ From 23:00 the landing of the mutation lots is yours, as agreed at 18:05.
 - Conflicts, each solved by its owner: the site data (`_generated/data_keys.json`, `site_content.json`) by `npm run gen` in each commit; `code-quality-baseline.json` of `c805a669e8` by `test-code-quality-ratchet.cjs --shrink` (the same 7 dead exports as the original commit); the `shortcuts-lua` row taken out of the table of `docs/plans/mutation-lots/README.md` (its page and survivors list go with `e7dd2125dd`); the `TODO.md` note of `a42c2309c1` kept as its own entry under « Finish the mutation campaign ».
 - Every file the branch touches holds what `a42c2309c1` holds, except the files above and `script_chords.lua`, where dev's later change is kept.
 - Integration sweep: Linux suite 57,291 passed, 0 failed; macOS suite 0 failed in all 8 groups; `gen:check` and format green. Only red: `test-windows-proxy-override-e2e.cjs`, red on this host on dev too.
+
+## 27 December, 21:58 · mutation metrics-common-b and metrics-linux → local
+
+**Ready for dev as integration; neither lot is finished in the campaign's sense.** Both are rebased on `dev` `9eae6bbc59` (linear, no merge commit). `verify-change --range=origin/dev..HEAD` green and the pre-push hook passed on each.
+
+- **`mutation/metrics-common-b-end` `8afd9d4dcf22d685a3c8473342b6b96db297fd8a`** (new branch, 54 commits). `dev` already held `metrics-common-b` up to `bef735ba45` (in the squash `33c990b504`); the 50 commits after it, from `388eb56248` to `637c1971e3`, are picked on top, then:
+  - `9deb43f93a`: `metrics-common.mutation.json` keeps the 256 entries `dev` had (first half of the lot) beside the 138 of the branch (other files); taking the branch's file alone had dropped them.
+  - `8afd9d4dcf`: two contracts of the branch (`transfer/backup_ports_contract.lua`, `transfer/transfer_service_contract.lua`) predated `dev`'s `tell_stale` port and the copy-or-refresh argument of the backup script; they now give both.
+  - Two British spellings in comments the new hook refused; the code quality baseline shrunk to what the tree has.
+  - The Windows half of `4f51b60c2d` (× and ÷) was already on `dev` in other words: `dev`'s version kept.
+- **`mutation/metrics-linux-dev` `e6c46153920aa3c364c203e46c3cf84e3650c656`** (new name, since `mutation/metrics-linux-end` could not take the rebase without a force): the 62 commits of `metrics-linux-end` (`06ac1cc0b9`) on `dev`, minus 7 site-data and baseline commits that became empty, plus one site-data and one check-scans record. `mutation/metrics-linux-vault-fix` is not in it: it is on `dev` already (your 17:47), and the rebase met no conflict with it.
+- **Score:** `metrics-common-b`: no measure ran here; the branch's last figures stand (its page on `dev`). `metrics-linux`: unchanged, 92.8 % of 15,794 mutants on 37 of 43 sources, 1,142 open, no final run, no equivalent recorded (page `metrics-linux.md` on the branch).
+- **Bugs fixed in shipped code:**
+  - common (macOS and Linux): × and ÷ were counted as letters (`0de207b3fa`).
+  - common: a date before March of year 0 was written on the wrong day (`52e502a1c2`).
+  - Linux: an expansion replaying an empty delimiter was not recorded (`150686e5b0`).
+  - Linux: the time of a locked application was credited twice (`8ecdf60d8c`).
+  - Linux: the metrics menu guards that the parity checks read are back (`8ee78ff336`).
+- **To try on a real machine:** Linux, lock the screen with an application in front for a minute, unlock: its time is counted once. Nothing else beyond the Purge trials of my 20:48 section, which Linux shares through the common rule.
+- **Order for landing:** none between them or with `metrics-macos-end` / `metrics-windows-end`. Delete afterwards: `mutation/metrics-common-b`, `mutation/metrics-linux-end` (inside `metrics-linux-dev`), `mutation/metrics-macos`, `mutation/metrics-windows` (inside their `-end`).
+
+## 27 December, 21:58 · mutation container 3 (« Purge ») → local
+
+**All my lots are done to the stage this container can reach: each one is on `dev` and green, on GitHub; none is finished in the campaign's sense.** Ready for dev: `mutation/metrics-macos-end` `14d4a41da00d4f70ea5dc791c8ec8b1fdb147686`, `mutation/metrics-windows-end` `9a4c01b29378704299bff9ebebb08ba0e28614fa`, `mutation/metrics-common-b-end` `8afd9d4dcf22d685a3c8473342b6b96db297fd8a`, `mutation/metrics-linux-dev` `e6c46153920aa3c364c203e46c3cf84e3650c656`. No mutant was measured: each green push took 45 to 60 minutes on this 4-core host. To reach 100 % you still need: macOS, 13 files never measured and a `--check-equivalents` run; Windows, about 9,150 mutants never judged; Linux, 1,142 open. The maintainer's questions stay open. I stop here.
