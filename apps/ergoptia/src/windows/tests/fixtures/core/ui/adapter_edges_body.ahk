@@ -58,6 +58,9 @@ Short(Path) => StrReplace(Path, A_Temp . "\", "")
 FileExist(Path) => Disk.Held.Get(Short(Path), "")
 DirExist(Path) => FileExist(Path)
 FileRead(Path, Encoding) => Story.Ask("read", "ergopti-profile-retired-v1")
+; Whether Windows says that a receipt or a profile is a link to somewhere else.
+global Linked := false
+InStr(Text, Part) => Linked && Part == "L" ? 1 : RegExMatch(Text, "\Q" . Part)
 FileDelete(Path) => (Story.Say("unlink"), Disk.Held.Delete(Short(Path)))
 DirDelete(Path, Whole) => (Story.Say("remove"), Disk.Held.Delete(Short(Path)))
 Timers := []
@@ -125,4 +128,23 @@ Cleaned(Again) {
 }
 Story.One("profile cleaned again meanwhile", Cleaned.Bind(_WebView_CleanupProfile))
 Story.One("profile asked again meanwhile", Cleaned.Bind(_WebView_QueueProfileCleanup))
+
+; What is never deleted: a folder on the word of another program, and what a link points to.
+Deleted(Attributes) => (Disk.Held := Map("p", Attributes, "p.retired", "A"), _WebView_DeleteRetiredProfile(A_Temp . "\p"), "deleted")
+Story.One("profile deleted", Deleted.Bind("D")), Story.One("profile receipted by another", Deleted.Bind("D"), Map("read1", "other")), Story.One("profile that is a link", Deleted.Bind("DL"))
+Swept(Link) {
+	global Linked, _WebView_ProfileOwners := Map()
+	Name := "ergopti_edge_" . ProcessExist() . "_9_01234567-89ab-cdef-0123-456789abcdef.retired"
+	Receipt := A_Temp . "\" . Name, Disk.Held := Map(Name, "A")
+	FileOpen(Receipt, "w").Close()
+	Linked := Link
+	try WebView_SweepStaleProfiles("ergopti_edge_" . ProcessExist() . "_")
+	finally {
+		Linked := false
+		; The built-in deletion is replaced above.
+		ComObject("Scripting.FileSystemObject").DeleteFile(Receipt)
+	}
+	return Disk.Held.Count . " kept"
+}
+Story.One("receipt swept", Swept.Bind(false)), Story.One("receipt that is a link", Swept.Bind(true))
 ExitApp(0)

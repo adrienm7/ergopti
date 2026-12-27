@@ -31,7 +31,12 @@ _AdapterEdges_Expected(Scale) {
 		"question of a stranger", "asked | new -MinimizeBox show<>",
 		"profile whose receipt is there", "raised Private browser profile destination already exists. | CoCreateGuid StringFromGUID2",
 		"profile cleaned again meanwhile", Cleaned,
-		"profile asked again meanwhile", Cleaned]
+		"profile asked again meanwhile", Cleaned,
+		"profile deleted", "deleted | read remove unlink",
+		"profile receipted by another", "raised Error Private browser profile retirement receipt is invalid. | read",
+		"profile that is a link", "raised Error Private browser profile must not be a reparse point. | read",
+		"receipt swept", "0 kept | read unlink",
+		"receipt that is a link", "1 kept |"]
 }
 
 _AdapterEdges_All() {
