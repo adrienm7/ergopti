@@ -42,7 +42,9 @@ final class Web {
 		KLIPY_GIF("Klipy", "GIF", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
 		KLIPY_MEME("Klipy", "Mèmes", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
 		GIPHY("GIPHY", "GIF", "giphy", "https://developers.giphy.com/dashboard", "Powered By GIPHY", "https://giphy.com"),
-		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com");
+		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com"),
+		/** The user's own pictures: nothing of this one goes on the Internet (Memes). */
+		MINE("Mes images", "", null, null, "", null);
 
 		/** The credit is in the words each site asks for, and opens its page. */
 		final String name, kind, key, site, credit, home;
@@ -137,10 +139,17 @@ final class Web {
 		return p.getBoolean(ON, false);
 	}
 
+	/** Whether the page of pictures has something to show: a site, or a picture of the user's own. */
+	static boolean shown(SharedPreferences p) {
+		return on(p) || Memes.any(p);
+	}
+
 	/** The sources that can be asked. */
 	static List<Source> sources(SharedPreferences p) {
 		List<Source> r = new ArrayList<Source>();
-		for (Source s : Source.values()) if (s.ready(p) && p.getBoolean("gif_" + s.name(), true)) r.add(s);
+		if (Memes.any(p)) r.add(Source.MINE);
+		if (on(p)) for (Source s : Source.values())
+			if (s != Source.MINE && s.ready(p) && p.getBoolean("gif_" + s.name(), true)) r.add(s);
 		return r;
 	}
 

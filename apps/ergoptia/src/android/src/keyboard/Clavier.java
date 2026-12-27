@@ -2400,6 +2400,30 @@ public class Clavier
 		done();
 	}
 
+	/** Gives a picture in its own form, or in one the field takes. */
+	private void fit(final java.io.File f, final String mime, final String name, final String copied) {
+		String other = Fit.asked(this, mime);
+		if (other == null) {
+			give(f, mime, takes(mime), name, copied);
+			return;
+		}
+		final int here = visit;
+		Fit.make(
+			this,
+			f,
+			other,
+			new Fit.Then() {
+				public void fits(java.io.File made, String type) {
+					if (here == visit) give(made, type, true, name, copied);
+				}
+
+				public void lost() {
+					if (here == visit) give(f, mime, false, name, copied);
+				}
+			}
+		);
+	}
+
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
 		android.net.Uri u = Partage.uri(this, f);
@@ -2428,10 +2452,9 @@ public class Clavier
 		closeList();
 		last = null;
 		boolean image = ClipPictures.is(k);
-		give(
+		fit(
 			clips.picture(k),
 			k.mime,
-			takes(k.mime),
 			image ? "Image" : "Capture d’écran",
 			image ? "Image copiée : à coller dans le champ" : "Capture copiée : à coller dans le champ"
 		);
@@ -2688,7 +2711,7 @@ public class Clavier
 
 	/** The page of GIFs, on the words just written, which wait there for a touch; a private field gives none. */
 	private void gifs() {
-		if (locked || !Web.on(Store.prefs(this))) return;
+		if (locked || !Web.shown(Store.prefs(this))) return;
 		String words = secret || !learns || !plain ? "" : Web.asked(before());
 		view.stop();
 		closeList();
@@ -2703,7 +2726,8 @@ public class Clavier
 		try {
 			java.io.File f = Web.ready(this, b);
 			close();
-			give(f, mime, takes(mime), "Image", "Image copiée : à coller dans le champ");
+			if (Sticker.is(b) && takes(Sticker.TYPE)) mime = Sticker.TYPE;
+			fit(f, mime, "Image", "Image copiée : à coller dans le champ");
 		} catch (java.io.IOException e) {
 			said("Image illisible");
 		}

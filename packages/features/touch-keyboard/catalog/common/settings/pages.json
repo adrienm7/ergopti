@@ -947,46 +947,17 @@
 					},
 					{
 						"type": "choice",
-						"id": "clipJoin",
-						"label": "Copies collées ensemble",
-						"help": "Se change aussi pendant le choix de plusieurs copies",
-						"choices": "clipboard.joins",
-						"default": "line"
-					},
-					{
-						"type": "switch",
-						"id": "clipPictures",
-						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
-						"default": false,
-						"redraws": true
-					},
-					{
-						"type": "choice",
-						"id": "clipPicturesMost",
-						"label": "Nombre d’images gardées",
-						"help": "Les plus anciennes partent les premières ; 256 Mo au plus en tout, 16 Mo pour une image",
-						"choices": "clipboard.pictureCounts",
-						"default": 50,
-						"when": { "id": "clipPictures", "in": [true] }
-					},
-					{
-						"type": "choice",
-						"id": "clipPicturesDays",
-						"label": "Durée des images copiées",
-						"help": "Une image épinglée reste",
-						"choices": "clipboard.pictureDays",
-						"default": 7,
-						"when": { "id": "clipPictures", "in": [true] }
-					},
-					{
-						"type": "choice",
 						"id": "clipStyle",
 						"label": "Présentation des copies",
 						"help": "Se change aussi depuis la page du presse-papiers",
 						"choices": "clipboard.styles",
 						"default": "cards"
-					},
+					}
+				]
+			},
+			{
+				"title": "Coller",
+				"rows": [
 					{
 						"type": "switch",
 						"id": "clipParts",
@@ -998,8 +969,53 @@
 						"type": "switch",
 						"id": "clipClean",
 						"label": "Liens sans traceurs",
-						"help": "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid ». Un appui long sur la copie colle le lien d’origine",
+						"help": "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid ». Un appui long sur la copie colle le lien d’origine",
 						"default": false
+					},
+					{
+						"type": "choice",
+						"id": "clipJoin",
+						"label": "Copies collées ensemble",
+						"help": "Se change aussi pendant le choix de plusieurs copies",
+						"choices": "clipboard.joins",
+						"default": "line"
+					}
+				]
+			},
+			{
+				"title": "Images copiées",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "clipPictures",
+						"label": "Garder les images copiées",
+						"help": "Celles que copient les autres applications, dans le téléphone seulement, jusqu’à 16 Mo chacune. Un appui les redonne à un champ qui prend les images",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesMost",
+						"label": "Nombre d’images gardées",
+						"help": "Les plus anciennes partent les premières ; en tout, 256 Mo au plus",
+						"choices": "clipboard.pictureCounts",
+						"default": 50,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesDays",
+						"label": "Durée des images gardées",
+						"help": "Une image épinglée reste",
+						"choices": "clipboard.pictureDays",
+						"default": 7,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
 					}
 				]
 			}
@@ -1446,6 +1462,16 @@
 			}
 		],
 		"gifs": [
+			{
+				"title": "Mes images",
+				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "memes"
+					}
+				]
+			},
 			{
 				"title": "GIF et mèmes",
 				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi au lancement de la recherche, avec la clé de ce site, la langue du téléphone et, pour Klipy, son pays. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",

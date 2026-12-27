@@ -467,6 +467,16 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			}
 		);
+		if (!k.picture.isEmpty()) m.add(
+			Icons.PICTURE,
+			"Garder dans mes images",
+			false,
+			new Runnable() {
+				public void run() {
+					meme(k);
+				}
+			}
+		);
 		m.add(
 			Icons.TYPE,
 			k.name.isEmpty() ? "Nommer" : "Changer le nom",
@@ -698,6 +708,39 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		);
 	}
 
+	/** Keeps a copied picture among the user's own, under the words that will find it (Memes). */
+	private void meme(final Clips.Clip k) {
+		ask(
+			"Mots pour retrouver l’image, comme « chat content »",
+			"",
+			false,
+			new Answer() {
+				public void said(final String words) {
+					final android.os.Handler hand = new android.os.Handler(android.os.Looper.getMainLooper());
+					new Thread("picture") {
+						@Override
+						public void run() {
+							String wrong = null;
+							try {
+								Memes.add(getContext(), new java.io.FileInputStream(clips.picture(k)), words);
+							} catch (java.io.IOException e) {
+								wrong = "Rien n’a changé : " + e.getMessage();
+							}
+							final String said = wrong == null ? "Gardée dans « Mes images »" : wrong;
+							hand.post(
+								new Runnable() {
+									public void run() {
+										offer(said, null);
+									}
+								}
+							);
+						}
+					}.start();
+				}
+			}
+		);
+	}
+
 	private void newGroup(final List<Clips.Clip> l) {
 		ask(
 			"Nom du groupe",
@@ -803,7 +846,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		editing.setVisibility(all ? GONE : VISIBLE);
 	}
 
-	/** Says what was done, with a button that takes it back for some seconds. */
+	/** Says what was done, with a button that takes it back for some seconds; none when `back` is null. */
 	private void offer(String done, final Runnable back) {
 		if (undo != null) body.removeView(undo);
 		final LinearLayout l = row();
@@ -816,7 +859,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		t.setPadding(0, 0, 0, 0);
 		t.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		l.addView(t, new LayoutParams(0, -2, 1));
-		l.addView(
+		if (back != null) l.addView(
 			button(
 				"Annuler",
 				"Annuler : " + done,

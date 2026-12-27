@@ -1517,7 +1517,7 @@ final class KeyboardView extends View {
 		) {
 			end(emojiBox, button, top, bottom, false);
 			icon(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
-			if (Web.on(prefs()) && restTo - restFrom >= spared) {
+			if (Web.shown(prefs()) && restTo - restFrom >= spared) {
 				end(gifBox, button, top, bottom, false);
 				icon(c, Icons.GIF, gifBox, colors.contrastOnBack());
 			}
@@ -1623,7 +1623,6 @@ final class KeyboardView extends View {
 			}
 			if (pass > 0 || fit >= wanted || (typing && shownTools)) continue;
 			if (most <= TIP_LEAST * dp) {
-				if (changes || fit == 0) continue;
 				// So many do not fit, however short: those that do are cut no more than they need.
 				wanted = fit;
 				most = TIP_WIDEST * dp;
@@ -1641,7 +1640,7 @@ final class KeyboardView extends View {
 		for (int i : TOOL_ORDER)
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
-				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
+				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
 				prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) &&
 				(wide || i != HANDS_TOOL)
 			) tools.add(i);
