@@ -225,8 +225,8 @@ android = { status = "partial", evidence = "shared/hotstrings.json#\"english_aut
 ios = { status = "partial", evidence = "shared/hotstrings.json#\"english_autocorrection\"", reason = "One switch for the English corrections; the computer has one per section." }
 
 [rules."hotstrings.english_magickey"]
-android = { status = "could", reason = "The family of English abbreviations with ★ is not offered on the phones." }
-ios = { status = "could", reason = "The family of English abbreviations with ★ is not offered on the phones." }
+android = { status = "have", evidence = "shared/hotstrings.json#\"english_magickey\"" }
+ios = { status = "have", evidence = "shared/hotstrings.json#\"english_magickey\"" }
 
 [rules."hotstrings.dynamic"]
 android = { status = "could", reason = "Hotstrings whose text holds a placeholder ({date}, the clipboard, the personal information) are left out of the phone build." }
