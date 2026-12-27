@@ -138,6 +138,9 @@ helpers.describe("Native artifact allocation failures", function()
 		refused(function(w) w.on.create_target = function() error("no target") end end)
 	end)
 
+end)
+
+helpers.describe("Native artifact allocation withdrawal", function()
 	helpers.it("stops once the phase is withdrawn during an allocation", function()
 		for _, name in ipairs({ "create_directory", "allocate_output", "ftruncate", "create_target" }) do
 			refused(function(w)
@@ -247,6 +250,9 @@ helpers.describe("Native pinned reservation", function()
 		end
 	end)
 
+end)
+
+helpers.describe("Native pinned reservation reentrancy", function()
 	helpers.it("refuses a reservation entered from inside another", function()
 		World.run(nil, function(world)
 			local factory = world.Output.native_ollama_artifact(Steps.ASSET)

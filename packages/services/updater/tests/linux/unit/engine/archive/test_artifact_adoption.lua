@@ -103,6 +103,9 @@ helpers.describe("Native artifact adoption", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Native artifact adoption preconditions", function()
 	helpers.it("starts no adoption for a foreign checksum, bound or callback", function()
 		reserved(function(world)
 			assert(world.factory.bind_checksum(world.brand, World.DIGEST))
@@ -169,6 +172,9 @@ helpers.describe("Native artifact adoption", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Native artifact adoption refusals", function()
 	helpers.it("adopts nothing but the exact digest, proof and clean receipt", function()
 		local spoilt = {
 			function(deliver, _, receipt, token) deliver(string.rep("0", 64), receipt, token) end,
