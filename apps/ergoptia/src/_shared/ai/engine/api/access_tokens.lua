@@ -103,7 +103,8 @@ function M.new(ports)
 				result = type(result) == "table" and result or {}
 				local raw = type(result.body) == "string" and result.body ~= "" and result.body or result.error_body
 				local decoded_ok, decoded = pcall(ports.decode, type(raw) == "string" and raw or "")
-				local token, why = TokenExchange.read(auth, result.status, decoded_ok and decoded or nil, ports.now())
+				local token, why = TokenExchange.read(auth, result.status, decoded_ok and decoded or nil, ports.now(),
+					{ key, request.assertion })
 				if token then
 					slot.token, slot.expires_at, slot.failure, slot.retry_at = token.token, token.expires_at, nil, nil
 					slot.failure_status = nil

@@ -1892,6 +1892,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_error_report_behaviour.ahk
 #Include unit/diagnostics/engine/test_error_policy_behaviour.ahk
 #Include unit/diagnostics/engine/test_redact_behaviour.ahk
+#Include unit/diagnostics/engine/test_redact_sent_secrets.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_behaviour.ahk
 #Include unit/diagnostics/engine/test_error_net_behaviour.ahk
 #Include unit/diagnostics/engine/test_crash_reporter_behaviour.ahk

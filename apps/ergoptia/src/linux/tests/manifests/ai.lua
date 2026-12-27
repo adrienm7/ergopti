@@ -268,4 +268,6 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_acceptance_teardown",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_small_print",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_quiet_and_succession",
+	"tests.unit.diagnostics.engine.reports.test_redact_sent_secrets",
+	"tests.unit.ai.engine.remote.test_sent_secrets_kept_out",
 }

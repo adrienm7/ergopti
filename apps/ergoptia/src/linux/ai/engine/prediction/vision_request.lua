@@ -266,7 +266,8 @@ function M.send(target, body, on_done)
 				local server = type(result) == "table" and require("ai.engine.api.api_remote").server_message(result.error_body)
 				local detail = status ~= 0 and string.format("HTTP %d%s", status, server and (": " .. server) or "")
 					or tostring(type(result) == "table" and result.error or "transport failed")
-				finish(nil, detail)
+				-- The provider may repeat the key it refuses
+				finish(nil, require("ai.engine.api.sent_secrets").mask(detail, target.url, target.headers))
 				return
 			end
 			local text = extract_text(target.format, result.body)
