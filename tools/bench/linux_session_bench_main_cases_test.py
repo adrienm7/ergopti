@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import runpy
 import signal
 import stat
 import subprocess
@@ -396,6 +397,19 @@ class MainTests(unittest.TestCase):
             "--boot-only measure the boots, then stop",
         ):
             self.assertIn(phrase, text)
+
+
+class ImportTests(unittest.TestCase):
+    def test_the_checkout_session_wins_over_a_namesake_on_the_search_path(self):
+        with tempfile.TemporaryDirectory() as decoy:
+            Path(decoy, "container_session.py").write_text("")
+            with (
+                mock.patch.object(sys, "path", [decoy, *sys.path]),
+                mock.patch.dict(sys.modules),
+            ):
+                sys.modules.pop("container_session", None)
+                session = runpy.run_path(bench.__file__)["cs"]
+        self.assertNotEqual(Path(session.__file__).parent, Path(decoy))
 
 
 if __name__ == "__main__":

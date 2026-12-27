@@ -289,6 +289,17 @@ class OddEntries(unittest.TestCase):
             ],
         )
 
+    def test_members_are_listed_byte_by_byte_across_folders(self):
+        names = ["a/b.lua", "a.lua", "Z.lua", "a-b.lua", "a0.lua", "é.lua"]
+        with tempfile.TemporaryDirectory(prefix="source-areas-") as folder:
+            root = Path(folder)
+            make_repository(root, {f"windows/x/{name}": "" for name in names})
+            commit(root)
+            status, output, error = run("--source-root", root)
+        self.assertEqual((status, error), (0, ""))
+        listed = [m["path"] for m in json.loads(output)["areas"][0]["members"]]
+        self.assertEqual(listed, sorted(f"{BASE}windows/x/{name}" for name in names))
+
     def test_the_file_run_as_a_script_answers(self):
         script = Path(__file__).with_name("source-areas.py")
         result = subprocess.run(

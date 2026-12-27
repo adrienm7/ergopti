@@ -103,6 +103,7 @@ class NativeTests(unittest.TestCase):
             ({"size": -1}, "native process enumeration failed$"),
             ({"used": 0}, "failed or overflowed"),
             ({"used": -4}, "failed or overflowed"),
+            ({"used": 3}, "failed or overflowed"),
             ({"used": (1 + 1024) * 4}, "failed or overflowed"),
         ):
             processes, _, _ = native({5: str(EXE)}, **options)

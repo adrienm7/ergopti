@@ -109,11 +109,8 @@ def census(root, ref):
                 "generated_path": generated,
             }
         )
-    areas = []
-    for key in sorted(groups):
-        group = groups[key]
-        group["members"].sort(key=lambda member: member["path"])
-        areas.append(group)
+    # ls-tree lists paths in byte order, so each area's members are already sorted.
+    areas = [groups[key] for key in sorted(groups)]
     return {
         "schema_version": 1,
         "audited_sha": sha,

@@ -17,9 +17,12 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import runpy
+import sys
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "macos_dev_go_cases", Path(__file__).with_name("macos_dev_go.py")
@@ -61,3 +64,17 @@ class PrivateFolder(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeneratedPaths(unittest.TestCase):
+    def test_the_checkout_projection_wins_over_a_namesake_on_the_search_path(self):
+        with tempfile.TemporaryDirectory(prefix="macos-dev-go-") as decoy:
+            Path(decoy, "repo_paths.py").write_text("def rel(*parts):\n    return 'decoy'\n")
+            with (
+                mock.patch.object(sys, "path", [decoy, *sys.path]),
+                mock.patch.dict(sys.modules),
+            ):
+                sys.modules.pop("repo_paths", None)
+                loaded = runpy.run_path(owner.__file__)
+        self.assertEqual(loaded["CONTRACT"], owner.CONTRACT)
+        self.assertNotEqual(loaded["CONTRACT"], "decoy")
