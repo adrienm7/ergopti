@@ -276,6 +276,47 @@ class Places(unittest.TestCase):
         self.assertEqual(uses("7"), [])
 
 
+class Boundaries(unittest.TestCase):
+    def test_an_operator_against_its_operand_or_under_a_comment(self) -> None:
+        self.assertEqual(swaps("f(a==b)\n", "comparison"), ["== -> !="])
+        self.assertEqual(swaps("f(a  # == c\n    == b)\n", "comparison"), ["== -> !="])
+
+    def test_the_first_character_beyond_the_basic_plane_counts_twice(self) -> None:
+        for character, units in (("\uffff", 1), ("\U00010000", 2)):
+            with self.subTest(units=units):
+                [mutant] = list_mutants(f"x = a  # {character}\ny = 1\n")
+                self.assertEqual(mutant["start"], len("x = a  # \ny = ") + units)
+
+    def test_a_header_ends_before_its_body_however_long(self) -> None:
+        [mutant] = [
+            m for m in list_mutants("if a > 1:\n    f(b,\n      c)\n") if m["original"] == "1"
+        ]
+        self.assertEqual(mutant["span"], [1, 1])
+
+    def test_generic_bounds_are_read_by_a_type_checker_only(self) -> None:
+        self.assertEqual(swaps("def f[T: 'str'](a):\n    pass\n"), [])
+
+    def test_a_qualified_cast_keeps_its_type_name(self) -> None:
+        self.assertEqual(swaps("x = typing.cast('int', v)\n", "string"), [])
+
+    def test_reading_or_annotating_a_name_is_not_assigning_it(self) -> None:
+        self.assertEqual(swaps("f(x)\nx = 2\n", "assignment"), [])
+        self.assertEqual(swaps("x = 1\nx: int\n", "assignment"), [])
+
+    def test_a_power_assignment_has_no_arithmetic_counterpart(self) -> None:
+        self.assertEqual(swaps("x **= 2\n", "arithmetic"), [])
+
+    def test_importing_the_module_reads_and_writes_nothing(self) -> None:
+        done = subprocess.run(
+            [sys.executable, "-c", "import python_mutants"],
+            cwd=TOOL,
+            input=b"x = 1\n",
+            capture_output=True,
+            check=True,
+        )
+        self.assertEqual(done.stdout, b"")
+
+
 class Command(unittest.TestCase):
     def test_it_reads_utf8_on_standard_input_and_writes_json(self) -> None:
         done = subprocess.run(
