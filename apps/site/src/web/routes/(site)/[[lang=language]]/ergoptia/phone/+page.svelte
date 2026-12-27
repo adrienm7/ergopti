@@ -18,7 +18,7 @@
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
 	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo', 'sum', 'case'];
 	const HANDS = ['center', 'joined', 'apart', 'one'];
-	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'names', 'underline', 'back'];
+	const WORDS = ['accents', 'glued', 'next', 'end', 'slips', 'sound', 'names', 'underline', 'back'];
 	const ADJUST = [
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
 		...['touch', 'aims', 'drawn', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']

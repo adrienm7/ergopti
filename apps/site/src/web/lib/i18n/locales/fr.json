@@ -2307,12 +2307,16 @@
 					"text": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider."
 				},
 				"glued": {
-					"title": "Les mots collés",
-					"text": "Deux mots courants tapés sans leur espace sont séparés, comme dans « tout lemonde »."
+					"title": "Les mots collés ou coupés",
+					"text": "« jesuis » devient « je suis », et « bon jour » devient « bonjour »."
 				},
 				"next": {
 					"title": "Les mots d’avant",
 					"text": "Le mot suivant éclaire parfois celui d’avant : « il faut ls prendre » devient « il faut les prendre »."
+				},
+				"end": {
+					"title": "La fin de la phrase",
+					"text": "Un point, une virgule ou un autre signe aide aussi : « j’ai manger. » devient « j’ai mangé. »"
 				},
 				"slips": {
 					"title": "Deux fautes dans un mot",

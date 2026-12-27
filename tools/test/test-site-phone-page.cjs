@@ -197,9 +197,13 @@ assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
 const EXAMPLES = [
 	['il faut ls prendre', 'il faut les prendre'],
 	['derierre', 'derrière'],
-	['elles on dit', 'elles ont dit']
+	['elles on dit', 'elles ont dit'],
+	['j’ai manger.', 'j’ai mangé.'],
+	['bon jour', 'bonjour']
 ];
-const typed = android('tests', 'unit', 'SearchBarTest.java');
+const typed = ['SearchBarTest', 'SentenceTest']
+	.map((name) => android('tests', 'unit', `${name}.java`))
+	.join('\n');
 for (const [before, after] of EXAMPLES)
 	assert.ok(typed.includes(before) && typed.includes(after), `no test corrects « ${before} »`);
 

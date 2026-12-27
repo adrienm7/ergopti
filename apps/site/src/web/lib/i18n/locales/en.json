@@ -2307,12 +2307,16 @@
 					"text": "“Ma regle” becomes “Ma règle”: the words before help to decide."
 				},
 				"glued": {
-					"title": "Glued words",
-					"text": "Two common words typed without their space are separated, as in “tout lemonde”."
+					"title": "Words glued or cut",
+					"text": "“jesuis” becomes “je suis”, and “bon jour” becomes “bonjour”."
 				},
 				"next": {
 					"title": "The words before",
 					"text": "The next word can tell what the one before was: “il faut ls prendre” becomes “il faut les prendre”."
+				},
+				"end": {
+					"title": "The end of the sentence",
+					"text": "A period, a comma or another sign helps too: “j’ai manger.” becomes “j’ai mangé.”"
 				},
 				"slips": {
 					"title": "Two slips in a word",
