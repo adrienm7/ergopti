@@ -1,0 +1,31 @@
+package keyboard;
+
+import org.junit.Assert;
+import org.junit.Test;
+import org.robolectric.annotation.Config;
+
+/** The keyboard notes each step of its first opening, once, for the measure on a real Android. */
+@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+public class OpeningTest extends Bench {
+
+	@Test
+	public void everyStepIsNoted() throws Exception {
+		start(1170);
+		idle();
+		v.draw(
+			new android.graphics.Canvas(
+				android.graphics.Bitmap.createBitmap(10, 10, android.graphics.Bitmap.Config.ARGB_8888)
+			)
+		);
+		String first = Opening.told();
+		String[] steps = first.split(";");
+		Assert.assertEquals(first, Opening.NAMES.length, steps.length);
+		for (int i = 0; i < steps.length; i++) {
+			String[] f = steps[i].split(" ");
+			Assert.assertEquals(Opening.NAMES[i], f[0]);
+			Assert.assertTrue(steps[i], Long.parseLong(f[1]) >= 0 && Long.parseLong(f[2]) >= Long.parseLong(f[1]));
+		}
+		start(1170);
+		Assert.assertEquals("a second keyboard is no first opening", first, Opening.told());
+	}
+}

@@ -87,6 +87,7 @@ public class Clavier
 
 	@Override
 	public void onCreate() {
+		Opening.begins(Opening.CREATED);
 		setTheme(R.style.App);
 		super.onCreate();
 		own(getWindow().getWindow());
@@ -121,6 +122,7 @@ public class Clavier
 		Web.clear(this);
 		Speller.lives(this);
 		plugged(getResources().getConfiguration());
+		Opening.ends(Opening.CREATED);
 	}
 
 	/**
@@ -490,6 +492,7 @@ public class Clavier
 
 	@Override
 	public View onCreateInputView() {
+		Opening.begins(Opening.VIEW);
 		expected();
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
@@ -561,6 +564,7 @@ public class Clavier
 		);
 		load();
 		view.setLayout(layout);
+		Opening.ends(Opening.VIEW);
 		return frame;
 	}
 
@@ -710,6 +714,7 @@ public class Clavier
 
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
+		Opening.begins(Opening.SHOWN);
 		super.onStartInputView(a, restarting);
 		regain();
 		closeList();
@@ -738,6 +743,7 @@ public class Clavier
 			micro = 0;
 			if (soon && !secret) voice();
 		}
+		Opening.ends(Opening.SHOWN);
 	}
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
@@ -2034,7 +2040,9 @@ public class Clavier
 		new Thread("emojis") {
 			@Override
 			public void run() {
+				Opening.begins(Opening.EMOJIS);
 				emojis = Emoji.searchable(Clavier.this);
+				Opening.ends(Opening.EMOJIS);
 			}
 		}.start();
 	}

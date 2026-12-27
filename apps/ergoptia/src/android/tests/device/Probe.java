@@ -53,6 +53,7 @@ public final class Probe extends Instrumentation {
 				.commit();
 			return "done";
 		}
+		if (what.equals("opening")) return opening();
 		View window = keyboard();
 		if (window == null) return "null";
 		if (!what.equals("state")) throw new IllegalArgumentException(what);
@@ -111,6 +112,13 @@ public final class Probe extends Instrumentation {
 			.put("barFrame", bar == null ? "absent" : bar.isShown() ? "shown" : "hidden")
 			.put("keys", keys)
 			.put("tree", tree);
+	}
+
+	/** When the keyboard noted each step of its first opening. */
+	private static String opening() throws ReflectiveOperationException {
+		java.lang.reflect.Method m = Class.forName("keyboard.Opening").getDeclaredMethod("told");
+		m.setAccessible(true);
+		return (String) m.invoke(null);
 	}
 
 	/** What the keyboard itself noted of the bars Android told it, or null in a version that notes nothing. */

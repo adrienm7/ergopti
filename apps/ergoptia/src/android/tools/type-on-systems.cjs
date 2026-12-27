@@ -397,4 +397,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ WANTED, start, type });
+module.exports = Object.freeze({ WANTED, ask, start, type });
