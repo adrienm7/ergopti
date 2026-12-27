@@ -7,10 +7,12 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 On branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
 `--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
 
-Fourteen files are at 100 % (`--check-equivalents`, no budget, 27 December, about 11:15, Paris). Left:
-`remap_runtime_build.py` (33.31 % at the start, 89.33 % before its signing lines were judged), under way.
-It has a mutant of the signed-copy write loop that fills the temporary folder until its deadline: keep
-`TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
+Fourteen files are at 100 % (`--check-equivalents`, no budget, 27 December); each of the 129 listed
+equivalents names exactly one mutant. Left: `remap_runtime_build.py` only (33.31 % at the start, 89.33 %
+before its signing lines 1327-1987 were judged by hand: 598 killed there, 34 equivalents listed). Its final
+run was stopped at 829 of 2712 uncached mutants when the quota ran out, so it has no final score and no
+list of survivors. It has a mutant of the signed-copy write loop that fills the temporary folder until its
+deadline: keep `TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
 
 - **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
   and a command whose main thread had exited outlived its deadline.
