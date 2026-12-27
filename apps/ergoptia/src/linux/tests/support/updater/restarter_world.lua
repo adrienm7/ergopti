@@ -12,10 +12,10 @@ local COMMAND = require("updater.engine.public_names").COMMAND
 
 local M = {}
 
-M.LOG = "updater.engine.restarter"
+local LOG = "updater.engine.restarter"
 M.BOOT_ID = "01234567-89ab-cdef-0123-456789abcdef"
 M.UNIT_CGROUP = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/" .. COMMAND .. ".service\n"
-M.PLAIN_CGROUP = "0::/user.slice/session.scope\n"
+local PLAIN_CGROUP = "0::/user.slice/session.scope\n"
 
 local LEVELS = { "trace", "debug", "info", "start", "success", "done", "warn", "error" }
 
@@ -54,14 +54,14 @@ end
 --- @param level string
 --- @param text string
 --- @return string
-function M.line(level, text) return level .. " " .. M.LOG .. " " .. text end
+function M.line(level, text) return level .. " " .. LOG .. " " .. text end
 
 --- Options of a restart outside the unit with a known identity.
 --- @param change table|nil Fields to add or replace; false removes one.
 --- @param ran table|nil Receives every command; each is acknowledged.
 --- @return table
 function M.options(change, ran)
-	local made = { wrapper = "/opt/bin/app", args = {}, cgroup = M.PLAIN_CGROUP, pid = 4242,
+	local made = { wrapper = "/opt/bin/app", args = {}, cgroup = PLAIN_CGROUP, pid = 4242,
 		start_tick = "7", boot_id = M.BOOT_ID,
 		run = function(command) if ran then ran[#ran + 1] = command end return true end }
 	for key, value in pairs(change or {}) do
