@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:34 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:35 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -100,7 +100,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane alert (06:31)**: a mutant that starts npm could empty `node_modules/@*/`, then false kills. Correction `7b62b022` (not pushed yet). `tools-build-node`, `tools-diagnostics-rest`, `tools-dev-bench`, `web-packages`, `settings` asked whether their kills hold.
 - `web-metrics`: nine bugs, dev merged (`b4ac138e6c`), push in checks, then final measure.
 - `actions-workflows-windows`: `286dcdae86` on GitHub, `b1b7d035c7` local next; 95 survivors in notes/programs being refuted, 5 not testable here.
-- Purge: Windows `78b0624949` on GitHub, about 9,000 mutants never judged; macOS `01c50b2870` pushing since 05:44, 28 of 67 files judged; three more purge corrections (`848f3ed07c`, `3ea334d366`, `3dea28f3c9`) not read yet.
+- Purge: Windows `78b0624949` on GitHub, about 9,000 mutants never judged; macOS `01c50b2870` pushing since 05:44, 28 of 67 files judged; `848f3ed07c` and `3dea28f3c9` read and good, `3ea334d366` incomplete (refuses a valid purge when the cache has no `meta` table), being completed. Windows and Linux do not have these three faults (read only).
 - `gestures-linux`: `5200f6e3a0` on GitHub, all 21 files scored; manager.lua 95.0 %, 182 survivors in hand; then equivalents and the final SHA.
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 - `keyboard-macos-engine`: init.lua slices 8, 7, 6, 5, 4 settled, 3 running, then 2 and 1 (about 07:15); page and equivalents being pushed since 06:29; last judgment at 07:15 with or without the AI lines of `keyboard-macos-runtime`.
