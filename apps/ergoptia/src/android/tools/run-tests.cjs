@@ -48,6 +48,8 @@ const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedC
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
 /** Tells a test where the cases of typing are, which the iPhone replays too. */
 const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
+/** Tells a test where the shared packages are, whose vectors every system replays. */
+const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -336,7 +338,15 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, TYPING, 'keyboard.Suites', queue, ...names]
+				...[
+					`-Dergopti.dictionary=${DICTIONARY}`,
+					WORDS,
+					TYPING,
+					PACKAGES,
+					'keyboard.Suites',
+					queue,
+					...names
+				]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
