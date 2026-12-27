@@ -126,9 +126,13 @@ helpers.describe("profile settings: a damaged registry", function()
 end)
 
 helpers.describe("profile settings: application overrides read from an odd source", function()
-	it("are empty when the reader has no value for them", {}, function(profiles, port)
+	it("are empty and can be written when the reader has no value for them", {}, function(profiles, port, world)
 		port.get_many = function() return {}, port.source() end
 		helpers.assert_eq(profiles.app_overrides(), {})
+		helpers.assert_eq(#world.reports, 0, "nothing stored is not a damaged entry")
+		port.get_many = Port.preferences(port.stored).get_many
+		profiles.list_user()
+		helpers.assert_eq(profiles.set_app_override("code", "raw"), true)
 	end)
 
 	it("are empty when the text of the file cannot be parsed", {}, function(profiles, port)
