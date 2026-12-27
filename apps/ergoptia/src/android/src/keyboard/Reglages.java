@@ -1791,7 +1791,18 @@ public final class Reglages
 		else if (slot.equals("speller")) speller();
 		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
-		else if (slot.equals("between")) between();
+		else if (slot.equals("between")) between("", prefs);
+		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true));
+		else if (slot.equals("resetFlat")) ui.button(
+			"Comme écran debout",
+			false,
+			new Act() {
+				void run() {
+					Lying.forget(prefs, mode);
+					show(page);
+				}
+			}
+		);
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
@@ -1904,8 +1915,7 @@ public final class Reglages
 			android.view.textservice.TextServicesManager all =
 				(android.view.textservice.TextServicesManager) getSystemService(TEXT_SERVICES_MANAGER_SERVICE);
 			// Some phones have no such service.
-			android.view.textservice.SpellCheckerInfo i = all == null ? null : all.getCurrentSpellCheckerInfo();
-			chosen = i != null && i.getPackageName().equals(getPackageName()) ? "Choisi" : "À choisir";
+			if (all != null) chosen = Speller.chosen(all.getCurrentSpellCheckerInfo(), getPackageName());
 		}
 		ui.link(
 			"Le choisir dans Android",
@@ -1979,18 +1989,27 @@ public final class Reglages
 		ui.choice("Moteur", "", "voiceEngine", who, say, "", null);
 	}
 
-	private void between() {
-		String e = mode.key;
+	/** What separates the two halves, for the names that end like this. */
+	private void between(String end, SharedPreferences from) {
+		String e = end + mode.key;
 		if (!mode.center(prefs).isEmpty()) ui.slider(
 			"Marges des touches du milieu",
 			"",
 			"apart" + e,
-			mode.apart(prefs),
-			prefs.getInt("space", KeyboardView.SPACE),
+			mode.apart(from),
+			from.getInt("space", KeyboardView.SPACE),
 			150,
 			1
 		);
-		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
+		else if (mode != Mode.WHOLE) ui.slider(
+			"Écart entre les deux moitiés",
+			" %",
+			"gap" + e,
+			from.getInt("gap" + mode.key, mode.gap),
+			0,
+			35,
+			1
+		);
 	}
 
 	private void resetSize() {

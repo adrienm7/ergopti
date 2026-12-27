@@ -192,8 +192,8 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
-		put(number(0, 35), "gap*");
-		put(number(0, 150), "apart*");
+		put(number(0, 35), "gap*", "gap" + Lying.END + "*");
+		put(number(0, 150), "apart*", "apart" + Lying.END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));

@@ -921,6 +921,157 @@
 						"slot": "stand"
 					}
 				]
+			},
+			{
+				"title": "Écran couché",
+				"help": "Des tailles à part quand le téléphone est tourné sur le côté. Chacune suit celle de l’écran debout tant qu’elle n’est pas changée ; tourner le téléphone montre l’effet.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "sizesApart",
+						"label": "Tailles à part, écran couché",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "height_flat",
+						"label": "Hauteur des touches",
+						"default": 54,
+						"min": 34,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "height",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "width_flat",
+						"label": "Largeur du clavier",
+						"unit": " %",
+						"default": 100,
+						"min": 55,
+						"max": 100,
+						"step": 1,
+						"perMode": true,
+						"follows": "width",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "betweenFlat",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "side_flat",
+						"label": "Marge sur les côtés",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "side",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "below_flat",
+						"label": "Marge sous le clavier",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "below",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "text_flat",
+						"label": "Taille des lettres",
+						"unit": " %",
+						"default": 100,
+						"min": 70,
+						"max": 140,
+						"step": 1,
+						"follows": "text",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "space_flat",
+						"label": "Espace entre les touches",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1,
+						"follows": "space",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "lines_flat",
+						"label": "Espace entre les lignes",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1,
+						"follows": "lines",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "barHeight_flat",
+						"label": "Hauteur de la barre",
+						"default": 48,
+						"min": 36,
+						"max": 64,
+						"step": 1,
+						"follows": "barHeight",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "resetFlat",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					}
+				]
 			}
 		],
 		"theme": [

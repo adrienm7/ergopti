@@ -704,15 +704,19 @@ final class KeyboardView extends View {
 	/** Whether something the keys are made from changed since they were, their width aside. */
 	private boolean stale = true;
 	private int builtFor;
+	/** Whether the screen was on its side then. */
+	private boolean lying;
 
 	private void build(int w) {
 		// Each display measures and lays out several times; a preview follows the settings, which change under it.
-		if (!stale && !still && board != null && w == builtFor) return;
+		boolean lies = Lying.lies(getContext());
+		if (!stale && !still && board != null && w == builtFor && lies == lying) return;
+		lying = lies;
 		stale = false;
 		builtFor = w;
 		recorded.clear();
 		barDrawn = null;
-		SharedPreferences s = prefs();
+		SharedPreferences s = Lying.of(prefs(), lies);
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
