@@ -82,6 +82,73 @@ test('a copy nothing changed is not written again, staged changes included', () 
 		}
 	));
 
+/** The Git commands clean ran, through a logging Git placed first on the PATH. */
+function cleanCommands(base, sandbox) {
+	const real = process.env.PATH.split(path.delimiter)
+		.map((folder) => path.join(folder, 'git'))
+		.find((file) => fs.existsSync(file));
+	const bin = path.join(base, 'bin');
+	const log = path.join(base, 'git.log');
+	write(bin, {
+		git: `#!/bin/sh\nprintf '%s\\n' "$*" >> ${JSON.stringify(log)}\nexec ${JSON.stringify(real)} "$@"\n`
+	});
+	fs.chmodSync(path.join(bin, 'git'), 0o755);
+	const before = process.env.PATH;
+	process.env.PATH = `${bin}${path.delimiter}${before}`;
+	try {
+		sandbox.clean();
+	} finally {
+		process.env.PATH = before;
+	}
+	return fs.readFileSync(log, 'utf8').split('\n').filter(Boolean);
+}
+
+// The file times above cannot tell a restore that rewrote nothing: Git skips a
+// file whose stat matches. Only the commands show that an unchanged copy, with
+// staged changes and ignored packages, is not restored at all.
+test('a copy nothing changed is only cleaned, a changed one is restored', { skip: posix }, () =>
+	inRepository(
+		({ base, root, open }) => {
+			const sandbox = open();
+			assert.deepEqual(cleanCommands(base, sandbox), [
+				'status --porcelain --ignored',
+				'clean -ffdxq -e node_modules'
+			]);
+			fs.rmSync(path.join(base, 'git.log'));
+			write(root, { 'a.txt': 'mutated\n' });
+			assert.deepEqual(cleanCommands(base, sandbox), [
+				'status --porcelain --ignored',
+				'checkout-index -f -a',
+				'clean -ffdxq -e node_modules'
+			]);
+		},
+		(source) => {
+			write(source, { 'a.txt': 'staged\n', 'node_modules/p/index.js': '1' });
+			git(source, 'add', 'a.txt');
+			fs.appendFileSync(path.join(source, '.git/info/exclude'), '/node_modules\n');
+		}
+	)
+);
+
+// Git status lists neither an empty folder nor, as its own row, a file named like
+// the packages folder; a check that leaves one must not pass it to the next mutant.
+test('a file named like the packages folder and an empty folder are removed', () =>
+	inRepository(
+		({ root, open }) => {
+			const sandbox = open();
+			write(root, { 'node_modules.log': 'left\n' });
+			fs.mkdirSync(path.join(root, 'empty'));
+			sandbox.clean();
+			assert.equal(fs.existsSync(path.join(root, 'node_modules.log')), false);
+			assert.equal(fs.existsSync(path.join(root, 'empty')), false);
+			assert.equal(fs.existsSync(path.join(root, 'node_modules/p/index.js')), true);
+		},
+		(source) => {
+			write(source, { '.gitignore': '*.log\n/node_modules\n', 'node_modules/p/index.js': '1' });
+			git(source, 'add', '.gitignore');
+		}
+	));
+
 test('many changes, more than a small buffer holds, are all put back', () =>
 	inRepository(({ root, open }) => {
 		const sandbox = open();
