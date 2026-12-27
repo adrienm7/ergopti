@@ -49,7 +49,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `web-layout-editor` (`mutation/web-layout-editor-tests`), 27 December 09:25: 77.4 % of 5,025 judged mutants
+      of 7,549; `editor_page.js` judged up to line 3639 of this lot's 1 to 3799 (3800 to the end are held by
+      other sessions), 1,112 alive there, 722 of them not yet tried by every check. Seen, not fixed: text typed
+      in other panels is lost on a redraw, « Compare » names a saved version's dead keys from the current layout,
+      a snapshot with an unknown modifier id fails while drawing. To resume:
+      [the lot's page](docs/plans/mutation-lots/web-layout-editor.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

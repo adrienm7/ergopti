@@ -999,6 +999,118 @@ file	line	state	operator	original	replacement
 {lab.ui}/layout_editor/editor_page.js	3261	survived-partial	condition	held	false
 {lab.ui}/layout_editor/editor_page.js	3262	survived	string	'board.hold'	''
 {lab.ui}/layout_editor/editor_page.js	3264	survived-partial	condition	terminator	false
+{lab.ui}/layout_editor/editor_page.js	3268	survived-partial	condition	label && !action	true
+{lab.ui}/layout_editor/editor_page.js	3268	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3268	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	3270	survived-partial	negation	!	
+{lab.ui}/layout_editor/editor_page.js	3270	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	3270	survived-partial	string	'all'	''
+{lab.ui}/layout_editor/editor_page.js	3273	survived-partial	condition	found	false
+{lab.ui}/layout_editor/editor_page.js	3274	survived-partial	condition	state.shortcutView	true
+{lab.ui}/layout_editor/editor_page.js	3285	survived-partial	condition	state.shortcutView	false
+{lab.ui}/layout_editor/editor_page.js	3285	survived	string	/\n/g	/(?!)/
+{lab.ui}/layout_editor/editor_page.js	3285	survived	string	', '	''
+{lab.ui}/layout_editor/editor_page.js	3297	survived-partial	condition	action	false
+{lab.ui}/layout_editor/editor_page.js	3299	survived-partial	condition	label || dead || !codeText	true
+{lab.ui}/layout_editor/editor_page.js	3299	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3299	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3299	survived-partial	negation	!	
+{lab.ui}/layout_editor/editor_page.js	3303	survived-partial	statement	magnified.set(key.code, { text: LayoutEditorBoardKeys.characters(found && found.mapping, doc()), dead })	void 0
+{lab.ui}/layout_editor/editor_page.js	3310	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3313	survived-partial	return	edits(c) && !small.has(c)	undefined
+{lab.ui}/layout_editor/editor_page.js	3313	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3313	survived-partial	negation	!	
+{lab.ui}/layout_editor/editor_page.js	3322	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	3323	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3325	survived-partial	condition	editableLayer()	true
+{lab.ui}/layout_editor/editor_page.js	3325	survived-partial	condition	editableLayer()	false
+{lab.ui}/layout_editor/editor_page.js	3326	survived	return	edits(from) && edits(to) && moveKey(from, to, copy)	undefined
+{lab.ui}/layout_editor/editor_page.js	3326	survived	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3326	survived	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3328	survived-partial	string	'base'	''
+{lab.ui}/layout_editor/editor_page.js	3336	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3339	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	3342	survived-partial	condition	keyView	true
+{lab.ui}/layout_editor/editor_page.js	3342	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	3350	survived-partial	string	'le-board-wrap'	''
+{lab.ui}/layout_editor/editor_page.js	3351	survived-partial	string	'le-board-scroll'	''
+{lab.ui}/layout_editor/editor_page.js	3354	survived-partial	string	'le-note'	''
+{lab.ui}/layout_editor/editor_page.js	3359	survived-partial	string	'board.function_row'	''
+{lab.ui}/layout_editor/editor_page.js	3365	survived-partial	condition	typeof window.LAYOUT_BOARD_IMAGE === 'object'	true
+{lab.ui}/layout_editor/editor_page.js	3365	survived-partial	condition	typeof window.LAYOUT_BOARD_IMAGE === 'object'	false
+{lab.ui}/layout_editor/editor_page.js	3365	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	3365	survived-partial	string	'object'	''
+{lab.ui}/layout_editor/editor_page.js	3367	survived-partial	string	'le-board-image'	''
+{lab.ui}/layout_editor/editor_page.js	3368	survived	return	KEYS.controllerOf(boardBox)	undefined
+{lab.ui}/layout_editor/editor_page.js	3369	survived	return	{ words: [doc().layout.name] }	undefined
+{lab.ui}/layout_editor/editor_page.js	3384	survived-partial	string	'le-board-table'	''
+{lab.ui}/layout_editor/editor_page.js	3388	survived	condition	state.boardTableOpen === event.target.open	false
+{lab.ui}/layout_editor/editor_page.js	3393	survived-partial	string	'board.table'	''
+{lab.ui}/layout_editor/editor_page.js	3395	survived	condition	LayoutSourceIO.isPreserved(doc())	false
+{lab.ui}/layout_editor/editor_page.js	3402	survived	string	'row'	''
+{lab.ui}/layout_editor/editor_page.js	3408	survived	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3410	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	3418	survived-partial	string	'le-board-table-wrap'	''
+{lab.ui}/layout_editor/editor_page.js	3419	survived-partial	string	'0'	''
+{lab.ui}/layout_editor/editor_page.js	3420	survived-partial	string	'aria-label'	''
+{lab.ui}/layout_editor/editor_page.js	3420	survived-partial	string	'board.table'	''
+{lab.ui}/layout_editor/editor_page.js	3435	survived-partial	condition	found	false
+{lab.ui}/layout_editor/editor_page.js	3436	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3436	survived-partial	condition	mapping	false
+{lab.ui}/layout_editor/editor_page.js	3436	survived-partial	string	'none'	''
+{lab.ui}/layout_editor/editor_page.js	3437	survived-partial	string	'le-mapping-fields'	''
+{lab.ui}/layout_editor/editor_page.js	3438	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3445	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	3447	survived-partial	condition	mapping && mapping.text !== undefined	false
+{lab.ui}/layout_editor/editor_page.js	3447	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	3453	survived-partial	string	`context.repeat_${depth}`	``
+{lab.ui}/layout_editor/editor_page.js	3454	survived-partial	condition	mapping && mapping.repeat !== undefined	false
+{lab.ui}/layout_editor/editor_page.js	3454	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	3454	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	3456	survived-partial	string	'le-context-target'	''
+{lab.ui}/layout_editor/editor_page.js	3461	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	3463	survived-partial	string	'le-context-target'	''
+{lab.ui}/layout_editor/editor_page.js	3464	survived-partial	number	4	5
+{lab.ui}/layout_editor/editor_page.js	3465	survived-partial	string	'off'	''
+{lab.ui}/layout_editor/editor_page.js	3466	survived-partial	condition	mapping && mapping.repeat !== undefined && mapping.text	false
+{lab.ui}/layout_editor/editor_page.js	3466	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	3466	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	3471	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	3473	survived-partial	string	'le-context-target'	''
+{lab.ui}/layout_editor/editor_page.js	3474	survived-partial	string	'le-magic-tables'	''
+{lab.ui}/layout_editor/editor_page.js	3475	survived-partial	string	'off'	''
+{lab.ui}/layout_editor/editor_page.js	3477	survived-partial	condition	mapping && mapping.magic !== undefined	false
+{lab.ui}/layout_editor/editor_page.js	3482	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	3484	survived-partial	string	'le-context-target'	''
+{lab.ui}/layout_editor/editor_page.js	3485	survived-partial	number	4	5
+{lab.ui}/layout_editor/editor_page.js	3486	survived-partial	string	'off'	''
+{lab.ui}/layout_editor/editor_page.js	3495	survived-partial	string	'le-check'	''
+{lab.ui}/layout_editor/editor_page.js	3511	survived	string	'le-note'	''
+{lab.ui}/layout_editor/editor_page.js	3514	survived	string	'le-checks'	''
+{lab.ui}/layout_editor/editor_page.js	3517	survived	string	'le-repeat'	''
+{lab.ui}/layout_editor/editor_page.js	3517	survived	string	'context.repeat_label'	''
+{lab.ui}/layout_editor/editor_page.js	3518	survived	string	'le-repeat-own-text'	''
+{lab.ui}/layout_editor/editor_page.js	3518	survived	string	'context.repeat_own_text'	''
+{lab.ui}/layout_editor/editor_page.js	3522	survived	string	'le-magic-table'	''
+{lab.ui}/layout_editor/editor_page.js	3522	survived	string	'magic.table_label'	''
+{lab.ui}/layout_editor/editor_page.js	3524	survived	string	'le-magic-own-text'	''
+{lab.ui}/layout_editor/editor_page.js	3524	survived	string	'magic.own_text'	''
+{lab.ui}/layout_editor/editor_page.js	3528	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	3530	survived	string	'le-context-target'	''
+{lab.ui}/layout_editor/editor_page.js	3531	survived	string	'magic.table_add'	''
+{lab.ui}/layout_editor/editor_page.js	3549	survived-partial	statement	draft.keep(() => kind, area, inputs, sendModifiers)	void 0
+{lab.ui}/layout_editor/editor_page.js	3549	survived-partial	return	kind	undefined
+{lab.ui}/layout_editor/editor_page.js	3584	survived-partial	string	'le-group'	''
+{lab.ui}/layout_editor/editor_page.js	3593	survived-partial	string	'le-checks'	''
+{lab.ui}/layout_editor/editor_page.js	3594	survived-partial	string	'case.auto'	''
+{lab.ui}/layout_editor/editor_page.js	3597	survived-partial	string	'case.overwrite'	''
+{lab.ui}/layout_editor/editor_page.js	3602	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	3604	survived-partial	string	'primary'	''
+{lab.ui}/layout_editor/editor_page.js	3605	survived-partial	string	'btn.apply'	''
+{lab.ui}/layout_editor/editor_page.js	3626	survived-partial	return	`${keyChar(d, state.layer, code)} → ${legend(built(), d) || keyName(code)}`	undefined
+{lab.ui}/layout_editor/editor_page.js	3626	survived-partial	string	`${keyChar(d, state.layer, code)} → ${legend(built(), d) || keyName(code)}`	``
+{lab.ui}/layout_editor/editor_page.js	3626	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	3630	survived-partial	string	'button'	''
 {lab.ui}/home_row/script.js	225	survived	condition	state.reason	true
 {lab.ui}/home_row/script.js	283	uncovered	return	[]	undefined
 {lab.ui}/home_row/script.js	302	survived	condition	value === NOTHING	false

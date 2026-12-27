@@ -118,19 +118,19 @@ None established by the measure; it only runs the existing checks.
 
 The web measure tool does not depend on the node lane repair: measured on 2026-12-27 from 01:47.
 
-| File                           | Mutants |     Score |                                        Alive at 03:25 |
-| ------------------------------ | ------: | --------: | ----------------------------------------------------: |
-| `layout_editor/board_keys.js`  |     193 |     100 % |                                                     0 |
-| `layout_editor/standalone.js`  |      94 |     100 % |                                                     0 |
-| `layout_try/try_page.js`       |     268 |     100 % |                                                     0 |
-| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                     1 |
-| `keyboard_map/marks.js`        |     208 |     100 % |                                                     0 |
-| `home_row/script.js`           |     340 |    99.1 % |                                                     3 |
-| `keyboard_map/script.js`       |     294 |    95.9 % |                                                    12 |
-| `keyboard_map/words.js`        |     199 |    97.0 % |                                                     6 |
-| `keyboard_map/list.js`         |     163 |     100 % |                                                     0 |
-| `layout_editor/editor_view.js` |      56 |     100 % |                                                     0 |
-| `layout_editor/editor_page.js` |    5638 | under way | at 08:38: 2697 judged (to line 3268), 63 %, 999 alive |
+| File                           | Mutants |     Score |                                                              Alive at 03:25 |
+| ------------------------------ | ------: | --------: | --------------------------------------------------------------------------: |
+| `layout_editor/board_keys.js`  |     193 |     100 % |                                                                           0 |
+| `layout_editor/standalone.js`  |      94 |     100 % |                                                                           0 |
+| `layout_try/try_page.js`       |     268 |     100 % |                                                                           0 |
+| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                                           1 |
+| `keyboard_map/marks.js`        |     208 |     100 % |                                                                           0 |
+| `home_row/script.js`           |     340 |    99.1 % |                                                                           3 |
+| `keyboard_map/script.js`       |     294 |    95.9 % |                                                                          12 |
+| `keyboard_map/words.js`        |     199 |    97.0 % |                                                                           6 |
+| `keyboard_map/list.js`         |     163 |     100 % |                                                                           0 |
+| `layout_editor/editor_view.js` |      56 |     100 % |                                                                           0 |
+| `layout_editor/editor_page.js` |    5638 | under way | stopped 09:20: 3114 judged (to line 3639), 64.3 %, 1112 alive (722 partial) |
 
 A second round of tests was measured at 03:25; of what stays alive, these look equivalent (one since
 fixed) and wait for a second reader: `home_row/script.js` 225 (`state.reason` to true: the reason is text or
@@ -179,6 +179,9 @@ Also fixed: « Add » in « Dead keys » with an existing id erased its name, an
 
 Seen, not fixed: text typed in other panels is lost on a redraw; « Compare » names a saved version's dead keys
 from the current layout.
+
+Stopped on 2026-12-27 at 09:20 (Paris time), the quota nearly spent. The measure verdicts were not kept beyond
+the survivors file: a new run starts from nothing.
 
 Left to do:
 
