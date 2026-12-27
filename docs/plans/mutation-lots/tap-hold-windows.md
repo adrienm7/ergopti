@@ -37,7 +37,7 @@ Read before writing:
 | `engine/writer.ahk`         | `WriteTapDanceSlot`, `_TH_BuildTapDanceCandidate`, `WriteTapHoldBatch`; `_TH_BuildKeyDefs`, `_TH_BuildHoldOptions`, `_TH_EnumerateHoldModifierCombos` run only as the script loads |
 | `engine/tap_dance.ahk`      | `TapDanceMachine.IsDance`, `_TapDanceReadPressTouched`, `_TapDanceJudgeActivity`                                                                                                   |
 | `engine/roll.ahk`           | `TapHoldOwnHoldModifier`, `TapHoldOwnHoldLayer`, `_TapHoldRollOwnModifier`, `_TapHoldRollOwnLayer`; `_TapHoldReadRollKeys` runs only as the script loads                           |
-| `engine/home_row.ahk`       | `_StartOneShot`, `Forget`, `Reconcile`                                                                                                                                             |
+| `engine/home_row.ahk`       | `_StartOneShot`, `Reconcile`                                                                                                                                                       |
 | `engine/home_row_input.ahk` | `_HomeRowPressOwned`, `_HomeRowReleaseOwned`, `_HomeRowStillHeld`, `_HomeRowReport`                                                                                                |
 | `ui/menu_taphold.ahk`       | `_TH_ResetAllToDefaults`, `_TH_DisableAll`, `_TH_ApplyTap`, `_TH_ApplyDanceSlot`, `_TH_NoneHoldOpt`, the `Call` of the disable, tap picker, dance picker and delay row classes     |
 | `ui/home_row_window.ahk`    | `HomeRowWindow_Open`, `_HomeRowWindowPush`, `HomeRowWindow_Deliver`, `_HomeRowWindowFingering`                                                                                     |
@@ -115,11 +115,11 @@ Sources: `engine/loader.ahk`, `engine/migration.ahk`, `ui/menu_taphold.ahk`. Imi
 
 ### Suspected bugs and dead code
 
-No bug was confirmed. No production code calls `HomeRowMachine.Forget`, `IsTapHoldTapActive`, `_TH_NoneHoldOpt` or `WriteTapHoldBatch` (a no-op stub): decide whether to delete them rather than test them.
+No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHoldOpt` or `WriteTapHoldBatch` (a no-op stub): decide whether to delete them rather than test them.
 
 ## Progress
 
-Written 27 December, 01:09 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
+Written 27 December, 01:36 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
 `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables above are the measure made before this work.
 
 To resume: `bash tools/dev/install-cloud-host.sh`, `npm ci`, then as the user `runner`, one source file at a time:
@@ -135,9 +135,9 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 #### Agent 1: writer.ahk
 
 - Tests committed (10 files, all green under Wine): `test_writer_commands`, `_commit`, `_stage`, `_delay`, `_model`, `_layer`, `_import`, `_catalog`, `_picker`, `_scope`.ahk. Every function of the source has been written for.
-- Measured, `--quick --mutant-budget=25`: shards 1 to 3 of 8: 885 killed / 34 survived / 0 unreached / 4 not judged / 5 invalid of 927 or so. 33 of the 38 are proposed equivalents, the other 5 were killed by tests committed since.
-- Under way: shards 4 to 8, same options (reports `writer-s<i>.json`). 68 equivalents in `equiv-writer.json`.
-- Left: read those reports and kill what is left.
+- Measured, all 8 shards (2471 mutants), `--quick --mutant-budget=25`: 2382 killed (timeouts included) / 66 survived / 3 unreached / 9 not judged / 11 invalid. 66 of the 78 left are proposed equivalents; 9 of the other 12 have a test committed since; 3 are `WriteTapHoldBatch`.
+- Under way: one whole run to confirm those 9 (report `writer.json`). 66 equivalents in `equiv-writer.json`.
+- Left: `WriteTapHoldBatch` (lines 1463-1464, 3 mutants): dead, to delete.
 - Bugs: none confirmed. Log wording only: « Building tap-hold change … failed: The tap-hold source cannot be captured.. » ends with two dots.
 - Dead code: `WriteTapHoldBatch`; the hold eviction of `_TH_KeyReportDocument` changes no answer (lines 1750-1753).
 
@@ -188,17 +188,15 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 - Bugs: none found. Dead code: State["name"] of roll.ahk is written and never read.
 - Red and not ours to hide: test_duration_transaction.ahk:417 fails here even in a run without the other agents' files.
 
-#### Agent 6: migration, loader, menu_taphold (updated 01:45 Paris)
+#### Agent 6: migration, loader, menu_taphold (updated 02:35 Paris)
 
-- Tests written, green, committed (HEAD 9619bdc3): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
-- `loader` run (60 s) is queued or under way, then `menu_taphold`: their scores below are still the page's (5 s).
-- `migration.ahk`: **97.28 %** measured (537 killed / 15 survived / 0 unreached / 3 not judged, 1 invalid; `--quick --mutant-budget=60`). 17 of the 18 left are equivalents, in equiv-migration.json. Line 108 `!(Registry is Map)` -> `(false)` is a real mutant that ran out of time: judge it with a larger budget.
-- `loader.ahk`: page score 82.5 % (158 survived, 179 not judged). Same.
-- `menu_taphold.ahk`: page score 50.6 % (361 survived, 85 unreached, 40 not judged). Same.
-- Expected equivalents, to confirm by the run before any entry is written: `.Get(x, "")` or `.Get(x, 0)` defaults that only feed a type check; port defaults `0` -> `1` read by `HasMethod`; values of maps used as sets; `Authorized/Deleted/Released/Reloaded := false` overwritten before they are read (`_TH_ResetTapHoldConfig`).
-- Left by function: whatever the three runs show. equiv-loader.json and equiv-menu_taphold.json are not written yet.
+- Tests written, green, `testgates` clean, committed (HEAD e539f550): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
+- `migration.ahk`: **97.28 %** (537 killed / 15 survived / 0 unreached / 3 not judged, 1 invalid; `--quick --mutant-budget=60`). 17 of the 18 left are equivalents: equiv-migration.json. Line 108 `!(Registry is Map)` -> `(false)` is real and ran out of time: judge it with a larger budget.
+- `loader.ahk`: **97.33 %** (1054 killed + 3 timeouts / 29 survived / 0 unreached / 12 not judged, 1 invalid; same options). 36 equivalents: equiv-loader.json. Lines 314, 348 and 464 got their test in e539f550, AFTER that run: to confirm. Line 734 (two, load-time) has a test, ran out of time.
+- `menu_taphold.ahk`: run queued (60 s); its score is still the page's, 50.6 % at 5 s (361 survived / 85 unreached / 40 not judged).
+- Left: menu run and equiv-menu_taphold.json, then loader and migration again with a larger budget.
 - Bugs: none found.
-- Dead code: `_TH_NoneHoldOpt` (no caller); `_TH_DancePickerFnObj.IsHold` (stored, never read); in `_TH_DisableAll` the branch « writer is not loaded » (`IsSet` of a function is always true).
+- Dead code: `_TH_NoneHoldOpt` (no caller); `_TH_DancePickerFnObj.IsHold` (stored, never read); in `_TH_DisableAll` the branch « writer is not loaded » (`IsSet` of a function is always true); the value 10 of `TAPHOLD_MAX_ACTIVATION_SECONDS` is always overwritten.
 
 ## Files and number of mutants
 
