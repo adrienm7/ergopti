@@ -78,6 +78,15 @@ test('a catalog refused is said above the choices', async () => {
 	assert.equal(source[2][0], 'select id=le-fill-source holds:qwerty');
 });
 
+test('a host with no catalog lists the built-in references and says nothing', async () => {
+	const page = await listed({ loadSources: undefined });
+	assert.deepEqual(
+		choices(page, '#le-fill-source').map(([id]) => id),
+		['qwerty', 'azerty']
+	);
+	assert.equal(page.$('#le-fill .le-message'), null);
+});
+
 test('filling is one step, named after the layer', async () => {
 	const page = await listed();
 	page.click('#le-fill-apply');
