@@ -306,6 +306,9 @@ public class WordDataTest {
 			{ "les samdis", new Stray(3, 2.4f, 0.4f, ""), "samedis" },
 			{ "les saedis", new Stray(2, 7.1f, 1.6f, ""), "samedis" },
 			{ "boour", new Stray(2, 4.2f, 1.6f, "n"), "bonjour" },
+			// « é » has a key of its own; « â » is held on « a ».
+			{ "la socté", new Stray(3, 1.4f, 1.4f, "i"), "société" },
+			{ "la pte", new Stray(1, 0.4f, 0.5f, ""), "pâte" },
 			{ "avecelle", new Stray(4, -0.2f, 3.5f, ""), "avec elle" },
 			{ "avecelle", new Stray(4, 8.2f, 3.5f, ""), "avec elle" },
 			{ "avecxxxx", new Stray(4, 4, 4.9f, ""), null },
