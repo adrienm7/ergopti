@@ -7,7 +7,7 @@
 
 #Include %A_LineFile%\..\..\..\..\core\text\engine\json.ahk
 
-global _WVP := { on: Map(), timers: [], values: Map("base", TOML_Bool(false)), titles: Map("fr", "Configuration", "de", "", "en", "Setup") }
+global _WVP := { on: Map(), timers: [], guards: 0, values: Map("base", TOML_Bool(false)), titles: Map("fr", "Configuration", "de", "", "en", "Setup") }
 global ONBOARDING_CATALOGUE_DRIVER := "windows", ConfigurationFile := "C:\Now\config.toml"
 global _SharedDir := A_ScriptDir . "\shared", _ImgDir := A_ScriptDir . "\images", _VendorDir := A_ScriptDir . "\vendor"
 global _DefaultConfigDir := "C:\Default\", _ConfigDir := "C:\Now\", _AhkSubDir := "ahk\"
@@ -35,8 +35,10 @@ SetTimer(Fn, Period) {
 	_WVP_Say("later " . Period)
 }
 Critical(Setting := "On") {
-	if Setting == "On"
-		_WVP_Meanwhile("critical")
+	if Setting == 0
+		return 0
+	_WVP.guards += 1
+	_WVP_Meanwhile("critical")
 	return 0
 }
 TimingsGet(Section, Key) => Map("ui.webview_host_safety_flush_ms", 700, "ui.onboarding_gesture_done_ms", 300)[Section . "." . Key]
@@ -118,7 +120,7 @@ LoggerSuccess(Tag, Text, Values*) => _WVP_Did("success", RegExReplace(Format(Tex
 
 _Onboarding_Translate(Code, Key) {
 	_WVP_Meanwhile("translate")
-	return _WVP.titles.Has(Code) ? _WVP.titles[Code] : Key
+	return Key == "onboarding.window_title" && _WVP.titles.Has(Code) ? _WVP.titles[Code] : Key
 }
 _Onboarding_ShowError(Key) => _WVP_Did("told", Key)
 
@@ -151,6 +153,7 @@ I18nFillProductNames(Text) => StrReplace(Text, "{@app}", "Wizard")
 ImportDetection_PayloadJson() => "[found]"
 KL_MetricsDirFor(Folder) => Folder . "metrics"
 KS_ResolveKeyboardLayout() => 0x40C
+ManifestFindEntryByPath(Path) => Map("enum_values", ["normal", "wide"], "default", "normal")
 MagicKeyLayoutDefaultFor(Emulated, Layout) => (Emulated ? "emulated" : "native") . "-" . Layout
 WindowTitle(Title) => "App - " . Title
 

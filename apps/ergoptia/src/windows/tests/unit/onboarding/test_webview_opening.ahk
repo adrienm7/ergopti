@@ -56,7 +56,7 @@ _OWO_Whole() {
 		. "IsStatusBarEnabled=0 IsSwipeNavigationEnabled=0 tracked=1",
 		"navigates " . Url, "filled", "focused",
 		"success Wizard shown via WebView2 — rendering shared frontend at " . Url . ".", "later -700",
-		_OWO_State("whole opened=1", 1, 0, "Configuration", 1, 1), "refitted",
+		_OWO_State("whole opened=1", 1, 0, "Configuration", 1, 1), "steps nothing interrupts=2", "refitted",
 		"warn Page did not signal ready within timeout — SafetyFlush injecting initData.",
 		"catalogue", "reads C:\Now\config.toml by catalogue", "later -1",
 		"unsubscribed", "controller closed", "destroyed Configuration", _OWO_State("closed", 2, 1, "none", 0, 0))
@@ -64,9 +64,9 @@ _OWO_Whole() {
 Test("onboarding opening: a new wizard starts fresh, locked down, and closes whole (onboarding-opening)", _OWO_Whole)
 
 _OWO_Sizes() {
-	_OWO_Expect("Sizes", "640x480 at least 640x300")
+	_OWO_Expect("Sizes", "640x480 at least 640x300", "400x282 at least 400x282")
 }
-Test("onboarding opening: a large screen keeps the wizard's own size (onboarding-opening)", _OWO_Sizes)
+Test("onboarding opening: a large screen keeps the wizard's own size, a dense one bounds it (onboarding-opening)", _OWO_Sizes)
 
 _OWO_Refused() {
 	_OWO_Expect("Refused",

@@ -84,13 +84,14 @@ global _OnbWeb_SessionEpoch := 0
 ; The wizard's size from _shared/ui/apps.manifest.json, as every driver reads
 ; it, bounded by the primary monitor's work area so the footer buttons stay on
 ; screen: the page scrolls its content instead.
+; @param Dpi {Integer} The screen's density, 96 at 100 %.
 ; @returns {Object} { w, h, min_w, min_h } in DPI-independent pixels.
-_OnbWeb_Geometry() {
+_OnbWeb_Geometry(Dpi := A_ScreenDPI) {
 	global _SharedDir, ONBOARDING_APP_ID
 	Apps := JsonParse(FileRead(_SharedDir . "\ui\apps.manifest.json", "UTF-8"))["apps"]
 	Entry := Apps[ONBOARDING_APP_ID]
 	MonitorGetWorkArea(MonitorGetPrimary(), &Left, &Top, &Right, &Bottom)
-	Scale := A_ScreenDPI / 96
+	Scale := Dpi / 96
 	W := Min(Entry["width"], Floor((Right - Left) / Scale))
 	H := Min(Entry["height"], Floor((Bottom - Top - SysGet(4) - 2 * SysGet(33)) / Scale))
 	return { w: W, h: H, min_w: Min(Entry["min_width"], W), min_h: Min(Entry["min_height"], H) }

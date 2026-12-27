@@ -3,6 +3,7 @@
 ; What the wizard's page asks and what it receives, over passive ports.
 #Include %A_LineFile%\..\webview_ports.ahk
 
+_WVP.picked := "D:\Chosen"
 global _WVB_FLAG := Chr(0x1F1EB) . Chr(0x1F1F7)
 DirCreate(_SharedDir . "\core\i18n\data\locales")
 DirCreate(_ImgDir . "\flags")
@@ -17,7 +18,7 @@ _Onboarding_StartGestureAuto(OnDone) {
 GestureShowManualTutorialDialog() => _WVP_Did("tutorial")
 Ui_DirSelect(Root, Options, Prompt, Title, Owner) {
 	_WVP_Did("picks", Root . " " . Options . " <" . Prompt . "> <" . Title . "> " . Owner)
-	return "D:\Chosen"
+	return _WVP.picked
 }
 NotifyPausedRefusal(What) => _WVP_Did("paused", What)
 ConfigTransitionNormalizeConfigDir(Path) => RegExMatch(Path, "^[A-Za-z]:\\") ? Path : false
@@ -59,8 +60,9 @@ _WVB_Messages() {
 		'"resolveMetricsPath","config_dir":"D:\\M","request":1', '"resolveMetricsPath","request":2',
 		'"resolveMetricsPath"', '"loadExistingConfig","config_dir":"D:\\L","request":3', '"loadExistingConfig","request":4',
 		'"loadExistingConfig"', '"pickConfigDir","current":"C:\\Now"', '"pickConfigDir"',
-		'"setReadingPreference","name":"nothing","value":"big"', '"registerGesturesAuto"', '"registerGesturesManual"',
-		'"finish"', '"finish","answers":{"locale":"fr","config_dir":"D:\\F","operations":[1,2],"import_now":1}', '"ready"'] {
+		'"setReadingPreference","name":"nothing","value":"big"',
+		'"setReadingPreference"', '"setReadingPreference","name":"font"', '"setReadingPreference","name":"font","value":"big"', '"registerGesturesAuto"', '"registerGesturesManual"',
+		'"finish"', '"finish","answers":{"locale":"fr","config_dir":"D:\\F","operations":[1,2],"import_now":1}', '"nothing","answers":{}', '"ready"'] {
 		_WVB_Post('{"action":' . Message . '}')
 		_WVP_RunTimers()
 		_WVB_Sent(StrSplit(Message, ",")[1])
@@ -73,6 +75,7 @@ _WVB_Suspended() {
 	_WVB_Post('{"action":"previewLocale","locale":"fr"}')
 	_WVB_Post('{"locale":"fr"}')
 	_WVB_Sent("paused")
+	_WVP_Say("picks=" . _OnbWeb_PickConfigDir("C:\Now"))
 	_WVP_Say("auto=" . _OnbWeb_RegisterGesturesAuto() . " manual=" . _OnbWeb_RegisterGesturesManual())
 	_OnbWeb_GestureAutoDone(0, true)
 	_WVB_Sent("paused result")
@@ -95,13 +98,16 @@ _WVB_Replaced() {
 	Shown := { Title: "kept", Destroy: (this) => _WVP_Say("destroyed") }
 	_ob_gui := Shown
 	for Step in [["catalogue", _OnbWeb_InjectInitData], ["reads", _OnbWeb_InjectInitData], ["catalogue", Load],
-		["catalogue", Finish], ["info", Finish], ["error", Refused], ["translate", () => _OnbWeb_PreviewLocale("fr")],
+		["catalogue", Finish], ["info", Finish], ["error", Refused], ["debug", () => _OnbWeb_PreviewLocale("fr")], ["translate", () => _OnbWeb_PreviewLocale("fr")],
 		["error", () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch)],
 		["told", () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch)]] {
 		_WVB_Replace(Step[1])
 		_WVP_Say("answers " . Step[2].Call())
 		_WVB_Sent("replaced")
 	}
+	_WVP.values := "unreadable"
+	_WVB_Replace("reads")
+	_WVP_Say("answers " . _OnbWeb_InjectInitData())
 	_WVP_Say("title=" . Shown.Title . " language=" . _ob_locale . " altgr=" . _OB_ALTGR_PASSTHROUGH)
 }
 
@@ -120,8 +126,11 @@ _WVB_Failures() {
 	_ob_gui := { Destroy: (this) => _WVP_Say("destroyed") }
 	_OnbWeb_InjectInitData()
 	Without(), _OnbWeb_InjectInitData()
+	_WVP_Say("closed=" . _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch))
 	_WVP.on["picks"] := () => Raise("no dialog")
 	_OnbWeb_PickConfigDir("C:\Now")
+	_WVP.picked := ""
+	_WVP_Say("cancelled=" . _OnbWeb_PickConfigDir("C:\Now") . " unshipped=" . _OnbWeb_PreviewLocale("xx"))
 	_WVP_Say("finish=" . _OnbWeb_Finish([]) . " " . _OnbWeb_Finish(Map("locale", "xx")))
 	_WVB_Sent("failures")
 }
@@ -150,6 +159,53 @@ _WVB_Sources() {
 	_WVP_Say("no default folder <" . _Onboarding_ConfigDirFor("") . ">")
 	Saved(Key, Value) => (_WVP_Say("saves " . Key . "=" . Value), 1)
 	_WVP_Say(_OnbWeb_SetReadingPreference("spacing", "wide", Saved) . _OnbWeb_SetReadingPreference("size", "big", Saved))
+}
+
+; Each entry called for the wizard before this one, then for this one.
+_WVB_Sessions() {
+	global _OnbWeb_SessionEpoch := 5, _OnbWeb_WebView := _WVP_View(), _OnbWeb_Ready
+	Asked := { TryGetWebMessageAsString: (*) => (_WVP_Say("read"), '{"action":"ready"}') }
+	Plan := Map("locale", "fr", "operations", [], "import_now", 0)
+	for Epoch in [4, 5] {
+		_WVP_Say("session " . Epoch)
+		_OnbWeb_Ready := false
+		_OnbWeb_OnWebMessage(Epoch, 0, Asked)
+		_OnbWeb_Ready := false
+		_OnbWeb_RunScript(Epoch, "script();")
+		_WVP_Say("eval " . _OnbWeb_Eval("eval();", Epoch))
+		_WVP_Say("flush " . _OnbWeb_FlushQueue(Epoch) . " ready=" . _OnbWeb_Ready)
+		_OnbWeb_Ready := false
+		_WVP_Say("safety " . _OnbWeb_SafetyFlush(Epoch))
+		_WVP_Say("safety again " . _OnbWeb_SafetyFlush(Epoch))
+		_WVP_Say("call " . _OnbWeb_SessionCall(Epoch, _WVP_Say, "called"))
+		_WVP_Say("init " . _OnbWeb_InjectInitData(Epoch))
+		_WVP_Say("preview " . _OnbWeb_PreviewLocale("fr", Epoch))
+		_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1, Epoch))
+		_WVP_Say("load " . _OnbWeb_LoadExistingConfig("D:\L", 1, Epoch))
+		_WVP_Say("finish " . _OnbWeb_Finish(Plan, Epoch))
+		_WVP.registered := true
+		_WVP_Say("auto " . _OnbWeb_RegisterGesturesAuto(Epoch) . " manual " . _OnbWeb_RegisterGesturesManual(Epoch))
+		_WVP_RunTimers()
+	}
+	_WVP_Say("failed " . _OnbWeb_OpenFailed("why", 4))
+}
+
+; An entry called without a session serves the wizard on screen.
+_WVB_Unnamed() {
+	global _OnbWeb_SessionEpoch := 5
+	_WVP_Say("safety " . _OnbWeb_SafetyFlush())
+	_WVB_Sent("safety")
+	_WVP_Say("flush " . _OnbWeb_FlushQueue())
+	_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1))
+	_WVB_Sent("metrics")
+	_WVP_Say("load " . _OnbWeb_LoadExistingConfig("D:\L", 1))
+	_WVB_Sent("load")
+	_WVP.registered := true
+	_OnbWeb_RegisterGesturesAuto()
+	_WVP.done.Call(true)
+	_WVB_Sent("registered")
+	_OnbWeb_RegisterGesturesManual()
+	_WVP_Say("finish " . _OnbWeb_Finish(Map("locale", "fr", "operations", [], "import_now", 0)))
 }
 
 ; The browser half handed back in order: its messages stop before it closes,
