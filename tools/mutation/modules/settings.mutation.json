@@ -2620,6 +2620,452 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "The shape-keeping decoder answers both a document and its shapes, or neither."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "if active ~= owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what close() answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what close() answers.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller runs send() through pcall and ignores what it answers.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller runs send() through pcall and ignores what it answers.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what close() answers.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "if active ~= owner or not owner.view then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller runs send() through pcall and ignores what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "if active ~= owner or owner.view ~= view then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller runs send() through pcall and ignores what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return active == owner and owner.view == view",
+			"original": "active == owner and owner.view == view",
+			"replacement": "nil",
+			"reason": "The only caller runs send() through pcall and ignores what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return active == owner and owner.view == view",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The only caller runs send() through pcall and ignores what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return active == owner and owner.view == view",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only caller runs send() through pcall and ignores what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "on_close = function() if active == owner then close(owner, true) end end,",
+			"original": "active == owner",
+			"replacement": "true",
+			"reason": "close() itself refuses an owner that is no longer the active window."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "if active == owner then close(owner) end",
+			"original": "active == owner",
+			"replacement": "true",
+			"reason": "close() itself refuses an owner that is no longer the active window."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "or _managed_paths_file == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty value also fails the leading slash test on the next line, so it is still ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or \"\") or \"\") or \"./\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback is only split for a parent folder, and a text without any separator answers none, like the empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return _managed_paths_file or ((_base_dir or \"\") .. PATHS_FILENAME)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The base folder is a string from module load on, and init() accepts only a non-empty one, so the fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return (_base_dir or \"\") .. PATHS_FILENAME",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The base folder is a string from module load on, and init() accepts only a non-empty one, so the fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if value:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL byte holds no pattern character, so the plain and the pattern search find the same thing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if status == \"error\" and type(detail) == \"string\" and detail:find(MISSING_PREFIX, 1, true) == 1 then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched prefix holds no pattern character, so the plain and the pattern search find the same thing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if parsed[LOGS_DIR_KEY] ~= nil then",
+			"original": "parsed[LOGS_DIR_KEY] ~= nil",
+			"replacement": "true",
+			"reason": "Without a stored value the normalizer answers the empty text, which the next line turns back into no value."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "parsed[LOGS_DIR_KEY] = normalized ~= \"\" and normalized or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader of the logs folder, the serializer included, treats an empty value and an absent one alike."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if type(v) == \"string\" and v ~= \"\" then return v end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A logs folder is never stored empty: the reader and the writer both drop an empty override.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return _default_config_dir or _base_dir or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The base folder is always a string, so the last fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if _ensured_dirs[path] then",
+			"original": "_ensured_dirs[path]",
+			"replacement": "true",
+			"reason": "The guard only skips the walk over the parents of a folder that exists: nothing is created for it either way."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_ensured_dirs[path] = nil",
+			"original": "_ensured_dirs[path] = nil",
+			"replacement": "do end",
+			"reason": "A forgotten folder is checked on disk before every use, so a stale memory entry only repeats that check."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if hs.fs and type(hs.fs.mkdir) == \"function\" then",
+			"original": "hs.fs and type(hs.fs.mkdir) == \"function\"",
+			"replacement": "true",
+			"reason": "Without hs.fs the final attributes call fails either way, and without mkdir the walk fails into the same shell fallback."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if hs.fs and type(hs.fs.mkdir) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without hs.fs the final attributes call fails either way, and without mkdir the walk fails into the same shell fallback."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "set_paths, the only caller, ignores what the adoption answers.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "local default_dir = _default_config_dir ~= \"\" and _default_config_dir",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default configuration folder is a path ending in a slash or nil, never the empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if type(logs) == \"string\" and logs ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A logs folder is never stored empty: the reader and the writer both drop an empty override."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "local replaced = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both branches assign the flag before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "_bootstrap_status = \"ok\"",
+			"replacement": "do end",
+			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "_bootstrap_status = \"ok\"",
+			"replacement": "do end",
+			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if type(expected) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "set_paths, the only caller, ignores what the adoption answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if status ~= \"ok\" and status ~= \"absent\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "set_paths, the only caller, ignores what the adoption answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if not changed then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "set_paths, the only caller, ignores what the adoption answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"absent\"",
+			"original": "_bootstrap_status = \"absent\"",
+			"replacement": "do end",
+			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"absent\"",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "ensure_dir(NativePath.directory_prefix(paths_file()) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A managed paths file is absolute, so it always has a folder prefix."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_snapshot = nil",
+			"original": "_bootstrap_snapshot = nil",
+			"replacement": "do end",
+			"reason": "After an unreadable bootstrap the status refuses every write before the snapshot is read again."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if expanded == nil then return false end",
+			"original": "expanded == nil",
+			"replacement": "false",
+			"reason": "A refused value then reaches the comparison as the empty text or nil, which never equals the default folder."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if normalized == nil then return false end",
+			"original": "normalized == nil",
+			"replacement": "false",
+			"reason": "A refused value then reaches the comparison as the empty text or nil, which never equals the default folder."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if logs_value ~= nil and logs_value ~= \"\" and logs_value ~= (_default_logs_dir or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default logs folder is always a string, so the fallback is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if config_value == \"\" or config_value == (_default_config_dir or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a default folder the fallback text is only compared with a value the first test already took when empty.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if logs_value == \"\" or logs_value == (_default_logs_dir or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty logs override stored as such reads and saves like an absent one, and the default logs folder is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "entries = phase == \"cleared\" and {} or copy_entries(entries),",
+			"original": "\"cleared\"",
+			"replacement": "\"\"",
+			"reason": "Only clear() encodes the cleared phase, and it passes no entry, so both sides give an empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "left, right = copy_entries(left), copy_entries(right)",
+			"original": "left, right = copy_entries(left), copy_entries(right)",
+			"replacement": "do end",
+			"reason": "Both sides come in already copied: sorted by path with canonical identities."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "if status == \"ok\" and observed.phase == next_phase",
+			"original": "status == \"ok\" and observed.phase == next_phase\n\t\t\tand same_entries(observed.entries, next_entries)",
+			"replacement": "false",
+			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "if status == \"ok\" and observed.phase == next_phase",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "if status == \"ok\" and observed.phase == next_phase",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
+			"source": "owner.current_record = observed",
+			"original": "owner.current_record = observed",
+			"replacement": "do end",
+			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
+			"source": "and value:sub(1, 1) ~= \"_\" and value:sub(-1) ~= \"_\" and not value:find(\"__\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first byte was already refused as an underscore on the same line, and \"__\" holds no pattern character.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
+			"source": "and value:sub(1, 1) ~= \"_\" and value:sub(-1) ~= \"_\" and not value:find(\"__\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The first byte was already refused as an underscore on the same line, and \"__\" holds no pattern character."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
+			"source": "assert(type(parameters) == \"table\", \"scope parameter inventory is unavailable\")",
+			"original": "assert(type(parameters) == \"table\", \"scope parameter inventory is unavailable\")",
+			"replacement": "do end",
+			"reason": "The runtime inventory was asserted just above and the stored one is a table, nil or already refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
+			"source": "assert(type(parameters) == \"table\", \"scope parameter inventory is unavailable\")",
+			"original": "\"scope parameter inventory is unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The runtime inventory was asserted just above and the stored one is a table, nil or already refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/registry_cache.lua",
+			"source": "error({ stale = true, detail = \"registry cache was built from another parser or registry\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An error raised with a table value ignores the level, which only adds a position to a text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/registry_cache.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" then names[#names + 1] = name end",
+			"original": "name ~= \".\" and name ~= \"..\"",
+			"replacement": "true",
+			"reason": "The only caller keeps the names ending in .lua, so the two dot entries are dropped there as well."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/registry_cache.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" then names[#names + 1] = name end",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "The only caller keeps the names ending in .lua, so the two dot entries are dropped there as well."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/registry_cache.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" then names[#names + 1] = name end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only caller keeps the names ending in .lua, so the two dot entries are dropped there as well."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/registry_cache.lua",
+			"source": "if name ~= \".\" and name ~= \"..\" then names[#names + 1] = name end",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "The only caller keeps the names ending in .lua, so the two dot entries are dropped there as well."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(check) ~= \"function\" then return false end",
+			"original": "type(check) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Both callers return on a false checker before this function, so only nil or a function reaches it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(check) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers return on a false checker before this function, so only nil or a function reaches it."
 		}
 	]
 }
