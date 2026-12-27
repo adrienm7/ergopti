@@ -81,6 +81,29 @@ _SIE_LoadedOnce() {
 Test("send vocabulary: the file is read once",
 	_SIP_WithVocabulary.Bind(_SIE_Vocabulary(5), _SIE_LoadedOnce))
 
+_SIE_JsonAlone() => AssertEqual(_SIE_Vocabulary(5), SendKeysVocabularyJson())
+Test("send vocabulary: the page can ask for the file first",
+	_SIP_WithVocabulary.Bind(_SIE_Vocabulary(5), _SIE_JsonAlone))
+
+; What one token leaves behind never reaches the next one.
+_SIE_TokenSequences() {
+	for Row in [["{tab}{U+41}", "<tab*1>[A]"], ["{tab 3}{enter}", "<tab*3><enter*1>"],
+			["`n`n", "<enter*1><enter*1>"], ["`rb", "<enter*1>[b]"], ["{tabxx", "[{tabxx]"]]
+		AssertEqual(Row[2], _SIP_Shape(Row[1]))
+}
+Test("hotstring output: each token stands on its own", _SIE_TokenSequences)
+
+; Only a high then a low surrogate name one code point.
+_SIE_SurrogateBounds() {
+	for Row in [[0xD800, 0xDC00, "U+10000"], [0xDBFF, 0xDFFF, "U+10FFFF"], [0xD83D, 0xDE00, "U+1F600"]]
+		AssertEqual(Row[3], _SendKeysAhkKey(Map("char", Chr(Row[1]) . Chr(Row[2]))))
+	for Row in [[0xD7FF, 0xDC00], [0xDC00, 0xDC00], [0xD800, 0xDBFF], [0xD800, 0xE000], [0x61, 0xDC00], [0xD800, 0x61]] {
+		Pair := Chr(Row[1]) . Chr(Row[2])
+		AssertEqual(Pair, _SendKeysAhkKey(Map("char", Pair)), Format("{:X} {:X}", Row*))
+	}
+}
+Test("send input: a surrogate pair is named by its code point", _SIE_SurrogateBounds)
+
 
 
 

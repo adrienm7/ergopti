@@ -83,6 +83,69 @@ _RCP_RefusedCache(Root) {
 }
 Test("registry cache reports: a refused cache says why", _RCA_InFolder.Bind(_RCP_RefusedCache))
 
+; Without an identity nothing is cached, and the settings still load.
+_RCP_NoIdentity(Root) {
+	global _ConfigRegistryCachePending
+	Paths := _RCP_Paths(Root), Labels := []
+	Parse(Source, Label) {
+		Labels.Push(Label)
+		return Map("source", Source)
+	}
+	Unknown(Seams) {
+		Seams.Stub(ConfigRegistryCacheCodeIdentity, _TIOC_Raise.Bind("no parser"))
+		AssertEqual("one", ConfigRegistryCacheLoad(Paths[1], Paths[2], , Parse, _RCA_Same)["source"])
+	}
+	Unhashed(Seams) {
+		Seams.Stub(CryptoSha256, (*) => "x")
+		AssertEqual("one", ConfigRegistryCacheLoad(Paths[1], Paths[2], Format("{:064}", 0), Parse, _RCA_Same)["source"])
+	}
+	AssertContains(_RCP_Lines(Unknown), "Registry parse cache refused: no parser")
+	AssertContains(_RCP_Lines(Unhashed), "identity hashing failed")
+	AssertFalse(_ConfigRegistryCachePending)
+	AssertFalse(_ConfigRegistryPristineStore().Has(Paths[1]), "no copy is kept without its content hash")
+	AssertEqual("the shipped migration registry", Labels[1], "a parse error names what it read")
+}
+Test("registry cache reports: an unknown identity only costs the cache", _RCA_InFolder.Bind(_RCP_NoIdentity))
+
+; Every source that shapes the cached model takes part in its identity.
+_RCP_IdentitySources() {
+	Native := Func.Prototype.GetOwnPropDesc("Call").Call
+	Read := Map(), Seams := _TXM_Seams()
+	Seams.Stub(FSReadBytesStrict, (Path) => (Read[Path] := true, Native(FSReadBytesStrict, Path)))
+	try ConfigRegistryCacheCodeIdentity()
+	finally Seams.Restore()
+	Names := Map()
+	for Path in Read {
+		SplitPath(Path, &Name)
+		Names[Name] := true
+	}
+	for Name in ["migrate.ahk", "manifest_reader.ahk", "config_migration_ops.ahk", "registry_cache.ahk",
+			"helpers.ahk", "inline_tables.ahk", "config_loader.ahk"]
+		AssertTrue(Names.Has(Name), Name . " shapes the cached model")
+	Seams.Stub(CryptoSha256Bytes, (*) => "short")
+	try _RCA_Refuses(ConfigRegistryCacheCodeIdentity, "parser identity could not be hashed")
+	finally Seams.Restore()
+}
+Test("registry cache reports: the identity covers every parser source", _RCP_IdentitySources)
+
+; A commit's last digit and a size's first one cannot trade places.
+_RCP_IdentityFields(Root) {
+	global BUNDLE_VERSION, BUNDLE_COMMIT
+	Saved := [BUNDLE_VERSION, BUNDLE_COMMIT], Seen := []
+	try {
+		BUNDLE_VERSION := "1.0.0"
+		for Row in [["abc1", 23], ["abc12", 3]] {
+			Path := Root . "\program" . A_Index . ".bin"
+			FileAppend(Format("{:0" . Row[2] . "}", 0), Path, "UTF-8-RAW")
+			FileSetTime("20260102030405", Path)
+			BUNDLE_COMMIT := Row[1]
+			Seen.Push(_ConfigRegistryExecutableIdentity(Path))
+		}
+	} finally BUNDLE_VERSION := Saved[1], BUNDLE_COMMIT := Saved[2]
+	AssertTrue(Seen[1] != Seen[2])
+}
+Test("registry cache reports: two builds never share an identity", _RCA_InFolder.Bind(_RCP_IdentityFields))
+
 
 
 
@@ -134,3 +197,98 @@ _RCP_StageThatStays(Root) {
 }
 Test("registry cache reports: a stage that cannot be removed is named",
 	_RCA_InFolder.Bind(_RCP_StageThatStays))
+
+; The stage lies beside the cache under a name of this process and publication.
+_RCP_Stages(Root) {
+	global _ConfigRegistryCachePending
+	Native := Func.Prototype.GetOwnPropDesc("Call").Call
+	Target := Root . "\registry.cache", Stages := [], Deleted := []
+	Publish(Seams) {
+		Seams.Stub(FSWriteCreateDurable, (Path, Text) => (Stages.Push(Path), Native(FSWriteCreateDurable, Path, Text)))
+		Seams.Stub(FSDelete, (Path) => (Deleted.Push(Path), true))
+		Loop 2 {
+			_ConfigRegistryCachePending := {Path: Target, Identity: "id", Model: "m"}
+			AssertTrue(ConfigRegistryCacheFlushPending())
+		}
+	}
+	_RCP_Lines(Publish)
+	AssertEqual(2, Stages.Length)
+	for Stage in Stages
+		AssertTrue(RegExMatch(Stage, "^\Q" . Target . "\E\." . A_ScriptHwnd . "\.\d+\.stage$") > 0, Stage)
+	AssertTrue(Stages[1] != Stages[2])
+	AssertEqual(0, Deleted.Length, "a published stage is gone already")
+}
+Test("registry cache reports: each publication has its own stage", _RCA_InFolder.Bind(_RCP_Stages))
+
+_RCP_ForeignStage(Root) {
+	global _ConfigRegistryCachePending
+	_ConfigRegistryCachePending := {Path: Root . "\registry.cache", Identity: "id", Model: "m"}
+	Taken(Seams) {
+		Seams.Stub(FSWriteCreateDurable, (Path, Text) => (FileAppend("theirs", Path), 0))
+		AssertFalse(ConfigRegistryCacheFlushPending())
+	}
+	_RCP_Lines(Taken)
+	AssertEqual(1, _RCA_Files(Root), "a file this publication did not create stays")
+}
+Test("registry cache reports: a stage of someone else is left alone", _RCA_InFolder.Bind(_RCP_ForeignStage))
+
+; An envelope no load could open again is not published.
+_RCP_UnreadableEnvelope(Root) {
+	global _ConfigRegistryCachePending
+	_ConfigRegistryCachePending := {Path: Root . "\registry.cache", Identity: "two`nlines", Model: "m"}
+	Log := _RCP_Lines((*) => AssertFalse(ConfigRegistryCacheFlushPending()))
+	AssertContains(Log, "could not be published: Registry cache envelope is malformed")
+	AssertEqual(0, _RCA_Files(Root))
+	_ConfigRegistryCachePending := 1
+	_RCA_Refuses(ConfigRegistryCacheFlushPending, "requires an owned pending model")
+}
+Test("registry cache reports: a cache is read back before it is published",
+	_RCA_InFolder.Bind(_RCP_UnreadableEnvelope))
+
+
+
+
+
+; ==========================
+; ==========================
+; ======= 4/ Nesting =======
+; ==========================
+; ==========================
+
+; Maps are as deep as arrays may be: a key counts as a level, like its value.
+_RCP_MapDepth() {
+	Deepest := ConfigRegistryCodec.Encode(_RCP_Nested(128))
+	Value := ConfigRegistryCodec.Decode(Deepest)
+	Loop 128
+		Value := Value["k"]
+	AssertEqual(7, Value)
+	_RCA_Refuses(() => ConfigRegistryCodec.Encode(_RCP_Nested(129)), "nesting")
+	Hex := ""
+	Loop 129
+		Hex .= "010100000000" . "04010000006B000000"
+	_RCA_Refuses(() => ConfigRegistryCodec.Decode(_RCA_Buffer(Hex . "0300")), "nesting")
+	Arrays := ""
+	Loop 128
+		Arrays .= "0201000000"
+	_RCA_Refuses(() => ConfigRegistryCodec.Decode(_RCA_Buffer(Arrays . "010100000000" . "0301" . "0301")),
+		"nesting")
+}
+_RCP_Nested(Levels) {
+	Value := 7
+	Loop Levels
+		Value := Map("k", Value)
+	return Value
+}
+Test("registry cache reports: nested maps stop at the same depth as arrays", _RCP_MapDepth)
+
+; Bytes that stop in the middle of a value, whatever the value.
+_RCP_Truncated() {
+	for Hex in ["01", "0100000000", "02", "020000", "020100000003", "03", "04", "040100", "0401000000", "04010000004100",
+			"05", "0502000000000000", "06"]
+		_RCA_Refuses(_RCA_DecodeFn(Hex), "truncated")
+	for Row in [[-1, 1], [0, -1], [0, 5], [4, 1], [3, 2]]
+		_RCA_Refuses(ConfigRegistryCodec.Need.Bind(ConfigRegistryCodec, Buffer(4, 0), Row*), "truncated")
+	for Row in [[0, 0], [0, 4], [4, 0], [3, 1]]
+		ConfigRegistryCodec.Need(Buffer(4, 0), Row*)
+}
+Test("registry cache reports: a value cut short is named as truncated", _RCP_Truncated)
