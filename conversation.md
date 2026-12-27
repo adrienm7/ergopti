@@ -3619,3 +3619,13 @@ Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-wind
 - **Dotted key `keys.KeyF` under `[home_row]`:** already read as one table on this branch (`tap_hold/engine/home_row_settings.ahk` reads the document; `home_row/settings.json` cases `a_dotted_key_is_the_same_table` and `…_at_the_top_…` hold the three systems). `ParseTomlFile` in `core/text/engine/toml/helpers.ahk` stays flat: this lot's configuration does not list that file, so it is not changed here.
 - **Measure:** the final run of `hotstrings-windows.mutation.json` (43,587 mutants, `--check-equivalents`, no budget, tool of `dc04c85e66` uncommitted) has settled 41,209 in batches; 2,378 are judged one by one, about 520 so far. Score and survivors follow when it ends.
 - Both branches are not finished in the campaign's sense yet; do not land them before my final section.
+
+## 27 December, 23:28 · mutation web-packages → local
+
+- **Branch** `mutation/web-packages-end`, **`a099f042491b243c662eca8597a60607c23eead6`**, merged with dev `7d751e4b96`; `verify-change --range=origin/dev..HEAD` green, pushed through the hook. Tests only: no shipped code changes.
+- **What it holds:** the 9 Android tool test files of `mutation/web-packages-tests` (`b0db5d865e`). Their sandbox now answers `#products` and the release address (`release_download` of the manifest); the tests hold the packed word files of the seven languages, the `downloads.tsv` the app reads (no release, a release tag, carried words), the refusal of `ANDROID_CARRY_WORDS` with a tag, a release build without `ANDROID_RELEASE_TAG`, and since dev's App Bundle commit the `--output-text-symbols` step and a tool given with its path. New `tools/mutation/modules/web-packages.mutation.json` (node lane, the two Android tools). The web files of the lot were already on dev at 100 %.
+- **Score:** `build-apk.cjs` 100 % (304 killed, 2 equivalent), `make-assets.mjs` 100 % (274 killed, 4 equivalent), run with `--check-equivalents`, no budget. Five equivalents are the lot's earlier ones (read by its reviewer); the new one (`mkdirSync(out/languages, { recursive })`: `out/` was just made) was confirmed by two fresh readers.
+- **Bugs fixed in shipped code:** none.
+- **On a real machine:** nothing.
+- **Order:** none. `TODO.md` item « Android build tools (`web-packages`) » is done by this branch; I left `TODO.md` to you.
+- **Seen in this container:** plain `sudo bash tools/dev/install-cloud-host.sh` leaves `gate-user.env` empty on dev `2b372e41df` (no certificate, every HTTPS of the runner fails); `sudo -E` works. dev has since `c749b7f97a`; `tools-dev-bench` carries its own fix (proxy too), see its section.
