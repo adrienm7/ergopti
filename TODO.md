@@ -319,6 +319,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - [ ] **`enabled = 1` under `[home_row]` of `tap_hold.toml` turns the home row on under Windows only** (seen 2026-12-27).
       macOS and Linux want a boolean, report the number and keep the default. `HomeRowSections` hands Windows the
       booleans as 1 and 0, so `_HomeRowReadValues` cannot tell them from a number. Add the case to `home_row/settings.json`.
+- [ ] **Touchpad restart, to try on a real Windows with a precision touchpad:** « Auto-configure » from the Gestures
+      menu, accept the UAC prompt, and check that the touchpad comes back and the log says « Touchpad restart
+      completed ». The elevated script (`_GestureRestartBuildPsScript`, lines 1262-1307 of
+      `packages/features/gestures/src/windows/engine/config.ahk`) is tested only against stand-in PnP cmdlets
+      (`test_restart_worker_script.ahk`), and its elevation (`GestureRestartRunElevated`) against a stand-in `Run`.
 - [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
       three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
       moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads

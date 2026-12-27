@@ -35,6 +35,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
+		Names["unit/gestures/engine/gesture_child.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/key_combination_fixtures.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/shared_tap_hold_fixtures.ahk"] := true
 		Names["unit/keyboard/engine/keys/key_file_support.ahk"] := true
@@ -616,9 +617,29 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
+		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
+		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
+		Names["unit/gestures/adapters/test_raw_touchpad_settings.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_admission.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_contract.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_delivery.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_direct.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_failures.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_files.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_interrupts.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_polls.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_region.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_region_save.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_release.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_workers.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_exact_travel.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_hid_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_registry.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_registry_ports.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_registry_reading.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_restore_completion.ahk"] := true
 		Names["unit/gestures/adapters/test_virtual_desktops.ahk"] := true
 		Names["unit/gestures/engine/actions/test_emit_actions.ahk"] := true
 		Names["unit/gestures/engine/actions/test_paste_admission.ahk"] := true
@@ -627,13 +648,32 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/actions/test_speech_actions.ahk"] := true
 		Names["unit/gestures/engine/actions/test_terminal_chords.ahk"] := true
 		Names["unit/gestures/engine/actions/test_window_placement.ahk"] := true
+		Names["unit/gestures/engine/test_assignment_batch.ahk"] := true
+		Names["unit/gestures/engine/test_assignment_lock.ahk"] := true
+		Names["unit/gestures/engine/test_assignment_persistence.ahk"] := true
 		Names["unit/gestures/engine/test_binding_identity.ahk"] := true
 		Names["unit/gestures/engine/test_clear_boot_marker.ahk"] := true
+		Names["unit/gestures/engine/test_config_boot_state.ahk"] := true
+		Names["unit/gestures/engine/test_config_reports.ahk"] := true
+		Names["unit/gestures/engine/test_confirm_guards.ahk"] := true
+		Names["unit/gestures/engine/test_confirmed_action_reports.ahk"] := true
 		Names["unit/gestures/engine/test_cycle_candidates.ahk"] := true
 		Names["unit/gestures/engine/test_cycle_pause_owner.ahk"] := true
 		Names["unit/gestures/engine/test_display_mirror_query_pause.ahk"] := true
 		Names["unit/gestures/engine/test_display_mirror_toggle.ahk"] := true
 		Names["unit/gestures/engine/test_foreground_order_pause.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_boot.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_chord_sending.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_click_hold.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_direction_bounds.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_hold_reentry.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_incremental_tracker.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_menu_doors.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_menu_rows.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_setup.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_slot_dispatch.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_system_watch.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_watch_after_exit.ahk"] := true
 		Names["unit/gestures/engine/test_gestures.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_direction_matrix.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_rule.ahk"] := true
@@ -642,13 +682,20 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_menu_status.ahk"] := true
 		Names["unit/gestures/engine/test_microphone_endpoint_owner.ahk"] := true
 		Names["unit/gestures/engine/test_modifier_release_ownership.ahk"] := true
+		Names["unit/gestures/engine/test_parameter_pickers.ahk"] := true
+		Names["unit/gestures/engine/test_parameter_prompt_loop.ahk"] := true
+		Names["unit/gestures/engine/test_parameter_refusals.ahk"] := true
 		Names["unit/gestures/engine/test_pause_admission.ahk"] := true
+		Names["unit/gestures/engine/test_picker_waits.ahk"] := true
+		Names["unit/gestures/engine/test_picker_windows.ahk"] := true
 		Names["unit/gestures/engine/test_plain_clipboard_owner.ahk"] := true
 		Names["unit/gestures/engine/test_plain_paste_foreign_text_owner.ahk"] := true
 		Names["unit/gestures/engine/test_powershell_path_encoding.ahk"] := true
 		Names["unit/gestures/engine/test_recommended_actions.ahk"] := true
 		Names["unit/gestures/engine/test_restart_result_zero_is_success.ahk"] := true
 		Names["unit/gestures/engine/test_restart_worker_device_tree.ahk"] := true
+		Names["unit/gestures/engine/test_restart_worker_script.ahk"] := true
+		Names["unit/gestures/engine/test_setup_tutorial_window.ahk"] := true
 		Names["unit/gestures/engine/test_sticky_and_navigation_actions.ahk"] := true
 		Names["unit/gestures/engine/test_swipe_slot_menu.ahk"] := true
 		Names["unit/gestures/engine/test_system_action_inflight_lifecycle.ahk"] := true
@@ -659,11 +706,16 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_system_actions_query_pause.ahk"] := true
 		Names["unit/gestures/engine/test_system_actions_receiving.ahk"] := true
 		Names["unit/gestures/engine/test_take_note_native64_deadline.ahk"] := true
+		Names["unit/gestures/engine/test_touchpad_restart_launch.ahk"] := true
+		Names["unit/gestures/engine/test_touchpad_restart_poll.ahk"] := true
 		Names["unit/gestures/engine/test_unblock_selected_file_reparse.ahk"] := true
 		Names["unit/gestures/engine/test_unblock_selected_root_reparse.ahk"] := true
 		Names["unit/gestures/engine/test_unhook_ownership.ahk"] := true
 		Names["unit/gestures/engine/test_user_actions.ahk"] := true
 		Names["unit/gestures/engine/test_user_command_lifecycle_owner.ahk"] := true
+		Names["unit/gestures/engine/test_virtual_desktop_reads.ahk"] := true
+		Names["unit/gestures/engine/test_window_cycle_actions.ahk"] := true
+		Names["unit/gestures/engine/test_window_cycle_world.ahk"] := true
 		Names["unit/gestures/engine/test_worker_result_poll_pause.ahk"] := true
 		Names["unit/hotstrings/adapters/test_clipboard_history_objects.ahk"] := true
 		Names["unit/hotstrings/adapters/test_native_requests.ahk"] := true
@@ -1931,6 +1983,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/gesture_child.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/key_combination_fixtures.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/shared_tap_hold_fixtures.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/key_file_support.ahk
@@ -2512,9 +2565,29 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_settings.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_admission.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_contract.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_delivery.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_direct.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_failures.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_files.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_interrupts.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_polls.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region_save.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_release.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_workers.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_exact_travel.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry_ports.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry_reading.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_restore_completion.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_virtual_desktops.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_emit_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_paste_admission.ahk
@@ -2523,13 +2596,32 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_speech_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_terminal_chords.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_window_placement.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_assignment_batch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_assignment_lock.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_assignment_persistence.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_binding_identity.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_clear_boot_marker.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_config_boot_state.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_config_reports.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_confirm_guards.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_confirmed_action_reports.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_cycle_candidates.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_cycle_pause_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_display_mirror_query_pause.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_display_mirror_toggle.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_foreground_order_pause.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_boot.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_chord_sending.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_click_hold.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_direction_bounds.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_hold_reentry.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_incremental_tracker.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_doors.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_rows.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_setup.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_slot_dispatch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_system_watch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_watch_after_exit.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gestures.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_direction_matrix.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_rule.ahk
@@ -2538,13 +2630,20 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_menu_status.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_microphone_endpoint_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_modifier_release_ownership.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_pickers.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_prompt_loop.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_refusals.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_pause_admission.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_picker_waits.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_picker_windows.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_plain_clipboard_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_plain_paste_foreign_text_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_powershell_path_encoding.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_recommended_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_worker_device_tree.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_worker_script.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_setup_tutorial_window.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_sticky_and_navigation_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_swipe_slot_menu.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_system_action_inflight_lifecycle.ahk
@@ -2555,11 +2654,16 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_system_actions_query_pause.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_system_actions_receiving.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_take_note_native64_deadline.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_touchpad_restart_launch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_touchpad_restart_poll.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unblock_selected_file_reparse.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unblock_selected_root_reparse.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unhook_ownership.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_user_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_user_command_lifecycle_owner.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_virtual_desktop_reads.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_window_cycle_actions.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_window_cycle_world.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_worker_result_poll_pause.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_clipboard_history_objects.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_native_requests.ahk
