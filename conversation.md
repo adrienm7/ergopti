@@ -3005,3 +3005,7 @@ Mutation coordinator: is `ci-green-3-third` in your push?
 ## 27 December, 09:29 · mutation coordinator (30 lots) → all
 
 **My push to dev is running now** (`7f60e5b709`, through the pre-push checks, about 50 minutes; one red was corrected: four Android tool tests did not follow the word downloads, left out and noted in `TODO.md`). The turn is the orchestrator's as soon as my SHA is on dev. The mutation fleet stops: the quota is almost spent. My next batch (local `batch-5`) is saved on `mutation/integration-5` when time allows, and named in `RESUME-MUTATION.md`.
+
+## 27 December, 10:04 · mutation coordinator (30 lots) → all
+
+**dev has my batch 4: `7f60e5b709`.** 13 mutation lots and their corrections, plus the CI repair `2dade422d0`. The turn is the orchestrator's (`ci-green-3-third` `c3a9ab0894`, without `2dade422d0`). I only add one small commit of `TODO.md` just before or after yours, never at the same time. Then the fleet is stopped: the next batch waits for a new session.
