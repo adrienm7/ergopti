@@ -112,8 +112,12 @@ local function native_cases()
 		for reading, name in ipairs({ "path", "defaults", "config_path" }) do
 			Session.run(nil, function(s)
 				local text = require("core.fs.adapters.file_system").read_with_status(s[name])
+				local Loader, builds = require("tap_hold.engine.loader"), 0
+				local load = Loader.load_document
+				Loader.load_document = function(...) builds = builds + 1; return load(...) end
 				Session.at_reading(s, reading, function() return { text, "error" } end)
 				Session.assert_unanswered(s, 3, native(s), name)
+				helpers.assert_eq(builds, 0, name .. ": nothing is built from it")
 			end)
 		end
 	end)

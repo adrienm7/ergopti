@@ -50,7 +50,8 @@ local function claim_cases()
 
 	helpers.it("reserves the keys a keyboard sets apart", function()
 		Session.run({ text = TWO_KEYS .. PAD }, function(s)
-			helpers.assert_eq(reserved(s), { "tap_hold__046d_c31c__Escape", "tap_hold__caps_lock", "tap_hold__left_alt" })
+			local names, layer = reserved(s)
+			helpers.assert_eq({ names, layer }, { { "tap_hold__046d_c31c__Escape", "tap_hold__caps_lock", "tap_hold__left_alt" }, 0 })
 			helpers.assert_eq(s.manager.set_enabled(false), true, "the keyboard's own nodes are given back")
 		end)
 	end)
@@ -85,7 +86,12 @@ local function unread_cases()
 				Session.assert_unanswered(s, 0, inventory(s), name)
 			end)
 		end
-		Session.run({ idle = true }, function(s) Session.assert_unanswered(s, 0, inventory(s), "before the start") end)
+		Session.run({ idle = true }, function(s)
+			Session.assert_unanswered(s, 0, inventory(s), "before the start")
+			s.install = function() return false end
+			helpers.assert_eq(s.start(), false)
+			Session.assert_unanswered(s, 0, inventory(s), "after a refused start")
+		end)
 	end)
 
 	helpers.it("answers nothing when the files say something else than what runs", function()
@@ -102,6 +108,18 @@ local function unread_cases()
 		for _, name in ipairs({ "path", "defaults" }) do
 			Session.run({ text = TWO_KEYS }, function(s)
 				s.on_read = function(path) if path == s[name] then return { nil, "ok" } end end
+				Session.assert_unanswered(s, 3, inventory(s), name)
+			end)
+		end
+	end)
+
+	helpers.it("answers nothing when the layer or the loader changes during its readings", function()
+		for name, change in pairs({
+			layer = function(s) engine_of(s).layer_depth = 1 end,
+			loader = function() require("tap_hold.engine.loader").load = function() end end,
+		}) do
+			Session.run({ text = TWO_KEYS, layers = true }, function(s)
+				Session.at_reading(s, 1, function() change(s) end)
 				Session.assert_unanswered(s, 3, inventory(s), name)
 			end)
 		end
@@ -163,6 +181,19 @@ local function engine_cases()
 				end
 			end)
 		end
+	end)
+
+	helpers.it("retires a layer's keys while a press waits, a one-shot is armed or a key passes", function()
+		Session.run({ text = TWO_KEYS, layers = true }, function(s)
+			local engine, frame = engine_of(s), assert(s.manager.capture_collision_inventory())
+			for field, value in pairs({ undecided = {}, one_shot_until = 1, native_keys = { [30] = true } }) do
+				local kept = rawget(engine, field)
+				rawset(engine, field, value)
+				helpers.assert_eq({ frame.current(), frame.sealed() }, { false, false }, field)
+				rawset(engine, field, kept)
+				helpers.assert_eq({ frame.current(), frame.sealed() }, { true, true }, field)
+			end
+		end)
 	end)
 
 	helpers.it("takes what an engine does not count for nothing in use", function()

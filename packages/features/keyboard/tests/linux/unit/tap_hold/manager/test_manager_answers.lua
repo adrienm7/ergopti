@@ -64,6 +64,15 @@ local function shortcut_cases()
 		end)
 	end)
 
+	helpers.it("knows no dance where no key has one, and refuses a delay that is none", function()
+		Session.run({ text = "[tap_hold]\nenabled = true\ninherit_defaults = false\n[tap_hold.keys.tab]\ntap_action = \"copy\"\n" }, function(s)
+			local m = s.manager
+			helpers.assert_eq({ m.has_tap_dance("tab"), m.has_tap_dance(3), m.claims_tap("tab") }, { false, false, true })
+			helpers.assert_eq({ m.set_lone_tap_max_ms(-1), m.set_one_shot_timeout_ms(-1) }, { false, false })
+			helpers.assert_eq({ m.lone_tap_max_ms(), m.one_shot_timeout_ms() }, { 500, 2000 })
+		end)
+	end)
+
 	helpers.it("owns the tap of a key that only dances, and no tap of a key that only holds", function()
 		Session.run({ text = "[tap_hold]\nenabled = true\ninherit_defaults = false\n"
 			.. "[tap_hold.keys.caps_lock]\ntap_action_2 = \"copy\"\nhold_modifier = \"ctrl\"\n"
