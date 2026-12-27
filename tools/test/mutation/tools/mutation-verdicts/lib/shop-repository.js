@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { isolatedGitEnv } from '../../../../lib/isolated-git-env.cjs';
 import repoPaths from '../../../../../lib/repo-paths.cjs';
@@ -20,6 +21,8 @@ import repoPaths from '../../../../../lib/repo-paths.cjs';
 const { expand, REPO_ROOT } = repoPaths;
 
 export const CONFIG = 'shop.mutation.json';
+/** Two mutants: the comparison and the number. */
+export const LUA = 'return a == 1\n';
 const COPIED = [
 	'manifest/paths.json',
 	'package.json',
@@ -59,6 +62,41 @@ export const SPARE = {
 	replacement: '6',
 	reason: 'Nothing of this module reads the spare value.'
 };
+
+const STUB = 'stub-lanes.cjs';
+
+/**
+ * A repository of two Lua twins whose lanes answer from a scenario, so the
+ * command is run without any test of its own.
+ * @returns {object} The repository of openShop(), with `scenario` and `calls`.
+ */
+export function openStubShop() {
+	const shop = openShop();
+	fs.copyFileSync(
+		path.join(path.dirname(fileURLToPath(import.meta.url)), STUB),
+		path.join(shop.root, expand('{tools}/mutation/lanes.cjs'))
+	);
+	shop.write('a.lua', LUA);
+	fs.mkdirSync(path.join(shop.root, 'mount'));
+	shop.write('mount/a.lua', LUA);
+	shop.write('.gitignore', '.mutation-cache/\nnode_modules\n*.report\n*.log\nscenario.json\n');
+	const remove = (file) => fs.rmSync(path.join(shop.root, file), { recursive: true, force: true });
+	/** Starts a run afresh with what the lanes are to answer. */
+	shop.scenario = (plan = {}, targets = [{ lane: 'linux', mutate: ['a.lua'] }]) => {
+		shop.write('scenario.json', JSON.stringify(plan));
+		shop.write(CONFIG, JSON.stringify({ schema: 1, targets, equivalents: [] }));
+		remove('calls.log');
+		remove('.mutation-cache');
+	};
+	shop.calls = (call) =>
+		shop
+			.read('calls.log')
+			.split('\n')
+			.filter(Boolean)
+			.map((line) => JSON.parse(line))
+			.filter((entry) => entry.call === call);
+	return shop;
+}
 
 /**
  * Creates the repository.
