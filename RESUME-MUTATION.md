@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:52 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:53 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -89,7 +89,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **First batch pushing to dev since 05:52** (`97bbb845ee`). Second batch committed locally in `wt2`: `ba55a8ba43`.
-- **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). To read, then third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
+- **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
 - `web-packages`: `1005a38a64` pushed (~97 %, Android tools 99.09 %); its reasons to confirm. Same container: `web-hotstring-editor` `2e7244f2ff` (a typing bug fixed) being pushed, then `settings`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, six bugs, 217 equivalents kept; final measure of 11,207 mutants running. Default taken, for Adrien to confirm: a general delay of 0.3005 s is rounded on macOS as on Linux and Windows.
 - `keyboard-macos-engine`: slice 8 of `init.lua` 99.70 % in 20 minutes; the faster order was checked, 20 verdicts of 20 the same. A last pass of the eight slices follows its final corrections.
