@@ -260,6 +260,14 @@ final class KeyboardView extends View {
 	boolean signs;
 	/** Whether nothing moves by itself: the star keeps still. */
 	boolean calm;
+	/** Whether a finger carries the whole keyboard: it is then one picture, that nothing may draw again. */
+	boolean carried;
+
+	/** The height of the rows of keys, which a resized keyboard changes; the bar keeps its own. */
+	float rows() {
+		return board == null ? 0 : board.height() * rowH;
+	}
+
 	/** The bar without the keys, for who types on a physical keyboard; and the button that brings the keys back. */
 	boolean alone;
 	private final RectF keysBox = new RectF();
@@ -1606,7 +1614,7 @@ final class KeyboardView extends View {
 			}
 			p.clearShadowLayer();
 			if (how.equals("shift_edge")) outline(c, r, color);
-			if ((live || risen < 1) && !calm && !glowing && now - touched < GLOW_REST_MS) {
+			if ((live || risen < 1) && !calm && !carried && !glowing && now - touched < GLOW_REST_MS) {
 				glowing = true;
 				hand.postDelayed(glow, GLOW_STEP_MS);
 			}
