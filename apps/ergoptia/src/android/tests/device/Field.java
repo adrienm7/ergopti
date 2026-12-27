@@ -21,6 +21,8 @@ public final class Field extends Activity {
 		// Recent systems draw the page under their bars; the text must stay readable in the pictures.
 		field.setFitsSystemWindows(true);
 		setContentView(field);
+		// A color no keyboard has: what shows it around a floating one belongs to this page.
+		getWindow().setNavigationBarColor(0xffffc107);
 		field.requestFocus();
 		answers = Answers.on(
 			this,
