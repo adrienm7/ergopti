@@ -33,6 +33,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] `metrics-macos` (`mutation/metrics-macos-end`): 86.92 % over 56 of 69 files, before a part of the tests; 1,219
+        open survivors at most. Left: the 13 files without a run (`log_manager`, `export`, `init`, `sqlite_*`, …), the
+        final run with `--check-equivalents`, the trials on a real Mac. Its page says how to go on.
+  - [ ] `metrics-windows` (`mutation/metrics-windows-end`): the 62 known survivors are settled; about 9,000 mutants of
+        the reader and the readout were never judged. Measure with the repaired `ahk-runner.cjs`, then try on a real
+        Windows computer.
+- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
+      recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
+      tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
+- [ ] **Say in the purge question what a purge leaves** (maintainer decides): exported files, and copies left in a
+      former copy folder. The question now reads as if everything were erased.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
