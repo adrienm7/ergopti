@@ -200,13 +200,18 @@ function hotstrings() {
 	const selection = [...defaultSelection(index, 'recommended')];
 	const kept = [];
 	for (const { id: family, on } of FAMILIES) {
+		// A section offered on its own leaves its family, or it would be on twice.
+		const recommended = selection.filter(
+			(s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s))
+		);
+		// A family the computers recommend no section of comes whole: the user turns it on knowingly.
+		const whole = index.families
+			.find(({ id }) => id === family)
+			?.sections.map(({ id }) => `${family}.${id}`);
 		const list = catalogueHotstrings(
 			index,
 			families,
-			// A section offered on its own leaves its family, or it would be on twice.
-			selection.filter(
-				(s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s))
-			)
+			recommended.length ? recommended : (whole ?? [])
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;

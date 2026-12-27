@@ -272,6 +272,31 @@ for (const driver of ['windows', 'macos', 'linux']) {
 	}
 }
 
+// 6. The phones (touch-keyboard caps_word.json) end CapsWord on the characters of the
+// default delimiters, after the default pause, as the computers do.
+const phones = JSON.parse(
+	fs.readFileSync(
+		path.join(
+			ROOT,
+			require('../lib/repo-paths.cjs').expand(
+				'{packages}/features/touch-keyboard/catalog/common/caps_word.json'
+			)
+		),
+		'utf8'
+	)
+);
+const defaultChars = terminators.default.flatMap(
+	(key) => specModule.exports.TERMINATOR_DEFS.find((def) => def.key === key).chars
+);
+check(
+	same([...phones.ends].sort(), [...defaultChars].sort()),
+	`the phones end CapsWord on ${JSON.stringify(phones.ends)}, the computers on ${JSON.stringify(defaultChars)}`
+);
+check(
+	phones.idle_seconds === idle.default,
+	`the phones end CapsWord after ${phones.idle_seconds} s, the computers after ${idle.default} s`
+);
+
 if (errors.length > 0) {
 	for (const error of errors) console.error(`[FAIL] ${error}`);
 	process.exit(1);

@@ -5835,6 +5835,34 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-caps-word": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"ends": ["list"],
+				"ends[]": ["string"],
+				"hint": ["string"],
+				"idle_seconds": ["number"],
+				"name": ["string"]
+			}
+		},
+		"touch-keyboard-dates": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"hint": ["string"],
+				"months": ["list"],
+				"months[]": ["string"],
+				"name": ["string"],
+				"on": ["boolean"],
+				"rules": ["list"],
+				"rules[]": ["table"],
+				"rules[].format": ["string"],
+				"rules[].trigger": ["string"],
+				"weekdays": ["list"],
+				"weekdays[]": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {

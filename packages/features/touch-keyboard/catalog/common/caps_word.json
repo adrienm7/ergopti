@@ -1,0 +1,7 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. CapsWord, as on the computers: the letters of the word come in capitals until one of these characters, or until the pause, ends it. They are the computers' default delimiters (shortcuts.caps_word.terminators in the features manifest, each one's characters from the terminators catalog) and their default pause; the phone parity test keeps this file equal to them.",
+	"name": "CapsWord",
+	"hint": "Majuscules jusqu’à la fin du mot",
+	"idle_seconds": 10,
+	"ends": [" ", "\u00a0", "\u202f", "\t", "\r", "\n", ",", ";", "."]
+}

@@ -39,6 +39,14 @@
 						"label": "Majuscule change la casse du mot",
 						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "capsWord",
+						"label": "Majuscule puis ★ : CapsWord",
+						"help": "Le mot vient en capitales jusqu’à une espace, une virgule, un point ou une pause de 10 s",
+						"default": true,
+						"platforms": ["android"]
 					}
 				]
 			},
