@@ -205,13 +205,17 @@ public final class WordService {
 
 	/// « œ » stands before u or i in French words: « cœru » can only be « cœur ». Nil when nothing is out of order.
 	private func unmixed(_ word: String) -> String? {
-		func isKnown(_ word: String) -> Bool { letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false }
 		var signs = Array(word)
-		guard writesFrench, !isKnown(word), let i = signs.firstIndex(where: { $0 == "œ" || $0 == "Œ" }), i + 2 < signs.count,
+		guard writesFrench, !knows(word), let i = signs.firstIndex(where: { $0 == "œ" || $0 == "Œ" }), i + 2 < signs.count,
 			"uiUI".contains(signs[i + 2])
 		else { return nil }
 		signs.swapAt(i + 1, i + 2)
-		return isKnown(String(signs)) ? String(signs) : nil
+		return knows(String(signs)) ? String(signs) : nil
+	}
+
+	/// Whether a language, or the user, has this word.
+	func knows(_ word: String) -> Bool {
+		letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false
 	}
 
 	/// Whether two words differ by their accents alone.

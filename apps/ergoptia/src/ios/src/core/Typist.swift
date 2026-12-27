@@ -37,6 +37,8 @@ public struct Tip: Equatable, Sendable {
 		/// A hotstring, with what is left to type for it to be written.
 		case hotstring(left: String)
 		case word
+		/// A name of the contacts, which is not learned.
+		case name
 		/// What the end of the word will write by itself.
 		case correction
 		/// Keeps the word as it was typed.
@@ -113,6 +115,8 @@ public final class Typist {
 	private static let ahead = 2
 	/// The most emojis offered with words.
 	private static let emojis = 2
+	/// The most names offered with words.
+	private static let mostNames = 2
 	/// How many other words to offer for the one the cursor stands in, for each suggestion the user wants.
 	private static let alternatives = 2
 	/// How many words are judged again: each time one changes, it tells more about the one before.
@@ -153,6 +157,8 @@ public final class Typist {
 	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
 	public var emojisNamed: ((String, Int) -> [String])?
+	/// The names of the contacts, none while the user does not want them.
+	public var names = Names()
 
 	public init(layout: Layout, hotstrings: Hotstrings, words: WordService?, target: TextTarget) {
 		self.layout = layout
@@ -318,11 +324,41 @@ public final class Typist {
 		put(scalars[from...].reduce(0) { $0 + UTF16.width($1) }, "")
 	}
 
+	// ======= Names =======
+
+	/// Whether this is a name and no word of a language: « Pierre » is both, and stays an ordinary word.
+	private func isName(_ word: String) -> Bool { names.has(word) && words?.knows(word) == false }
+
+	/// The names that begin like the word.
+	private func named(_ typed: String) -> [Tip] {
+		names.suggest(typed).lazy.filter { self.words?.knows($0) == false }.prefix(Typist.mostNames).map {
+			Tip(label: $0, kind: .name, removed: typed)
+		}
+	}
+
+	/// Learns the word that ends a text, but for a name: those stay with the contacts.
+	private func learn(_ text: String) {
+		guard options.learns, let words else { return }
+		let word = words.word(text)
+		if isName(word) { return }
+		// The words before are learned with it: a name among them would be written down too.
+		let before = text.unicodeScalars.dropLast(word.unicodeScalars.count)
+		let isAfterName = lastWords(before).contains(where: isName)
+		words.learn(isAfterName ? ", " + word : text)
+	}
+
+	/// The last two words of a text, whole and without what an apostrophe joins to them: « l’O’Brien » is also « O’Brien ».
+	private func lastWords(_ text: String.UnicodeScalarView.SubSequence) -> [String] {
+		text.split { !$0.isLetter && $0 != "'" && $0 != "’" }.suffix(2).flatMap { word in
+			[String(word)] + word.indices.filter { !word[$0].isLetter }.map { String(word[word.index(after: $0)...]) }
+		}
+	}
+
 	// ======= Correction =======
 
 	/// The word at the end of the text that may be corrected, or nil.
 	private func doubtful(_ line: String) -> String? {
-		guard let word = words?.word(line), !word.isEmpty, !refused.contains(word) else { return nil }
+		guard let word = words?.word(line), !word.isEmpty, !refused.contains(word), !isName(word) else { return nil }
 		if let before = line.unicodeScalars.dropLast(word.unicodeScalars.count).last, !before.isWhitespace,
 			!Typist.leads.contains(before)
 		{ return nil }
@@ -438,7 +474,7 @@ public final class Typist {
 			end(part.isJoined ? Part(lead: part.lead, stood: part.good, typed: part.good, good: part.good) : part)
 			if part.isChanged { mended[part.good] = part.typed }
 		}
-		if options.learns { words?.learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to) }
+		learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to)
 		last = Change(insert: to + gap + key, restore: from + gap + key, mend: mend.parts)
 		words?.lift()
 		return true
@@ -457,7 +493,7 @@ public final class Typist {
 		guard options.learns, let end = key.unicodeScalars.first, !end.isLetterOrDigit, !Typist.joins.contains(end),
 			line.unicodeScalars.last?.isLetter == true
 		else { return }
-		words?.learn(line)
+		learn(line)
 	}
 
 	/// Keeps a word as it was typed, from now on.
@@ -498,6 +534,9 @@ public final class Typist {
 		if let words {
 			let typed = words.word(line)
 			offer(words.suggest(line, max: options.tips).map { Tip(label: $0, kind: .word, removed: typed) })
+			// After a capital of the user's own, a name is what is meant.
+			let isCapital = typed.first?.isUppercase == true && !words.startsSentence(line)
+			offer(named(typed), at: isCapital ? first : min(out.count, first + Typist.ahead))
 		}
 		let behind = min(out.count, first + Typist.ahead)
 		offer(hotstrings.filter { !isStarred($0) }, at: behind)
@@ -559,11 +598,9 @@ public final class Typist {
 			let isApart = line.unicodeScalars.last.map { !$0.isWhitespace } ?? false
 			return put(0, (isApart ? " " : "") + tip.label + " ")
 		case .word, .correction:
-			if options.learns {
-				words?.learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
-			}
+			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
 		case .sum: return put(0, tip.label)
-		case .hotstring: break
+		case .hotstring, .name: break
 		}
 		put(tip.removed.utf16.count, options.hasSpaceAfterTip ? tip.label + " " : tip.label)
 	}

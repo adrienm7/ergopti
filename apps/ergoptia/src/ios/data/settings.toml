@@ -104,6 +104,7 @@ rows = [
 	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "wordsBold" },
+	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
 ]
@@ -143,6 +144,7 @@ gifSafe = "see gifs"
 # These have it in another form.
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
+"slot:contacts" = "nameContacts"
 
 [skipped.later]
 # Possible, and not written yet.
@@ -194,7 +196,6 @@ below = "the margin under the keys"
 "slot:background" = "a picture behind the keys"
 veil = "see background"
 solid = "see background"
-"slot:contacts" = "iOS lends a keyboard the names of the contacts, which the word engine does not read yet"
 glideWords = "writing a word by drawing it over the keys"
 lowBattery = "doing less in the low power mode of iOS"
 sizesApart = "sizes of their own on a turned screen, where the rows get lower by themselves"

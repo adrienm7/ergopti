@@ -79,9 +79,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		if model.settings.flag("emojiTips") {
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
+		if model.settings.flag("nameContacts") { offerNames() }
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
+	}
+
+	/// Asks iOS for the names of the contacts. It gives the text replacements of its settings with them, which are none.
+	private func offerNames() {
+		requestSupplementaryLexicon { @Sendable [weak self] lexicon in
+			// What it holds is read on the main thread alone, whichever one iOS answers on.
+			Task { @MainActor in
+				let names = lexicon.entries.filter { $0.userInput.lowercased() == $0.documentText.lowercased() }.map { $0.documentText }
+				self?.model?.typist.names = Names(names)
+			}
+		}
 	}
 
 	private func offerEmojis() {
