@@ -160,9 +160,36 @@ test('a field being typed in is committed before its tab turns into a name field
 	// A browser fires « change » when an edited field loses the focus.
 	name.addEventListener('blur', () => page.fire(name, 'change'), { once: true });
 	page.fire('[data-tab="0"]', 'dblclick');
+	assert.equal(page.active, page.get('#le-tab-rename'));
 	page.press('#le-tab-rename', 'Escape');
 	page.click('[data-tab="1"]');
 	assert.equal(page.doc().layout.name, 'Typed');
+});
+
+test('renaming the shown tab keeps the chosen key', async () => {
+	const page = await twoTabs();
+	await page.selectKey('KeyS');
+	page.dblclick('[data-tab="1"]');
+	page.type('#le-tab-rename', 'Zed', { change: false });
+	page.press('#le-tab-rename', 'Enter');
+	assert.ok(page.key('KeyS').classList.contains('le-selected'));
+});
+
+test('renaming another tab keeps the unsaved mark of the one left', async () => {
+	const page = await boot({ host: { startFrom: undefined, initial: HEAD + BASE } });
+	page.click('#le-tab-add');
+	await page.settle();
+	await page.selectKey('KeyA');
+	page.choose('#le-kind', 'text');
+	page.type('#le-text', 'q');
+	page.click('#le-apply');
+	page.press('[data-tab="0"]', 'F2');
+	page.type('#le-tab-rename', 'mutated', { change: false });
+	page.press('#le-tab-rename', 'Enter');
+	assert.deepEqual(
+		page.tabs().map((tab) => tab.name),
+		['mutated •', 'My layout •']
+	);
 });
 
 // ============================================
