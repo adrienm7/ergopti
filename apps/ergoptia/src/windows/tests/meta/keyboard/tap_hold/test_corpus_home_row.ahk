@@ -23,7 +23,7 @@
 
 ; The case counts, pinned as home_row_contract.lua and home_row_settings_contract.lua
 ; pin them.
-global _CHR_CASE_COUNT := 60
+global _CHR_CASE_COUNT := 75
 global _CHR_SETTINGS_COUNT := 16
 
 _CHR_Corpus(Name) {
