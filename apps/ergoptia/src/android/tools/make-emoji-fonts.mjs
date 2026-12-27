@@ -19,7 +19,7 @@
  * USAGE:
  *   node make-emoji-fonts.mjs <folder>           makes the fonts and the committed files
  *   node make-emoji-fonts.mjs <folder> --check   makes them, and compares
- *   needs: pip install fonttools==4.69.1 uharfbuzz==0.57.0
+ *   needs the Python packages fonttools 4.69.1 and uharfbuzz 0.57.0
  * ==============================================================================
  */
 
