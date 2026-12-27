@@ -764,7 +764,16 @@ final class KeyboardView extends View {
 		}
 		if (!padded) Modifiers.row(board, s, mode);
 		if (!padded && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
-		aims.at(layout.id + "/" + mode.key + "/" + place);
+		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
+		aims.at(
+			layout.id +
+				"/" +
+				mode.key +
+				"/" +
+				place +
+				(size < 1 && hand > 0 && !padded ? "-" + hand : "") +
+				(s instanceof Lying ? Lying.END : "")
+		);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
 		unit = used / board.width;

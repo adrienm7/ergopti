@@ -21,7 +21,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
       (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
-- [ ] **Keyboard, next:** a second set of touch areas for one hand, swipe typing last.
+- [ ] **Keyboard, next:** swipe typing.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -450,8 +450,8 @@ effort S, M or L).
 
 ### 2. Touch: the key the finger meant
 
-- [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode. (ContextType: 20.6 % fewer errors;
-      Android, iOS; M)
+- [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode: done on Android. (ContextType: 20.6 %
+      fewer errors; iOS; M)
 - [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
 
 ### 3. Prediction
