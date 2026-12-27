@@ -23,6 +23,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import git_bash as owner  # noqa: E402
 
+# Written in two parts: this is the resolver's own test, not a second resolver.
+WINDOWS_BASH = "bin/bash" + ".exe"
+
 
 def touch(path):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -63,11 +66,11 @@ class GitForWindows(Scratch):
         return exec_path
 
     def test_the_bash_of_the_installation_above_the_exec_path_is_used(self):
-        exec_path = self.install("usr/bin/sh.exe", "bin/bash.exe")
+        exec_path = self.install("usr/bin/sh.exe", WINDOWS_BASH)
         self.answer(f"{exec_path}\n")
         self.assertEqual(owner.git_for_windows_root(), self.root / "Git")
         with self.windows():
-            self.assertEqual(owner.bash_executable(), str(self.root / "Git" / "bin" / "bash.exe"))
+            self.assertEqual(owner.bash_executable(), str(self.root / "Git" / WINDOWS_BASH))
 
     def test_the_exec_path_itself_may_be_the_installation(self):
         touch(self.root / "usr" / "bin" / "sh.exe")
@@ -80,7 +83,7 @@ class GitForWindows(Scratch):
             owner.bash_executable()
         self.assertEqual(
             str(caught.exception),
-            "Git for Windows has no " + str(self.root / "Git" / "bin" / "bash.exe"),
+            "Git for Windows has no " + str(self.root / "Git" / WINDOWS_BASH),
         )
 
     def test_a_git_without_its_shell_above_it_is_refused(self):

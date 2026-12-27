@@ -68,7 +68,7 @@ class LinkTests(FolderCase):
         (self.root / "zelda.quux").mkdir()
         (self.root / "zelda.quux" / "kept.txt").write_bytes(b"zelda.quux")
         os.symlink(self.root / "zelda.quux", self.folder / "folder")
-        os.symlink("/home/zelda.quux/gone", self.folder / "broken")
+        os.symlink(self.root / "zelda.quux" / "gone", self.folder / "broken")
         self.assertEqual(self.redact()[0], [])
         self.assertEqual(self.names(), [])
         self.assertEqual((self.root / "zelda.quux" / "kept.txt").read_bytes(), b"zelda.quux")

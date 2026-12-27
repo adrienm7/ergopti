@@ -20,6 +20,9 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import gitBash from '../../../../lib/host/git-bash.cjs';
+
+const { bashExecutable } = gitBash;
 
 const SCRIPT = repoPaths.abs('tools', 'dev', 'install-cloud-host.sh');
 // The recovery reads /proc, and the installer only ever runs on Ubuntu.
@@ -76,7 +79,7 @@ function install(t, variables, { underSudo = true } = {}) {
 	assert.equal(run.stderr.replace(/^\[cloud-host\] .*\n/gm, ''), '');
 	const file = path.join(out, 'gate-user.env');
 	const source = (extra = {}) => {
-		const shown = spawnSync('bash', ['--norc', '-c', '. "$1" && env -0', 'x', file], {
+		const shown = spawnSync(bashExecutable(), ['--norc', '-c', '. "$1" && env -0', 'x', file], {
 			env: { PATH: process.env.PATH, ...extra },
 			encoding: 'utf8'
 		});

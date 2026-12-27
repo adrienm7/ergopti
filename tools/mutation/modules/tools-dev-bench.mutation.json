@@ -266,14 +266,14 @@
 	],
 	"equivalents": [
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "edges = [round(i * WIDTH / n) for i in range(n + 1)]",
 			"original": "1",
 			"replacement": "2",
 			"reason": "One more edge than stripes is never read: the loop draws one per color."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([edges[i], 0, edges[i + 1] - 1, HEIGHT - 1], fill=col)",
 			"original": "-",
 			"replacement": "+",
@@ -281,7 +281,7 @@
 			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([edges[i], 0, edges[i + 1] - 1, HEIGHT - 1], fill=col)",
 			"original": "-",
 			"replacement": "+",
@@ -289,14 +289,14 @@
 			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "weights = [1] * len(cols)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Equal weights of 2 give the same stripe heights as equal weights of 1."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, y, WIDTH - 1, y + h - 1], fill=col)",
 			"original": "-",
 			"replacement": "+",
@@ -304,7 +304,7 @@
 			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, y, WIDTH - 1, y + h - 1], fill=col)",
 			"original": "-",
 			"replacement": "+",
@@ -312,7 +312,7 @@
 			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, hy, WIDTH - 1, hy + hh - 1], fill=fg)",
 			"original": "-",
 			"replacement": "+",
@@ -320,7 +320,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([vx, 0, vx + vw - 1, HEIGHT - 1], fill=fg)",
 			"original": "-",
 			"replacement": "+",
@@ -328,42 +328,42 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 9, WIDTH - 1, 14], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([9, 0, 14, HEIGHT - 1], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 11, WIDTH - 1, 12], fill=COLORS[\"no_blue\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([11, 0, 12, HEIGHT - 1], fill=COLORS[\"no_blue\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 0, 12, HEIGHT - 1], fill=COLORS[\"pt_green\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
 			"original": "0",
 			"replacement": "1",
@@ -371,7 +371,7 @@
 			"reason": "Column 0 of the upper band is repainted by the hoist triangle."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
@@ -379,14 +379,14 @@
 			"reason": "The taller or wider white band is clipped or repainted by the red band."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
 			"original": "//",
 			"replacement": "*",
 			"reason": "The taller or wider white band is clipped or repainted by the red band."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
@@ -394,14 +394,14 @@
 			"reason": "The taller or wider white band is clipped or repainted by the red band."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Column 0 of the lower band is repainted by the hoist triangle."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
 			"original": "-",
 			"replacement": "+",
@@ -409,7 +409,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
 			"original": "-",
 			"replacement": "+",
@@ -417,7 +417,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT // 2 - 3, WIDTH - 1, HEIGHT // 2 + 2], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
@@ -425,7 +425,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([WIDTH // 2 - 3, 0, WIDTH // 2 + 2, HEIGHT - 1], fill=COLORS[\"white\"])",
 			"original": "-",
 			"replacement": "+",
@@ -433,7 +433,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT // 2 - 1, WIDTH - 1, HEIGHT // 2], fill=COLORS[\"uk_red\"])",
 			"original": "-",
 			"replacement": "+",
@@ -441,7 +441,7 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([WIDTH // 2 - 1, 0, WIDTH // 2, HEIGHT - 1], fill=COLORS[\"uk_red\"])",
 			"original": "-",
 			"replacement": "+",
@@ -449,35 +449,35 @@
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=COLORS[\"ko_red\"])",
 			"original": "180",
 			"replacement": "181",
 			"reason": "One degree more paints the same pixels on a 6 px radius disc."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=COLORS[\"ko_red\"])",
 			"original": "360",
 			"replacement": "361",
 			"reason": "One degree more paints the same pixels on a 6 px radius disc."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 0, 180, fill=COLORS[\"ko_blue\"])",
 			"original": "180",
 			"replacement": "181",
 			"reason": "One degree more paints the same pixels on a 6 px radius disc."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, 3, WIDTH - 1, 5], fill=COLORS[\"il_blue\"])",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
 		},
 		{
-			"file": "tools/locale/generate_flags.py",
+			"file": "{tools}/locale/generate_flags.py",
 			"source": "d.rectangle([0, HEIGHT - 6, WIDTH - 1, HEIGHT - 4], fill=COLORS[\"il_blue\"])",
 			"original": "-",
 			"replacement": "+",
