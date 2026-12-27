@@ -1395,7 +1395,7 @@ public final class WordEngine {
 			if (isAlone) contest.refused = plain;
 			else compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
-			for (Stray stray : strays) compareStray(place, typed, stray, contest);
+			for (Stray stray : strays) compareStray(place, context, typed, stray, contest);
 			if (!isBrief) compareSounds(place, plain, shape != Letters.Shape.LOWER, contest);
 			compareSplits(place, context, typed, false, contest);
 			if (!isBrief || isAlone) compareUnfinished(place, typed, contest);
@@ -1412,10 +1412,15 @@ public final class WordEngine {
 		return contest;
 	}
 
-	/** The words with one more letter where a finger touched a key that writes none. */
-	private void compareStray(Place place, String typed, Stray stray, Contest contest) {
+	/** The words with one more letter, or a space, where a finger touched a key that writes none. */
+	private void compareStray(Place place, Context context, String typed, Stray stray, Contest contest) {
 		if (stray.at > typed.length()) return;
 		Vocabulary vocabulary = place.vocabulary;
+		if (neighbours.isBesideSpaceBar(stray.x, stray.y)) {
+			int first = vocabulary.placeOf(typed.substring(0, stray.at));
+			int second = vocabulary.placeOf(typed.substring(stray.at));
+			if (first >= 0 && second >= 0) splitAt(place, context, first, second, " ", true, gainStray, contest);
+		}
 		String alphabet = vocabulary.alphabet();
 		for (int k = 0; k < alphabet.length(); k++) {
 			char letter = alphabet.charAt(k);
@@ -1728,7 +1733,7 @@ public final class WordEngine {
 		boolean spaced = !between.isEmpty();
 		int second = vocabulary.placeOf(tail);
 		if (second >= 0 && (spaced || !vocabulary.isOnlyName(tail))) {
-			splitAt(place, context, first, second, between, glued, contest);
+			splitAt(place, context, first, second, between, glued, 0, contest);
 			return;
 		}
 		if (spaced) return;
@@ -1736,11 +1741,12 @@ public final class WordEngine {
 		byte[] plain = Vocabulary.bytes(letters.fold(tail));
 		for (int i = vocabulary.firstFold(plain); vocabulary.foldIs(i, plain); i++) {
 			int word = vocabulary.placeAtFold(i);
-			if (keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, contest);
+			if (keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, 0, contest);
 		}
 	}
 
-	private void splitAt(Place place, Context context, int first, int second, String between, boolean glued, Contest contest) {
+	private void splitAt(Place place, Context context, int first, int second, String between, boolean glued, int gain,
+			Contest contest) {
 		Vocabulary vocabulary = place.vocabulary;
 		String head = vocabulary.word(first);
 		String tail = vocabulary.word(second);
@@ -1748,11 +1754,11 @@ public final class WordEngine {
 		// « desue » is not « des UE »: initials are typed with their capitals.
 		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER && tail.length() > 1) return;
 		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
-		if (spaced && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
+		if (spaced && gain == 0 && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
 		Place start = place.followedBy(tail);
 		int after = place.after(context, head).score(second);
 		// Both scores are per billion: together they count that twice.
-		int score = start.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe);
+		int score = start.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe) + gain;
 		contest.add(head + between + tail, vocabulary.shown(first) + between + vocabulary.shown(second), Kind.SPLIT, score);
 	}
 }
