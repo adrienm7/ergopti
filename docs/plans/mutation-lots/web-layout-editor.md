@@ -116,7 +116,34 @@ None established by the measure; it only runs the existing checks.
 
 ## State on 2026-12-27 (Paris time)
 
-Tests written, **none measured**: the node lane repair is not on `dev` yet. No score below changed.
+The web measure tool does not depend on the node lane repair: measured on 2026-12-27 from 01:47.
+
+| File                           | Mutants |     Score | Survivors before the second round of tests |
+| ------------------------------ | ------: | --------: | -----------------------------------------: |
+| `layout_editor/board_keys.js`  |     193 |     100 % |                                          0 |
+| `layout_editor/standalone.js`  |      94 |     100 % |                                          0 |
+| `layout_try/try_page.js`       |     268 |    99.3 % |                                          2 |
+| `keyboard_map/routes.js`       |      96 |    99.0 % |                                          1 |
+| `keyboard_map/marks.js`        |     208 |    99.0 % |                                          2 |
+| `home_row/script.js`           |     340 |    98.8 % |                                          4 |
+| `keyboard_map/script.js`       |     291 |    96.2 % |                                         11 |
+| `keyboard_map/words.js`        |     199 |    95.5 % |                                          9 |
+| `keyboard_map/list.js`         |     163 |    94.5 % |                                          9 |
+| `layout_editor/editor_view.js` |      56 |    92.9 % |                                          4 |
+| `layout_editor/editor_page.js` |    5638 | under way |     many, mostly « partial » (45 s budget) |
+
+The second round killed 28 of those 42 survivors (checked in memory, not yet measured again). 13 look
+equivalent and wait for a second reader: `home_row/script.js` 225 (`state.reason` to true: the reason is text or
+absent), 283 (`holders` callback never used by this window), 302 (`''` and a missing key post the same message);
+`keyboard_map/script.js` 106 (no shortcut to compare with), 203 and 204 (a data attribute that never exists);
+`keyboard_map/words.js` 61, six mutants (no reachable call passes `translate` an object);
+`keyboard_map/routes.js` 90 (`<` to `<=`: line 89 already returned when the two are equal).
+
+`editor_view.js` exists because the fixes that keep typed text and choices over a redraw did not fit under the
+length limit of `editor_page.js`: it is new code, not a split of existing behavior.
+
+`editor_page.js` measures at about five mutants a minute on 4 cores (about 18 hours in full); verdicts are kept
+in `.mutation-cache/web/`, so a rerun resumes, but a new container starts from nothing.
 
 Tests live in `tools/test/web-layout-editor-mutation/` (about 600 `node:test` cases), behind the one check
 `tools/test/test-web-layout-editor-mutation.cjs`; shared harnesses are `tools/test/lib/mutation-*` and
@@ -145,7 +172,7 @@ from the current layout.
 
 Left to do:
 
-1. Once the node lane repair is on `dev`, measure file by file (the measure tool is on
+1. Measure file by file (the measure tool is on
    `origin/mutation/measure-web`; do not commit it), then kill the survivors:
 
 ```sh
