@@ -47,3 +47,14 @@ _RSP_Accepted() {
 	}
 }
 Test("send input: a surrogate pair stays one character", _RSP_Accepted)
+
+; The settings file cannot bring half a pair: its escape is no TOML character.
+_RSP_FromTheFile() {
+	Read(Text) => ConfigTomlDecodeSnapshot('[action_parameters]`n"tap__send_text" = "' . Text . '"`n').Cache["action_parameters"]["tap__send_text"]
+	for Half in ["\uD83D", "\uDE00", "\uD83D\n", "\uD83D\uDE00", "\U0000D83D"] {
+		Given := Half
+		AssertContains(_SIP_Words(() => Read(Given)), "unsupported Unicode scalar", Given)
+	}
+	AssertEqual(Chr(0x1F600), SendKeysParseText(Read("\U0001F600"))["text"], "the whole character is read and typed")
+}
+Test("send input: the settings file refuses the escape of half a pair", _RSP_FromTheFile)
