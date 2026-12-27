@@ -13,6 +13,7 @@ return {
 	"tests.unit.gestures.engine.actions.test_desktop_state_answers",
 	"tests.unit.gestures.engine.actions.test_system_action_handlers",
 	"tests.unit.gestures.engine.actions.test_system_file_actions",
+	"tests.unit.gestures.engine.config.test_manager_switch_without_writer",
 	"tests.unit.gestures.engine.config.test_manager_recovery",
 	"tests.unit.gestures.engine.config.test_manager_catalogue_guards",
 	"tests.unit.gestures.engine.config.test_manager_master_scope",
@@ -74,4 +75,10 @@ return {
 	"tests.unit.gestures.test_gesture_scope_scalar_table",
 	"tests.unit.gestures.test_menu_gesture_dependencies",
 	"tests.unit.gestures.engine.config.test_manager_picker_fields",
+	"tests.unit.gestures.engine.config.test_manager_binding_judgment",
+	"tests.unit.gestures.engine.config.test_manager_lifecycle_guards",
+	"tests.unit.gestures.engine.config.test_manager_load_guards",
+	"tests.unit.gestures.engine.config.test_manager_picker_bindings",
+	"tests.unit.gestures.engine.config.test_manager_switch_refusals",
+	"tests.unit.gestures.engine.engine.test_running_capture_admission",
 }
