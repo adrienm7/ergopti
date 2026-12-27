@@ -52,7 +52,7 @@ local _actions = nil
 
 -- The hotkeys held, and the digits read so far with the time of the last one.
 local _handles = nil
-local _read = { value = 0, count = 0, at = nil }
+local _read = {}
 
 
 
