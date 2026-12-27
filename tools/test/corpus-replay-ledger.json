@@ -53,7 +53,8 @@
 				"keystats/purge_rewrite_vectors.json": ["windows", "macos"],
 				"keystats/wpm_vectors.json": ["windows"],
 				"llm/ollama_pull_error_vectors.json": ["macos"],
-				"metrics/live_wpm_produced_text_vectors.json": ["macos"]
+				"metrics/live_wpm_produced_text_vectors.json": ["macos"],
+				"tap_hold/key_pairs/owner_vectors.json": ["windows"]
 			}
 		},
 		"to_decide": {
