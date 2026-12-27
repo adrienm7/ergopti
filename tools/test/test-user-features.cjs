@@ -191,6 +191,21 @@ refuses(
 );
 refuses('two sentences', words('en', 'summary', 'Several steps. One key.'), /one sentence/);
 refuses('a name too long', words('en', 'name', 'x'.repeat(61)), /61 characters, at most 60/);
+refuses(
+	'a device for its system',
+	words('en', 'summary', 'It works on the iPhone.'),
+	/call the system iOS/
+);
+refuses(
+	'a device for its system in the registry',
+	({ registry }) => (registry.unpublished.ios.fr = 'Rien pour iPad.'),
+	/user-features\.json: call the system iOS/
+);
+assert.deepEqual(
+	planted(words('en', 'details', 'An iPad has a wider screen.')),
+	[],
+	'a sentence about the device keeps its name'
+);
 refuses('a name already taken', words('en', 'name', 'Text expansion'), /has the en name of/);
 refuses(
 	'a field no schema knows',

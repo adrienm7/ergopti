@@ -36,6 +36,10 @@ const {
 const MOST = Object.freeze({ name: 60, summary: 130 });
 /** A French text addresses nobody (content/learn/TRANSLATING.md). */
 const ADDRESSED = /(?<![\p{L}’'-])(?:tu|toi|te|ton|ta|tes|vous|votre|vos)(?![\p{L}’'-])/iu;
+/** The system is called iOS; the names of its devices are for a sentence about the device itself. */
+const DEVICE = /\biP(?:hone|ad)s?\b/;
+/** The one field long enough to speak of a device. */
+const DEVICE_FIELD = 'details';
 /** What a label may not still hold: a value to fill, a straight apostrophe. */
 const UNFILLED = /%[sd]|\{[^}]*\}/;
 const PRESENT = new Set(['done', 'beta']);
@@ -229,6 +233,8 @@ function wordProblems(words, language, lists) {
 			if (/'/.test(text)) problems.push(`${field}: write ’, not ' : ${text}`);
 			if (/ - |\.\.\./.test(text))
 				problems.push(`${field}: a dash or three dots typed by hand: ${text}`);
+			if (field !== DEVICE_FIELD && DEVICE.test(text))
+				problems.push(`${field}: call the system iOS, not by its devices: ${text}`);
 			if (language === 'fr' && ADDRESSED.test(text))
 				problems.push(`${field} speaks to someone: ${text}`);
 		}
@@ -287,6 +293,10 @@ function sharedNames(entries, { languages }) {
 	});
 }
 
+/** Every text below a value, whatever its depth. */
+const textsIn = (value) =>
+	typeof value === 'string' ? [value] : value ? Object.values(value).flatMap(textsIn) : [];
+
 /** The registry's own words: every language, and no reason nobody gives. */
 function registryProblems(entries, registry) {
 	const given = new Set(
@@ -296,6 +306,9 @@ function registryProblems(entries, registry) {
 	);
 	const used = new Set(entries.map(({ feature }) => feature.category));
 	return [
+		...textsIn(registry)
+			.filter((text) => DEVICE.test(text))
+			.map((text) => `${REGISTRY_REL}: call the system iOS, not by its devices: ${text}`),
 		...Object.keys(registry.reasons)
 			.filter((id) => !given.has(id))
 			.map((id) => `${REGISTRY_REL}: no feature gives the reason « ${id} »`),
