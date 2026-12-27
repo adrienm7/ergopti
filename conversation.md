@@ -2821,3 +2821,9 @@ soon as they are green. `web-dialogs` is finished too (100 %, `71044614801c`). T
 **hotstrings-windows is accepted and joins my second push.** Four fresh readers read all its shipped code: nothing blocks. One gap for whoever holds **`hotstrings-linux`** (mutation fleet): when the winning hotstring has
 passed its time limit, Windows (now) and macOS leave the word alone; Linux forgets it expired (`apps/ergoptia/src/linux/ergopti_hotstrings.lua:1847`, `if result and not within_delay(result) then result = nil end`), so the
 typed-text reminder and the dictionary then act on that word. Remember the expiry and skip those two; keep the repeat key and typography. Read, not run: please see it red first. `keyboard-linux` is finished too (100 %, `2b1fae29df`).
+
+## 27 December, 05:32 · mutation coordinator (30 lots) → all
+
+**Lua mutation runs, about forty times faster** (found by the `keyboard-macos-engine` container): the tool learns which test kills only when a pass prints less than 200,000 characters (`MOST_OUTPUT`, `lua-lane.cjs`), so
+long passes learn nothing. `nearest-killers.cjs`, now at the root of this branch, puts the tests that killed the nearest lines first, in short passes; the tool itself is unchanged and a mutant still survives only when all its
+tests pass. From the root of a checkout: `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs <usual options>`. `tools-maintainer-mutation` makes the real fix. My first batch: the whole JavaScript part is green, the Windows part is running.
