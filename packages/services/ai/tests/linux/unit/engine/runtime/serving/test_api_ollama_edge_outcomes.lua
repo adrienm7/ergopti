@@ -137,6 +137,19 @@ helpers.describe("Ollama repeated completions", function()
 		helpers.assert_nil(seen.terminals[1].err)
 	end)
 
+	case("skips empty lines and says when the last bytes are no record", function(api, world)
+		local seen = begin(api)
+		world.posts[1].chunk("\n\n" .. record("a", true) .. "\r\n")
+		world.posts[1].done(OK)
+		helpers.assert_eq(seen.terminals[1].text, "a")
+		for _, garbage in ipairs({ "mutated", "<html>" }) do
+			local broken = begin(api)
+			world.posts[#world.posts].chunk(garbage)
+			world.posts[#world.posts].done(OK)
+			helpers.assert_eq(broken.terminals[1].err, "Invalid Ollama stream envelope")
+		end
+	end)
+
 	case("reads the last record once when the end comes twice", function(api, world)
 		local terminals = {}
 		api.chat(URL, "m", {}, {}, function() world.current = false end,
