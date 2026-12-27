@@ -74,6 +74,8 @@ _SQRE_HintsOff() {
 	_SQRW_With(Map("seq-primary_k-s", "none_such"),
 		Map("show_hints", false, "hint_delay_ms", 0, "next_key_timeout_ms", 60000), Body)
 	Body(World) {
+		; A timer armed by an earlier runtime carries a low generation: leave them behind.
+		World["runtime"]["generation"] := A_TickCount
 		_SQRD_Press(World, "Ctrl+K")
 		Sleep(80)
 		AssertFalse(World["runtime"]["hints_shown"], "hints switched off stay off while waiting")

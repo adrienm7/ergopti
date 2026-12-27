@@ -99,6 +99,19 @@ _SQRM_Claimed() {
 }
 Test("shortcut sequences: a tap the tap-hold claims ends the run and is no step (sequences-lone)", _SQRM_Claimed)
 
+_SQRM_ClaimedKeys() {
+	global TapHold
+	Saved := IsSet(TapHold) ? TapHold : ""
+	try {
+		for Name, KeyId in Map("LShift", "left_shift", "RShift", "right_shift", "LControl", "left_ctrl",
+				"RControl", "right_ctrl", "LAlt", "left_alt", "LWin", "win") {
+			TapHold := Map("enabled", true, "keys", Map(KeyId, Map("enabled", true, "tap_action", "copy")))
+			AssertTrue(_ShortcutSequencesTapHoldTaps(Name), Name . " is the tap-hold key " . KeyId)
+		}
+	} finally TapHold := Saved
+}
+Test("shortcut sequences: each modifier is claimed under its own tap-hold key (sequences-lone)", _SQRM_ClaimedKeys)
+
 _SQRM_CaptureKeepsRun() {
 	_SQRW_With(Map("double-primary_k", Map("action", "other_run", "swallow", true)),
 		Map("double_tap_window_ms", 60000), Body)
