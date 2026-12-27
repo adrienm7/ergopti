@@ -2356,6 +2356,7 @@
 				"correction.cost_swapped": ["number"],
 				"correction.cost_touch_square": ["number"],
 				"correction.cost_unfinished": ["number"],
+				"correction.gain_stray": ["number"],
 				"correction.homophone_ahead": ["number"],
 				"correction.margin": ["table"],
 				"correction.margin.eager": ["number"],

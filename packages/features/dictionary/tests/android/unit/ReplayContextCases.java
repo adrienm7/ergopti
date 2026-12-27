@@ -75,6 +75,17 @@ public final class ReplayContextCases {
 		return out;
 	}
 
+	/** The touches of a question that wrote nothing, « at,x,y,erased;… ». */
+	private static List<Stray> strays(String[] f) {
+		List<Stray> out = new ArrayList<>();
+		if (f.length < 11 || f[10].isEmpty()) return out;
+		for (String stray : f[10].split(";")) {
+			String[] part = stray.split(",", -1);
+			out.add(new Stray(Integer.parseInt(part[0]), Float.parseFloat(part[1]), Float.parseFloat(part[2]), part[3]));
+		}
+		return out;
+	}
+
 	/** The touches of a question, « x,y,x,y », or null when it has none. */
 	private static float[] touches(String[] f) {
 		if (f.length < 7 || f[6].isEmpty()) return null;
@@ -150,7 +161,7 @@ public final class ReplayContextCases {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
 					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
 						: f[0].equals("mend") ? engine.mend(f[5], next, strength, touches(f))
-						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f));
+						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f), strays(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));

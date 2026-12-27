@@ -4,6 +4,7 @@ import ergopti.dictionary.Context;
 import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
+import ergopti.dictionary.Stray;
 import ergopti.dictionary.UserWords;
 import ergopti.dictionary.Vocabulary;
 import ergopti.dictionary.WordEngine;
@@ -278,6 +279,38 @@ public class WordDataTest {
 		for (String before : new String[] { "le film. ", "un tapecf. ", "etc! ", "f. ", "2etc. " })
 			Assert.assertTrue(before, Context.of(before, heads, cut, letters()).startsSentence());
 		Assert.assertTrue(Context.of("etc. ", heads, letters()).startsSentence());
+	}
+
+	/** A finger that hit Shift or Backspace for the letter beside it tells which one is missing. */
+	@Test
+	public void strayTouch() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		french.setNeighbours(signs());
+		for (Object[] g : new Object[][] {
+			{ "les samdis", new Stray(3, 2.4f, 0.4f, ""), "samedis" },
+			{ "les saedis", new Stray(2, 7.1f, 1.6f, ""), "samedis" },
+			{ "boour", new Stray(2, 4.2f, 1.6f, "n"), "bonjour" },
+			{ "boour", new Stray(9, 4.2f, 1.6f, "n"), null },
+			{ "boour", new Stray(2, 40, 1.6f, "n"), null },
+		}) {
+			Context at = Context.of((String) g[0], rules().elisions("fr"), letters());
+			List<Stray> strays = Collections.singletonList((Stray) g[1]);
+			WordEngine.Correction made = french.correct(at, "sont", null, Rules.Strength.NORMAL, null, strays);
+			Assert.assertEquals(g[0] + " " + g[2], g[2], made == null ? null : made.text);
+		}
+		Assert.assertThrows(IllegalArgumentException.class, () -> new Stray(-1, 0, 0, ""));
+	}
+
+	/** No word may be asked for, a sound is no mistake, and what is no word has no other. */
+	@Test
+	public void nothingToSay() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		Context at = Context.of("bon", rules().elisions("fr"), letters());
+		Assert.assertThrows(IllegalArgumentException.class, () -> french.suggest(at, Rules.Strength.NORMAL, 0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> french.alternatives(at, 0));
+		for (String none : new String[] { "", "ж", "bOn" })
+			Assert.assertTrue(none, french.alternatives(Context.of(none, rules().elisions("fr"), letters()), 3).isEmpty());
+		Assert.assertNull(corrected(french, "fr", "alors mmmmh", "il"));
 	}
 
 	/** What the user types often may still be a mistake, unless its correction was taken back. */

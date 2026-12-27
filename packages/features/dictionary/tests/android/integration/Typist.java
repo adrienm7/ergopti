@@ -46,6 +46,9 @@ final class Typist {
 		}
 	}
 
+	/** How far from the middle of a key a finger that misses it falls, in key widths. */
+	private static final double STRAY_LEAST = 0.5;
+	private static final double STRAY_MOST = 0.8;
 	/** How many times a finger tries again until it makes the mistake asked for. */
 	private static final int TRIES = 400;
 
@@ -132,6 +135,14 @@ final class Typist {
 			return true;
 		}
 		return false;
+	}
+
+	/** Where a finger falls that misses the key of a letter for one that writes nothing, just beyond its edge. */
+	Stray astray(char letter, int at, Random random) {
+		KeyNeighbours.Key key = keyOf(letter);
+		double angle = random.nextDouble() * 2 * Math.PI;
+		double far = STRAY_LEAST + (STRAY_MOST - STRAY_LEAST) * random.nextDouble();
+		return new Stray(at, key.aimX + (float) (Math.cos(angle) * far), key.aimY + (float) (Math.sin(angle) * far), "");
 	}
 
 	/** The finger touches a key beside too, before or after the one it aims at. */

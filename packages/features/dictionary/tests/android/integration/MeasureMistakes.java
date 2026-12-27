@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED, STRAY }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
 	private int wanted = 3000;
@@ -182,6 +182,10 @@ public final class MeasureMistakes {
 		String text = typed.text.toString();
 		int at = letterOf(text, random);
 		switch (kind) {
+			case STRAY:
+				stray = Collections.singletonList(typist.astray(text.charAt(at), at, random));
+				typed.remove(at);
+				return true;
 			case MISSING:
 				typed.remove(at);
 				return true;
@@ -249,7 +253,7 @@ public final class MeasureMistakes {
 
 	/** Whether one finger alone makes this mistake. */
 	private static boolean isSlip(Kind kind) {
-		return kind.ordinal() <= Kind.EXTRA.ordinal() || kind == Kind.SHORT;
+		return kind.ordinal() <= Kind.EXTRA.ordinal() || kind == Kind.SHORT || kind == Kind.STRAY;
 	}
 
 	/** Types a word with a mistake; null when it takes no such one. */
@@ -354,6 +358,9 @@ public final class MeasureMistakes {
 
 	// ======= Answers =======
 
+	/** The touch of the letter that the last word lacks, where it is known. */
+	private List<Stray> stray = Collections.<Stray>emptyList();
+
 	/** The text a word ends up as, in lower case. */
 	private String answer(Case asked, String next) {
 		return answer(asked, next, null);
@@ -366,7 +373,7 @@ public final class MeasureMistakes {
 		float[] touches = typed.indexOf(Letters.APOSTROPHE) >= 0 ? null : asked.typed.places();
 		long start = System.nanoTime();
 		WordEngine.Correction made = beyond == null && asked.before.endsWith(" ") ? engine.join(context, next, strength) : null;
-		if (made == null) made = engine.correct(context, next, beyond, strength, touches);
+		if (made == null) made = engine.correct(context, next, beyond, strength, touches, stray);
 		nanos.add(System.nanoTime() - start);
 		if (made != null && made.kind == WordEngine.Kind.JOIN && asked.isCut) return made.text;
 		return made == null ? typed : made.kind == WordEngine.Kind.JOIN ? "+" + made.text : made.text;
@@ -379,6 +386,7 @@ public final class MeasureMistakes {
 	}
 
 	private void count(Kind kind, Case asked, Tally tally) {
+		if (kind != Kind.STRAY) stray = Collections.<Stray>emptyList();
 		String typed = asked.typed.text.toString();
 		String alone = lower(answer(asked, null));
 		tally.all++;

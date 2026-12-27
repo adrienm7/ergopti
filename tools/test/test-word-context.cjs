@@ -110,7 +110,8 @@ function replayLines() {
 			c.touches?.join(',') ?? '',
 			c.count ?? '',
 			c.next ?? '',
-			c.beyond ?? ''
+			c.beyond ?? '',
+			(c.strays ?? []).map((stray) => stray.join(',')).join(';')
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({

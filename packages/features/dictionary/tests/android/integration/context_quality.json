@@ -147,6 +147,14 @@
 				"wrong_next": 10.7,
 				"repaired_beyond": 64.3,
 				"wrong_beyond": 10.7
+			},
+			"stray": {
+				"repaired": 91.9,
+				"wrong": 1.2,
+				"repaired_next": 94.7,
+				"wrong_next": 1.3,
+				"repaired_beyond": 94.8,
+				"wrong_beyond": 1.3
 			}
 		},
 		"signs": {
@@ -314,6 +322,14 @@
 				"wrong_next": 18.4,
 				"repaired_beyond": 60.8,
 				"wrong_beyond": 18.4
+			},
+			"stray": {
+				"repaired": 90.9,
+				"wrong": 1.3,
+				"repaired_next": 94.7,
+				"wrong_next": 1.6,
+				"repaired_beyond": 94.7,
+				"wrong_beyond": 1.6
 			}
 		}
 	},
@@ -456,6 +472,14 @@
 				"wrong_next": 8,
 				"repaired_beyond": 57.7,
 				"wrong_beyond": 8
+			},
+			"stray": {
+				"repaired": 91.3,
+				"wrong": 0.7,
+				"repaired_next": 96.0,
+				"wrong_next": 1.0,
+				"repaired_beyond": 96.0,
+				"wrong_beyond": 1.0
 			}
 		},
 		"signs": {
@@ -615,6 +639,14 @@
 				"wrong_next": 18.6,
 				"repaired_beyond": 48.2,
 				"wrong_beyond": 18.6
+			},
+			"stray": {
+				"repaired": 86.4,
+				"wrong": 1.0,
+				"repaired_next": 92.9,
+				"wrong_next": 1.3,
+				"repaired_beyond": 93.1,
+				"wrong_beyond": 1.3
 			}
 		},
 		"signs": {
@@ -774,6 +806,14 @@
 				"wrong_next": 5.8,
 				"repaired_beyond": 53,
 				"wrong_beyond": 5.8
+			},
+			"stray": {
+				"repaired": 91.1,
+				"wrong": 1.6,
+				"repaired_next": 92.2,
+				"wrong_next": 1.7,
+				"repaired_beyond": 92.2,
+				"wrong_beyond": 1.7
 			}
 		},
 		"signs": {
@@ -941,6 +981,14 @@
 				"wrong_next": 3.6,
 				"repaired_beyond": 59.6,
 				"wrong_beyond": 3.7
+			},
+			"stray": {
+				"repaired": 94.6,
+				"wrong": 0.9,
+				"repaired_next": 95.3,
+				"wrong_next": 1.0,
+				"repaired_beyond": 95.3,
+				"wrong_beyond": 1.0
 			}
 		},
 		"signs": {
@@ -1100,6 +1148,14 @@
 				"wrong_next": 8.1,
 				"repaired_beyond": 58.6,
 				"wrong_beyond": 8.1
+			},
+			"stray": {
+				"repaired": 92.5,
+				"wrong": 1.2,
+				"repaired_next": 94.9,
+				"wrong_next": 1.5,
+				"repaired_beyond": 94.9,
+				"wrong_beyond": 1.5
 			}
 		},
 		"signs": {
@@ -1251,6 +1307,14 @@
 				"wrong_next": 7.1,
 				"repaired_beyond": 68.7,
 				"wrong_beyond": 7.1
+			},
+			"stray": {
+				"repaired": 92.4,
+				"wrong": 0.7,
+				"repaired_next": 93.9,
+				"wrong_next": 0.9,
+				"repaired_beyond": 94.0,
+				"wrong_beyond": 0.9
 			}
 		},
 		"signs": {

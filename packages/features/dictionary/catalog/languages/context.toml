@@ -123,6 +123,9 @@ cost_brushed = 12
 cost_doubled = 4
 # The space bar hit for a letter just above it, after letters that are a word
 # already: they were meant as one most of the time (« par enir » is « parvenir »).
+# A touch on Shift, Enter or Backspace beside a letter tells that this letter is
+# missing: the word that has it wins this much, less the distance to its key.
+gain_stray = 12
 cost_space_hit = 35
 cost_swapped = 5
 cost_missing = 9

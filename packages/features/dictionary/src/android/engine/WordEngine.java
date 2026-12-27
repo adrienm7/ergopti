@@ -49,6 +49,8 @@ public final class WordEngine {
 	private static final String BASE_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	/** The longest start whose next letters are kept once counted. */
 	private static final int KEPT_START = 2;
+	/** How far from a letter a touch may fall for it, squared, in key widths. */
+	private static final float STRAY_REACH = 1;
 	private static final int NEVER = Integer.MIN_VALUE;
 	private static final float PERCENT = 100;
 	/** Which of the words around stands after the one judged. */
@@ -92,6 +94,7 @@ public final class WordEngine {
 	private final int costDoubled;
 	private final int costSwapped;
 	private final int costSpaceHit;
+	private final int gainStray;
 	private final int costMissing;
 	private final int costOther;
 	private final int costUnfinished;
@@ -169,6 +172,7 @@ public final class WordEngine {
 		costBrushed = rules.number("correction.cost_brushed");
 		costDoubled = rules.number("correction.cost_doubled");
 		costSwapped = rules.number("correction.cost_swapped");
+		gainStray = rules.number("correction.gain_stray");
 		costSpaceHit = rules.number("correction.cost_space_hit");
 		costMissing = rules.number("correction.cost_missing");
 		costOther = rules.number("correction.cost_other");
@@ -999,6 +1003,16 @@ public final class WordEngine {
 	 * @param beyond The word after the next one, in lower case, or a mark of Context; null while it is not known.
 	 */
 	public Correction correct(Context context, String next, String beyond, Rules.Strength strength, float[] touches) {
+		return correct(context, next, beyond, strength, touches, Collections.<Stray>emptyList());
+	}
+
+	/**
+	 * The same when some touches wrote no letter: each may be for one the word lacks.
+	 *
+	 * @param strays Those near the edge of their key, on the side of a letter, that the user did not mean.
+	 */
+	public Correction correct(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
+			List<Stray> strays) {
 		if (beyond != null && next == null) throw new IllegalArgumentException("a second word after no next one: " + beyond);
 		String typed = letters.toLower(context.typed);
 		Letters.Shape shape = letters.shape(context.typed);
@@ -1047,7 +1061,7 @@ public final class WordEngine {
 		if (isSound(typed)) return null;
 		Contest contest = repeated(places, typed, shape, touches);
 		if (contest.kind == null) {
-			contest = mistaken(places, context, typed, shape, touches, isBrief && next == null);
+			contest = mistaken(places, context, typed, shape, touches, strays, isBrief && next == null);
 			boolean isFar = contest.isFar && contest.kind == Kind.EDIT;
 			boolean isFound = contest.kind != null && contest.score >= (isFar ? next == null ? minScoreFar : minScoreFarBefore : minScore);
 			String once = inside || isBrief ? null : withoutRepeat(typed);
@@ -1359,7 +1373,7 @@ public final class WordEngine {
 	 * @param isAlone Whether it is short and no next word tells more yet.
 	 */
 	private Contest mistaken(List<Place> places, Context context, String typed, Letters.Shape shape, float[] touches,
-			boolean isAlone) {
+			List<Stray> strays, boolean isAlone) {
 		String plain = letters.fold(typed);
 		boolean isBrief = typed.length() < minLengthAccent;
 		Contest contest = new Contest();
@@ -1367,6 +1381,7 @@ public final class WordEngine {
 			if (isAlone) contest.refused = plain;
 			else compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
+			for (Stray stray : strays) compareStray(place, typed, stray, contest);
 			if (!isBrief) compareSounds(place, plain, shape != Letters.Shape.LOWER, contest);
 			compareSplits(place, context, typed, false, contest);
 			if (!isBrief || isAlone) compareUnfinished(place, typed, contest);
@@ -1381,6 +1396,24 @@ public final class WordEngine {
 			compareDistant(place, typed, touches, shape == Letters.Shape.LOWER && typed.length() >= minLengthTwo ? 2 : 1, contest);
 		}
 		return contest;
+	}
+
+	/** The words with one more letter where a finger touched a key that writes none. */
+	private void compareStray(Place place, String typed, Stray stray, Contest contest) {
+		if (stray.at > typed.length()) return;
+		Vocabulary vocabulary = place.vocabulary;
+		String alphabet = vocabulary.alphabet();
+		for (int k = 0; k < alphabet.length(); k++) {
+			char letter = alphabet.charAt(k);
+			// An accented letter without a key of its own is held on the plain one.
+			float square = Math.max(neighbours.squareFrom(letter, stray.x, stray.y),
+				neighbours.squareFrom(letters.fold(String.valueOf(letter)).charAt(0), stray.x, stray.y));
+			if (square < 0 || square > STRAY_REACH) continue;
+			String lower = letters.toLower(stray.erased);
+			int word = vocabulary.placeOf(typed.substring(0, stray.at) + lower + letter + typed.substring(stray.at));
+			if (word < 0 || vocabulary.isOnlyName(vocabulary.word(word))) continue;
+			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT, place.score(word) + gainStray - Math.round(square * costTouchSquare));
+		}
 	}
 
 	/** A word whose apostrophe joins no two words: « aujourd’hiu ». */
