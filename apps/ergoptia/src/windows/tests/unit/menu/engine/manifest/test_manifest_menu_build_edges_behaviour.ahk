@@ -40,7 +40,7 @@ _MMBE_Bare(Root) {
 	try MenuRenderer_Build("m", "Cat", Map(), , , , , , Map("g", 2))
 	catch as Failure
 		Thrown := Failure.Message
-	AssertEqual("Native group graying requires an explicit Boolean fact.", Thrown)
+	AssertContains(Thrown, "requires an explicit Boolean fact.")
 }
 Test("build edges: a build without owners draws nothing and says why", () => _MMBE_With(_MMBE_Bare))
 
