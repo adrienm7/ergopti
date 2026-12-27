@@ -87,3 +87,16 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 		end)
 	end)
 end
+
+helpers.describe("permission pool probe settings retention", function()
+	helpers.it("does not pin the settings callback it is checking", function()
+		local world = run("permission", { snapshot = function(_, session)
+			-- The product gives the callback up: only a finalizer still keeps it.
+			held_until_finalize(session.callback)
+			session.callback = nil
+		end })
+		helpers.assert_eq(world.receipt.status, "error")
+		local said = tostring(world.receipt.errors[1])
+		helpers.assert_true(said:find("healthy retention absent", 1, true) ~= nil, said)
+	end)
+end)
