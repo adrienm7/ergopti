@@ -246,3 +246,22 @@ test('the period and the selected applications bound what each card adds up', ()
 	assert.equal(counted({ apps: ['b'] }), 18);
 	assert.equal(counted({ listed: ['2026-09-03'] }), 28);
 });
+
+test('a day without delays adds no square to the regularity', () => {
+	const timed = {
+		burst_inter_delay_count: 1,
+		burst_inter_delay_sum: 1,
+		burst_inter_delay_sumsq: 1
+	};
+	assert.equal(rhythm(timed, {}).text('rhythm_cv'), '0,00');
+});
+
+test('delays under a millisecond on average still have a regularity', () => {
+	// Delays of 0 and 1 ms: mean and deviation are both half a millisecond.
+	const page = rhythm({
+		burst_inter_delay_count: 2,
+		burst_inter_delay_sum: 1,
+		burst_inter_delay_sumsq: 1
+	});
+	assert.equal(page.text('rhythm_cv'), '1,00');
+});
