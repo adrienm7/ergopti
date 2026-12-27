@@ -707,7 +707,8 @@
 			"source": "if line:find(KE_SYSEXT_BUNDLE, 1, true) and line:find(\"activated enabled\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text holds no pattern character, so a plain and a pattern search answer the same."
+			"occurrence": 2,
+			"reason": "The words « activated enabled » hold no pattern character, so a plain and a pattern search for them answer the same. The search for the bundle identifier just before does hold some, and a test kills it."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
