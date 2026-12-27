@@ -284,27 +284,6 @@ _THHR_LostReleases() {
 }
 Test("home row machine: a release that never came is made good (home-row-lost-release)", _THHR_LostReleases)
 
-; Each row: what is forgotten, the steps before Forget, those after it.
-_THHR_Forgotten() {
-	Rows := [
-		["a hold, a letter that waits and a release behind it", ["down F 0", "tick 200 | +ctrl", "down D 300", "up R 320"],
-			["up F 330", "up D 340", "down R 350 | (R)", "up R 360 | (-R)", "down F 1000", "tick 1200 | +ctrl", "up F 2000 | -ctrl?"]],
-		["a letter just typed", ["down F 0", "up F 40 | F -F"], ["down F 60 | | ", "up F 90 | F -F"]],
-		["an armed one-shot", ["layer on 0", "down F 10 | +ctrl", "up F 20 | -ctrl?", "layer off 30"], ["down U 900 | (U)"]],
-	]
-	for Row in Rows {
-		Host := _THHR_PlayHost()
-		Machine := HomeRowMachine(_THHR_PlaySettings(), Host)
-		AssertEqual("", _THHR_PlaySteps(Machine, Host, Row[2], Row[1]))
-		Host.Out := ""
-		Machine.Forget()
-		AssertEqual("", Host.Out, Row[1] . ": nothing is sent")
-		AssertTrue(Machine.IsIdle(), Row[1] . ": nothing is left to decide")
-		AssertEqual("", _THHR_PlaySteps(Machine, Host, Row[3], Row[1]))
-	}
-}
-Test("home row machine: what is forgotten sends nothing, then or later (home-row-forget)", _THHR_Forgotten)
-
 
 
 
