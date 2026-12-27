@@ -99,7 +99,6 @@ assert.match(
 	/\bLEAST = 200;/,
 	'the page says after how many touches the areas move'
 );
-assert.match(source('AimsPicture'), /getBoolean\(Aims\.ON, true\)/);
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
 
@@ -110,13 +109,39 @@ assert.match('The app does not ask Android for access to the Internet', PROMISE)
 assert.match('Aucune permission Internet', PROMISE);
 assert.match('L’application ne demande pas l’accès à Internet', PROMISE);
 
-const families = JSON.parse(android('data', 'families.json'));
-assert.equal(families['distances_reduction.qu'], true, '« qu » before a vowel is on at first');
+/** What every phone keyboard shares: the only thing of that id at any depth, or undefined. */
+function named(data, id) {
+	if (data === null || typeof data !== 'object') return undefined;
+	if (data.id === id && !Array.isArray(data.in)) return data;
+	return Object.values(data)
+		.map((part) => named(part, id))
+		.find(Boolean);
+}
+const shared = (...parts) =>
+	JSON.parse(fs.readFileSync(repoPaths.abs('packages', ...parts), 'utf8'));
+const settings = shared(
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common',
+	'settings',
+	'pages.json'
+);
+const hotstrings = shared('features', 'touch-keyboard', 'catalog', 'common', 'hotstrings.json');
+assert.equal(named(settings, 'aims').default, true, 'the areas are learned at first');
+assert.equal(
+	named(hotstrings, 'distances_reduction.qu').on,
+	true,
+	'« qu » before a vowel is on at first'
+);
 
 const pages = strings(source('Reglages'), 'PAGES');
-const shapes = strings(source('Store'), 'SHAPES').length;
-const days = Number(/\bMONTH = (\d+)/.exec(source('Clips'))[1]);
-assert.equal(days, 30, 'copies are kept for the month the page says');
+assert.match(source('Store'), /SHAPES = Shared\.Shapes\.KEYBOARDS_ID;/);
+const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes.json').keyboards
+	.length;
+assert.match(source('Clips'), /MONTH = Shared\.Clipboard\.USUAL_DAYS;/);
+const kept = shared('services', 'clipboard', 'catalog', 'common', 'clipboard.json');
+assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
 assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
