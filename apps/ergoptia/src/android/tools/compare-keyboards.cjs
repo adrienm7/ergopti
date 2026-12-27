@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Systems = require('./type-on-systems.cjs');
-const { OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo } = Phone;
 const { MODES, SETTLE_MS, TURNS } = Systems;
 
 const COMPARED = path.join(OUT, 'compared');
@@ -33,6 +33,9 @@ const COMPARED = path.join(OUT, 'compared');
 const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
+const ANEW = 'stays with a page made anew';
+/** The least a keyboard may be, with the whole screen of a phone on its side or without: they tell Android's part. */
+const BARE = [`${APP}.probe/probe.Plain`, `${APP}.probe/probe.Low`];
 /** One point of a picture without a format. */
 const BYTES = 4;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
@@ -110,6 +113,17 @@ function note(when) {
 	if (history >= 0) believed.push(...keyboards.slice(history, history + HISTORY));
 }
 
+/** Asks the windows of Android to log what they decide, where this version can. */
+function tellMore(api) {
+	if (api < 34) return;
+	const groups = ['WM_DEBUG_IME', 'WM_DEBUG_CONFIGURATION', 'WM_DEBUG_STATES'];
+	try {
+		console.log(shell('cmd', 'window', 'logging', 'enable-text', ...groups).trim());
+	} catch (error) {
+		console.log(`Android ${api} logs no more: ${error.message}`);
+	}
+}
+
 /** What each keyboard does; each says whether the keyboard was where it had to be. */
 const DEEDS = {
 	'leaves the Home screen free, on its side'(api) {
@@ -132,7 +146,7 @@ const DEEDS = {
 		sleep(SETTLED_MS);
 		return seen();
 	},
-	'stays with a page made anew'(api) {
+	[ANEW](api) {
 		turnTo(api, TURNS[0]);
 		if (!open('Remade')) return null;
 		note('before the turn');
@@ -144,9 +158,10 @@ const DEEDS = {
 };
 
 /** Counts how often a keyboard does each thing well, among the times it could be tried. */
-function count(api) {
+function count(api, deeds = Object.keys(DEEDS)) {
 	const counts = {};
-	for (const [deed, act] of Object.entries(DEEDS)) {
+	for (const deed of deeds) {
+		const act = DEEDS[deed];
 		const said = Array.from({ length: TIMES }, () => act(api)).filter((good) => good !== null);
 		counts[deed] = { good: said.filter(Boolean).length, tried: said.length };
 	}
@@ -179,12 +194,13 @@ function main() {
 	const [gestures] = MODES;
 	Systems.useMode(gestures);
 	const table = {};
-	for (const keyboard of [other, SERVICE]) {
+	tellMore(api);
+	for (const keyboard of [other, SERVICE, ...BARE]) {
 		shell('ime', 'enable', keyboard);
 		shell('ime', 'set', keyboard);
 		sleep(SETTLE_MS);
 		believed.push(`==== ${keyboard}`);
-		table[keyboard] = count(api);
+		table[keyboard] = count(api, BARE.includes(keyboard) ? [ANEW] : undefined);
 		for (const [deed, { good, tried }] of Object.entries(table[keyboard]))
 			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
 	}
