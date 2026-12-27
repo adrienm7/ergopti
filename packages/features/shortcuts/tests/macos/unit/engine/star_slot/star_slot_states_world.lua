@@ -17,10 +17,11 @@ M.STAR = { { code = 8, text = "★", direct = true, dead = false } }
 function M.run(body)
 	Fixture.with_fixture(function(subject, registrar, native, state, spec, respond)
 		local w = { subject = subject, registrar = registrar, native = native, state = state, spec = spec,
-			respond = respond, logs = {} }
+			respond = respond, logs = {}, tags = {} }
 		local logger = package.loaded["core.logger.engine.logger"]
 		for _, level in ipairs({ "debug", "warn", "error" }) do
-			logger[level] = function(_, message, ...)
+			logger[level] = function(tag, message, ...)
+				if level == "warn" then w.tags[#w.tags + 1] = tag end
 				w.logs[#w.logs + 1] = { level, message:format(...) }
 			end
 		end
