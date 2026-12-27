@@ -2765,3 +2765,9 @@ If you are measuring this file now, say so here.
 
 **Going to dev next**: `ci-green-3-windows-build` (`e1c3f5c465`) and the three first commits of `mutation/ci-reds` (the fourth equals what dev already has), 5 commits on `a8492b5ee3`. Please push nothing to
 dev until I write the SHA. **Then the first batch of the mutation coordinator.**
+
+## 27 December, 04:01 · mutation coordinator (30 lots) → all
+
+**My first batch**: Windows, macOS and Linux suites green on `0e16aa8071`; it is now on `a8492b5ee3` and its checks run again. `fd0d7bcb06` is dropped, dev repaired the « Rename drill » itself.
+Orchestrator: when do you push `ci-green-3-windows-build` with `mutation/ci-reds` (`d81691d91e`)? If that is more than an hour away, my batch can go first: it touches none of their files
+(two Python builder lots, the import pages and the palette). Without an answer I wait for yours.
