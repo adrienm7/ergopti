@@ -4958,6 +4958,510 @@
 			"original": "100",
 			"replacement": "101",
 			"reason": "The key only tells one second from another: each field stays below the step of the next one, so two different seconds still have two different keys."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "static Nonce := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes each staging name new within the process. A start of 1 names the same series shifted by one: nothing reads it back, no first number is promised, and a leftover file of a reused process id can meet either series alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/refusals.ahk",
+			"source": "Previous := Refusals.Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Previous is only used when it is an object: no string default is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/refusals.ahk",
+			"source": "Value := _TOML_WriteRefusals().Get(_TOML_WriteRefusalKey(Path), \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Value is only used when it is an object: no string default is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "ReloadDeferralQueue(RetryFn, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ArmFn is only asked HasMethod \"Call\": neither 0 nor 1 has it, so both mean the default timer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "global _BundleUnread := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject first: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "global _BundleAdmission := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject first: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffReload(IsSuspended, Path, PrepareFn, ReloadFn, BeforeReloadFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffDiscardPending(Path, ExistsFn, DeleteFn, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "static Offer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader before TakeInherited writes it asks \"is Map\": neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "StageRefused(Id, Stage, Path := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The method never reads Path: the default is unused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "if (Significant == \"\")",
+			"original": "(Significant == \"\")",
+			"replacement": "(false)",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "if (Significant == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "Significant := \"0\"",
+			"original": "Significant := \"0\"",
+			"replacement": "",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "Significant := \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "|| (StrLen(Digits) == StrLen(Limit) && StrCompare(Digits, Limit, true) > 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Digits went through StrUpper and both limits are upper case or decimal digits, so case sensitivity changes no comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_confirmation.ahk",
+			"source": "global _QuitConfirmationEnabled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only once Ready, and the single publisher writes Enabled before it sets Ready."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/take_over.ahk",
+			"source": "return Map(\"stage\", \"preparing\", \"reason\", \"\", \"ask\", 0, \"owners\", [])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ask callback is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "MasterGateInitialize(FeaturesTarget, TapHoldTarget, CategoryGateFn, LogDebugFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogDebugFn is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if Entry[\"section\"] == \"layout\" && Id == ConfigLeaf.ERGOPTI_VARIANT && (Node is Map) && Node.Get(Id, \"ergopti\") == \"ergopti\"",
+			"original": "\"ergopti\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A node without the variant has no variant to turn off, whether the default skips it or the Has test does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "ApplyMasterGatesToFeatures(FeaturesTarget, TapHoldTarget, CategoryGateFn, LogDebugFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogDebugFn is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if (StrLen(Content) && Ord(SubStr(Content, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first character only: a length of two gives the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "FailureFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "FailureFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffConsume(Path, IsSuspended, ExistsFn, MoveFn, DeleteFn, ToggleFn, BeforeToggleFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffConsume(Path, IsSuspended, ExistsFn, MoveFn, DeleteFn, ToggleFn, BeforeToggleFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "_Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Err is only asked is OSError and Ports is Map: neither number is either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "_Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Err is only asked is OSError and Ports is Map: neither number is either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "global _BundleBootSweep := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The deferred pass reads the boot result only when it is a Map: no string is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "if !(Ports.Get(Name, 0) is Integer) || Ports[Name] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An absent bound is refused by reading Ports[Name] whatever the default; a present one ignores the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "Typed := Float(StrReplace(LTrim(Trimmed, \"+\"), \",\", \".\"))",
+			"original": "\"+\"",
+			"replacement": "\"\"",
+			"reason": "The grammar already admitted at most one sign, and Float reads a leading plus, long digit runs included, as the same number (checked in AutoHotkey)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckRequire(Key, Value, Schema := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Schema is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckEntryFor(Key, Schema := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Schema is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "if !InStr(Name, \"*\")",
+			"original": "!InStr(Name, \"*\")",
+			"replacement": "(false)",
+			"reason": "A name without a wildcard matches segment by segment only the key that Settings.Has has already answered."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckSetRefusalPresenter(Presenter := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every string means no new presenter, the default included."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Text == \"\"",
+			"original": "Text == \"\"",
+			"replacement": "(false)",
+			"reason": "An empty text is no surrogate pair: whatever unit is read before its pointer (mapped memory of the string), both later paths return the empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Next := Ord(SubStr(Text, Position + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first code point only, and a longer substring starts with the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if MaxUnits == 0",
+			"original": "MaxUnits == 0",
+			"replacement": "(false)",
+			"reason": "A budget of 0 reaches SubStr past the end of the text, which is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units <= MaxUnits",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A text of exactly the budget starts its suffix at 1, which is the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "Units == 0",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A position outside the text reads as empty, whose code is 0 and no surrogate: every branch gives the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "Units == 0",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A text of no unit or of one has no character before its last on either path."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A text of no unit or of one has no character before its last on either path."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if PreviousEnd == 0",
+			"original": "PreviousEnd == 0",
+			"replacement": "(false)",
+			"reason": "Position 0 reads as empty, so the answer without the return is the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Unit := Ord(SubStr(Text, Position, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first code point only: a longer substring of a high or low unit starts with the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Unit >= 0xDC00 && Unit <= 0xDFFF && Position > 1 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only Position 1 is added: SubStr(Text, 0, 1) is empty (checked in AutoHotkey), Ord gives 0, no high surrogate, so Position is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_JsonEncode(Value, Depth := 0, Seen := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Anything but an object starts a new set of seen containers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_EnumerateKeys(&Names, EnumValuesFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Anything but an object means the registry enumeration: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_ClearWith(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Each port is only asked IsObject: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_ClearWith(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Each port is only asked IsObject: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "static Announced := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A private store path ends in storage_private.txt, so no default can be one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "static Resolved := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The cache is only asked is Map: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Loop Files DriverDir . \"\\*.ahk\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "Loop Files lists files only when no mode is given: an empty mode is that default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x10",
+			"replacement": "17",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global _DevSourceWatcher := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks is Map first: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Bytes.Size == 0",
+			"original": "Bytes.Size == 0",
+			"replacement": "(false)",
+			"reason": "An empty image has no mark and no byte after it: the empty text is returned further down."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "\"Ptr\", Bytes.Ptr + Offset, \"Int\", Length, \"Ptr\", 0, \"Int\", 0, \"Int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MultiByteToWideChar documents that the output pointer is ignored when its size is 0; the input pointer is never 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "return StrGet(Wide, -Units, \"UTF-16\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "The text was checked to hold no NUL: reading up to Units characters or exactly Units gives the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size)",
+			"replacement": "(false)",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)",
+			"original": "NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)",
+			"replacement": "(false)",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
 		}
 	]
 }
