@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:06 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:14 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -20,7 +20,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 - `keyboard-macos-engine`: 11 of 12 files done (2,029 mutants, 1,983 killed, 46 equivalents to review at integration, 0 alive), `init.lua` left; final run with the full test list still to do.
 - `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
-- Node lane repair committed in the container of `tools-maintainer-mutation` (`a5be2ad5`), its check records being redone (00:23 on 27 December). After it lands, every Node lot deletes its older `.mutation-cache`.
 - Commands without an absolute path: Linux `keep_awake.lua:130` (`shortcuts-lua`), Windows `user_actions.ahk:247` `chcp` (fixed by `actions-workflows-windows`, `0fc32306f0`, not pushed at 00:30). `test-absolute-command-paths.cjs` sees neither: it reads neither the text after `cmd /c` nor a script given to `sh -c` in an argument list. To extend with the tools lots.
 - Containers whose commits were not yet on GitHub at 00:23: `metrics-*`, `hotstrings-windows`, `actions-workflows-windows` (33 commits), `actions-macos-engine`, `keyboard-*`, `tools-build-python-b`.
 - **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
@@ -38,6 +37,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`web-dialogs`: first lot nearly ready** (`d448c3b83c`): 8,564 mutants, 215 survivors, 97.5 %, three code fixes read by the coordinator and accepted. Under way before dev: a second, independent look at the survivors, the unreachable language editor of `action_picker`. Its container then takes `tools-dev-bench` (with the sudo fault of `install-cloud-host.sh`).
 - `gestures-macos` pushed `61cf5654d6`: 94.8 % (323 survivors of 6,264, reduced test list), one bug fixed (a refused third contact left the two-finger scroll blocked). Working on the survivors.
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
+- **Node lane repair** pushed (`b88de0b3f7` on `tools-maintainer-mutation-tests`) but NOT to be brought to dev as it is: it writes every mutant to the disk, so a check that reads the source text kills it without running it. A follow-up commit is asked (write only when the script was evaluated outside the module hook, or evaluated again). Its survivors are right, its kills may be too many.
+- Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
 
 ## Branches
 
@@ -45,7 +46,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 00:00 | 47 | `408b87d4c4` | test(actions): reuse one answer for refused typing |
 | `mutation/actions-macos-shortcuts-tests` | 26/12 23:02 | 1 | `5eb13162c2` | test(actions): measure every shortcut engine test folder |
-| `mutation/actions-workflows-lua-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/actions-workflows-lua-tests` | 27/12 00:56 | 61 | `5dc4ffdc5c` | test(linux): wait for the receipt file under the hang bound |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-macos-tests` | 27/12 00:56 | 12 | `61cf5654d6` | docs(mutation): record the measured scores of the macOS gestures lot |
@@ -59,11 +60,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
-| `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/tap-hold-windows-tests` | 27/12 00:38 | 46 | `1958434094` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-python-a-tests` | 27/12 00:40 | 37 | `ef4b4a2f54` | test(tools): refuse altered receipts and name refusals on the build log |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:24 | 58 | `d36028dd15` | fix(hotstrings): read RTF on the oldest supported WebView |
 | `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-metrics-tests` | 27/12 00:41 | 95 | `52e684d41c` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
