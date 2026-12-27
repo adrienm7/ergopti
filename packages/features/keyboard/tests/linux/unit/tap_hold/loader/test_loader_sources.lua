@@ -55,10 +55,31 @@ helpers.describe("tap-hold loader: the files it reads (loader-sources)", functio
 		local fields = Loader.tap_dance_fields()
 		local all = fields.all
 		helpers.assert_true(#all > 0, "the shared file lists the fields")
-		fields.all = setmetatable({}, { __index = function() error("derived again") end })
+		fields.all = nil -- A second derivation would have nothing to walk.
 		local ok, again = pcall(Loader.tap_dance_fields)
 		fields.all = all
 		helpers.assert_true(ok and again == fields, tostring(again))
+	end)
+
+	helpers.it("tells an unknown hold through the notice every system shares", function()
+		local Loader, Notice = helpers.load_module("tap_hold.engine.loader"), require("tap_hold.engine.unknown_hold_notice")
+		local kept, told = Notice.notify, nil
+		Notice.notify = function(key_id, value, system, options) told = { key_id, value, system, options } end
+		local ok, err = pcall(Loader.notify_unknown_hold, "alt_gr", "Maj")
+		Notice.notify = kept
+		helpers.assert_eq({ ok, err }, { true })
+		helpers.assert_eq(told, { "alt_gr", "Maj", "linux", { level = "warning" } })
+	end)
+
+	helpers.it("calls a key the recommendation, though the shipped file says it is on", function()
+		local Loader = helpers.load_module("tap_hold.engine.loader")
+		with_defaults('\n[tap_hold.keys.escape]\nenabled = true\ntap_action = "copy"\n', function(path)
+			local user = path .. ".user"
+			Fixture.write(user, '[tap_hold.keys.escape]\ntap_action = "copy"\n')
+			local report = Loader.key_report(path, user)
+			os.remove(user)
+			helpers.assert_eq(report.keys, { escape = "recommended" })
+		end)
 	end)
 
 	helpers.it("leaves out a shipped key that is no table, and keeps the others", function()
