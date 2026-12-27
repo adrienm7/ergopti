@@ -133,6 +133,21 @@ public class CopiedPicturesTest extends Bench {
 		);
 	}
 
+	/** Some applications put an empty text beside a picture, and others a text for each thing chosen. */
+	@Test
+	public void severalThings() throws Exception {
+		open(true);
+		Uri u = Uri.parse("content://org.photos/z");
+		byte[] art = png(0x2266cc, 255);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(u, () -> new ByteArrayInputStream(art));
+		put(new ClipData(new ClipDescription("", new String[] { "image/png" }), new ClipData.Item("", null, u)));
+		Assert.assertEquals(ClipKind.IMAGE, clips.all.get(0).kind());
+		ClipData two = ClipData.newPlainText("", "un");
+		two.addItem(new ClipData.Item("deux"));
+		put(two);
+		Assert.assertEquals("un\ndeux", clips.all.get(0).text);
+	}
+
 	@Test
 	public void refused() throws Exception {
 		open(true);
