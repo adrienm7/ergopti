@@ -28,9 +28,18 @@ runs file by file; no equivalent is recorded yet.
 | `linux/adapters/touchpad_finder.lua`    |  91.47 % |    39 |
 | `linux/adapters/workspace_switcher.lua` |  99.14 % |     4 |
 
-Not measured yet: `combo_emitter.lua`, `mt_decoder.lua`, `manager.lua`. `absolute_motion.lua` got one
-more test after its measure. The survivors of the measured files are on the lines the writers judged
-equivalent: read them once more, then record them in the configuration with their reasons.
+Not measured in full yet: `manager.lua` (measure under way). The survivors of the 20 other files are
+read: 141 are equivalents, now in the configuration with their reasons (not yet checked with
+`--check-equivalents`).
+
+Two things the tool gets wrong on this lot:
+
+- 11 « survivors » of `combo_emitter.lua` (the key codes of its table, lines 174-189) are killed by
+  `test_combo_keymap_emitting.lua` when applied by hand. LuaJIT builds a constant table in one
+  instruction, so those lines have no coverage and the test is not chosen. They are not listed as
+  equivalent.
+- A measuring checkout whose test manifest does not match its test files reported 100 % on
+  `manager.lua`, with equivalents killed: that result was thrown away.
 
 To resume, file by file (verdicts stay in `.mutation-cache`):
 
