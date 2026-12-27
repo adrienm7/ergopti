@@ -317,6 +317,12 @@ local function binding_cases()
 					refused(world, state_of(world, { mod_combos_config = { esc_tab = { [slot] = "copy" } } }),
 						candidate(OWNED .. "mod_combos.config.esc_tab"))
 				end
+				local edited = state_of(world, { tap_hold_config = { escape = { tap = "copy" } }, mod_combos_config = { esc_tab = { hold = "cut" } } })
+				helpers.assert_eq((World.save(world, edited, nil, nil,
+					{ leaves = { ["tap_holds.config.escape"] = true, ["mod_combos.config.esc_tab"] = true } })), true)
+				local loaded = World.load(world)
+				helpers.assert_eq({ loaded.tap_hold_config.escape, loaded.mod_combos_config.esc_tab },
+					{ { tap = "copy", hold = "none" }, { tap = "none", hold = "cut", combo = "none" } })
 			end)
 		end
 	end)

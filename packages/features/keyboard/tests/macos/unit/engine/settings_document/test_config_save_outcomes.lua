@@ -92,6 +92,12 @@ local function kept_cases()
 			"[mod_combos]\nsimultaneous_threshold_ms = 60\n")
 	end)
 
+	helpers.it("changes a one-shot timeout and a lone-tap window already set", function()
+		helpers.assert_eq(saved(META, "[tap_holds]\nlone_modifier_tap_max_ms = 300\nsticky_timeout_ms = 7\n",
+			{ sticky_timeout_ms = 9, lone_modifier_tap_max_ms = 400 })[2],
+			"[tap_holds]\nlone_modifier_tap_max_ms = 400\nsticky_timeout_ms = 9\n")
+	end)
+
 	helpers.it("hands on a key's delay as the candidate gives it, for the next load to name", function()
 		World.with(META, nil, function(world)
 			helpers.assert_eq((World.save(world, state_of(world, { tap_hold_config = { escape = { timeout_ms = "none" } } }))), true)
