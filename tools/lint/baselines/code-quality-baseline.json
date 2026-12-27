@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4079,
-		"total": 17579,
+		"files": 4077,
+		"total": 17575,
 		"complex_function": 3018,
 		"dead_export": 447,
 		"long_function": 4874,
-		"duplicate_block": 3298,
+		"duplicate_block": 3294,
 		"long_file": 5634,
 		"import_cycle": 308
 	},
@@ -1379,9 +1379,6 @@
 			"duplicate_block": 1,
 			"long_file": 2
 		},
-		"apps/ergoptia/src/linux/core/ui/ui/keep_awake_library_bridge.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/core/ui/ui/native_dialog.lua": {
 			"import_cycle": 1
 		},
@@ -1731,9 +1728,6 @@
 		},
 		"apps/ergoptia/src/linux/shortcuts/ui/user_action_editor.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/user_workflows_bridge.lua": {
-			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
@@ -3930,7 +3924,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/menu/ui/keep_awake_library.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/menu/ui/keyboard/base_delay_transaction.lua": {
 			"complex_function": 1,
@@ -4149,7 +4143,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
 			"complex_function": 6,

@@ -17,6 +17,7 @@ for _, area in ipairs({
 	require("tests.manifests.diagnostics"),
 	require("tests.manifests.hotstrings_common"),
 	require("tests.manifests.hotstrings"),
+	require("tests.manifests.keyboard"),
 	require("tests.manifests.layouts"),
 	require("tests.manifests.menu"),
 	require("tests.manifests.metrics"),
