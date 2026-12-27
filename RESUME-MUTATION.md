@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 08:04 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 08:24 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -111,6 +111,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Next batch, all read and accepted**: `actions-macos-shortcuts` `0f1372a558`, `tools-diagnostics-rest` `716b89788d`, `tools-diagnostics-python` `2f8da2b4c9` (its new PTY step of `ci-macos.yml` never ran on a Mac).
 - `core-windows`: `4b8dc379d0` on `mutation/core-windows-end`; nine big files, `lifecycle`, `boot` and four TOML files left. `shortcuts-macos`: `7c7b874ea6` on GitHub, AI switch `4d2c02c976` pushing, complete measure running. `layouts-windows` started on `mutation/layouts-windows-tests`. `diagnostics-windows` on `mutation/diagnostics-windows-end`.
 - `metrics`: Windows `703e6227be`, macOS `01c50b2870` on GitHub, `4e95a6520a` pushing; a cache left empty by an interrupted start hid history (corrected `7c1baaf16d`). Question for Adrien: repair the histories already renumbered (nothing is lost in the ledger; recommended, a lot of its own).
+- `keyboard-macos-engine`: `99d9ca1e2b`, read and accepted for the next batch (final judgment still running). `keyboard-macos-runtime` goes right after it, with its two net lines of `init.lua` (asked).
+- `tap-hold` `a5e9b4906b`: **do not take**, its slow roll correction types some letters twice; the repair is on its way.
+- `metrics-macos` `4e95a6520a` on GitHub (Purge and cache corrected), measure at 38 files of 67. `tools-build-node`: 426 kills judged again, none false: closed. `shortcuts-lua` `9ca99a67`: 100 %, last checks running.
 
 ## Branches
 
@@ -122,7 +125,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-windows-tests` | 27/12 05:35 | 91 | `cfabbfbd14` | test(actions): cover the pointer and monitor queries the system refuses |
 | `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/core-windows-b-end` | 27/12 06:25 | 48 | `2c587666d6` | chore(site): refresh the count of Windows tests |
+| `mutation/core-windows-b-end` | 27/12 07:29 | 64 | `4cdc552683` | chore(site): refresh the count of Windows tests |
 | `mutation/core-windows-end` | 27/12 07:41 | 8 | `4b8dc379d0` | chore(site): refresh the count of Windows tests |
 | `mutation/diagnostics-windows-end` | 27/12 07:16 | 0 | `16b5a1b8e5` | test(tools): record what the checks read after the merge |
 | `mutation/entry-points-tests` | 27/12 06:53 | 34 | `ebdea875db` | docs(tools): update the Encryptor scores of the entry points lot |
@@ -135,21 +138,21 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/hotstrings-windows-end` | 27/12 06:50 | 280 | `0596598548` | chore: drop the inventory entry of a binding table that is gone |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
-| `mutation/keyboard-macos-engine-tests` | 27/12 06:42 | 95 | `1de1acf221` | chore(site): count the new keyboard tests |
+| `mutation/keyboard-macos-engine-tests` | 27/12 07:28 | 103 | `99d9ca1e2b` | test(keyboard): share the helpers that start a second bridge |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 07:17 | 81 | `51ffa52ed6` | test(keyboard): finish the measure of the macOS runtime mutation lot |
-| `mutation/keyboard-windows-tests` | 27/12 06:44 | 68 | `209769ed2d` | test(keyboard): drop an equivalent the catalogue test kills |
+| `mutation/keyboard-windows-tests` | 27/12 07:09 | 70 | `72c580dfa1` | fix(ai): offer no prediction made only of no-break spaces |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
-| `mutation/metrics-macos-end` | 27/12 05:25 | 171 | `01c50b2870` | chore(site): count the macOS purge and capture tests |
+| `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
 | `mutation/metrics-windows-end` | 27/12 05:59 | 276 | `703e6227be` | test(mutation): record the equivalents of the Windows metrics journal |
 | `mutation/settings-end` | 27/12 06:59 | 7 | `2fbb8ca263` | test(settings): keep the test folders within bounds and share a stub |
 | `mutation/shortcuts-lua-tests` | 27/12 07:29 | 80 | `9ca99a67ea` | test(shortcuts): list the equivalent mutants of the auto-click matcher |
 | `mutation/shortcuts-macos-tests` | 27/12 06:09 | 81 | `7c7b874ea6` | chore: merge dev into the macOS shortcuts mutation lot |
-| `mutation/shortcuts-windows-tests` | 27/12 07:06 | 81 | `db33cc170a` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
+| `mutation/shortcuts-windows-tests` | 27/12 07:57 | 84 | `0ab6cbbac7` | docs(tools): close the Windows shortcuts mutation lot at 100 % |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
-| `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
+| `mutation/tap-hold-end` | 27/12 06:30 | 16 | `a5e9b4906b` | test(tap-hold): read the product name of the tray file from the manifest |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 07:31 | 89 | `02784bb510` | test(tools): answer for changes between two signing commands |
+| `mutation/tools-build-python-a-tests` | 27/12 08:09 | 91 | `4ca80e05b8` | test(tools): refuse a signed file that vanishes as it is read |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
 | `mutation/tools-diagnostics-python-tests` | 27/12 07:02 | 48 | `2f8da2b4c9` | test(tools): record the remaining reads of the new diagnostics files |
@@ -157,7 +160,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
 | `mutation/updater-lua-end` | 27/12 06:55 | 26 | `25e60fd1ef` | test(updater): settle the installer child and signal mutants |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
-| `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
+| `mutation/web-hotstring-editor-tests` | 27/12 06:09 | 71 | `2e02e7a629` | fix(hotstrings): preview a power of one as the engines type it |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 07:40 | 97 | `d647b756d6` | docs(tools): refresh the layout editor survivors again |
 | `mutation/web-metrics-tests` | 27/12 06:30 | 144 | `7258f80ce6` | test(metrics): record what the new dashboard checks read |
