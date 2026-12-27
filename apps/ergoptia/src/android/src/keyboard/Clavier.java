@@ -137,6 +137,7 @@ public class Clavier
 			!PerApp.SEEN.equals(key) &&
 			!EmojiUses.COUNTS.equals(key) &&
 			!EmojiUses.TONES.equals(key) &&
+			!HeldUses.COUNTS.equals(key) &&
 			!"captureSeen".equals(key)
 		) {
 			changed = true;
@@ -1098,7 +1099,7 @@ public class Clavier
 			if (e == null && accept(b, ch)) return true;
 			if (e == null) teach(b, ch);
 			boolean guessed = guessing() && guess.live();
-			if ((e == null || spelled != null) && !guessed && correct(b, ch)) return true;
+			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return true;
 			if (e == null) count(b, ch);
 			else written = e.insert.trim();
 			if (e != null) {
@@ -1257,6 +1258,12 @@ public class Clavier
 	}
 
 	@Override
+	public void picked(String v) {
+		if (!secret && learns) HeldUses.use(Store.prefs(this), v);
+		value(v);
+	}
+
+	@Override
 	public void value(String v) {
 		// What waits is a letter of its own, before the space or the star that follows it.
 		if (way != null && !Way.is(v)) way.end();
@@ -1343,12 +1350,21 @@ public class Clavier
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
 		if (spaced()) put(1, "");
+		boolean judged = false;
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
+			} else {
+				// The last word of a line is a word like the others; what is sent goes as it stands.
+				judged = multi && act == 0 && !(guessing() && guess.live()) && correct(before(), LINE);
+				if (!judged) count(before(), LINE);
 			}
+		}
+		if (judged) {
+			done();
+			return;
 		}
 		last = null;
 		InputConnection c = getCurrentInputConnection();
@@ -2197,6 +2213,8 @@ public class Clavier
 	private static final String ENDS = " .,;:!?…)»\u00a0\u202f",
 		/** Those that end its sentence, and those that only cut it: both tell what the word was. */
 		CLOSES = ".;:!?…",
+		/** Enter where it goes to the next line; elsewhere it sends, and what is sent stays as it is. */
+		LINE = "\n",
 		CUTS = ",)»",
 		/** A space comes before some of them in French. */
 		SPACES = " \u00a0\u202f";
@@ -2330,7 +2348,11 @@ public class Clavier
 
 	/** What a sign tells of the word it ends. */
 	private static String told(String sign) {
-		return CLOSES.contains(sign) ? Predictor.END : CUTS.contains(sign) ? Predictor.CUT : Predictor.OPEN;
+		return CLOSES.contains(sign) || sign.equals(LINE)
+			? Predictor.END
+			: CUTS.contains(sign)
+				? Predictor.CUT
+				: Predictor.OPEN;
 	}
 
 	/** What the end of this text becomes, or null when nothing changes. */
@@ -2413,7 +2435,7 @@ public class Clavier
 	private boolean correct(String before, String ch) {
 		String gap = ch.length() > 1 && SPACES.indexOf(ch.charAt(0)) >= 0 ? ch.substring(0, 1) : "",
 			sign = ch.substring(gap.length());
-		if (!ENDS.contains(sign)) return false;
+		if (!ENDS.contains(sign) && !sign.equals(LINE)) return false;
 		int n = before.length();
 		boolean spaced = gap.isEmpty() && n > 1 && SPACES.indexOf(before.charAt(n - 1)) >= 0;
 		if (spaced) gap = before.substring(n - 1);

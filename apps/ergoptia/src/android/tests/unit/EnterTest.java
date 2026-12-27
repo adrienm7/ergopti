@@ -11,6 +11,25 @@ import org.robolectric.shadows.ShadowLooper;
 /** Enter shows what it does in the field, and a long press goes to the next line where it sends. */
 public class EnterTest extends Bench {
 
+	/** The last word of a line is corrected before the new line, and given back like any other; what is sent is not. */
+	@Test
+	public void theLastWordOfALineIsJudged() throws Exception {
+		start(1170);
+		ready();
+		int lines = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
+		field(lines);
+		write("il faut fiare");
+		k.enter();
+		eq("il faut faire\n");
+		k.back();
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith("il faut fiare"));
+		k.i.imeOptions = EditorInfo.IME_ACTION_SEND;
+		field(InputType.TYPE_CLASS_TEXT);
+		write("il faut fiare");
+		k.enter();
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith("il faut fiare"));
+	}
+
 	private static final int LINE = InputType.TYPE_CLASS_TEXT,
 		LINES = LINE | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
 

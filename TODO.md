@@ -496,7 +496,7 @@ Faults others are blamed for, and we deserve too:
 - [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and an apostrophe: done on Android. (iOS; S)
 - [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
 - [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
-- [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
+- [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing: done on Android. (iOS; S)
 - [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
 - [ ] **Medium.** Correction by the languages the user writes, whatever the layout, and each on or off: done on Android (`wordsFix_`). (iOS; M)
 - [ ] **Low.** The spelling of the country (« colour », « Strasse », « Oui! » in Quebec): done on Android (`Region`). (iOS; S)
@@ -522,9 +522,9 @@ New, by use:
       Android. Left: « c’est » in one move; a letter or a
       word for Backspace. (iOS, Swype; Android; M)
 - [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)
-- [ ] **Low.** Coarse words never offered nor written instead of another, unless asked for: done on Android. (iOS, computers; S)
-- [ ] **Low.** Key of the password manager; order of the buttons of the bar; sizes of an unfolded phone. The color of a language, that of
-      the application and the space before Backspace are done on Android, off. (HeliBoard, Samsung, Chrooma; Android; M)
+- [ ] **Low.** « Masquer les gros mots », off: coarse words are words like any other until then. Done on Android. (iOS, computers; S)
+- [ ] **Low.** The signs of a long press by use, the color of a language, that of the application and an empty space
+      before Backspace: done on Android, off. (HeliBoard, Samsung, Chrooma; iOS; M)
 
 ## CI acceptance
 

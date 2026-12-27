@@ -71,6 +71,12 @@ final class Known {
 				return true;
 			}
 		},
+		/** A sign and its count on each line. */
+		TAKEN = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && ((String) v).matches("([^\\n]+ \\d{1,3}\\n)*");
+			}
+		},
 		/** « emoji its tone;… » */
 		TONED = new Rule() {
 			boolean takes(Object v) {
@@ -187,6 +193,7 @@ final class Known {
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(TONED, EmojiUses.TONES);
+		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
 		put(one(Palette.THEMES), "theme");

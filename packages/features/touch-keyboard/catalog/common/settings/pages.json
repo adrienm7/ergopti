@@ -57,6 +57,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "heldByUse",
+						"label": "Les plus utilisés d’abord",
+						"help": "Les accents et les signes d’un appui long suivent leur usage ; sinon, chacun garde sa place",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "swipe",
 						"label": "Glisser sur une touche",
 						"help": "Vers le haut : majuscule. Vers le bas : AltGr",
@@ -875,9 +882,9 @@
 					},
 					{
 						"type": "switch",
-						"id": "wordsCoarse",
-						"label": "Proposer aussi les gros mots",
-						"help": "Sans cela, ils s’écrivent en entier et restent tels quels, mais aucune suggestion ni correction n’en écrit",
+						"id": "wordsMild",
+						"label": "Masquer les gros mots",
+						"help": "Aucune suggestion ni correction n’en écrit ; tapés en entier, ils restent tels quels",
 						"default": false
 					},
 					{

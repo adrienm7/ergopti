@@ -29,7 +29,7 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
 
 ## Données
 
-<!-- translates: 520c980c625b -->
+<!-- translates: 52760d9b66c9 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -51,7 +51,8 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
-- `typing.json` : les abréviations dont le point ne finit pas une phrase, pour qu’aucune majuscule ne les suive.
+- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,
+  et les mots qu’un trait d’union joint.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
 

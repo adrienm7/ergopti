@@ -98,6 +98,12 @@ final class KeyboardView extends View {
 		void value(String v);
 		/** A finger wrote this, where it fell, in key widths. */
 		void touched(String v, float x, float y);
+
+		/** A sign was taken from the ones a long press offers. */
+		default void picked(String v) {
+			value(v);
+		}
+
 		void enter();
 		void back();
 		void move(int by);
@@ -428,7 +434,11 @@ final class KeyboardView extends View {
 							press(k);
 						}
 					}
-				).holding(k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(), value(k, level()), host::value)
+				).holding(
+					k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(),
+					value(k, level()),
+					host::picked
+				)
 			);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);
 		}
@@ -1165,7 +1175,22 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead + "," + inked() + "," + enter.icon;
+		String state =
+			shift +
+			"," +
+			alt +
+			"," +
+			held() +
+			"," +
+			listening +
+			"," +
+			mods.state() +
+			"," +
+			dead +
+			"," +
+			inked() +
+			"," +
+			enter.icon;
 		Picture[] l = recorded.get(state);
 		if (l != null) return l;
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
@@ -2652,7 +2677,7 @@ final class KeyboardView extends View {
 		if (f.done) return;
 		Set<String> s = held(f.key);
 		if (s.size() < 2) return;
-		f.pick = new ArrayList<String>(s);
+		f.pick = HeldUses.sorted(prefs(), s);
 		f.at = 1;
 		float cell = 46 * dp,
 			w = cell * f.pick.size(),
@@ -2838,7 +2863,7 @@ final class KeyboardView extends View {
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;
-			host.value(v);
+			host.picked(v);
 			return;
 		}
 		long t = SystemClock.uptimeMillis();
