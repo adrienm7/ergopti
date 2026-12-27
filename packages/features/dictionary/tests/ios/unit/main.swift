@@ -62,6 +62,15 @@ final class Replay {
 		})
 	}
 
+	/// The touches of a question that wrote nothing, « at,x,y,erased;… ».
+	private static func strays(_ f: [String]) -> [Stray] {
+		guard f.count > 10 else { return [] }
+		return f[10].split(separator: ";").map { stray in
+			let part = stray.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+			return Stray(at: Int(part[0])!, x: Float(part[1])!, y: Float(part[2])!, erased: units(part[3]))
+		}
+	}
+
 	private func named(_ list: String) -> [Vocabulary] { list.split(separator: ",").map { languages[String($0)]! } }
 
 	private func ask(_ f: [String]) throws -> String {
@@ -82,7 +91,7 @@ final class Replay {
 			switch f[0] {
 			case "join": made = engine.join(context, next: next, strength)
 			case "mend": made = engine.mend(f[5], next: next, strength, touches: touches)
-			default: made = engine.correct(context, next: next, beyond: beyond, strength, touches: touches)
+			default: made = engine.correct(context, next: next, beyond: beyond, strength, touches: touches, strays: Replay.strays(f))
 			}
 			return made.map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
 		case "alternatives":

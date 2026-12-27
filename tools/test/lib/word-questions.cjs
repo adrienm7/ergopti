@@ -37,10 +37,10 @@ const MISTAKES = [
 /**
  * Asks everything about one position of a sentence, a mistake put in its word or not.
  * @param {object} what The draw, how to ask, where a finger falls, which sign it hits, which letters stand just above the space bar,
- *     the languages offered and the sentence.
+ *     which touch wrote nothing, the languages offered and the sentence.
  * @param {(before: string, word: string) => void} learn Has the engines learn a word, now and then.
  */
-function drawQuestions({ draw, ask, touch, signed, low, languages, sentence }, learn) {
+function drawQuestions({ draw, ask, touch, signed, strayed, low, languages, sentence }, learn) {
 	const start = sentence.slice(0, 1 + draw(sentence.length));
 	ask('suggest', languages, start);
 	ask('next-letters', languages, start);
@@ -58,6 +58,8 @@ function drawQuestions({ draw, ask, touch, signed, low, languages, sentence }, l
 	);
 	if (next) ask('correct', languages, typed, { next });
 	if (next) ask('correct', languages, typed, { next, beyond: beyond ?? MARKS[draw(MARKS.length)] });
+	const lost = strayed(word);
+	if (lost) ask('correct', languages, lost.text, { next, strays: lost.strays });
 	const missed = signed(word, draw);
 	if (missed)
 		ask('mend', languages, missed.text, { next: draw(2) ? next : '', keyboard: missed.keyboard });
@@ -121,16 +123,34 @@ function drawnLines({ sources, keyboards, readHeld }) {
 	const draw = (below) => Math.floor(random() * below);
 	const [[keyboard, keys]] = Object.entries(keyboards);
 	const places = new Map(keys.map(([letter, ...place]) => [letter, place]));
+	/** Where a finger falls on a key, along one of its sides. */
+	const fell = (start, size) => (start + size / 2 + (random() - 0.5) * 2 * SPREAD).toFixed(3);
 	/** Where the finger fell for each letter of a word, or nothing when the keyboard lacks one of them. */
 	const touch = (word) => {
 		if ([...word].some((letter) => !places.has(letter))) return '';
-		const fell = (start, size) => (start + size / 2 + (random() - 0.5) * 2 * SPREAD).toFixed(3);
 		return [...word]
 			.map((letter) => places.get(letter))
 			.map(([left, top, width, height]) => `${fell(left, width)},${fell(top, height)}`)
 			.join(',');
 	};
 	const signed = signsOf(keyboards);
+	/** A word that lacks a letter whose key was missed, or that Backspace took the one before away with it. */
+	const strayed = (text) => {
+		const own = /(?<![\p{L}'’])\p{L}{3,}$/u.exec(text)?.[0];
+		if (!own) return null;
+		const at = 1 + draw(own.length - 1);
+		const place = places.get(own[at].toLowerCase());
+		if (!place) return null;
+		const [left, top, width, height] = place;
+		const erased = draw(2);
+		const kept = text.length - own.length + at - erased;
+		return {
+			text: text.slice(0, kept) + text.slice(kept + erased + 1),
+			strays: [at - erased, fell(left, width), fell(top, height), erased ? own[at - 1] : ''].join(
+				','
+			)
+		};
+	};
 	const [left, top, width] = places.get(' ');
 	/** The letters a finger may miss for the space bar. */
 	const low = new Set(
@@ -141,11 +161,18 @@ function drawnLines({ sources, keyboards, readHeld }) {
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
 	const ask = (kind, languages, before, how = {}) => {
-		const { touches = '', count = '', next = '', beyond = '', keyboard: keys = keyboard } = how;
+		const {
+			touches = '',
+			count = '',
+			next = '',
+			beyond = '',
+			strays = '',
+			keyboard: keys = keyboard
+		} = how;
 		const fields = [kind, languages.join(','), all.join(','), keys, STRENGTHS[draw(3)], before];
 		out.push({
-			line: [...fields, touches, count, next, beyond].join('\t'),
-			where: `drawn ${kind} « ${before} » ${next} ${beyond} ${touches}`
+			line: [...fields, touches, count, next, beyond, strays].join('\t'),
+			where: `drawn ${kind} « ${before} » ${next} ${beyond} ${touches} ${strays}`
 		});
 	};
 	for (const source of sources) {
@@ -160,8 +187,10 @@ function drawnLines({ sources, keyboards, readHeld }) {
 				.filter((line) => line && !line.startsWith('#'));
 			for (let i = 0; i < DRAWN; i++) {
 				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
-				drawQuestions({ draw, ask, touch, signed, low, languages, sentence }, (before, word) =>
-					out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
+				drawQuestions(
+					{ draw, ask, touch, signed, strayed, low, languages, sentence },
+					(before, word) =>
+						out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
 				);
 			}
 		}

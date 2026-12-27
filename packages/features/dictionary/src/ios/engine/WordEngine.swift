@@ -26,6 +26,8 @@ public final class WordEngine {
 
 	private struct Costs {
 		let neighbour, brushed, doubled, swapped, spaceHit, missing, other, unfinished, apostrophe, touchSquare: Int
+		/// What a touch that wrote no letter gives to the word that has the one beside it.
+		let strayGain: Int
 		/// A sound written another way, and a name nobody listed typed for one that is.
 		let sound, name: Int
 		/// What two mistakes cost besides each of them, before the next word is known and after.
@@ -43,6 +45,7 @@ public final class WordEngine {
 			unfinished = try cost("unfinished")
 			apostrophe = try cost("apostrophe")
 			touchSquare = try cost("touch_square")
+			strayGain = try rules.number("correction.gain_stray")
 			sound = try cost("sound")
 			name = try cost("name")
 			added = try cost("added")
@@ -765,8 +768,10 @@ public final class WordEngine {
 	///     it is not known.
 	///   - beyond: The word after the next one, or a mark: to ask once it stands there, for a word left as it was typed.
 	///   - touches: Where the finger fell for each typed letter; nil when it is not known.
+	///   - strays: The touches near the edge of their key, on the side of a letter, that the user did not mean.
 	public func correct(
-		_ context: Context, next: Units? = nil, beyond: Units? = nil, _ strength: Strength, touches: [Touch]? = nil
+		_ context: Context, next: Units? = nil, beyond: Units? = nil, _ strength: Strength, touches: [Touch]? = nil,
+		strays: [Stray] = []
 	) -> Correction? {
 		precondition(beyond == nil || next != nil, "a second word after no next one")
 		let shape = letters.shape(context.typed)
@@ -816,7 +821,7 @@ public final class WordEngine {
 		if isSound(typed) { return nil }
 		var contest = repeated(places, typed, shape, touches)
 		if contest.best?.kind == nil {
-			contest = mistaken(places, context, typed, shape, touches, isAlone: isBrief && next == nil)
+			contest = mistaken(places, context, typed, shape, touches, strays, isAlone: isBrief && next == nil)
 			let once = isInside || isBrief ? nil : withoutRepeat(typed)
 			let isFar = contest.isFar && contest.best?.kind == .edit
 			let least = isFar ? next == nil ? minScoreFar : minScoreFarBefore : minScore
@@ -832,11 +837,23 @@ public final class WordEngine {
 			}
 		}
 		guard let best = contest.best, let kind = best.kind, isCapital(best.shown, isInside) else { return nil }
-		return made(best.shown, kind)
+		let made = made(best.shown, kind)
+		return losesComma(typed, best.word, next) ? Correction(text: made.text + ",", kind: kind) : made
+	}
+
+	/// Whether the last letter is the comma a finger missed: « ouik je » is « oui, je » where « k » is beside « , ». A
+	/// letter beside the one before it was only brushed, and before another sign no comma was meant.
+	private func losesComma(_ typed: Units, _ word: Units, _ next: Units?) -> Bool {
+		guard next != Context.start, next != Context.break, let hit = typed.last, typed.dropLast().elementsEqual(word) else {
+			return false
+		}
+		let before = typed[typed.count - 2]
+		return hit != before && !neighbours.touching(hit, before) && neighbours.touching(hit, WordEngine.comma)
 	}
 
 	/// The one word that a space cut in two (« bon jour », « impor tant »), or stands in for a letter just above the space
-	/// bar (« pou oir » is « pouvoir »), or nil: it takes the place of the word typed and of the one before it. To ask only when a space alone parts them: a dash is there on purpose.
+	/// bar (« pou oir » is « pouvoir »), or nil: it takes the place of the word typed and of the one before it.
+	/// To ask only when a space alone parts them: a dash is there on purpose.
 	/// - Parameters:
 	///   - context: The word just typed, after the one it may belong to.
 	///   - next: As `correct` is told it.
@@ -879,6 +896,7 @@ public final class WordEngine {
 	private static let ends = Set(".,;:!?…)»\"".utf16)
 	private static let straightApostrophe: UInt16 = 0x27
 	private static let dot: UInt16 = 0x2E
+	private static let comma: UInt16 = 0x2C
 
 	private static func isApostrophe(_ c: UInt16) -> Bool { c == straightApostrophe || c == Letters.apostrophe }
 
@@ -1098,7 +1116,8 @@ public final class WordEngine {
 	/// What a word that does not exist could be: a mistake away, then two words, then two mistakes away.
 	/// - Parameter isAlone: Whether it is short and no next word tells more yet.
 	private func mistaken(
-		_ places: [Place], _ context: Context, _ typed: Units, _ shape: Shape, _ touches: [Touch]?, isAlone: Bool
+		_ places: [Place], _ context: Context, _ typed: Units, _ shape: Shape, _ touches: [Touch]?,
+		_ strays: [Stray], isAlone: Bool
 	) -> Contest {
 		let isBrief = typed.count < minLengthAccent
 		let plain = letters.fold(typed)
@@ -1107,6 +1126,7 @@ public final class WordEngine {
 		for place in places {
 			if !isAlone { compareSameLetters(place, plain, &contest) }
 			compareEdits(place, typed, shape != .lower, touches, &contest)
+			for stray in strays { compareStray(place, typed, stray, &contest) }
 			if !isBrief { compareSounds(place, plain, shape != .lower, &contest) }
 			compareSplits(place, context, typed, isGlued: false, &contest)
 			if !isBrief || isAlone { compareUnfinished(place, typed, &contest) }
@@ -1121,6 +1141,23 @@ public final class WordEngine {
 			compareDistant(place, typed, touches, shape == .lower && typed.count >= minLengthTwo ? 2 : 1, &contest)
 		}
 		return contest
+	}
+
+	/// The words with one more letter where a finger touched a key that writes none.
+	private func compareStray(_ place: Place, _ typed: Units, _ stray: Stray, _ contest: inout Contest) {
+		guard stray.at <= typed.count, let erased = letters.toLower(stray.erased) else { return }
+		let vocabulary = place.vocabulary
+		for letter in vocabulary.alphabet {
+			// An accented letter without a key of its own is held on the plain one.
+			let square = [letter, letters.fold([letter]).first.map(UInt16.init)].compactMap { $0 }
+				.compactMap { neighbours.square(from: $0, stray.x, stray.y) }.max()
+			guard let square, square <= Stray.reach else { continue }
+			guard let word = vocabulary.place(of: Units(typed[..<stray.at] + erased + [letter] + typed[stray.at...])),
+				!vocabulary.isOnlyName(vocabulary.word(word))
+			else { continue }
+			let gained = costs.strayGain - WordEngine.rounded(square * Float(costs.touchSquare))
+			add(vocabulary.word(word), vocabulary.shown(word), .edit, score(place, word) + gained, to: &contest)
+		}
 	}
 
 	/// A word whose apostrophe joins no two words: « aujourd’hiu ».
