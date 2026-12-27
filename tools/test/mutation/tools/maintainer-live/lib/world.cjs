@@ -251,4 +251,4 @@ function makeWorld(options = {}) {
 	return world;
 }
 
-module.exports = { FakeSession, compact, makeWorld };
+module.exports = { makeWorld };
