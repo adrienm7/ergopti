@@ -39,3 +39,10 @@ _A5G_Dropped() {
 	} finally Slot.Pending := Saved
 }
 Test("workflows editor: a dropped creation watch leaves nothing waiting (a5-find)", _A5G_Dropped)
+
+_A5G_NoOwnerPort() {
+	Ports := _A5H_Host().Ports.Clone()
+	Ports.Delete("owner")
+	AssertThrows(() => WorkflowEditorHost(Ports), "a host without an owner port is refused")
+}
+Test("workflows editor: ports without an owner are refused (a5-find)", _A5G_NoOwnerPort)
