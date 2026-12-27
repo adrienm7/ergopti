@@ -277,4 +277,6 @@ return {
 	"tests.unit.ai.engine.settings.choices.test_trigger_exclusions_kept",
 	"tests.unit.ai.engine.settings.choices.test_navigation_restore_cut_short",
 	"tests.unit.ai.engine.settings.choices.test_profile_delete_overtaken",
+	"tests.unit.ai.engine.remote.api_remote.test_api_remote_repeated_behaviour",
+	"tests.unit.ai.engine.remote.api_remote.test_api_remote_moments_behaviour",
 }
