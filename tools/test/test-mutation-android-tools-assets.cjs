@@ -65,7 +65,7 @@ const data = {
 	}
 };
 const box = assetsSandbox({
-	choices: { fam: true },
+	offered: [{ id: 'fam', on: true }],
 	presets: { recommended: ['fam'] },
 	families: { fam: [item('a', 'b')] },
 	data
@@ -132,9 +132,23 @@ assert.equal(
 		line('b', 'en', second)
 	].join('\n')
 );
-for (const name of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt'])
-	assert.equal(asset(name), `content of ${name}\n`);
-assert.equal(asset('families.json'), '{"fam":true}');
+for (const name of ['list', 'words', 'license'])
+	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
+// The pages of settings, each choice with its list in place of the list's name.
+const choice = (id, fallback, ...choices) => ({ id, type: 'choice', default: fallback, choices });
+assert.deepEqual(JSON.parse(asset('settings.json')), {
+	main: [
+		{
+			rows: [
+				{ id: 'sound', type: 'switch' },
+				{ id: 'height', type: 'slider', min: 1, max: 9, perMode: true },
+				choice('theme', 'dark', { id: 'dark', name: 'Dark' }),
+				choice('size', 'big', { id: 'big', name: 'Big' }),
+				choice('days', 7, { id: 7, name: 'A week' })
+			]
+		}
+	]
+});
 
 // ===================================
 // ======= 3/ Only out/ written ======

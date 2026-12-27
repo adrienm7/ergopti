@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { apkSandbox, TOOLS, APP } = require('./lib/mutation-android-tools-apk.cjs');
+const { TOUCH } = require('./lib/mutation-android-tools-data.cjs');
 const { toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
 
 const box = apkSandbox();
@@ -29,8 +30,10 @@ const inApp = at(APP);
 const PLATFORM = '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const JAVA_SOURCES = [
 	at(APP, 'src', 'keyboard', 'A.java'),
-	at('dictionary.package', 'src', 'android', 'engine', 'B.java')
+	at('dictionary.package', 'src', 'android', 'engine', 'B.java'),
+	at('dictionary.package', '_generated', 'android', 'engine', 'C.java')
 ];
+const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
 
 /** The calls of a whole build, for one key and one final name. */
 const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
@@ -50,7 +53,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			[
 				...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 				...['-classpath', `/libraries/api.jar:${platform}`, '-d', 'out/classes'],
-				...['out/gen/keyboard/R.java', ...JAVA_SOURCES]
+				...[JAVA_SOURCES[0], ...GENERATED, ...JAVA_SOURCES.slice(1)]
 			],
 			inApp
 		],
@@ -91,7 +94,20 @@ assert.deepEqual(
 );
 assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45)\n`);
 assert.deepEqual(fs.readdirSync(path.join(OUT, 'classes')), [], 'stale classes are removed');
-assert.deepEqual(fs.readdirSync(path.join(OUT, 'gen')), [], 'stale generated sources are removed');
+assert.deepEqual(
+	fs.readdirSync(path.join(OUT, 'gen'), { recursive: true }).sort(),
+	['keyboard', 'keyboard/R.java', 'keyboard/Shared.java'].map(path.normalize),
+	'stale generated sources are removed'
+);
+// The application compiles the shared data as constants, its colors opaque.
+const shared = box.read(`${APP}/out/gen/keyboard/Shared.java`);
+for (const line of [
+	'static final int KEY_WIDTH = 2;',
+	'static final int ACCENT = 0xff0a0b0c;',
+	'static final String[] FAMILIES_ID = { "fam" };',
+	'static final String[] SWITCHES = { "sound" };'
+])
+	assert.ok(shared.includes(line), `${line}\n${shared}`);
 assert.ok(!fs.existsSync(path.join(OUT, 'res', 'old.xml')), 'stale resources are removed');
 
 const staged = box.build([], { STAGE: 'beta', ANDROID_JAR: '/own/android.jar' });
@@ -175,6 +191,17 @@ box.plant('first/zipalign', `#!/bin/sh\nexit 7\n`, 0o755);
 refused([], { PATH: `${at('first')}:${at('bin')}` }, 'zipalign failed (7)');
 assert.equal(box.build([], { PATH: `${at('empty')}:${at('bin')}` }).status, 0);
 
+// Shared data that is gone ends the build before anything is compiled.
+fs.renameSync(at(TOUCH, 'shapes.json'), at(TOUCH, 'shapes.gone'));
+const gone = box.build();
+assert.equal(gone.status, 1);
+assert.match(gone.stderr, /ENOENT.*shapes\.json/);
+assert.deepEqual(
+	gone.calls.map(({ name }) => name),
+	['node', 'aapt']
+);
+fs.renameSync(at(TOUCH, 'shapes.gone'), at(TOUCH, 'shapes.json'));
+
 // A tool that cannot be started says why.
 fs.chmodSync(at('bin', 'javac'), 0o644);
 const denied = box.build();
@@ -201,6 +228,7 @@ assert.equal(required.status, 0, required.stderr);
 assert.deepEqual(JSON.parse(required.stdout), {
 	APK,
 	OUT,
+	UBUNTU_SDK: '/usr/lib/android-sdk',
 	TEST_APK: 'test.apk',
 	VERSION: { name: '1.2.3', code: 45 },
 	VERSION_NAME: '1.2.3-alpha',

@@ -41,7 +41,12 @@ const families = {
 	off: [item('o', 'off')]
 };
 const box = assetsSandbox({
-	choices: { fam: true, 'fam.own': false, famous: true, off: false },
+	offered: [
+		{ id: 'fam', on: true },
+		{ id: 'fam.own', on: false },
+		{ id: 'famous', on: true },
+		{ id: 'off', on: false }
+	],
 	presets: { recommended: ['fam.main', 'fam.own', 'famous.own', 'off'], all: [] },
 	families,
 	data
@@ -76,7 +81,10 @@ assert.equal(box.asset('hotstrings/off.tsv'), rows(['o', 'off', 0, 0]));
 // ==============================
 
 const small = assetsSandbox({
-	choices: { fam: true, off: false },
+	offered: [
+		{ id: 'fam', on: true },
+		{ id: 'off', on: false }
+	],
 	presets: { recommended: ['fam', 'off'] },
 	families: {
 		fam: [item('ab', '1', { expand: 'immediate' }), item('c𝕒', '2')],
@@ -113,7 +121,7 @@ assert.deepEqual(cases, expected);
 // =================================
 
 const empty = assetsSandbox({
-	choices: { fam: true },
+	offered: [{ id: 'fam', on: true }],
 	presets: { recommended: ['fam'] },
 	families: { fam: [item('k', '{cursor}')] },
 	data

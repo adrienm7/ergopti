@@ -12,6 +12,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'dalvik-exchange', 'zipalign', 'apksigner'];
@@ -49,6 +50,12 @@ fs.appendFileSync(process.env.TOOL_LOG, JSON.stringify({
 // keytool writes its file, so it needs the folder, and a tool's words reach the user.
 if (at >= 0) fs.writeFileSync(argv[at + 1], 'key');
 if (process.env.SAY === name) console.log(name + ' speaks');
+// aapt writes R.java of the resources it packs, in the folder of the package.
+if (name === 'aapt' && argv.includes('-J')) {
+	const gen = path.join(argv[argv.indexOf('-J') + 1], argv[argv.indexOf('--custom-package') + 1]);
+	fs.mkdirSync(gen, { recursive: true });
+	fs.writeFileSync(path.join(gen, 'R.java'), '');
+}
 if (name === 'node') fs.mkdirSync(path.join(process.env.ANDROID_SANDBOX, '${APP}', 'out', 'assets'), { recursive: true });
 if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAIL_TOOL === name) process.exit(3);
@@ -83,6 +90,8 @@ function apkSandbox() {
 	plant(`${APP}/res/values/colors.xml`, '<colors/>\n');
 	plant(`${APP}/src/keyboard/A.java`, '');
 	plant('dictionary.package/src/android/engine/B.java', '');
+	plant('dictionary.package/_generated/android/engine/C.java', '');
+	plantSharedData(plant);
 	plant(LOGO, LOGO_PARTS.join('\n'));
 	for (const name of TOOLS) plant(`bin/${name}`, fakeTool(name), 0o755);
 

@@ -13,6 +13,7 @@
 'use strict';
 
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { plantSharedData, TOUCH } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const APP = 'ergoptia.android';
@@ -82,9 +83,9 @@ const item = (trigger, output, more = {}) => ({
 
 /**
  * A sandbox with the data make-assets.mjs reads.
- * @param {object} input families.json, catalogue index and family files, layout data.
+ * @param {object} input Families offered, catalogue presets and family files, layout data.
  */
-function assetsSandbox({ choices, presets, families, data }) {
+function assetsSandbox({ offered, presets, families, data }) {
 	const box = sandbox();
 	const { plant } = box;
 	const json = (file, value) => plant(file, JSON.stringify(value));
@@ -103,9 +104,9 @@ function assetsSandbox({ choices, presets, families, data }) {
 	for (const [id, items] of Object.entries(families))
 		json(`${HOTSTRINGS}/_generated/web/catalogue/${id}-file.json`, { items });
 
-	json(`${APP}/data/families.json`, choices);
-	for (const name of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt'])
-		plant(`${APP}/data/${name}`, `content of ${name}\n`);
+	plantSharedData(plant, offered);
+	for (const name of ['list', 'words', 'license'])
+		plant(`${TOUCH}/emoji/${name}.txt`, `content of emoji ${name}\n`);
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
