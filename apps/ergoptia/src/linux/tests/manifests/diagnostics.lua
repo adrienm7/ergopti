@@ -97,4 +97,5 @@ return {
 	"tests.unit.diagnostics.bench.test_hot_path_bench",
 	"tests.unit.diagnostics.bench.test_module_graph_bench",
 	"tests.unit.diagnostics.bench.test_input_dispatch_bench",
+	"tests.unit.diagnostics.bench.test_layout_export_steps",
 }
