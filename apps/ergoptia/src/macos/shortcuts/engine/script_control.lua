@@ -1117,12 +1117,10 @@ end
 local function complete_pause_transition(transaction, ok, reason)
 	if _pause_transition ~= transaction then return end
 	_pause_transition = nil
-	if transaction.target == true then
-		if ok == true then
-			_pause_admission_fence = transaction.admission_fence
-		else
-			release_pause_admission(transaction.admission_fence)
-		end
+	-- A committed pause keeps the fence published at its acquisition. Never
+	-- record it again: a release during the commit would leave a dead token.
+	if transaction.target == true and ok ~= true then
+		release_pause_admission(transaction.admission_fence)
 	end
 	finish_physical_pause(transaction.physical_ticket, ok == true)
 	if ok ~= true then
@@ -1440,9 +1438,6 @@ request_pause_transition = function(target_paused, input_drained, admission_fenc
 			report_pause_transition_failure(target_paused, commit_reason)
 			return false
 		end
-		if target_paused then
-			_pause_admission_fence = admission_fence
-		end
 		finish_physical_pause(physical_ticket, true)
 		apply_deferred_chords()
 		return true
@@ -1453,7 +1448,7 @@ request_pause_transition = function(target_paused, input_drained, admission_fenc
 		id = _pause_transition_serial,
 		target = target_paused,
 		timer = nil,
-		admission_fence = target_paused and admission_fence or _pause_admission_fence,
+		admission_fence = _pause_admission_fence,
 		physical_ticket = physical_ticket,
 	}
 	_pause_transition = transaction
