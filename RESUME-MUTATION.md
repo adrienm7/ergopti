@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:03 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:04 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -59,7 +59,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
 - Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
-- `web-packages` pushed `f78ff2ba22` (tests, one bug fixed), not measured yet. `web-hotstring-editor`: measure at 6,800 of 10,987.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
 - At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 - `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
@@ -77,6 +76,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
 - `keyboard-linux`: **complete measure at 100 %** (7,928 mutants on 19 files, 7,644 killed, 3 invalid, 281 equivalents). Head `2b1fae29df` (dev merged, page removed) being pushed; closing measure at 3,770 of 7,928. Goes to dev after `actions-workflows-lua`.
 - `gestures-linux`: head `c3322ede07` being pushed; 18 files between 89 and 100 %, still `combo_emitter`, `mt_decoder`, `manager`.
+- `web-hotstring-editor`: survivors all handled, dev merged, `0e91f2b924` being pushed at 04:05, final measure then (about 95 % before the last tests). `web-packages` (`6136864bd8`): about 97 % on 25 files; `build-apk.cjs` and `make-assets.mjs` must be measured with the Node lane, the web tool does not see their child process.
 
 ## Branches
 
