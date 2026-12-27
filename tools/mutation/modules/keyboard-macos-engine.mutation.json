@@ -5152,14 +5152,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not _running or _shutdown_requested or _state == nil",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "Every write of _running = false or _shutdown_requested = true after init() also advances _lifecycle_epoch, which the last term of the same test compares, so a record of an ended lifecycle is refused either way."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if _lease_recovery ~= recovery or recovery.cancelled or recovery.in_flight",
 			"original": "or",
 			"replacement": "and",
@@ -5171,7 +5163,7 @@
 			"source": "if reject_stale_layout(\"layout changed before lease-input preparation\") then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "finish() has already answered through the callback on this path, which settles the transaction with a failure; the value returned after it reaches no reader."
+			"reason": "finish() has already answered this transaction on this path, and the readers of the returned value only act on a transaction that is not answered yet."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -5179,28 +5171,6 @@
 			"original": "accepted_or_err ~= true and not transaction.settled",
 			"replacement": "false",
 			"reason": "Every path of activate_lease_generation that does not return true has called finish() first, and finish() settles this transaction, so the condition never holds."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not _running or _shutdown_requested or _state == nil",
-			"original": "not _running or _shutdown_requested or _state == nil\n\t\tor _lifecycle_epoch ~= pending.epoch",
-			"replacement": "false",
-			"reason": "schedule_layout_refresh refuses an ended lifecycle by the same terms, no caller reads the answer, and both teardowns clear the pending record themselves before they return."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not final_ok or not _running or _lifecycle_epoch ~= expected_epoch",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "A lifecycle that stops running also advances _lifecycle_epoch, compared next, and a status that raised gives a phase that is not the required one, compared below, so the binding is refused either way."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_pending_layout_refresh = nil",
-			"original": "_pending_layout_refresh = nil",
-			"replacement": "do end",
-			"reason": "The record belongs to an ended lifecycle: both teardowns clear the slot themselves before they return, and meanwhile schedule_layout_refresh and every reader refuse its epoch."
 		}
 	]
 }
