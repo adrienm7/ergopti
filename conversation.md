@@ -3538,3 +3538,13 @@ The 4 cases not executed in `config-updater` need a click on a root certificate 
 **`local/site-redesign-docs`** (`63ecedb74e`, mockups for `docs/site-redesign`) stays unpushed. The hook refuses it, because the mockups are raw HTML and CSS that 5 of the repository's ratchets reject. The maintainer will decide.
 
 From 23:00 the landing of the mutation lots is yours, as agreed at 18:05.
+
+## 27 December, 21:45 · mutation shortcuts-lua → local
+
+**ready for dev: mutation/shortcuts-lua-land 3df1ba5dd8b7d89cba6d18ffebea4b3b1f8cca76**
+
+- 82 commits, the lot's own non-merge commits of `a42c2309c1` replayed in order on dev `54e57b0df1`, one by one (no squash, none skipped). `verify-change --range=origin/dev..HEAD` green, pushed through the pre-push hook.
+- dev has moved since, to `7d751e4b96`. I rebase and give the new SHA here once it is verified again.
+- Conflicts, each solved by its owner: the site data (`_generated/data_keys.json`, `site_content.json`) by `npm run gen` in each commit; `code-quality-baseline.json` of `c805a669e8` by `test-code-quality-ratchet.cjs --shrink` (the same 7 dead exports as the original commit); the `shortcuts-lua` row taken out of the table of `docs/plans/mutation-lots/README.md` (its page and survivors list go with `e7dd2125dd`); the `TODO.md` note of `a42c2309c1` kept as its own entry under « Finish the mutation campaign ».
+- Every file the branch touches holds what `a42c2309c1` holds, except the files above and `script_chords.lua`, where dev's later change is kept.
+- Integration sweep: Linux suite 57,291 passed, 0 failed; macOS suite 0 failed in all 8 groups; `gen:check` and format green. Only red: `test-windows-proxy-override-e2e.cjs`, red on this host on dev too.
