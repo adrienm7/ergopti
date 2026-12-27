@@ -159,24 +159,18 @@ public abstract class Bench {
 	@org.junit.After
 	public void noRelease() throws Exception {
 		brought();
-		for (String name : new String[] { "running", "waiting" }) ((java.util.Map<?, ?>) kept(name)).clear();
-		java.lang.reflect.Field tries = Languages.class.getDeclaredField("tries");
-		tries.setAccessible(true);
-		tries.setInt(null, 0);
+		for (Downloads d : new Downloads[] { Languages.FILES, EmojiStyle.FILES }) {
+			d.running.clear();
+			d.waiting.clear();
+			d.tries = 0;
+		}
 		Web.net = usual;
-		Languages.list = null;
-	}
-
-	/** What the languages keep from one keyboard to the next. */
-	private static Object kept(String name) throws Exception {
-		java.lang.reflect.Field f = Languages.class.getDeclaredField(name);
-		f.setAccessible(true);
-		return f.get(null);
+		Languages.list = EmojiStyle.list = null;
 	}
 
 	/** Waits for the thread that brings the words to have nothing left. */
 	private static void brought() throws Exception {
-		((java.util.concurrent.ExecutorService) kept("ONE")).submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
+		Downloads.ONE.submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
 	}
 
 	/** The file a release publishes for a language. */
@@ -316,7 +310,7 @@ public abstract class Bench {
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();
-		} while (!((java.util.Map<?, ?>) kept("running")).isEmpty());
+		} while (!Languages.FILES.running.isEmpty() || !EmojiStyle.FILES.running.isEmpty());
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 		ShadowLooper.idleMainLooper();
 	}

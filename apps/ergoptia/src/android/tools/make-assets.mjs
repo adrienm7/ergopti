@@ -323,6 +323,21 @@ function downloads() {
 	);
 }
 
+/**
+ * The styles of emojis: where the fonts are, then the name, the size, the SHA-256, the title, the author and the share of
+ * each. They stay in one release of their own, which every version of the app asks: they change once a year.
+ */
+function styles() {
+	const folder = feature('touch-keyboard/catalog/common/emoji');
+	const { release, sets } = JSON.parse(read(path.join(folder, 'styles.json')));
+	const place = RELEASES.replace('{tag}', release).replace('{asset}', '');
+	const lines = sets.map((set) =>
+		[set.id, set.file, set.bytes, set.sha256, set.name, set.credit, set.share].join('\t')
+	);
+	fs.writeFileSync(path.join(ASSETS, 'emoji-styles.tsv'), `${[place, ...lines].join('\n')}\n`);
+	fs.copyFileSync(path.join(folder, 'styles.webp'), path.join(ASSETS, 'emoji-styles.webp'));
+}
+
 /** The letters a word may hold, and the numbers the engine decides with. */
 function rules() {
 	for (const file of ['common/charset.txt', 'languages/context.toml'])
@@ -407,4 +422,5 @@ for (const name of ['list', 'words', 'license'])
 		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
 		path.join(ASSETS, `emoji-${name}.txt`)
 	);
+styles();
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

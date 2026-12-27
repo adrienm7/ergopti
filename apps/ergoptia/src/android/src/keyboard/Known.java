@@ -185,6 +185,8 @@ final class Known {
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		// A style this version does not know is drawn by the phone.
+		put(TEXT, EmojiStyle.STYLE);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(number(0, Memes.MOST), Memes.COUNT);
 		put(TONED, EmojiUses.TONES);

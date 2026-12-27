@@ -111,6 +111,12 @@ public class Clavier
 				drawing.refresh(true);
 			}
 		};
+		EmojiStyle.arrived = new Runnable() {
+			public void run() {
+				restyled();
+			}
+		};
+		EmojiStyle.sync(this);
 		reread();
 		battery = new Sparing(this);
 		drawing = new Drawn(this);
@@ -125,7 +131,7 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
-		Languages.arrived = null;
+		Languages.arrived = EmojiStyle.arrived = null;
 		Speller.ends(this);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
@@ -155,6 +161,10 @@ public class Clavier
 			if (Drawn.ON.equals(key) && view != null) drawable();
 			if (key == null || key.startsWith("clip")) clips.save();
 			if (key == null || key.equals(ClipLimits.TYPED)) typed.tidy();
+			if (key == null || key.equals(EmojiStyle.STYLE)) {
+				EmojiStyle.sync(this);
+				restyled();
+			}
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
 				named.refresh(true);
 				drawing.disown();
@@ -2370,6 +2380,14 @@ public class Clavier
 	@Override
 	public Predictor words() {
 		return words;
+	}
+
+	/** The emojis are drawn another way: the keys, the bar and the page of emojis follow. */
+	private void restyled() {
+		if (view == null) return;
+		EmojiStyle.open(this);
+		view.invalidate();
+		if (list instanceof Emojis) ((Emojis) list).restyled();
 	}
 
 	/** Reads the dictionaries again, for the languages the user chose. */

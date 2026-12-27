@@ -65,6 +65,7 @@ final class EmojiRows extends BaseAdapter {
 
 		void show(Emoji e, String written) {
 			emoji = e;
+			setTypeface(EmojiStyle.of(written));
 			setText(written);
 			setContentDescription(e.named(written));
 		}

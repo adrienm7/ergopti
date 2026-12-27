@@ -1422,6 +1422,11 @@
 					{
 						"type": "slot",
 						"slot": "themes"
+					},
+					{
+						"type": "slot",
+						"slot": "emojiStyle",
+						"platforms": ["android"]
 					}
 				]
 			},

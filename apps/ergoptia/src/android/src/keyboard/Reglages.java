@@ -116,7 +116,8 @@ public final class Reglages
 		MICRO = 3,
 		LAYOUT = 4,
 		SAVE = 5,
-		RESTORE = 6;
+		RESTORE = 6,
+		EMOJIS = 7;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -376,7 +377,7 @@ public final class Reglages
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
-		Languages.changed = null;
+		Languages.changed = EmojiStyle.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
@@ -1832,6 +1833,15 @@ public final class Reglages
 		else if (slot.equals("clipForget")) new ClipSafe(this, ui, again).sensitive();
 		else if (slot.equals("typedForget")) new ClipSafe(this, ui, again).typed();
 		else if (slot.equals("memes")) new MemesPage(this, ui, again).rows();
+		else if (slot.equals("emojiStyle")) new EmojiStyles(
+			ui,
+			new Act() {
+				void run() {
+					startActivityForResult(document("*/*"), EMOJIS);
+				}
+			},
+			again
+		);
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
@@ -2256,7 +2266,14 @@ public final class Reglages
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
-			else if (q == RESTORE) {
+			else if (q == EMOJIS) {
+				InputStream in = open(d.getData());
+				try {
+					EmojiStyle.keep(this, in);
+				} finally {
+					in.close();
+				}
+			} else if (q == RESTORE) {
 				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
 				ui.say(
 					"Réglages importés" +
@@ -2317,6 +2334,7 @@ public final class Reglages
 		super.onResume();
 		prefs.registerOnSharedPreferenceChangeListener(this);
 		Languages.sync(this);
+		EmojiStyle.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);

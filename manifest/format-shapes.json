@@ -6465,6 +6465,23 @@
 				"*.workflows_max": ["number"],
 				"*[]": ["string"]
 			}
+		},
+		"touch-keyboard-emoji-styles": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"release": ["string"],
+				"sets": ["list"],
+				"sets[]": ["table"],
+				"sets[].bytes": ["number"],
+				"sets[].credit": ["string"],
+				"sets[].file": ["string"],
+				"sets[].id": ["string"],
+				"sets[].license": ["string"],
+				"sets[].name": ["string"],
+				"sets[].sha256": ["string"],
+				"sets[].share": ["number"]
+			}
 		}
 	}
 }
