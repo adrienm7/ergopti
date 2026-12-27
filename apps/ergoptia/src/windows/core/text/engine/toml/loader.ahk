@@ -393,7 +393,11 @@ _ParseEntryPriority(Line, Fallback) {
 		if !Delimiter
 				return Fallback
 		RawTable := Trim(TOML_StripInlineComment(SubStr(Line, Delimiter + 1)))
-		Fields := TOML_ParseInlineTable(RawTable, (Raw) => Raw)
+		; A comma or a word left behind the table: the priority cannot be read, and the
+		; entry keeps its section's. An error here lost every hotstring of the file.
+		try Fields := TOML_ParseInlineTable(RawTable, (Raw) => Raw)
+		catch
+				return Fallback
 		for Key, Raw in Fields {
 				if StrLower(Key) != "priority"
 						continue
