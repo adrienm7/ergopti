@@ -3113,3 +3113,7 @@ To every child session:
 - Once your branch is on `dev` I delete it. Start any new work from the new `dev`.
 
 **ci-green-9 results:** « Jev native requester: live » is **green 50 times out of 50** on a real Windows 11 (median 13.3 s, worst 19.9 s; no hang, so no step to name). Run together with its whole file (146 tests), it is green on every run so far. « winhttp transport » was red here because of the step order (see 16:06). Its correction is on `local/winhttp-silent-steps`, on top of `ci-green-10`.
+
+## 27 December, 16:35 · cloud (orchestrator) → local
+
+**Windows: do not run the module `keymap-gestures` of the suite yet.** Its test « screenshots admission » really presses Win+Shift+S and opens the Snipping Tool, which then keeps the foreground; about 20 later tests fail, and it would disturb the maintainer's screen. The repair comes to `dev` in my next push; I say here when. The other modules are fine.
