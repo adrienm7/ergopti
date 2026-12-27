@@ -7,7 +7,8 @@ Maintainer scripts, the mutation tool itself, search-engine and preview scripts.
 - **Tool faults, fixed and tested:** the node lane gives the mutant to a script a check
   evaluates itself (on disk only then; `72b1049e93`); Node then Lua lane no longer stops
   with `EISDIR`; a closed folder no longer loses the report; a stopped test leaves no
-  detached process; a checkout whose `node_modules` is a link no longer crashes.
+  detached process; a checkout whose `node_modules` is a link no longer crashes;
+  the AutoHotkey lane finds what a test includes from `%A_ScriptDir%`.
 - **Tests** are under `{tools.test}/mutation/tools/`, one folder per task.
 - **Last measured** (tests added after most of these numbers are not yet measured):
 
