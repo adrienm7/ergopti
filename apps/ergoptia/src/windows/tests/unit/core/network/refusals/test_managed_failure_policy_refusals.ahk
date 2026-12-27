@@ -1,4 +1,4 @@
-﻿; tests/unit/core/network/adapters/test_managed_failure_policy_refusals.ahk
+﻿; tests/unit/core/network/refusals/test_managed_failure_policy_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Managed Network Policy Refusal Tests
@@ -105,6 +105,13 @@ _TMFP_Damaged(Path, Value?) {
 	return Policy
 }
 
+; A helper, so the closure reads a parameter: a for variable is unset inside one,
+; and the throw that follows would pass for the refusal.
+_TMFP_MissingPartIsRefused(Path, Index) {
+	Damaged := _TMFP_Damaged(Path)
+	AssertThrows(() => ManagedNetworkFailureContract(Damaged), "missing part " . Index)
+}
+
 _TMFP_DamagedPolicyIsRefused() {
 	AssertTrue(IsObject(ManagedNetworkFailureContract(_TMFP_Policy())), "the sample itself is accepted")
 	Rows := [
@@ -143,7 +150,7 @@ _TMFP_DamagedPolicyIsRefused() {
 		["kinds"], ["default_cause"], ["actions", "open", "label_key"], ["actions", "open", "requires"],
 		["causes", "proxy", "message_key"], ["causes", "proxy", "actions"], ["causes", "proxy", "kind"],
 		["rules", 1, "id"], ["rules", 1, "cause"], ["rules", 1, "when"]]
-		AssertThrows(() => ManagedNetworkFailureContract(_TMFP_Damaged(Path)), "missing part " . A_Index)
+		_TMFP_MissingPartIsRefused(Path, A_Index)
 	AssertThrows(() => ManagedNetworkFailureContract("policy"), "no policy at all")
 }
 Test("managed failure policy: a damaged policy is refused at load", _TMFP_DamagedPolicyIsRefused)
