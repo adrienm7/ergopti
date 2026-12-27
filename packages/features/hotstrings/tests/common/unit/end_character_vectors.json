@@ -1,41 +1,149 @@
 {
-	"_comment": "End-character vectors for the French punctuation ':' and ';' (maintainer decision HCD-2, 2026-11-21). A bare ':' or ';' ends a trigger on the three OS, and the no-break space (U+202F or U+00A0) the Ergopti layout types before them is looked past and replaced with the trigger. Replayed by the shared engine (linux/tests/unit/hotstrings/engine/engine/test_shared_hotstring_engine.lua), the Windows matcher (windows/tests/unit/hotstrings/engine/engine/test_end_character_vectors.ahk) and the macOS expander (macos/tests/unit/hotstrings/engine/expander/terminators/test_end_character_vectors.lua). Each vector registers `mappings` (absent flags are false), types `typed` one character at a time, ' ', ':' and ';' being end characters, and states whether the last character fires; `backspace_count` counts the codepoints the expansion replaces: the trigger, the stripped space and the end character.",
+	"_comment": "End-character vectors for the French punctuation ':' and ';' (maintainer decision HCD-2, 2026-11-21). A bare ':' or ';' ends a trigger on the three OS, and the no-break space (U+202F or U+00A0) the Ergopti layout types before them is looked past and replaced with the trigger, then typed back before the sign (`screen`): it is the French space, which the output keeps (decision of the orchestrator on 2026-12-27, « the most useful wins », to be reviewed by the maintainer; the web engine already did so, the computers erased it). Replayed by the shared engine (linux/tests/unit/hotstrings/engine/engine/test_shared_hotstring_engine.lua), the Windows matcher (windows/tests/unit/hotstrings/engine/engine/test_end_character_vectors.ahk) and the macOS expander (macos/tests/unit/hotstrings/engine/expander/terminators/test_end_character_vectors.lua). Each vector registers `mappings` (absent flags are false), types `typed` one character at a time, ' ', ':' and ';' being end characters, and states whether the last character fires; `backspace_count` counts the codepoints the expansion replaces: the trigger, the stripped space and the end character. `screen` is what the line reads once the edit is made; the shared core's hotstring prototype asserts it, and `typed_back` holds the question and exclamation marks, whose narrow no-break space French typography also types, for them alone until the older copies are replaced.",
 	"vectors": [
 		{
 			"id": "bare_colon_ends_a_trigger",
-			"mappings": [{ "trigger": "ab", "replacement": "cd" }],
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
 			"typed": ["a", "b", ":"],
-			"expected": { "fires": true, "replacement": "cd", "backspace_count": 3 }
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 3,
+				"screen": "cd:"
+			}
 		},
 		{
 			"id": "bare_semicolon_ends_a_trigger",
-			"mappings": [{ "trigger": "ab", "replacement": "cd" }],
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
 			"typed": ["a", "b", ";"],
-			"expected": { "fires": true, "replacement": "cd", "backspace_count": 3 }
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 3,
+				"screen": "cd;"
+			}
 		},
 		{
 			"id": "narrow_no_break_space_before_colon_is_replaced",
-			"mappings": [{ "trigger": "ab", "replacement": "cd" }],
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
 			"typed": ["a", "b", " ", ":"],
-			"expected": { "fires": true, "replacement": "cd", "backspace_count": 4 }
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 4,
+				"screen": "cd :"
+			}
 		},
 		{
 			"id": "no_break_space_before_semicolon_is_replaced",
-			"mappings": [{ "trigger": "ab", "replacement": "cd" }],
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
 			"typed": ["a", "b", " ", ";"],
-			"expected": { "fires": true, "replacement": "cd", "backspace_count": 4 }
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 4,
+				"screen": "cd ;"
+			}
 		},
 		{
 			"id": "colon_after_other_text_fires_nothing",
-			"mappings": [{ "trigger": "ab", "replacement": "cd" }],
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
 			"typed": ["x", "y", ":"],
-			"expected": { "fires": false }
+			"expected": {
+				"fires": false
+			}
 		},
 		{
 			"id": "auto_trigger_ending_in_colon_fires_on_its_colon",
-			"mappings": [{ "trigger": "todo:", "replacement": "TODO:", "auto_expand": true }],
+			"mappings": [
+				{
+					"trigger": "todo:",
+					"replacement": "TODO:",
+					"auto_expand": true
+				}
+			],
 			"typed": ["t", "o", "d", "o", ":"],
-			"expected": { "fires": true, "replacement": "TODO:", "backspace_count": 5 }
+			"expected": {
+				"fires": true,
+				"replacement": "TODO:",
+				"backspace_count": 5,
+				"screen": "TODO:"
+			}
+		}
+	],
+	"typed_back": [
+		{
+			"id": "narrow_no_break_space_before_question_mark_is_typed_back",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
+			"typed": ["a", "b", " ", "?"],
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 4,
+				"screen": "cd ?"
+			}
+		},
+		{
+			"id": "narrow_no_break_space_before_exclamation_mark_is_typed_back",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
+			"typed": ["a", "b", " ", "!"],
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 4,
+				"screen": "cd !"
+			}
+		},
+		{
+			"id": "bare_question_mark_ends_a_trigger",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd"
+				}
+			],
+			"typed": ["a", "b", "?"],
+			"expected": {
+				"fires": true,
+				"replacement": "cd",
+				"backspace_count": 3,
+				"screen": "cd?"
+			}
 		}
 	]
 }
