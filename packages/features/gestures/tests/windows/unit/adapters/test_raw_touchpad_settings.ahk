@@ -119,6 +119,17 @@ _RTS_ExpectOneReportEach(Slot, Lines) {
 }
 Test("raw touchpad: an unusable mode or step is reported once (raw-touchpad)", _RTS_UnusableSettingsAreReportedOnce)
 
+_RTS_AStepMustBeANumber() {
+	Slot := _RTS_Slot()
+	_RTS_With(_RTS_Settings(Slot, "x1", "far"), _RTS_ExpectNoNumber.Bind(Slot))
+}
+_RTS_ExpectNoNumber(Slot, Lines) {
+	AssertEqual("", GestureCoerceSensitivity("far"), "a word is no step")
+	AssertEqual("", GestureSlotSensitivity(Slot), "so the slot has none")
+	AssertEqual(1, _RTS_Count(Lines, "gestures.sensitivities." . Slot . " = 'far' is unusable"), "and it is reported")
+}
+Test("raw touchpad: a step that is not a number is refused (raw-touchpad)", _RTS_AStepMustBeANumber)
+
 
 
 
@@ -135,10 +146,14 @@ class _RTS_Writer {
 		this.answer := Answer
 		this.writes := 0
 		this.notices := 0
+		this.saved := []
 	}
 
 	Write(Path, Updates) {
 		this.writes += 1
+		for Update in Updates
+			this.saved.Push(Update.Section . " " . Update.Key
+				. (Update.HasOwnProp("Value") ? " = " . Update.Value : " removed"))
 		return this.answer
 	}
 
@@ -166,6 +181,9 @@ _RTS_ExpectModeSaved(Slot, Lines) {
 		AssertEqual(1, _RTS_Count(Lines, "Gesture modes." . Slot . " -> " . Mode . "."), "and logged")
 	}
 	AssertEqual(2, Writer.writes, "one write each")
+	; « incremental » is this slot's default: saving it removes the override.
+	AssertEqual("gestures.modes " . Slot . " removed", Writer.saved[1], "the slot's mode in its table")
+	AssertEqual("gestures.modes " . Slot . " = x1", Writer.saved[2], "under the slot's name")
 }
 Test("raw touchpad: choosing a slot's mode saves it (raw-touchpad)", _RTS_ModeIsSaved)
 
@@ -180,6 +198,7 @@ _RTS_ExpectStepSaved(Slot, Lines) {
 	AssertEqual(true, _RTS_Set(Writer, GestureSetSlotSensitivity, Slot, "8"), "saved")
 	AssertEqual(8, Features["gestures"]["sensitivities"][Slot], "and live")
 	AssertEqual(1, _RTS_Count(Lines, "Gesture sensitivities." . Slot . " -> 8."), "and logged")
+	AssertEqual("gestures.sensitivities " . Slot . " = 8", Writer.saved[1], "the slot's step in its table")
 }
 Test("raw touchpad: choosing a slot's step saves it (raw-touchpad)", _RTS_StepIsSaved)
 

@@ -85,6 +85,17 @@ _TRR_BackupReadsBackInTableOrder() {
 Test("touchpad registry: a backup reads back in the table's order (touchpad-backup-text)",
 	_TRR_BackupReadsBackInTableOrder)
 
+; The first line of both files is what an earlier release wrote: a format name
+; and its version, never empty.
+_TRR_FilesNameTheirFormat() {
+	AssertTrue(RegExMatch(TouchpadRegistryBackupHeader(), "^\S+-touchpad-registry-backup 1$"),
+		"the backup's format line")
+	AssertTrue(RegExMatch(TouchpadRegistryPrivateHeader(), "^\S+-touchpad-private-key 1$"),
+		"the private key's format line")
+}
+Test("touchpad registry: each file starts with its format and version (touchpad-backup-text)",
+	_TRR_FilesNameTheirFormat)
+
 _TRR_DoubtfulBackupsAreRefused() {
 	Header := "the backup header is not " . TouchpadRegistryBackupHeader()
 	AssertEqual(Header, _TRR_Refusal(""), "empty")
