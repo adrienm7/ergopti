@@ -23,12 +23,6 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_typing/table.js	451	comparison	>	>=	an empty part has no km entry and is filtered out by the undefined filter
 {lab.ui}/metrics_typing/table.js	479	string	'2000'	''	an empty default parses to NaN, which the || 2000 turns into the same 2000
 {lab.ui}/metrics_typing/table.js	487	string	'mods'	''	modifier names built from MODIFIER_ORDER hold no control character, so the text-tab filter drops nothing
-{lab.ui}/metrics_typing/table.js	515	number	0	1	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
-{lab.ui}/metrics_typing/table.js	516	return	cp < 32 || cp === 127 || cp === 0xfeff	undefined	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
-{lab.ui}/metrics_typing/table.js	516	logic	||	&&	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
-{lab.ui}/metrics_typing/table.js	516	logic	||	&&	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
-{lab.ui}/metrics_typing/table.js	516	number	0xfeff	65280	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
-{lab.ui}/metrics_typing/table.js	518	condition	has_ctrl	false	plain tokens reaching this filter never hold a control character (c keys are screened whole, sc/kc names are control-key names), so it never fires
 {lab.ui}/metrics_typing/table.js	527	number	0	1	the errors counter of a character is never copied into a table row
 {lab.ui}/metrics_typing/table.js	537	arithmetic	+=	-=	the errors counter of a character is never copied into a table row
 {lab.ui}/metrics_typing/table.js	537	logic	||	&&	the errors counter of a character is never copied into a table row
