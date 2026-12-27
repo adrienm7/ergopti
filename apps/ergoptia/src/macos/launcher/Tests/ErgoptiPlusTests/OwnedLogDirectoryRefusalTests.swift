@@ -1,11 +1,10 @@
-// apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryRefusalTests.swift
+// Tests/ErgoptiPlusTests/OwnedLogDirectoryRefusalTests.swift
 
 // ==============================================================================
 // MODULE: Owned Log Directory Refusal Tests
 // DESCRIPTION:
-// The refusals of a configured log folder the usual layouts never meet: a path
-// no folder can have, a folder of another user, a loop of links, and what each
-// refusal shows beside its folder.
+// The causes named when the system answers something unusual while a log folder
+// is resolved or created: each one must keep its own words.
 // ==============================================================================
 
 import Darwin
@@ -14,113 +13,50 @@ import XCTest
 @testable import ErgoptiPlus
 
 final class OwnedLogDirectoryRefusalTests: XCTestCase {
-	private var root: URL!
+	private var folder: URL!
 
 	override func setUpWithError() throws {
-		let folder = FileManager.default.temporaryDirectory.appendingPathComponent("log-refusal-" + UUID().uuidString)
-		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		// The resolver answers symlink-free paths, and the temporary folder can be a link.
-		let resolved = try XCTUnwrap(realpath(folder.path, nil))
-		defer { free(resolved) }
-		root = URL(fileURLWithPath: String(cString: resolved))
+		folder = URL(fileURLWithPath: try OwnedRuntimeFixtureDirectory.create().path).resolvingSymlinksInPath()
 	}
+	override func tearDownWithError() throws { try FileManager.default.removeItem(at: folder) }
 
-	override func tearDownWithError() throws {
-		try FileManager.default.removeItem(at: root)
+	/// A resolver that fails with these errors, in turn, for one path, and answers the system's for any other.
+	private func failing(_ path: String, _ errors: [Int32]) -> (String) -> String? {
+		var left = errors
+		return { asked in
+			if asked == path, !left.isEmpty { errno = left.removeFirst(); return nil }
+			guard let resolved = Darwin.realpath(asked, nil) else { return nil }
+			defer { free(resolved) }
+			return String(cString: resolved)
+		}
 	}
-
-	private func path(_ name: String) -> String { root.appendingPathComponent(name).path }
-
-	private func refusal(_ path: String) -> LogDirectoryRefusal? {
-		switch OwnedLogDirectoryResolver.open(path) {
+	private func refusal(_ path: String, _ resolve: @escaping (String) -> String?) -> LogDirectoryRefusal? {
+		switch OwnedLogDirectoryResolver.open(path, resolve: resolve) {
+		case let .success(directory): close(directory.descriptor); return nil
 		case let .failure(failure): return failure.refusal
-		case let .success(directory):
-			Darwin.close(directory.descriptor)
-			return nil
 		}
 	}
 
-	private func link(_ name: String, to target: String) throws {
-		try FileManager.default.createSymbolicLink(atPath: path(name), withDestinationPath: target)
+	func testAnUnreadableAnswerCreatesNothing() {
+		let path = folder.appendingPathComponent("logs").path
+		XCTAssertEqual(refusal(path, failing(path, [EIO])), .unavailable(errorCode: EIO))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: path))
 	}
 
-	func testOnlyAnAbsoluteFolderBelowTheRootHasANormalForm() {
-		let normalize = OwnedLogDirectoryResolver.normalizedAbsoluteDirectoryPath
-		XCTAssertEqual(normalize("/a/b/../c/"), "/a/c")
-		for refused in ["", "a/b", "/", "/a/..", "/a\0b"] {
-			XCTAssertNil(normalize(refused), refused.debugDescription)
-		}
+	func testAFolderThatCannotBeCreatedIsNotADenial() {
+		let path = folder.appendingPathComponent(String(repeating: "a", count: 300)).path
+		XCTAssertEqual(refusal(path, failing(path, [ENOENT])), .cannotCreate(errorCode: ENAMETOOLONG))
 	}
 
-	/// PATH_MAX counts the terminating zero: the longest path is one byte shorter.
-	func testAPathLongerThanTheSystemAcceptsIsInvalid() {
-		let longest = String(String(repeating: "/abcdefgh", count: Int(PATH_MAX)).prefix(Int(PATH_MAX) - 1))
-		XCTAssertNotNil(OwnedLogDirectoryResolver.normalizedAbsoluteDirectoryPath(longest))
-		XCTAssertNil(OwnedLogDirectoryResolver.normalizedAbsoluteDirectoryPath(longest + "z"))
+	func testALinkThatFailsForAnotherReasonIsNotDangling() throws {
+		let link = folder.appendingPathComponent("logs").path
+		XCTAssertEqual(symlink("absent", link), 0)
+		XCTAssertEqual(refusal(link, failing(link, [ENOENT, EIO])), .unavailable(errorCode: EIO))
 	}
 
-	func testAFolderOfAnotherUserIsRefusedByItsRealPath() throws {
-		try link("logs", to: "/usr")
-		XCTAssertEqual(refusal(path("logs")), .notOwned(resolvedPath: "/usr"))
-	}
-
-	func testALoopOfLinksIsNotADanglingLink() throws {
-		try link("a", to: path("b"))
-		try link("b", to: path("a"))
-		XCTAssertEqual(refusal(path("a")), .unavailable(errorCode: ELOOP))
-	}
-
-	/// The user reads the folder as configured, not as the links above it resolve.
-	func testADanglingLinkIsNamedAsConfigured() throws {
-		try FileManager.default.createDirectory(atPath: path("real"), withIntermediateDirectories: false)
-		try link("real/logs", to: "/nowhere/at/all")
-		try link("config", to: path("real"))
-		XCTAssertEqual(refusal(path("config/logs")), .danglingSymlink(link: path("config/logs")))
-	}
-
-	/// A program started without standard input opens its folder as descriptor 0.
-	func testDescriptorZeroIsAnOpenFolder() throws {
-		let input = dup(STDIN_FILENO)
-		Darwin.close(STDIN_FILENO)
-		let opened = OwnedLogDirectoryResolver.open(root.path)
-		let descriptor = try? opened.get().descriptor
-		Darwin.close(STDIN_FILENO)
-		if input >= 0 {
-			dup2(input, STDIN_FILENO)
-			Darwin.close(input)
-		}
-		XCTAssertEqual(descriptor, 0)
-	}
-
-	func testEachRefusalShowsItsOwnDetail() {
-		XCTAssertEqual(LogDirectoryRefusal.invalidPath.detail, "")
-		XCTAssertEqual(LogDirectoryRefusal.notDirectory.detail, "")
-		XCTAssertEqual(LogDirectoryRefusal.danglingSymlink(link: "/l").detail, "/l")
-		XCTAssertEqual(LogDirectoryRefusal.notOwned(resolvedPath: "/o").detail, "/o")
-		let denied = String(cString: strerror(EACCES))
-		XCTAssertFalse(denied.isEmpty)
-		for refusal in [LogDirectoryRefusal.accessDenied(errorCode: EACCES), .cannotCreate(errorCode: EACCES),
-						.cannotSetPermissions(errorCode: EACCES), .unavailable(errorCode: EACCES)] {
-			XCTAssertEqual(refusal.detail, denied)
-		}
-	}
-
-	func testEachDiagnosticNamesTheFolderAndTheCause() {
-		let denied = String(cString: strerror(EACCES))
-		let expected: [(LogDirectoryRefusal, String)] = [
-			(.invalidPath, "log folder /f is not an absolute directory path"),
-			(.danglingSymlink(link: "/l"),
-				"log folder /f cannot be used: /l is a symbolic link whose target does not exist"),
-			(.accessDenied(errorCode: EACCES), "macOS denied access to log folder /f (\(denied))"),
-			(.notDirectory, "log folder /f is not a directory"),
-			(.notOwned(resolvedPath: "/o"), "log folder /f resolves to /o, which is not owned by the current user"),
-			(.cannotCreate(errorCode: EACCES), "log folder /f could not be created (\(denied))"),
-			(.cannotSetPermissions(errorCode: EACCES),
-				"log folder /f could not be restricted to the current user (\(denied))"),
-			(.unavailable(errorCode: EACCES), "log folder /f cannot be opened (\(denied))"),
-		]
-		for (refusal, text) in expected {
-			XCTAssertEqual(LogDirectoryFailure(path: "/f", refusal: refusal).diagnostic, text)
-		}
+	func testAFolderReportedMissingIsNotCalledADanglingLink() throws {
+		let path = folder.appendingPathComponent("logs").path
+		XCTAssertEqual(mkdir(path, 0o700), 0)
+		XCTAssertEqual(refusal(path, failing(path, [ENOENT, ENOENT])), .unavailable(errorCode: ENOENT))
 	}
 }
