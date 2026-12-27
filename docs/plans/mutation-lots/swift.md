@@ -42,7 +42,8 @@ run it again alone.
 - [ ] Check for updates.
 - [ ] Type with tap-holds, quit the application and kill it once while a key is
       held: no key stays stuck and the keyboard stays usable (remap guardian).
-- [ ] Start and stop the local AI server.
+- [ ] Start and stop the local AI server, then ask it for several completions in a
+      row: none ends with a protocol error.
 - [ ] `"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" --request-virtual-hid-daemon-report`
       ends with 0 and a line; canceled, it ends with 1; `ls /private/tmp/.ergopti-vhd-report-*`
       finds nothing afterwards in both cases.
@@ -63,6 +64,33 @@ run it again alone.
 | `2d21731145`               | « dangling link » shown for the log folder                |
 | `0709cb4328`               | a verified helper refused now and then                    |
 | `398e7e52f3`               | a password prompt after the report was canceled           |
+
+## Second pass (27 December)
+
+Tests only, in new files under `Tests/ErgoptiPlusTests/`, pushed on
+`mutation/swift-end`, then one repair seen red first:
+`ManagedOllamaConnection.line` refused a line within its limit when a read
+stopped between CR and LF (Linux and Windows parse no chunk by hand).
+A full run is under way on the head that holds them; its score replaces the one
+below. To start it again, in a worktree of `mutation/swift-lane` with the
+launcher folder of `mutation/swift-end`:
+
+    node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=4 --report=<outside the checkout>.json
+
+Lane faults met, to repair on `mutation/swift-lane`:
+
+- The test package may fail to compile with « 'stat' has no member
+  'st_mtimespec' », depending on how many test files there are. Declaring the two
+  names of `module/NativeFieldNames.swift` again in
+  `test-support/NativeTestNames.swift` cures it (done in the measuring worktree
+  only).
+- The lane stands on a dev older than the moves of `tools/lib`: it does not load
+  over a current checkout.
+
+To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
+before the first guard seems to be reported as a refusal; a request of about
+12 MB to `OwnedProgramWorker` takes minutes, its line decoder reading the whole
+buffer again after each 4 KB.
 
 ## Lane, configuration, command
 
