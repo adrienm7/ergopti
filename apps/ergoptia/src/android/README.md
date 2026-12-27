@@ -99,7 +99,8 @@ it fails when the keyboard no longer does what a caption of the site says.
 `.github/workflows/android-emulator.yml` types on emulated phones, from the oldest Android the app accepts to the newest.
 `tests/device` is a probe that runs inside the keyboard's process: `tools/type-on-systems.cjs` asks it for the insets,
 the views and the places of the keys, with gestures and with three buttons, upright and on the side, and fails when a key
-lies under the bar of Android. `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
+lies under the bar of Android. `tools/type-with-keyboard.cjs` types with a hardware keyboard, by the kernel of the
+phone, so with the scan codes and the times a Bluetooth one gives. `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
 `tools/type-in-fields.cjs` in the fields of real applications.
 
 `tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run
