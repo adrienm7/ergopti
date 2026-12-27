@@ -166,8 +166,15 @@ class SigningChecks(SigningCase):
                 self.owner.chmod(0o755)
             return module
 
+        info = self.owner.lstat()
+        stamp = (info.st_dev, info.st_ino, info.st_uid, info.st_mode)
+        # The sink alone: a later capture would refuse the changed owner too.
         with patch.object(BUILD, "_load", loading):
-            self.assertEqual(self.code_of_construction()[0], "identity_changed")
+            with self.assertRaises(BUILD.BASE.NativeBuildError) as caught:
+                BUILD._SigningSink(
+                    REPOSITORY, self.owner, time.monotonic() + 120, stamp, None, None, None
+                )
+        self.assertEqual(caught.exception.code, "identity_changed")
 
     def test_a_comparator_snapshot_of_another_path_is_never_loaded(self):
         snapshot = BUILD.snapshot_inputs
@@ -232,6 +239,24 @@ class SigningChecks(SigningCase):
         (self.base / "linked").symlink_to(self.base / "real")
         self.public_leaf = self.base / "linked/inner/leaf.cer"
         self.refused("signing_credentials")
+        self.assertEqual(self.calls, [])
+
+    def test_a_folder_linked_after_the_certificate_was_read_is_a_credential_refusal(self):
+        folder = self.base / "certificates"
+        put(folder / "leaf.cer", self.public_leaf.read_bytes(), 0o644)
+        self.public_leaf = folder / "leaf.cer"
+        ordinary, done = BUILD._ordinary, []
+
+        def read(path, *arguments, **keywords):
+            row = ordinary(path, *arguments, **keywords)
+            if path == self.public_leaf and not done:
+                done.append(path)
+                folder.rename(folder.with_name("moved"))
+                folder.symlink_to(folder.with_name("moved"))
+            return row
+
+        with patch.object(BUILD, "_ordinary", read):
+            self.refused("signing_credentials")
         self.assertEqual(self.calls, [])
 
 
