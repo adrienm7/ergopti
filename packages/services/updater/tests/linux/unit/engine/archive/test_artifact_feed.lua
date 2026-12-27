@@ -12,29 +12,12 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.updater.engine.archive.artifact_world")
 local Steps = require("tests.unit.updater.engine.archive.artifact_steps")
 
-local function installing(body, pinned)
-	World.run(nil, function(world)
-		if pinned then Steps.installing_pinned(world) else Steps.installing(world) end
-		world.results, world.finished = {}, {}
-		world.done = function(result) world.results[#world.results + 1] = result end
-		body(world)
-	end)
-end
-
-local function feed(world, mode, callback)
-	return world.factory.install_feed(world.token, mode or "extract", "/work", callback or world.done)
-end
+local installing, feed, finish = Steps.run_installing, Steps.feed, Steps.finish
 
 --- The child reports `result`, then settles physically.
 local function child_done(world, result)
 	world.args.feed[7](result)
 	world.child.ack()
-end
-
-local function finish(world, keep)
-	return world.factory.finish_install(world.token, keep, function(result)
-		world.finished[#world.finished + 1] = result
-	end)
 end
 
 helpers.describe("Artifact reader children", function()
@@ -84,8 +67,9 @@ helpers.describe("Artifact reader children", function()
 		installing(function(world)
 			helpers.assert_nil(feed(world, "list"))
 			helpers.assert_not_nil(feed(world, "extract"))
-			child_done(world, { ok = false, exit_code = 2 })
-			helpers.assert_eq(world.results[1], { ok = false, exit_code = 2 })
+			helpers.assert_eq(world.child.cancels, 0, "a live child is not canceled")
+			child_done(world, { ok = false, exit_code = 3 })
+			helpers.assert_eq(world.results[1], { ok = false, exit_code = 3 })
 			feed(world)
 			child_done(world, { ok = false, exit_code = 1.5 })
 			helpers.assert_eq(world.results[2], { ok = false })
@@ -261,6 +245,7 @@ helpers.describe("Installation finish", function()
 			local operation = finish(world, true)
 			local heard = 0
 			operation:on_settled(function() heard = heard + 1 end)
+			helpers.assert_eq(heard, 0)
 			helpers.assert_eq(operation:is_settled(), false)
 			helpers.assert_eq(world.factory.install_current(world.token), false)
 			helpers.assert_nil(feed(world))
