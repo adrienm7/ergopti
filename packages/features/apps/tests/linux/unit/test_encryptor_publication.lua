@@ -197,29 +197,6 @@ local function system_cases()
 		end
 	end)
 
-	-- The app's output reaches the desktop's journal: a program's complaint there
-	-- would name the user's files.
-	helpers.it("lets no program write on its error output", function()
-		scratch(function(dir)
-			local real = World.openssl_path()
-			local noisy = program(dir, "openssl", "echo openssl-noise >&2\nexec " .. quote(real) .. " \"$@\"")
-			local mktemp = program(dir, "mktemp", "echo mktemp-noise >&2\nexec " .. helpers.program("mktemp") .. " \"$@\"")
-			local paths = {}
-			for _, name in ipairs({ "cat", "head", "tail", "chmod", "mv" }) do
-				paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
-			end
-			paths[#paths + 1] = string.format("mktemp = %q", mktemp)
-			local printed = World.child_output("local paths = { " .. table.concat(paths, ", ") .. " }\n"
-				.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
-				.. "local Core = require('apps.encryptor_core')\n"
-				.. "local f = Core.load_format() f.iterations = 1000\n"
-				.. string.format("local d, o = %q, %q\n", dir, noisy)
-				.. "print(Core.convert(f, 'encrypt', d .. '/plain', d .. '/box.enc', 'pw', o))\n"
-				.. "print(Core.convert(f, 'decrypt', d .. '/box.enc', d .. '/back', 'pw', o))\n")
-			helpers.assert_eq(printed, "true\tnil\ntrue\tnil\nstatus 0\n")
-		end)
-	end)
-
 	helpers.it("creates the stages beside a destination given without a folder", function()
 		local templates = {}
 		scratch(function(dir)
@@ -234,10 +211,53 @@ local function system_cases()
 	end)
 end
 
+--- Encrypts « plain » then decrypts it in a new process, and returns all it printed.
+--- @param dir string Scratch folder.
+--- @param openssl string The openssl program.
+--- @param mktemp string The mktemp program.
+--- @param shell string|nil Shell run before the process.
+local function child_round_trip(dir, openssl, mktemp, shell)
+	local paths = { string.format("mktemp = %q", mktemp) }
+	for _, name in ipairs({ "cat", "head", "tail", "chmod", "mv" }) do
+		paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
+	end
+	return World.child_output("local paths = { " .. table.concat(paths, ", ") .. " }\n"
+		.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
+		.. "local Core = require('apps.encryptor_core')\n"
+		.. "local f = Core.load_format() f.iterations = 1000\n"
+		.. string.format("local d, o = %q, %q\n", dir, openssl)
+		.. "print(Core.convert(f, 'encrypt', d .. '/plain', d .. '/box.enc', 'pw', o))\n"
+		.. "print(Core.convert(f, 'decrypt', d .. '/box.enc', d .. '/back', 'pw', o))\n", shell)
+end
+
+local ROUND_TRIP = "true\tnil\ntrue\tnil\nstatus 0\n"
+
+local function child_cases()
+	-- The app's output reaches the desktop's journal: a program's complaint there
+	-- would name the user's files.
+	helpers.it("lets no program write on its error output", function()
+		scratch(function(dir)
+			local noisy = program(dir, "openssl", "echo openssl-noise >&2\nexec " .. quote(World.openssl_path()) .. " \"$@\"")
+			local mktemp = program(dir, "mktemp", "echo mktemp-noise >&2\nexec " .. helpers.program("mktemp") .. " \"$@\"")
+			helpers.assert_eq(child_round_trip(dir, noisy, mktemp), ROUND_TRIP)
+		end)
+	end)
+
+	-- Without its own umask, mktemp would make a private folder nothing can enter.
+	helpers.it("converts under a umask that masks the execute bits", function()
+		scratch(function(dir)
+			local printed = child_round_trip(dir, World.openssl_path(), helpers.program("mktemp"), "umask 0111; ")
+			helpers.assert_eq(printed, ROUND_TRIP)
+			helpers.assert_eq(read(dir .. "/back"), "secret")
+		end)
+	end)
+end
+
 helpers.describe("Linux Encryptor publication (encryptor-publication)", function()
 	local probe = os.execute("command -v openssl >/dev/null 2>&1")
 	if probe ~= true and probe ~= 0 then return end
 	refusal_cases()
 	publishing_cases()
 	system_cases()
+	child_cases()
 end)

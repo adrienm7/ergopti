@@ -67,14 +67,15 @@ function M.cheap_format()
 end
 
 --- Runs a Lua source in a child of this interpreter, over the same module paths,
---- and returns what it printed on both outputs.
-function M.child_output(source)
+--- and returns what it printed on both outputs. « shell » runs first, such as a
+--- umask only a new process can be given.
+function M.child_output(source, shell)
 	local script = os.tmpname()
 	M.write(script, "package.path = " .. string.format("%q", package.path) .. "\n" .. source)
 	local first = -1
 	while arg[first - 1] do first = first - 1 end
 	local interpreter = helpers.program(arg[first]:match("[^/]*$"))
-	local printed = M.output_of(interpreter .. " " .. quote(script) .. " 2>&1; echo status $?")
+	local printed = M.output_of((shell or "") .. interpreter .. " " .. quote(script) .. " 2>&1; echo status $?")
 	os.remove(script)
 	return printed
 end
