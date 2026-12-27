@@ -296,3 +296,12 @@ test('a script run more often than the hook gave it needs the mutant on disk', (
 test('a shortened script needs the disk, however it was loaded', () => {
 	assert.deepEqual(served([[1, 1]], 19), BOTH);
 });
+
+test('a name from the repository is the one file ending with it, or none', () => {
+	inFolder((base) => {
+		const { root } = sample(base, { 'a/lib/x.cjs': 'x', 'b/other/x.cjs': 'x' });
+		const owner = scriptOwner(root, ['a/lib/x.cjs', 'b/other/x.cjs']);
+		assert.equal(owner('lib/x.cjs', 1, base).file, 'a/lib/x.cjs');
+		assert.equal(owner('gone/x.cjs', 1, base), null);
+	});
+});
