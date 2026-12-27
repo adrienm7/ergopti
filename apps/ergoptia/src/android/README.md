@@ -24,6 +24,11 @@ has none.
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before
   ([method and measures](../../../../packages/features/touch-keyboard/docs/swipe-typing.md)).
+- `Big`: a board of few big keys, which comes with a layout of its own; `Stroke` reads the finger (touch, slide, slide
+  back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen and
+  `BoardPicture` the drawing in the list ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).
+- `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille`, `Chords` and `Pen`; `Scan`: one button for all
+  ([ways to write](../../../../packages/features/touch-keyboard/docs/ways.md)).
 - `Speller`: the spell checker of Android, over the words of the keyboard while it lives (`Lexicon`), or its own.
 - `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).

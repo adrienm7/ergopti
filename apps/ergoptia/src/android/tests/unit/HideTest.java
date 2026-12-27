@@ -178,6 +178,8 @@ public class HideTest extends Bench {
 			own = 0;
 		for (Store.Item t : Store.items(k)) {
 			keyboard.Layout l = Store.layout(k, t.id);
+			// Big keys have no row of digits.
+			if (l.big != null) continue;
 			v.setLayout(l);
 			lay();
 			String first = lead(),

@@ -94,13 +94,14 @@ function javaClass(files, more = {}) {
 		...files.map((file) => [className(path.basename(file, '.json')), readJson(file)]),
 		...Object.entries(more)
 	];
+	// Constants only: a private constructor says that nobody makes one.
 	const classes = all.map(([name, data]) => {
 		const lines = Object.entries(data)
 			.filter(([key]) => !/^[_$]/.test(key))
 			.flatMap(([key, value]) => fields(constant(key), value, name));
-		return `\tstatic final class ${name} {\n${lines.join('\n')}\n\t}`;
+		return `\tstatic final class ${name} {\n${lines.join('\n')}\n\t\tprivate ${name}() {}\n\t}`;
 	});
-	return `package keyboard;\n\n/** Written by make-data.cjs from the shared packages: edit the JSON files. */\nfinal class Shared {\n${classes.join('\n')}\n}\n`;
+	return `package keyboard;\n\n/** Written by make-data.cjs from the shared packages: edit the JSON files. */\nfinal class Shared {\n${classes.join('\n')}\n\tprivate Shared() {}\n}\n`;
 }
 
 /** The JSON files of the packages. */
@@ -173,9 +174,16 @@ function defaultsTable(pages) {
 
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
-	const files = ['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
-		touch(`${name}.json`)
-	);
+	const files = [
+		'shapes',
+		'arrangements',
+		'look',
+		'hotstrings',
+		'practice',
+		'morse',
+		'braille',
+		'chords'
+	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages()),
 		Defaults: defaultsTable(settingsPages())

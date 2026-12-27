@@ -5633,6 +5633,112 @@
 				"zero[].name": ["string"]
 			}
 		},
+		"touch-keyboard-board-figures": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"boards": ["table"],
+				"boards.*": ["table"],
+				"boards.*.found": ["table"],
+				"boards.*.found.en": ["list"],
+				"boards.*.found.en[]": ["number"],
+				"boards.*.found.fr": ["list"],
+				"boards.*.found.fr[]": ["number"],
+				"boards.*.missed": ["number"],
+				"boards.*.size": ["list"],
+				"boards.*.size[]": ["number"],
+				"boards.*.slid": ["number"],
+				"boards.*.speed": ["table"],
+				"boards.*.speed.en": ["number"],
+				"boards.*.speed.fr": ["number"],
+				"today": ["table"],
+				"today.*": ["table"],
+				"today.*.one": ["table"],
+				"today.*.one.en": ["number"],
+				"today.*.one.fr": ["number"],
+				"today.*.size": ["list"],
+				"today.*.size[]": ["number"],
+				"today.*.two": ["table"],
+				"today.*.two.en": ["number"],
+				"today.*.two.fr": ["number"]
+			}
+		},
+		"touch-keyboard-boards": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"columns": ["number"],
+				"guess": ["boolean"],
+				"hint": ["string"],
+				"id": ["string"],
+				"keys": ["list"],
+				"keys[]": ["table"],
+				"keys[].does": ["string"],
+				"keys[].h": ["number"],
+				"keys[].inner": ["number"],
+				"keys[].numbers": ["table"],
+				"keys[].numbers.e": ["string"],
+				"keys[].numbers.n": ["string"],
+				"keys[].numbers.s": ["string"],
+				"keys[].numbers.tap": ["string"],
+				"keys[].numbers.w": ["string"],
+				"keys[].other": ["string"],
+				"keys[].seldom": ["list"],
+				"keys[].seldom[]": ["string"],
+				"keys[].shape": ["string"],
+				"keys[].share": ["number"],
+				"keys[].signal": ["string"],
+				"keys[].slides": ["table"],
+				"keys[].slides.e": ["string"],
+				"keys[].slides.n": ["string"],
+				"keys[].slides.s": ["string"],
+				"keys[].slides.w": ["string"],
+				"keys[].tap": ["string"],
+				"keys[].turn": ["number"],
+				"keys[].w": ["number"],
+				"keys[].x": ["number"],
+				"keys[].y": ["number"],
+				"languages": ["list"],
+				"languages[]": ["string"],
+				"most": ["number"],
+				"name": ["string"],
+				"row": ["number"],
+				"rows": ["number"],
+				"split": ["number"],
+				"way": ["string"]
+			}
+		},
+		"touch-keyboard-braille": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"capital": ["string"],
+				"digits": ["list"],
+				"digits[]": ["table"],
+				"digits[].dots": ["string"],
+				"digits[].text": ["string"],
+				"letter": ["string"],
+				"letters": ["list"],
+				"letters[]": ["table"],
+				"letters[].dots": ["string"],
+				"letters[].text": ["string"],
+				"number": ["string"],
+				"pairs": ["list"],
+				"pairs[]": ["table"],
+				"pairs[].dots": ["string"],
+				"pairs[].text": ["string"]
+			}
+		},
+		"touch-keyboard-chords": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"signs": ["list"],
+				"signs[]": ["table"],
+				"signs[].fingers": ["string"],
+				"signs[].text": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {
@@ -5683,6 +5789,59 @@
 				"themes[].name": ["string"]
 			}
 		},
+		"touch-keyboard-morse": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"more": ["list"],
+				"more[]": ["table"],
+				"more[].code": ["string"],
+				"more[].text": ["string"],
+				"signs": ["list"],
+				"signs[]": ["table"],
+				"signs[].code": ["string"],
+				"signs[].text": ["string"]
+			}
+		},
+		"touch-keyboard-pen": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"digits": ["string"],
+				"figures": ["table"],
+				"figures.amongThree": ["number"],
+				"figures.digits": ["number"],
+				"figures.letters": ["number"],
+				"first": ["table"],
+				"first.bias": ["list"],
+				"first.bias[]": ["number"],
+				"first.scales": ["list"],
+				"first.scales[]": ["number"],
+				"first.weights": ["string"],
+				"letters": ["string"],
+				"second": ["table"],
+				"second.bias": ["list"],
+				"second.bias[]": ["number"],
+				"second.scales": ["list"],
+				"second.scales[]": ["number"],
+				"second.weights": ["string"]
+			}
+		},
+		"touch-keyboard-practice": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"capitals": ["list"],
+				"capitals[]": ["string"],
+				"stages": ["list"],
+				"stages[]": ["table"],
+				"stages[].help": ["string"],
+				"stages[].id": ["string"],
+				"stages[].name": ["string"],
+				"words": ["list"],
+				"words[]": ["string"]
+			}
+		},
 		"touch-keyboard-settings-choices": {
 			"version": 1,
 			"shape": {
@@ -5713,6 +5872,8 @@
 				"pages.*[].rows[].max": ["number"],
 				"pages.*[].rows[].min": ["number"],
 				"pages.*[].rows[].perMode": ["boolean"],
+				"pages.*[].rows[].platforms": ["list"],
+				"pages.*[].rows[].platforms[]": ["string"],
 				"pages.*[].rows[].redraws": ["boolean"],
 				"pages.*[].rows[].slot": ["string"],
 				"pages.*[].rows[].step": ["number"],

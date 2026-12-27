@@ -25,15 +25,17 @@ final class Chooser extends Page {
 		void chosen(String id);
 	}
 
-	static final String[] FILTERS = { "Toutes", "Françaises", "Anglaises", "Les deux" };
+	static final String[] FILTERS = { "Toutes", "Françaises", "Anglaises", "Les deux", "Grandes touches" };
 	private static final String[] FILTER_HELP = {
 		"",
 		"Pensées pour le français",
 		"Pensées pour l’anglais",
 		"Écrivent tous les signes du français et de l’anglais",
+		"Peu de touches, bien plus grandes, et d’autres façons d’écrire",
 	};
-	private static final String[] FILTER_LANGUAGES = { "", "fr", "en", "" };
-	private static final int BOTH = 3;
+	private static final String[] FILTER_LANGUAGES = { "", "fr", "en", "", "" };
+	private static final int BOTH = 3,
+		BIG = 4;
 	static final String[] ORDERS = { "Récentes", "Nom" };
 	private static final String[] ORDER_HELP = { "La dernière utilisée d’abord", "De A à Z" };
 	private static final String FILTER = "pickFilter",
@@ -295,7 +297,7 @@ final class Chooser extends Page {
 
 	/** Makes the list again from the choices, and says which ones are not the usual ones. */
 	private void fill() {
-		final int filtered = Math.min(prefs.getInt(FILTER, 0), BOTH),
+		final int filtered = Math.min(prefs.getInt(FILTER, 0), BIG),
 			order = prefs.getInt(ORDER, 0);
 		final String language = FILTER_LANGUAGES[filtered];
 		final Scores scores = Scores.of(getContext());
@@ -303,6 +305,7 @@ final class Chooser extends Page {
 		for (Store.Item t : all) {
 			if (!language.isEmpty() && !t.lang.equals(language)) continue;
 			if (filtered == BOTH && !(scores.writes(t.id, "fr") && scores.writes(t.id, "en"))) continue;
+			if (filtered == BIG && !Rows.isBig(t)) continue;
 			if (!Words.fold(t.name + " " + t.source + " " + Rows.language(t.lang)).contains(words)) continue;
 			t.note = order < ORDERS.length ? "" : scores.figure(t.id, language, order - ORDERS.length);
 			shown.add(t);

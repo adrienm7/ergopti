@@ -10,10 +10,13 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** One line for each layout, in as many columns as the width holds: its name, its language, and what sorts the list. */
 final class Rows extends BaseAdapter {
@@ -37,6 +40,8 @@ final class Rows extends BaseAdapter {
 	private final Host host;
 	private final int gap;
 	private final float dp;
+	/** The boards of big keys met so far, whose keys are drawn beside their name. */
+	private final Map<String, Big> boards = new HashMap<String, Big>();
 
 	Rows(Context c, List<Store.Item> items, String current, Palette colors, int width, int gap, Host host) {
 		this.c = c;
@@ -93,6 +98,7 @@ final class Rows extends BaseAdapter {
 		note.setTextSize(14);
 		l.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
 		l.addView(note);
+		l.addView(new ImageView(c));
 		return l;
 	}
 
@@ -113,6 +119,16 @@ final class Rows extends BaseAdapter {
 		return row;
 	}
 
+	static boolean isBig(Store.Item t) {
+		return t.id.startsWith(Big.NAMED);
+	}
+
+	private Big board(String id) {
+		Big b = boards.get(id);
+		if (b == null) boards.put(id, (b = Store.layout(c, id).big));
+		return b;
+	}
+
 	private void show(final LinearLayout l, final Store.Item t) {
 		boolean on = t.id.equals(current);
 		int fill = on ? colors.chosen(colors.back) : colors.back,
@@ -131,6 +147,12 @@ final class Rows extends BaseAdapter {
 		note.setText(t.note);
 		note.setTextColor(ink);
 		note.setVisibility(t.note.isEmpty() ? View.GONE : View.VISIBLE);
+		ImageView picture = (ImageView) l.getChildAt(2);
+		boolean big = isBig(t);
+		picture.setVisibility(big ? View.VISIBLE : View.GONE);
+		picture.setImageDrawable(
+			big ? new BoardPicture(board(t.id), dp, soft, Palette.readable(colors.accent, fill, Palette.SIGN)) : null
+		);
 		l.setBackground(Ui.shape(fill, Page.round(c)));
 		l.setSelected(on);
 		l.setContentDescription(t.name + ", " + said + (t.note.isEmpty() ? "" : ", " + t.note) + (on ? ", choisie" : ""));
