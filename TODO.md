@@ -49,9 +49,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `swift` (branch `mutation/swift-end`, **not for dev before a test on a real Mac**, list in
-      [swift.md](docs/plans/mutation-lots/swift.md)): last complete score 72.31 %; the run of the new tests
-      was stopped halfway. Left: that measure, the open mutants, then the Mac run. Resume as swift.md says.
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). Lot `swift` stays on `mutation/swift-end`,
+      **not for dev before a test on a real Mac** (list in [swift.md](docs/plans/mutation-lots/swift.md)). Last
+      complete score 72.31 %; the run of the new tests was stopped halfway. Left: that measure, the open mutants,
+      then the Mac run. Resume as swift.md says.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
