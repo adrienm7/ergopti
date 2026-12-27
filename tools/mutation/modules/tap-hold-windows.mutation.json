@@ -2133,6 +2133,227 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "a two-variable loop asks a native Map or Array enumerator for two values whatever count it was made with: 2 and 3 gave the same keys and values in a probe"
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_PromptOneShotDelay(PromptFn := 0, Path := \"\", ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_CommitOneShotTimeoutMs(Ms, Path := \"\", ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Choices := (Feature is Map) ? Feature.Get(\"preset_values\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The next line only asks whether Choices is an Array: 0 and 1 are both refused with the same message (tried: no feature, and a feature without preset_values)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Choices := (Feature is Map) ? Feature.Get(\"preset_values\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The next line only asks whether Choices is an Array: 0 and 1 are both refused with the same message (tried: no feature, and a feature without preset_values)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_CommitLoneTapMaxMs(Ms, Path := \"\", ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "if InheritedCritical {",
+			"original": "InheritedCritical",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "Without an inherited Critical, the branch turns off what is off, runs the same reset with the same answer and restores 0 (tried: called with and without Critical)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Overwritten before it is read: the try assigns it, and its catch assigns false when the step throws (tried: a step that succeeds, refuses and throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Authorized := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Overwritten before it is read: the try assigns it, and its catch assigns false when the step throws (tried: a step that succeeds, refuses and throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Deleted := false",
+			"original": "Deleted := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Read only after a granted authorization, and then the try or its catch has assigned it; a refused authorization returns before (tried: refused, deleted, refused by the adapter, thrown)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Deleted := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Read only after a granted authorization, and then the try or its catch has assigned it; a refused authorization returns before (tried: refused, deleted, refused by the adapter, thrown)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Released := false",
+			"original": "Released := false",
+			"replacement": "",
+			"reason": "The finally block assigns it on every path before it is read (tried: a release that succeeds and one that is refused)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Released := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The finally block assigns it on every path before it is read (tried: a release that succeeds and one that is refused)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"), the default of its parameter (tried: the reset's authorization still sees A_IsCritical set)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The same false was assigned before the try, and a call that throws assigns nothing: the variable still holds it (tried: a step that throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Deleted := false",
+			"original": "Deleted := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The same false was assigned before the try, and a call that throws assigns nothing: the variable still holds it (tried: a step that throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Reloaded := false",
+			"original": "Reloaded := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Overwritten before it is read: the try assigns it, and its catch assigns false when the step throws (tried: a step that succeeds, refuses and throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Reloaded := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Overwritten before it is read: the try assigns it, and its catch assigns false when the step throws (tried: a step that succeeds, refuses and throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Reloaded := false",
+			"original": "Reloaded := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The same false was assigned before the try, and a call that throws assigns nothing: the variable still holds it (tried: a step that throws)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_OpenHoldPicker(KeyId, KeyLabel, OpenFn := 0, SetHoldFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_OpenHoldPicker(KeyId, KeyLabel, OpenFn := 0, SetHoldFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_OpenHoldPicker(KeyId, KeyLabel, OpenFn := 0, SetHoldFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_TAP, Field, false, Index + 1))",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The IsHold argument is passed on to _TH_MakeDancePickerFn, which does not read it: a tap slot and a hold slot open the same picker."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "Rows.Push(_TH_DanceSlotRow(KeyId, KeyLabel, MenuCommand.TAP_HOLD_DANCE_HOLD, Field, true, Index))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The IsHold argument is passed on to _TH_MakeDancePickerFn, which does not read it: a tap slot and a hold slot open the same picker."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "if !(KeyId is String) || !(TapHold is Map)",
+			"original": "!(KeyId is String) || !(TapHold is Map)",
+			"replacement": "(false)",
+			"reason": "Both inputs are refused again before the box opens and without any effect: _TH_DurationKeyKnown answers false for what is no String, _TH_CaptureDurationContext for a TapHold that is no Map (tried: key 3, TapHold 0)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "if !(KeyId is String) || !(TapHold is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both inputs are refused again before the box opens and without any effect: _TH_DurationKeyKnown answers false for what is no String, _TH_CaptureDurationContext for a TapHold that is no Map (tried: key 3, TapHold 0)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_FollowNavLayer(InitFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_FollowTapHoldReset(Path, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"), the default of its parameter (tried: the reset's authorization still sees A_IsCritical set)."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/menu_taphold.ahk",
+			"source": "_TH_FollowTapHoldMenu(Reason, KeyId := \"\", RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: the call without its ports)."
 		}
 	]
 }
