@@ -157,7 +157,8 @@ final class OwnedProgramEdgeTests: XCTestCase {
 		let program = try script("sleep 0.5; cat <&3 > heard; printf 'V1 REFUSED 1\\n' >&3")
 		let first = try request("exit 0")
 		let words = first + String(repeating: "ACTIVATE\n", count: 200_000)
-		let result = try bridge(words, limit: 4096, program: program)
+		// Twice what one read brings, so that only the orders not yet passed on reach the limit.
+		let result = try bridge(words, limit: 8192, program: program)
 		XCTAssertEqual(result.said, "V1 REFUSED 1\n")
 		let heard = try XCTUnwrap(text("heard"))
 		XCTAssertTrue(heard.hasPrefix(first))
