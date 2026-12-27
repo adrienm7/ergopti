@@ -252,6 +252,9 @@ StartupOtherSourceConfigured(Folder, Command, ApprovalFn := _StartupReadApproval
 		}
 		if !_StartupOtherSourceIdentity(Script, ReadFn)
 			continue
+		; Its interpreter may have been uninstalled since: it starts nothing.
+		if !FileExist(Target)
+			continue
 		Other := StartupLaunchCommand(true, Script, Target)
 		Receipt := _StartupShortcutReceipt(Link, Other)
 		if IsObject(Receipt) && StartupApprovalEnabled(ApprovalFn.Call(Receipt["name"]))
