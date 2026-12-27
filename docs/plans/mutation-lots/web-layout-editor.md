@@ -148,7 +148,8 @@ stopped) were brought in from `mutation/web-layout-editor-3800-tests` on 2026-12
 held by the `web-metrics` session.
 
 Killed since the survivors file was written, so to skip there: lines 2233 to 2238, the keys of the tab bar
-(`test-mutation-layout-editor-tab-arrows.cjs`). Next: the other rows in state `survived`, then the partial ones.
+(`test-mutation-layout-editor-tab-arrows.cjs`, each replayed). `test-mutation-layout-editor-kind-fields.cjs` covers
+the labels and button of lines 3517 to 3531 but its mutants were not replayed. Next: the other rows in state `survived`, then the partial ones.
 `test-mutation-layout-editor-{layers,panels}.cjs` already cover many rows of lines 2399 to 2935, which the
 file still lists: replay a row before writing a test for it.
 
