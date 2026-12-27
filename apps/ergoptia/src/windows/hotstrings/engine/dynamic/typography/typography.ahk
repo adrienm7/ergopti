@@ -181,8 +181,10 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		return Correction
 	Full := Text . Char
 	Remaining := SubStr(Full, 1, StrLen(Full) - StrLen(Correction.Erase))
-	if _Typography_IsKept(Engine, Full, StrLen(Remaining))
+	if _Typography_IsKept(Engine, Full, StrLen(Remaining)) {
+		Engine.Provisional := 0
 		return
+	}
 	; After a pause the edit may reach into the held text: the buffer that
 	; follows it then holds that part.
 	if StrLen(Correction.Erase) > StrLen(Before) + StrLen(Char)
@@ -514,8 +516,10 @@ _Typography_Convert(Engine, Char, Text, StartKnown) {
 	}
 	if !IsObject(Correction)
 		return
-	if _Typography_IsCode(Engine, Text, StartKnown)
+	if _Typography_IsCode(Engine, Text, StartKnown) {
+		Engine.Provisional := 0
 		return
+	}
 	if Correction.Kind == "quotes"
 		_Typography_NoteQuote(Engine, Correction.Insert)
 	return Correction
