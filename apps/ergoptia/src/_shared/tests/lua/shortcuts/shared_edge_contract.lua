@@ -44,13 +44,17 @@ local function session_cases(helpers)
 		end)
 
 		helpers.it("(sequence-edges) the next keys of a waiting sequence are listed in order", function()
-			local keys, bindings = { "a", "b", "c", "d", "e", "f" }, {}
-			for index, key in ipairs(keys) do bindings[index] = { trigger = "seq-primary_k-" .. key, action = key } end
-			local world = session(Session, bindings)
-			world.session:press("primary_k")
-			local steps = {}
-			for index, hint in ipairs(world.session.engine:hints()) do steps[index] = hint.step end
-			helpers.assert_eq(steps, keys)
+			local keys, bindings = {}, {}
+			for byte = string.byte("a"), string.byte("z") do
+				local key = string.char(byte)
+				keys[#keys + 1] = key
+				bindings[#bindings + 1] = { trigger = "seq-primary_k-" .. key, action = key }
+				local world = session(Session, bindings)
+				world.session:press("primary_k")
+				local steps = {}
+				for index, hint in ipairs(world.session.engine:hints()) do steps[index] = hint.step end
+				helpers.assert_eq(steps, keys)
+			end
 		end)
 
 		helpers.it("(sequence-edges) a run that can still grow keeps every key a candidate", function()
