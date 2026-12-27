@@ -127,13 +127,38 @@ function parentsOfNextCommit(root) {
 }
 
 /**
+ * The path each staged file had in a parent, for the files the next commit moves:
+ * a moved file adds only the lines it changes, not every line at its new path.
+ * @param {string} root
+ * @param {string} parent
+ * @returns {Map<string, string>} New path to old path.
+ */
+function movedFrom(root, parent) {
+	const moved = new Map();
+	const fields = gitIn(
+		root,
+		'diff',
+		'--cached',
+		'-M',
+		'--name-status',
+		'-z',
+		'--diff-filter=R',
+		parent
+	).split('\0');
+	for (let i = 0; i + 2 < fields.length; i += 3) moved.set(fields[i + 2], fields[i + 1]);
+	return moved;
+}
+
+/**
  * The lines the next commit adds to a file. A merge adds none of the lines one of
  * its parents holds: they are that branch's, which its own commits checked.
  */
 function addedLines(file, root = REPO_ROOT) {
 	const [first, ...others] = parentsOfNextCommit(root).map((parent) => {
 		const lines = new Set();
-		const diff = gitIn(root, 'diff', '--cached', '-U0', parent, '--', file);
+		const from = movedFrom(root, parent).get(file);
+		const paths = from ? [from, file] : [file];
+		const diff = gitIn(root, 'diff', '--cached', '-M', '-U0', parent, '--', ...paths);
 		for (const [, start, count = '1'] of diff.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm))
 			for (let line = Number(start); line < Number(start) + Number(count); line++) lines.add(line);
 		return lines;
