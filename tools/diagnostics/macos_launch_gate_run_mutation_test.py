@@ -19,6 +19,7 @@ import macos_launch_gate_test as fixtures
 from macos_launch_gate_mutation_support import done, Temporary
 
 APP = app_dirs.FOLDER_NAME
+ENGINE = f"{APP}Engine"
 
 
 class RunTests(Temporary):
@@ -42,7 +43,7 @@ class RunTests(Temporary):
         self.commands = []
         self.ready_at = 0
         self.logs = "[t] embedded Hammerspoon bootstrap logger configured\n"
-        self.pids = {APP: [41], "Hammerspoon": [42]}
+        self.pids = {APP: [41], ENGINE: [42]}
         self.dies_at = {}
         self.sample_error = None
 
@@ -55,7 +56,7 @@ class RunTests(Temporary):
     def native(self, arguments, **options):
         self.commands.append((list(arguments), options))
         if arguments[0] == "open":
-            self.alive = {APP: True, "Hammerspoon": True}
+            self.alive = {APP: True, ENGINE: True}
             return done(arguments, 3, "", "open says")
         if arguments[0] == "sample" and self.sample_error:
             raise self.sample_error
@@ -190,7 +191,7 @@ class RunTests(Temporary):
         self.assertNotIn("diagnostic_errors", report)
 
     def test_a_missing_executable_or_dirty_runner_is_refused(self):
-        self.alive = {"Hammerspoon": True}
+        self.alive = {ENGINE: True}
         with self.assertRaisesRegex(RuntimeError, "fresh runner"):
             self.run_gate()
         self.alive = {APP: True}

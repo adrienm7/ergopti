@@ -30,6 +30,70 @@ local function load_json(shared_path, relative)
 	return assert(Json.decode(text), relative)
 end
 
+--- A host whose dialogs, catalogue and files answer nothing.
+--- @param owner table The workflow owner.
+--- @param push function|nil Receives what the host tells the page.
+--- @return table host
+local function quiet_host(owner, push)
+	return require("shortcuts.engine.workflows.editor_host").new({
+		workflows = { owner = function() return owner end },
+		push = push or function() end,
+		translate = function(key) return key end,
+		action_ids = function() return {} end,
+		parameter_kind = function() return nil end,
+		pick_parameter = function() end,
+		menu_items = function() return {} end,
+		save_path = function() return nil end,
+		open_path = function() return nil end,
+		read_file = function() return nil end,
+		write_file = function() return true end,
+		close = function() end,
+	})
+end
+
+--- Registers the checks of what the page posts and of the files already saved.
+--- @param helpers table Driver test API.
+--- @param catalogue table Decoded steps.json.
+--- @param vocabulary table Decoded send_keys.json.
+local function register_page_text(helpers, catalogue, vocabulary)
+	helpers.describe("workflows: the page's text and the saved files", function()
+		helpers.it("workflows: the page's message is read from its text, so an empty list stays a list", function()
+			local EditorHost = require("shortcuts.engine.workflows.editor_host")
+			local message = EditorHost.message('{"action":"save","doc":{"schema_version":1,"workflows":[]}}')
+			helpers.assert_eq(message.action, "save")
+			helpers.assert_true(Model.validate_file(message.doc, catalogue,
+				{ vocabulary = vocabulary, timings = { wait_max_ms = 600000 } }).ok)
+			for _, body in ipairs({ "ready", "[]", "null", "", 3, { action = "save" } }) do
+				helpers.assert_nil(EditorHost.message(body), tostring(body))
+			end
+		end)
+
+		helpers.it("workflows: a saved file opens and saves the same bytes, its empty lists and objects included", function()
+			local EditorHost = require("shortcuts.engine.workflows.editor_host")
+			local mine = '{"schema_version":1,"workflows":[{"id":"wf_1","name":"Mine","origin":"local",%s}]}'
+			for _, text in ipairs({
+				'{"schema_version":1,"workflows":[]}', mine:format('"steps":[]'), mine:format('"steps":[],"images":{}'),
+				mine:format('"steps":[{"kind":"if","condition":{"type":"app_front","app":"A"},'
+					.. '"then":[{"kind":"notify","text":"hi"}],"else":[]}]'),
+			}) do
+				local saved = Json.encode(Json.decode_lossless(text))
+				local owner, world = OwnerContract.harness(catalogue, vocabulary, { ["/cfg/workflows.json"] = saved })
+				local pushed = {}
+				local host = quiet_host(owner, function(name, payload)
+					pushed[#pushed + 1] = { name = name, text = Json.encode(payload) }
+				end)
+				host.on_message(EditorHost.message('{"action":"ready"}'))
+				helpers.assert_eq(#pushed, 1, "the file is accepted: " .. text)
+				local shown = Json.encode(Json.decode_lossless(pushed[1].text).doc)
+				helpers.assert_eq(shown, saved)
+				world.files["/cfg/workflows.json"] = nil
+				host.on_message(EditorHost.message('{"action":"save","doc":' .. shown .. "}"))
+				helpers.assert_eq(world.files["/cfg/workflows.json"], saved)
+			end
+		end)
+	end)
+end
+
 --- Registers the host checks.
 --- @param helpers table Driver test API.
 --- @param shared_path function Driver resolver for a path under _shared/.
@@ -37,6 +101,7 @@ function M.register(helpers, shared_path)
 	local catalogue = load_json(shared_path, Model.CATALOGUE_PATH)
 	local vocabulary = load_json(shared_path, "shortcuts/data/actions/send_keys.json")
 	local harness, file_of = OwnerContract.harness, OwnerContract.file_of
+	register_page_text(helpers, catalogue, vocabulary)
 
 	helpers.describe("workflows: editor host", function()
 		helpers.it("workflows: the editor host saves, test-runs, approves, imports and exports", function()
@@ -113,23 +178,9 @@ function M.register(helpers, shared_path)
 		end)
 
 		helpers.it("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)", function()
-			local EditorHost = require("shortcuts.engine.workflows.editor_host")
 			local owner, world = harness(catalogue, vocabulary, {})
 			world.files["/cfg/workflows.json"] = file_of({ { kind = "notify", text = "old" } })
-			local host = EditorHost.new({
-				workflows = { owner = function() return owner end },
-				push = function() end,
-				translate = function(key) return key end,
-				action_ids = function() return {} end,
-				parameter_kind = function() return nil end,
-				pick_parameter = function() end,
-				menu_items = function() return {} end,
-				save_path = function() return nil end,
-				open_path = function() return nil end,
-				read_file = function() return nil end,
-				write_file = function() return true end,
-				close = function() end,
-			})
+			local host = quiet_host(owner)
 			local bound = {}
 			host.watch_creation(function(id) bound[#bound + 1] = id end)
 			local same = Json.decode_lossless(file_of({ { kind = "notify", text = "edited" } }))

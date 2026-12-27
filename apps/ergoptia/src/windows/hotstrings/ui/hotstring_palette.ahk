@@ -76,7 +76,7 @@ HSP_BuildCatalogue(RegistryByGroup, DisabledGroups) {
 			Key := Category . Chr(31) . Section . Chr(31) . StrLower(StrReplace(StrReplace(Trigger, Chr(0xA0), " "), Chr(0x202F), " "))
 			if Seen.Has(Key)
 				continue
-			Seen[Key] := true
+			Seen[Key] := Key
 			OnlyText := !Spec.HasOwnProp("OnlyText") || Spec.OnlyText
 			Typed := !OnlyText && Spec.HasOwnProp("PreviewOutput") ? Spec.PreviewOutput : Spec.PlainRepl
 			Private := Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate
@@ -103,7 +103,6 @@ _HSP_CategoryLabel(Category) {
  * @returns {Map} { text? } or { concealed: true }.
  */
 HSP_ClipboardPreview() {
-	Reason := ""
 	Text := CB_ReadForDisplay(&Reason)
 	if Reason == "concealed"
 		return Map("concealed", true)
@@ -226,7 +225,7 @@ class HotstringPaletteSession {
 				. "," . _HSP_Pair("category_label", Entry["category_label"])
 				. (Entry["personal"] ? "," . JsonStringLiteral("personal") . ":true" : "") . "}"
 			if !SeenCategory.Has(Entry["category"]) {
-				SeenCategory[Entry["category"]] := true
+				SeenCategory[Entry["category"]] := Entry["category"]
 				Categories .= (Categories == "" ? "" : ",") . "{" . _HSP_Pair("id", Entry["category"]) . ","
 					. _HSP_Pair("label", Entry["category_label"]) . "}"
 			}

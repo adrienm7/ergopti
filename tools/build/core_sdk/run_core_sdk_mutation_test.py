@@ -123,6 +123,9 @@ class Main(unittest.TestCase):
             self.run_main(runner=str(self.temporary / "absent"))
         self.assertEqual(self.calls, [])
 
+    def test_a_relative_root_is_refused_before_it_is_looked_up(self):
+        self.refuses("Actual hosted temporary root unavailable", runner="no-such-relative-root")
+
     def test_refused_receiving(self):
         attempt = self.attempt(None)
         self.refuses("Actual Core SDK receiving refused", attempt=attempt)
@@ -136,6 +139,22 @@ class Main(unittest.TestCase):
         with mock.patch("signal.pause") as pause:
             self.refuses("Actual Core SDK receiving refused", attempt=attempt)
         self.assertEqual((attempt.settle.call_count, pause.call_count), (3, 2))
+
+
+class Script(unittest.TestCase):
+    def test_run_as_a_script_a_refusal_exits_one_and_names_only_its_class(self):
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", [str(TOOL), "private-argument"]),
+            mock.patch.dict(sys.modules),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(str(TOOL), run_name="__main__")
+        self.assertEqual(caught.exception.code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(err.getvalue(), "Core SDK receiving refused: RuntimeError\n")
 
 
 if __name__ == "__main__":

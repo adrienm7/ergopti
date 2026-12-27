@@ -97,7 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           # The checkout is shallow; a blobless fetch gives the commit graph cheaply.
-          git fetch --no-tags --filter=blob:none --unshallow origin
+          bash tools/ci/runner/retry-network.sh git fetch --no-tags --filter=blob:none --unshallow origin
           if [ "$EVENT_NAME" = pull_request ]; then
             base="$PR_BASE"
           elif [ "$EVENT_NAME" = push ] && [ -n "$PUSH_BEFORE" ] && ! printf '%s' "$PUSH_BEFORE" | grep -qE '^0+$'; then
@@ -191,6 +191,7 @@ jobs:
       tail_macos: ${{ steps.scope.outputs.tail_macos }}
       tail_linux: ${{ steps.scope.outputs.tail_linux }}
       android: ${{ steps.scope.outputs.android }}
+      ios: ${{ steps.scope.outputs.ios }}
       common_site: ${{ steps.scope.outputs.common_site }}
       common_scope: ${{ steps.scope.outputs.common_scope }}
       complete: ${{ steps.scope.outputs.complete }}
@@ -420,7 +421,7 @@ jobs:
               # Captured, never piped: under pipefail a failing ls-remote must
               # fail the step, not read as "tag free".
               local_tag=$(git tag --list "$requested_tag")
-              remote_tag=$(git ls-remote --tags origin "refs/tags/$requested_tag")
+              remote_tag=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$requested_tag")
               if [ -n "$local_tag" ] || [ -n "$remote_tag" ]; then
                   echo "::error::Release-As $request in commit ${request_commit:0:12} names $requested_tag, which already exists as a tag."
                   exit 1
@@ -486,7 +487,7 @@ jobs:
           # Skip if the tag already exists (duplicate push guard). The listing is
           # captured before it is tested: piped into grep under pipefail, a
           # failing ls-remote read as "tag free" and planned a release.
-          taken=$(git ls-remote --tags origin "refs/tags/$tag")
+          taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")
           if [ -n "$taken" ]; then
               echo "::notice::Tag '$tag' already exists: CI profile, no release."
               emit release false
@@ -684,7 +685,37 @@ jobs:
           release: 'false'
 
   # ─────────────────────────────────────────────────
-  # 2.5) Common — shared JavaScript, property, mutation and site suites
+  # 2.5) iOS — tests of the keyboard that need no screen
+  # ─────────────────────────────────────────────────
+  # On Linux, in two minutes. A Mac builds the app and types with it for a commit
+  # that asks (ios-keyboard.yml): it takes a scarce runner for a quarter of an hour.
+  ios:
+    name: 'iOS'
+    needs: [validate]
+    if: needs.validate.outputs.ios == 'true'
+    # The image comes with a Swift toolchain.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Test the iOS keyboard
+        run: npm run test:ios
+
+      # Elsewhere the replay goes without Swift: here both engines answer the same questions.
+      - name: Hold the Swift engine to the Android one
+        run: npm run test:word-context
+
+  # ─────────────────────────────────────────────────
+  # 2.6) Common — shared JavaScript, property, mutation and site suites
   # ─────────────────────────────────────────────────
   core:
     name: 'Common'
@@ -704,7 +735,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
 
   # ─────────────────────────────────────────────────
-  # 2.6) What only a complete run checks
+  # 2.7) What only a complete run checks
   # ─────────────────────────────────────────────────
   complete:
     name: 'Complete checks'

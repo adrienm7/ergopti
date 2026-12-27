@@ -29,14 +29,12 @@
 ; combinations. The case-conform spec owns lower, Title and UPPER input. A
 ; lowercase dead key followed by an uppercase vowel is mixed case, so it needs
 ; the explicit uppercase Map entry; it is not a duplicate of the conform spec.
-_HS_RegisterCircumflexDeadkeys(Delay, Mapping := unset) {
+_HS_RegisterCircumflexDeadkeys(Delay) {
 	global DeadkeyMappingCircumflex
-	if !IsSet(Mapping)
-		Mapping := DeadkeyMappingCircumflex
-	Modified := Mapping.Clone()
+	Modified := DeadkeyMappingCircumflex.Clone()
 	for Vowel in ["a", "à", "i", "o", "u", "s"] {
 		CreateCaseSensitiveHotstrings(
-			"*?", "ê" . Vowel, Mapping[Vowel],
+			"*?", "ê" . Vowel, DeadkeyMappingCircumflex[Vowel],
 			Map("TimeActivationSeconds", Delay))
 		Modified.Delete(Vowel)
 	}
@@ -110,8 +108,7 @@ _HS_RegisterDistancesAndRolls() {
 		CreateCaseSensitiveHotstrings("*?", ",o", "jo", CommaJOptions)
 		CreateCaseSensitiveHotstrings("*?", ",u", "ju", CommaJOptions)
 		CreateCaseSensitiveHotstrings("*?", ",ê", "ju", CommaJOptions)
-		CreateCaseSensitiveHotstrings("*?", ",'", "j'", CommaJOptions)
-		; To fix a problem of "J'" for ,'
+		; Exact, so that ,' never gives "J'"
 		CreateHotstring("*?C", ",'", "j'", CommaJOptions)
 
 		; Uppercase-J variants: Shift+SC02F sends nnbsp (U+202F)+; and Shift+SC022

@@ -147,9 +147,10 @@ The [Corne](term:compact-keyboard) is a well-known example. Its maker describes 
 keyboard with 3x6 column staggered keys and 3 thumb keys" on each half. That is 42 keys in all,
 far fewer than the hundred or so of a full-size board.
 
-Some boards go further and curve the key wells into a bowl, such as the Kinesis Advantage or the
-Glove80. Ergopti's self-review page mentions these concave boards when it discusses hard-to-reach
-keys.
+Some boards go further and curve the key wells into a bowl, such as the Kinesis
+Advantage or the Glove80. Our post on [the compromises of
+Ergopti](post:ergopti-known-compromises-in-key-placement) mentions these concave boards
+when it discusses hard-to-reach keys.
 
 ## What is a split keyboard, and what is tenting?
 
@@ -173,10 +174,12 @@ On a standard keyboard, both thumbs share one space bar. Many split boards give 
 group of keys, a [thumb cluster](term:thumb-cluster). The thumbs are strong, so these keys often hold
 Space, Enter, Backspace, Shift or a layer key. On the Corne there are three per side.
 
-This changes how a layout works. Ergopti's one-hand page notes that on an ErgoDox-type board,
-Shift, Caps Lock and Tab can move under the thumbs, which frees keys on the left side for shortcuts
-such as Copy, Paste and Cut. On a standard ISO board, those keys are already taken, so Ergopti
-reaches the same goal with [tap-hold](term:tap-hold) keys instead.
+This changes how a layout works. Our post on
+[shortcuts](post:keeping-shortcuts-on-the-left) notes that on an ErgoDox-type board,
+Shift, Caps Lock and Tab can move under the thumbs, which frees keys on the left side
+for shortcuts such as Copy, Paste and Cut. On a standard ISO board, those keys are
+already taken, so Ergopti reaches the same goal with [tap-hold](term:tap-hold) keys
+instead.
 
 ## What do 40% and compact keyboards mean?
 
@@ -257,20 +260,22 @@ the learning load. Many people change one thing first, then the other.
 
 ## How do keyboard layouts adapt to these boards?
 
-A layout made for a standard board does not always fit a smaller one. Ergopti was designed for a
-full standard keyboard, with six columns on the left and seven on the right. Its self-review page
-says it is not suited to very compact keyboards that have only five or six columns per hand.
-On its seventh column there are only the dead keys ^ and ¨, which are also available on the
-Shift + AltGr layer. But Ergopti's analysis notes are blunt: on a board that lacks keys, the
-characters on those keys are missing, and "Ergopti has no « z » on a Corne". On such a board, a user has
-to move the missing characters to a layer in the firmware.
+A layout made for a standard board does not always fit a smaller one. Ergopti was
+designed for a full standard keyboard, with six columns on the left and seven on the
+right. Our post on [what Ergopti is not built for](post:what-ergopti-is-not-built-for)
+says it is not suited to very compact keyboards that have only five or six columns per
+hand. On its seventh column there are only the dead keys ^ and ¨, which are also
+available on the Shift + AltGr layer. But Ergopti's analysis notes are blunt: on a board
+that lacks keys, the characters on those keys are missing, and "Ergopti has no « z » on
+a Corne". On such a board, a user has to move the missing characters to a layer in the
+firmware.
 
-Ergopti's analyzer therefore measures layouts on several boards: row-staggered ISO, ANSI, JIS and
-ABNT, a plain ortholinear grid, and boards such as the Corne, Planck, ErgoDox, Moonlander and
-Kinesis Advantage. Its benchmark page warns against comparing an ISO layout with an ErgoDox one,
-because the ErgoDox version will score better just from shorter distances. To compare fairly,
-choose the same board for every layout in [Ergopti Lab's comparer](page:lab-compare), or
-[try a layout](page:lab-try) on the board drawing first.
+Ergopti's analyzer therefore measures layouts on several boards: row-staggered ISO,
+ANSI, JIS and ABNT, a plain ortholinear grid, and boards such as the Corne, Planck,
+ErgoDox, Moonlander and Kinesis Advantage. Comparing an ISO layout with an ErgoDox one
+would be unfair, because the ErgoDox version will score better just from shorter
+distances. To compare fairly, choose the same board for every layout in [Ergopti Lab's
+comparer](page:lab-compare), or [try a layout](page:lab-try) on the board drawing first.
 
 ## What should you remember?
 

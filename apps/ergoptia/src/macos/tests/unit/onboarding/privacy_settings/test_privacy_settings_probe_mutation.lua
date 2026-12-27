@@ -296,10 +296,10 @@ local function register_restart()
 	helpers.it("waits for the launcher to leave, five looks a second, before reopening", function()
 		with_probe(function(Probe)
 			helpers.assert_eq(Probe.relaunch_argv("/My.app", "42"), { "-c",
-				"(/bin/sh -c 'i=0; while kill -0 42 2>/dev/null && [ $i -lt 11 ]; do sleep 0.2; i=$((i+1)); done; "
+				"(/bin/sh -c 'i=0; while kill -0 42 2>/dev/null && [ $i -lt 11 ]; do /bin/sleep 0.2; i=$((i+1)); done; "
 					.. "exec /usr/bin/open \"$0\"' \"$0\" </dev/null >/dev/null 2>&1 &)", "/My.app" })
 			helpers.assert_eq(Probe.relaunch_argv("/My.app", nil), { "-c",
-				"(/bin/sh -c 'sleep 3; exec /usr/bin/open \"$0\"' \"$0\" </dev/null >/dev/null 2>&1 &)", "/My.app" })
+				"(/bin/sh -c '/bin/sleep 3; exec /usr/bin/open \"$0\"' \"$0\" </dev/null >/dev/null 2>&1 &)", "/My.app" })
 		end)
 	end)
 

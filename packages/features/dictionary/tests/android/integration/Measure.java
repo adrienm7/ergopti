@@ -23,14 +23,17 @@ import java.util.Random;
 public final class Measure {
 	private static final String[] AZERTY = { "azertyuiop", "qsdfghjklm", "  wxcvbn" };
 	private static final String[] QWERTY = { "qwertyuiop", "asdfghjkl", " zxcvbnm" };
+	private static final String[] QWERTZ = { "qwertzuiopü", "asdfghjklöä", " yxcvbnm" };
+	private static final String[] SPANISH = { "qwertyuiop", "asdfghjklñ", " zxcvbnm" };
+	private static final String[] PORTUGUESE = { "qwertyuiop", "asdfghjklç", " zxcvbnm" };
 	private static final float[] QWERTY_SHIFT = { 0f, 0.5f, 0.5f };
 	private static final float[] AZERTY_SHIFT = { 0f, 0f, 0f };
 	/** How far a finger falls from the middle of a key, in key widths: a slip in about one word out of six. */
-	private static final float SPREAD = 0.24f;
-	private static final long SEED = 20261225L;
-	private static final double NANOS_PER_MILLI = 1e6;
+	static final float SPREAD = 0.24f;
+	static final long SEED = 20261225L;
+	static final double NANOS_PER_MILLI = 1e6;
 
-	private static final class Case {
+	static final class Case {
 		final Context context;
 		final String word;
 		final boolean name;
@@ -42,7 +45,7 @@ public final class Measure {
 		}
 	}
 
-	private static List<KeyNeighbours.Key> keys(String[] rows, float[] shift) {
+	static List<KeyNeighbours.Key> keys(String[] rows, float[] shift) {
 		List<KeyNeighbours.Key> keys = new ArrayList<>();
 		for (int row = 0; row < rows.length; row++) {
 			for (int column = 0; column < rows[row].length(); column++) {
@@ -54,7 +57,7 @@ public final class Measure {
 		return keys;
 	}
 
-	private static String read(Path path) throws IOException {
+	static String read(Path path) throws IOException {
 		return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
 	}
 
@@ -76,11 +79,11 @@ public final class Measure {
 		return out.toString();
 	}
 
-	private static String percent(double part, double whole) {
+	static String percent(double part, double whole) {
 		return String.format(Locale.ROOT, "%.1f", 100 * part / whole);
 	}
 
-	private static String times(List<Long> nanos) {
+	static String times(List<Long> nanos) {
 		Collections.sort(nanos);
 		return String.format(Locale.ROOT, "median %.2f ms, 99 %% under %.2f ms", nanos.get(nanos.size() / 2) / NANOS_PER_MILLI,
 			nanos.get(nanos.size() * 99 / 100) / NANOS_PER_MILLI);
@@ -91,6 +94,31 @@ public final class Measure {
 		return -1;
 	}
 
+	/** The letters of the usual keyboard of a language, but French. */
+	private static String[] rows(String language) {
+		switch (language) {
+			case "de":
+				return QWERTZ;
+			case "es":
+				return SPANISH;
+			case "pt":
+				return PORTUGUESE;
+			default:
+				return QWERTY;
+		}
+	}
+
+	/** The usual keyboard of a language. */
+	static List<KeyNeighbours.Key> keyboard(String language) {
+		return language.equals("fr") ? keys(AZERTY, AZERTY_SHIFT) : keys(rows(language), QWERTY_SHIFT);
+	}
+
+	/** The words of a language: with those the desktop ships, or beside its words in context. */
+	static Path dictionary(Path catalog, String language, String folder) {
+		Path shipped = catalog.resolve("common/dictionaries/" + language + ".txt");
+		return Files.exists(shipped) ? shipped : catalog.resolve("languages/" + folder + "/words.txt");
+	}
+
 	public static void main(String[] arguments) throws IOException {
 		Path catalog = Paths.get(arguments[0]);
 		String language = arguments[1];
@@ -98,11 +126,10 @@ public final class Measure {
 		Letters letters = new Letters(read(common.resolve("charset.txt")));
 		Rules rules = new Rules(read(catalog.resolve("languages/context.toml")));
 		long start = System.nanoTime();
-		Vocabulary vocabulary = new Vocabulary(Files.readAllBytes(common.resolve("dictionaries/" + language + ".txt")),
+		Vocabulary vocabulary = new Vocabulary(Files.readAllBytes(dictionary(catalog, language, arguments[2])),
 			Files.readAllBytes(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
 		System.out.printf(Locale.ROOT, "load %.0f ms%n", (System.nanoTime() - start) / NANOS_PER_MILLI);
-		boolean french = language.equals("fr");
-		List<KeyNeighbours.Key> keys = french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT);
+		List<KeyNeighbours.Key> keys = keyboard(language);
 		KeyNeighbours near = new KeyNeighbours(keys);
 		List<Vocabulary> all = Collections.singletonList(vocabulary);
 		WordEngine engine = new WordEngine(letters, rules, all, all, near, new UserWords(letters, rules));
@@ -141,7 +168,7 @@ public final class Measure {
 				int withOne = length;
 				int withBar = length;
 				for (int typed = 0; typed < c.word.length() && withOne == length; typed++) {
-					Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+					Context at = c.context.typing(c.word.substring(0, typed));
 					long before = System.nanoTime();
 					List<WordEngine.Suggestion> offers = engine.suggest(at, strength);
 					nanos.add(System.nanoTime() - before);
@@ -172,7 +199,7 @@ public final class Measure {
 		List<Long> nanos = new ArrayList<>();
 		for (Case c : cases) {
 			for (int typed = 0; typed < c.word.length(); typed++) {
-				Context at = new Context(c.context.first, c.context.second, c.word.substring(0, typed));
+				Context at = c.context.typing(c.word.substring(0, typed));
 				long before = System.nanoTime();
 				java.util.Map<Character, Float> shares = engine.nextLetters(at);
 				nanos.add(System.nanoTime() - before);
@@ -283,12 +310,12 @@ public final class Measure {
 						touches[2 * i] = meant.left + meant.width / 2 + (float) random.nextGaussian() * spread;
 						touches[2 * i + 1] = meant.top + meant.height / 2 + (float) random.nextGaussian() * spread;
 						java.util.Map<Character, Float> shares = weight == 0 ? null
-							: engine.nextLetters(new Context(c.context.first, c.context.second, out.toString()));
+							: engine.nextLetters(c.context.typing(out.toString()));
 						out.append(typed(keys, touches[2 * i], touches[2 * i + 1], shares, letters, weight, spread));
 					}
 					total += plain.length();
 					wrong += different(out.toString(), plain);
-					WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, out.toString()),
+					WordEngine.Correction made = engine.correct(c.context.typing(out.toString()),
 						Rules.Strength.NORMAL, touches);
 					wrongCorrected += different(made == null ? out.toString() : letters.fold(letters.toLower(made.text.replace(" ", ""))), plain);
 				}
@@ -366,7 +393,7 @@ public final class Measure {
 	private static void tally(WordEngine engine, Letters letters, Case c, String typed, Rules.Strength strength,
 		float[] touches, int[] counts) {
 		counts[0]++;
-		WordEngine.Correction made = engine.correct(new Context(c.context.first, c.context.second, typed), strength, touches);
+		WordEngine.Correction made = engine.correct(c.context.typing(typed), strength, touches);
 		if (made == null) return;
 		counts[c.word.equals(letters.toLower(made.text.replace(" ", ""))) && made.text.indexOf(' ') < 0 ? 1 : 2]++;
 	}

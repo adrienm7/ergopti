@@ -278,7 +278,8 @@ end
 local function tick()
     if owner.retired then return end
     if not source_current() then revoke("source_revoked") end
-    if hs.timer.absoluteTime() >= owner.deadline then revoke("observation_deadline") end
+    -- A refusal already published its cause: the deadline must not rename it.
+    if not owner.cancelled and hs.timer.absoluteTime() >= owner.deadline then revoke("observation_deadline") end
     if owner.awaiting then
         if acknowledge() then return end
         if not owner.cancelled then return end

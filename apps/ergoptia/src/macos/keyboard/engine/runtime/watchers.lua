@@ -865,7 +865,7 @@ end
 --- @param raw string|nil The raw `defaults` output.
 --- @return string|nil The layout name, or nil when absent.
 local function parse_layout_name(raw)
-	if type(raw) ~= "string" or raw == "" then return nil end
+	if type(raw) ~= "string" then return nil end
 	return raw:match('"KeyboardLayout Name"%s*=%s*"([^"]+)"')
 		or raw:match('"KeyboardLayout Name"%s*=%s*([%w]+)%s*;')
 end
@@ -918,7 +918,6 @@ local function read_layout_async(callback)
 			-- Drop the ownership reference first: a handle that has completed must
 			-- never be terminated by a later watchdog tick.
 			_layout_poll_handle = nil
-			_layout_poll_termination_pending = false
 			if exit_code ~= 0 then callback(nil); return end
 			callback(parse_layout_name(stdout))
 		end)
@@ -935,7 +934,6 @@ local function read_layout_async(callback)
 	if not start_ok or started_or_err ~= true then
 		_layout_read_generation = _layout_read_generation + 1
 		if _layout_poll_handle == handle then _layout_poll_handle = nil end
-		_layout_poll_termination_pending = false
 		Logger.error(LOG, "Layout read failed to start: %s.", tostring(started_or_err))
 		return false
 	end
@@ -1005,8 +1003,6 @@ local function has_input_source_cleanup_debt()
 		or _layout_poll_timer ~= nil
 		or _layout_poll_watchdog ~= nil
 		or _layout_poll_handle ~= nil
-		or _layout_poll_termination_pending
-		or _layout_poll_pending
 		or #_input_source_timer_cleanup_backlog > 0
 		or #_layout_watchdog_cleanup_backlog > 0
 end
@@ -1015,7 +1011,6 @@ end
 --- The generation is retired first so a native dispatcher retained by a failed
 --- unsubscribe cannot invoke the callback from the rejected lifecycle.
 --- @param reason string Acquisition failure reported to the file logger.
---- @return boolean released True only when no broker cleanup debt remains.
 local function rollback_input_source_subscription(reason)
 	_input_source_watcher_gen = _input_source_watcher_gen + 1
 	local release_ok, released_or_err = pcall(
@@ -1029,7 +1024,6 @@ local function rollback_input_source_subscription(reason)
 			"%s; input-source broker cleanup remains pending: %s.",
 			reason, tostring(released_or_err))
 	end
-	return not _input_source_callback_owned
 end
 
 --- Detail of a retirement whose SIGTERM was accepted while the exit is still
@@ -1057,10 +1051,8 @@ local function retire_layout_read(handle)
 	local stopped, stop_result = pcall(handle.terminate)
 	settled_ok, settled = pcall(handle.isSettled)
 	if settled_ok and settled == true then released(); return true end
-	if _layout_poll_handle == handle then
-		_layout_poll_pending = true
-		_layout_poll_termination_pending = true
-	end
+	-- The read stays pending, as it was: its handle is still the one in flight.
+	if _layout_poll_handle == handle then _layout_poll_termination_pending = true end
 	return false, stopped and stop_result == true and LAYOUT_READ_EXIT_PENDING or stop_result
 end
 
@@ -1068,37 +1060,28 @@ end
 --- @param reason string Stable cleanup context for diagnostics.
 --- @return boolean settled True only when no termination debt remains.
 local function retry_layout_read_termination(reason)
+	-- A termination is pending only while its handle is retained.
 	if not _layout_poll_termination_pending then return true end
-	local abandoned = _layout_poll_handle
-	if abandoned then
-		local settled, stop_result = retire_layout_read(abandoned)
-		if not settled then
-			Logger.error(LOG,
-				"%s; retained layout read termination retry failed: %s.",
-				reason, tostring(stop_result))
-			return false
-		end
+	local settled, stop_result = retire_layout_read(_layout_poll_handle)
+	if not settled then
+		Logger.error(LOG,
+			"%s; retained layout read termination retry failed: %s.",
+			reason, tostring(stop_result))
 	end
-	_layout_poll_pending = false
-	_layout_poll_termination_pending = false
-	return true
+	return settled
 end
 
 --- Settles only orphaned cleanup owners before a watcher restart.
 --- A live watcher still owns its poll timer, so duplicate starts remain refused.
---- @return boolean settled True only when the restart-specific debts cleared.
+--- What could not be settled stays owned: has_input_source_cleanup_debt() tells.
 local function retry_input_source_cleanup_before_start()
-	local settled = retry_layout_read_termination(
-		"Input-source watcher restart recovery")
+	retry_layout_read_termination("Input-source watcher restart recovery")
 	local orphaned_subscription = _input_source_callback_owned
 		and _layout_poll_timer == nil
 		and _layout_poll_committed ~= true
-	if orphaned_subscription
-		and rollback_input_source_subscription(
-			"Input-source watcher restart recovery") ~= true then
-		settled = false
+	if orphaned_subscription then
+		rollback_input_source_subscription("Input-source watcher restart recovery")
 	end
-	return settled
 end
 
 function M.start_input_source_watcher(on_change)
@@ -1107,9 +1090,8 @@ function M.start_input_source_watcher(on_change)
 	-- A failed stop may leave any one of these exact native capabilities alive.
 	-- Never overwrite its only retry handle merely because a sibling resource
 	-- happened to stop successfully.
-	if has_input_source_cleanup_debt()
-		and (retry_input_source_cleanup_before_start() ~= true
-			or has_input_source_cleanup_debt()) then
+	retry_input_source_cleanup_before_start()
+	if has_input_source_cleanup_debt() then
 		Logger.warn(LOG, "start_input_source_watcher() refused while prior cleanup is unsettled.")
 		return false
 	end
@@ -1170,9 +1152,7 @@ function M.start_input_source_watcher(on_change)
 			Logger.error(LOG, "Layout poll blocked by prior watchdog cleanup debt.")
 			return false
 		end
-		if _layout_poll_termination_pending then
-			if retry_layout_read_termination("Layout poll retry") ~= true then return false end
-		end
+		if retry_layout_read_termination("Layout poll retry") ~= true then return false end
 		-- Read HIToolbox ASYNCHRONOUSLY (off the main run loop). Skip if a read is
 		-- already in flight so back-to-back ticks under load cannot pile up tasks.
 		if _layout_poll_pending then return true end
@@ -1181,12 +1161,7 @@ function M.start_input_source_watcher(on_change)
 		-- never fires still releases it and the next tick can retry. Scheduled via
 		-- the TimerScheduler adapter (not raw hs.timer.doAfter) so this OS call is
 		-- attributed to the adapter boundary.
-		if _layout_poll_watchdog then
-			if not cancel_scheduled_timer(_layout_poll_watchdog, "Superseded layout watchdog") then
-				retain_cleanup_handle(_layout_watchdog_cleanup_backlog, _layout_poll_watchdog)
-			end
-			_layout_poll_watchdog = nil
-		end
+		-- No earlier watchdog is left here: whatever ends a read clears its own.
 		local watchdog
 		local callback_fired_before_return = false
 		local watchdog_ok, watchdog_or_err, watchdog_committed = pcall(
@@ -1200,32 +1175,27 @@ function M.start_input_source_watcher(on_change)
 				if watcher_gen ~= _input_source_watcher_gen
 					or _layout_poll_watchdog ~= watchdog then return end
 				_layout_poll_watchdog = nil
-				if _layout_poll_pending then
-					_layout_poll_pending = false
-					-- Terminate the abandoned read, don't just stop waiting for it.
-					-- Retire the generation BEFORE terminating: terminate() only asks the
-					-- OS to kill the process, and its exit callback still arrives later.
-					-- Without this the abandoned read comes back to clear the NEXT
-					-- read's handle and cancel its watchdog.
-					_layout_read_generation = _layout_read_generation + 1
-					if _layout_poll_handle then
-						local stale = _layout_poll_handle
-						local settled, stop_result = retire_layout_read(stale)
-						if settled then
-							Logger.warn(LOG, "Layout poll read timed out — terminated the read and released the guard so the next tick can retry.")
-						elseif stop_result == LAYOUT_READ_EXIT_PENDING then
-							-- A main-thread stall longer than the watchdog lets the read
-							-- finish while its exit is still queued behind this timer (#99,
-							-- after a 13 s hold): the termination is under way, not refused.
-							-- The exit releases the guard; the next tick still reports an
-							-- exit that never came.
-							Logger.warn(LOG, "Layout poll read timed out — termination requested; its exit releases the guard before the next read.")
-						else
-							Logger.error(LOG,
-								"Timed-out layout read termination failed; retaining the exact handle: %s.",
-								tostring(stop_result))
-						end
-					end
+				-- Terminate the abandoned read, don't just stop waiting for it: an
+				-- answer clears this watchdog, so its read is still in flight.
+				-- Retire the generation BEFORE terminating: terminate() only asks the
+				-- OS to kill the process, and its exit callback still arrives later.
+				-- Without this the abandoned read comes back to clear the NEXT
+				-- read's handle and cancel its watchdog.
+				_layout_read_generation = _layout_read_generation + 1
+				local settled, stop_result = retire_layout_read(_layout_poll_handle)
+				if settled then
+					Logger.warn(LOG, "Layout poll read timed out — terminated the read and released the guard so the next tick can retry.")
+				elseif stop_result == LAYOUT_READ_EXIT_PENDING then
+					-- A main-thread stall longer than the watchdog lets the read
+					-- finish while its exit is still queued behind this timer (#99,
+					-- after a 13 s hold): the termination is under way, not refused.
+					-- The exit releases the guard; the next tick still reports an
+					-- exit that never came.
+					Logger.warn(LOG, "Layout poll read timed out — termination requested; its exit releases the guard before the next read.")
+				else
+					Logger.error(LOG,
+						"Timed-out layout read termination failed; retaining the exact handle: %s.",
+						tostring(stop_result))
 				end
 			end
 		)
@@ -1307,12 +1277,12 @@ function M.start_input_source_watcher(on_change)
 		Logger.pcall(LOG, run_layout_refresh, "poll")
 	end)
 	local poll_type = type(poll_or_err)
-	local methods_ok, start_method, stop_method = pcall(function()
+	-- A handle whose members cannot be read leaves no function in either.
+	local _, start_method, stop_method = pcall(function()
 		return poll_or_err and poll_or_err.start, poll_or_err and poll_or_err.stop
 	end)
 	if not poll_ok
 		or (poll_type ~= "table" and poll_type ~= "userdata")
-		or not methods_ok
 		or type(start_method) ~= "function"
 		or type(stop_method) ~= "function" then
 		local failure = poll_ok and "timer unavailable" or tostring(poll_or_err)
@@ -1322,14 +1292,12 @@ function M.start_input_source_watcher(on_change)
 	end
 	poll_candidate = poll_or_err
 	_layout_poll_timer = poll_candidate
-	_layout_poll_committed = false
 	local start_ok, started_or_err = pcall(start_method, poll_candidate)
 	local state_started, state_detail = layout_poll_running_matches(poll_candidate, true)
 	if not start_ok or started_or_err ~= poll_candidate or not state_started then
 		-- Retire the callback before cleanup. If stop refuses, the retained exact
 		-- timer may keep firing, but it cannot mutate state or start a layout read.
 		_input_source_watcher_gen = _input_source_watcher_gen + 1
-		_layout_poll_committed = false
 		if stop_layout_poll_timer(poll_candidate, "Rejected layout poll timer") then
 			if _layout_poll_timer == poll_candidate then _layout_poll_timer = nil end
 		end
@@ -1343,11 +1311,8 @@ function M.start_input_source_watcher(on_change)
 		return false
 	end
 	_layout_poll_committed = true
-	if notification_before_refresh_ready then
-		notification_before_refresh_ready = false
-		if run_layout_refresh("notification") ~= true then
-			Logger.warn(LOG, "Deferred input source notification could not start a layout read.")
-		end
+	if notification_before_refresh_ready and run_layout_refresh("notification") ~= true then
+		Logger.warn(LOG, "Deferred input source notification could not start a layout read.")
 	end
 
 	Logger.done(LOG, "Input source watcher registered (poll every %.0fs after input, every %.0fs without).",
@@ -1401,15 +1366,9 @@ function M.stop_input_source_watcher()
 			all_stopped = false
 		end
 	end
-	for index = #_layout_watchdog_cleanup_backlog, 1, -1 do
-		if cancel_scheduled_timer(_layout_watchdog_cleanup_backlog[index],
-			"Layout watchdog backlog") then
-			table.remove(_layout_watchdog_cleanup_backlog, index)
-		else
-			all_stopped = false
-		end
+	if not drain_scheduled_backlog(_layout_watchdog_cleanup_backlog, "Layout watchdog backlog") then
+		all_stopped = false
 	end
-	_layout_poll_pending = false
 	-- Retire the in-flight read as well. Its completion would otherwise land on a
 	-- stopped watcher and fire a layout change nobody is listening for.
 	_layout_read_generation = _layout_read_generation + 1
@@ -1421,8 +1380,6 @@ function M.stop_input_source_watcher()
 				tostring(stop_result))
 			all_stopped = false
 		end
-	else
-		_layout_poll_termination_pending = false
 	end
 	if all_stopped then Logger.done(LOG, "Input source watcher stopped.") end
 	return all_stopped
@@ -1511,7 +1468,6 @@ local function ensure_app_switch_watcher()
 	local started, start_result = pcall(function() return watcher_or_err:start() end)
 	if not started or start_result == false then
 		_app_switch_watcher_active = false
-		_app_switch_watcher_gen = _app_switch_watcher_gen + 1
 		if stop_native_watcher(watcher_or_err, "Partial app-switch watcher") then
 			_app_switch_watcher = nil
 		end
@@ -1681,7 +1637,6 @@ end
 
 --- Stops the internal app-switch watcher used by Alt+Tab app-previous.
 function M.stop_alt_tab_apps_tracker()
-	_app_switch_watcher_gen = _app_switch_watcher_gen + 1
 	if not _app_switch_watcher then return true end
 	_app_switch_watcher_active = false
 	local watcher = _app_switch_watcher

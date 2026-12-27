@@ -109,13 +109,13 @@ local function effect_ports(deps)
 			local args = {}
 			for _, name in ipairs(require("core.text.engine.table_util").sorted_keys(env)) do args[#args + 1] = name .. "=" .. env[name] end
 			for _, part in ipairs({ "/bin/sh", "-c", command }) do args[#args + 1] = part end
-			return run(deps, "/usr/bin/env", args, function(ok, out) done(ok, ok and (out or "") or out) end)
+			return run(deps, "/usr/bin/env", args, done)
 		end,
 		app_front = function(app, done)
 			local front = deps.window_info.frontmost_application()
 			local id = front and tostring(front.bundle_id):lower() or ""
 			local wanted = app:lower()
-			done(id ~= "" and (id == wanted or id:find(wanted, 1, true) ~= nil))
+			done(id == wanted or id:find(wanted, 1, true) ~= nil)
 		end,
 	}
 end
@@ -162,7 +162,6 @@ local function screen_vision(deps, ports, matcher_options)
 		end,
 		template = function(bytes, _, done)
 			if templates[bytes] == nil then
-				vision() -- the started service owns the cache folder
 				local path = private_file("template")
 				if not deps.file_system.write(path, bytes) then return done(nil, "template_unreadable") end
 				templates[bytes] = path

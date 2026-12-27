@@ -10,12 +10,17 @@
  *    no word that must never be offered;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
  *    gives the answer of every case (they become common cases once the
- *    desktop engines replay them too);
- * 3. on sentences the data never learned from, the quality stays at least at
- *    the recorded floors (context_quality.json), which only rise.
+ *    desktop engines replay them too), and so does the Swift engine of iOS
+ *    where a Swift toolchain is installed;
+ * 3. the Java generated from learned.lua answers the stories of learned words that
+ *    the drivers replay (learned_vectors.json);
+ * 4. on sentences the data never learned from, the quality stays at least at
+ *    the recorded floors (context_quality.json), which only rise: each kind of
+ *    typing mistake has its own, with and without the next word.
  *
- * USAGE: npm run test:word-context [-- --print]
+ * USAGE: npm run test:word-context [-- --print | --raise]
  * --print shows the answers of the engine for each case instead of comparing.
+ * --raise records the figures that are better than their floor, when none is worse.
  * ==============================================================================
  */
 
@@ -30,17 +35,25 @@ const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { drawnLines } = require('./lib/word-questions.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
+const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
 const JAVA_RELEASE = '8';
+const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
+/** The least words of a kind of mistake for its figures to be held. */
+const ENOUGH = 100;
+const RAISE = process.argv.includes('--raise');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
 const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
-const floors = JSON.parse(read(TESTS, 'integration', 'context_quality.json'));
+const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
+const floors = JSON.parse(read(QUALITY));
+const readHeld = (held) => read(expand(held.path));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
 /**
@@ -85,7 +98,8 @@ function replayLines() {
 			c.strength,
 			c.before,
 			c.touches?.join(',') ?? '',
-			c.count ?? ''
+			c.count ?? '',
+			c.next ?? ''
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -94,9 +108,17 @@ function replayLines() {
 			where: `context « ${c.before} »`
 		});
 	}
+	for (const c of vectors.each) {
+		lines.push({
+			line: ['each', c.language, c.words.join(',')].join('\t'),
+			expected: c.answer?.join('|'),
+			where: `each word of ${c.language}`
+		});
+	}
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],
+		['join', 'join'],
 		['next_letters', 'next-letters']
 	]) {
 		for (const c of vectors[table]) {
@@ -134,6 +156,45 @@ function replayLines() {
 }
 
 /**
+ * Holds the Java learned words to the shared stories.
+ * @param {string[]} jvm What starts a compiled class.
+ */
+function checkLearned(jvm) {
+	const steps = learned.stories.flatMap(({ name, steps: story }) => [
+		{ line: 'begin', where: name },
+		...story.map((step, i) => ({
+			where: `${name}: step ${i + 1}`,
+			expected: step.answer?.join('|'),
+			line: (step.ask
+				? ['ask', step.ask, step.value]
+				: step.word
+					? [step.do, step.before, step.word, step.starts_sentence ?? false, step.day, step.times]
+					: [step.do, step.value]
+			).join('\t')
+		}))
+	]);
+	const answers = run(
+		'java',
+		[
+			...jvm,
+			'ergopti.dictionary.ReplayLearnedCases',
+			path.join(CATALOG, 'common', 'charset.txt'),
+			String(learned.most),
+			String(learned.keep_day),
+			learned.domains.join(','),
+			...['times', 'shortest', 'longest', 'most_words', 'most_pairs', 'most_addresses'].map(
+				(name) => String(learned.limits[name])
+			)
+		],
+		`${steps.map(({ line }) => line).join('\n')}\n`
+	).split(/\r?\n/);
+	steps.forEach(({ where, expected }, i) => {
+		if (expected !== undefined) assert.equal(answers[i], expected, where);
+	});
+	assert.ok(steps.filter(({ expected }) => expected !== undefined).length > 80, 'stories compared');
+}
+
+/**
  * Reads the figures Measure prints for one language.
  * @param {string} text Its output.
  * @returns {Record<string, number>} The figures of the normal strength.
@@ -156,6 +217,75 @@ function figures(text) {
 		wrong_letters_noisy: number('noise 0.24, areas 1.0', 'after correction'),
 		right_words_changed: number('correct NORMAL', 'right words changed')
 	};
+}
+
+/**
+ * Reads the figures MeasureMistakes prints for one language.
+ * @param {string} text Its output.
+ * @returns {Record<string, Record<string, number>>} By kind of mistake; « right » is in words out of a thousand.
+ */
+function mistakeFigures(text) {
+	const found = {};
+	const kinds =
+		/^(\w+): (\d+) words, repaired ([\d.]+) %, wrong ([\d.]+) %; (\d+) with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
+	for (const [, kind, all, repaired, wrong, followed, repairedNext, wrongNext] of text.matchAll(
+		kinds
+	)) {
+		// A language without accents or apostrophes has too few of them to tell anything.
+		if (Number(all) >= ENOUGH) {
+			found[kind] = { repaired: Number(repaired), wrong: Number(wrong) };
+		}
+		if (Number(followed) >= ENOUGH) {
+			found[kind].repaired_next = Number(repairedNext);
+			found[kind].wrong_next = Number(wrongNext);
+		}
+	}
+	const right = /^right words: \d+, changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000$/m.exec(
+		text
+	);
+	assert.ok(right, `MeasureMistakes prints no right words: ${text.slice(-400)}`);
+	found.right = { wrong: Number(right[1]), wrong_next: Number(right[2]) };
+	return found;
+}
+
+/**
+ * Compares figures with their record, and raises it when asked to.
+ * @param {string} where The language and the kind.
+ * @param {Record<string, number>} measured The figures.
+ * @param {Record<string, number>} recorded The floors or the limits, changed in place by --raise.
+ * @param {(name: string) => boolean} isFloor Whether a figure must be at least its record.
+ * @returns {string[]} What is worse than its record.
+ */
+function compare(where, measured, recorded, isFloor) {
+	const worse = [];
+	for (const [name, bound] of Object.entries(recorded)) {
+		const value = measured[name];
+		const better = isFloor(name) ? value > bound : value < bound;
+		if (better && RAISE) recorded[name] = value;
+		if (value === undefined || (value !== bound && !better)) {
+			worse.push(`${where}: ${name} ${value} ${isFloor(name) ? '<' : '>'} ${bound}`);
+		}
+	}
+	return worse;
+}
+
+/**
+ * Runs jobs, no more at once than there are processors.
+ * @template T
+ * @param {(() => Promise<T>)[]} jobs The jobs.
+ * @returns {Promise<T[]>} Their answers, in order.
+ */
+async function pooled(jobs) {
+	const answers = [];
+	let next = 0;
+	const worker = async () => {
+		while (next < jobs.length) {
+			const at = next++;
+			answers[at] = await jobs[at]();
+		}
+	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
+	return answers;
 }
 
 /** Checks the committed data. */
@@ -182,6 +312,89 @@ async function checkData() {
 	}
 }
 
+/**
+ * Replays the lines with the Swift engine and compares every answer with Java's, recorded or not.
+ * @param {{line: string, where: string}[]} lines The lines.
+ * @param {string[]} names The languages, as ReplayContextCases takes them.
+ * @param {string[]} answers The answers of the Java engine.
+ */
+function replaySwift(lines, names, answers) {
+	if (spawnSync('swift', ['--version']).error) {
+		console.log(
+			'word context: no Swift toolchain here, the iOS engine is replayed by the iOS job.'
+		);
+		return;
+	}
+	const build = [
+		'build',
+		'-c',
+		'release',
+		// Optimized, but every read past the end of a file ends the program, as on a phone's debug build.
+		...['-Xswiftc', '-assert-config', '-Xswiftc', 'Debug'],
+		'--package-path',
+		PACKAGE,
+		'--scratch-path',
+		SWIFT_BUILD
+	];
+	run('swift', build);
+	const program = path.join(
+		run('swift', [...build, '--show-bin-path']).trim(),
+		'ReplayContextCases'
+	);
+	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
+	const swift = run(program, [CATALOG, ...names], input).split('\n');
+	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
+	console.log(`word context: Java and Swift answer ${lines.length} lines alike.`);
+}
+
+/**
+ * Holds the quality on each held-out text to its recorded floors.
+ * @param {string[]} jvm What starts a compiled class.
+ */
+async function checkQuality(jvm) {
+	const texts = sources.flatMap((source) => [
+		{ source, held: source.held_out, floor: source.language },
+		...(source.spoken ? [{ source, held: source.spoken, floor: `${source.language}_spoken` }] : [])
+	]);
+	const measure = (name, { source, held }, ...more) =>
+		start('java', [
+			...jvm,
+			`ergopti.dictionary.${name}`,
+			CATALOG,
+			source.language,
+			path.basename(path.dirname(source.context.path)),
+			expand(held.path),
+			...more
+		]);
+	const measures = await pooled(
+		texts.flatMap((text) => [
+			() => measure('Measure', text),
+			() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
+		])
+	);
+	const worse = texts.flatMap(({ floor: name }, i) => {
+		const measured = figures(measures[2 * i]);
+		const mistakes = mistakeFigures(measures[2 * i + 1]);
+		const floor = floors[name];
+		assert.deepEqual(
+			Object.keys(floor.mistakes).sort(),
+			Object.keys(mistakes).sort(),
+			`${name}: the kinds of mistakes`
+		);
+		return [
+			...compare(name, measured, floor.at_least, () => true),
+			...compare(name, measured, floor.at_most, () => false),
+			...Object.entries(mistakes).flatMap(([kind, found]) =>
+				compare(`${name}, ${kind}`, found, floor.mistakes[kind], (figure) =>
+					figure.startsWith('repaired')
+				)
+			)
+		];
+	});
+	assert.deepEqual(worse, [], 'figures worse than their record');
+	if (RAISE) fs.writeFileSync(QUALITY, `${JSON.stringify(floors, null, '\t')}\n`);
+}
+
 /** Compiles the engine and checks the cases and the quality. */
 async function main() {
 	await checkData();
@@ -189,6 +402,7 @@ async function main() {
 	try {
 		const java = [
 			path.join('src', 'android', 'engine'),
+			path.join('_generated', 'android', 'engine'),
 			path.join('tests', 'android', 'unit'),
 			path.join('tests', 'android', 'integration')
 		].flatMap((folder) =>
@@ -209,7 +423,8 @@ async function main() {
 		]);
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
-		const lines = replayLines();
+		const recorded = replayLines();
+		const lines = [...recorded, ...drawnLines({ sources, keyboards: vectors.keyboards, readHeld })];
 		const names = sources.map(
 			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
 		);
@@ -219,42 +434,21 @@ async function main() {
 			`${lines.map(({ line }) => line).join('\n')}\n`
 		).split(/\r?\n/);
 		if (process.argv.includes('--print')) {
-			lines.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
+			recorded.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
 			return;
 		}
 		lines.forEach(({ where, expected }, i) => {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
+		replaySwift(lines, names, answers);
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
-		const texts = sources.flatMap((source) => [
-			{ source, held: source.held_out, floor: source.language },
-			...(source.spoken
-				? [{ source, held: source.spoken, floor: `${source.language}_spoken` }]
-				: [])
-		]);
-		const measures = await Promise.all(
-			texts.map(({ source, held }) =>
-				start('java', [
-					...jvm,
-					'ergopti.dictionary.Measure',
-					CATALOG,
-					source.language,
-					path.basename(path.dirname(source.context.path)),
-					expand(held.path)
-				])
-			)
+		checkLearned(jvm);
+
+		await checkQuality(jvm);
+		console.log(
+			`word context: data, ${recorded.length} replayed lines and quality are as recorded.`
 		);
-		texts.forEach(({ floor: name }, i) => {
-			const measured = figures(measures[i]);
-			for (const [figure, floor] of Object.entries(floors[name].at_least)) {
-				assert.ok(measured[figure] >= floor, `${name}: ${figure} ${measured[figure]} < ${floor}`);
-			}
-			for (const [figure, limit] of Object.entries(floors[name].at_most)) {
-				assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
-			}
-		});
-		console.log(`word context: data, ${lines.length} replayed lines and quality are as recorded.`);
 	} finally {
 		fs.rmSync(classes, { recursive: true, force: true });
 	}

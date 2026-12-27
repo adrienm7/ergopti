@@ -1,0 +1,57 @@
+# .github/workflows/macos-helper-environment.yml
+
+# Builds the native launcher helper from source and runs it from production
+# Hammerspoon tasks. On request only: the ordinary lanes need not repeat it.
+
+name: macOS helper environment
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: macos-helper-environment-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  helper-environment:
+    name: 'Native helper from real Hammerspoon task environments'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Acquire the Ergopti sources
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the native helper and record its identity
+        run: |
+          set -euo pipefail
+          bash tools/build/build_macos_app.sh --native-helper-only
+          python3 tools/diagnostics/macos_native_helper.py \
+            build/macos-native-helper/*.app build/macos-native-helper/native-helper.json
+      - name: Acquire the pinned official Hammerspoon runtime
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/Hammerspoon-1.1.1.zip"
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 -o "$archive" \
+            https://github.com/Hammerspoon/hammerspoon/releases/download/1.1.1/Hammerspoon-1.1.1.zip
+          printf '%s  %s\n' 11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa "$archive" | shasum -a 256 --check
+          ditto -x -k "$archive" "$RUNNER_TEMP/helper-hammerspoon"
+      - name: Run the helper from production Hammerspoon tasks
+        run: |
+          set -euo pipefail
+          python3 tools/diagnostics/hs274_helper_environment.py build/macos-native-helper \
+            "$RUNNER_TEMP/helper-hammerspoon/Hammerspoon.app" "$RUNNER_TEMP/helper-environment"
+      - name: Retain the helper environment receipt and launch log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: helper-environment-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/helper-environment/receipt.json
+            ${{ runner.temp }}/helper-environment/launch.log
+            build/macos-native-helper/native-helper.json

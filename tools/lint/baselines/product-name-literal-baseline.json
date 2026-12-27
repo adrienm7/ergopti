@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2282,
-		"total": 10699,
-		"app": 10132,
+		"files": 2276,
+		"total": 10680,
+		"app": 10113,
 		"reverse_dns": 222,
 		"lab": 345
 	},
@@ -1164,7 +1164,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
-			"app": 14
+			"app": 13
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp": {
 			"app": 2
@@ -3027,7 +3027,7 @@
 			"app": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_contract.lua": {
-			"app": 8
+			"app": 7
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
 			"app": 1
@@ -3449,9 +3449,6 @@
 		},
 		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
 			"app": 26
-		},
-		"packages/services/ai/catalog/common/validate_api_providers.py": {
-			"app": 1
 		},
 		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"app": 2
@@ -4126,7 +4123,7 @@
 			"app": 1
 		},
 		"tools/build/gen-process-prediction-corpus.lua": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/generate_vhd_daemon_report_reference.py": {
 			"app": 2
@@ -4477,15 +4474,6 @@
 		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
 			"app": 1
 		},
-		"tools/diagnostics/apple_shortcuts_probe/chosen_id_backend.py": {
-			"app": 1
-		},
-		"tools/diagnostics/apple_shortcuts_probe/run_chosen_id_probe.py": {
-			"app": 2
-		},
-		"tools/diagnostics/apple_shortcuts_probe/test_chosen_id.cjs": {
-			"app": 1
-		},
 		"tools/diagnostics/hs274-hammerspoon.lua": {
 			"app": 2
 		},
@@ -4777,12 +4765,6 @@
 			"app": 3
 		},
 		"tools/diagnostics/test_number_row_source_composition.py": {
-			"app": 4
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver.py": {
-			"app": 5
-		},
-		"tools/diagnostics/vhd_daemon_report_xctest_receiver_test.py": {
 			"app": 4
 		},
 		"tools/diagnostics/windows_group7_trace.cjs": {
@@ -5303,7 +5285,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 7
+			"app": 5
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1

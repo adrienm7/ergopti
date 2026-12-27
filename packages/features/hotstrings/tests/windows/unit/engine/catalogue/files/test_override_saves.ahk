@@ -112,6 +112,8 @@ _OSV_Steps() {
 		for Answer in [0, "1", 2]
 			Refused("Authorization before publishing override file 'FILE' was refused." . Kept, Live, Write, Move, , Second(Answer))
 		Refused("Authorization before publishing override file 'FILE' raised: no luck." . Kept, Live, Write, Move, , Second(Broken))
+		Answers := [1, 0, 1, 1]
+		Refused("Authorization before publishing override file 'FILE' was refused." . Kept, Live, Write, Move, , (*) => Answers.RemoveAt(1))
 		Refused("Atomic replacement of override file 'FILE' raised: no luck." . Kept, Live, Write, Broken)
 		Failing(Value, *) {
 			A_LastError := 5
@@ -187,6 +189,49 @@ _OSV_Native() {
 	_ORL_With(_OSV_TEXT, Body)
 }
 Test("override save: a held copy that does not take the file's place is reported (override-saves)", _OSV_Native)
+
+; While the copy is held for its renaming, the owner of the file is looked up in
+; memory: no file is read and no caller is asked, unless a caller without the
+; file's lease has to be.
+_OSV_LastLook() {
+	global _OSV_TEXT
+	Body(Path, Logged) {
+		Live := _HotstringsOverrides, Asked := []
+		Look(Expected, Args*) {
+			Publish(This, Target, Text, Suffix, &Detail, StageFn, Preflight, Admission, Replaces, &Publication) {
+				Detail := "", Publication := { renamed: false, durable: false }
+				Asked.Length := 0
+				Asked.Push(Admission.Call())
+				return 0
+			}
+			_EXP_WithPorts(Map(FSWriteReplaceOwned, Publish), () => _HUI_With([[_FSSourceIsUnchanged, (*) => (Asked.Push("read"), 1)]],
+				() => AssertTrue(_SaveOverrides(Live, 0, 0, Path, Args*) == false)))
+			AssertExact(Expected, _HUI_Join(Asked, " "))
+		}
+		Allow(*) => (Asked.Push("ask"), 1)
+		Lease := _ConfigWriteLeaseTryAcquire(Path, "probe")
+		Look("1", Allow, 0, 0, 0, Lease)
+		_ConfigWriteLeaseRelease(Lease)
+		Look("1")
+		Look("ask read 1", Allow)
+	}
+	_ORL_With(_OSV_TEXT, Body)
+}
+Test("override save: nothing is read while the copy is held (override-saves)", _OSV_LastLook)
+
+; A file that was absent is created, never written over one that came meanwhile.
+_OSV_CreatesOrReplaces() {
+	global _OSV_TEXT
+	Write(Stage, Text) => FSWriteDurable(Stage, Text)
+	Body(Expected, Path, Logged) {
+		Calls := []
+		_HUI_With([[FSConfigAtomicMoveCreate, (*) => (Calls.Push("create"), 0)], [FSConfigAtomicMoveReplace, (*) => (Calls.Push("replace"), 0)]],
+			() => AssertTrue(_SaveOverrides(_HotstringsOverrides, Write) == false))
+		AssertExact(Expected, _HUI_Join(Calls))
+	}
+	_ORL_With(_OSV_TEXT, Body.Bind("replace")), _ORL_With(0, Body.Bind("create"))
+}
+Test("override save: an absent file is created, another one is replaced (override-saves)", _OSV_CreatesOrReplaces)
 
 
 

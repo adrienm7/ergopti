@@ -242,6 +242,30 @@ describe('parseHotstrings v1 (personal_hotstrings.toml)', () => {
 		});
 	});
 
+	it('keeps an entry whose priority does not count, as the three systems do', () => {
+		const read = (priority: string) => {
+			const flags =
+				'is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false';
+			const v1 = `[[s]]\n"a" = { output = "x", ${flags}, priority = ${priority} }`;
+			const v2 = `format = "${FORMAT_V2}"\n[[hotstring]]\ntrigger = "a"\noutput = "x"\npriority = ${priority}`;
+			return [v1, v2].map((text) => {
+				const { hotstrings, errors } = parseHotstrings(text);
+				expect(errors).toEqual([]);
+				expect(hotstrings).toHaveLength(1);
+				return hotstrings[0]?.priority;
+			});
+		};
+		for (const [text, priority] of [
+			['0', 0],
+			['100', 100],
+			['0x10', 16],
+			['101', undefined],
+			['-1', undefined]
+		] as const) {
+			expect(read(text), text).toEqual([priority, priority]);
+		}
+	});
+
 	it('skips the _meta tables of a v1 file', () => {
 		const entry =
 			'"a" = { output = "x", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }';

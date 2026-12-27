@@ -200,8 +200,8 @@ function M.relaunch_argv(app_path, launcher_pid)
 	-- The shell looks every fifth of a second, so the wait is that many looks.
 	local steps = math.ceil(timings().sec("adapters", "permissions_relaunch_wait_ms") * 5)
 	local wait = launcher_pid and string.format(
-		"i=0; while kill -0 %s 2>/dev/null && [ $i -lt %d ]; do sleep 0.2; i=$((i+1)); done; ",
-		launcher_pid, steps) or "sleep 3; "
+		"i=0; while kill -0 %s 2>/dev/null && [ $i -lt %d ]; do /bin/sleep 0.2; i=$((i+1)); done; ",
+		launcher_pid, steps) or "/bin/sleep 3; "
 	-- The inner shell is backgrounded with its outputs closed, so it outlives
 	-- this short-lived child and the runtime that started it.
 	local inner = wait .. 'exec /usr/bin/open "$0"'

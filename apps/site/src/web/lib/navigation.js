@@ -27,6 +27,8 @@ export const ROUTES = Object.freeze({
 	actions: `${APP}/actions`,
 	ai: `${APP}/ai`,
 	statistics: `${APP}/statistics`,
+	phone: `${APP}/phone`,
+	phoneHelp: `${APP}/phone/help`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,
 	playground: '/playground',

@@ -120,7 +120,8 @@ function M.open(opts)
 	local candidate = nil
 	channel:setCallback(function(message)
 		if candidate == nil or candidate ~= _webview or _host == nil then return end
-		if message and type(message.body) == "table" then _host.on_message(message.body) end
+		local body = message and EditorHost.message(message.body)
+		if body then _host.on_message(body) end
 	end)
 	_channel = channel
 	local view = ui_builder.show_webview({

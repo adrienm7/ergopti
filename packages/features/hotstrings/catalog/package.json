@@ -1,7 +1,64 @@
 {
 	"name": "@ergopti/hotstrings-catalog",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
-	"license": "MIT"
+	"description": "Over 7,000 text replacements to use in any text expander: French and English autocorrection, abbreviations, emoji and symbols, each section with its license.",
+	"keywords": [
+		"hotstring",
+		"text-expansion",
+		"snippets",
+		"autocorrect",
+		"french",
+		"typos",
+		"abbreviations",
+		"emoji",
+		"typst",
+		"espanso"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/hotstrings/catalog#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/hotstrings/catalog"
+	},
+	"license": "MIT AND Apache-2.0 AND BSD-3-Clause AND CC-BY-SA-4.0",
+	"type": "module",
+	"files": [
+		"common/catalogue/_index.toml",
+		"common/catalogue/autocorrection.toml",
+		"common/catalogue/magickey.toml",
+		"common/catalogue/schema.md",
+		"languages",
+		"src",
+		"types",
+		"NOTICE.txt",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/installed_catalog.d.ts",
+				"default": "./src/node/installed_catalog.js"
+			},
+			"./common/*": "./common/catalogue/*",
+			"./languages/*": "./languages/*",
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"NOTICE.txt": "../src/node/NOTICE.txt",
+			"src/node/installed_catalog.js": "../src/node/installed_catalog.js",
+			"src/node/catalog.js": "../src/node/catalog.js",
+			"src/node/section_licenses.json": "../src/node/section_licenses.json",
+			"src/node/smol-toml.cjs": "{lab.ui}/vendor/smol-toml.js",
+			"src/web/output_tokens.js": "../src/web/output_tokens.js"
+		}
+	}
 }

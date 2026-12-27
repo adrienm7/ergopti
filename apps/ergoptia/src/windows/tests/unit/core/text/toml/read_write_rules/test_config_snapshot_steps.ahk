@@ -13,7 +13,11 @@
 
 ; Texts several lines share.
 class ConfigSnapshotPiece {
-	static Refused := " could not be admitted at boot; defaults cannot be persisted in this session.>"
+	static NoWitness := "The genuine configuration constructor did not admit this source"
+	static NoBytes := "Configuration source could not be read"
+
+	; @param Reason {String} Why the file was refused, as the log says it.
+	static Refused(Reason) => " could not be admitted at boot (" . Reason . "); defaults cannot be persisted in this session.>"
 	static Whole := "config.snapshot_read admit exists read toml.document_parse still(20,1) toml.document_parse"
 	static Kept := "{ui={theme='dark'}}"
 	static NoArrays := " arrays skipped 0 |"
@@ -71,16 +75,16 @@ _ConfigSnapshot_Read() {
 	P := ConfigSnapshotPiece
 	return ["parse", P.Kept . " | kept cached text | " . P.Whole . " forget!",
 		"parse a missing file", "{} | kept cached text | config.snapshot_read admit exists toml.document_parse still(0,0) toml.document_parse forget!",
-		"parse a missing file nobody admits", "{} | boot failed | config.snapshot_read admit exists toml.document_parse still(0,0) E<Configuration at 'C:\3.toml'" . P.Refused,
-		"parse without admission, Integer 0", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\4.toml'" . P.Refused,
-		"parse without admission, Integer 1", "{} | failed boot failed | " . P.Unadmitted . " E<Configuration at 'C:\5.toml'" . P.Refused,
-		"parse without admission, Integer 2", "{} | failed unreadable boot failed | " . P.Unadmitted . " E<Configuration at 'C:\6.toml'" . P.Refused,
-		"parse without admission, String 1", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\7.toml'" . P.Refused,
-		"parse without admission, Integer 3", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\8.toml'" . P.Refused,
-		"parse raising", "{} | failed unreadable boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\9.toml'" . P.Refused,
-		"parse raising as it goes", "{} | failed boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\10.toml'" . P.Refused,
-		"parse a file changed", "{} | boot failed | config.snapshot_read admit exists read toml.document_parse still(20,1) E<Configuration at 'C:\11.toml'" . P.Refused,
-		"parse what cannot be read", "{} | boot failed | config.snapshot_read admit exists read toml.document_parse E<Configuration at 'C:\12.toml'" . P.Refused,
+		"parse a missing file nobody admits", "{} | boot failed | config.snapshot_read admit exists toml.document_parse still(0,0) E<Configuration at 'C:\3.toml'" . P.Refused("The configuration absence lost its native source admission"),
+		"parse without admission, Integer 0", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\4.toml'" . P.Refused(P.NoWitness),
+		"parse without admission, Integer 1", "{} | failed boot failed | " . P.Unadmitted . " E<Configuration at 'C:\5.toml'" . P.Refused(P.NoWitness),
+		"parse without admission, Integer 2", "{} | failed unreadable boot failed | " . P.Unadmitted . " E<Configuration at 'C:\6.toml'" . P.Refused(P.NoWitness),
+		"parse without admission, String 1", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\7.toml'" . P.Refused(P.NoWitness),
+		"parse without admission, Integer 3", "{} | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\8.toml'" . P.Refused(P.NoWitness),
+		"parse raising", "{} | failed unreadable boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\9.toml'" . P.Refused(P.NoBytes),
+		"parse raising as it goes", "{} | failed boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\10.toml'" . P.Refused(P.NoBytes),
+		"parse a file changed", "{} | boot failed | config.snapshot_read admit exists read toml.document_parse still(20,1) E<Configuration at 'C:\11.toml'" . P.Refused("The configuration read lost its native source admission"),
+		"parse what cannot be read", "{} | boot failed | config.snapshot_read admit exists read toml.document_parse E<Configuration at 'C:\12.toml'" . P.Refused("Duplicate TOML semantic assignment"),
 		"parse after a failure", P.Kept . " | kept cached text | " . P.Whole . " forget!",
 		"read", P.Kept . " | | " . P.Whole,
 		"read a missing file", "{} absent | | config.snapshot_read admit exists toml.document_parse still(0,0) toml.document_parse",
@@ -95,9 +99,9 @@ _ConfigSnapshot_Read() {
 		"read a file changed", "refused The configuration read lost its native source admission | | config.snapshot_read admit exists read toml.document_parse still(20,1)",
 		"read what cannot be read", "refused Duplicate TOML semantic assignment | | config.snapshot_read admit exists read toml.document_parse",
 		"read after a failure", P.Kept . " | | " . P.Whole,
-		"parse, writes refused already", "before | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\27.toml'" . P.Refused,
-		"parse, writes refused", "the boot semantic source could not be admitted | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\28.toml'" . P.Refused,
-		"parse, unreadable", " | failed unreadable boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\29.toml'" . P.Refused,
+		"parse, writes refused already", "before | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\27.toml'" . P.Refused(P.NoWitness),
+		"parse, writes refused", "the boot semantic source could not be admitted | boot failed | " . P.Unadmitted . " E<Configuration at 'C:\28.toml'" . P.Refused(P.NoWitness),
+		"parse, unreadable", " | failed unreadable boot failed | config.snapshot_read admit exists read exists E<Configuration at 'C:\29.toml'" . P.Refused(P.NoBytes),
 		"read again after nothing", "1kept | kept cached text | config.snapshot_read still(20,1)",
 		"read again after the shadow", "0 | cached text | " . P.Whole,
 		"read again after the document", "0 | cached text | " . P.Whole,

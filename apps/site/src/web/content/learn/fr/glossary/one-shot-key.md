@@ -2,7 +2,7 @@
 type: term
 slug: one-shot-key
 locale: fr
-translates: '580d3a62afa8'
+translates: 'fa3f7fabd7ab'
 title: Touche rémanente
 term: Touche rémanente
 aliases: [Maj rémanente, modificateur rémanent, touche collante, one-shot key, sticky key, OSM, OSL]
@@ -28,10 +28,10 @@ sur Mac (<span lang="en">Sticky Keys</span> en anglais). Grâce à lui, les touc
 raccourci se pressent l’une après l’autre au lieu d’être maintenues ensemble.
 
 [Ergoptia](page:ergoptia-features) a une touche Maj rémanente sur Windows, macOS et
-Linux. Par défaut, sur Windows et Linux, c’est l’appui bref sur Ctrl droit. Elle
-met le caractère suivant en majuscule et donne un résultat particulier avec
-certains signes de ponctuation : suivie d’une virgule, elle tape « ; » précédé
-d’une espace. Si aucune touche ne suit, elle s’annule après un court délai. Pour
-des mots entiers, il existe aussi [Caps Word](term:caps-word).
+Linux {{data:platforms.ergoptia.linux.badge}}. Par défaut, sur Windows et Linux, c’est
+l’appui bref sur Ctrl droit. Elle met le caractère suivant en majuscule et donne un
+résultat particulier avec certains signes de ponctuation : suivie d’une virgule, elle
+tape « ; » précédé d’une espace. Si aucune touche ne suit, elle s’annule après un court
+délai. Pour des mots entiers, il existe aussi [Caps Word](term:caps-word).
 
 ::demo{name="one-shot-demo"}

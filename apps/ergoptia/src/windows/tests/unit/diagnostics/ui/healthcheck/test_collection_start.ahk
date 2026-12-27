@@ -201,10 +201,12 @@ _HCST_Window(D) {
 	}
 	AssertContains(Texts, t("healthcheck.collection.guide") . "`n`n" . D.Contract["fixture"])
 	D.Editor.Value := D.Contract["fixture"]
-	ControlClick(Accept)
+	; What the button tells its window once pressed: a click at a place of the screen
+	; needs the window in front, which no hosted desktop promises.
+	SendMessage(0x111, DllCall("GetDlgCtrlID", "Ptr", Accept.Hwnd, "Int"), Accept.Hwnd, , Shown.Hwnd)
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while IsObject(D.Gui) && A_TickCount < Deadline
-		Sleep(20) ; host-bound: waiting for the native button click to be delivered
+		Sleep(20) ; host-bound: AutoHotkey runs the button's event after the message
 	AssertEqual(0, D.Gui, "the OK button submits and closes")
 	AssertEqual("FAIL", _HCST_Json(D.Directory . "\physical.json")["physical_text"],
 		"typed text without the two modifiers fails")

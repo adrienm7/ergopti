@@ -31,7 +31,7 @@ var HOTSTRINGS_PAGE = 'hotstrings';
 
 // Radio value of the custom trigger-character row.
 // The default trigger the driver resolved from its layout, "" when none was passed.
-var _magicKeyDefault = '';
+var _magicKeyDefault;
 var CUSTOM_MAGIC_VALUE = '__custom__';
 
 // Locale strings injected by the host (initData / applyStrings).
@@ -46,19 +46,19 @@ var _capabilities = null;
 var _pages = [];
 var _steps = [STEP_LANGUAGE, STEP_CONFIG];
 var _stepIndex = 0;
-var _configDir = '';
+var _configDir;
 // Folder the native host commits to when the folder input is empty.
-var _emptyConfigDir = '';
-var _loadedDir = '';
-var _requestedDir = '';
-var _configPending = false;
+var _emptyConfigDir;
+var _loadedDir;
+var _requestedDir;
+var _configPending;
 var _current = {};
 var _pageState = {};
 
 // Metrics store path named by the consent text, resolved by the host for the
 // folder chosen on the config step. Replies carrying an older request number
 // belong to a folder the user has since changed and are dropped.
-var _metricsPath = '';
+var _metricsPath;
 var _metricsRequest = 0;
 
 // Request number of the latest loadExistingConfig; older replies are dropped.
@@ -273,9 +273,7 @@ function _countItems(group, state) {
  */
 function _initialState(page) {
 	var state = {
-		answer: false,
 		checked: {},
-		prefilled: false,
 		magic: null,
 		custom: '',
 		magicChanged: false
@@ -352,8 +350,9 @@ function _setAnswer(page, answer) {
 	var state = _pageState[page.id];
 	state.answer = answer;
 	if (answer && !state.prefilled) {
+		// Nothing is locked here: a locked item counts as configured, hence prefilled.
 		_eachItem(page.groups, function (item) {
-			if (!_locked(item)) state.checked[item.path] = item.recommended === true;
+			state.checked[item.path] = item.recommended === true;
 		});
 		state.prefilled = true;
 	}
@@ -1171,14 +1170,8 @@ window.initData = function (data) {
 	if (!data.capabilities || typeof data.capabilities.gesture_registration !== 'boolean') {
 		throw new Error('onboarding host must state its gesture_registration capability');
 	}
-	_capabilities = { gesture_registration: data.capabilities.gesture_registration };
 	// Any other capability is a runtime answer for a control: true, or the reason it is missing.
-	Object.keys(data.capabilities).forEach(function (name) {
-		var held = data.capabilities[name];
-		if (name !== 'gesture_registration' && (held === true || typeof held === 'string')) {
-			_capabilities[name] = held;
-		}
-	});
+	_capabilities = Object.assign({}, data.capabilities);
 	_platform = data.platform;
 	_pages = platform.pages;
 	OnboardingImportStep.reset(data.import_detected);
@@ -1193,7 +1186,6 @@ window.initData = function (data) {
 	_configDir = typeof data.config_dir === 'string' ? data.config_dir : '';
 	_emptyConfigDir = data.empty_config_dir;
 	_loadedDir = _configDir;
-	_requestedDir = '';
 	_configPending = false;
 	_current = data.current && typeof data.current === 'object' ? data.current : {};
 	_metricsPath = typeof data.metrics_path === 'string' ? data.metrics_path : '';
@@ -1211,6 +1203,8 @@ window.setConfigDir = function (path) {
 	_configDir = path;
 	var input = document.getElementById('config-input');
 	if (input) input.value = path;
+	// Answered after Next: go back, so Next reads this folder before any write.
+	if (_capabilities && _stepIndex > _steps.indexOf(STEP_CONFIG)) _go(_steps.indexOf(STEP_CONFIG));
 };
 
 /**

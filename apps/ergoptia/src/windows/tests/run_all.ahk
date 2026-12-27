@@ -291,6 +291,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/language_rows.ahk
 #Include ../menu/ui/builder/hotstring_app_rows.ahk
 #Include ../dictionary/menu_rows.ahk
+; No driver file calls the learned words yet: only their stories do (test_learned.ahk).
+#Include ../dictionary/engine/learned.ahk
+#Include ../dictionary/engine/learned_addresses.ahk
+#Include ../dictionary/engine/learned_host.ahk
 #Include ../_generated/features_manifest.ahk
 #Include ../menu/engine/manifest_reader.ahk
 ; Native manifest-built menu rows use the same pure label owner as tray boot.
@@ -1024,6 +1028,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
 #Include unit/settings/engine/persistence/test_typed_transactions.ahk
 #Include unit/settings/engine/persistence/test_unused_keys.ahk
+#Include unit/settings/engine/persistence/test_unused_extension_choices.ahk
 #Include unit/settings/engine/persistence/test_volume.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_entries.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_root.ahk
@@ -1062,6 +1067,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_numeric_strings.ahk
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
+#Include unit/core/text/toml/read_write_rules/test_integer_range.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk
 #Include unit/core/text/toml/test_section_filter.ahk
@@ -1072,6 +1078,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_stage_cleanup.ahk
 #Include unit/settings/engine/persistence/test_typed_producers.ahk
 #Include unit/core/ui/webview/page_hosting/test_awaited_refusal.ahk
+#Include unit/core/events/test_com_reference_callbacks.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
@@ -2453,6 +2460,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_uri_and_send_escaping.ahk
 #Include unit/core/text/toml/read_write_rules/test_batch_write_admission.ahk
 #Include unit/core/text/toml/read_write_rules/test_category_registration.ahk
+#Include unit/core/text/toml/read_write_rules/test_long_and_broken_entries.ahk
+#Include unit/core/text/toml/read_write_rules/test_long_names.ahk
+#Include unit/core/text/toml/read_write_rules/test_priority_of_damaged_lines.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_document_edits.ahk
 #Include unit/core/text/toml/read_write_rules/test_rewritten_line_comments.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_value_rules.ahk

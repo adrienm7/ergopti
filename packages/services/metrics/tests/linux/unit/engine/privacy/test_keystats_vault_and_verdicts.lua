@@ -45,6 +45,10 @@ local UPKEEP = {
 
 helpers.describe("keystats drives the upkeep of the stored text", function()
 	World.it("seals, migrates and exports between writes, on this device's rows", function(w)
+		-- A flush names this device: an earlier test may have given it an identity.
+		w.type(APP, "a")
+		w.kl.flush()
+		helpers.assert_true(type(w.device) == "string" and w.device ~= "")
 		local ticks = 0
 		local Transfer = require("metrics.engine.transfer.host")
 		local service = Transfer.service
@@ -52,7 +56,7 @@ helpers.describe("keystats drives the upkeep of the stored text", function()
 		local ok, failure = pcall(spying, UPKEEP, function(calls)
 			helpers.assert_eq(w.kl.migrate_stored_text(), true)
 			helpers.assert_eq({ calls.cancel, calls.start }, { 1, 1 })
-			helpers.assert_true(calls["start:last"]:find("^linux-") == 1)
+			helpers.assert_eq(calls["start:last"], w.device)
 			w.kl.pump_migration()
 			helpers.assert_eq({ calls.retry, calls.migrate, ticks }, { 1, 1, 1 })
 			w.kl.pump_ledger()

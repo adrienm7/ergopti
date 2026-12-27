@@ -187,6 +187,7 @@ return {
 	"tests.unit.apps.test_cloner_core",
 	"tests.unit.apps.test_encryptor_core",
 	"tests.unit.dictionary.test_dictionary_contract",
+	"tests.unit.dictionary.test_learned_contract",
 	"tests.unit.dictionary.test_dictionary_layer",
 	"tests.unit.dictionary.test_dictionary_settings",
 	"tests.unit.dictionary.test_dictionary_daemon",

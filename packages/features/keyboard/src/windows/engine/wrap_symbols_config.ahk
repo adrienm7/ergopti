@@ -437,8 +437,7 @@ _WS_BuildActivePairs(Disabled, Custom) {
 			return false
 		if _WS_StateEnabled(Disabled, L) {
 			Active[L] := Pair
-			if (R != L)
-				Active[R] := Pair
+			Active[R] := Pair
 		}
 	}
 	for Pair in Custom {
@@ -449,8 +448,7 @@ _WS_BuildActivePairs(Disabled, Custom) {
 		if !(L is String) || !(R is String)
 			return false
 		Active[L] := Pair
-		if (R != L)
-			Active[R] := Pair
+		Active[R] := Pair
 	}
 	return Active
 }
@@ -1005,6 +1003,8 @@ _WS_Save(DisabledCandidate := unset, CustomCandidate := unset,
 	try LocalSequence := ++WriteSequence
 	finally Critical(PreviousCritical)
 	StagePath := BoundPath . "." . A_ScriptHwnd . "-" . LocalSequence . ".tmp"
+	; A driver killed during a save left its stage behind; this name is the one recognized.
+	_TOML_ReapStaleTemps(BoundPath, StaleTempAgeMs())
 
 	NativeAdapters := (WriterFn is Integer) && WriterFn == 0
 		&& (ReplaceFn is Integer) && ReplaceFn == 0

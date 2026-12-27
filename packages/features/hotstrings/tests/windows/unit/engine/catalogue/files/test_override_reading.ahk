@@ -178,6 +178,12 @@ _ORF_Losses() {
 		AssertExact("ok", Reason(Path, Of("a", "b")))
 		for Receipt in [Of("A", "b"), Of("a", "B"), Of(1, "b"), Of("a", 1), { Word: "a" }, { Consumed: "b" }, "a", 0]
 			AssertExact(Older, Reason(Path, Receipt), "receipt " . A_Index)
+		_ORL_Write(Path, "[__global__]`nword_delimiters = 'a'`n")
+		AssertExact("ok", Reason(Path, Of("a", "")), "one kind of delimiters alone")
+		for Text in ["[__global__]`n", "[rolls]`n[ext.rolls]`n"] {
+			_ORL_Write(Path, Text)
+			AssertExact("ok", Reason(Path), "« " . StrReplace(Text, "`n", " / ") . " »")
+		}
 		FileDelete(Path)
 		AssertExact("ok", Reason(Path))
 	}

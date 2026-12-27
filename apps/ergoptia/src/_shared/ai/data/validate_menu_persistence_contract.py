@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,6 +14,20 @@ CONTRACT = Path(__file__).with_name("menu_persistence_contract.json")
 REQUIRED_ENTRY = {"id", "ahk"}
 AHK_REQUIRED = {"tray_key", "section", "key", "sample"}
 HS_OPTIONAL_NULL = True
+
+
+def _repository():
+    """Returns the repository root and its generated path lookup."""
+    here = Path(__file__).resolve()
+    for root in here.parents:
+        manifest = root / "manifest" / "paths.json"
+        if manifest.is_file():
+            tools = json.loads(manifest.read_text(encoding="utf-8"))["roots"]["tools"]
+            sys.path.insert(0, str(root / tools / "lib" / "_generated"))
+            from repo_paths import rel
+
+            return root, rel
+    raise FileNotFoundError(f"No manifest/paths.json above {here}")
 
 
 def _check_hs(hs: dict | None, entry_id: str, errors: list[str]) -> None:
@@ -57,34 +72,56 @@ def _check_ahk(ahk: dict, entry_id: str, errors: list[str]) -> None:
         errors.append(f"{entry_id}: ahk.features required unless persist=extra")
 
 
+def _with_leaf_names(body: str, root: Path, rel, errors: list[str]) -> str:
+    """Spells every generated ConfigLeaf constant as the string it holds."""
+    keys = root / rel("ergoptia.windows", "_generated", "config_keys.ahk")
+    if not keys.is_file():
+        errors.append(f"AHK driver file missing: {keys}")
+        return body
+    leaves = dict(re.findall(r'static (\w+) := "(\w+)"', keys.read_text(encoding="utf-8")))
+    return re.sub(
+        r"ConfigLeaf\.(\w+)",
+        lambda found: f'"{leaves[found[1]]}"' if found[1] in leaves else found[0],
+        body,
+    )
+
+
 def _check_ahk_persist_source(entries: list[dict], errors: list[str]) -> None:
-    persist = CONTRACT.parent.parent / "windows" / "ui" / "tray_llm" / "persist.ahk"
+    root, rel = _repository()
+    persist = root / rel("ergoptia.windows", "ai", "ui", "menu", "persist.ahk")
     if not persist.is_file():
+        errors.append(f"AHK driver file missing: {persist}")
         return
-    body = persist.read_text(encoding="utf-8")
-    sync = body[
-        body.find("_LLM_Tray_SyncToFeatures()") : body.find("_LLM_Tray_AppendPersistedUpdates")
-    ]
-    append = body[
-        body.find("_LLM_Tray_AppendPersistedUpdates") : body.find("LLM_Tray_BuildSavedOpts")
-    ]
-    build = body[body.find("LLM_Tray_BuildSavedOpts") :]
+    body = _with_leaf_names(persist.read_text(encoding="utf-8"), root, rel, errors)
+    anchors = (
+        "_LLM_Menu_SyncToFeatures(",
+        "_LLM_Menu_AppendOwnedPersistedUpdates(",
+        "LLM_Menu_BuildSavedOpts(",
+    )
+    starts = [body.find(f"\n{anchor}") for anchor in anchors]
+    if -1 in starts or starts != sorted(starts):
+        errors.append(f"persist.ahk no longer defines, in order: {', '.join(anchors)}")
+        return
+    saved = body[starts[0] : starts[2]]
+    restored = body[starts[2] :]
     for entry in entries:
         ahk = entry.get("ahk")
         if not isinstance(ahk, dict):
             continue
-        tk = ahk["tray_key"]
-        needles = (f'"{tk}"', f"['{tk}']")
-        if not any(n in sync or n in append for n in needles):
+        tk = ahk.get("tray_key")
+        if tk is None:
+            continue  # reported as a missing key
+        if f'"{tk}"' not in saved:
             errors.append(f"{entry['id']}: tray_key {tk} missing from persist sync/append")
-        if ahk.get("persist") != "extra" and f'opts["{tk}"]' not in build:
-            if entry["id"] not in ("nav_modifiers", "disabled_apps"):
-                errors.append(f'{entry["id"]}: BuildSavedOpts missing opts["{tk}"]')
+        if ahk.get("persist") != "extra" and f'"{tk}"' not in restored:
+            errors.append(f'{entry["id"]}: BuildSavedOpts missing opts["{tk}"]')
 
 
 def _check_hs_preferences(entries: list[dict], errors: list[str]) -> None:
-    prefs = CONTRACT.parent.parent / "macos" / "ui" / "menu" / "preferences.lua"
+    root, rel = _repository()
+    prefs = root / rel("ergoptia.macos", "settings", "engine", "preferences", "preferences.lua")
     if not prefs.is_file():
+        errors.append(f"HS driver file missing: {prefs}")
         return
     body = prefs.read_text(encoding="utf-8")
     for entry in entries:
@@ -118,8 +155,10 @@ def main() -> int:
         ids.append(eid)
         _check_ahk(entry.get("ahk"), eid, errors)
         _check_hs(entry.get("hs"), eid, errors)
-    _check_ahk_persist_source(data["entries"], errors)
-    _check_hs_preferences(data["entries"], errors)
+    # A row already refused has no name to report a source mismatch under.
+    named = [e for e in data["entries"] if isinstance(e, dict) and REQUIRED_ENTRY <= set(e)]
+    _check_ahk_persist_source(named, errors)
+    _check_hs_preferences(named, errors)
     if errors:
         for e in errors:
             print(e, file=sys.stderr)

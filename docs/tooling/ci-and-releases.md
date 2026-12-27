@@ -108,8 +108,10 @@ A fast run names in its summary what it leaves to the complete one
 answer is needed, before anything is published. To ask for one, start `CI` by
 hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
 `rerun-unstarted.yml`, which asks for that job again three times at most.
-The unstable tests run beside a release and do not hold it: their red names a
-test to repair, not a fault of the commit.
+The live checks of the real Windows driver (`windows-live-checks.cjs`) hold a
+release: they are the only ones that click its menus. The unstable tests run
+beside a release and do not hold it: their red names a test to repair, not a
+fault of the commit.
 
 One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
 dependency is published while nothing changes here.
@@ -157,8 +159,8 @@ request. The version and the changelog come from changesets
 ([Publish a package](../howto/publish-a-package.md#tell-users-what-changed)).
 
 Trusted publishing (OIDC) authenticates every upload, so no token is stored.
-Before a package's first release, the maintainer creates the `@ergopti` npm
-organization and links the package to this repository and workflow file
-(npmjs.com, package settings, « Trusted publisher »); for PyPI, a pending
-trusted publisher names the project, this repository, the workflow file and
-the `pypi` environment. Every package stays private until then.
+npm links a package only once it exists, so the maintainer publishes each first
+version, then links it with `npm trust` on the day of the second; PyPI accepts a
+pending publisher (project, repository, workflow file and the `pypi`
+environment) before the first. The steps are in
+[Publish a package](../howto/publish-a-package.md#npm-the-first-version-of-a-package). Every package stays private until then.

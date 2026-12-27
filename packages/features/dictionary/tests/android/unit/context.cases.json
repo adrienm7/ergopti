@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -50,6 +50,98 @@
 			["j", 6.5, 1, 1, 1],
 			["k", 7.5, 1, 1, 1],
 			["l", 8.5, 1, 1, 1],
+			["z", 1.5, 2, 1, 1],
+			["x", 2.5, 2, 1, 1],
+			["c", 3.5, 2, 1, 1],
+			["v", 4.5, 2, 1, 1],
+			["b", 5.5, 2, 1, 1],
+			["n", 6.5, 2, 1, 1],
+			["m", 7.5, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
+		],
+		"qwertz": [
+			["q", 0, 0, 1, 1],
+			["w", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["z", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["ü", 10, 0, 1, 1],
+			["a", 0.5, 1, 1, 1],
+			["s", 1.5, 1, 1, 1],
+			["d", 2.5, 1, 1, 1],
+			["f", 3.5, 1, 1, 1],
+			["g", 4.5, 1, 1, 1],
+			["h", 5.5, 1, 1, 1],
+			["j", 6.5, 1, 1, 1],
+			["k", 7.5, 1, 1, 1],
+			["l", 8.5, 1, 1, 1],
+			["ö", 9.5, 1, 1, 1],
+			["ä", 10.5, 1, 1, 1],
+			["y", 1.5, 2, 1, 1],
+			["x", 2.5, 2, 1, 1],
+			["c", 3.5, 2, 1, 1],
+			["v", 4.5, 2, 1, 1],
+			["b", 5.5, 2, 1, 1],
+			["n", 6.5, 2, 1, 1],
+			["m", 7.5, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
+		],
+		"spanish": [
+			["q", 0, 0, 1, 1],
+			["w", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["y", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["a", 0.5, 1, 1, 1],
+			["s", 1.5, 1, 1, 1],
+			["d", 2.5, 1, 1, 1],
+			["f", 3.5, 1, 1, 1],
+			["g", 4.5, 1, 1, 1],
+			["h", 5.5, 1, 1, 1],
+			["j", 6.5, 1, 1, 1],
+			["k", 7.5, 1, 1, 1],
+			["l", 8.5, 1, 1, 1],
+			["ñ", 9.5, 1, 1, 1],
+			["z", 1.5, 2, 1, 1],
+			["x", 2.5, 2, 1, 1],
+			["c", 3.5, 2, 1, 1],
+			["v", 4.5, 2, 1, 1],
+			["b", 5.5, 2, 1, 1],
+			["n", 6.5, 2, 1, 1],
+			["m", 7.5, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
+		],
+		"portuguese": [
+			["q", 0, 0, 1, 1],
+			["w", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["y", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["a", 0.5, 1, 1, 1],
+			["s", 1.5, 1, 1, 1],
+			["d", 2.5, 1, 1, 1],
+			["f", 3.5, 1, 1, 1],
+			["g", 4.5, 1, 1, 1],
+			["h", 5.5, 1, 1, 1],
+			["j", 6.5, 1, 1, 1],
+			["k", 7.5, 1, 1, 1],
+			["l", 8.5, 1, 1, 1],
+			["ç", 9.5, 1, 1, 1],
 			["z", 1.5, 2, 1, 1],
 			["x", 2.5, 2, 1, 1],
 			["c", 3.5, 2, 1, 1],
@@ -284,7 +376,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "je suis dés",
-			"answer": ["désolé", "désolée", "est"]
+			"answer": ["désolé", "désolée", "désormais"]
 		},
 		{
 			"languages": ["fr"],
@@ -326,7 +418,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "Je vais au res",
-			"answer": ["restaurant", "est", "Brésil"]
+			"answer": ["restaurant", "Brésil", "resto"]
 		},
 		{
 			"languages": ["fr"],
@@ -389,7 +481,7 @@
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "do yo",
-			"answer": ["you", "your", "you’re"]
+			"answer": ["you", "your", "yourself"]
 		},
 		{
 			"languages": ["en"],
@@ -403,7 +495,7 @@
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "I’m go",
-			"answer": ["going", "gonna", "good"]
+			"answer": ["going", "gonna", "got"]
 		},
 		{
 			"languages": ["fr"],
@@ -424,7 +516,350 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "I am ",
-			"answer": ["not", "going", "I"]
+			"answer": ["not", "a", "going"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Ich", "Das", "Die"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich ",
+			"answer": ["habe", "bin", "kann"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Wie geht ",
+			"answer": ["es", "mir", "nicht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich habe ",
+			"answer": ["ich", "eine", "einen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "bist du ",
+			"answer": ["nicht", "schon", "sicher"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "gut",
+			"answer": ["gute", "guten", "tut"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Str",
+			"answer": ["Straße", "Steht", "Strand"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "strass",
+			"answer": ["Straße", "Straßen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ha",
+			"answer": ["hast", "hat", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das Ha",
+			"answer": ["Haus", "Habe", "Hat"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "schö",
+			"answer": ["schön", "schon", "schöne"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "vie",
+			"answer": ["viel", "viele", "vielleicht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Guten ",
+			"answer": ["Tag", "morgen", "Abend"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich freue mich ",
+			"answer": ["darauf", "auf", "sehr"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Hab dich ",
+			"answer": ["lieb", "doch", "nicht"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "",
+			"answer": ["El", "No", "La"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "Yo ",
+			"answer": ["no", "soy", "me"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "¿Cómo ",
+			"answer": ["se", "es", "te"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "Muchas ",
+			"answer": ["gracias", "personas", "de"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "Te quiero ",
+			"answer": ["más", "mucho", "que"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "grac",
+			"answer": ["gracias", "gracioso", "gracia"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "ma",
+			"answer": ["más", "mañana", "madre"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "espa",
+			"answer": ["espacio", "España", "español"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "No sé ",
+			"answer": ["si", "qué", "cómo"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Non", "Io", "È"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Io ",
+			"answer": ["non", "sono", "ho"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Come ",
+			"answer": ["si", "lo", "ti"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Ti voglio ",
+			"answer": ["bene", "vedere", "che"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Buona ",
+			"answer": ["fortuna", "notte", "giornata"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "graz",
+			"answer": ["grazie"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "per",
+			"answer": ["perché", "penso", "persone"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Non lo ",
+			"answer": ["so", "farà", "sapevo"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "dell’",
+			"answer": ["acqua", "anno", "autobus"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Eu", "O", "Você"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "Eu ",
+			"answer": ["não", "acho", "tenho"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "Tudo ",
+			"answer": ["o", "bem", "que"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "Muito ",
+			"answer": ["obrigado", "obrigada", "bem"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "Bom ",
+			"answer": ["dia", "trabalho", "em"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "obri",
+			"answer": ["obrigado", "obrigada"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "voc",
+			"answer": ["você", "vocês", "boca"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "Não ",
+			"answer": ["se", "sei", "há"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Ik", "De", "Het"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Ik ",
+			"answer": ["heb", "ben", "wil"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Hoe gaat het ",
+			"answer": ["met", "goed", "is"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Dank je ",
+			"answer": ["wel", "voor", "van"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Goede",
+			"answer": ["Goed", "Goedemorgen", "Goedenavond"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "mis",
+			"answer": ["misschien", "Miss", "missen"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "gez",
+			"answer": ["gezien", "gezegd", "gezicht"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Ik hou van ",
+			"answer": ["de", "je", "mijn"]
 		}
 	],
 	"correct": [
@@ -694,7 +1129,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "je suis dezole",
-			"answer": []
+			"answer": ["edit", "désolé"]
 		},
 		{
 			"languages": ["fr"],
@@ -708,7 +1143,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "ca",
-			"answer": []
+			"answer": ["accent", "ça"]
 		},
 		{
 			"languages": ["fr"],
@@ -980,6 +1415,973 @@
 			"strength": "normal",
 			"before": "moelle",
 			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "fur",
+			"answer": ["accent", "für"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "schon",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist schon",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "strasse",
+			"answer": ["accent", "Straße"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "gross",
+			"answer": ["accent", "groß"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "daß",
+			"answer": ["accent", "dass"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "vllt",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "hdl",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "natürlcih",
+			"answer": ["edit", "natürlich"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich habd",
+			"answer": ["edit", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "morgne",
+			"answer": ["edit", "morgen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Haus",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Fußballweltmeisterschaft",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wie gehts",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "uber",
+			"answer": ["accent", "über"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "konnten",
+			"answer": []
+		},
+		{
+			"languages": ["de", "fr"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "haus",
+			"answer": []
+		},
+		{
+			"languages": ["de", "fr"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "maison",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "tambien",
+			"answer": ["accent", "también"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "perdon",
+			"answer": ["accent", "perdón"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "esta",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "estoy",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "xq",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "tkm",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "grcias",
+			"answer": ["edit", "gracias"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "mañna",
+			"answer": ["edit", "mañana"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "quiero",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "espana",
+			"answer": ["accent", "España"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "perche",
+			"answer": ["accent", "perché"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "perchè",
+			"answer": ["accent", "perché"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "puo",
+			"answer": ["accent", "può"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "cosi",
+			"answer": ["accent", "così"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "é",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "cmq",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "graize",
+			"answer": ["edit", "grazie"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "bouno",
+			"answer": ["edit", "buono"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "voglio",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "citta",
+			"answer": ["accent", "città"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "voce",
+			"answer": ["accent", "você"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "nao",
+			"answer": ["accent", "não"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "tambem",
+			"answer": ["accent", "também"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "vc",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "pq",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "obrigdo",
+			"answer": ["edit", "obrigado"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "amanha",
+			"answer": ["accent", "amanhã"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "coraçao",
+			"answer": ["accent", "coração"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "quero",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "esta",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "een",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ff",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "mss",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "gewono",
+			"answer": ["edit", "gewoon"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "morgne",
+			"answer": ["edit", "morgen"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "misschein",
+			"answer": ["edit", "misschien"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "leuk",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "cafe",
+			"answer": ["accent", "café"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "geinig",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "coordinatie",
+			"answer": ["accent", "coördinatie"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "die Strasse",
+			"answer": ["accent", "Straße"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "meine Freudnin",
+			"answer": ["edit", "Freundin"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist ein Problme",
+			"answer": ["edit", "Problem"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "der Film Ugandas",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ichbin",
+			"answer": ["split", "ich bin"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "daswar",
+			"answer": ["split", "das war"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "anlegte",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Bundesligaspiel",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "mireloj",
+			"answer": ["split", "mi reloj"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "muchasgracias",
+			"answer": ["split", "muchas gracias"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nonso",
+			"answer": ["split", "non so"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "buonanotte",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "muitobom",
+			"answer": ["split", "muito bom"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ikben",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "kattenvriend",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "die Paul",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous aver",
+			"next": "raison",
+			"answer": ["edit", "avez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il",
+			"next": "sont",
+			"answer": ["edit", "ils"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je ne dais",
+			"next": "pas",
+			"answer": ["edit", "sais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les fille",
+			"next": "sont",
+			"answer": ["edit", "filles"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tout a",
+			"next": "fait",
+			"answer": ["accent", "à"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j’ai manger",
+			"next": "une",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je pense que sa",
+			"next": "va",
+			"answer": ["edit", "ça"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle ma",
+			"next": "dit",
+			"answer": ["split", "m’a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ma",
+			"next": "mère",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis lz",
+			"next": "meilleur",
+			"answer": ["edit", "le"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "c’est lz",
+			"next": "vie",
+			"answer": ["edit", "la"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu peu",
+			"next": "venir",
+			"answer": ["edit", "peux"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il fais",
+			"next": "froid",
+			"answer": ["edit", "fait"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ils mange",
+			"next": "une",
+			"answer": ["edit", "mangent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je l’ai fais",
+			"next": "^",
+			"answer": ["edit", "fait"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je sais ou",
+			"next": "il",
+			"answer": ["accent", "où"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est parti a",
+			"next": "paris",
+			"answer": ["accent", "à"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "a",
+			"next": "demain",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "cetait",
+			"next": "bien",
+			"answer": ["split", "c’était"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "jespere",
+			"next": "que",
+			"answer": ["split", "j’espère"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "lecole",
+			"next": "est",
+			"answer": ["split", "l’école"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "desue",
+			"next": "que",
+			"answer": ["edit", "déçue"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis arrivée",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous parlez",
+			"next": "allemand",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la maison",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "merci beaucuop",
+			"next": "pour",
+			"answer": ["edit", "beaucoup"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I dont",
+			"next": "know",
+			"answer": ["accent", "don’t"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "over their",
+			"next": "^",
+			"answer": ["edit", "there"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "its",
+			"next": "raining",
+			"answer": ["edit", "it’s"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "for a long",
+			"next": "time",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he realised",
+			"next": "it",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "the colour",
+			"next": "of",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "seit",
+			"next": "ihr",
+			"answer": ["edit", "seid"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "no se",
+			"next": "nada",
+			"answer": ["accent", "sé"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "yo e",
+			"next": "visto",
+			"answer": ["edit", "he"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "loro anno",
+			"next": "detto",
+			"answer": ["edit", "hanno"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "lui e",
+			"next": "andato",
+			"answer": ["accent", "è"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eles tem",
+			"next": "razão",
+			"answer": ["accent", "têm"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "dat is jou",
+			"next": "huis",
+			"answer": ["edit", "jouw"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le restorant",
+			"answer": ["edit", "restaurant"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "une farmacie",
+			"answer": ["edit", "pharmacie"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "un problaime",
+			"answer": ["edit", "problème"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "a fotograph",
+			"answer": ["edit", "photograph"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "el govierno",
+			"answer": ["edit", "gobierno"]
+		}
+	],
+	"join": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bon jour",
+			"answer": ["join", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "impor tant",
+			"next": "de",
+			"answer": ["join", "important"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la fin",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "par ce",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Bon jour",
+			"answer": ["join", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "to gether",
+			"next": "we",
+			"answer": ["join", "together"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "for a long",
+			"next": "time",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "zusam men",
+			"next": "^",
+			"answer": ["join", "zusammen"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tam bién",
+			"next": "es",
+			"answer": ["join", "también"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "per ché",
+			"next": "no",
+			"answer": ["join", "perché"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tam bém",
+			"next": "^",
+			"answer": ["join", "também"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "mis schien",
+			"next": "wel",
+			"answer": ["join", "misschien"]
 		}
 	],
 	"learning": [
@@ -1000,7 +2402,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["regarde", "également"]
+						"answer": ["regarde"]
 					}
 				},
 				{
@@ -1026,7 +2428,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				},
 				{
@@ -1063,7 +2465,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["regarde", "également"]
+						"answer": ["regarde"]
 					}
 				},
 				{
@@ -1080,7 +2482,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				}
 			]
@@ -1111,7 +2513,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "mange t",
-						"answer": ["tofu", "ta", "tes"]
+						"answer": ["tofu", "tes", "ta"]
 					}
 				}
 			]
@@ -1211,7 +2613,7 @@
 						"keyboard": "azerty",
 						"strength": "normal",
 						"before": "erg",
-						"answer": ["ergopti", "regarde", "également"]
+						"answer": ["ergopti", "regarde"]
 					}
 				},
 				{
@@ -1307,6 +2709,65 @@
 			"strength": "normal",
 			"before": "th",
 			"answer": ["eia"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "sch",
+			"answer": ["olwaeurnöi"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich b",
+			"answer": ["i"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "bue",
+			"answer": ["n"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "buo",
+			"answer": ["n"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "obr",
+			"answer": ["ia"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "goe",
+			"answer": ["d"]
+		}
+	],
+	"each": [
+		{
+			"language": "fr",
+			"words": ["maison", "l’", "dais", "cœur", "qzzq"],
+			"answer": ["many", "maison 58", "l’ 72", "dais 0", "cœur 56", "qzzq null"]
+		},
+		{
+			"language": "en",
+			"words": ["house", "don’t", "a", "qzzq"],
+			"answer": ["83194", "house 58", "don’t 68", "a 73", "qzzq null"]
+		},
+		{
+			"language": "de",
+			"words": ["haus", "straße", "strasse"],
+			"answer": ["many", "haus 58", "straße 53", "strasse null"]
 		}
 	]
 }

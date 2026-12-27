@@ -66,7 +66,7 @@ M.INSTALL_TIMEOUT_SEC = Update.INSTALL_TIMEOUT_SEC
 
 --- pqrs' manager submits the activation request within one local step, as in
 --- the driver-only update.
-M.ACTIVATE_TIMEOUT_SEC = require("keyboard.adapters.runtime.artifact_fetch").STEP_TIMEOUT_SEC
+local ACTIVATE_TIMEOUT_SEC = require("keyboard.adapters.runtime.artifact_fetch").STEP_TIMEOUT_SEC
 
 --- The helper's closed result values (OwnedRuntimeIdleServiceEntry.swift).
 M.RESULT = {
@@ -232,7 +232,8 @@ local function parse_role(role, code, stdout)
 	if line == request .. "cancelled" then return false, REASON.CANCELLED, nil end
 	local refused = line:match("^" .. request .. "refused|([%w_%-]+)$")
 	if refused then
-		local family = refused:match("^([%l_]+)")
+		-- Empty for a token that begins otherwise: raising here would leave every waiter unanswered.
+		local family = refused:match("^[%l_]*")
 		if family:sub(1, 9) == "launcher_" then
 			-- The launcher and this port ship together: a token outside the table is a contract break, not a
 			-- refusal to soften into « the engine failed its checks ».
@@ -386,7 +387,7 @@ function M.new(ports)
 			return settle(false, REASON.ACTIVATE, "pqrs' VirtualHIDDevice manager is not installed")
 		end
 		if progress then progress.step("activate") end
-		ports.exec(Update.MANAGER, { "activate" }, M.ACTIVATE_TIMEOUT_SEC, function(code, _, stderr)
+		ports.exec(Update.MANAGER, { "activate" }, ACTIVATE_TIMEOUT_SEC, function(code, _, stderr)
 			if code ~= 0 then
 				return settle(false, REASON.ACTIVATE, "the manager answered status " .. tostring(code)
 					.. ((type(stderr) == "string" and stderr ~= "") and (": " .. stderr:gsub("%s+$", "")) or ""))
