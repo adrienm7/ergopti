@@ -102,4 +102,20 @@ helpers.describe("a wizard started again from the end of its own wait", function
 			helpers.assert_eq(world.calls.timers[2].cancelled, true, "no wait outlives the stop")
 		end)
 	end)
+
+	helpers.it("keeps the next step when a look ended that wait twice", function()
+		waiting(function(world)
+			local looks = 0
+			world.onboarding.is_sysext_activated = function()
+				looks = looks + 1
+				if looks == 1 then world.calls.timers[1].callback() end
+				return true
+			end
+			world.wizard()
+			world.calls.timers[1].callback()
+			helpers.assert_eq(#world.calls.timers, 2)
+			helpers.assert_eq(world.onboarding.stop(), true)
+			helpers.assert_eq(world.calls.timers[2].cancelled, true, "the stop knows the next step's timer")
+		end)
+	end)
 end)
