@@ -91,16 +91,22 @@ helpers.describe("a search that cannot start", function()
 		w.expect_restored()
 	end)
 
-	it("tries twice before it plans another attempt", function(w)
+	it("tries again before it returns, whichever attempt is accepted", function(w)
 		w.refuse_timer("nil")
-		w.on.write = function() w.write_mode = "false"; w.on.write = function() w.write_mode = nil end end
+		w.refuse_writes("false")
+		local attempts = 0
+		local function accept_third()
+			attempts = attempts + 1
+			if attempts == 3 then w.refuse_writes(nil) else w.on.write = accept_third end
+		end
+		w.on.write = accept_third
 		w.search()
-		helpers.assert_eq(w.writes, 2)
+		helpers.assert_eq(w.writes, 3)
 		w.expect_restored()
 	end)
 
-	it("plans the attempt again when the first plan was refused", function(w)
-		for _ = 1, 2 do w.refuse_timer("nil") end
+	it("plans the attempt again when the first plans were refused", function(w)
+		for _ = 1, 3 do w.refuse_timer("nil") end
 		w.refuse_writes("false")
 		w.search()
 		helpers.assert_eq(#w.armed(), 1)

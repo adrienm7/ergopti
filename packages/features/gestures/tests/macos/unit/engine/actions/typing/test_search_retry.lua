@@ -131,6 +131,28 @@ helpers.describe("a retry that comes at the wrong moment", function()
 		helpers.assert_eq(#w.armed(), 1)
 	end)
 
+	it("names its timer when that one fired at once and cannot be stopped", function(w)
+		w.copied()
+		w.refuse_writes("false")
+		w.during_timer(function(timer) timer.callback(); w.stop_mode = "false" end)
+		w.fire()
+		w.expect_log("error", "search_web restore timer stop refused")
+	end)
+
+	it("is put off when it meets the attempt in progress", function(w)
+		w.copied()
+		w.defer_mode = "accept"
+		w.refuse_writes("false")
+		w.refuse_timer("nil")
+		w.fire()
+		w.refuse_writes(nil)
+		w.on.write = function() w.deferrals[1].run() end
+		helpers.assert_true(w.pause())
+		w.expect_log("error", "restore retry refused: search clipboard boundary is active")
+		helpers.assert_eq(w.writes, 2)
+		w.expect_restored()
+	end)
+
 	it("ignores the timer that macOS refused and fires all the same", function(w)
 		w.copied()
 		w.refuse_writes("false")
@@ -284,6 +306,21 @@ helpers.describe("a search timer left over by a pause", function()
 		helpers.assert_eq(w.board, w.original)
 		w.stop_mode = nil
 		w.expect_healthy()
+	end)
+
+	it("is settled when the pause comes while it stops", function(w)
+		w.search()
+		w.dispatched()
+		w.timers[1].on_stop = function()
+			w.timers[1].on_stop = nil
+			helpers.assert_true(w.pause())
+		end
+		w.complete("failed")
+		helpers.assert_eq(w.board, w.original)
+		w.expect_log("error", "no readable stop method", 0)
+		w.copy("NEWER")
+		for _, timer in ipairs(w.armed()) do w.fire(timer) end
+		helpers.assert_eq({ w.text(), w.writes }, { "NEWER", 1 })
 	end)
 
 	it("leaves the timer of the search started while it stopped", function(w)

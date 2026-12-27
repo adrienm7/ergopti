@@ -49,7 +49,8 @@ local function add_clipboard(w)
 	function w.copy(text) put({ [TEXT] = text }) end
 	function w.text() return w.board[TEXT] end
 	--- What a write of the snapshot does until it is accepted again.
-	--- @param mode string|nil `false`, `nil`, `throw`, or nil to accept.
+	--- @param mode string|nil `false`, `nil`, `throw`, `cleared` when the refused
+	--- write has emptied the clipboard all the same, or nil to accept.
 	function w.refuse_writes(mode) w.write_mode = mode end
 	local native = w.hs.pasteboard
 	native.allContentTypes = function()
@@ -94,6 +95,7 @@ local function add_clipboard(w)
 	native.writeAllData = function(data)
 		w.writes = w.writes + 1
 		hook(w, "write")
+		if w.write_mode == "cleared" then put({}); return false end
 		if w.write_mode then return M.refuse(w.write_mode, "WRITE_RAISED") end
 		local copy = {}
 		for uti, value in pairs(data) do copy[uti] = value end
