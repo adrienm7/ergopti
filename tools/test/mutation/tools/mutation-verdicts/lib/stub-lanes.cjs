@@ -26,8 +26,19 @@ function verdictOf(lane, mutant, tests) {
 	return { state: 'killed', tests, ...own };
 }
 
+/** Replaces the clock of the command, which only a judged mutant moves on. */
+function clockOf(plan) {
+	if (!plan.tickMs) return () => {};
+	let now = 0;
+	Date.now = () => now;
+	return () => {
+		now += plan.tickMs;
+	};
+}
+
 async function openLane(options) {
 	const plan = scenario();
+	const tick = clockOf(plan);
 	const name = options.driver;
 	const predicate = ['t.py', 'u.py'].filter((file) => options.tests(file));
 	note({
@@ -65,6 +76,7 @@ async function openLane(options) {
 			if (expected !== undefined) note({ call: 'expected', expected });
 			if (plan.signal) process.kill(process.pid, plan.signal);
 			await wait();
+			tick();
 			if (plan.throws) throw new Error('the lane broke');
 			return verdictOf(name, mutant, tests);
 		},
@@ -86,6 +98,7 @@ async function openLane(options) {
 			note({ call: 'settle', count: todo.length, deadline: deadline !== null });
 			for (const job of todo) {
 				const found = plan.settle[keyOf(job.mutant)];
+				tick();
 				if (found) record(job, found.state, found.left, found.killer);
 			}
 		};
