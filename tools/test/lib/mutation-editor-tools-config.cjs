@@ -50,9 +50,10 @@ function markup() {
 		for (const child of template.childNodes.slice()) content.appendChild(child);
 		template.content = content;
 	}
-	document.importNode = (node) => {
+	// A shallow import of a template's content is empty, as in a browser.
+	document.importNode = (node, deep) => {
 		const copy = new Fragment(document);
-		for (const child of node.childNodes) copy.appendChild(child.cloneNode(true));
+		for (const child of deep ? node.childNodes : []) copy.appendChild(child.cloneNode(true));
 		return copy;
 	};
 	return document;
