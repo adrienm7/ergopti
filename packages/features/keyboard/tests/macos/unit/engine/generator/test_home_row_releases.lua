@@ -68,6 +68,21 @@ local EITHER_HAND = {
 	{ "+a 220 +f 20 -f 220 +s 220 -a 20 +d 20 -s 20 +f 20 +a 220 -d 20 -f 220 -a", "super+f s d f a" },
 }
 
+-- Where macOS types letters and the others a shortcut: the oldest of several letters
+-- struck under a held modifier, let go first, begins a roll.
+local ROLLED_UNDER_A_MODIFIER = {
+	{ "+d 600 +spacebar 400 +s 20 +a 20 -s 300 -a 120 -spacebar 600 -d", "shift+spacebar s a" },
+	{ "+s 600 +a 20 -a 400 +a 20 -s 20 +s 20 -a 220 -s", "alt+a a s" },
+}
+
+-- Hands with one home row key, then with two.
+local FEW_KEYS = {
+	{ keys = { KeyF = "ctrl", KeyJ = "ctrl" },
+		rows = { { "+f 20 -f", "f" }, { "+f 300 +j 20 -j -f", "ctrl+j" }, { "+f 600 -f", "" } } },
+	{ keys = { KeyD = "shift", KeyF = "ctrl", KeyJ = "ctrl" },
+		rows = { { "+d 20 +f 220 -d 20 -f", "d f" }, { "+f 20 +d 220 -f 20 -d", "f d" } } },
+}
+
 local function typed(rows, over)
 	for _, row in ipairs(rows) do
 		local strokes, down = HomeRow.play(over, row[1])
@@ -82,5 +97,14 @@ helpers.describe("Releases of the home row keys (home-row-releases)", function()
 
 	helpers.it("leave each key what it is worth, when either hand is allowed", function()
 		typed(EITHER_HAND, { opposite_hand = false })
+		typed(ROLLED_UNDER_A_MODIFIER, { opposite_hand = false })
+	end)
+
+	helpers.it("leave each key what it is worth for a hand of one or two home row keys", function()
+		for _, hand in ipairs(FEW_KEYS) do
+			for _, opposite_hand in ipairs({ true, false }) do
+				typed(hand.rows, { keys = hand.keys, opposite_hand = opposite_hand })
+			end
+		end
 	end)
 end)
