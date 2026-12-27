@@ -2,53 +2,45 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows`. Tests: windows. Rules: [README.md](README.md).
 
-## Progress (27 December, 02:15 UTC)
+## Progress (27 December, 08:25 UTC, work stopped before the end)
 
-Branch: `mutation/actions-workflows-windows-tests`. Every file has been measured.
-The tests and the configuration list are in place. **100 % is not reached**: what is left
-is mostly equivalents judged by reading (none listed in the configuration yet).
+Branch `mutation/actions-workflows-windows-tests`. Tests written for every file, every
+survivor then killed or listed as an equivalent in the configuration (335 entries, each
+naming one mutant, challenged by a second reader). **100 % is not proven**: the final
+run with `--check-equivalents` covered only two files.
 
-| File                     | Mutants |                               Score | Survived | Not judged |
-| ------------------------ | ------: | ----------------------------------: | -------: | ---------: |
-| `ocr_capture_action.ahk` |      43 |                               100 % |        0 |          0 |
-| `ocr_capture.ahk`        |     150 |                              99.3 % |        1 |          0 |
-| `open_target.ahk`        |     902 |                              98.4 % |       14 |          7 |
-| `win.ahk`                |     663 |                              97.9 % |       14 |          4 |
-| `user_actions.ahk`       |     865 |                              97.6 % |       21 |          8 |
-| `actions.ahk`            |     998 |                              97.3 % |       27 |          0 |
-| `system_actions.ahk`     |     738 | 7 by hand, 28 equivalent candidates |       21 |          7 |
-| `editor_host.ahk`        |     490 |                              96.7 % |       16 |          0 |
-| `effects.ahk`            |     703 |                              95.8 % |       29 |          8 |
-| `window_placement.ahk`   |     145 |                              95.8 % |        6 |          0 |
-| `power_actions.ahk`      |      57 |                              96.4 % |        2 |          0 |
-| `take_note.ahk`          |     611 |                              95.6 % |       27 |          2 |
-| `speech_actions.ahk`     |      56 |                              94.6 % |        3 |          0 |
-| `program_providers.ahk`  |     876 |                              94.4 % |       49 |          1 |
-| `program_actions.ahk`    |     534 |                              93.0 % |       37 |          3 |
-| `radio_actions.ahk`      |      95 |                           85 killed |        1 |          8 |
+| Final run (`--check-equivalents`) | Result                      |
+| --------------------------------- | --------------------------- |
+| `brightness.ahk`                  | 100 % (95 killed, 7 listed) |
+| `ocr_capture_action.ahk`          | 100 % (43 killed)           |
+| the 22 other files                | to run                      |
 
-Workflow core and devices, measured before their last tests (killed / survived / not
-judged): `model.ahk` 863/31/4, `runner.ahk` 634/48/0, `interpreter.ahk` 506/24/3,
-`screen.ahk` 320/27/0, `step_value.ahk` 20/1/1, `mouse_control.ahk` 52/15/4,
-`screen_brightness.ahk` 247/25/5, `brightness.ahk` 95/7/0.
+Known to be left after the last measurements of each file:
 
-Not equivalent and not killed: the `Critical("On")` guards and their removal in
-`take_note.ahk` and `program_actions.ahk`; `program_actions.ahk` lines 241 and 277;
-`program_providers.ahk` line 264; `model.ahk` lines 607-608 (shell approval digest).
+- `mouse_control.ahk`, not listed: line 104 (three mutants, `GetPhysicalCursorPos`
+  must fail) and lines 126-127 (two, a monitor away from the origin).
+- `radio_actions.ahk` line 41: eight mutants of the PowerShell text, killed by hand;
+  the repaired tool should judge them.
+- `open_target.ahk`: the seven `OPEN_TARGET_KINDS` strings, killed by hand; judged
+  only without `--quick`.
 
-The tool does not follow `#Include %A_ScriptDir%/../...` (repair under way in
-`tools-maintainer-mutation`), so a survivor of a run with red tests is provisional.
+Bugs fixed, each with a test seen red: `chcp` called without a path; the « New
+workflow… » binding kept after the editor closed; a step stopped while announced still
+performed; a port answering during the deadline's cancel let the run go on; an empty
+front-application name raised; keep-awake took `-1` for « no previous move »; an
+incomplete interpreter receipt accepted; a start that raises kept its listener and
+nested records.
 
-Bugs fixed, each with a test seen red: `run_command` called `chcp` without a path;
-closing the workflow editor kept the « New workflow… » binding waiting (compare with
-the Linux fix of `keyboard-linux`); a step stopped while announced was still performed;
-a port answering during the deadline's cancel let the run go on; a front-application
-condition naming no application raised an error. Seen, not fixed:
+Seen, not fixed: the shared Lua owner (`common/engine/owner.lua`, lot
+`actions-workflows-lua`) keeps `parents` and `children` when a nested start raises;
 `WorkflowScreen.__New` raises « Item has no value » when `poll_ms` is missing.
 
-Resume: merge the latest `dev`, then, one file at a time,
-`node tools/mutation/run.cjs tools/mutation/modules/actions-workflows-windows.mutation.json --file=<path> --quick --mutant-budget=600`,
-judge the survivors, list the proven equivalents and finish with `--check-equivalents`.
+Resume: from this branch, merge the latest `dev`, then take the repaired tool without
+committing it
+(`git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`) and run, one
+file at a time:
+`node tools/mutation/run.cjs tools/mutation/modules/actions-workflows-windows.mutation.json --file=<path> --check-equivalents --rejudge-unnamed --workers=3`.
+Then remove this page and its TSV.
 
 ## Work to do
 

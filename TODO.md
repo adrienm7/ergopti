@@ -32,7 +32,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `actions-workflows-windows`: tests and 335 equivalents in, final `--check-equivalents` run done on 2 of 24
+      files (both 100 %), 5 mouse mutants open; how to resume:
+      [its page](docs/plans/mutation-lots/actions-workflows-windows.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
