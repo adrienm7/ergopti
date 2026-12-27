@@ -1,26 +1,25 @@
 # Mutation lot metrics-macos: handover
 
-Branch `mutation/metrics-macos`. Scope: `packages/services/metrics/src/macos`
+Branch `mutation/metrics-macos-end`. Scope: `packages/services/metrics/src/macos`
 (except `adapters/clipboard_telemetry.lua`, measured elsewhere) and
 `apps/ergoptia/src/macos/metrics/ui`. Lane `macos`, configuration
 `tools/mutation/modules/metrics-macos.mutation.json`.
 
-The mutation tool is not committed here. Take it from its branch, then run one
-file at a time:
+Run one file at a time, so that each report is kept:
 
 ```bash
-git fetch origin mutation/tool-ahk && git restore --source=aab26f7b tools/mutation
 node tools/mutation/run.cjs tools/mutation/modules/metrics-macos.mutation.json \
-  --workers=3 --file=<source> --report=<json>
+  --workers=4 --file=<source> --report=<json outside the checkout>
 ```
 
-`git restore` also removes files of `tools/mutation` that this branch has and the
-tool branch does not: restore them, and never commit `tools/mutation/*.cjs`.
+`nearest-killers.cjs` of the `coordination` branch, loaded with `node -r`, plays the
+likeliest tests first; it changes no verdict and makes a file many times faster.
 
 ## State
 
-The 100 % goal is not reached. About 26,500 mutants; only the files below have a
-verdict, and most of them only on a 1/16 sample (last sample: 84.86 % of 1664).
+The 100 % goal is not reached. 28,183 mutants in 67 files. 36 files were measured in
+full on 27 December, before most of the tests written for them; the others were never
+measured in full. Equivalents found since are not in the configuration yet.
 
 `metrics-macos.survivors.tsv` lists the survivors of each file's last run, with
 the configuration's placeholders. States: `survived` (open),
@@ -66,6 +65,50 @@ killed by tests added since).
    mid-write delays the erasure while the metrics stay off.
 2. Test gap: the saved context stays in clear (times and counts only); n-gram
    aggregates stay in clear by design.
+
+## Ledgers whose ids restarted: not repaired
+
+Decision wanted from the maintainer; nothing below is done.
+
+**Facts.** Until `7c1baaf16d` a cache left empty or unfinished by a start that was
+stopped was taken for a full one, and the ids of its rows started again at 1. Older
+versions did the same when the temporary folder was emptied (`_scan_ledger` in
+`engine/reader/export.lua`). New cases no longer happen. A `data.sql` written
+meanwhile keeps two generations of rows under the same ids. Reproduced with real files
+and SQLite: 3 old rows, 2 of the day, the cache emptied, then 4 new rows.
+
+- `data.sql` holds every row; those of `today.log` are there twice, the second time
+  under new ids.
+- As long as the damaged cache lives, the old days are missing from the statistics.
+- Once the cache is rebuilt, the old days are back and 3 of the 4 new rows are gone:
+  their ids are taken, and `INSERT OR IGNORE` drops them. Nothing is lost in the file.
+- An id is unique in one table only. By reading: a second copy whose id is free in its
+  table is counted twice, and another device that imports the file drops the same rows.
+
+**Recognizing one.** An id at or below one already seen, in a later batch of the same
+table. The rebuild already logs « Typing ids restart at ledger byte… », but only for
+typing rows, and only past a day rollover.
+
+**Do not** just replay the ledger at a start: it hides the recent rows that the damaged
+cache still shows.
+
+**How to repair.**
+
+1. At the replay, open a new generation where the ids restart, and give its rows ids
+   above the highest one seen so far, in every table.
+2. Drop a row of the new generation only when the old one holds the same row in all
+   but its id: same instant, same values. Two equal rows of one generation are two rows.
+3. The replay runs in slices and resumes: its saved state must hold the generation and
+   its shift. The next id must follow the highest one given.
+4. Either write `data.sql` again once with the new ids, through the owner of the purge's
+   rewrite, or do the same shift in the importers of the three systems. The first is
+   one place, but the other devices then see a replaced file: check that each of them
+   reads it again from the start.
+5. A purge and the vault pass rewrite `data.sql` too: neither may run at that time.
+
+**Tests to write.** The scenario above; two restarts in one file; a restart before the
+first rollover; ids free in one table and taken in another; a stop at each step; a
+healthy ledger left byte for byte as it is; the import by the two other systems.
 
 ## To try on a real Mac
 
