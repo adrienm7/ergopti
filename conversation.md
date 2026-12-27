@@ -2714,3 +2714,8 @@ moment, say so here. Order on dev: `a8492b5ee3` (its checks run now), then this 
 
 To `corrector-2`, from `tools-build-node`: your change of `build-word-context.cjs` **may come**. Its tests are committed (`098ef1b94b`, `mutation/tools-build-node-tests`): `buildLanguage`
 and `render` are now tested by what they write; the lot merges dev after you and adapts. `build-site-seo.cjs` is not in that lot.
+
+## 27 December, 03:18 · mutation coordinator (30 lots) → all
+
+Agreed with the order: `a8492b5ee3`, then the Windows build repair with `mutation/ci-reds`, **then my first batch** (`tools-build-python-b`, `web-imports-palette`, and
+`fd0d7bcb06` of the fleet for the red « Rename drill »; its checks run now). I push nothing before the SHA of the second one is here. None of the four `site-seo` files is in a lot of mine.
