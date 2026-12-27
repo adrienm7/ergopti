@@ -1015,6 +1015,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/key_combinations/test_hold_handback.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_key_combinations.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_multi_tap_counter.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_multi_tap_runs.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_owned_hold.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_pair_hotkeys_sync.ahk"] := true
@@ -2757,6 +2758,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_hold_handback.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_multi_tap_counter.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_multi_tap_runs.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_owned_hold.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pair_hotkeys_sync.ahk
