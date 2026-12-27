@@ -18,19 +18,25 @@ public final class WordService {
 	private let writesFrench: Bool
 	/// The letters just typed on the keys, and where each finger fell.
 	private var touched: [(letter: UInt16, touch: WordEngine.Touch)] = []
+	/// Where they fell for the last words, which the next one may still correct, the last one first.
+	private var earlier: [(word: Units, touches: [WordEngine.Touch])] = []
+	private static let mostEarlier = 4
 
 	/// - Parameters:
 	///   - charset: The content of charset.txt.
 	///   - rules: The content of context.toml.
 	///   - images: Every vocabulary the app carries; a language that is off still says which words exist.
 	///   - offered: The languages the user writes.
+	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
 	public init(
-		charset: String, rules: String, images: [WordFile], offered: Set<String>, strength: Strength, learned: String
+		charset: String, rules: String, images: [WordFile], offered: Set<String>, strength: Strength, learnedAfter: Int,
+		learned: String
 	) throws {
 		letters = try Letters(charset)
 		let rules = try Rules(rules)
 		user = try UserWords(letters, rules)
+		user.setMinTimes(learnedAfter)
 		try user.load(learned)
 		let every = try images.map(Vocabulary.init)
 		elisions = try offered.reduce(into: []) { try $0.formUnion(rules.elisions($1)) }
@@ -93,7 +99,7 @@ public final class WordService {
 	public func correct(_ before: String) -> String? {
 		let context = context(before)
 		// Nobody types « œ » by mistake.
-		if word(before).contains(where: { $0 == "œ" || $0 == "Œ" }) { return nil }
+		if WordService.isJoined(word(before)) { return unmixed(word(before)) }
 		guard let made = engine.correct(context, strength, touches: touches(context.typed)) else { return nil }
 		// A word left before its end is not a longer way to write a shorter one.
 		if made.text.utf16.count < context.typed.count {
@@ -104,6 +110,37 @@ public final class WordService {
 			if isBegun { return nil }
 		}
 		return written(made.text, before)
+	}
+
+	/// What the word that ends a text should have been, now that the word after it is known; or nil.
+	/// - Parameter typed: What the keys wrote there, which a correction may have changed since.
+	public func correct(_ before: String, typed: String, next: String) -> String? {
+		guard !WordService.isJoined(typed), let next = letters.toLower(WordService.units(WordService.apart(next))),
+			engine.knows(next)
+		else { return nil }
+		let text = String(before.unicodeScalars.dropLast(word(before).unicodeScalars.count)) + typed
+		let context = context(text)
+		let touches = earlier.first { $0.word == context.typed }?.touches
+		return engine.correct(context, next: next, strength, touches: touches).map { written($0.text, text) }
+	}
+
+	private static func isJoined(_ word: String) -> Bool { word.contains { $0 == "œ" || $0 == "Œ" } }
+
+	/// « œ » stands before u or i in French words: « cœru » can only be « cœur ». Nil when nothing is out of order.
+	private func unmixed(_ word: String) -> String? {
+		func isKnown(_ word: String) -> Bool { letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false }
+		var signs = Array(word)
+		guard writesFrench, !isKnown(word), let i = signs.firstIndex(where: { $0 == "œ" || $0 == "Œ" }), i + 2 < signs.count,
+			"uiUI".contains(signs[i + 2])
+		else { return nil }
+		signs.swapAt(i + 1, i + 2)
+		return isKnown(String(signs)) ? String(signs) : nil
+	}
+
+	/// Whether two words differ by their accents alone.
+	func isSameButAccents(_ a: String, _ b: String) -> Bool {
+		guard let a = letters.toLower(WordService.units(a)), let b = letters.toLower(WordService.units(b)) else { return false }
+		return letters.fold(a) == letters.fold(b)
 	}
 
 	/// A word as it is written: « cœur » in French, and with the apostrophe the user types.
@@ -145,7 +182,11 @@ public final class WordService {
 	public func erase() { _ = touched.popLast() }
 
 	/// The next letters begin another word.
-	public func lift() { touched = [] }
+	public func lift() {
+		if touched.isEmpty { return }
+		earlier = Array(([(touched.map(\.letter), touched.map(\.touch))] + earlier).prefix(WordService.mostEarlier))
+		touched = []
+	}
 
 	/// Where the fingers fell for a word, or nil when it was not typed letter by letter on the keys.
 	private func touches(_ word: Units) -> [WordEngine.Touch]? {

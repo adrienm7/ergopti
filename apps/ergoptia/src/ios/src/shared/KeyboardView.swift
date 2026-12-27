@@ -16,19 +16,40 @@ protocol KeyboardViewDelegate: AnyObject {
 /// Draws the keys in one picture and follows the fingers. One view and no
 /// object per key: a keyboard extension counts every megabyte.
 final class KeyboardView: UIView, UIInputViewAudioFeedback {
-	/// Shares of a key.
-	private enum Ratio {
-		static let gap: CGFloat = 0.06
-		static let text: CGFloat = 0.42
-		static let command: CGFloat = 0.28
-		static let symbol: CGFloat = 0.36
-		static let corner: CGFloat = 0.22
-		static let cornerInset: CGFloat = 0.1
-		static let bubble: CGFloat = 1.35
-		static let line: CGFloat = 0.08
+	/// Shares of the height of a key, and the most points each may take.
+	private enum Size {
+		static let letter = (share: CGFloat(0.46), most: CGFloat(25))
+		static let symbol = (share: CGFloat(0.5), most: CGFloat(24))
+		static let command: CGFloat = 14
+		static let name: CGFloat = 13
+		static let star: CGFloat = 22
+		static let corner = (share: CGFloat(0.24), least: CGFloat(11))
+		/// How far the small signs stand from the edges, and what they may take.
+		static let cornerInset = CGSize(width: 8, height: 9)
+		static let cornerWidth: CGFloat = 14
+		/// A narrower key has no room for them.
+		static let cornerKey: CGFloat = 30
+		/// What a text leaves at both sides.
+		static let margin: CGFloat = 4
+		static let relief: CGFloat = 1.5
+		static let outline: CGFloat = 1.2
+		static let bubble = CGSize(width: 50, height: 58)
+		static let bubbleText: CGFloat = 30
+		static let bubbleCorner: CGFloat = 12
 	}
 
-	private static let widestText: CGFloat = 26
+	/// The signs under the key of AltGr, a hash with plus and equal below, in a square of 24: segments from a point to another.
+	private static let signs: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+		(10.65, 5, 8.35, 19), (15.65, 5, 13.35, 19), (6.84, 9.62, 17.84, 9.62), (6.16, 14.38, 17.16, 14.38),
+		(7.5, 21.8, 7.5, 26.6), (5.1, 24.2, 9.9, 24.2), (13.9, 22.8, 18.9, 22.8), (13.9, 25.6, 18.9, 25.6)
+	]
+	private static let signsSide: CGFloat = 24
+	/// The first signs are the hash, drawn in full; the others tell what else the layer holds.
+	private static let hashSigns = 4
+	private static let glowStep = 0.1
+	private static let glowIn = 0.7
+	/// The glow rests this long after the last touch: nothing is drawn while nobody types.
+	private static let glowRest = 60.0
 	private static let repeatDelay = 0.4
 	private static let repeatPeriod = 0.07
 	/// A slide this long, in key heights, opens a layer.
@@ -53,6 +74,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var order: [UITouch] = []
 	private var timers: [UITouch: Timer] = [:]
 	private var keyElements: [KeyElement] = []
+	/// When the text before the cursor became one the star completes, or nil.
+	private var readied: Double?
+	private var touched = ProcessInfo.processInfo.systemUptime
+	private var glow: Timer?
 
 	var look: Look { didSet { refresh() } }
 	var enableInputClicksWhenVisible: Bool { true }
@@ -71,7 +96,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
-	var idealHeight: CGFloat { CGFloat(model.board.height) * look.keyHeight }
+	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) }
+
+	private var rowHeight: CGFloat { model.page == .numbers ? look.padHeight : look.keyHeight }
 
 	/// Draws again after the model changed.
 	func refresh() {
@@ -90,10 +117,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.
 		let scale = max(1, traitCollection.displayScale)
 		func snap(_ length: CGFloat) -> CGFloat { (length * scale).rounded() / scale }
-		let gap = max(1 / scale, snap(min(unit.width, unit.height) * Ratio.gap))
 		let (left, right) = (snap(CGFloat(key.x) * unit.width), snap(CGFloat(key.x + key.width) * unit.width))
 		let (top, bottom) = (snap(CGFloat(key.y) * unit.height), snap(CGFloat(key.y + key.height) * unit.height))
-		return CGRect(x: left, y: top, width: right - left, height: bottom - top).insetBy(dx: gap, dy: gap)
+		return CGRect(x: left, y: top, width: right - left, height: bottom - top)
+			.insetBy(dx: snap(look.space / 2), dy: snap(look.lines / 2))
 	}
 
 	private func position(_ point: CGPoint) -> (x: Float, y: Float) {
@@ -103,138 +130,273 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Drawing =======
 
 	override func draw(_ rect: CGRect) {
-		for key in model.board.keys { draw(key) }
+		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { draw(key) }
 		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent { drawBubble(press) }
 	}
 
 	private func draw(_ key: Key) {
 		let frame = frame(key)
+		let palette = look.palette
 		let isActive = model.isActive(key)
 		let place = Double((key.x + key.width / 2) / model.board.width)
-		let dress = look.palette.dress(key.kind, at: place, isActive: isActive)
+		let dress = palette.dress(key.kind, at: place, isActive: isActive)
 		let isPressed = presses.values.contains { $0.key.x == key.x && $0.key.y == key.y }
-		let corner = dress.isPill ? frame.height / 2 : min(look.corner, frame.height / 2)
-		if !dress.isBare || isPressed {
-			UIColor(isPressed ? look.palette.pressed : dress.fill).setFill()
-			let shape = UIBezierPath(roundedRect: frame, cornerRadius: corner)
-			shape.fill()
-			if let edge = look.palette.edge(of: isPressed ? look.palette.pressed : dress.fill) {
-				UIColor(edge).setStroke()
-				shape.stroke()
-			}
-		}
-		let ink = UIColor(isPressed ? look.palette.ink : dress.ink)
+		let fill = isPressed ? palette.pressed : dress.fill
+		let isStrong = key.kind == .enter || key.kind == .star || isActive || isPressed
+		if !dress.isBare || isPressed { drawShape(frame, fill, isPill: dress.isPill, isStrong: isStrong) }
+		// Without a key around it, a sign stands on the background.
+		let isLoose = (look.shape == .bare || look.shape == .outline) && !isStrong
+		let ink = isPressed ? palette.ink : isLoose ? palette.inkOnBack : dress.ink
+		let room = frame.width - Size.margin
+		let center = CGPoint(x: frame.midX, y: frame.midY)
 		if let text = model.drawn(key) {
-			drawText(text, in: frame, ratio: Ratio.text, ink)
-			drawCorners(key, in: frame)
+			let isLetter = text.count == 1 && text.first!.isLetter
+			if look.hasBumps, key.code == "KeyF" || key.code == "KeyJ" { drawBump(frame) }
+			let size = min(frame.height * Size.letter.share, Size.letter.most) * look.scale
+			let isWaiting = !isPressed && model.isDead(key)
+			drawText(look.isCapital && isLetter ? text.uppercased() : text, center, size, room, isWaiting ? palette.mark : ink)
+			drawCorners(key, in: frame, ink: isLoose ? palette.inkOnBack : palette.dim)
+		} else if key.kind == .star, palette.star != .style {
+			drawStar(frame, fill, ink)
+		} else if key.kind == .alt {
+			drawSigns(frame, ink)
 		} else if let name = KeySign.symbol(key.kind, isActive: isActive, isLocked: model.shift == .locked) {
 			drawSymbol(name, in: frame, ink)
 		} else if let text = KeySign.text(key.kind, model.page) {
-			drawText(text, in: frame, ratio: key.kind == .star ? Ratio.text : Ratio.command, ink)
+			drawText(text, center, key.kind == .star ? Size.star : Size.command, room, ink)
 		} else if key.kind == .word || key.kind == .deleteWord {
-			drawWordEraser(in: frame, isForward: key.kind == .deleteWord, ink)
+			drawWordEraser(in: frame, isForward: key.kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			drawText(model.typist.layout.name, in: frame, ratio: Ratio.command, UIColor(look.palette.dim))
+			drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
 		}
 	}
 
-	private func drawText(_ text: String, in frame: CGRect, ratio: CGFloat, _ ink: UIColor) {
-		var size = min(KeyboardView.widestText, frame.height * ratio)
-		var drawn = attributed(text, size, ink)
-		// A long text gets smaller rather than cut.
-		if drawn.size().width > frame.width {
-			size *= frame.width / drawn.size().width
-			drawn = attributed(text, size, ink)
+	private func drawShape(_ frame: CGRect, _ fill: Tone, isPill: Bool, isStrong: Bool) {
+		let corner = isPill ? frame.height / 2 : min(look.corner, frame.height / 2)
+		if look.shape == .bare, !isStrong { return }
+		if look.shape == .outline, !isStrong {
+			let line = UIBezierPath(roundedRect: frame.insetBy(dx: Size.outline / 2, dy: Size.outline / 2), cornerRadius: corner)
+			line.lineWidth = Size.outline
+			UIColor(look.palette.dimOnBack).setStroke()
+			return line.stroke()
 		}
+		if look.shape == .relief {
+			UIColor(look.palette.shadow).setFill()
+			UIBezierPath(roundedRect: frame.offsetBy(dx: 0, dy: Size.relief), cornerRadius: corner).fill()
+		}
+		UIColor(fill).setFill()
+		UIBezierPath(roundedRect: frame, cornerRadius: corner).fill()
+		if let edge = look.palette.edge(of: fill) {
+			let inset = look.edgeWidth / 2
+			let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, corner - inset))
+			line.lineWidth = look.edgeWidth
+			UIColor(edge).setStroke()
+			line.stroke()
+		}
+	}
+
+	private func drawText(_ text: String, _ center: CGPoint, _ size: CGFloat, _ room: CGFloat, _ ink: Tone) {
+		var drawn = attributed(text, size, UIColor(ink))
+		// A long text gets smaller rather than cut.
+		let width = drawn.size().width
+		if width > room { drawn = attributed(text, size * room / width, UIColor(ink)) }
 		let box = drawn.size()
-		drawn.draw(at: CGPoint(x: frame.midX - box.width / 2, y: frame.midY - box.height / 2))
+		drawn.draw(at: CGPoint(x: center.x - box.width / 2, y: center.y - box.height / 2))
 	}
 
 	private func attributed(_ text: String, _ size: CGFloat, _ ink: UIColor) -> NSAttributedString {
-		NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: size), .foregroundColor: ink])
+		let font = UIFont.systemFont(ofSize: size, weight: look.isHeavy ? .bold : .regular)
+		return NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: ink])
 	}
 
-	private func drawSymbol(_ name: String, in frame: CGRect, _ ink: UIColor) {
-		let size = min(KeyboardView.widestText, min(frame.height, frame.width * 1.2) * Ratio.symbol * 1.2)
-		let configuration = UIImage.SymbolConfiguration(pointSize: size, weight: .regular)
-		guard let image = UIImage(systemName: name, withConfiguration: configuration)?.withTintColor(ink) else {
+	/// The mark of a computer keyboard under the two first fingers.
+	private func drawBump(_ frame: CGRect) {
+		UIColor(look.palette.dim).setFill()
+		UIBezierPath(roundedRect: CGRect(x: frame.midX - 6, y: frame.maxY - 6, width: 12, height: 2), cornerRadius: 1).fill()
+	}
+
+	private func symbolSize(_ frame: CGRect) -> CGFloat {
+		min(frame.width - Size.margin, frame.height * Size.symbol.share, Size.symbol.most)
+	}
+
+	private func drawSymbol(_ name: String, in frame: CGRect, _ ink: Tone) {
+		let configuration = UIImage.SymbolConfiguration(pointSize: symbolSize(frame) * 0.8, weight: .regular)
+		guard let image = UIImage(systemName: name, withConfiguration: configuration)?.withTintColor(UIColor(ink)) else {
 			preconditionFailure("no symbol \(name)")
 		}
 		image.draw(at: CGPoint(x: frame.midX - image.size.width / 2, y: frame.midY - image.size.height / 2))
 	}
 
+	/// The key of AltGr shows what its layer holds.
+	private func drawSigns(_ frame: CGRect, _ ink: Tone) {
+		let side = symbolSize(frame)
+		let unit = side / KeyboardView.signsSide
+		let from = CGPoint(x: frame.midX - side / 2, y: frame.midY - side / 2)
+		for (i, sign) in KeyboardView.signs.enumerated() {
+			let line = UIBezierPath()
+			line.move(to: CGPoint(x: from.x + sign.0 * unit, y: from.y + sign.1 * unit))
+			line.addLine(to: CGPoint(x: from.x + sign.2 * unit, y: from.y + sign.3 * unit))
+			line.lineWidth = (i < KeyboardView.hashSigns ? 1.9 : 1.5) * unit
+			line.lineCapStyle = .round
+			UIColor(ink).setStroke()
+			line.stroke()
+		}
+		// In the ink of the sign: a color of its own would tell nothing to an eye that does not see it.
+		guard model.altgr.isOn else { return }
+		let half = model.altgr == .locked ? frame.width / 2 - 9 : frame.width / 6
+		UIColor(ink).setFill()
+		UIBezierPath(rect: CGRect(x: frame.midX - half, y: frame.maxY - 5, width: 2 * half, height: 3)).fill()
+	}
+
 	/// The outline of the eraser with « ab » in it: a word goes, not a letter.
 	private func drawWordEraser(in frame: CGRect, isForward: Bool, _ ink: UIColor) {
-		let height = min(KeyboardView.widestText, min(frame.height, frame.width) * Ratio.symbol * 1.3)
-		let box = CGRect(x: -height * 0.8, y: -height / 2, width: height * 1.6, height: height)
+		let unit = symbolSize(frame) / KeyboardView.signsSide
 		let shape = UIBezierPath()
-		shape.move(to: CGPoint(x: box.minX, y: 0))
-		let shoulder = box.minX + height * 0.45
-		for point in [(shoulder, box.minY), (box.maxX, box.minY), (box.maxX, box.maxY), (shoulder, box.maxY)] {
-			shape.addLine(to: CGPoint(x: point.0, y: point.1))
-		}
+		shape.move(to: CGPoint(x: -9.5, y: 0))
+		for (x, y) in [(-3.0, -7.0), (8, -7)] { shape.addLine(to: CGPoint(x: x, y: y)) }
+		shape.addQuadCurve(to: CGPoint(x: 10, y: -5), controlPoint: CGPoint(x: 10, y: -7))
+		shape.addLine(to: CGPoint(x: 10, y: 5))
+		shape.addQuadCurve(to: CGPoint(x: 8, y: 7), controlPoint: CGPoint(x: 10, y: 7))
+		shape.addLine(to: CGPoint(x: -3, y: 7))
 		shape.close()
-		if isForward { shape.apply(CGAffineTransform(scaleX: -1, y: 1)) }
+		shape.apply(CGAffineTransform(scaleX: isForward ? -unit : unit, y: unit))
 		shape.apply(CGAffineTransform(translationX: frame.midX, y: frame.midY))
-		shape.lineWidth = max(1, height * Ratio.line)
+		shape.lineWidth = 1.8 * unit
 		shape.lineJoinStyle = .round
 		ink.setStroke()
 		shape.stroke()
-		let text = attributed("ab", height * 0.6, ink)
-		let shift = height * (isForward ? -0.16 : 0.16)
+		let font = UIFont.systemFont(ofSize: 11, weight: .bold)
+		let text = NSAttributedString(string: "ab", attributes: [.font: font, .foregroundColor: ink])
+		let shift: CGFloat = isForward ? -1.5 : 1.5
 		text.draw(at: CGPoint(x: frame.midX + shift - text.size().width / 2, y: frame.midY - text.size().height / 2))
 	}
 
 	/// What the key writes on the other layers, small, unless a letter only gives its capital.
-	private func drawCorners(_ key: Key, in frame: CGRect) {
-		guard key.kind == .character, !model.shift.isOn, !model.altgr.isOn, model.typist.deadKey == nil,
+	private func drawCorners(_ key: Key, in frame: CGRect, ink: Tone) {
+		guard key.kind == .character, frame.width >= Size.cornerKey, model.typist.deadKey == nil, let shown = model.drawn(key),
 			let plain = model.drawn(key, on: [])
 		else { return }
-		let size = frame.height * Ratio.corner
-		let inset = frame.height * Ratio.cornerInset
-		let ink = UIColor(look.palette.dim)
-		if look.hasShiftCorners, let text = model.drawn(key, on: .shift), !text.isEmpty, text != plain.uppercased() {
-			attributed(text, size, ink).draw(at: CGPoint(x: frame.minX + inset, y: frame.minY + inset / 2))
+		let size = max(Size.corner.least, frame.height * Size.corner.share)
+		func draw(_ level: Layout.Level, x: CGFloat, y: CGFloat) -> String? {
+			guard let text = model.drawn(key, on: level)?.trimmingCharacters(in: .init(charactersIn: "⍽")),
+				!text.isEmpty, text != shown
+			else { return nil }
+			drawText(text, CGPoint(x: x, y: y), size, Size.cornerWidth, ink)
+			return text
 		}
-		if look.hasAltgrCorners, let text = model.drawn(key, on: .altgr), !text.isEmpty {
-			let drawn = attributed(text, size, ink)
-			let box = drawn.size()
-			drawn.draw(at: CGPoint(x: frame.maxX - inset - box.width, y: frame.maxY - inset / 2 - box.height))
-		}
+		let (left, right) = (frame.minX + Size.cornerInset.width, frame.maxX - Size.cornerInset.width)
+		let (top, bottom) = (frame.minY + Size.cornerInset.height, frame.maxY - Size.cornerInset.height)
+		let isLetter = plain.count == 1 && plain.first!.isLetter
+		if look.hasShiftCorners, !model.shift.isOn, !model.altgr.isOn, !isLetter { _ = draw(.shift, x: left, y: top) }
+		if look.hasAltgrCorners, !model.altgr.isOn { _ = draw(.altgr, x: right, y: bottom) }
+		if look.hasBothCorners, !(model.shift.isOn && model.altgr.isOn) { _ = draw([.shift, .altgr], x: right, y: top) }
 	}
 
-	/// The key under the finger, larger and above it. iOS lets nothing be drawn over the
-	/// app, so that the first row shows it inside the keyboard.
+	/// What the finger hides, over the key and inside the keyboard: an extension draws nowhere else.
 	private func drawBubble(_ press: Press) {
 		guard press.key.kind == .character, let text = model.drawn(press.key, on: press.level) else { return }
 		let frame = frame(press.key)
-		var bubble = CGRect(
-			x: frame.midX - frame.width * Ratio.bubble / 2, y: frame.minY - frame.height, width: frame.width * Ratio.bubble,
-			height: frame.height)
-		bubble.origin.x = max(0, min(bounds.width - bubble.width, bubble.minX))
-		bubble.origin.y = max(0, bubble.minY)
+		let width = max(frame.width, Size.bubble.width)
+		let x = max(width / 2, min(bounds.width - width / 2, frame.midX))
+		let y = max(0, frame.minY - Size.bubble.height - Size.margin)
+		let bubble = CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
 		UIColor(look.palette.ink).setFill()
-		UIBezierPath(roundedRect: bubble, cornerRadius: min(look.corner, bubble.height / 2)).fill()
-		drawText(text, in: bubble, ratio: Ratio.text * Ratio.bubble, UIColor(look.palette.back))
+		UIBezierPath(roundedRect: bubble, cornerRadius: Size.bubbleCorner).fill()
+		let ink = look.palette.inkOnInk
+		drawText(text, CGPoint(x: bubble.midX, y: bubble.midY), Size.bubbleText, width - 2 * Size.margin, ink)
+	}
+
+	// ======= Star =======
+
+	/// Tells whether the star would write a hotstring now.
+	func ready(_ isReady: Bool) {
+		guard isReady != (readied != nil) else { return }
+		readied = isReady ? ProcessInfo.processInfo.systemUptime : nil
+		drawStarAgain()
+	}
+
+	private func drawStarAgain() {
+		for key in model.board.keys where key.kind == .star { setNeedsDisplay(frame(key).insetBy(dx: -look.space, dy: -look.lines)) }
+	}
+
+	private func drawStar(_ frame: CGRect, _ fill: Tone, _ ink: Tone) {
+		let star = look.palette.star
+		let size = min(frame.height * Size.letter.share, Size.star)
+		let center = CGPoint(x: frame.midX, y: frame.midY)
+		if star == .gradient { return drawGradientStar(center, size, fill) }
+		if star == .outline { drawOutline(frame, ink) }
+		let now = ProcessInfo.processInfo.systemUptime
+		guard star.glows, let since = look.glowsAlways ? now : readied.map({ now - $0 }) else {
+			return drawText(Hotstrings.magic, center, size, frame.width, ink)
+		}
+		let isStill = UIAccessibility.isReduceMotionEnabled
+		let isMoving = star.turns && !isStill
+		let risen = look.glowsAlways || isStill ? 1 : min(1, since / KeyboardView.glowIn)
+		let turn = isMoving ? (1 - cos(2 * .pi * since / look.glowTurn)) / 2 : 0
+		let colors = look.palette.glow(turn: turn, risen: risen, on: fill)
+		let force = look.glowForce * risen
+		guard let context = UIGraphicsGetCurrentContext() else { return }
+		for spread in [12.0, 5.0] {
+			context.saveGState()
+			let halo = UIColor(colors.halo).withAlphaComponent(force).cgColor
+			context.setShadow(offset: .zero, blur: spread * (0.5 + force / 2) * 2, color: halo)
+			drawText(Hotstrings.magic, center, size, frame.width, colors.ink)
+			context.restoreGState()
+		}
+		if star == .shiftEdge { drawOutline(frame, colors.halo) }
+		if isMoving || risen < 1, now - touched < KeyboardView.glowRest, glow == nil {
+			glow = Timer.scheduledTimer(withTimeInterval: KeyboardView.glowStep, repeats: false) { [weak self] _ in
+				MainActor.assumeIsolated {
+					self?.glow = nil
+					self?.drawStarAgain()
+				}
+			}
+		}
+	}
+
+	private func drawOutline(_ frame: CGRect, _ color: Tone) {
+		let inset = Size.outline / 2
+		let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, look.corner - inset))
+		line.lineWidth = Size.outline
+		UIColor(color).setStroke()
+		line.stroke()
+	}
+
+	private func drawGradientStar(_ center: CGPoint, _ size: CGFloat, _ fill: Tone) {
+		let star = attributed(Hotstrings.magic, size, .white)
+		let box = CGRect(
+			x: center.x - star.size().width / 2, y: center.y - star.size().height / 2, width: star.size().width,
+			height: star.size().height)
+		let colors = look.palette.gradient(on: fill).map { UIColor($0).cgColor }
+		let picture = UIGraphicsImageRenderer(size: box.size).image { renderer in
+			star.draw(at: .zero)
+			renderer.cgContext.setBlendMode(.sourceIn)
+			guard let gradient = CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: nil) else { return }
+			renderer.cgContext.drawLinearGradient(
+				gradient, start: .zero, end: CGPoint(x: box.width, y: box.height), options: [])
+		}
+		picture.draw(in: box)
 	}
 
 	// ======= Touches =======
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+		touched = ProcessInfo.processInfo.systemUptime
 		for touch in touches {
 			let point = touch.location(in: self)
 			let (x, y) = position(point)
-			guard let key = model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:]) else { continue }
+			guard let key = model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width))
+			else { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order { finish(earlier) }
 			presses[touch] = Press(key: key, start: point)
 			order.append(touch)
-			if model.settings.flag("click") { UIDevice.current.playInputClick() }
+			if model.settings.flag("sound") { UIDevice.current.playInputClick() }
 			if KeyboardView.repeating.contains(key.kind) {
 				write(touch)
 				schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.repeatKey(touch) }
 			} else if key.kind == .character {
-				schedule(touch, after: Double(model.settings.number("hold_ms")) / 1000) { [weak self] in self?.hold(touch) }
+				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.hold(touch) }
 			}
 		}
 		setNeedsDisplay()
@@ -266,7 +428,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		for touch in touches {
 			guard let press = presses[touch] else { continue }
 			let point = touch.location(in: self)
-			if press.key.kind == .space { slideCursor(touch, press, point) } else if press.key.kind == .character { slideLayer(touch, press, point) }
+			if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
+				slideLayer(touch, press, point)
+			}
 		}
 	}
 
@@ -279,7 +443,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func slideLayer(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
-		guard model.settings.flag("glide") else { return }
+		guard model.settings.flag("swipe") else { return }
 		let moved = (point.y - press.start.y) / unit.height
 		let level: Layout.Level? = moved < -KeyboardView.slide ? .shift : moved > KeyboardView.slide ? .altgr : nil
 		guard let level, level != press.level else { return }

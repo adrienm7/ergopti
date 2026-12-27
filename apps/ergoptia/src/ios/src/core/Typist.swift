@@ -32,7 +32,7 @@ public struct Tip: Equatable, Sendable {
 	public let label: String
 	public let kind: Kind
 	/// The characters before the cursor it replaces.
-	let removed: String
+	public let removed: String
 }
 
 /// Turns keys into text: dead keys, hotstrings, corrections, what Backspace
@@ -59,8 +59,19 @@ public final class Typist {
 	private struct Change {
 		let insert: String
 		let restore: String
-		/// The word a correction replaced.
-		let corrected: String?
+		/// What a correction made of the last words.
+		let mend: [Part]?
+	}
+
+	/// A word of the end of the text: what stands there, what the keys typed, and what it becomes.
+	private struct Part {
+		/// What leads to it without a space: « j’ », or nothing.
+		let lead: String
+		let stood: String
+		let typed: String
+		let good: String
+
+		var isChanged: Bool { !good.isSame(as: stood) }
 	}
 
 	/// The words that stay before the emojis and the unfinished hotstrings.
@@ -69,6 +80,8 @@ public final class Typist {
 	private static let emojis = 2
 	/// How many other words to offer for the one the cursor stands in, for each suggestion the user wants.
 	private static let alternatives = 2
+	/// How many words are judged again: each time one changes, it tells more about the one before.
+	private static let again = 3
 
 	/// What ends a word to correct; an apostrophe joins it to the next one.
 	private static let ends = Set(" .,;:!?…)»\u{00A0}\u{202F}\n".unicodeScalars.map(String.init))
@@ -89,6 +102,8 @@ public final class Typist {
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.
 	private var mended: [String: String] = [:]
+	/// The words just ended by the keys, the last one first: the next ones may still tell more about them.
+	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
 	public var emojisNamed: ((String, Int) -> [String])?
 
@@ -103,6 +118,7 @@ public final class Typist {
 	public func startField() {
 		refused = []
 		mended = [:]
+		ended = []
 		moved()
 		deadKey = nil
 	}
@@ -162,12 +178,16 @@ public final class Typist {
 	private func type(one key: String) {
 		let line = line
 		if options.takesWords {
-			if let edit = hotstrings.match(line, key) {
+			var edit = hotstrings.match(line, key)
+			let spelled = edit.flatMap { spelling(line, key, $0) }
+			// The word was given back: its hotstring would write it again.
+			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
+			if edit == nil || spelled != nil, correct(line, key) { return }
+			if let edit {
 				put(edit.remove, edit.insert)
-				last = Change(insert: edit.insert, restore: edit.restore, corrected: nil)
+				last = Change(insert: edit.insert, restore: edit.restore, mend: nil)
 				return
 			}
-			if correct(line, key) { return }
 			learn(line, endedBy: key)
 		}
 		last = nil
@@ -195,7 +215,7 @@ public final class Typist {
 		deadKey = nil
 		if let change = last, options.undoes, line.hasSuffix(change.insert.split(separator: "\n").last ?? "") {
 			put(change.insert.utf16.count, change.restore)
-			if let word = change.corrected { refuse(word) }
+			if let mend = change.mend { refuse(mend) }
 		} else {
 			words?.erase()
 			put(1, "")
@@ -233,16 +253,82 @@ public final class Typist {
 		return word
 	}
 
+	/// The word that a hotstring writes instead of the one that ends the text, when it does nothing else; or nil.
+	private func spelling(_ line: String, _ key: String, _ edit: Hotstrings.Edit) -> String? {
+		guard let word = words?.word(line), !word.isEmpty, edit.insert.hasSuffix(key), edit.restore.isSame(as: word + key) else {
+			return nil
+		}
+		let text = edit.insert.dropLast(key.count)
+		let isWord = !text.isEmpty && text.unicodeScalars.allSatisfy { $0.isLetter || "'’-".unicodeScalars.contains($0) }
+		return isWord ? String(text) : nil
+	}
+
+	/// What stands before the last word since the last space, that word left out: « j’ », « ( » or nothing.
+	private static func lead(_ text: String, _ word: String) -> String {
+		let before = text.unicodeScalars.dropLast(word.unicodeScalars.count)
+		return String(String.UnicodeScalarView(before.reversed().prefix { !$0.isWhitespace }.reversed()))
+	}
+
+	/// What the last words of a text become once the last one is finished, in their order, or nil when nothing changes.
+	private func mend(_ line: String) -> [Part]? {
+		guard options.correction == .auto, let words else { return nil }
+		let stood = words.word(line)
+		if stood.isEmpty { return nil }
+		var good: String?
+		var typed = stood
+		if doubtful(line) != nil {
+			good = words.correct(line)
+			if let spelled = hotstrings.match(line, " ").flatMap({ spelling(line, " ", $0) }) {
+				// A list of mistakes is surer than a guess, but the words around tell the accents better than a list does.
+				let isAccents = words.isSameButAccents(spelled, stood)
+				if good == nil || !isAccents { good = spelled }
+				if !isAccents { typed = spelled }
+			}
+		}
+		var parts = [Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)]
+		var left = line
+		for word in ended {
+			let next = parts[0]
+			let rest = left.unicodeScalars.dropLast(next.stood.unicodeScalars.count + next.lead.unicodeScalars.count)
+			guard rest.last == " ", rest.count > 1 else { break }
+			left = String(rest.dropLast())
+			guard words.word(left).isSame(as: word.good), doubtful(left) != nil, !refused.contains(word.typed),
+				let better = words.correct(left, typed: word.typed, next: next.lead.isEmpty ? next.good : next.lead),
+				!better.isSame(as: word.good)
+			else { break }
+			parts.insert(Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: better), at: 0)
+		}
+		return parts.contains(where: \.isChanged) ? parts : nil
+	}
+
 	private func correct(_ line: String, _ key: String) -> Bool {
-		guard options.correction == .auto, Typist.ends.contains(key), let word = doubtful(line),
-			let good = words?.correct(line), !good.isSame(as: word)
-		else { return false }
-		put(word.utf16.count, good + key)
-		if options.learns { words?.learn(String(line.unicodeScalars.dropLast(word.unicodeScalars.count)) + good) }
-		last = Change(insert: good + key, restore: word + key, corrected: word)
-		mended[good] = word
+		guard Typist.ends.contains(key) else { return false }
+		guard let parts = mend(line) else {
+			if let word = words?.word(line), !word.isEmpty { end(Part(lead: "", stood: word, typed: word, good: word)) }
+			return false
+		}
+		let from = parts.map { $0.lead + $0.stood }.joined(separator: " ")
+		let to = parts.map { $0.lead + $0.good }.joined(separator: " ")
+		put(from.utf16.count, to + key)
+		// The words judged again take the place of what they were.
+		ended.removeFirst(min(ended.count, parts.count - 1))
+		for part in parts {
+			end(part)
+			if part.isChanged { mended[part.good] = part.typed }
+		}
+		if options.learns { words?.learn(String(line.unicodeScalars.dropLast(from.unicodeScalars.count)) + to) }
+		last = Change(insert: to + key, restore: from + key, mend: parts)
 		words?.lift()
 		return true
+	}
+
+	private func end(_ part: Part) { ended = Array(([part] + ended).prefix(Typist.again)) }
+
+	/// Takes note of what the user gives back. A word changed by the next one stays right elsewhere: this field alone knows.
+	private func refuse(_ parts: [Part]) {
+		for (i, part) in parts.enumerated() where part.isChanged {
+			if i == parts.count - 1 { refuse(part.stood) } else { refused.insert(part.typed) }
+		}
 	}
 
 	private func learn(_ line: String, endedBy key: String) {
@@ -296,6 +382,12 @@ public final class Typist {
 			offer(named.map { Tip(label: $0, kind: .emoji, removed: "") }, at: behind)
 		}
 		return out
+	}
+
+	/// Whether the star would write a hotstring here.
+	public var isStarReady: Bool {
+		let line = line
+		return options.takesWords && deadKey == nil && !line.isEmpty && hotstrings.match(line, Hotstrings.magic) != nil
 	}
 
 	/// The last word of a text, whether it is finished or not.

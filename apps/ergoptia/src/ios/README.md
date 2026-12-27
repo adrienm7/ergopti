@@ -14,8 +14,9 @@ port, is in
   follows the fingers, `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the emojis, the copied texts.
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
-- `data/settings.toml`: every setting, its default and its row. A new row needs no
-  code in the app.
+- `data/settings.toml`: the pages of settings. Most rows are an id of the data both
+  phones share (`packages/features/touch-keyboard`), where their label, their
+  choices and their default are. A new row needs no code in the app.
 - `project.yml`: the Xcode project, which `tools/make-project.mjs` generates in `out/`.
 
 The word engine is the Swift target of the dictionary package.

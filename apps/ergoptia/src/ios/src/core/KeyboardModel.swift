@@ -1,5 +1,7 @@
 // apps/ergoptia/src/ios/src/core/KeyboardModel.swift
 
+import Foundation
+
 /// A layer the user opens for one key, or keeps.
 public enum LayerState: Sendable {
 	case off, once, locked
@@ -64,10 +66,10 @@ public final class KeyboardModel {
 	}
 
 	private func configure() {
-		typist.options.correction = settings.choice("correction")
+		typist.options.correction = settings.choice("correct")
 		typist.options.tips = settings.number("tips")
-		typist.options.hasSpaceAfterTip = settings.flag("tip_space")
-		typist.options.pointsOnDoubleSpace = settings.flag("double_space")
+		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
+		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
 	}
@@ -79,18 +81,21 @@ public final class KeyboardModel {
 		switch page {
 		case .signs: board = Board.signs()
 		case .numbers:
-			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("pad_order") == "calculator") }
-		case .letters, .emojis, .clips: board = letters()
+			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("padOrder") == "calculator") }
+		case .letters, .emojis, .clips:
+			board = letters()
+			if settings.flag("digitsBelow") { board.sinkDigits() }
 		}
 	}
 
 	private func letters() -> Board {
 		var shape = Board.Shape()
 		shape.hasDigits = settings.flag("digits")
-		shape.last = settings.choice("last_column")
-		shape.middle = settings.choice("middle_key")
+		shape.last = settings.choice("last")
+		shape.middle = settings.choice("middle")
 		shape.before = settings.text("before")
 		shape.beyond = settings.text("beyond")
+		shape.zero = settings.text("zero")
 		shape.needsGlobe = needsGlobe
 		shape.row = settings.text(isSplit ? "split_row" : "row")
 		func drawn(_ gap: Float) -> Board {
@@ -154,7 +159,7 @@ public final class KeyboardModel {
 	/// Opens Shift at the start of a sentence, unless the user chose a layer.
 	public func capitalize() {
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
-		let isStart = settings.flag("auto_capital") && field == .text && KeyboardModel.startsSentence(target?.before ?? "")
+		let isStart = settings.flag("caps") && field == .text && KeyboardModel.startsSentence(target?.before ?? "")
 		shift = isStart ? .once : .off
 	}
 
@@ -274,6 +279,9 @@ public final class KeyboardModel {
 		target?.insert(text)
 	}
 
+	/// Whether a key writes nothing by itself: it waits for the next letter.
+	public func isDead(_ key: Key) -> Bool { key.kind == .character && Layout.deadKey(value(key)) != nil }
+
 	/// Whether a key shows its layer as open.
 	public func isActive(_ key: Key) -> Bool {
 		switch key.kind {
@@ -286,36 +294,40 @@ public final class KeyboardModel {
 
 	// ======= Aim =======
 
-	/// The share of a key, around its center, that always types it.
-	private static let core: Float = 0.6
-	/// How far from its edge a likely key still counts, in key units.
-	private static let reach: Float = 0.3
-	/// How much a certain letter pulls, in squared key units.
-	private static let pull: Float = 0.5
+	/// The middle of a key that no prediction can take, in key widths from its center.
+	private static let heart: Float = 0.25
+	/// The chance given to a letter no word expects, and that of a sign, which no word tells anything about.
+	private static let rare: Float = 0.001
+	private static let sign: Float = 0.03
+	/// How far from its key a touch still counts, in key widths.
+	private static let farthest: Float = 0.7
 
-	/// The key a finger meant: the one it is on, or a likely letter beside it when it fell near the edge.
-	/// - Parameter likely: The share of each letter to come.
-	public func key(atX x: Float, y: Float, likely: [String: Float]) -> Key? {
-		func distance(_ key: Key) -> Float {
-			let dx = (x - key.x - key.width / 2) / key.width
-			let dy = (y - key.y - key.height / 2) / key.height
+	/// The key a finger meant: in the heart of a key it is always that key; near an edge, the likelier letter wins.
+	/// - Parameters:
+	///   - likely: The share of each letter to come.
+	///   - ratio: The height of a key in widths of a key.
+	public func key(atX x: Float, y: Float, likely: [String: Float], ratio: Float = 1) -> Key? {
+		func outside(_ key: Key) -> Float {
+			let dx = max(0, max(key.x - x, x - key.x - key.width))
+			let dy = max(0, max(key.y - y, y - key.y - key.height)) * ratio
 			return dx * dx + dy * dy
 		}
-		func isIn(_ key: Key, _ slack: Float) -> Bool {
-			x >= key.x - slack && x < key.x + key.width + slack && y >= key.y - slack && y < key.y + key.height + slack
+		func fromCenter(_ key: Key) -> Float {
+			let dx = x - key.x - key.width / 2
+			let dy = (y - key.y - key.height / 2) * ratio
+			return dx * dx + dy * dy
 		}
-		let on = board.keys.first { isIn($0, 0) }
-		if let on {
-			let edge = (1 - KeyboardModel.core) / 2
-			if isIn(on, -edge * min(on.width, on.height)) || on.kind != .character { return on }
+		guard let near = board.keys.min(by: { outside($0) < outside($1) }),
+			outside(near) < KeyboardModel.farthest * KeyboardModel.farthest
+		else { return nil }
+		let spread = Float(settings.number("reach")) / 100
+		if near.kind != .character || spread == 0 || likely.isEmpty { return near }
+		if fromCenter(near) < KeyboardModel.heart * KeyboardModel.heart { return near }
+		func chance(_ key: Key) -> Float {
+			guard let value = value(key), value.count == 1, value.first!.isLetter else { return KeyboardModel.sign }
+			return KeyboardModel.rare + (likely[Casing.lower(value)] ?? 0)
 		}
-		let strength = Float(settings.number("aim")) / 100
-		let near = board.keys.filter { isIn($0, KeyboardModel.reach) && (on == nil || $0.kind == .character) }
-		return near.min { cost($0) < cost($1) } ?? on
-
-		func cost(_ key: Key) -> Float {
-			let letter = key.code.flatMap { typist.layout.value($0, []) } ?? ""
-			return distance(key) - KeyboardModel.pull * strength * (likely[letter] ?? 0)
-		}
+		func score(_ key: Key) -> Float { log(chance(key)) - fromCenter(key) / (2 * spread * spread) }
+		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) } ?? near
 	}
 }

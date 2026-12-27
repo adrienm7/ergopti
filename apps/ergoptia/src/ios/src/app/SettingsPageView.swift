@@ -10,7 +10,7 @@ struct SettingsPageView: View {
 
 	var body: some View {
 		List {
-			ForEach(page.rows) { row in
+			ForEach(page.rows.filter(model.settings.shows)) { row in
 				Section {
 					control(row)
 				} footer: {
@@ -28,12 +28,12 @@ struct SettingsPageView: View {
 		case .switch:
 			Toggle(row.label, isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) }))
 		case .choice:
-			Picker(row.label, selection: text(row)) {
+			Picker(row.label, selection: .init(get: { model.settings[row.id] }, set: { model.settings[row.id] = $0 })) {
 				ForEach(Array(zip(row.values ?? [], row.names ?? [])), id: \.0) { value, name in Text(name).tag(value) }
 			}
 		case .slider:
 			VStack(alignment: .leading) {
-				ValueRow(title: row.label, value: "\(model.settings.number(row.id)) \(row.unit ?? "")")
+				ValueRow(title: row.label, value: "\(model.settings.number(row.id))\(row.unit ?? "")")
 				Slider(value: number(row), in: Double(row.min ?? 0)...Double(row.max ?? 0), step: Double(row.step ?? 1)) {
 					Text(row.label)
 				}

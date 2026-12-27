@@ -91,9 +91,9 @@ enum Store {
 
 	// ======= Words and hotstrings =======
 
-	/// The families the app carries, and whether each is on until the user chooses.
-	static func families() throws -> [String: Bool] {
-		try JSONDecoder().decode([String: Bool].self, from: data("families.json"))
+	/// The families the app carries, in the order that decides between equals.
+	static func families() throws -> [SettingsCatalog.Family] {
+		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
 	}
 
 	static func hotstrings(_ settings: Settings) throws -> Hotstrings {
@@ -103,9 +103,8 @@ enum Store {
 			hotstrings.add(
 				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
 		}
-		for (family, usual) in try families().sorted(by: { $0.key < $1.key })
-		where settings.isOn(family: family, usual: usual) {
-			try hotstrings.add(lines: text("hotstrings/\(family).tsv"))
+		for family in try families() where settings.isOn(family) {
+			try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
 		}
 		return hotstrings
 	}
@@ -114,7 +113,8 @@ enum Store {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		return try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
-			offered: Set(languages.filter { settings.flag("word_\($0)") }), strength: settings.choice("strength"),
+			offered: Set(languages.filter { settings.flag("word_\($0)") }), strength: settings.choice("wordsBold"),
+			learnedAfter: settings.number("learnTimes"),
 			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
 	}
 

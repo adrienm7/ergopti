@@ -38,7 +38,7 @@ final class KeyboardModelTests: XCTestCase {
 	}
 
 	func testTwoQuickPressesKeepShift() throws {
-		let model = try model { $0["auto_capital"] = .flag(false) }
+		let model = try model { $0["caps"] = .flag(false) }
 		model.start(.text)
 		_ = model.press(try key(model, .shift), time: 1)
 		_ = model.press(try key(model, .shift), time: 1.2)
@@ -72,7 +72,7 @@ final class KeyboardModelTests: XCTestCase {
 
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
-		let model = try model { $0["aim"] = .number(100) }
+		let model = try model { $0["reach"] = .number(60) }
 		let a = try key(model, "a")
 		let next = try XCTUnwrap(model.board.keys.first { $0.y == a.y && abs($0.x - a.x - a.width) < 0.01 })
 		let letter = try XCTUnwrap(model.value(next, on: []))
@@ -81,6 +81,24 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.key(atX: edge, y: middle, likely: [:])?.code, a.code)
 		XCTAssertEqual(model.key(atX: edge, y: middle, likely: [letter: 0.9])?.code, next.code)
 		XCTAssertEqual(model.key(atX: a.x + a.width / 2, y: middle, likely: [letter: 1])?.code, a.code)
+	}
+
+	/// What the maintainer tuned on Android: digits over eleven equal columns, and one key for AltGr.
+	func testTheUsualKeyboardIsThatOfAndroid() throws {
+		let board = try model().board
+		XCTAssertEqual(board.width, 11)
+		XCTAssertEqual(board.height, 5)
+		let top = board.keys.filter { $0.y == 0 }.sorted { $0.x < $1.x }
+		XCTAssertEqual(top.map { $0.text ?? $0.code }, (1...9).map(String.init) + ["0", "Minus"])
+		XCTAssertTrue(board.keys.filter { $0.y < 4 }.allSatisfy { $0.width == 1 })
+		let last = board.keys.filter { $0.y == 4 }.sorted { $0.x < $1.x }.map(\.kind)
+		XCTAssertEqual(last, [.alt, .shift, .star, .space, .back, .word, .enter])
+	}
+
+	func testTheDigitsGoUnderTheLettersWhenAsked() throws {
+		let board = try model { $0["digitsBelow"] = .flag(true) }.board
+		XCTAssertEqual(Set(board.keys.filter { $0.y == 4 }.compactMap(\.text)), Set((0...9).map(String.init)))
+		XCTAssertTrue(board.keys.contains { $0.y == 3 && $0.kind == .space })
 	}
 
 	func testAKeyChangesTheKeyboardWhenTheSystemShowsNone() throws {

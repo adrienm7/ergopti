@@ -26,18 +26,19 @@ enum Fixtures {
 		return hotstrings
 	}
 
+	static func families() throws -> [SettingsCatalog.Family] {
+		try JSONDecoder().decode([SettingsCatalog.Family].self, from: Data(text("families.json").utf8))
+	}
+
 	static func usualFamilies() throws -> [String] {
-		let all = try JSONDecoder().decode([String: Bool].self, from: Data(text("families.json").utf8))
-		// The order of the file, which decides between equals: JSONDecoder does not keep it.
-		let file = try text("families.json")
-		return all.filter(\.value).keys.sorted { file.range(of: "\"\($0)\"")!.lowerBound < file.range(of: "\"\($1)\"")!.lowerBound }
+		try families().filter(\.on).map(\.id)
 	}
 
 	static func words(learned: String = "") throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			offered: ["fr"], strength: .normal, learned: learned)
+			offered: ["fr"], strength: .normal, learnedAfter: 2, learned: learned)
 	}
 }
 

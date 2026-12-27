@@ -5,13 +5,18 @@ import UIKit
 
 /// What the keyboard offers above the keys, or its buttons when it has nothing to offer.
 final class TipsBar: UIView {
-	static let height: CGFloat = 44
+	/// The least Apple asks for a target.
+	private static let target: CGFloat = 44
 	private static let inset: CGFloat = 6
-	private static let textSize: CGFloat = 17
+	private static let textSize: CGFloat = 16
 	private static let buttons: [KeyKind] = [.emoji, .clips, .undo, .hide]
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
 	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .space, .back]
 
+	/// Whether the button of the emojis stays beside the offers.
+	private let keepsEmojis: Bool
+	/// Whether an offer recalls the abbreviation it comes from.
+	private let recalls: Bool
 	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
 	var hasGlobe = false
 	var onTip: ((Tip) -> Void)?
@@ -28,8 +33,8 @@ final class TipsBar: UIView {
 		}
 	}
 
-	init(look: Look) {
-		self.look = look
+	init(look: Look, keepsEmojis: Bool, recalls: Bool) {
+		(self.look, self.keepsEmojis, self.recalls) = (look, keepsEmojis, recalls)
 		super.init(frame: .zero)
 		stack.spacing = TipsBar.inset
 		stack.distribution = .fillProportionally
@@ -86,9 +91,9 @@ final class TipsBar: UIView {
 
 	private func fillAlways() {
 		for view in always.arrangedSubviews { view.removeFromSuperview() }
+		if !keepsEmojis { return }
 		let emojis = button(.emoji)
-		// As wide as the bar is high: the size Apple asks for a target.
-		emojis.widthAnchor.constraint(equalToConstant: TipsBar.height).isActive = true
+		emojis.widthAnchor.constraint(equalToConstant: TipsBar.target).isActive = true
 		always.addArrangedSubview(emojis)
 	}
 
@@ -114,24 +119,35 @@ final class TipsBar: UIView {
 	}
 
 	private func button(_ tip: Tip) -> UIButton {
-		var text = AttributedString(tip.label)
-		text.font = .systemFont(ofSize: TipsBar.textSize)
-		var configuration = UIButton.Configuration.filled()
-		let isSure = tip.kind == .correction
-		let dress = look.palette.dress(isSure ? .enter : .character)
-		if case .hotstring(let left) = tip.kind {
-			var rest = AttributedString("\(left) ")
-			rest.font = .systemFont(ofSize: TipsBar.textSize)
-			rest.foregroundColor = UIColor(look.palette.mark)
-			text = rest + text
-		} else if isSure {
-			text = AttributedString("␣ ", attributes: .init([.font: UIFont.systemFont(ofSize: TipsBar.textSize)])) + text
+		func written(_ text: String, _ color: Tone? = nil) -> AttributedString {
+			var written = AttributedString(text)
+			written.font = .systemFont(ofSize: TipsBar.textSize)
+			if let color { written.foregroundColor = UIColor(color) }
+			return written
 		}
-		configuration.attributedTitle = text
+		// Only what a key writes right now shows that key: the star before a hotstring, Space before a correction.
+		let palette = look.palette
+		var sign = AttributedString()
+		if case .hotstring(let left) = tip.kind {
+			if recalls {
+				sign = written("\(tip.removed)\(left) → ", palette.dim)
+			} else if left == Hotstrings.magic {
+				sign = written("\(Hotstrings.magic) ", palette.mark)
+			}
+		} else if tip.kind == .correction {
+			sign = written("␣ ", palette.mark)
+		}
+		var configuration = UIButton.Configuration.filled()
+		let dress = palette.dress(.character)
+		configuration.attributedTitle = sign + written(tip.label)
 		configuration.titleLineBreakMode = .byTruncatingTail
 		configuration.baseBackgroundColor = UIColor(dress.fill)
 		configuration.baseForegroundColor = UIColor(dress.ink)
 		configuration.background.cornerRadius = look.corner
+		if let edge = palette.edge(of: dress.fill) {
+			configuration.background.strokeColor = UIColor(edge)
+			configuration.background.strokeWidth = look.edgeWidth
+		}
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onTip?(tip) })
 		button.accessibilityLabel = tip.label
 		button.accessibilityIdentifier = "tip"

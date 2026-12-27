@@ -36,6 +36,33 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "Ma regle ", "a word given back is not corrected again")
 	}
 
+	/// The next word tells more of the one before, which Space then judges again; one Backspace gives back both.
+	func testTheNextWordCorrectsTheOneBefore() throws {
+		let typist = try typist()
+		type("je pense que sa va ", typist)
+		XCTAssertEqual(field.before, "je pense que ça va ")
+		typist.back()
+		XCTAssertEqual(field.before, "je pense que sa va ")
+		typist.back()
+		type(" ", typist)
+		XCTAssertEqual(field.before, "je pense que sa va ", "a word given back is not corrected again")
+	}
+
+	/// The words around choose the accents: « la » stays, since both exist and nothing follows it yet.
+	func testAccentsComeBackWhereTheWordsAroundAskThem() throws {
+		let typist = try typist()
+		type("il etait la ", typist)
+		XCTAssertEqual(field.before, "il était la ")
+	}
+
+	func testTheStarTellsWhenItWouldWrite() throws {
+		let typist = try typist()
+		type("bj", typist)
+		XCTAssertFalse(typist.isStarReady)
+		type("r", typist)
+		XCTAssertTrue(typist.isStarReady)
+	}
+
 	func testNothingIsReplacedWhereTheFieldTakesNoWords() throws {
 		let typist = try typist()
 		typist.options.takesWords = false

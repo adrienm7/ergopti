@@ -2,10 +2,10 @@
 
 import Foundation
 
-/// The settings as data/settings.toml describes them, compiled to JSON when the app is built.
+/// The settings as make-resources.mjs puts them together from data/settings.toml and from the data both phones share.
 public struct SettingsCatalog: Decodable, Sendable {
 	/// What a setting holds.
-	public enum Value: Codable, Equatable, Sendable {
+	public enum Value: Codable, Hashable, Sendable {
 		case flag(Bool)
 		case number(Int)
 		case text(String)
@@ -35,6 +35,15 @@ public struct SettingsCatalog: Decodable, Sendable {
 		case `switch`, choice, slider, text
 	}
 
+	/// Shows a row only while another setting has one of these values, or none of those.
+	public struct Condition: Decodable, Sendable {
+		public let id: String
+		let `in`: [Value]?
+		let notIn: [Value]?
+
+		func holds(_ value: Value) -> Bool { `in`?.contains(value) ?? true && !(notIn?.contains(value) ?? false) }
+	}
+
 	/// One setting and its row.
 	public struct Row: Decodable, Identifiable, Sendable {
 		public let id: String
@@ -43,19 +52,20 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let label: String
 		public let help: String?
 		/// The choices, and how each is called.
-		public let values: [String]?
+		public let values: [Value]?
 		public let names: [String]?
 		public let min: Int?
 		public let max: Int?
 		public let step: Int?
 		public let unit: String?
 		public let needs: [String]?
+		public let when: Condition?
 
 		/// Whether a value may be stored: a file of another version may hold what this one no longer offers.
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text): return true
-			case (.choice, .text(let text)): return values?.contains(text) ?? false
+			case (.choice, _): return values?.contains(value) ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
 			default: return false
 			}
@@ -67,6 +77,14 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let title: String
 		public let symbol: String
 		public let rows: [Row]
+	}
+
+	/// A family of hotstrings, and whether it is on until the user chooses.
+	public struct Family: Decodable, Identifiable, Sendable {
+		public let id: String
+		public let name: String
+		public let hint: String
+		public let on: Bool
 	}
 
 	public let pages: [Page]
@@ -123,6 +141,9 @@ public struct Settings: Sendable {
 		}
 	}
 
+	/// Whether a row says something with the other settings as they are.
+	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds(self[$0.id]) } ?? true }
+
 	public func flag(_ id: String) -> Bool {
 		guard case .flag(let flag) = self[id] else { preconditionFailure("\(id) is no switch") }
 		return flag
@@ -155,8 +176,7 @@ public struct Settings: Sendable {
 	}
 
 	/// Whether a hotstring family is on.
-	/// - Parameter usual: Its state until the user chooses (families.json).
-	public func isOn(family: String, usual: Bool) -> Bool { saved.families[family] ?? usual }
+	public func isOn(_ family: SettingsCatalog.Family) -> Bool { saved.families[family.id] ?? family.on }
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 

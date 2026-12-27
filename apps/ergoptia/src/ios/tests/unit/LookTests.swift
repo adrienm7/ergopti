@@ -57,11 +57,13 @@ final class LookTests: XCTestCase {
 		XCTAssertEqual(settings.choice("theme"), Palette.Theme.petrol)
 		settings["theme"] = .text("green")
 		settings["tips"] = .number(5)
+		let rolls = try XCTUnwrap(Fixtures.families().first { $0.id == "rolls" })
+		XCTAssertFalse(settings.isOn(rolls))
 		settings.set(family: "rolls", true)
 		let again = try Settings(catalog, json: settings.encoded())
 		XCTAssertEqual(again.choice("theme"), Palette.Theme.green)
 		XCTAssertEqual(again.number("tips"), 5)
-		XCTAssertTrue(again.isOn(family: "rolls", usual: false))
+		XCTAssertTrue(again.isOn(rolls))
 	}
 
 	func testAValueThisVersionDoesNotKnowGivesTheDefault() throws {
@@ -74,16 +76,52 @@ final class LookTests: XCTestCase {
 	/// The choices offered are those the code has.
 	func testEveryChoiceExists() throws {
 		func values(_ id: String) throws -> [String] {
-			try XCTUnwrap(catalog().pages.flatMap(\.rows).first { $0.id == id }?.values)
+			try XCTUnwrap(catalog().pages.flatMap(\.rows).first { $0.id == id }?.values).map { value in
+				guard case .text(let text) = value else { throw KeyboardDataError("\(id): a choice that is no text") }
+				return text
+			}
 		}
 		XCTAssertEqual(try values("theme"), Palette.Theme.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("style"), Palette.Style.allCases.map(\.rawValue))
-		XCTAssertEqual(try values("star"), Palette.Star.allCases.map(\.rawValue))
-		XCTAssertEqual(try values("enter"), Palette.Enter.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("starStyle"), Palette.Star.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("enterColor"), Palette.Enter.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("edge"), Palette.Edge.allCases.map(\.rawValue))
-		XCTAssertEqual(try values("last_column"), Board.LastColumn.allCases.map(\.rawValue))
-		XCTAssertEqual(try values("middle_key"), Board.MiddleKey.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("last"), Board.LastColumn.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("middle"), Board.MiddleKey.allCases.map(\.rawValue))
 		XCTAssertEqual(try Set(values("shape")).subtracting(["iso", "ansi", "compact"]), try boards())
+	}
+
+	/// The colors and the rows of keys of the code are those of the data both phones share.
+	func testTheCodeHoldsTheSharedColorsAndRows() throws {
+		struct Named: Decodable { let id: String }
+		struct Shared: Decodable {
+			struct Look: Decodable {
+				let accent, neutral, gold: String
+				let contrast: [String: Double]
+				let hues: [[Double]]
+				let themes: [Named]
+			}
+			struct Shapes: Decodable {
+				let rows: [String: [String]]
+				let signs: [[String]]
+			}
+			let look: Look
+			let shapes: Shapes
+		}
+		let shared = try JSONDecoder().decode(
+			Shared.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("shared.json")))
+		let look = shared.look
+		XCTAssertEqual(
+			[look.accent, look.neutral, look.gold], [Palette.usualAccent, Palette.neutral, Palette.gold].map(\.hex))
+		XCTAssertEqual(
+			look.contrast, ["text": Palette.textContrast, "sign": Palette.signContrast, "edge": Palette.edgeContrast])
+		let hues = look.themes.prefix(look.hues.count).map { theme in
+			Palette.Theme(rawValue: theme.id).flatMap { Palette.hues[$0] }.map { [$0.keys, $0.accent] }
+		}
+		XCTAssertEqual(hues, look.hues)
+		let rows = ["digits": Board.digits, "upper": Board.upper, "home": Board.home, "lower": Board.lower]
+		XCTAssertEqual(shared.shapes.rows, rows)
+		XCTAssertEqual(shared.shapes.signs, Board.signRows)
 	}
 
 	private func boards() throws -> Set<String> {

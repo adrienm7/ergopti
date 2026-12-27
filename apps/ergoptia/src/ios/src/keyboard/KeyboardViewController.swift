@@ -77,7 +77,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			fatalError("the keyboard cannot read its data: \(error)")
 		}
 		// Read after the first drawing: the emojis are not needed to type.
-		if model.settings.flag("emoji_tips") {
+		if model.settings.flag("emojiTips") {
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
 		Memory.log("with its data")
@@ -118,7 +118,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		let look = look
 		keys = KeyboardView(model: model, look: look)
 		keys.delegate = self
-		bar = TipsBar(look: look)
+		bar = TipsBar(
+			look: look, keepsEmojis: model.settings.flag("emojiStays"), recalls: model.settings.flag("tipInput"))
 		bar.onTip = { [weak self] tip in
 			self?.model.take(tip)
 			self?.changed()
@@ -131,14 +132,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			part.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor).isActive = true
 			part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor).isActive = true
 		}
-		height = view.heightAnchor.constraint(equalToConstant: TipsBar.height + keys.idealHeight)
+		height = view.heightAnchor.constraint(equalToConstant: look.barHeight + keys.idealHeight)
 		// The system holds its own height for an instant while the keyboard appears.
 		height.priority = .required - 1
+		// Under the letters, the offers leave them to the height of the thumbs.
+		let (upper, lower): (UIView, UIView) = model.settings.flag("barBelow") ? (keys, bar) : (bar, keys)
 		// iOS first gives a keyboard the whole screen: keys that followed it were drawn that large, for 12 MB a picture.
 		keysHeight = keys.heightAnchor.constraint(equalToConstant: keys.idealHeight)
 		NSLayoutConstraint.activate([
-			height, keysHeight, bar.heightAnchor.constraint(equalToConstant: TipsBar.height),
-			keys.topAnchor.constraint(equalTo: bar.bottomAnchor), keys.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+			height, keysHeight, bar.heightAnchor.constraint(equalToConstant: look.barHeight),
+			lower.topAnchor.constraint(equalTo: upper.bottomAnchor), lower.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 		])
 	}
 
@@ -226,7 +229,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		keys.refresh()
 		showPage()
 		keysHeight.constant = keys.idealHeight
-		height.constant = TipsBar.height + keys.idealHeight
+		height.constant = look.barHeight + keys.idealHeight
+		keys.ready(model.page == .letters && model.typist.isStarReady)
 	}
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.

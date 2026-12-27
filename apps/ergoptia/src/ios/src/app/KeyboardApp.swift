@@ -22,7 +22,7 @@ extension Bundle {
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
 	let layouts: [Store.LayoutItem]
-	let families: [String: Bool]
+	let families: [SettingsCatalog.Family]
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }

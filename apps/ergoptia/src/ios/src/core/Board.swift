@@ -51,6 +51,8 @@ public struct Board: Sendable {
 		/// thumb keys, « keyboard » for those a real keyboard has there, or nothing.
 		public var before = ""
 		public var beyond = ""
+		/// What stands beside the digits: « layout= » and the key of the layout, thumb keys, or nothing.
+		public var zero = ""
 		/// Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
 		public var needsGlobe = false
 
@@ -82,16 +84,19 @@ public struct Board: Sendable {
 	/// The height in key units; a column keyboard ends between two rows.
 	public private(set) var height: Float = 0
 
-	private static let digits = codes(
+	// The rows are those of shapes.json, which the tests hold them to.
+	static let digits = codes(
 		"Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal")
-	private static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
-	private static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
-	private static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
+	static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
+	static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
+	static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
 	/// Stands for the keys a real keyboard has at the side.
 	static let asKeyboard = "keyboard"
+	/// Before the place of a key in the layout, for « the key that stands there on a computer ».
+	private static let ofLayout = "layout="
 	private static let leftKeys: [KeyKind] = [.tab, .caps, .shift]
 	private static let rightKeys: [KeyKind] = [.back, .enter, .delete]
-	private static let signRows = [
+	static let signRows = [
 		codes("1 2 3 4 5 6 7 8 9 0"),
 		codes("@ # € % & - + ( ) /"),
 		codes("* \" ' : ; ! ? « » …"),
@@ -149,7 +154,7 @@ public struct Board: Sendable {
 		if showsLast { columns += 1 }
 		let whole = Float(columns)
 
-		if shape.hasDigits { board.putDigits(whole, gap) }
+		if shape.hasDigits { board.putDigits(layout, shape.zero, columns: columns, gap, isShifted: shift > 0) }
 		for (row, last) in zip(rows, edges) {
 			for (i, code) in row.enumerated() { board.putLetter(code, Float(i) + (i >= hand ? Float(shift) + gap : 0), 1) }
 			if showsLast, let last { board.putLetter(last, whole - 1 + gap, 1) }
@@ -196,15 +201,37 @@ public struct Board: Sendable {
 		}
 	}
 
-	private mutating func putDigits(_ columns: Float, _ gap: Float) {
-		let left = gap > 0 ? 1 : columns / 10
-		let right = gap > 0 ? (columns - Float(Board.hand)) / 5 : left
+	/// The row of digits, over the letters: what is left beside them goes to the next key of the layout, or to keys of the
+	/// user's choice.
+	private mutating func putDigits(_ layout: Layout, _ zero: String, columns: Int, _ gap: Float, isShifted: Bool) {
+		let own = zero.hasPrefix(Board.ofLayout) ? String(zero.dropFirst(Board.ofLayout.count)) : nil
+		let hasOwn = own.map(layout.has) ?? false
+		let cells = own == nil ? Array(ThumbRow(zero).parts.joined()) : []
+		let spare = isShifted ? 0 : min(columns - Board.core, hasOwn ? 1 : cells.count)
+		let isAligned = hasOwn && spare > 0
+		let left = gap > 0 || isAligned ? 1 : Float(columns - spare) / Float(Board.core)
+		let right = gap > 0 && !isAligned ? Float(columns - spare - Board.hand) / Float(Board.core - Board.hand) : left
+		if let own, isAligned {
+			putLetter(own, Float(Board.core) + gap, 1)
+			if columns > Board.core + 1, layout.has(Board.digits[12]) { putLetter(Board.digits[12], Float(Board.core + 1) + gap, 1) }
+		}
+		for (i, cell) in cells.prefix(max(0, spare)).enumerated() {
+			put(cell.kind, Float(columns - spare + i) + gap, 1, text: cell.text)
+			keys[keys.count - 1].label = cell.label
+		}
 		for (i, digit) in Board.signRows[0].enumerated() {
 			let isLeft = i < Board.hand
-			let x = isLeft ? Float(i) * left : 5 * left + gap + Float(i - Board.hand) * right
+			let x = isLeft ? Float(i) * left : Float(Board.hand) * left + gap + Float(i - Board.hand) * right
 			put(.text, x, isLeft ? left : right, text: digit)
 		}
 		height += 1
+	}
+
+	/// Puts the row of digits under all the others, so that the letters come up to the thumbs.
+	public mutating func sinkDigits() {
+		func isFirst(_ key: Key) -> Bool { key.y + key.height / 2 < 1 }
+		guard keys.contains(where: { isFirst($0) && ($0.code == Board.digits[5] || $0.text == Board.signRows[0][4]) }) else { return }
+		for i in keys.indices { keys[i].y += isFirst(keys[i]) ? height - 1 : -1 }
 	}
 
 	/// The lower row, its middle key where the user wants it.

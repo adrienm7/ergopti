@@ -4,8 +4,9 @@
  * DESCRIPTION:
  * Writes what the keyboard carries, from the repository's own data: the layouts,
  * the hotstrings and the emojis as the Android build prepares them, an image of
- * each vocabulary that the keyboard maps in memory, and the settings. Everything
- * goes to out/, which Git ignores.
+ * each vocabulary that the keyboard maps in memory, and the settings, whose
+ * defaults and lists are those both phones share. Everything goes to out/, which
+ * Git ignores.
  *
  * USAGE: node make-resources.mjs (needs a Swift toolchain)
  * ==============================================================================
@@ -20,6 +21,13 @@ import repoPaths from '#paths';
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const DICTIONARY = repoPaths.abs('dictionary.package');
+const TOUCH = path.join(
+	repoPaths.abs('packages'),
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common'
+);
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -30,7 +38,6 @@ const SHARED = [
 	'hotstrings',
 	'index.json',
 	'boards.json',
-	'families.json',
 	'emoji-list.txt',
 	'emoji-words.txt',
 	'emoji-license.txt'
@@ -79,13 +86,68 @@ function words() {
 		]);
 }
 
+/** A file of the data both phones share. */
+const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.json`), 'utf8'));
+const FILES = {
+	look: common('look'),
+	shapes: common('shapes'),
+	arrangements: common('arrangements'),
+	choices: common('settings/choices')
+};
+
+/** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
+function named(name) {
+	const found = name.split('.').reduce((value, key) => value?.[key], FILES);
+	if (found === undefined) throw new Error(`settings.toml: the shared data has no ${name}`);
+	return found;
+}
+
+/** Every row of the shared pages, by its id. */
+function sharedRows() {
+	const rows = new Map();
+	const visit = (value) => {
+		if (!value || typeof value !== 'object') return;
+		if (value.type && value.id) rows.set(value.id, value);
+		else Object.values(value).forEach(visit);
+	};
+	visit(common('settings/pages').pages);
+	return rows;
+}
+
+/** A row as the keyboard reads it: its choices and its default written out. */
+function completed(own, shared) {
+	const { default_of: source, without = [], ...rest } = own;
+	const isShared = !own.type;
+	if (isShared) {
+		const extra = Object.keys(own).filter((key) => key !== 'id' && key !== 'help');
+		if (extra.length)
+			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
+		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
+	}
+	const { choices, when, id, type, label, help, min, max, step, unit, ...row } = {
+		...(isShared ? shared.get(own.id) : {}),
+		...rest
+	};
+	if (source) row.default = named(source);
+	if (choices) {
+		const list = named(choices).filter((choice) => !without.includes(choice.id));
+		row.values = list.map((choice) => choice.id ?? choice.keys);
+		row.names = list.map((choice) => choice.name);
+	}
+	return { id, type, label, help, min, max, step, unit, when, ...row };
+}
+
 /** The settings, checked once here rather than on each phone. */
 function settings() {
 	const { pages } = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
-	const ids = new Set();
-	for (const row of pages.flatMap((page) => page.rows)) {
-		if (ids.has(row.id)) throw new Error(`settings.toml: two rows are called ${row.id}`);
-		ids.add(row.id);
+	const shared = sharedRows();
+	for (const page of pages) page.rows = page.rows.map((row) => completed(row, shared));
+	const rows = pages.flatMap((page) => page.rows);
+	const ids = new Set(rows.map((row) => row.id));
+	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
+	for (const row of rows) {
+		// A condition on a setting iOS does not have is that of its default, which holds.
+		if (row.when && !ids.has(row.when.id)) delete row.when;
 		const isSound = {
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
@@ -95,6 +157,10 @@ function settings() {
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
 	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages }));
+	const { families } = common('hotstrings');
+	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
+	// The tests hold the colors and the rows of keys of the code to these.
+	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
 	return ids.size;
 }
 

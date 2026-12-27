@@ -9,22 +9,56 @@ extension UIColor {
 
 /// The colors and sizes of the screen, from the settings.
 struct Look {
+	/// How a key that writes is drawn.
+	enum Shape: String {
+		case relief, flat, outline, bare
+	}
+
 	let palette: Palette
+	let shape: Shape
 	let keyHeight: CGFloat
+	let padHeight: CGFloat
+	let barHeight: CGFloat
+	/// The space between two keys, and between two rows.
+	let space: CGFloat
+	let lines: CGFloat
 	let corner: CGFloat
+	let edgeWidth: CGFloat
+	/// The size of the letters, 1 being the usual one.
+	let scale: CGFloat
+	let isHeavy: Bool
+	let isCapital: Bool
+	let hasBumps: Bool
 	let hasShiftCorners: Bool
 	let hasAltgrCorners: Bool
+	let hasBothCorners: Bool
 	let hasBubble: Bool
+	/// Whether the star glows all the time, or only while it would write a hotstring.
+	let glowsAlways: Bool
+	/// A full turn of the glow, in seconds, and its strength.
+	let glowTurn: Double
+	let glowForce: Double
 
+	@MainActor
 	init(_ settings: Settings, isDark: Bool) {
+		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
+		var edge: Palette.Edge = settings.choice("edge")
+		if edge == .auto, UIAccessibility.isDarkerSystemColorsEnabled { edge = .strong }
 		palette = Palette(
-			settings.choice("theme"), settings.choice("style"), star: settings.choice("star"), enter: settings.choice("enter"),
-			edge: settings.choice("edge"), isDark: isDark)
-		keyHeight = CGFloat(settings.number("key_height"))
-		corner = CGFloat(settings.number("corner"))
-		hasShiftCorners = settings.flag("corners_shift")
-		hasAltgrCorners = settings.flag("corners_altgr")
-		hasBubble = settings.flag("bubble")
+			settings.choice("theme"), settings.choice("style"), star: settings.choice("starStyle"),
+			enter: settings.choice("enterColor"), edge: edge, commands: settings.number("commands"),
+			vivid: settings.number("vivid"), isDark: isDark)
+		shape = settings.choice("look")
+		(keyHeight, padHeight, barHeight) = (length("height"), length("padHeight"), length("barHeight"))
+		(space, lines, corner, edgeWidth) = (length("space"), length("lines"), length("round"), length("edgeWidth"))
+		scale = length("text") / 100
+		(isHeavy, isCapital) = (settings.flag("heavy"), settings.flag("capitals"))
+		(hasBumps, hasBubble) = (settings.flag("bumps"), settings.flag("bubble"))
+		(hasShiftCorners, hasAltgrCorners) = (settings.flag("cornerShift"), settings.flag("cornerAlt"))
+		hasBothCorners = settings.flag("cornerBoth")
+		glowsAlways = settings.text("glowWhen") == "always"
+		glowTurn = Double(settings.number("glowTurn"))
+		glowForce = Double(settings.number("glowForce")) / 100
 	}
 }
 
@@ -63,7 +97,6 @@ enum KeySign {
 	static func text(_ kind: KeyKind, _ page: Page) -> String? {
 		switch kind {
 		case .star: return Hotstrings.magic
-		case .alt: return "AltGr"
 		case .page: return page == .letters ? "?123" : "abc"
 		default: return nil
 		}

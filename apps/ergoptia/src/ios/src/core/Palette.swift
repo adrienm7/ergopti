@@ -22,6 +22,9 @@ public struct Tone: Equatable, Sendable {
 		self.init(red: part(16), green: part(8), blue: part(0))
 	}
 
+	/// « #6cb6ff ».
+	var hex: String { parts.reduce("#") { $0 + String(format: "%02x", Int(($1 * 255).rounded())) } }
+
 	/// - Parameter hue: In degrees.
 	init(hue: Double, saturation: Double, value: Double) {
 		func part(_ offset: Double) -> Double {
@@ -109,7 +112,13 @@ public struct Palette: Sendable {
 
 	/// How the star key is drawn, whatever the style of the others.
 	public enum Star: String, CaseIterable, Sendable {
-		case accent, plain, night, gold, style
+		case shift
+		case shiftEdge = "shift_edge"
+		case glow, blue, plain, night, outline, gold, gradient, style
+
+		/// Whether it glows, and whether that glow goes from one color to another.
+		public var glows: Bool { self == .shift || self == .shiftEdge || self == .glow }
+		public var turns: Bool { self == .shift || self == .shiftEdge }
 	}
 
 	/// The color of Enter: a shade of the theme, so that the accent is left to the star and to what is on.
@@ -119,7 +128,7 @@ public struct Palette: Sendable {
 
 	/// The thin line around keys, a shade of what it surrounds.
 	public enum Edge: String, CaseIterable, Sendable {
-		case auto, lighter, darker, none
+		case auto, lighter, darker, strong, none
 	}
 
 	/// The colors and the shape of one key.
@@ -134,42 +143,54 @@ public struct Palette: Sendable {
 	/// Contrast of WCAG AAA for text, and what a small sign or a shape needs.
 	public static let textContrast = 7.0
 	public static let signContrast = 4.5
+	/// What a line needs to be seen by itself.
+	public static let edgeContrast = 3.0
 	private static let deepContrast = 5.5
-	private static let usualAccent = Tone(hex: "6cb6ff")!
-	private static let neutral = Tone(hex: "14171a")!
+	static let usualAccent = Tone(hex: "6cb6ff")!
+	static let neutral = Tone(hex: "14171a")!
 	/// The themes of one hue: that of the keys, then that of the accent, in degrees.
-	private static let hues: [Theme: (keys: Double, accent: Double)] = [
+	static let hues: [Theme: (keys: Double, accent: Double)] = [
 		.petrol: (187, 208), .blue: (218, 208), .violet: (265, 265), .rose: (325, 325), .red: (355, 355), .amber: (32, 38),
 		.green: (150, 150)
 	]
 	/// How dark the keys that write nothing are, on a dark background and on a light one.
 	private static let belowDark = 0.55
 	private static let belowLight = 0.16
-	private static let commandShare = 0.75
-	private static let gold = Tone(hex: "ffd166")!
+	/// How far the keys that write nothing go towards the letters, at their lightest.
+	private static let lightest = 0.35
+	static let gold = Tone(hex: "ffd166")!
 	/// The saturation and the brightness of each shade of Enter.
 	private static let enterShades: [Enter: (saturation: Double, value: Double)] = [
 		.deep: (0.82, 0.5), .soft: (0.5, 0.72), .lighter: (0.5, 0.48), .pale: (0.12, 0.93), .neon: (0.8, 0.88)
 	]
 	/// On a light theme Enter is darker, to stand out as much.
 	private static let enterByDay = 0.66
+	/// The shadow under a key in relief.
+	private static let shadowDark = 0.55
+	private static let shadowLight = 0.28
+	/// The two ends of the glow of the star, and how much of it the star itself takes.
+	private static let glowFrom = Tone(hex: "3f9bff")!
+	private static let glowTo = Tone(hex: "ff3c50")!
+	private static let glowInk = 0.55
 	private static let edgeLighter = 0.12
 	private static let edgeDarker = 0.18
 	/// From this luminance a background counts as light.
 	private static let lightFrom = 0.18
 
-	public let back, key, special, ink, dim, pressed, accent, mark: Tone
+	public let back, key, special, ink, dim, pressed, accent, mark, shadow: Tone
 	private let accentInk, deep, vivid, pale, paleInk, enter: Tone
 	private let style: Style
-	private let star: Star
+	public let star: Star
 	private let edge: Edge
 
 	/// - Parameters:
+	///   - commands: How much darker than the letters the keys that write nothing are, below 0, or lighter, above, in percent.
+	///   - vivid: How much of its color Enter takes, in percent.
 	///   - accent: The user's own accent, or nil for that of the theme.
 	///   - isDark: Whether the system is in its dark look, for the theme that follows it.
 	public init(
 		_ theme: Theme, _ style: Style, star: Star = .style, enter shade: Enter = .deep, edge: Edge = .auto,
-		accent own: Tone? = nil, isDark: Bool
+		commands: Int = -75, vivid share: Int = 100, accent own: Tone? = nil, isDark: Bool
 	) {
 		(self.style, self.star, self.edge) = (style, star, edge)
 		let neutral = Palette.neutral
@@ -186,10 +207,12 @@ public struct Palette: Sendable {
 			ink = isNight ? neutral.mixed(with: .white, 0.95) : neutral
 		}
 		let below = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.belowLight : Palette.belowDark)
-		special = key.mixed(with: below, Palette.commandShare)
+		let commands = Double(commands) / 100
+		special = commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands)
+		shadow = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.shadowLight : Palette.shadowDark)
 		accentInk = Palette.ink(on: accent)
 		deep = accent.readable(on: .white, Palette.deepContrast)
-		vivid = Palette.enter(shade, back: back, key: key) ?? deep
+		vivid = key.mixed(with: Palette.enter(shade, back: back, key: key) ?? deep, Double(share) / 100)
 		pale = Tone.white.mixed(with: accent, 0.1)
 		paleInk = accent.readable(on: pale, Palette.textContrast)
 		enter = key.mixed(with: accent, 0.32)
@@ -219,13 +242,36 @@ public struct Palette: Sendable {
 	public func edge(of fill: Tone) -> Tone? {
 		let isLighter = edge == .lighter || (edge == .auto && back.luminance <= Palette.lightFrom)
 		if edge == .none { return nil }
+		// One that must stand out is told from the background, whatever it surrounds.
+		if edge == .strong { return fill.mixed(with: ink, Palette.edgeLighter).readable(on: back, Palette.edgeContrast) }
 		return fill.mixed(with: isLighter ? .white : .black, isLighter ? Palette.edgeLighter : Palette.edgeDarker)
 	}
+
+	/// What is written straight on the background, whatever the keys look like, and a fainter one.
+	public var inkOnBack: Tone { ink.readable(on: back, Palette.textContrast) }
+	public var dimOnBack: Tone { dim.readable(on: back, Palette.edgeContrast) }
+	/// What is written on the color of the letters.
+	public var inkOnInk: Tone { back.readable(on: ink, Palette.textContrast) }
 
 	private func starDress() -> Dress {
 		let fill = star == .night ? deep.mixed(with: .black, 0.45) : special
 		let ink = star == .plain ? self.ink : star == .gold ? Palette.gold : accent
 		return Dress(fill: fill, ink: ink.readable(on: fill, Palette.signContrast))
+	}
+
+	/// The colors of the glow around the star, at a point of its turn, and what the star itself then wears.
+	/// - Parameters:
+	///   - turn: From 0, blue, to 1, red.
+	///   - risen: How far it has come in, from 0 to 1.
+	public func glow(turn: Double, risen: Double, on fill: Tone) -> (halo: Tone, ink: Tone) {
+		let halo = Palette.glowFrom.mixed(with: Palette.glowTo, turn)
+		let ink = starDress().ink.mixed(with: halo.mixed(with: .white, Palette.glowInk), risen)
+		return (halo, ink.readable(on: fill, Palette.signContrast))
+	}
+
+	/// The two colors of a star drawn as a gradient.
+	public func gradient(on fill: Tone) -> [Tone] {
+		[Palette.glowFrom, Palette.glowTo].map { $0.readable(on: fill, Palette.signContrast) }
 	}
 
 	private func dress(on fill: Tone, isPill: Bool = false) -> Dress {
