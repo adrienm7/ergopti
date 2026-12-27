@@ -12,6 +12,8 @@ local helpers = require("tests.helpers")
 local probe = require("tests.support.changelog_probe")
 local with_probe = probe.with_probe
 
+local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+
 --- Opens a listed window whose download waits for the case to finish it.
 local function downloading(body)
 	with_probe(function(env)
@@ -45,7 +47,7 @@ helpers.describe("changelog after its window retired", function()
 			env.changelog.close()
 			local encode = env.json.encode
 			env.json.encode = function() error("encoder fault") end
-			local ok, err = pcall(events.staged, "/staged/Ergoptia.app")
+			local ok, err = pcall(events.staged, "/staged/" .. APP .. ".app")
 			env.json.encode = encode
 			helpers.assert_true(ok, tostring(err))
 			env.expect("error", "A Versions page message could not be encoded.", 0)
@@ -53,6 +55,27 @@ helpers.describe("changelog after its window retired", function()
 		end)
 	end)
 
+	helpers.it("prepares no lapse message when no window is open to show it", function()
+		with_probe(function(env)
+			local deps, events = probe.owners({ refuse_exit = true })
+			env.changelog._deps = deps
+			env.ready()
+			env.list()
+			env.install()
+			env.changelog.close()
+			local encode = env.json.encode
+			env.json.encode = function() error("encoder fault") end
+			local ok, err = pcall(events.expire)
+			env.json.encode = encode
+			helpers.assert_true(ok, tostring(err))
+			env.expect("error", "A Versions page message could not be encoded.", 0)
+			env.expect("warn", "was not installed: Ergopti did not restart")
+		end)
+	end)
+
+end)
+
+helpers.describe("changelog windows retired under a caller", function()
 	helpers.it("answers nothing to a hand-off whose launcher closed the window", function()
 		with_probe(function(env)
 			local deps = probe.owners()

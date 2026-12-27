@@ -82,6 +82,9 @@ helpers.describe("changelog updater hand-off", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("changelog updater hand-off the window cannot make", function()
 	helpers.it("refuses an API list, which installs directly", function()
 		with_probe(function(env)
 			local deps, events = probe.owners()

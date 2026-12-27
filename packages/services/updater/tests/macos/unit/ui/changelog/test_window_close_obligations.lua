@@ -79,6 +79,9 @@ helpers.describe("changelog close", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("changelog close that does not commit", function()
 	helpers.it("refuses a close requested while its view is being deleted", function()
 		with_probe(function(env)
 			env.ready()
