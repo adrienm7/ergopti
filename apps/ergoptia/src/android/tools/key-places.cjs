@@ -110,6 +110,12 @@ function placed(state, when) {
 	];
 }
 
+/** The middle of a place, where a finger presses. */
+const middle = ([left, top, right, bottom]) => ({
+	x: Math.round((left + right) / 2),
+	y: Math.round((top + bottom) / 2)
+});
+
 /**
  * Whether the keys are no longer where they were; a finger would then press the wrong one.
  * @param {object} before An answer of the probe.
@@ -131,6 +137,7 @@ module.exports = Object.freeze({
 	buttonsOf,
 	covered,
 	emptyBelow,
+	middle,
 	moved,
 	placed,
 	viewsOf,
