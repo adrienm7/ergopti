@@ -37,3 +37,21 @@ _A4PathNotText() {
 		AssertTrue(UserActionParsePath(Value) == false, "a value that is no text is refused, not raised on")
 }
 Test("user action values: a path that is not text is refused (refused-inputs)", _A4PathNotText)
+
+_A4FieldsNotText() {
+	for Field in ["{}", "[]", "null", "true", "1.5", "7", '["hidden"]']
+		for Template in ['{"version":1,"command":{1},"mode":"hidden","output":"none"}',
+			'{"version":1,"command":"a","mode":{1},"output":"none"}',
+			'{"version":1,"command":"a","mode":"hidden","output":{1}}']
+			AssertTrue(UserActionParseCommand(StrReplace(Template, "{1}", Field)) == false, Field . " is no text")
+	for Value in [Map(), [], Buffer(4, 0), 0, 1.5, "mutated", ""]
+		AssertTrue(UserActionParseCommand(Value) == false, "a stored value that is no document is refused")
+	AssertTrue(UserActionParsePath("mutated") == false)
+}
+Test("user action values: a field or value of another type is refused (refused-inputs)", _A4FieldsNotText)
+
+_A4LineBounds() {
+	for Bound, Kept in Map(0, "…", -5, "…", 1, "m…", 6, "mutate…", 7, "mutated")
+		AssertEqual(Kept, UserActionFirstLine("mutated", Bound), "bound " . Bound)
+}
+Test("user action values: an error line fits any bound (refused-inputs)", _A4LineBounds)
