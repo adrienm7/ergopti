@@ -103,6 +103,8 @@ _SLW_Approval() {
 	_SLW_Say("unknown=" . _StartupReadApproval("New.lnk") . ".")
 }
 
+; A timer's error ends the child with its reason instead of a waiting dialog.
+OnError((Failure, *) => (_SLW_Say("failed " . Failure.Message), ExitApp(1)))
 _SLW_Main() {
 	try %"_SLW_" . A_Args[1]%()
 	catch Any as Failure

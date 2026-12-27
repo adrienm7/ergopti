@@ -195,6 +195,8 @@ _GCW_Overtaken() {
 	}
 }
 
+; A timer's error ends the child with its reason instead of a waiting dialog.
+OnError((Failure, *) => (_GCW_Say("failed " . Failure.Message), ExitApp(1)))
 _GCW_Run(Mode) {
 	try %"_GCW_" . Mode%()
 	catch Any as Failure
