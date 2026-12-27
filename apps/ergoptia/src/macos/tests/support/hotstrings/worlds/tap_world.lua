@@ -1,0 +1,98 @@
+--- tests/support/hotstrings/worlds/tap_world.lua
+
+--- ==============================================================================
+--- MODULE: Keymap Tap World (macOS tests)
+--- DESCRIPTION:
+--- The real keymap graph of tests.support.keymap_world, with what a test of the
+--- key-down tap itself needs: the buffer as an interceptor receives it, raw
+--- events handed to the tap with their two return values, and the log lines.
+--- ==============================================================================
+
+local KeymapWorld = require("tests.support.keymap_world")
+
+local M = {}
+
+local NO_FLAGS = { cmd = false, ctrl = false, alt = false, shift = false }
+
+--- Records every line the engine logs, by level.
+local function record_log(lines)
+	local Logger = package.loaded["core.logger.engine.logger"]
+	for _, level in ipairs({ "debug", "info", "warn", "warning", "error" }) do
+		if type(Logger[level]) == "function" then
+			Logger[level] = function(_, message, ...)
+				local ok, text = pcall(string.format, message, ...)
+				lines[#lines + 1] = level .. ": " .. (ok and text or message)
+			end
+		end
+	end
+end
+
+--- Builds the keymap over the stub.
+--- @param opts table|nil tests.support.keymap_world options.
+--- @return table world The keymap world, with hs, tap, logs and the helpers below.
+---   Each call loads a fresh graph, so a replaced function lasts one case.
+function M.new(opts)
+	local w = KeymapWorld.new(opts)
+	w.hs = _G.hs
+	w.tap = KeymapWorld.keydown_tap(w.hs)
+	w.logs = {}
+	record_log(w.logs)
+	local seen
+	w.keymap.register_interceptor(function(_, buffer) seen = buffer end)
+
+	--- The module of the loaded graph.
+	function w.module(name) return assert(package.loaded[name], name .. " is not loaded") end
+
+	--- The typed text the engine holds, as the next key would find it.
+	function w.buffer()
+		w.press("")
+		return seen
+	end
+
+	--- A physical key-down event.
+	--- @param spec table { chars, keycode, flags, properties, stamp }
+	function w.event(spec)
+		local event = KeymapWorld.key_event(spec.chars or "a", spec.keycode, spec.flags or NO_FLAGS)
+		if spec.properties then
+			event.getProperty = function(_, property) return spec.properties[property] or 0 end
+		end
+		if spec.stamp then event.timestamp = function() return spec.stamp end end
+		return event
+	end
+
+	--- Records every call of one function of a loaded module, which still runs.
+	function w.spy(name, field)
+		local module, calls = w.module(name), {}
+		local real = module[field]
+		module[field] = function(...)
+			calls[#calls + 1] = { ... }
+			return real(...)
+		end
+		return calls
+	end
+
+	--- Declares a hotstring as a category file would.
+	function w.add(trigger, replacement, options)
+		w.keymap.add(trigger, replacement, options)
+		w.keymap.sort_mappings()
+	end
+
+	--- Whether any log line holds the text.
+	function w.logged(text)
+		for _, line in ipairs(w.logs) do
+			if line:find(text, 1, true) then return true end
+		end
+		return false
+	end
+
+	--- The text of the hotstrings the engine typed.
+	function w.typed()
+		local out = {}
+		for _, entry in ipairs(w.effects.emitted) do out[#out + 1] = entry.text end
+		return table.concat(out, "|")
+	end
+
+	return w
+end
+
+return M
