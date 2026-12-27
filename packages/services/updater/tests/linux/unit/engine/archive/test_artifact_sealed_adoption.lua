@@ -125,6 +125,50 @@ helpers.describe("Sealed descriptor adoption", function()
 	end)
 end)
 
+helpers.describe("Private adoption identity", function()
+	helpers.it("refuses a second adoption entered from inside the first", function()
+		sealed(function(world, token)
+			local nested
+			world.on_hash_probe = function()
+				world.on_hash_probe = nil
+				nested = world.lease:adopt_verified(token)
+			end
+			world.lease:adopt_verified(token)
+			helpers.assert_eq(nested, false)
+		end)
+	end)
+
+	helpers.it("stages once when the adoption is asked again during its checks", function()
+		World.run(nil, function(world)
+			Steps.reserve(world)
+			hooked(world)
+			local nested
+			world.on.seal_owned = function(_, completion, expected, limit, lease, callback)
+				return lease:seal_sha256(completion, expected, limit, function(digest, receipt, token)
+					world.on_hash_probe = function()
+						world.on_hash_probe = nil
+						nested = lease:adopt_verified(token)
+					end
+					callback(digest, receipt, token)
+				end)
+			end
+			Steps.commit(world)
+			helpers.assert_eq(nested, false)
+			helpers.assert_eq(world.calls.stage, 1)
+			helpers.assert_eq(world.delivered, { { path = World.DISPLAY } })
+		end)
+	end)
+
+	helpers.it("refuses a foreign receiver or token without retiring the lease", function()
+		sealed(function(world, token)
+			helpers.assert_eq(world.lease.adopt_verified({}, token), false)
+			helpers.assert_eq(world.lease:adopt_verified({}), false)
+			helpers.assert_eq(world.timer.cancels, 0)
+			helpers.assert_eq(world.lease:verified(token), true)
+		end)
+	end)
+end)
+
 helpers.describe("Staging admission", function()
 	helpers.it("stages nothing under another hash bound", function()
 		World.run(nil, function(world)

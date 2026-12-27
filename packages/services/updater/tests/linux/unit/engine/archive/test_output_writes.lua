@@ -197,6 +197,7 @@ helpers.describe("Archive output abandoned writes", function()
 		helpers.assert_eq(world.lease:write_pending(world.ticket), false)
 		helpers.assert_nil(world:seal())
 		helpers.assert_eq(#world.hashes, 0)
+		helpers.assert_eq(world.timer_cancels, 0, "the refused seal touches nothing")
 		helpers.assert_nil(world.lease:begin_continuation(world.ticket, world.producer, "resume",
 			function() return true end))
 		helpers.assert_eq(#world.truncated, 1)

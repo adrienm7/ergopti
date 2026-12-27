@@ -64,11 +64,11 @@ helpers.describe("Pinned master budget", function()
 	helpers.it("never asks the master from inside its own answer", function()
 		World.run(nil, function(world)
 			local master = Steps.master(world)
-			local depth, deepest, armed = 0, 0, false
+			local depth, deepest, armed, nested = 0, 0, false, nil
 			master.current = function()
 				depth = depth + 1
 				deepest = math.max(deepest, depth)
-				if armed and depth < 3 then world.lease:resume_admit(world.ticket) end
+				if armed and depth < 3 then nested = world.lease:resume_admit(world.ticket) end
 				depth = depth - 1
 				return true
 			end
@@ -77,6 +77,7 @@ helpers.describe("Pinned master budget", function()
 			armed = true
 			Steps.seal(world, World.DIGEST)
 			helpers.assert_eq(deepest, 1)
+			helpers.assert_eq(nested, false, "an admission asked from inside the master is refused")
 		end)
 	end)
 end)
