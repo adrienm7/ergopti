@@ -50,7 +50,6 @@ _ProgramActions_BindingAction(Binding, &Section := "", &Slot := "") {
 			Section := ConfigLeaf.TAP_KEYS
 			return IsSet(TapKeyAssignments) && (TapKeyAssignments is Map) ? TapKeyAssignments.Get(Slot, "") : ""
 	}
-	return ""
 }
 
 _ProgramActions_Snapshot(Binding) {
