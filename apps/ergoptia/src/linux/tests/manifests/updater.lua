@@ -7,6 +7,11 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.archive.test_output_verification",
+	"tests.unit.updater.engine.archive.test_output_writes",
+	"tests.unit.updater.engine.archive.test_output_binding",
+	"tests.unit.updater.engine.archive.test_output_attempts",
+	"tests.unit.updater.engine.archive.test_output_reservation",
 	"tests.unit.updater.engine.check.test_review_manager_owners",
 	"tests.unit.updater.engine.check.test_review_manager_ports",
 	"tests.unit.updater.engine.install.test_tar_feeder_reentrancy",
