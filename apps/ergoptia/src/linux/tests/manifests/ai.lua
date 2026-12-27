@@ -246,4 +246,6 @@ return {
 	"tests.unit.ai.ui.test_prompt_editor_opening_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_refused_save_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_saving_outcomes",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_native_timer_reentry",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_tone_late_answers",
 }
