@@ -1178,22 +1178,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "if entry and owner.timers[entry.id] == entry then",
-			"original": "entry and owner.timers[entry.id] == entry",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Past the guard the opening was dispatched, so completion_only is true and schedule_text_timer always returns an entry; when that entry is not tracked the branch below resets closing_retry_entry to nil anyway. Tried: 700 seeded random surround scenarios (refused/raising/re-entrant ports, late and foreign terminals, pause/resume), identical traces under the mutant."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "if entry and owner.timers[entry.id] == entry then",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "Past the guard the opening was dispatched, so completion_only is true and schedule_text_timer always returns an entry; when that entry is not tracked the branch below resets closing_retry_entry to nil anyway. Tried: 700 seeded random surround scenarios (refused/raising/re-entrant ports, late and foreign terminals, pause/resume), identical traces under the mutant."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "owner.closing_retry_needed = false",
 			"original": "owner.closing_retry_needed = false",
 			"replacement": "do end",
