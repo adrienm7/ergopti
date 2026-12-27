@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_changelog_guards",
 	"tests.unit.updater.engine.archive.test_artifact_sealed_adoption",
 	"tests.unit.updater.engine.archive.test_artifact_reentrancy",
 	"tests.unit.updater.engine.archive.test_artifact_master",

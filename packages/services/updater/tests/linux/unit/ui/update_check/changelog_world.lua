@@ -24,6 +24,8 @@ local function logger(world)
 	for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success", "done" }) do
 		stub[level] = function(tag, format, ...)
 			add(world.logs, { level = level, tag = tag, text = string.format(format, ...) })
+			-- A log sink can reenter its caller: a test changes the page there.
+			if world.on_log then world.on_log(string.format(format, ...)) end
 		end
 	end
 	return stub
