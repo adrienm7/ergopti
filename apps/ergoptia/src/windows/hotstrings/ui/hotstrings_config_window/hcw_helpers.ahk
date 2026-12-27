@@ -352,13 +352,14 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 			}
 		} else if (Table == "[_meta.sections]") {
 			if RegExMatch(Line, "^([A-Za-z0-9_\-]+)\s*=\s*\{([^}]+)\}\s*$", &DM) {
-				Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
+				; A description TOML refuses leaves the section its name.
+				try Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
 			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
-				Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
+				try Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
 			}
 		} else if RegExMatch(Table, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &Block)
 				&& RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
-			Descs[StrLower(Block[1])] := UnescapeTomlString(DM[1])
+			try Descs[StrLower(Block[1])] := UnescapeTomlString(DM[1])
 		}
 	}
 

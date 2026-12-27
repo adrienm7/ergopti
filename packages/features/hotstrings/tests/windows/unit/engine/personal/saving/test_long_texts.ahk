@@ -80,3 +80,29 @@ _LTX_SettingsWindow() {
 	} finally FileDelete(Path)
 }
 Test("personal long texts: the settings window lists sections of a long description (personal-long-texts)", _LTX_SettingsWindow)
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 3/ A damaged escape =========
+; =====================================
+; =====================================
+
+; TOML forbids half a character. The others are read, no save loses the line, and
+; the file of the user keeps its bytes until it can be read whole.
+_LTX_Damaged() {
+	Text := '[_meta.sections]`na = "\uD800"`n[[a]]`n' . _LTX_Entry("one", "1") . _LTX_Entry("x", "\uD800") . _LTX_Entry("two", "2")
+	Body(Path, Logged) {
+		Entries := ReadPersonalToml(true)["sections"]["a"]["entries"]
+		AssertExact("one two", Entries[1]["trigger"] . " " . Entries[2]["trigger"], "the others are read")
+		Data := ReadPersonalToml(true), Data["sections"]["a"]["entries"].Push(_PSV_Row("new"))
+		AssertEqual(PERSONAL_TOML_COMMIT_FAILED, PersonalTomlCommitAndReload(Data, , , , , (*) => 0), "no save writes over the line")
+		AssertExact(Text, FSReadUtf8Exact(Path), "the file is neither emptied nor written again")
+		_HCW_GetSections({ Path: Path, IsPersonal: true, IsExtension: false }, (File) => FileRead(File, "UTF-8"))
+	}
+	_PRS_WithFile(Text, Body)
+}
+Test("personal long texts: a damaged escape costs no other hotstring and no byte of the file (personal-long-texts)", _LTX_Damaged)

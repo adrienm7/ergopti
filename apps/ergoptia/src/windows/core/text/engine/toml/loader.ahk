@@ -53,7 +53,7 @@ global _HOTSTRING_ENTRY_PATTERN := HS_EntryPattern(["is_word", "auto_expand",
 ; shapes that actually get registered, never a looser `key =` form that would
 ; over-count malformed or non-entry lines versus the registered rows.
 global _HOTSTRING_SIMPLE_ENTRY_PATTERN :=
-	'i)^(?:"((?:[^"\\]|\\.)*)"|([A-Za-z0-9_.-]+))\s*=\s*"((?:[^"\\]|\\.)*)"\s*$'
+	'i)^(?:"((?:[^"\\]++|\\.)*+)"|([A-Za-z0-9_.-]+))\s*=\s*"((?:[^"\\]++|\\.)*+)"\s*$'
 
 ; A TOML section header, accepting ONE or MORE brackets — `[snippets]` and
 ; `[[snippets]]` are both valid and both register hotstrings.
@@ -82,14 +82,16 @@ global HS_TOML_SECTION_HEADER_PATTERN := "^\[+([^\[\]]+)\]+$"
 ; @param CapturedKeys {Array} Flag names (or "priority") to capture.
 ; @returns {String} The case-insensitive pattern, anchored at the line start.
 HS_EntryPattern(CapturedKeys) {
-	StrBody := '[^"\\]*(?:\\.[^"\\]*)*'
+	; Possessive: a repetition that can be tried again keeps one level of memory for each
+	; character, and a long text then raises « PCRE execution error » and stops the load.
+	StrBody := '[^"\\]*+(?:\\.[^"\\]*+)*+'
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
 		; A priority of any spelling: one that does not count costs the entry its
 		; priority, never the entry (_ParseEntryPriority).
 		. '|priority\s*=\s*(?:"' . StrBody . '"|[^\s,{}\[\]"]+)|template\s*=\s*(?:true|false)|enabled\s*=\s*(?:true|false)'
 		; The other results of a template entry and how one is taken (results.ahk).
-		. '|alternatives\s*=\s*\[\s*(?:"' . StrBody . '"\s*(?:,\s*"' . StrBody . '"\s*)*,?\s*)?\]|pick\s*=\s*"' . StrBody . '"'
+		. '|alternatives\s*=\s*\[\s*(?:"' . StrBody . '"\s*(?:,\s*"' . StrBody . '"\s*)*+,?\s*)?\]|pick\s*=\s*"' . StrBody . '"'
 		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
 		; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),
 		; read by HS_EntryLineConflicts.
@@ -109,6 +111,31 @@ HS_EntryPattern(CapturedKeys) {
 
 
 
+
+/**
+ * Decodes the two texts of an entry. TOML forbids some escapes (« \u0000 », half a
+ * character): an entry that holds one is left out by its reader, so that a damaged
+ * line never costs the user the other hotstrings of the file.
+ * @param {String} RawTrigger The trigger as written between its quotes.
+ * @param {String} RawOutput The output as written between its quotes.
+ * @param {VarRef} Trigger Receives the trigger.
+ * @param {VarRef} Output Receives the output.
+ * @returns {Boolean} False when one of them is no TOML text.
+ */
+HS_DecodeEntryTexts(RawTrigger, RawOutput, &Trigger, &Output) {
+	try {
+		Trigger := UnescapeTomlString(RawTrigger)
+		Output := UnescapeTomlString(RawOutput)
+		return true
+	} catch {
+		return false
+	}
+}
+
+/** Says that one hotstring of a section is left out, never what it holds. */
+_HS_ReportLeftOut(Where, Reason) {
+	try LoggerError("TomlLoader", "Section [{1}]: one hotstring is left out ({2}); the others load.", Where, Reason)
+}
 
 /**
  * Writes a short entry (« trigger = "text" ») as the table it stands for: a whole
@@ -852,6 +879,7 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 		}
 		try LoggerTrace("TomlLoader", "Loading section [{1}.{2}]…", HotstringCategoryLogName(CategoryName), SectionName)
 		Loaded := 0
+		Where := HotstringCategoryLogName(CategoryName) . "." . SectionName
 
 		TimeActivationSeconds := FeatureConfig.HasOwnProp("TimeActivationSeconds") ? FeatureConfig.TimeActivationSeconds : 0
 		TargetSection := StrLower(SectionName)
@@ -860,8 +888,10 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 		for Entry in HotstringsSectionEntries(FilePath, FileContent, TargetSection) {
 				Line := Entry.Line
 				Match := Entry.Match
-				Trigger := UnescapeTomlString(Match[1])
-				Output := UnescapeTomlString(Match[2])
+				if !HS_DecodeEntryTexts(Match[1], Match[2], &Trigger, &Output) {
+						_HS_ReportLeftOut(Where, "a text TOML refuses")
+						continue
+				}
 				Trigger := StrReplace(Trigger, "★", ScriptInformation["MagicKey"])
 				; The REPLACEMENT carries the marker too — the bundled corpus ships
 				; entries whose output is the magic key itself. Substituting only the
@@ -898,13 +928,17 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 				Options["Category"] := CategoryName
 				Options["Section"] := SectionName
 				Options["Priority"] := EntryPriority
-				if !HS_EntryApplyAction(Line, Options, HotstringCategoryLogName(CategoryName) . "." . SectionName)
+				if !HS_EntryApplyAction(Line, Options, Where)
 						continue
 				; « Ne plus jamais corriger ce mot », and the entry's language tag: the
 				; same two steps as the cache registrar (_HsCacheRegisterRows).
 				if LanguageConflicts_IsDisabled(CategoryName, SectionName, UnescapeTomlString(Match[1]))
 						continue
-				Conflicts := HS_EntryLineConflicts(Line)
+				try Conflicts := HS_EntryLineConflicts(Line)
+				catch {
+						_HS_ReportLeftOut(Where, "a line TOML refuses")
+						continue
+				}
 				if Conflicts != ""
 						Options["ConflictMask"] := LanguageConflicts_TagMask(StrSplit(Conflicts, ","))
 				if StrLower(CategoryName) != "personal"
@@ -1073,9 +1107,10 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 						continue
 				if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match) {
 						if RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN, &SimpleM) {
-								Trigger := UnescapeTomlString(
-									(SimpleM[1] != "") ? SimpleM[1] : SimpleM[2])
-								Output  := UnescapeTomlString(SimpleM[3])
+								if !HS_DecodeEntryTexts((SimpleM[1] != "") ? SimpleM[1] : SimpleM[2], SimpleM[3], &Trigger, &Output) {
+										_HS_ReportLeftOut(CurrentSection, "a text TOML refuses")
+										continue
+								}
 								Trigger := StrReplace(Trigger, "★", ScriptInformation["MagicKey"])
 								; Same marker substitution on the replacement as on the trigger:
 								; an extension pack whose output is the magic key must emit the
@@ -1108,8 +1143,10 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 				; A personal entry turned off in the editor: kept, never registered.
 				if HS_EntryLineDisabled(Line)
 						continue
-				Trigger    := UnescapeTomlString(Match[1])
-				Output     := UnescapeTomlString(Match[2])
+				if !HS_DecodeEntryTexts(Match[1], Match[2], &Trigger, &Output) {
+						_HS_ReportLeftOut(CurrentSection, "a text TOML refuses")
+						continue
+				}
 				Trigger    := StrReplace(Trigger, "★", ScriptInformation["MagicKey"])
 				Output     := StrReplace(Output, "★", ScriptInformation["MagicKey"])
 				IsWord     := (Match[3] == "true")
@@ -1266,8 +1303,9 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 							if TOML_TryParseNumber(NumMatch[1], &Delay)
 									and TickTryDurationMsFromSeconds(Delay, &DelayMs)
 									Config.Delay := Delay
-							} else if RegExMatch(Line, '^color\s*=\s*"((?:[^"\\]|\\.)*)"$', &ColMatch) {
-									Config.Color := UnescapeTomlString(ColMatch[1])
+							} else if RegExMatch(Line, '^color\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &ColMatch) {
+									; Nor does a text that TOML refuses.
+									try Config.Color := UnescapeTomlString(ColMatch[1])
 							} else if RegExMatch(Line, "^show_tooltip\s*=\s*(true|false)\s*$", &BoolMatch) {
 									Config.ShowTooltip := (BoolMatch[1] == "true")
 							} else if RegExMatch(Line, "^priority\s*=\s*(\S+)$", &PrioMatch) {
@@ -1288,15 +1326,15 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 									if TOML_TryParseNumber(NumMatch[1], &Delay)
 											and TickTryDurationMsFromSeconds(Delay, &DelayMs)
 											Sec.Delay := Delay
-							} else if RegExMatch(Line, '^color\s*=\s*"((?:[^"\\]|\\.)*)"$', &ColMatch) {
-									Sec.Color := UnescapeTomlString(ColMatch[1])
+							} else if RegExMatch(Line, '^color\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &ColMatch) {
+									try Sec.Color := UnescapeTomlString(ColMatch[1])
 							} else if RegExMatch(Line, "^show_tooltip\s*=\s*(true|false)\s*$", &BoolMatch) {
 									Sec.ShowTooltip := (BoolMatch[1] == "true")
 							} else if RegExMatch(Line, "^priority\s*=\s*(\S+)$", &PrioMatch) {
 									if TomlTrySpelledPriority(PrioMatch[1], &Priority)
 											Sec.Priority := Priority
-							} else if RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"$', &DescMatch) {
-									Sec.Description := UnescapeTomlString(DescMatch[1])
+							} else if RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DescMatch) {
+									try Sec.Description := UnescapeTomlString(DescMatch[1])
 							}
 					} else if (Mode == "meta_section_delays") {
 							if RegExMatch(Line, "^([A-Za-z0-9_\-]+)\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*$", &SDMatch) {

@@ -424,7 +424,8 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		Pos := 1
 		KPat := "m)^([A-Za-z0-9_]+)\s*=\s*" . Q . "((?:[^" . Q . "\\]++|\\.)*+)" . Q
 		while RegExMatch(DescBlock, KPat, &KM, Pos) {
-			MetaDescriptions[StrLower(KM[1])] := UnescapeTomlString(KM[2])
+			; A description TOML refuses keeps the section's name, and the hotstrings.
+			try MetaDescriptions[StrLower(KM[1])] := UnescapeTomlString(KM[2])
 			Pos := KM.Pos + KM.Len
 		}
 	}
@@ -495,15 +496,15 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		if (CurrentSection == "") {
 			continue
 		}
-		if !RegExMatch(Line, EntryPattern, &EM) {
+		if !RegExMatch(Line, EntryPattern, &EM) || !HS_DecodeEntryTexts(EM[1], EM[2], &Trigger, &Output) {
 			TypedEntry := _PersonalTomlTypedEntry(Line, LineIndex)
 			if TypedEntry is Map
 				Result["sections"][CurrentSection]["entries"].Push(TypedEntry)
 			continue
 		}
 		Entry := Map(
-			"trigger", UnescapeTomlString(EM[1]),
-			"output", UnescapeTomlString(EM[2]),
+			"trigger", Trigger,
+			"output", Output,
 			"is_word", (EM[3] == "true"),
 			"auto_expand", (EM[4] == "true"),
 			"is_case_sensitive", (EM[5] == "true"),

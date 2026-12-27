@@ -144,8 +144,9 @@ _RegisterCategoryTriggers(Category, IndexTarget := unset, SetTarget := unset, Pa
 			if !RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match)
 				continue
 		}
-		Trigger := UnescapeTomlString(Match[1])
-		Output  := UnescapeTomlString(Match[2])
+		; The loader leaves such an entry out and says so: it never fires.
+		if !HS_DecodeEntryTexts(Match[1], Match[2], &Trigger, &Output)
+			continue
 		; Generator semantics: ``is_case_sensitive = not case_sensitive``.
 		; When false, the engine runs CreateCaseSensitiveHotstrings which
 		; registers all three case variants. When true, only the literal
@@ -301,8 +302,8 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 			; An entry turned off never fires, so it has no preview either.
 			if HS_EntryLineDisabled(Line)
 				continue
-			Trigger := UnescapeTomlString(Match[1])
-			Output := UnescapeTomlString(Match[2])
+			if !HS_DecodeEntryTexts(Match[1], Match[2], &Trigger, &Output)
+				continue
 			IsCaseSensitive := (Match[3] == "true")
 			IsStrict := (Match[4] == "true")
 			Individual := _ParseEntryPriority(Line, "")
@@ -311,9 +312,8 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 			; LoadExtTomlFile registers through CreateCaseSensitiveHotstrings. The
 			; preview side ignored it entirely, so those entries expanded without
 			; ever being previewable.
-			Trigger := UnescapeTomlString(
-				(SimpleMatch[1] != "") ? SimpleMatch[1] : SimpleMatch[2])
-			Output := UnescapeTomlString(SimpleMatch[3])
+			if !HS_DecodeEntryTexts((SimpleMatch[1] != "") ? SimpleMatch[1] : SimpleMatch[2], SimpleMatch[3], &Trigger, &Output)
+				continue
 		} else {
 			continue
 		}

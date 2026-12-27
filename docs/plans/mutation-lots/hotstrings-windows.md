@@ -32,9 +32,13 @@ The figures of « State » and of « Scores » are those **before** this work: n
   `test_toml_reading_steps`): a refused file says why, and an integer is read over 64 bits or refused with its
   line, where Windows kept a text. macOS and Linux answer the same to the same four numbers, with the
   same words, and the three systems replay `integer_range_vectors.json`; LuaJIT rounds beyond 2^53.
-- **Bug repaired:** a personal text of some thousands of quotes raised « PCRE execution error » and hid every
-  personal hotstring (Windows only). `core/text/engine/toml/loader.ahk`, of the lot core-windows, still has it from
-  3,000 characters on: reported to the coordinator, with the patterns to write.
+- **Bugs repaired (Windows only):** a personal text of some thousands of characters raised « PCRE execution error »,
+  and a forbidden escape (« \uD800 ») raised too: every hotstring of the file was lost with that line. Texts of
+  200,000 characters load now, and a damaged line costs itself alone and is logged. This also changed
+  `loader.ahk`, `helpers.ahk` and `inline_tables.ahk` of `core/text/engine/toml`, given to this lot by the
+  coordinator. The new patterns gave the same answers as the old ones on the 69,708 lines of the 667 TOML files.
+  The same form is left in the AI services, `keyboard/engine/layers/loader.ahk`, `menu/engine/helpers.ahk` and
+  `core/text/engine/toml/config_loader.ahk`: other lots.
 - **Latent, not reachable:** if the path of the personal information file changed while
   its editor opens, the opening would stop but report success. The path is only set at the start.
 - **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
