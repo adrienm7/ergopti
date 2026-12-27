@@ -33,6 +33,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] `diagnostics-windows` (stopped 2026-12-27, quota): no new score, still 85.2 % on one mutant in sixteen. 23 test
+        files added on `mutation/diagnostics-windows-end` (162 tests green under Wine), 87 equivalents listed, none yet
+        judged by the tool. Left: every file of `diagnostics` and `platform` to measure and the sample's survivors to
+        check; resume with the commands of `docs/plans/mutation-lots/diagnostics-windows.md`.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
