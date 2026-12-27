@@ -32,7 +32,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `shortcuts-windows` (`mutation/shortcuts-windows-tests`, `0ab6cbba`): 100 % on 9,341 mutants, 295 equivalents.
+      Left: judge again the kills that name no test. Take `tools/mutation` of `56288bac93` except `modules/`,
+      uncommitted, and run `shortcuts-windows.mutation.json --check-equivalents --rejudge-unnamed --quick`.
+      macOS still loses the first tap after a modifier released during a pause. - `hotstrings-windows-b` (47 matcher and template files of `hotstrings-windows`): configuration
+      `tools/mutation/modules/hotstrings-windows-b.mutation.json`, no test written yet. With the fixed tool:
+      `typed_word` and `uia_selection_worker` at 100 %; the 45 other files are to measure (a first pass showed 3
+      survivors in `magic_key_rules` and `buffer_effects`). 45 of its 181 equivalents name several mutants: replace
+      each by one checked entry with `occurrence`. Resume from `mutation/hotstrings-windows-end` with the same tool.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
