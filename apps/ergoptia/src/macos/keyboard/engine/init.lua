@@ -2727,7 +2727,9 @@ begin_lease_recovery = function(failed_token, wait_for_phase)
 			cancelled = false,
 			exhausted = false,
 			capability = LEASE_FAILURE_RECOVERY_CAPABILITY,
-			waiting_for_layout = false,
+			-- No record existed when that layout changed, so nothing deferred this one:
+			-- unmarked, the settled layout would not restart it once its fence is over.
+			waiting_for_layout = _pending_layout_refresh ~= nil,
 			layout_barrier_exhausted = false,
 			waiting_for_phase = false,
 			waiting_for_guardian = false,
@@ -2751,10 +2753,6 @@ begin_lease_recovery = function(failed_token, wait_for_phase)
 		return
 	end
 	if recovery.in_flight or recovery.timer ~= nil or recovery.exhausted then return end
-	if _pending_layout_refresh ~= nil then
-		recovery.waiting_for_layout = true
-		return
-	end
 	schedule_lease_recovery(recovery,
 		pause_ok and "unexpected-worker-loss" or "pause-state-unavailable")
 end
