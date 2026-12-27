@@ -183,4 +183,116 @@ public class ProfilesTest extends Options {
 		Assert.assertEquals(6, all.split("\n").length);
 		Assert.assertTrue(Changes.between(b, b).isEmpty());
 	}
+
+	/** Brings a file to the page, up to its window. */
+	private AlertDialog bring(String file) throws Exception {
+		a = page();
+		a.show(Reglages.BACKUP);
+		android.net.Uri u = android.net.Uri.parse("content://org.test/" + file.hashCode());
+		org.robolectric.Shadows.shadowOf(k.getContentResolver()).registerInputStream(
+			u,
+			new java.io.ByteArrayInputStream(file.getBytes("UTF-8"))
+		);
+		a.onActivityResult(BackupPage.RESTORE, android.app.Activity.RESULT_OK, new android.content.Intent().setData(u));
+		ShadowLooper.runUiThreadTasks();
+		return dialog();
+	}
+
+	/** The words of an imported file are added when the switch says so, and leave again with the way back. */
+	@Test
+	public void importedWords() throws Exception {
+		open(1170);
+		Learned l = new Learned(k);
+		l.add("Zorblax", 4);
+		l.ban("vilain");
+		l.save();
+		String file = Backup.write(k, true);
+		Learned.clear(k);
+		l = new Learned(k);
+		l.add("Quux", 9);
+		l.save();
+		AlertDialog d = bring(file);
+		Switch with = inside(d.getWindow().getDecorView());
+		Assert.assertEquals("Ajouter les mots appris du fichier (1)", "" + with.getText());
+		Assert.assertTrue(said(d), said(d).contains("Rien ne change"));
+		with.setChecked(false);
+		press(d, DialogInterface.BUTTON_POSITIVE);
+		Assert.assertEquals("[Quux]", new Learned(k).known().toString());
+		press(bring(file), DialogInterface.BUTTON_POSITIVE);
+		Assert.assertEquals("[Quux, Zorblax]", new Learned(k).known().toString());
+		Assert.assertEquals("[vilain]", new Learned(k).banned().toString());
+		// The same file again adds nothing: the larger count of both stays.
+		String was = Learned.text(k);
+		press(bring(file), DialogInterface.BUTTON_POSITIVE);
+		written();
+		Assert.assertEquals(was, Learned.text(k));
+	}
+
+	/** A count, a day or a number of words nobody reaches comes from a damaged file. */
+	@Test
+	public void damagedWords() throws Exception {
+		String[] wrong = {
+			"{\"words\":{\"mot\":[0,1]},\"pairs\":{}}",
+			"{\"words\":{\"mot\":[1,-1]},\"pairs\":{}}",
+			"{\"words\":{\"mot\":[2000000,1]},\"pairs\":{}}",
+			"{\"words\":{\"\":[1,1]},\"pairs\":{}}",
+			"{\"words\":{\"" + String.join("", Collections.nCopies(41, "a")) + "\":[1,1]},\"pairs\":{}}",
+			"{\"words\":{},\"pairs\":{\"un deux trois\":[1,1]}}",
+			"{\"words\":{}}",
+		};
+		for (String s : wrong)
+			try {
+				Learned.check(new JSONObject(s));
+				Assert.fail(s);
+			} catch (org.json.JSONException e) {}
+		StringBuilder many = new StringBuilder();
+		for (int i = 0; i <= Learned.MOST_WORDS; i++) many
+			.append(i == 0 ? "" : ",")
+			.append("\"m")
+			.append((char) ('a' + i / 676))
+			.append((char) ('a' + ((i / 26) % 26)))
+			.append((char) ('a' + (i % 26)))
+			.append("\":[1,1]");
+		try {
+			Learned.check(new JSONObject("{\"words\":{" + many + "},\"pairs\":{}}"));
+			Assert.fail("too many words");
+		} catch (org.json.JSONException e) {}
+		Learned.check(new JSONObject("{\"words\":{\"mot\":[1,1]},\"pairs\":{\"un mot\":[1,1]}}"));
+	}
+
+	/** What the settings of a preview, and those only code knows, may hold. */
+	@Test
+	public void judgedValues() throws Exception {
+		open(1170);
+		Object[][] bad = {
+			{ Held.USES, "{" },
+			{ Held.USES, 3 },
+			{ Held.KEYS + "ergopti", "{\"KeyA\":[]}" },
+			{ EmojiUses.COUNTS, 1 },
+			{ EmojiUses.TONES, 1 },
+			{ "dictation", 1 },
+			{ "gesture_2_tap", 1 },
+			{ "own_ergopti", 1 },
+		};
+		for (Object[] x : bad) Assert.assertFalse(x[0] + " " + x[1], Known.takes((String) x[0], x[1]));
+		Assert.assertTrue(Known.takes(Held.USES, "{\"é\":3}"));
+		Assert.assertTrue(Known.takes(Held.KEYS + "ergopti", "{\"KeyA\":\"é è\"}"));
+		Assert.assertTrue(Known.takes("gesture_2_tap", Bottom.TEXT + "=bonjour"));
+		try {
+			Store.prefs(new Worn(k, p.getAll())).edit();
+			Assert.fail("a preview changes no setting");
+		} catch (UnsupportedOperationException e) {}
+	}
+
+	/** A file that cannot be kept before the change stops everything, and says so. */
+	@Test
+	public void unreadableWayBack() throws Exception {
+		open(1170);
+		java.io.File kept = new java.io.File(k.getFilesDir(), "reglages-avant.json");
+		Store.write(kept, "{");
+		Map<String, ?> before = new HashMap<>(p.getAll());
+		ask("Revenir aux réglages d’avant");
+		Assert.assertTrue(ShadowToast.getTextOfLatestToast().startsWith("Rien n’a changé"));
+		Assert.assertEquals(before, p.getAll());
+	}
 }

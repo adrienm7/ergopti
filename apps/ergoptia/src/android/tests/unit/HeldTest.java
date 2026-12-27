@@ -192,4 +192,55 @@ public class HeldTest extends Options {
 		press(a.getWindow().getDecorView(), "Remettre l’ordre d’origine");
 		Assert.assertFalse(p.contains(Tools.ORDER));
 	}
+
+	/** A row carried to the edge of the page makes it scroll, and still lands under the finger. */
+	@Test
+	public void scrolledWhileCarried() throws Exception {
+		open(1170);
+		View h = handle(0);
+		View page = h;
+		while (!(page instanceof ScrollView)) page = (View) page.getParent();
+		int[] top = new int[2],
+			xy = new int[2];
+		h.getLocationOnScreen(xy);
+		page.getLocationOnScreen(top);
+		page.scrollTo(0, 0);
+		long t = SystemClock.uptimeMillis();
+		float far = top[1] + page.getHeight() - 5 - xy[1];
+		for (int i = 0; i < 2; i++) {
+			MotionEvent e = MotionEvent.obtain(
+				t,
+				t,
+				i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_MOVE,
+				xy[0],
+				xy[1] + i * far,
+				0
+			);
+			e.offsetLocation(-xy[0], -xy[1]);
+			h.dispatchTouchEvent(e);
+			e.recycle();
+		}
+		ShadowLooper.idleMainLooper(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertTrue("scrolled: " + page.getScrollY(), page.getScrollY() > 0);
+		MotionEvent e = MotionEvent.obtain(t, t, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+		h.dispatchTouchEvent(e);
+		e.recycle();
+		int at = page.getScrollY();
+		ShadowLooper.idleMainLooper(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertEquals("it stops with the finger", at, page.getScrollY());
+	}
+
+	/** One key goes back to its own signs from its window. */
+	@Test
+	public void oneKeyBack() throws Exception {
+		open(1170);
+		Held.choose(p, layout().id, key("e"), "ē");
+		a.show(Reglages.HELD);
+		a.edit(key("e"));
+		AlertDialog d = dialog();
+		Assert.assertEquals("ē", "" + ((EditText) named(d.getWindow().getDecorView(), "Signes de l’appui long")).getText());
+		d.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+		settle(a);
+		Assert.assertNull(Held.own(p, layout().id, key("e")));
+	}
 }

@@ -23,9 +23,10 @@ final class Sorted extends LinearLayout {
 	}
 
 	private static final String[] MOVES = { "Monter", "Descendre", "Mettre en premier", "Mettre en dernier" };
-	/** How close to the edge of the page a held row makes it scroll, and by how much each frame, in dp. */
+	/** How close to the edge of the page a held row makes it scroll, and by how much each time, in dp. */
 	private static final int EDGE = 56,
-		STEP = 8;
+		STEP = 8,
+		STEP_MS = 16;
 	/** The numbers of the moves for a screen reader: any that neither Android nor the resources of the application use. */
 	private static final int ACTIONS = 0x7e020000;
 	private final Ui ui;
@@ -227,7 +228,7 @@ final class Sorted extends LinearLayout {
 					page.scrollBy(0, by);
 					carry();
 				}
-				postOnAnimation(this);
+				postDelayed(this, STEP_MS);
 			}
 		};
 	}
