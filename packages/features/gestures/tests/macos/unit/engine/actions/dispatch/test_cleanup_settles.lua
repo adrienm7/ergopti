@@ -26,6 +26,9 @@ helpers.describe("cleanup settles the lifecycle children", function()
 		{ "still has work pending", "pending", function() return true end },
 		{ "does not say whether work is pending", "pending", function() end },
 		{ "raises when asked about pending work", "pending", throws },
+		-- What is raised may itself look like the settled answer.
+		{ "raises yes when asked if paused", "paused", function() error(true) end },
+		{ "raises no when asked about pending work", "pending", function() error(false) end },
 	}
 	for _, id in ipairs(Dispatch.CHILD_IDS) do
 		Dispatch.children_it("waits for " .. id, function(world)

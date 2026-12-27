@@ -27,6 +27,9 @@ helpers.describe("the proof given to the native owner", function()
 		{ "the same value was saved again", function(w)
 			eq(w.actions.set_action_parameter("tap_3", "run_program", PROGRAM), true)
 		end },
+		{ "every value was replaced by the same", function(w)
+			eq(w.actions.replace_action_parameters({ tap_3__run_program = PROGRAM }), true)
+		end },
 	}
 	for _, case in ipairs(CHANGES) do
 		program_it("ends when " .. case[1], function(world)
@@ -47,6 +50,15 @@ helpers.describe("the proof given to the native owner", function()
 			eq(world.admitted(), false)
 		end)
 	end
+
+	program_it("ends when the file had moved, even if it is back before the check is over", function(world)
+		eq(world.run(), true)
+		world.path = Program.PATH .. ".moved"
+		world.on_read = function() world.path = Program.PATH end
+		eq(world.admitted(), false)
+		world.path = Program.PATH
+		eq(world.admitted(), true)
+	end)
 
 	program_it("ends when every value was replaced and set again before the start", function(world)
 		world.on_hash = function()

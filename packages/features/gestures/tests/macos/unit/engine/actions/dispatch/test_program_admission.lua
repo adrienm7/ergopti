@@ -78,10 +78,18 @@ helpers.describe("a program that must not start", function()
 		{ "the settings are being changed", function(w) w.admission = function() return false end end },
 		{ "the settings owner raises", function(w) w.admission = function() error("busy") end end },
 		{ "the settings owner does not answer yes", function(w) w.admission = function() return 1 end end },
+		{ "the settings are being changed only when first asked", function(w)
+			local asked = 0
+			w.admission = function() asked = asked + 1; return asked > 1 end
+		end },
 		{ "the settings start changing while the file is read", function(w) w.admission = open_for(1) end },
 		{ "the native owner is unavailable", function(w) w.unavailable = true end },
 		{ "no value is stored", function(w) w.state.action_params = {} end },
-		{ "the value is not a program", function(w) w.state.action_params.tap_3__run_program = "ls" end, true },
+		{ "the value is not a program", function(w)
+			w.state.action_params.tap_3__run_program = "ls"
+			w.disk.content = Program.config_text(Program.FAMILIES[1], "run_program", "ls")
+			w.saved.content = w.disk.content
+		end, true },
 		{ "the settings were never read", function(w) w.saved = nil end },
 		{ "the settings file is absent", function(w) w.saved.status = "absent" end },
 		{ "the settings have no text", function(w) w.saved.content, w.disk.content = 42, 42 end },
