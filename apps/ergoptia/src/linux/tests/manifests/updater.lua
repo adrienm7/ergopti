@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.install.test_tar_feeder_reentrancy",
 	"tests.unit.updater.engine.installer.test_install_port_edges",
 	"tests.unit.updater.engine.installer.test_install_owned_signals",
 	"tests.unit.updater.engine.install.test_boot_and_host_ports",
