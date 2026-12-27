@@ -7,6 +7,10 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.check.test_manager_b_allocation",
+	"tests.unit.updater.engine.check.test_manager_b_delivery",
+	"tests.unit.updater.engine.check.test_manager_b_swap",
+	"tests.unit.updater.engine.check.test_manager_b_owners",
 	"tests.unit.updater.engine.installer.test_install_refused_release",
 	"tests.unit.updater.engine.installer.test_install_owned_child",
 	"tests.unit.updater.engine.installer.test_install_commands",
