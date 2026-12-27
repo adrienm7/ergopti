@@ -23,7 +23,7 @@ says who owns what, so that it and the cloud session never touch the same thing.
   on Windows, Hammerspoon Lua on macOS, LuaJIT on Linux, Java on Android, Swift on iOS. The engines that are ready by
   then may already run in the shared Rust core (`packages/core/ergopti-core`); 2.0 never waits for that migration.
 - **Starting now, for 2.0 and after: one Rust core for the engines** (maintainer, 2026-12-27 20:44; plan and figures:
-  [docs/plans/shared-core.md](docs/plans/shared-core.md) on `shared-core-study`). Order: the « = » sums, the word
+  `docs/plans/shared-core.md` on the branch `shared-core-study`). Order: the « = » sums, the word
   engine, then hotstrings with typography and CapsWord, tap-hold with home row, tap dance and one-shot keys, the
   clipboard model with emoji search and swipe typing, the layout formats and key mapping. Rules: pure logic in the core,
   system glue (hooks, menus, windows, permissions, sending keys, storage and encryption) in adapters; panics caught at
