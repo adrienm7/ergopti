@@ -173,6 +173,9 @@ final class KeyboardView extends View {
 		boolean waits;
 		/** Whether it draws a letter. */
 		boolean inks;
+		/** Around the circle of the loops, and the line since the last letter; null elsewhere. */
+		Loop loop;
+		android.graphics.Path round;
 
 		void went(float px, float py) {
 			if (tn == tx.length) {
@@ -1171,8 +1174,11 @@ final class KeyboardView extends View {
 		}
 		for (Finger f : fingers.values())
 			if (f.draws && !f.done) trace(c, f);
+			else if (f.loop != null) looping(c, f, lv);
 			else if (f.pick != null) drawPick(c, f);
-			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && value(f, lv) != null) {
+			else if (
+				bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && f.loop == null && value(f, lv) != null
+			) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
 					x = Math.max(w / 2 + 2 * dp, Math.min(getWidth() - w / 2 - 2 * dp, r.centerX())),
@@ -1198,6 +1204,8 @@ final class KeyboardView extends View {
 		box(k, r);
 		String v = value(k, lv),
 			other = instead(k);
+		// The finger stays on it: its line and its letter are shown, not a key pressed.
+		if (Loops.draws(v)) hit = false;
 		// A key that changes with the layer takes the sign of what it does there.
 		int kind = other == null ? k.kind : Layers.kind(other);
 		boolean isDead = Layout.isDead(v);
@@ -1967,6 +1975,10 @@ final class KeyboardView extends View {
 			if (code.equals(lit)) way(c, k, r, spot[0], spot[1]);
 		}
 		String v = value(k, lv);
+		if (Loops.draws(v)) {
+			loops(c, r, v, lv, ink, quiet);
+			return;
+		}
 		// What is drawn takes the place of what says to draw.
 		boolean drawn = Pen.draws(v);
 		if (v == null || (drawn && inked())) return;
@@ -2277,6 +2289,13 @@ final class KeyboardView extends View {
 				host.value(value(f.key, level()));
 				ink.begin(x, y);
 			}
+			if (Loops.draws(value(f.key, level()))) {
+				RectF r = new RectF();
+				box(f.key, r);
+				f.loop = new Loop(r.centerX(), r.centerY(), rest(r), x, y);
+				f.round = new android.graphics.Path();
+				f.round.moveTo(x, y);
+			}
 		}
 		if (drawable && big() == null && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
 			f.tx = new float[TRACE];
@@ -2557,6 +2576,7 @@ final class KeyboardView extends View {
 		if (f.stroke != null && f.pick == null) {
 			f.stroke.to(x, y);
 			if (f.inks) ink.to(x, y);
+			if (f.loop != null) loop(f, x, y);
 			if (f.stroke.left() && f.hold != null) hand.removeCallbacks(f.hold);
 		} else if (f.pick != null) f.at = Math.max(
 			0,
@@ -2583,6 +2603,7 @@ final class KeyboardView extends View {
 			for (int h = 0; h < e.getHistorySize(); h++) {
 				f.stroke.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
 				if (f.inks) ink.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+				if (f.loop != null) loop(f, e.getHistoricalX(at, h), e.getHistoricalY(at, h));
 			}
 			return false;
 		}
@@ -2644,6 +2665,88 @@ final class KeyboardView extends View {
 	void dry() {
 		if (ink != null) ink.dry();
 		invalidate();
+	}
+
+	// ----- Loops around a circle -----
+
+	/** The letter the training asks for, whose loop is drawn; null elsewhere. */
+	private String asked;
+
+	void ask(String letter) {
+		asked = letter;
+		recorded.clear();
+		invalidate();
+	}
+
+	/** The radius of the circle where the finger rests. */
+	private float rest(RectF r) {
+		return (Math.min(r.width(), r.height()) / 2) * (prefs().getInt(Loop.REST, Loop.REST_USUAL) / 100f);
+	}
+
+	private LoopFace face(RectF r) {
+		return new LoopFace(r.centerX(), r.centerY(), Math.min(r.width(), r.height()) / 2, rest(r));
+	}
+
+	private LoopFace.Pen pen(final Canvas c) {
+		return new LoopFace.Pen() {
+			public void text(String s, float x, float y, float size, int color, boolean bold) {
+				KeyboardView.this.text(c, s, x, y, size, 2 * size, color, bold);
+			}
+		};
+	}
+
+	/** Follows the finger; each loop that ends writes at once, while the finger goes on. */
+	private void loop(Finger f, float x, float y) {
+		int[] ended = f.loop.to(x, y);
+		f.round.lineTo(x, y);
+		if (ended.length == 0) return;
+		f.round.rewind();
+		f.round.moveTo(x, y);
+		// The key of the signs is let go by the first of them: each asks for the layer anew.
+		for (int i : ended) host.value(Loops.ended(value(f.key, level()), i));
+	}
+
+	/** The circle, its letters, and the loop to learn. */
+	private void loops(Canvas c, RectF r, String v, int lv, int ink, int quiet) {
+		LoopFace face = face(r);
+		face.lines(c, p, Palette.clear(quiet, FAINT), dp);
+		boolean big = capitals && lv == 0;
+		face.letters(v, big, scale, ink, quiet, pen(c));
+		int loop = asked == null || lv > 1 ? Loop.NONE : Loops.of(asked);
+		if (loop == Loop.NONE) return;
+		p.setColor(colors.mark);
+		p.setStrokeWidth(3 * dp);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeCap(Paint.Cap.ROUND);
+		c.drawPath(face.way(loop), p);
+		p.setStyle(Paint.Style.FILL);
+		face.chosen(c, p, v, loop, big, colors.mark, colors.key, 2 * dp, pen(c));
+	}
+
+	/** What the lines between the sides keep of their color. */
+	private static final int FAINT = 90;
+
+	/** The line of a finger and the letter it would write now. */
+	private void looping(Canvas c, Finger f, int lv) {
+		RectF r = new RectF();
+		box(f.key, r);
+		pen();
+		p.setColor(Palette.clear(colors.mark, SEEN));
+		c.drawPath(f.round, p);
+		p.setStyle(Paint.Style.FILL);
+		String v = value(f.key, lv);
+		int loop = f.loop.now();
+		if (loop != Loop.NONE && Loops.draws(v)) face(r).chosen(
+			c,
+			p,
+			v,
+			loop,
+			capitals && lv == 0,
+			colors.mark,
+			colors.key,
+			2 * dp,
+			pen(c)
+		);
 	}
 
 	/** Round lines as wide as a finger draws them. */
@@ -2723,6 +2826,10 @@ final class KeyboardView extends View {
 				}
 			case Board.CHAR: {
 				if (f.stroke != null) {
+					if (f.loop != null) {
+						if (f.loop.ends()) host.value(Loops.lifted(value(f.key, level())));
+						break;
+					}
 					if (f.inks) {
 						host.value(value(f.key, level()) + ink.points());
 						break;

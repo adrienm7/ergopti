@@ -1,4 +1,4 @@
-# Morse, braille, drawn letters, one button, chords
+# Morse, braille, drawn letters, loops, one button, chords
 
 Boards whose keys are only a part of a letter. Each is chosen in the list of layouts; until then nothing of it is
 loaded. The board gives signals (`signal` in its file), and one class of the application makes letters of them
@@ -45,6 +45,30 @@ and Enter do. The key `#` makes the area read digits. Nothing drawn is kept or s
 - After Backspace, the same drawing is not read as the same letter again.
 - A capital comes from Shift. « é » can be drawn; it and four other accented letters have a key.
 
+## Loops around a circle
+
+The finger rests in a circle, leaves it by one of six sides, turns or not, and comes back: one letter (`Loop.java`,
+`Loops.java`). It may stay down, so a word is one line. The letter shows in the circle before the finger is back.
+
+- **What a loop is**: its side and how many sides it turns, up to three either way; the way between does not count. More
+  than three writes nothing, and so does a finger lifted outside: that is how to give up a letter.
+- **Why six sides**: the same search with four to eight of them (`loops.cjs`). The mistakes are those of the angle, for a
+  finger that aims at the middle of a side.
+
+  | Sides                      | Four | Five |  Six | Seven | Eight |
+  | -------------------------- | ---: | ---: | ---: | ----: | ----: |
+  | Mean turn                  |  91° |  57° |  39° |   28° |   20° |
+  | Mistakes in 100 letters    | 0.01 | 0.15 | 1.01 |  3.26 |  7.12 |
+  | Cost of a letter, in model |  397 |  347 |  316 |   315 |   327 |
+
+- **Where the letters are**: « a », « e », « i », « n », « s » and « t » go straight out and back. The others are placed so
+  that the finger bends little from one letter to the next.
+- The speed of a finger there is a guess of ours (9 cm a second): the costs rank arrangements and are no speed of writing.
+- After the key of the signs, the loops write digits and signs. A letter of the same line can follow.
+- Lifting the finger writes a space only when asked for (`loopSpace`, off): who lifts it to think would cut the word.
+- The circle takes 30 % of the area (`loopRest`, 20 to 45 %).
+- The training draws the loop of each letter.
+
 ## One button
 
 For who can press one button only (`Scan.java`): the row of suggestions then each row of keys light up in turn, a press
@@ -66,8 +90,8 @@ stenography are not there: one chord is one letter.
 
 ## Not known yet
 
-- No one who writes Morse or braille every day, or with a switch, has tried them, and no finger drew letters on a real
-  phone yet.
+- No one who writes Morse or braille every day, or with a switch, has tried them, and no finger drew letters or
+  loops on a real phone yet.
 - TalkBack has a braille keyboard of its own. While it explores by touch it keeps the fingers for itself, so this
   board is for who writes braille without it.
 - Contracted braille and the English code are not there.

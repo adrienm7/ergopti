@@ -678,6 +678,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-loops",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/loops.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-morse",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/morse.json"],
 			"version": 1

@@ -1,0 +1,65 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-loops",
+	"name": "Boucles autour d’un cercle",
+	"hint": "Sortir du cercle, tourner, revenir : un mot s’écrit sans lever le doigt",
+	"languages": ["fr", "en"],
+	"columns": 4.5,
+	"rows": 4.4,
+	"row": 66,
+	"most": 80,
+	"way": "loops",
+	"keys": [
+		{
+			"signal": "@",
+			"x": 0,
+			"y": 0,
+			"w": 3.5,
+			"h": 3.4,
+			"shape": "disc",
+			"other": "%"
+		},
+		{
+			"does": "back",
+			"x": 3.5,
+			"y": 0,
+			"w": 1,
+			"h": 1.1
+		},
+		{
+			"does": "alt",
+			"x": 3.5,
+			"y": 1.1,
+			"w": 1,
+			"h": 1.1
+		},
+		{
+			"does": "shift",
+			"x": 3.5,
+			"y": 2.2,
+			"w": 1,
+			"h": 1.1
+		},
+		{
+			"does": "star",
+			"x": 0,
+			"y": 3.4,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 1,
+			"y": 3.4,
+			"w": 2.5,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 3.5,
+			"y": 3.3,
+			"w": 1,
+			"h": 1.1
+		}
+	]
+}

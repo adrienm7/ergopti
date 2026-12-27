@@ -163,6 +163,37 @@
 				]
 			},
 			{
+				"title": "Boucles autour d’un cercle",
+				"help": "Le doigt sort du cercle, tourne et revient : une lettre. Il peut rester posé d’une lettre à l’autre.",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-loops"]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "loopSpace",
+						"label": "Lever le doigt écrit une espace",
+						"help": "Après au moins une lettre, quand le doigt est revenu dans le cercle",
+						"default": false,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slider",
+						"id": "loopRest",
+						"label": "Taille du cercle",
+						"help": "Plus grand, il se retrouve sans regarder ; plus petit, les boucles sont plus courtes",
+						"unit": " %",
+						"default": 30,
+						"min": 20,
+						"max": 45,
+						"step": 1,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
 				"title": "Balayage",
 				"help": "Un appui n’importe où sur les touches, ou une touche d’un clavier ou d’un contacteur, choisit ce qui est allumé.",
 				"when": {
