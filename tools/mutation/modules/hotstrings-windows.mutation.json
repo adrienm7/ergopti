@@ -1453,14 +1453,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "if !(FilePath is String) || FilePath == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "An early way out: the existence test below refuses an empty path with an error and the catch gives the same answer, tried. No caller gives a bare name."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "if !(Source is Map) || !(Source.Get(\"admitted\", false) is Integer)",
 			"original": "false",
 			"replacement": "true",
@@ -1487,13 +1479,6 @@
 			"replacement": "true",
 			"occurrence": 1,
 			"reason": "The answer for a key that is missing: the second reading on the line has its own default, which refuses. Tried without the key."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "SourcePath := Source.Get(\"path\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The answer for a key that is missing: neither text is the path of the file that is saved, tried without the key."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1780,33 +1765,11 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "Triple := SubStr(Raw, 1, 3)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "Triple := SubStr(Raw, 1, 3)",
-			"original": "3",
-			"replacement": "4",
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
 			"source": "return Triple == Chr(34) . Chr(34) . Chr(34)",
 			"original": "34",
 			"replacement": "35",
 			"occurrence": 1,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "return Triple == Chr(34) . Chr(34) . Chr(34)",
-			"original": "34",
-			"replacement": "35",
-			"occurrence": 2,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+			"reason": "A value never starts with #, since the comment is taken off before; and the texts between \"\"\" that lose the shortcut still start and end with a quote, which TOML_LiteralKind calls a text at any length (read up to 1000000 characters)."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1814,39 +1777,7 @@
 			"original": "34",
 			"replacement": "35",
 			"occurrence": 3,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
-			"original": "39",
-			"replacement": "40",
-			"occurrence": 1,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
-			"original": "39",
-			"replacement": "40",
-			"occurrence": 2,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
-			"original": "39",
-			"replacement": "40",
-			"occurrence": 3,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+			"reason": "\"\"# is an empty text followed by a comment, taken off before; and the texts between \"\"\" that lose the shortcut still start and end with a quote, which TOML_LiteralKind calls a text at any length (read up to 1000000 characters)."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1861,13 +1792,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The answer for a key that is missing: neither number is written as a text."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| (Cache[\"source\"] is Map && Cache[\"source\"].Get(\"path\", 0) == FilePath)) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The answer for a key that is missing: neither number is the path of a file."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1910,22 +1834,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The answer for a key that is missing: no number is a Map."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "&& Owner[\"configured_key\"] != \"\" && ConfiguredPath is String && ConfiguredPath != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "Only two empty texts could agree, and the other half of the test refuses them: each was tried empty."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "&& Owner[\"configured_key\"] != \"\" && ConfiguredPath is String && ConfiguredPath != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "Only two empty texts could agree, and the other half of the test refuses them: each was tried empty."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
@@ -1980,22 +1888,6 @@
 			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
 			"original": "||",
 			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
-			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
 		},
