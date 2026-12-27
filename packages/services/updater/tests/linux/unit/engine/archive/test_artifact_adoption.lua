@@ -279,6 +279,7 @@ helpers.describe("Native artifact commit", function()
 			end
 			world.timer.ack()
 			helpers.assert_eq(#world.delivered, 0)
+			world.factory.cancel_transfer(world.brand)
 			helpers.assert_eq(world.factory.transfer_settled(world.brand), false)
 			helpers.assert_eq(world.factory.artifact_settled(world.brand), false)
 			helpers.assert_nil(world.calls.cleanup)

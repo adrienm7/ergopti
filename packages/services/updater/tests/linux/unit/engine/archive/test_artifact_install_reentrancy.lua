@@ -40,6 +40,21 @@ helpers.describe("Installation admission reentrancy", function()
 		end)
 	end)
 
+	helpers.it("consults no execution once finishing or canceled", function()
+		for _, stop in ipairs({ function(world) finish(world, true) end,
+			function(world) world.factory.cancel_transfer(world.brand) end }) do
+			installing(function(world)
+				feed(world)
+				stop(world)
+				local asked = 0
+				world.execution = nil
+				world.on.admit = function() asked = asked + 1; return true end
+				helpers.assert_eq(world.factory.install_current(world.token), false)
+				helpers.assert_eq(asked, 0)
+			end)
+		end
+	end)
+
 	helpers.it("keeps the budget policy it first captured", function()
 		installing(function(world)
 			finish(world, true)
@@ -97,6 +112,23 @@ helpers.describe("Reader child reentrancy", function()
 			helpers.assert_eq(world.child.cancels, 1)
 			operation:cancel()
 			helpers.assert_eq(world.child.cancels, 1)
+		end)
+	end)
+
+end)
+
+helpers.describe("Installation finish reentrancy", function()
+	helpers.it("disposes nothing while a reader child is still being acquired", function()
+		installing(function(world)
+			local inside
+			world.on.feed = function()
+				finish(world, false)
+				inside = { #world.finished, world.calls.cleanup_with_disposition or 0 }
+				world.child = World.owner()
+				return world.child
+			end
+			feed(world)
+			helpers.assert_eq(inside, { 0, 0 })
 		end)
 	end)
 

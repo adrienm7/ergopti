@@ -9,10 +9,6 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ffi = require("ffi")
-
-pcall(ffi.cdef, "int dup(int); int dup2(int, int); int close(int); int fileno(void *);")
-
 local Installer = helpers.load_module("updater.engine.installer")
 local OPS = Installer.DEFAULT_OPS
 
@@ -20,6 +16,9 @@ local OPS = Installer.DEFAULT_OPS
 --- @return string written What reached either stream.
 --- @return any result The first result of fn.
 local function captured(fn)
+	-- Loaded here: a runner under plain Lua loads every module, and has no ffi.
+	local ffi = require("ffi")
+	pcall(ffi.cdef, "int dup(int); int dup2(int, int); int close(int); int fileno(void *);")
 	local path = os.tmpname()
 	local sink = assert(io.open(path, "w"))
 	io.stdout:flush()

@@ -132,6 +132,47 @@ helpers.describe("Adoption reentrancy", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Adoption of a withdrawn transfer", function()
+	helpers.it("waits for the hash answer of a canceled adoption", function()
+		reserved(function(world)
+			assert(world.factory.bind_checksum(world.brand, World.DIGEST))
+			Steps.stream(world)
+			Steps.seal(world, World.DIGEST)
+			world.factory.cancel_transfer(world.brand)
+			world.hash.settled = true
+			for _, listener in ipairs(world.hash.listeners) do listener() end
+			world.timer.ack()
+			helpers.assert_eq(#world.delivered, 0)
+			world.hash_request.done(World.DIGEST)
+			for _, listener in ipairs(world.hash.listeners) do listener() end
+			helpers.assert_eq(#world.delivered, 1)
+			helpers.assert_nil(world.delivered[1].path)
+		end)
+	end)
+
+	helpers.it("starts no sealing for a transfer whose phase ended", function()
+		reserved(function(world)
+			assert(world.factory.bind_checksum(world.brand, World.DIGEST))
+			Steps.stream(world)
+			world.phase = false
+			Steps.seal(world, World.DIGEST)
+			helpers.assert_nil(world.calls.seal_owned)
+		end)
+	end)
+
+	helpers.it("writes nothing of a pinned transfer once its phase ended", function()
+		World.run(nil, function(world)
+			Steps.reserve_pinned(world)
+			assert(world.lease:bind(world.ticket, { is_settled = function() return false end,
+				on_settled = function() return true end }))
+			world.phase = false
+			helpers.assert_eq(world.lease:write(world.ticket, "abc", function() end), false)
+			helpers.assert_eq(#world.writes, 0)
+		end)
+	end)
+
 	helpers.it("binds the checksum once the withdrawn phase returns", function()
 		reserved(function(world)
 			world.phase = false
