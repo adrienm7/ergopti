@@ -96,7 +96,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
 - `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction on GitHub, read and accepted: `72a1c3c897`; third batch with the rest of the lot.
-- `keyboard-macos-engine`: `aba2373e52` on GitHub; `init.lua` final, last judgment running since 06:35 (about 2 h 30). Four of seven new equivalents were false, now killed; 89 older ones with the same argument are being tried again.
 - `core-windows-b`: push running, equivalents 182 → 80 after a second reading, helpers in hand.
 - **Windows lane, to verify (`tools-maintainer-mutation`)**: `judgeStage` of `ahk-lane.cjs` may count one unstable red as a kill. Kills without a named killer are to be judged again once it is settled, in every Windows lot.
 - `ai-windows-engine`, first: `parser.ahk:872` proposes a prediction that looks empty (no-break spaces); then the unstable `test_ollama_managed_origin.ahk`.
@@ -112,6 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-macos`: `2c750f438b` on GitHub, `7c7b874e` pushing; 218 of 557 equivalents were false; complete measure running; still to answer: AI switch in `script_control.lua`.
 - `gestures-linux`: `03a84669d9` on GitHub, dev merged (`03ef5797bf`), final measure running; 209 equivalents, second reading asked; third bug (gestures switch without a TOML writer left clicks blocked).
 - `tools-build-python-a`: `d2006faf9f` on GitHub, hook green; equivalents being tried again, signing lines left. A push killed for lack of memory passes with `taskset -c 0,1 git push`.
+- `keyboard-macos-engine`: `aba2373e52` on GitHub; 32 of 89 older equivalents were false: 17 tests, 15 through four missing guards of `init.lua` around a quit (`cdecd846e6`, local, pushed next; no production path found today). Last judgment started again at about 07:00 on that code, 2 h to 2 h 30.
 
 ## Branches
 
