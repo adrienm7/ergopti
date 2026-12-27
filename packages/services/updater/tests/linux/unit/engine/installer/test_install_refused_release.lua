@@ -88,6 +88,9 @@ helpers.describe("refused install release", function()
 		helpers.assert_eq(heard, 1)
 	end)
 
+end)
+
+helpers.describe("refused install release that is canceled or unknown", function()
 	helpers.it("(install-release-cancel) sees a silent settlement when canceled", function()
 		local h = refused()
 		h.done({ ok = true })
