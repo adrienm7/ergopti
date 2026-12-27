@@ -106,6 +106,13 @@ public final class WordService {
 		return engine.suggest(context(before), strength, count: max).map { written($0.text, before) }
 	}
 
+	/// The word the user types most among those that go on with the one that ends a text, in its capitals; or nil.
+	func learned(from before: String) -> String? {
+		let typed = context(before).typed
+		guard let lower = letters.toLower(typed), let word = user.usual(from: lower) else { return nil }
+		return written(String(decoding: letters.write(word, letters.shape(typed)), as: UTF16.self), before)
+	}
+
 	/// What the word that ends a text could have been, right or not.
 	public func alternatives(_ before: String, max: Int) -> [String] {
 		max > 0 ? engine.alternatives(context(before), count: max).map { written($0, before) } : []

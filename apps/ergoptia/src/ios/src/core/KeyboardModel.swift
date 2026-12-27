@@ -76,6 +76,8 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
+		typist.options.offersNext = settings.flag("learnNext")
+		typist.options.taker = settings.choice("learnTake")
 		typist.options.sums = settings.flag("sums")
 		typist.options.recases = settings.flag("shiftCase")
 	}

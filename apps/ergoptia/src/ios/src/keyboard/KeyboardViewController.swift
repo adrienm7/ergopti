@@ -40,6 +40,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private var pageView: UIView?
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
+	/// The bar begins and ends where the keys do.
+	private var barEdges: [NSLayoutConstraint] = []
 	private var settingsDate: Date?
 	private var likely: [String: Float] = [:]
 	private var emojis: Emojis?
@@ -143,8 +145,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		for part in [bar!, keys!] {
 			part.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(part)
-			part.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor).isActive = true
-			part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor).isActive = true
+			let edges = [
+				part.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+				part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
+			]
+			NSLayoutConstraint.activate(edges)
+			if part === bar { barEdges = edges }
 		}
 		height = view.heightAnchor.constraint(equalToConstant: look.barHeight + keys.idealHeight)
 		// The system holds its own height for an instant while the keyboard appears.
@@ -171,7 +177,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
-		do { try Store.save(learned: words.learned) } catch { Store.log.error("learned words not kept: \(error)") }
+		do {
+			// The user may have asked to forget them while this keyboard was open.
+			guard try Store.settings(Store.catalog()).forgotten == model.settings.forgotten else { return }
+			try Store.save(learned: words.learned)
+		} catch { Store.log.error("learned words not kept: \(error)") }
 	}
 
 	override func viewWillLayoutSubviews() {
@@ -253,6 +263,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func fitHeight() {
 		keysHeight.constant = keys.idealHeight
 		height.constant = keys.look.barHeight + keys.idealHeight
+		placeBar()
+	}
+
+	private func placeBar() {
+		let isPage = model.page == .emojis || model.page == .clips
+		let width = view.bounds.inset(by: view.safeAreaInsets).width
+		let area = KeysRoom(model.settings, isWhole: isPage || model.page == .numbers).frame(width: width, height: 0)
+		// The bar leaves a margin of its own before its first and its last button.
+		let inset = keys.look.space / 2 - TipsBar.inset
+		barEdges[0].constant = area.minX + inset
+		barEdges[1].constant = area.maxX - width - inset
 	}
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.

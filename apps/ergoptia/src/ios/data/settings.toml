@@ -7,7 +7,9 @@
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
-# needs = ["full_access"] says what iOS allows only then.
+# needs = ["full_access"] says what iOS allows only then. A row of type
+# « action » is a button: restores = the settings it puts back, and without
+# them it forgets the words learned.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -38,11 +40,16 @@ title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
 	{ id = "height" },
+	{ id = "width" },
+	{ id = "hand" },
+	{ id = "side" },
+	{ id = "below" },
 	{ id = "space" },
 	{ id = "lines" },
 	{ id = "barHeight" },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
+	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
 ]
 
 [[pages]]
@@ -108,6 +115,9 @@ rows = [
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
+	{ id = "learnNext" },
+	{ id = "learnTake" },
+	{ id = "slot:forget", type = "action", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 
 [[pages]]
@@ -172,10 +182,7 @@ tipKey = "the ways to show the key that writes an offer"
 tipPlace = "the place of a single offer"
 tipAsKeys = "corners of the offers apart from those of the keys"
 tipRound = "see tipAsKeys"
-learnNext = "the next word is offered without a switch"
-learnTake = "taking an offer with the star or Space"
 "slot:learned" = "the list of the words learned"
-"slot:forget" = "forgetting them"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
 "slot:addresses" = "see mailLearn"
@@ -185,12 +192,7 @@ clipStyle = "the ways to show them"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"
-width = "a keyboard narrower than the screen"
-hand = "see width"
 "slot:between" = "the space between the hands"
-side = "the margin at both sides"
-below = "the margin under the keys"
-"slot:resetSize" = "putting the sizes back"
 "slot:stand" = "typing with one hand"
 "slot:accents" = "choosing the accent"
 "slot:ownColors" = "choosing every color"

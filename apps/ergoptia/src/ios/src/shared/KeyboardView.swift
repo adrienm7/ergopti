@@ -121,15 +121,20 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
-	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) }
+	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) + room.below }
+
+	private var room: KeysRoom { KeysRoom(model.settings, isWhole: model.page == .numbers) }
+
+	/// Where the keys stand in this view.
+	var area: CGRect { room.frame(width: bounds.width, height: bounds.height) }
 
 	/// The most of the screen a keyboard takes with its bar, and what it always may: a phone on its side is not high.
 	private static let screenShare: CGFloat = 0.55
 	private static let leastRoom: CGFloat = 260
 
 	private var rowHeight: CGFloat {
-		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight
-		return min(model.page == .numbers ? look.padHeight : look.keyHeight, room / CGFloat(model.board.height))
+		let most = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - room.below
+		return min(model.page == .numbers ? look.padHeight : look.keyHeight, most / CGFloat(model.board.height))
 	}
 
 	/// Draws again after the model changed.
@@ -141,22 +146,23 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Places =======
 
 	private var unit: CGSize {
-		CGSize(width: bounds.width / CGFloat(model.board.width), height: bounds.height / CGFloat(model.board.height))
+		let area = area
+		return CGSize(width: area.width / CGFloat(model.board.width), height: area.height / CGFloat(model.board.height))
 	}
 
 	private func frame(_ key: Key) -> CGRect {
-		let unit = unit
+		let (unit, area) = (unit, area)
 		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.
 		let scale = max(1, traitCollection.displayScale)
 		func snap(_ length: CGFloat) -> CGFloat { (length * scale).rounded() / scale }
-		let (left, right) = (snap(CGFloat(key.x) * unit.width), snap(CGFloat(key.x + key.width) * unit.width))
+		let (left, right) = (snap(area.minX + CGFloat(key.x) * unit.width), snap(area.minX + CGFloat(key.x + key.width) * unit.width))
 		let (top, bottom) = (snap(CGFloat(key.y) * unit.height), snap(CGFloat(key.y + key.height) * unit.height))
 		return CGRect(x: left, y: top, width: right - left, height: bottom - top)
 			.insetBy(dx: snap(look.space / 2), dy: snap(look.lines / 2))
 	}
 
 	private func position(_ point: CGPoint) -> (x: Float, y: Float) {
-		(Float(point.x / unit.width), Float(point.y / unit.height))
+		(Float((point.x - area.minX) / unit.width), Float(point.y / unit.height))
 	}
 
 	// ======= Drawing =======
@@ -427,7 +433,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Touches =======
 
 	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-		let isLent = point.x > bounds.width - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
+		let isLent = point.x > area.maxX - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
 		return isLent || super.point(inside: point, with: event)
 	}
 

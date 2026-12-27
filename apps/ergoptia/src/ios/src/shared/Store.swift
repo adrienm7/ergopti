@@ -69,8 +69,10 @@ enum Store {
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
 
 	/// When the settings changed last, so that the keyboard reads them again only then.
-	static var settingsDate: Date? {
-		try? settingsFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+	static var settingsDate: Date? { date(settingsFile) }
+
+	private static func date(_ file: URL) -> Date? {
+		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
 	// ======= Layouts =======
@@ -121,7 +123,17 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
+			learned: learned(settings))
+	}
+
+	/// The words learned, but for those the user asked to forget since they were written.
+	private static func learned(_ settings: Settings) throws -> String {
+		guard let data = try optional(learnedFile) else { return "" }
+		if let forgotten = settings.forgotten, let written = date(learnedFile), written <= forgotten {
+			try FileManager.default.removeItem(at: learnedFile)
+			return ""
+		}
+		return String(decoding: data, as: UTF8.self)
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
