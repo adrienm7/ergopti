@@ -809,9 +809,6 @@
 		"apps/ergoptia/src/macos/init.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/macos/launcher/Package.swift": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp": {
 			"hop": 1
 		},
