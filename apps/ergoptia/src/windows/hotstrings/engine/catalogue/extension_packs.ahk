@@ -355,8 +355,8 @@ HotstringExtensions_ScanReadable(Roots, &Failures := unset) {
 ; The start of every category the unreadable place held.
 _HotstringExtensions_PlaceOwner(Roots, Place) {
 	global HOTSTRING_EXTENSION_PREFIX
-	if RegExMatch(Place, "i)([^\\/]+)[\\/]hotstrings[\\/]([^\\/]+)\.toml$", &File)
-		return HOTSTRING_EXTENSION_PREFIX . File[1] . ":" . File[2] . "."
+	if RegExMatch(Place, "i)([^\\/]+)[\\/]hotstrings[\\/]([^\\/]+)\.toml$", &Found)
+		return HOTSTRING_EXTENSION_PREFIX . Found[1] . ":" . Found[2] . "."
 	for Root in Roots {
 		if Root is String && Root == Place
 			return HOTSTRING_EXTENSION_PREFIX
