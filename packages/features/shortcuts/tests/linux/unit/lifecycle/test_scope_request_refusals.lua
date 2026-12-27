@@ -235,14 +235,30 @@ end)
 
 helpers.describe("shortcut scope: a runtime change that is refused (Linux)", function()
 	helpers.it("(mutation-scope) a pair source that moved during the runtime change publishes nothing", function()
-		with_scope(function(scope, owners, _, path)
-			local asked = 0
+		with_scope(function(scope, owners, controls, path)
+			local asked, published = 0, 0
 			patch(owners.combinations, "configuration_source_matches", function(real, ...)
 				asked = asked + 1
 				if asked == 2 then return false end
 				return real(...)
 			end)
+			controls.before_publish = function(target)
+				if target == path then published = published + 1 end
+			end
 			assert_refused(scope, path, Sandbox.read_bytes(path))
+			helpers.assert_eq(published, 0)
+		end)
+	end)
+
+	helpers.it("(mutation-scope) the shortcuts are wholly stopped while the other owners change", function()
+		with_scope(function(scope, owners)
+			local first
+			patch(owners.manager, "apply_configuration", function(real, token, state)
+				first = first or { enabled = state.enabled, wrap = state.wrap, caps_word_active = state.caps_word_active }
+				return real(token, state)
+			end)
+			helpers.assert_eq({ scope.apply("recommended") }, { true, true })
+			helpers.assert_eq(first, { enabled = false, wrap = false, caps_word_active = false })
 		end)
 	end)
 
@@ -325,6 +341,13 @@ helpers.describe("shortcut scope: an undo that is refused (Linux)", function()
 			blocked = false
 			helpers.assert_eq(scope.revert(), true)
 			os.remove(path .. ".request")
+		end)
+	end)
+
+	helpers.it("(mutation-scope) an undo with nothing to undo answers no and holds nothing", function()
+		with_scope(function(scope)
+			helpers.assert_eq(scope.revert(), false)
+			helpers.assert_eq(scope.pending(), false)
 		end)
 	end)
 

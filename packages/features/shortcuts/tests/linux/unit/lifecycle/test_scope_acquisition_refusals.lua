@@ -79,6 +79,20 @@ helpers.describe("shortcut scope: an acquisition that is refused (Linux)", funct
 		end)
 	end
 
+	helpers.it("(mutation-scope) a fence nothing can identify takes no other owner", function()
+		with_scope(function(_, owners, controls, path)
+			patch(owners.combinations, "owns_delivery_fence", function() return "yes" end)
+			local taken = 0
+			patch(owners.keyboard, "acquire_configuration", function(real, token)
+				taken = taken + 1
+				return real(token)
+			end)
+			local committed, detail = scope_on(controls, path).apply("clear")
+			helpers.assert_eq({ committed, detail }, { false, REASON })
+			helpers.assert_eq(taken, 0)
+		end)
+	end)
+
 	helpers.it("(mutation-scope) a lease taken without being held is not reported as taken", function()
 		with_scope(function(_, owners, controls, path)
 			patch(owners.combinations, "acquire_configuration", function() return true end)
