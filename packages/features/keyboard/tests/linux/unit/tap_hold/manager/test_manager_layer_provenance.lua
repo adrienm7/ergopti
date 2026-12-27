@@ -45,6 +45,15 @@ local function metatable_on(target)
 	end
 end
 
+--- Another metatable that answers as the first one did.
+local function same_metatable_on(target)
+	return function()
+		local kept = getmetatable(target)
+		setmetatable(target, { __index = kept.__index })
+		return function() setmetatable(target, kept) end
+	end
+end
+
 --- The ports a layer is read through, each replaced in turn.
 local function port_changes()
 	local changes = {}
@@ -163,6 +172,8 @@ local function observed_cases()
 				local function reserves() return manager.capture_collision_inventory() ~= nil end
 				local changes = {
 					{ "engine metatable", metatable_on(engine) },
+					{ "a copy of the engine metatable", same_metatable_on(engine) },
+					{ "a copy of the base metatable", same_metatable_on(base) },
 					{ "engine index", function() return replace(getmetatable(engine), "__index", function() end) end },
 					{ "base metatable", metatable_on(base) },
 					{ "base index", function() return replace(getmetatable(base), "__index", function() end) end },
@@ -218,6 +229,30 @@ local function idle_cases()
 				helpers.assert_eq({ name, ok, seen }, { name, true, false })
 				helpers.assert_eq(reserves(), true, "after " .. name)
 			end
+		end)
+	end)
+
+	helpers.it("reserves nothing over an engine whose metatable is gone", function()
+		local own = observation()
+		World.session({ config = CHORDS_OFF, observation = function() return own.answer end, before_manager = function(_, world)
+			world.engine = function(new, options)
+				return setmetatable(new(options), { __index = package.loaded["tap_hold.engine.engine"] })
+			end
+		end }, function(s)
+			helpers.assert_true(s.manager.capture_collision_inventory() ~= nil)
+			setmetatable(s.engine, nil)
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_nil(s.manager.capture_collision_inventory())
+			setmetatable(s.engine, { __index = package.loaded["tap_hold.engine.engine"] })
+		end)
+	end)
+
+	helpers.it("reserves no layer key under an engine that joins pairs", function()
+		local own = observation()
+		World.session({ config = PAIR, nav_fixture = true, observation = function() return own.answer end }, function(s, world)
+			helpers.assert_true(world.pair ~= nil and next(s.manager.nav_layer()) ~= nil, "pairs over a bound layer")
+			helpers.assert_nil(s.manager.capture_collision_inventory())
 		end)
 	end)
 

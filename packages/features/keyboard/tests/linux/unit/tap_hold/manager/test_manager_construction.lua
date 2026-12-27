@@ -172,6 +172,13 @@ local function refusal_cases()
 		if not ok then error(why, 0) end
 	end)
 
+	helpers.it("answers that the tap-holds are on before any file is read", function()
+		World.session({}, function()
+			local fresh = helpers.fresh_module("tap_hold.engine.manager")
+			helpers.assert_eq({ fresh.is_enabled(), fresh.is_initialized(), fresh.is_active() }, { true, false, false })
+		end)
+	end)
+
 	helpers.it("offers only the action names that are names", function()
 		World.session({ action_names = { "copy", "", 3, "none", false } }, function(s)
 			local listed = {}
