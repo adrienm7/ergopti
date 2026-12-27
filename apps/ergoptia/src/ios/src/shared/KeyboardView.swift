@@ -98,7 +98,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) }
 
-	private var rowHeight: CGFloat { model.page == .numbers ? look.padHeight : look.keyHeight }
+	/// The most of the screen a keyboard takes with its bar, and what it always may: a phone on its side is not high.
+	private static let screenShare: CGFloat = 0.55
+	private static let leastRoom: CGFloat = 260
+
+	private var rowHeight: CGFloat {
+		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight
+		return min(model.page == .numbers ? look.padHeight : look.keyHeight, room / CGFloat(model.board.height))
+	}
 
 	/// Draws again after the model changed.
 	func refresh() {

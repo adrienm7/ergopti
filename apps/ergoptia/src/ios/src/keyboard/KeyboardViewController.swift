@@ -168,6 +168,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			model.setWide(isWide)
 			changed()
 		}
+		fitHeight()
 	}
 
 	private var wasWide = false
@@ -228,9 +229,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		placeWords()
 		keys.refresh()
 		showPage()
-		keysHeight.constant = keys.idealHeight
-		height.constant = look.barHeight + keys.idealHeight
+		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
+	}
+
+	/// The keys, then the keyboard, as high as the settings and the screen as it is held let them be.
+	private func fitHeight() {
+		keysHeight.constant = keys.idealHeight
+		height.constant = keys.look.barHeight + keys.idealHeight
 	}
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.

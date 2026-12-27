@@ -5,6 +5,8 @@ import SwiftUI
 
 /// One page of settings, drawn from its description: a new row of data/settings.toml needs no code here.
 struct SettingsPageView: View {
+	private static let longestInMenu = 24
+
 	let page: SettingsCatalog.Page
 	@EnvironmentObject private var model: AppModel
 
@@ -28,8 +30,11 @@ struct SettingsPageView: View {
 		case .switch:
 			Toggle(row.label, isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) }))
 		case .choice:
-			Picker(row.label, selection: .init(get: { model.settings[row.id] }, set: { model.settings[row.id] = $0 })) {
-				ForEach(Array(zip(row.values ?? [], row.names ?? [])), id: \.0) { value, name in Text(name).tag(value) }
+			// A menu cuts long names in its row: those get a page, where each is read whole.
+			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
+				picker(row).pickerStyle(.navigationLink)
+			} else {
+				picker(row).pickerStyle(.menu)
 			}
 		case .slider:
 			VStack(alignment: .leading) {
@@ -43,6 +48,12 @@ struct SettingsPageView: View {
 				TextField(row.label, text: text(row)).autocorrectionDisabled().textInputAutocapitalization(.never)
 					.multilineTextAlignment(.trailing)
 			}
+		}
+	}
+
+	private func picker(_ row: SettingsCatalog.Row) -> some View {
+		Picker(row.label, selection: .init(get: { model.settings[row.id] }, set: { model.settings[row.id] = $0 })) {
+			ForEach(Array(zip(row.values ?? [], row.names ?? [])), id: \.0) { value, name in Text(name).tag(value) }
 		}
 	}
 
