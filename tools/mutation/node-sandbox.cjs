@@ -93,8 +93,21 @@ function openModules(source, root) {
 	fs.rmSync(own, { force: true, recursive: true });
 	if (!fs.existsSync(real)) return;
 	fs.mkdirSync(path.join(own, CACHE), { recursive: true });
-	for (const name of fs.readdirSync(real))
-		if (name !== CACHE) fs.symlinkSync(path.join(real, name), path.join(own, name));
+	for (const name of fs.readdirSync(real)) if (name !== CACHE) linkPackage(real, own, name);
+}
+
+/**
+ * Links one entry of the packages. A scope gets a folder of its own: what a
+ * mutant removes or writes in a linked scope would be the checkout's packages.
+ */
+function linkPackage(real, own, name) {
+	const from = path.join(real, name);
+	const to = path.join(own, name);
+	if (!name.startsWith('@')) return fs.symlinkSync(from, to);
+	fs.mkdirSync(to);
+	for (const inside of fs.readdirSync(from))
+		fs.symlinkSync(path.join(from, inside), path.join(to, inside));
+	return undefined;
 }
 
 /** Ends what an ended check left in its group. */
