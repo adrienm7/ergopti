@@ -7,6 +7,11 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.check.test_manager_b_settings",
+	"tests.unit.updater.engine.check.test_manager_b_requests",
+	"tests.unit.updater.engine.check.test_manager_b_pathname",
+	"tests.unit.updater.engine.check.test_manager_b_native_edges",
+	"tests.unit.updater.engine.check.test_manager_b_disposal",
 	"tests.unit.updater.engine.check.test_appimage_queued_swap",
 	"tests.unit.updater.engine.check.test_manager_b_schedule",
 	"tests.unit.updater.engine.check.test_manager_b_allocation",
