@@ -42,6 +42,7 @@ class CompileCase(OwnedCase):
         self.ready = False
         self.project_recipe = lambda label: "name: Model_%s\n" % label
         self.lipo = {}
+        self.sinks = []
         self.missing = None
         self.projection = SimpleNamespace(
             pins={
