@@ -436,6 +436,23 @@ _WKA_RestartForgetsTheLastMove(Rig) {
 Test("keep-awake: a new session forgets where the previous one left the pointer",
 	_WKA_With.Bind(_WKA_RestartForgetsTheLastMove))
 
+; A screen left of the primary one has negative coordinates: -1 is a position.
+_WKA_UserMoveFromMinusOne(Rig) {
+	global ActivitySimulation
+	SimulateActivity(true)
+	Rig.X := -1, Rig.Y := -1
+	_WKA_Running(Rig)
+	Rig.Draws := [0, 0]
+	SimulateActivity()
+	Rig.X := 900
+	Rig.Events := []
+	SimulateActivity()
+	AssertFalse(ActivitySimulation, "the user's move ends the session")
+	AssertFalse(InStr(Rig.Text(), "move "), "the pointer is not pulled back: " . Rig.Text())
+}
+Test("keep-awake: a user move is seen after a jitter that landed on -1 (keepawake-minus-one-position)",
+	_WKA_With.Bind(_WKA_UserMoveFromMinusOne))
+
 _WKA_Return(Rig) {
 	AwakeReturnToOrigin()
 	AssertEqual("", Rig.Text())
