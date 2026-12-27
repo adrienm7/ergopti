@@ -226,3 +226,25 @@ test('a lane without a test file is refused', { skip }, async () => {
 		/the python lane selects no test file/
 	);
 });
+
+test('a disposed server ends even when its signal is lost', { skip }, () =>
+	withLane(MODULE, async ({ lane }) => {
+		// Python defers a signal that lands just before it blocks on its input,
+		// which the lane then holds open: the server never ends.
+		const children = [...lane.servers.values()].map(({ child }) => child);
+		assert.ok(children.length > 0);
+		const signals = children.map((child) => child.kill.bind(child));
+		for (const child of children) child.kill = () => true;
+		const ended = children.map((child) => new Promise((resolve) => child.once('exit', resolve)));
+		let timer;
+		try {
+			lane.dispose();
+			const late = new Promise((resolve) => (timer = setTimeout(resolve, 15000, 'still running')));
+			assert.notEqual(await Promise.race([Promise.all(ended), late]), 'still running');
+		} finally {
+			clearTimeout(timer);
+			for (const [index, child] of children.entries())
+				if (child.exitCode === null) signals[index]('SIGKILL');
+		}
+	})
+);
