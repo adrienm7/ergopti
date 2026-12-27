@@ -130,7 +130,7 @@ The web measure tool does not depend on the node lane repair: measured on 2026-1
 | `keyboard_map/words.js`        |     199 |    97.0 % |                                                                                    6 |
 | `keyboard_map/list.js`         |     163 |     100 % |                                                                                    0 |
 | `layout_editor/editor_view.js` |      56 |     100 % |                                                                                    0 |
-| `layout_editor/editor_page.js` |    5638 | under way | at 06:35: 890 judged (to line 1264), 338 alive before the newest tests are re-judged |
+| `layout_editor/editor_page.js` |    5638 | under way | at 05:30: 890 judged (to line 1264), 338 alive before the newest tests are re-judged |
 
 A second round of tests was measured at 03:25; of what stays alive, these look equivalent (one since
 fixed) and wait for a second reader: `home_row/script.js` 225 (`state.reason` to true: the reason is text or
