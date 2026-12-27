@@ -10,7 +10,8 @@ A sequence is a line of code points in hexadecimal, joined by « - », without t
 selector: `1f469-200d-1f680`. A file is named the same way.
 
 The fonts hold bitmaps (CBDT), the one form every Android the keyboard accepts can draw:
-COLR version 1 asks for Android 13. It needs `pip install fonttools==4.69.1 uharfbuzz==0.57.0`.
+COLR version 1 asks for Android 13. It needs the Python packages fonttools 4.69.1 and
+uharfbuzz 0.57.0.
 """
 
 from pathlib import Path
