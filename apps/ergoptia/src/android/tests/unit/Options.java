@@ -184,7 +184,12 @@ public abstract class Options extends Bench {
 			if (was != at) Assert.assertNotEquals(where + " is not kept", before, p.getAll());
 			// One further than the slider goes is refused: both say the same range.
 			for (Map.Entry<String, ?> x : p.getAll().entrySet())
-				if (x.getValue() instanceof Integer && !x.getValue().equals(before.get(x.getKey()))) Assert.assertFalse(
+				// A slider of the theme editor stores a color, which has no end.
+				if (
+					x.getValue() instanceof Integer &&
+					!x.getValue().equals(before.get(x.getKey())) &&
+					!Arrays.asList(ThemeEditor.KEYS).contains(x.getKey())
+				) Assert.assertFalse(
 					where + " goes further in Known: " + x,
 					Known.takes(x.getKey(), (Integer) x.getValue() + (at == 0 ? -1 : 1))
 				);

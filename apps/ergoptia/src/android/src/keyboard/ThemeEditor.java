@@ -17,8 +17,8 @@ import java.util.Locale;
 final class ThemeEditor {
 
 	/** The parts of the keyboard, with the setting of each. */
+	static final String[] KEYS = { Palette.TOP, "cBack", "cKey", "cText", "cHot" };
 	private static final String[] PARTS = { "Haut", "Bas", "Touches", "Lettres", "Accent" },
-		KEYS = { Palette.TOP, "cBack", "cKey", "cText", "cHot" },
 		SAYS = {
 			"Le fond, au-dessus des touches",
 			"Le fond, sous les touches",
