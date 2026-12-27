@@ -121,6 +121,11 @@ on each (median; 95th 2.3 ms, worst 7.0 ms), and the keyboard hidden for 20 seco
 shown and 36 MiB just after it hides. The emulator draws without a graphics processor, so the whole time of a frame (about
 60 ms there) says nothing of a phone.
 
+`tools/measure-opening.cjs` times the first opening there. On 2026-12-27 the main thread took 121 ms after an install and
+58 ms after a restart on Android 14, 105 and 60 ms on Android 8 (medians). The words were ready 0.8 s after an install, which
+unpacks and prepares them once, and under 0.1 s after a restart. The emojis took 0.1 to 0.4 s of another thread at each
+start; they are now read at the first word that may name one.
+
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
 it fails when the keyboard no longer does what a caption of the site says.

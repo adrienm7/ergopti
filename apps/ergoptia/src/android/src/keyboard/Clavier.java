@@ -88,13 +88,18 @@ public class Clavier
 	@Override
 	public void onCreate() {
 		Opening.begins(Opening.CREATED);
+		Opening.begins(Opening.WINDOW);
 		setTheme(R.style.App);
 		super.onCreate();
 		own(getWindow().getWindow());
+		Opening.ends(Opening.WINDOW);
+		Opening.begins(Opening.SETTINGS);
 		Known.mend(this);
+		Opening.ends(Opening.SETTINGS);
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
-		readEmojis();
+		emojiUses = new EmojiUses(Store.prefs(this));
+		Opening.begins(Opening.CLIPS);
 		clips = Clips.starting(this, this);
 		typed = new Typed(this);
 		clips.then = new Runnable() {
@@ -102,6 +107,7 @@ public class Clavier
 				captured();
 			}
 		};
+		Opening.ends(Opening.CLIPS);
 		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
@@ -153,7 +159,6 @@ public class Clavier
 		if (!spared) return;
 		spared = false;
 		drawing.refresh(false);
-		readEmojis();
 	}
 
 	@Override
@@ -1832,10 +1837,17 @@ public class Clavier
 		if (guesses && !w.isEmpty()) names(l, first);
 		int behind = Math.min(l.size(), first + AHEAD);
 		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
-		if (guesses && emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
+		String named = Learned.last(b.trim());
+		boolean pictured =
+			guesses &&
+			(!w.isEmpty() || next) &&
+			named.length() >= Emoji.SHORTEST &&
+			Store.prefs(this).getBoolean(EMOJI_TIPS, true);
+		if (pictured && emojis == null) readEmojis();
+		else if (pictured) {
 			final boolean apart = !w.isEmpty();
 			int at = Math.min(l.size(), first + AHEAD);
-			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, 2))
+			for (final Emoji e : emojis.named(named, emojiUses, 2))
 				if (!offered(l, e.text)) l.add(
 					at++,
 					new Tip("", e.text, null) {
@@ -2035,14 +2047,33 @@ public class Clavier
 	private volatile Emoji.Catalog emojis;
 	private EmojiUses emojiUses;
 
+	/** Whether a thread reads them now. */
+	private boolean emojisCome;
+
+	/**
+	 * Reads them, once a word that may name one is typed: they are the longest to read of all, and used to be at each
+	 * start, beside the keyboard that opened and for who never types an emoji.
+	 */
 	private void readEmojis() {
-		emojiUses = new EmojiUses(Store.prefs(this));
+		if (emojisCome) return;
+		emojisCome = true;
 		new Thread("emojis") {
 			@Override
 			public void run() {
 				Opening.begins(Opening.EMOJIS);
 				emojis = Emoji.searchable(Clavier.this);
 				Opening.ends(Opening.EMOJIS);
+				hand.post(
+					new Runnable() {
+						public void run() {
+							emojisCome = false;
+							// The bar was made without them: it answers the same text again.
+							if (view == null || seen == null) return;
+							seen = null;
+							again.run();
+						}
+					}
+				);
 			}
 		}.start();
 	}
@@ -2414,7 +2445,9 @@ public class Clavier
 
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void reread() {
+		Opening.begins(Opening.LANGUAGES);
 		Languages.sync(this);
+		Opening.ends(Opening.LANGUAGES);
 		words.load(
 			learnedWords,
 			new Runnable() {
