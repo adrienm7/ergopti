@@ -4,7 +4,7 @@
 --- MODULE: Ordered Key Pair Owner Contract
 --- DESCRIPTION:
 --- What the ordered-pair owner does with each press, repeat and release: the
---- shared corpus tap_hold/key_combination_owner_vectors.json, which the core
+--- shared corpus tap_hold/key_pairs/owner_vectors.json, which the core
 --- replays too, then what the Lua owner promises beyond it (its options, its
 --- refusals and the retirement's token).
 --- ==============================================================================
@@ -85,7 +85,7 @@ end
 
 local function corpus_cases(helpers)
 	local Json = require("core.text.engine.json")
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/tap_hold/key_combination_owner_vectors.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/tap_hold/key_pairs/owner_vectors.json", "r"))
 	local corpus = assert(Json.decode(handle:read("*a")))
 	handle:close()
 	helpers.it("holds the pinned number of owner cases", function()

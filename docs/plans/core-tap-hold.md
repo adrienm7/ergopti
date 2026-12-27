@@ -33,15 +33,15 @@ the web engine (it replays the web engine's answers to 4,000 random sequences,
 Corpora live in `apps/ergoptia/src/_shared/tests/corpus/` (mounted from
 `packages/features/tap-hold/tests/common/unit/`).
 
-| Corpus                                        | Cases |      Linux      |                     macOS                      | Windows |    Web    |  Android  |
-| --------------------------------------------- | ----: | :-------------: | :--------------------------------------------: | :-----: | :-------: | :-------: |
-| `tap_hold/decision_vectors.json`              |    45 |       yes       | yes, Karabiner simulator, 4 listed divergences |   yes   |    yes    |    yes    |
-| `tap_hold/thumb_backspace_vectors.json`       |     — |       yes       |                 generator test                 |   yes   |    yes    |    no     |
-| `home_row/vectors.json`                       |    60 |       yes       | yes, Karabiner simulator, 3 listed divergences |   yes   | no engine |    yes    |
-| `tap_dance/vectors.json`                      |    40 |       yes       |         no (generator unit tests only)         |   yes   | no engine |    yes    |
-| `tap_hold/key_combination_owner_vectors.json` |    19 | shared contract |                shared contract                 |    —    | no engine | no engine |
-| `tap_hold/key_combination_*.json`             |     — | shared contract |                shared contract                 |   yes   | no engine | no engine |
-| `tap_hold/vectors.json` (configuration)       |     — |       yes       |                      yes                       |   yes   |     —     |     —     |
+| Corpus                                  | Cases |      Linux      |                     macOS                      | Windows |    Web    |  Android  |
+| --------------------------------------- | ----: | :-------------: | :--------------------------------------------: | :-----: | :-------: | :-------: |
+| `tap_hold/decision_vectors.json`        |    45 |       yes       | yes, Karabiner simulator, 4 listed divergences |   yes   |    yes    |    yes    |
+| `tap_hold/thumb_backspace_vectors.json` |     — |       yes       |                 generator test                 |   yes   |    yes    |    no     |
+| `home_row/vectors.json`                 |    60 |       yes       | yes, Karabiner simulator, 3 listed divergences |   yes   | no engine |    yes    |
+| `tap_dance/vectors.json`                |    40 |       yes       |         no (generator unit tests only)         |   yes   | no engine |    yes    |
+| `tap_hold/key_pairs/owner_vectors.json` |    19 | shared contract |                shared contract                 |    —    | no engine | no engine |
+| `tap_hold/key_combination_*.json`       |     — | shared contract |                shared contract                 |   yes   | no engine | no engine |
+| `tap_hold/vectors.json` (configuration) |     — |       yes       |                      yes                       |   yes   |     —     |     —     |
 
 Every behavior already has a corpus with a machine-level replay on the three
 computers. The holes are features a system lacks (home row, tap dance and pair
