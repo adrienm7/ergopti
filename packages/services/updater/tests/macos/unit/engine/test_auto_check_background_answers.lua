@@ -283,7 +283,9 @@ helpers.describe("automatic check: the Atom feed", function()
 			helpers.assert_eq(world.record().failures, 0)
 		end)
 	end)
+end)
 
+helpers.describe("automatic check: the cause a failed transfer proves", function()
 	helpers.it("says a proven offline Mac at info level and classifies no empty receipt", function()
 		local receipts = {}
 		local function contract(world, report)

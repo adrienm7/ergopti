@@ -257,7 +257,9 @@ helpers.describe("automatic check: what a stop, a restart and a channel change f
 			end)
 		end)
 	end
+end)
 
+helpers.describe("automatic check: answers nobody waits for any more", function()
 	helpers.it("ignores the answer of a request already reported as not sent", function()
 		with_world(function(world)
 			world.dispatch = function() return false end
