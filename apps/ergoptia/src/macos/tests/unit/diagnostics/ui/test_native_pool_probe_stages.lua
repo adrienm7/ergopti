@@ -250,3 +250,75 @@ helpers.describe("layout pool probe failure observation", function()
 		helpers.assert_true(tostring(detail):find("outside an active phase", 1, true) ~= nil, tostring(detail))
 	end)
 end)
+
+--- Requires a permission run to stop with a reason at a named stage.
+local function permission_stops(stage, reason, faults)
+	local receipt = refused("permission", reason, faults)
+	helpers.assert_eq(receipt.failure_phase, stage, reason)
+	return receipt
+end
+
+helpers.describe("permission pool probe stages", function()
+	helpers.it("shows the login items request, keeps the page action and names no failure", function()
+		local receipt, world = outcome("permission")
+		helpers.assert_nil(receipt.failure_phase)
+		helpers.assert_eq(world.state.phase, "complete")
+		helpers.assert_eq(world.kinds_shown, { "login_items", "login_items" })
+		helpers.assert_eq(world.settings_result, true)
+		local ready, click = world.scripts[1], world.scripts[2]
+		for _, wanted in ipairs({ "document.getElementById('open')", "!document.getElementById('open').disabled",
+			"typeof document.getElementById('open').onclick==='function'" }) do
+			helpers.assert_true(ready:find(wanted, 1, true) ~= nil, wanted)
+		end
+		for _, wanted in ipairs({ "const button=document.getElementById('open');",
+			"if(!button || button.disabled || typeof button.onclick!=='function') throw new Error('Settings unavailable');",
+			"button.click(); true" }) do
+			helpers.assert_true(click:find(wanted, 1, true) ~= nil, wanted)
+		end
+	end)
+
+	helpers.it("names the stage it stopped at", function()
+		permission_stops("open_a", "native window identity unavailable", { window_pid = function() return 1 end })
+		permission_stops("settings_a", "native settings evaluation refused",
+			{ evaluation = function(_, step) if step == "click" then return { value = false } end end })
+		permission_stops("close_a", "actual AX close refused", { close = function() return false end })
+	end)
+
+	helpers.it("refuses a settings callback of another run or a second one", function()
+		permission_stops("settings_a", "foreign settings callback",
+			{ before_message = function(world) world.config.nonce = "other" end })
+		permission_stops("settings_a", "duplicate settings callback",
+			{ after_message = function(_, session) session.callback() end })
+	end)
+
+	helpers.it("refuses a callback when the native message was already observed", function()
+		permission_stops("settings_a", "duplicate settings callback", { before_message = function(world)
+			world.state.entries[#world.state.entries].native_message = { name = "earlier" }
+		end })
+	end)
+
+	helpers.it("refuses a window whose close was not reported exactly once", function()
+		for _, times in ipairs({ 0, 2 }) do
+			permission_stops("close_a", "retired business or close callback differs", { opened = function(_, session)
+				local report = session.on_closed
+				session.on_closed = function() for _ = 1, times do report() end end
+			end })
+		end
+	end)
+
+	helpers.it("refuses a host that cannot close again once settled", function()
+		refused("permission", "settled permission close was not idempotent",
+			{ host_close = function() return false end })
+	end)
+
+	for _, field in ipairs({ "receiver", "callback", "sentinel" }) do
+		helpers.it("does not call the callbacks collected while a " .. field .. " is alive", function()
+			local held = function() end
+			-- Revived after both windows closed, so only the receipt can tell.
+			local receipt = outcome("permission", { host_close = function(world)
+				world.state.entries[1].weak[field] = held
+			end })
+			helpers.assert_eq(receipt.settings_callbacks_collected, false)
+		end)
+	end
+end)
