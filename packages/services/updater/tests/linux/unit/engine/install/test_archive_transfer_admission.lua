@@ -56,11 +56,11 @@ helpers.describe("archive transfer ports", function()
 	helpers.it("(transfer-release) starts only a complete release with a callback", function()
 		local h = World.new()
 		for _, name in ipairs({ "tag", "download_url", "checksum_url" }) do
-			for _, bad in ipairs({ false, 7, "", "a\0b" }) do
+			for _, bad in ipairs({ false, 7, "", "a\0b", "\0ab" }) do
 				helpers.assert_nil(h.factory:start(World.release({ [name] = bad }), print), name)
 			end
 		end
-		for _, bad in ipairs({ 7, "", "a\0b" }) do
+		for _, bad in ipairs({ 7, "", "a\0b", "\0ab" }) do
 			helpers.assert_nil(h.factory:start(World.release({ signature_url = bad }), print), "signature url")
 		end
 		helpers.assert_nil(h.factory:start(nil, print))
@@ -127,6 +127,9 @@ helpers.describe("archive transfer requests", function()
 		end
 	end)
 
+end)
+
+helpers.describe("archive transfer download and success", function()
 	helpers.it("(transfer-archive-request) downloads into the reserved target within the archive bounds", function()
 		local progress = function() end
 		local h = World.start({ ports = function(ports) ports.on_progress = progress end })
