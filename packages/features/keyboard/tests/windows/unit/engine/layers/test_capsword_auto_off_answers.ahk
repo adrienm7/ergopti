@@ -68,6 +68,12 @@ _CWAA_EveryKeyHasItsName() {
 		AssertEqual("key " . Name, _CWAA_PressedKey(GetKeyVK(Key)), Key . " pressed")
 	}
 	AssertEqual("", _CWAA_PressedKey(0x14, ["ctrl"]), "Caps Lock has its own owner, whatever is held with it")
+	try {
+		_CWAO_ArmWith([])
+		_CapsWordAutoOff_OnKeyDown(CapsWordAutoOff.Generation, 0, 0x14, 0)
+		AssertTrue(CapsWordAutoOff.Armed is Map, "and its key is judged without an error")
+	} finally
+		_CWAO_Reset()
 }
 Test("capsword auto-off: every key that types nothing ends CapsWord under its own name", _CWAA_EveryKeyHasItsName)
 

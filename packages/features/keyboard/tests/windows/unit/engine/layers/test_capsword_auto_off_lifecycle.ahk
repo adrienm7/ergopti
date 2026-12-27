@@ -238,6 +238,32 @@ _CWAL_KeyDuringARestart() {
 }
 Test("capsword auto-off: a key of the first CapsWord does not restart the delay of the next", _CWAL_KeyDuringARestart)
 
+_CWAL_DelayThatRanOut() {
+	Spies := 0
+	try {
+		_CWAO_ArmWith([], Map(), 3600)
+		Spies := _CWAL_SpyTimers()
+		CapsWordAutoOff.Armed["idle_ms"] := 1
+		_CapsWordAutoOff_OnKeyDown(CapsWordAutoOff.Generation, 0, 0x41, 0)
+		Started := A_TickCount
+		while Spies["idle"].Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(5)
+		AssertEqual(1, Spies["idle"].Calls, "control: a letter restarts a running delay")
+		Suspend(true)
+		_CapsWordAutoOff_OnIdle(CapsWordAutoOff.Generation)
+		Suspend(false)
+		_CapsWordAutoOff_OnKeyDown(CapsWordAutoOff.Generation, 0, 0x41, 0)
+		Sleep(50)
+		AssertEqual(1, Spies["idle"].Calls, "one that ran out during a pause is not started again")
+	} finally {
+		Suspend(false)
+		if IsObject(Spies)
+			SetTimer(Spies["idle"], 0)
+		_CWAO_Reset()
+	}
+}
+Test("capsword auto-off: a letter restarts a running delay, not one that ran out", _CWAL_DelayThatRanOut)
+
 _CWAL_ReplacedWhileEnding() {
 	try {
 		_CWAO_ArmWith([], Map(), 0)
