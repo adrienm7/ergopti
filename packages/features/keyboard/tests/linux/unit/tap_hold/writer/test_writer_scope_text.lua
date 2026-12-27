@@ -66,6 +66,16 @@ helpers.describe("tap-hold scope: what stays of the file (writer-scope-text)", f
 		helpers.assert_eq(rendered("clear", "[tap_hold.keys]\ntab = 3\n"), { _meta = STAMP, tap_hold = { keys = { tab = 3 } } })
 	end)
 
+	helpers.it("refuses a restore over an entry that is no table before it removes any setting", function()
+		local writer = helpers.load_module("tap_hold.engine.writer")
+		local text = '[_meta]\nschema_version = 1\n[tap_hold]\ntime_activation_seconds = 0.5\ninherit_defaults = true\n'
+			.. '[tap_hold.keys]\ntab = 3\n[tap_hold.keys.enter]\ntap_action = "copy"\n'
+		local document, shapes = TomlCodec.decode_with_shapes(text)
+		local ok, err = pcall(writer.render_scope, "recommended", document, {}, PRESET, shapes)
+		helpers.assert_true(not ok and err:find("tap_hold.keys.tab is not a table", 1, true) ~= nil, tostring(err))
+		helpers.assert_eq(document, TomlCodec.decode(text))
+	end)
+
 	helpers.it("says exactly what it refuses", function()
 		for _, case in ipairs({
 			{ "unknown tap-hold scope mode: all", "all", "" },
