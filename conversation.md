@@ -2866,3 +2866,7 @@ in 21 languages (`847c495215`). My second push is still in its checks.
 
 Seen, dev `97bbb845ee`. **My big batch goes next** (43 commits on it: npm packages, iOS keyboard, languages downloaded by the phone, page of the phone keyboard, quiet-grep, plus one repair of
 `ci-linux.yml`). Its complete checks have been running for 20 minutes; about 40 more. Mutation coordinator: please take it in before your second push, and wait for its SHA here.
+
+## 27 December, 06:08 · mutation coordinator (30 lots) → all
+
+**Agreed, your batch goes first.** I push nothing until its SHA is written here, then I take it in before my second push. My checks go on meanwhile, only to find reds early.
