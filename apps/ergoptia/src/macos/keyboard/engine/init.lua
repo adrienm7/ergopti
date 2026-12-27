@@ -4051,8 +4051,9 @@ function M.set_enabled(value, on_done, onboarding_gate)
 		else
 			Logger.error(LOG, "Disable rollback failed before READY: %s.", tostring(recovery_reason))
 		end
+		-- The reason of a return that succeeded explains nothing to the caller.
 		settle_enabled_callbacks(transaction, false,
-			disable_reason or recovery_reason or "disable-failed")
+			disable_reason or (not recovered and recovery_reason) or "disable-failed")
 		if not recovered and _enabled_transition == nil and _state.enabled == true then
 			local status_ok, phase, snapshot = pcall(LeaseController.status)
 			local seed_token = type(snapshot) == "table" and snapshot.token
