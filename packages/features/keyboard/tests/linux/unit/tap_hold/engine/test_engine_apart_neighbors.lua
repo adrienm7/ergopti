@@ -55,6 +55,19 @@ local function neighbor_cases()
 		end
 	end)
 
+	helpers.it("reads no other key held on that keyboard as Right Ctrl", function()
+		local e = apart({ p = { keys = { caps_lock = { evdev = 58, binding = "p__caps_lock", config = key("one_shot_shift", "win") } } } },
+			{ left_alt = { tap_action = "tab" } })
+		strike(e, "p", 58, DOWN, 900, { 58 })
+		strike(e, "q", RCTRL, DOWN, 1000, { 58, RCTRL })
+		helpers.assert_eq(spell((strike(e, "q", LALT, DOWN, 1010, { 58, RCTRL, LALT }))), "15v 15^")
+	end)
+
+	helpers.it("types Right Ctrl's plain Backspace while Left Alt's one-shot Shift is up", function()
+		local keys = { right_ctrl = { tap_action = "backspace" }, left_alt = { tap_action = "one_shot_shift" } }
+		helpers.assert_eq(Bench.send(Bench.engine(keys), RCTRL, DOWN, 1000), "14v 14^")
+	end)
+
 	helpers.it("types Delete under a Left Shift, whichever keyboard sets Left Alt apart", function()
 		local e = apart({ p = { keys = { left_alt = { evdev = LALT, binding = "p__left_alt", config = { tap_action = "backspace" } } } } })
 		strike(e, "q", SHIFT, DOWN, 900, { SHIFT })
@@ -75,6 +88,14 @@ local function native_cases()
 			helpers.assert_eq({ rows[#rows - 1], rows[#rows] }, { { code = code, value = UP, handoff = "suspended" },
 				{ code = code, value = DOWN, handoff = "restored" } }, "the hand still holds it on the other keyboard")
 		end
+	end)
+
+	helpers.it("types the capital of a letter that holds a modifier on its own keyboard", function()
+		local letter = { evdev = A, typing = true, binding = "p__KeyA", config = key("", "win") }
+		local e = apart({ p = { keys = { KeyA = letter } } })
+		e:arm_one_shot(900, function() return true end)
+		e:process(A, DOWN, 1000, from("p"))
+		helpers.assert_eq(spell((e:process(A, UP, 1100, from("p")))), "42v 30v 30^ 42^")
 	end)
 
 	helpers.it("masks the right Super of a keyboard that taps it twice", function()
