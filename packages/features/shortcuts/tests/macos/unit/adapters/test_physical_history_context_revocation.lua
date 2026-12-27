@@ -300,7 +300,7 @@ helpers.describe("accepted context during one check", function()
 
 	helpers.it("(context-recheck) samples nothing more once a port reentered the projection", function()
 		for _, port in ipairs({ "admitted", "capture_clock" }) do
-			for step = 1, 12 do
+			for step = 1, 40 do
 				World.run(function(w)
 					local projection = w.project()
 					local reads

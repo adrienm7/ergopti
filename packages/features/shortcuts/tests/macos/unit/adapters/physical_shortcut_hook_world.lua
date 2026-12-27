@@ -182,12 +182,13 @@ function M.run(body)
 	local saved = {}
 	for _, name in ipairs(NAMES) do saved[name] = package.loaded[name] end
 	local previous = rawget(_G, "hs")
-	local w = { settings = {}, hooks = {}, timers = {}, executed = {}, unsubscribed = {}, errors = {},
+	local w = { settings = {}, hooks = {}, timers = {}, executed = {}, unsubscribed = {}, errors = {}, tags = {},
 		admissions = 0, action_calls = 0, observed = 0, cancelled = 0, constructed = 0, stops = 0, receipt = {} }
 	package.loaded["diagnostics.adapters.event_provenance"] = provenance_port()
 	package.loaded["core.events.timer_scheduler"] = timer_port(w)
 	package.loaded["layouts.adapters.input_source_broker"] = broker_port(w)
-	package.loaded["core.logger.engine.logger"] = { error = function(_, message, ...)
+	package.loaded["core.logger.engine.logger"] = { error = function(tag, message, ...)
+		w.tags[#w.tags + 1] = tag
 		w.errors[#w.errors + 1] = message:format(...)
 	end }
 	package.loaded["keyboard.adapters.event_tap_gate"] = gate_port(w)

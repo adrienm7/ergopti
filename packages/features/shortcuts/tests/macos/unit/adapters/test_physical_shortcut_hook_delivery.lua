@@ -131,6 +131,7 @@ helpers.describe("physical hook: a swallowed key", function()
 				counts(w, 1, 0, 1, 0)
 				helpers.assert_eq(w.errors,
 					{ "Physical shortcut '" .. SLOT .. "' did not acknowledge action 'send_text'." })
+				helpers.assert_eq(w.tags, { "shortcuts.adapters.physical_shortcut_hook" })
 			end)
 		end
 	end)
