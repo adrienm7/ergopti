@@ -4,7 +4,8 @@
 --- MODULE: Registry, Any Word And Nested Batches
 --- DESCRIPTION:
 --- Every word is indexed by its own last character, the one the mutation tool
---- writes included.
+--- writes included, and opening a second batch never forgets the sort that the
+--- first one still owes.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -45,6 +46,21 @@ helpers.describe("registry: a word indexed by its last character", function()
 			w.registry.add(WORD, "xyz", { is_case_sensitive = true })
 			w.registry.sort_mappings()
 			helpers.assert_eq((w.registry.classify_trigger(WORD)), true)
+		end)
+	end)
+end)
+
+helpers.describe("registry: a batch opened twice", function()
+	helpers.it("still sorts what the first opening was asked to sort", function()
+		World.with(nil, function(w)
+			local options = { is_case_sensitive = true, is_case_sensitive_strict = true }
+			w.registry.defer_sort()
+			w.registry.add("cd", "xyz", options)
+			w.registry.add("cde", "xyz", options)
+			w.registry.sort_mappings()
+			w.registry.defer_sort()
+			w.registry.flush_sort()
+			helpers.assert_eq(triggers(w.state.mappings), { "cde", "cd" })
 		end)
 	end)
 end)
