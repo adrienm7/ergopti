@@ -32,7 +32,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `web-hotstring-editor` (branch `mutation/web-hotstring-editor-tests`, 27 December): 7,768 of 8,061
+      re-measured mutants killed (96.4 %), with the web tool of `mutation/measure-web`. 293 survive (in its
+      `.survivors.tsv`): 232 match a reason of its `.equivalents.tsv`, 61 are unmatched and unchecked (most in
+      `hotstring_editor/script.js`, some only because lines moved). `hotstring_template.js` and `space_marks.js`
+      are not re-measured since their last fixes. Fixed bugs have their `fix` commits; open: closing an unsaved
+      form asks nothing (a missing feature). Resume with the commands of the lot page.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
