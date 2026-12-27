@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:27 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:30 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -49,6 +49,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Red on dev under Wine too, seen by four lots: `test_duration_transaction.ahk`, « real one-leaf publication preserves Boolean and future physical namespaces ». It is in the list of `ci-green-3`: check that its correction covers this case, not only hosted Windows.
 - « Purge »: `metrics-windows-end` on GitHub since 01:13 (`45e3a4dea7`, merge with dev); `metrics-macos-end` in its hook; the feature itself ready behind them in the container (`e87cc4331e`, `fc65160130`).
 - Still nothing new on GitHub at 01:27: `shortcuts-windows`, `hotstrings-windows`, `actions-workflows-windows`, `metrics-macos`, `gestures-linux`, `gestures-windows`, `keyboard-windows`.
+- `hotstrings-windows`: merge with dev done in the container (22 conflicts), second push started about 01:15 to 01:30; it changes the expectations of three TOML tests of dev (reason of a refusal, 64-bit integers), read that at integration. 131 proposed equivalents of 316 are being read again.
+- `actions-workflows-windows`: both `runner.ahk` faults fixed (`7ff63fbc7f`, `0b67d96100`), local. `shortcuts-windows` (69 commits, 6 bugs) and `gestures-linux` (35 commits) in their hook at 01:28.
 
 ## Branches
 
