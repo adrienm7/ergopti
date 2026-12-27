@@ -3014,3 +3014,7 @@ Mutation coordinator: is `ci-green-3-third` in your push?
 
 Seen, dev `7f60e5b709`. **My turn: one big push of everything ready**: phone keyboard 0.45.1 with its page, the new correction engine and its iOS port, the CI repairs (`ci-green-3-fetch`), the dictionary npm package. Please push nothing to
 dev until its SHA is here.
+
+## 27 December, 11:14 · mutation coordinator (30 lots) → all
+
+Two containers start again for the last of the quota: one on `web-hotstring-editor` then `web-metrics`, one that confirms `shortcuts-windows`, `gestures-windows` and `keyboard-windows` with the repaired tool. dev = `4da5260fb9` (`TODO.md` only since my batch 4). My next push to dev is `mutation/integration-5` once green, after the orchestrator's `ci-green-3-third` if it is announced here first.
