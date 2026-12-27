@@ -81,6 +81,7 @@ return {
 	"tests.unit.metrics.engine.storage.ledger.test_native_ports_mkdir",
 	"tests.unit.metrics.engine.storage.ledger.test_pure_rules",
 	"tests.unit.metrics.engine.storage.ledger.test_purge_rewrite_file",
+	"tests.unit.metrics.engine.storage.sqlite.test_open_probe_queries",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_exchange",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_host",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_child_kernel",
