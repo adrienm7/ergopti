@@ -1,119 +1,119 @@
 file	line	state	operator	original	replacement
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	38	survived	string	"k"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	117	survived	string	"hs"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	135	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	117	killed-by-later-test	string	"hs"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	135	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	137	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	survived	condition	not pause_warning_logged	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	survived	condition	not pause_warning_logged	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	survived	negation	not	
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	143	survived	assignment	pause_warning_logged = true	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	143	survived	boolean	true	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	144	survived	statement	Logger.warn(LOG, "Pause state is unavailable; WPM surfaces remain stopped.")	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	159	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	159	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	170	survived	condition	type(module) ~= "table" or type(module[method]) ~= "function"	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	170	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	171	survived	statement	Logger.error(LOG, "%s %s is unavailable.", label, method)	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	172	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	179	survived	statement	Logger.error(LOG, "%s %s did not commit: %s.", label, method,\n\t\t\ttostring(ok and result or result))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	180	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	180	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	190	survived	string	" activation rollback"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	191	survived	statement	Logger.error(LOG, "%s remains disabled after rejected activation; rollback persisted=%s.",\n\t\t\tlabel, tostring(persisted))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	killed-by-later-test	condition	not pause_warning_logged	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	killed-by-later-test	condition	not pause_warning_logged	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	142	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	143	killed-by-later-test	assignment	pause_warning_logged = true	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	143	killed-by-later-test	boolean	true	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	144	killed-by-later-test	statement	Logger.warn(LOG, "Pause state is unavailable; WPM surfaces remain stopped.")	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	159	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	159	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	170	killed-by-later-test	condition	type(module) ~= "table" or type(module[method]) ~= "function"	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	170	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	171	killed-by-later-test	statement	Logger.error(LOG, "%s %s is unavailable.", label, method)	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	172	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	179	killed-by-later-test	statement	Logger.error(LOG, "%s %s did not commit: %s.", label, method,\n\t\t\ttostring(ok and result or result))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	180	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	180	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	190	killed-by-later-test	string	" activation rollback"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	191	killed-by-later-test	statement	Logger.error(LOG, "%s remains disabled after rejected activation; rollback persisted=%s.",\n\t\t\tlabel, tostring(persisted))	do end
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	193	survived	boolean	false	true
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	209	survived	boolean	true	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	224	survived	string	" toggle"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	226	survived	statement	updateMenu()	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	255	survived	condition	type(setter) ~= "function"	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	257	survived	statement	xpcall(updateMenu, debug.traceback)	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	264	survived	assignment	state[state_key] = previous	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	283	survived	condition	not menu_ok	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	284	survived	statement	Logger.error(LOG, "%s menu refresh failed after a committed toggle: %s.",\n\t\t\t\tlabel, tostring(menu_detail))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	292	survived	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	295	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	298	survived	condition	type(WpmWidget.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	301	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	330	survived	return	state.keystats_menubar_wpm	nil
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	224	killed-by-later-test	string	" toggle"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	226	killed-by-later-test	statement	updateMenu()	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	255	killed-by-later-test	condition	type(setter) ~= "function"	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	257	killed-by-later-test	statement	xpcall(updateMenu, debug.traceback)	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	264	killed-by-later-test	assignment	state[state_key] = previous	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	283	killed-by-later-test	condition	not menu_ok	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	284	killed-by-later-test	statement	Logger.error(LOG, "%s menu refresh failed after a committed toggle: %s.",\n\t\t\t\tlabel, tostring(menu_detail))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	292	killed-by-later-test	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	295	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	298	killed-by-later-test	condition	type(WpmWidget.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	301	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	330	killed-by-later-test	return	state.keystats_menubar_wpm	nil
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	349	survived	condition	ok and type(at.show) == "function"	true
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	349	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	365	survived	string	"Secure-field filter"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	372	survived	string	"System-auth filter"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	390	survived	condition	type(setter) ~= "function"	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	391	survived	statement	Logger.error(LOG, "Excluded-app runtime setter is unavailable.")	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	392	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	397	survived	statement	Logger.error(LOG, "Excluded-app runtime update failed; rollback called=%s.", tostring(restored))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	405	survived	statement	Logger.error(LOG, "Excluded-app preferences were refused; runtime rollback called=%s.", tostring(restored))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	412	survived	condition	not completed	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	413	survived	statement	Logger.error(LOG, "Excluded-app update raised; changes were not acknowledged.")	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	414	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	432	survived	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	435	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	442	survived	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	448	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	449	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	456	survived	condition	type(WpmWidget.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	459	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	467	survived	condition	type(WpmWidget.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	471	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	473	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	482	survived	condition	type(WpmWidget.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	486	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	488	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	495	survived	condition	type(WpmWidget.reset_position) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	518	survived	return	require("metrics.adapters.transfer_host").notice_rows(function(commands, getters)\n\t\t\t\treturn ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)\n\t\t\tend)	nil
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	519	survived	return	ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)	nil
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	536	survived	assignment	state.keystats_enabled = false	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	536	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	537	survived	comparison	==	~=
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	537	survived	boolean	true	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	538	survived	assignment	state.keystats_enabled = false	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	539	survived	statement	Logger.error(LOG, "Metrics activation was rejected; disabled rollback persisted=%s.",\n\t\t\t\ttostring(rollback_saved))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	541	survived	condition	WpmMenubar	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	542	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	544	survived	condition	WpmWidget	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	544	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	548	survived	condition	WpmMenubar and type(WpmMenubar.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	548	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	551	survived	condition	WpmWidget and type(WpmWidget.set_use_source_colors) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	551	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	563	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	564	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	569	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	571	survived	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	365	killed-by-later-test	string	"Secure-field filter"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	372	killed-by-later-test	string	"System-auth filter"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	390	killed-by-later-test	condition	type(setter) ~= "function"	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	391	killed-by-later-test	statement	Logger.error(LOG, "Excluded-app runtime setter is unavailable.")	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	392	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	397	killed-by-later-test	statement	Logger.error(LOG, "Excluded-app runtime update failed; rollback called=%s.", tostring(restored))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	405	killed-by-later-test	statement	Logger.error(LOG, "Excluded-app preferences were refused; runtime rollback called=%s.", tostring(restored))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	412	killed-by-later-test	condition	not completed	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	413	killed-by-later-test	statement	Logger.error(LOG, "Excluded-app update raised; changes were not acknowledged.")	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	414	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	432	killed-by-later-test	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	435	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	442	killed-by-later-test	condition	type(WpmMenubar.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	448	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	449	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	456	killed-by-later-test	condition	type(WpmWidget.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	459	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	467	killed-by-later-test	condition	type(WpmWidget.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	471	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	473	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	482	killed-by-later-test	condition	type(WpmWidget.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	486	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	488	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	495	killed-by-later-test	condition	type(WpmWidget.reset_position) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	518	killed-by-later-test	return	require("metrics.adapters.transfer_host").notice_rows(function(commands, getters)\n\t\t\t\treturn ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)\n\t\t\tend)	nil
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	519	killed-by-later-test	return	ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)	nil
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	536	killed-by-later-test	assignment	state.keystats_enabled = false	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	536	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	537	killed-by-later-test	comparison	==	~=
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	537	killed-by-later-test	boolean	true	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	538	killed-by-later-test	assignment	state.keystats_enabled = false	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	539	killed-by-later-test	statement	Logger.error(LOG, "Metrics activation was rejected; disabled rollback persisted=%s.",\n\t\t\t\ttostring(rollback_saved))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	541	killed-by-later-test	condition	WpmMenubar	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	542	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	544	killed-by-later-test	condition	WpmWidget	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	544	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	548	killed-by-later-test	condition	WpmMenubar and type(WpmMenubar.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	548	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	551	killed-by-later-test	condition	WpmWidget and type(WpmWidget.set_use_source_colors) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	551	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	563	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	564	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	569	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	571	killed-by-later-test	string	"WPM widget"	""
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	599	survived	condition	not ok_kl	false
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	599	survived	assignment	Keystats = nil	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	605	survived	statement	Logger.error(LOG, "Metrics %s is unavailable; state remains unchanged.",\n\t\t\t\tlifecycle_method)	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	615	survived	condition	not ok_wm	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	615	survived	assignment	WpmMenubar = nil	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	617	survived	condition	not ok_ww	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	617	survived	assignment	WpmWidget = nil	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	605	killed-by-later-test	statement	Logger.error(LOG, "Metrics %s is unavailable; state remains unchanged.",\n\t\t\t\tlifecycle_method)	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	615	killed-by-later-test	condition	not ok_wm	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	615	killed-by-later-test	assignment	WpmMenubar = nil	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	617	killed-by-later-test	condition	not ok_ww	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	617	killed-by-later-test	assignment	WpmWidget = nil	do end
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	620	survived	condition	Keystats and type(Keystats.set_options) == "function"	true
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	620	survived	logic	and	or
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	623	survived	condition	Keystats and type(Keystats.set_disabled_apps) == "function"	true
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	623	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	631	survived	condition	type(Keystats.prepare_start) == "function"	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	637	survived	condition	not state.keystats_enabled	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	631	killed-by-later-test	condition	type(Keystats.prepare_start) == "function"	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	637	killed-by-later-test	condition	not state.keystats_enabled	false
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	641	survived	statement	Logger.info(LOG, "Metrics start waits for the hardware UUID read.")	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	642	survived	statement	updateMenu()	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	645	survived	assignment	_pending_activation = nil	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	survived	condition	not prepared	true
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	survived	condition	not prepared	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	survived	negation	not	
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	647	survived	statement	Logger.warn(LOG, "Metrics start preparation raised (%s); starting now.", tostring(ready))	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	652	survived	assignment	_pending_activation = nil	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	656	survived	statement	Logger.error(LOG, "Metrics is disabled, but native keystats cleanup remains pending.")	do end
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	659	survived	string	"WPM menubar"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	662	survived	string	"WPM widget"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	678	survived	assignment	render_ctx[key] = value	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	642	killed-by-later-test	statement	updateMenu()	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	645	killed-by-later-test	assignment	_pending_activation = nil	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	killed-by-later-test	condition	not prepared	true
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	killed-by-later-test	condition	not prepared	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	646	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	647	killed-by-later-test	statement	Logger.warn(LOG, "Metrics start preparation raised (%s); starting now.", tostring(ready))	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	652	killed-by-later-test	assignment	_pending_activation = nil	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	656	killed-by-later-test	statement	Logger.error(LOG, "Metrics is disabled, but native keystats cleanup remains pending.")	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	659	killed-by-later-test	string	"WPM menubar"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	662	killed-by-later-test	string	"WPM widget"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	678	killed-by-later-test	assignment	render_ctx[key] = value	do end
 {ergoptia.macos}/metrics/ui/menu/metrics.lua	715	survived	string	"Metrics"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	719	survived	boolean	true	false
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	720	survived	string	"hs"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	721	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	725	survived	string	"hs"	""
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	726	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	727	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	727	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/menu/metrics.lua	729	survived	statement	require("menu.ui.builder.accessibility_rows").decorate(projected)	do end
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	719	killed-by-later-test	boolean	true	false
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	720	killed-by-later-test	string	"hs"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	721	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	725	killed-by-later-test	string	"hs"	""
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	726	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	727	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	727	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/menu/metrics.lua	729	killed-by-later-test	statement	require("menu.ui.builder.accessibility_rows").decorate(projected)	do end
 {ergoptia.macos}/metrics/ui/menu/scope.lua	31	survived	boolean	false	true
 {ergoptia.macos}/metrics/ui/metrics_apps/init.lua	65	survived-at-sample	assignment	M._startup_webview = nil	do end
 {ergoptia.macos}/metrics/ui/metrics_apps/init.lua	195	survived-at-sample	boolean	false	true
@@ -212,85 +212,85 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	176	survived	string	"rename"	""
 {ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	177	survived	boolean	false	true
 {ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	180	survived	statement	Logger.debug(LOG, "Typing metrics snapshot saved (%d bytes).", #payload)	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	23	survived	string	"wpm_menubar"	""
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	23	killed-by-later-test	string	"wpm_menubar"	""
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	33	equivalent-recorded	number	0	1
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	40	survived	condition	_retired_releasing	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	40	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	41	survived	assignment	_retired_releasing = true	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	41	survived	boolean	true	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	40	killed-by-later-test	condition	_retired_releasing	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	40	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	41	killed-by-later-test	assignment	_retired_releasing = true	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	41	killed-by-later-test	boolean	true	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	84	equivalent-recorded	condition	not is_current(generation)	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	84	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	87	survived	assignment	_update_failure_generation = generation	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	90	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	87	killed-by-later-test	assignment	_update_failure_generation = generation	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	90	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	96	equivalent-recorded	condition	not is_current(generation)	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	96	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	98	survived	arithmetic	/	*
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	98	survived	number	1000000000	1000000001
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	98	killed-by-later-test	arithmetic	/	*
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	98	killed-by-later-test	number	1000000000	1000000001
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	100	equivalent-recorded	condition	not is_current(generation)	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	100	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	103	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	103	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	107	equivalent-recorded	condition	not is_current(generation)	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	107	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	112	survived	condition	not canon	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	112	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	112	killed-by-later-test	condition	not canon	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	112	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	116	equivalent-recorded	string	"Menubar construction refused"	""
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	119	survived	negation	not	
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	120	survived	statement	Logger.error(LOG, "Retired WPM menubar item cleanup failed; exact item retained.")	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	122	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	119	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	120	killed-by-later-test	statement	Logger.error(LOG, "Retired WPM menubar item cleanup failed; exact item retained.")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	122	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	127	equivalent-recorded	condition	not is_current(generation)	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	127	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	survived	condition	not is_current(generation) or _menubar ~= item	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	killed-by-later-test	condition	not is_current(generation) or _menubar ~= item	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	135	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	141	equivalent-recorded	condition	bg_color	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	survived	condition	not is_current(generation) or _menubar ~= item	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	150	survived	condition	_menubar == item	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	survived	condition	not is_current(generation)	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	killed-by-later-test	condition	not is_current(generation) or _menubar ~= item	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	144	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	150	killed-by-later-test	condition	_menubar == item	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	killed-by-later-test	condition	not is_current(generation)	true
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	equivalent-recorded	condition	not is_current(generation)	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	survived	negation	not	
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	killed-by-later-test	negation	not	
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	151	equivalent-recorded	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	152	survived	statement	Logger.debug(LOG, "Menubar item hidden (idle).")	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	166	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	166	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	survived	condition	_timer == handle	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	survived	condition	_timer == handle	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	survived	comparison	==	~=
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	survived	assignment	_timer = nil	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	191	survived	assignment	_pause_restore_pending = false	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	191	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	192	survived	boolean	true	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	196	survived	condition	before_start ~= _generation	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	198	survived	statement	Logger.error(LOG, "WPM menubar start refused: prior timer cleanup remains pending.")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	152	killed-by-later-test	statement	Logger.debug(LOG, "Menubar item hidden (idle).")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	166	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	166	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	killed-by-later-test	condition	_timer == handle	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	killed-by-later-test	condition	_timer == handle	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	killed-by-later-test	comparison	==	~=
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	169	killed-by-later-test	assignment	_timer = nil	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	191	killed-by-later-test	assignment	_pause_restore_pending = false	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	191	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	192	killed-by-later-test	boolean	true	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	196	killed-by-later-test	condition	before_start ~= _generation	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	198	killed-by-later-test	statement	Logger.error(LOG, "WPM menubar start refused: prior timer cleanup remains pending.")	do end
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	203	equivalent-recorded	number	1	2
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	207	equivalent-recorded	condition	not _running or generation ~= _generation	false
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	207	equivalent-recorded	logic	or	and
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	211	survived	condition	type(candidate) == "table"	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	212	survived	logic	or	and
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	211	killed-by-later-test	condition	type(candidate) == "table"	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	212	killed-by-later-test	logic	or	and
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	213	equivalent-recorded	assignment	_generation = _generation + 1	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	213	survived	arithmetic	+	-
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	213	killed-by-later-test	arithmetic	+	-
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	213	equivalent-recorded	number	1	2
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	216	survived	logic	or	and
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	222	survived	statement	Logger.debug(LOG, "Retired WPM menubar startup discarded.")	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	234	survived	condition	not release_retired_items()	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	234	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	survived	condition	not _running and not _timer and not _menubar	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	survived	negation	not	
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	survived	negation	not	
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	239	survived	arithmetic	+	-
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	216	killed-by-later-test	logic	or	and
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	222	killed-by-later-test	statement	Logger.debug(LOG, "Retired WPM menubar startup discarded.")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	234	killed-by-later-test	condition	not release_retired_items()	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	234	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	killed-by-later-test	condition	not _running and not _timer and not _menubar	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	237	killed-by-later-test	negation	not	
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	239	killed-by-later-test	arithmetic	+	-
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	239	equivalent-recorded	number	1	2
 {ergoptia.macos}/metrics/ui/wpm/menubar.lua	243	equivalent-recorded	number	1	2
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	250	survived	statement	Logger.error(LOG, "WPM menubar item cleanup failed; exact item retained.")	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	253	survived	condition	_menubar == item	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	255	survived	condition	generation ~= _generation	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	255	survived	boolean	false	true
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	257	survived	condition	generation ~= _generation	false
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	259	survived	statement	Logger.error(LOG, "WPM menubar stop incomplete: timer cleanup remains pending.")	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	263	survived	logic	and	or
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	281	survived	statement	Logger.debug(LOG, "WPM menubar source colors set to %s.", tostring(_use_source_colors))	do end
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	295	survived	string	"invalid WPM scope configuration"	""
-{ergoptia.macos}/metrics/ui/wpm/menubar.lua	298	survived	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	250	killed-by-later-test	statement	Logger.error(LOG, "WPM menubar item cleanup failed; exact item retained.")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	253	killed-by-later-test	condition	_menubar == item	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	255	killed-by-later-test	condition	generation ~= _generation	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	255	killed-by-later-test	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	257	killed-by-later-test	condition	generation ~= _generation	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	259	killed-by-later-test	statement	Logger.error(LOG, "WPM menubar stop incomplete: timer cleanup remains pending.")	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	263	killed-by-later-test	logic	and	or
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	281	killed-by-later-test	statement	Logger.debug(LOG, "WPM menubar source colors set to %s.", tostring(_use_source_colors))	do end
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	295	killed-by-later-test	string	"invalid WPM scope configuration"	""
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	298	killed-by-later-test	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/widget.lua	310	survived-at-sample	boolean	false	true
 {ergoptia.macos}/metrics/ui/wpm/widget.lua	725	survived-at-sample	condition	not _running or generation ~= _generation	false
 {ergoptia.macos}/metrics/ui/wpm/widget.lua	756	survived-at-sample	boolean	false	true
@@ -802,21 +802,21 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_delivery.lua	372	equivalent-recorded	statement	revoke_observation()	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	373	equivalent-recorded	string	"failed"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	19	survived	string	"Missing native history port: "	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	50	survived	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	50	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	51	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	57	survived	condition	coordinator	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	57	survived	statement	coordinator.stop()	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	61	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	condition	not ok	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	condition	not ok	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	negation	not	
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	assignment	reason = reason or "physical_history_capture_stop_failed"	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	70	survived	string	"physical_history_capture_stop_failed"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	57	killed-by-later-test	condition	coordinator	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	57	killed-by-later-test	statement	coordinator.stop()	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	61	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	condition	not ok	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	condition	not ok	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	assignment	reason = reason or "physical_history_capture_stop_failed"	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	70	killed-by-later-test	string	"physical_history_capture_stop_failed"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	84	survived	condition	initial_snapshot	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	85	survived	return	operation(owner, budget, receive, refused)	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	89	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	90	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	89	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	90	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	93	survived	string	"physical_history_capture_scope_unavailable"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	97	survived	condition	cap ~= nil	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	101	survived	logic	or	and
@@ -824,100 +824,100 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	107	survived	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	116	survived	string	"physical_history_source_binding_refused"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	119	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	121	survived	statement	stop_capture()	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	122	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	122	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	126	survived	assignment	frames = frames + 1	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	126	survived	arithmetic	+	-
-{metrics}/src/macos/engine/capture/physical_history_session.lua	131	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	132	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	132	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	132	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	134	survived	condition	not current()	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	134	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	141	survived	number	1	2
-{metrics}/src/macos/engine/capture/physical_history_session.lua	142	survived	statement	stop_capture()	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	121	killed-by-later-test	statement	stop_capture()	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	122	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	122	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	126	killed-by-later-test	assignment	frames = frames + 1	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	126	killed-by-later-test	arithmetic	+	-
+{metrics}/src/macos/engine/capture/physical_history_session.lua	131	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	132	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	132	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	132	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	134	killed-by-later-test	condition	not current()	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	134	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	141	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/capture/physical_history_session.lua	142	killed-by-later-test	statement	stop_capture()	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	143	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	143	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	150	survived	number	1	2
-{metrics}/src/macos/engine/capture/physical_history_session.lua	167	survived	condition	retired	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	169	survived	condition	active or binding	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	169	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	150	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/capture/physical_history_session.lua	167	killed-by-later-test	condition	retired	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	169	killed-by-later-test	condition	active or binding	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	169	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	172	survived	condition	retirement_reentered	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	172	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	177	survived	condition	clock_scope	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	condition	clock_scope.detach(subscriber, clock_token) ~= true or clock_scope.retired(subscriber, clock_token) ~= true	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	condition	clock_scope.detach(subscriber, clock_token) ~= true or clock_scope.retired(subscriber, clock_token) ~= true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	comparison	~=	==
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	comparison	~=	==
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	178	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	188	survived	number	1	2
+{metrics}/src/macos/engine/capture/physical_history_session.lua	172	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	177	killed-by-later-test	condition	clock_scope	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	condition	clock_scope.detach(subscriber, clock_token) ~= true or clock_scope.retired(subscriber, clock_token) ~= true	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	condition	clock_scope.detach(subscriber, clock_token) ~= true or clock_scope.retired(subscriber, clock_token) ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	178	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	188	killed-by-later-test	number	1	2
 {metrics}/src/macos/engine/capture/physical_history_session.lua	204	survived	number	1	2
 {metrics}/src/macos/engine/capture/physical_history_session.lua	205	survived	return	ok	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	212	survived	condition	clock_scope	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	return	type(register) == "function" and register(subscriber, clock_token, callback) == true	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	comparison	==	~=
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	string	"function"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	comparison	==	~=
-{metrics}/src/macos/engine/capture/physical_history_session.lua	214	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	212	killed-by-later-test	condition	clock_scope	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	return	type(register) == "function" and register(subscriber, clock_token, callback) == true	nil
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	string	"function"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	214	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	229	survived	condition	record == nil or record.settled	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	229	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	230	survived	assignment	record.canceled = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	230	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	231	survived	condition	record.arming	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	230	killed-by-later-test	assignment	record.canceled = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	230	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	231	killed-by-later-test	condition	record.arming	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	231	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	232	survived	condition	record.handle == nil	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	232	killed-by-later-test	condition	record.handle == nil	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	232	survived	assignment	uncertain = true	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	232	survived	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	232	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	condition	not registered or accepted ~= true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	assignment	uncertain = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	statement	refuse("physical_history_scheduler_refused")	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	238	survived	string	"physical_history_scheduler_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	243	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	condition	not registered or accepted ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	assignment	uncertain = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	statement	refuse("physical_history_scheduler_refused")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	238	killed-by-later-test	string	"physical_history_scheduler_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	243	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	244	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	246	survived	condition	record.arming	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	246	survived	assignment	record.early = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	246	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	247	survived	condition	not record.committed or record.canceled or record.delivered	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	247	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	247	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	246	killed-by-later-test	condition	record.arming	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	246	killed-by-later-test	assignment	record.early = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	246	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	247	killed-by-later-test	condition	not record.committed or record.canceled or record.delivered	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	247	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	247	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	248	survived	assignment	record.delivered = true	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	248	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	263	survived	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	263	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	270	survived	string	"Missing physical capture options"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	274	survived	statement	assert(type(arguments) == "table" and getmetatable(arguments) == nil, "Missing physical capture arguments")	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	274	survived	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	274	killed-by-later-test	statement	assert(type(arguments) == "table" and getmetatable(arguments) == nil, "Missing physical capture arguments")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	274	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	274	survived	string	"Missing physical capture arguments"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	286	survived	statement	assert(type(supplied) == "table" and getmetatable(supplied) == nil, "Invalid prepared physical media ports")	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	286	survived	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	286	killed-by-later-test	statement	assert(type(supplied) == "table" and getmetatable(supplied) == nil, "Invalid prepared physical media ports")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	286	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	286	survived	string	"Invalid prepared physical media ports"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	288	survived	string	"Invalid prepared physical media port"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	300	survived	condition	type(managed_bind) ~= "function"	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	300	survived	return	nil, "physical_history_managed_unavailable"	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	300	survived	string	"physical_history_managed_unavailable"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	304	survived	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	300	killed-by-later-test	condition	type(managed_bind) ~= "function"	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	300	killed-by-later-test	return	nil, "physical_history_managed_unavailable"	nil
+{metrics}/src/macos/engine/capture/physical_history_session.lua	300	killed-by-later-test	string	"physical_history_managed_unavailable"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	304	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	316	survived	condition	frames == 0 and not pumping	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	316	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	317	survived	condition	not result[1]	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	324	survived	condition	not result[1]	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	324	survived	statement	stop("physical_history_policy_refused")	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	324	survived	string	"physical_history_policy_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	324	killed-by-later-test	condition	not result[1]	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	324	killed-by-later-test	statement	stop("physical_history_policy_refused")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	324	killed-by-later-test	string	"physical_history_policy_refused"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	325	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	326	survived	condition	not result[1]	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	334	survived	condition	not pcall(lease.facade_stop)	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	334	survived	assignment	lease.stop_failed = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	334	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	336	survived	condition	policy	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	337	survived	condition	not notified	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	338	survived	assignment	notified = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	338	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	326	killed-by-later-test	condition	not result[1]	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	334	killed-by-later-test	condition	not pcall(lease.facade_stop)	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	334	killed-by-later-test	assignment	lease.stop_failed = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	334	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	336	killed-by-later-test	condition	policy	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	337	killed-by-later-test	condition	not notified	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	338	killed-by-later-test	assignment	notified = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	338	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	346	survived	condition	candidate.complete	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	347	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	347	survived	logic	or	and
@@ -928,33 +928,33 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	365	survived	condition	candidate == nil or candidate.complete	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	365	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	369	survived	condition	candidate.rotation	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	369	survived	condition	candidate.rotation	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	369	survived	statement	events.cancel(candidate.rotation)	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	370	survived	condition	not candidate.native_stopped	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	369	killed-by-later-test	condition	candidate.rotation	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	369	killed-by-later-test	statement	events.cancel(candidate.rotation)	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	370	killed-by-later-test	condition	not candidate.native_stopped	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	376	survived	condition	type(action) ~= "table"	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	376	survived	string	"physical_history_policy_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	382	survived	condition	action.action == "deny"	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	382	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	382	survived	string	"physical_history_manager_stopped"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	383	survived	string	"physical_history_policy_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	382	killed-by-later-test	condition	action.action == "deny"	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	382	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	382	killed-by-later-test	string	"physical_history_manager_stopped"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	383	killed-by-later-test	string	"physical_history_policy_refused"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	386	survived	condition	terminal or not rawequal(lease, candidate) or candidate.stopped	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	386	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	386	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	386	survived	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	402	survived	assignment	candidate.binding = true	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	402	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	405	survived	condition	not candidate.hints	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	406	survived	assignment	candidate.hints = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	406	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	405	killed-by-later-test	condition	not candidate.hints	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	406	killed-by-later-test	assignment	candidate.hints = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	406	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	407	survived	condition	rawequal(lease, candidate)	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	411	survived	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	411	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	413	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	413	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	415	survived	condition	type(action) ~= "table" or action.action ~= "arm_rotation"	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	415	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	415	survived	string	"physical_history_policy_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	415	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	417	survived	assignment	candidate.rotation = record	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	415	killed-by-later-test	condition	type(action) ~= "table" or action.action ~= "arm_rotation"	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	415	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	415	killed-by-later-test	string	"physical_history_policy_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	415	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	417	killed-by-later-test	assignment	candidate.rotation = record	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	418	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	418	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	421	survived	condition	terminal or candidate.stopped or not rawequal(lease, candidate)	false
@@ -962,62 +962,62 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	421	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	421	survived	return	{ allowed = false }	nil
 {metrics}/src/macos/engine/capture/physical_history_session.lua	421	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	431	survived	condition	candidate.native_token == nil	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	431	survived	condition	candidate.native_token == nil	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	431	survived	comparison	==	~=
-{metrics}/src/macos/engine/capture/physical_history_session.lua	432	survived	condition	not capture_identity(candidate)	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	432	survived	condition	not capture_identity(candidate)	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	432	survived	negation	not	
-{metrics}/src/macos/engine/capture/physical_history_session.lua	434	survived	condition	not rawequal(candidate.native_token, record.lease_token)	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	434	survived	string	"physical_history_verdict_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	434	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	435	survived	condition	terminal	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	435	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	437	survived	condition	action == nil	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	437	survived	string	"physical_history_verdict_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	437	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	444	survived	condition	terminal or starting	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	444	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	431	killed-by-later-test	condition	candidate.native_token == nil	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	431	killed-by-later-test	condition	candidate.native_token == nil	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	431	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	432	killed-by-later-test	condition	not capture_identity(candidate)	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	432	killed-by-later-test	condition	not capture_identity(candidate)	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	432	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	434	killed-by-later-test	condition	not rawequal(candidate.native_token, record.lease_token)	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	434	killed-by-later-test	string	"physical_history_verdict_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	434	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	435	killed-by-later-test	condition	terminal	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	435	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	437	killed-by-later-test	condition	action == nil	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	437	killed-by-later-test	string	"physical_history_verdict_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	437	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	444	killed-by-later-test	condition	terminal or starting	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	444	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	444	survived	return	false, "physical_history_manager_stopped"	nil
 {metrics}/src/macos/engine/capture/physical_history_session.lua	444	survived	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	444	survived	string	"physical_history_manager_stopped"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	446	survived	condition	request == nil	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	446	survived	return	false, "physical_history_manager_not_prepared"	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	446	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	446	survived	string	"physical_history_manager_not_prepared"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	446	killed-by-later-test	condition	request == nil	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	446	killed-by-later-test	return	false, "physical_history_manager_not_prepared"	nil
+{metrics}/src/macos/engine/capture/physical_history_session.lua	446	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	446	killed-by-later-test	string	"physical_history_manager_not_prepared"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	456	survived	return	source.stop_lease(owner, source_token, candidate.native_observer)	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	466	survived	condition	frames > 0 or pumping	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	466	survived	number	0	1
-{metrics}/src/macos/engine/capture/physical_history_session.lua	466	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	466	survived	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	466	killed-by-later-test	condition	frames > 0 or pumping	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	466	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/capture/physical_history_session.lua	466	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	466	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	467	survived	condition	not rawequal(lease, candidate)	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	472	survived	assignment	status.state = "retired"	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	472	survived	condition	candidate.stopped	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	472	killed-by-later-test	condition	candidate.stopped	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	472	survived	condition	candidate.stopped	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	472	survived	assignment	status.state = "stopping"	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	476	survived	assignment	starting = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	476	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	condition	actual ~= nil and candidate.native_token == nil and not candidate.stopped and not terminal	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	condition	actual ~= nil and candidate.native_token == nil and not candidate.stopped and not terminal	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	comparison	~=	==
+{metrics}/src/macos/engine/capture/physical_history_session.lua	476	killed-by-later-test	assignment	starting = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	476	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	condition	actual ~= nil and candidate.native_token == nil and not candidate.stopped and not terminal	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	condition	actual ~= nil and candidate.native_token == nil and not candidate.stopped and not terminal	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	comparison	~=	==
 {metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	comparison	==	~=
 {metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	negation	not	
 {metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	479	survived	negation	not	
-{metrics}/src/macos/engine/capture/physical_history_session.lua	480	survived	condition	not capture_identity(candidate)	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	480	survived	statement	refuse("physical_history_managed_start_refused")	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	480	survived	string	"physical_history_managed_start_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	484	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	484	survived	string	"physical_history_managed_start_refused"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	487	survived	condition	message	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	479	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	480	killed-by-later-test	condition	not capture_identity(candidate)	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	480	killed-by-later-test	statement	refuse("physical_history_managed_start_refused")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	480	killed-by-later-test	string	"physical_history_managed_start_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	484	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	484	killed-by-later-test	string	"physical_history_managed_start_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	487	killed-by-later-test	condition	message	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	487	survived	condition	policy	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	488	survived	condition	lease	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	489	survived	statement	events.cancel_all()	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	490	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	494	survived	condition	events.cancel(record) ~= true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	494	survived	string	"physical_history_scheduler_refused"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	494	killed-by-later-test	condition	events.cancel(record) ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	494	killed-by-later-test	string	"physical_history_scheduler_refused"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	495	survived	condition	record.kind == "continuation"	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	495	survived	string	"continuation"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	496	survived	condition	rawequal(deferred, record)	true
@@ -1026,7 +1026,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	497	survived	condition	not terminal and rawequal(lease, record.request)	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	497	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	500	survived	condition	record.kind == "retry"	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	508	survived	logic	and	or
+{metrics}/src/macos/engine/capture/physical_history_session.lua	508	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	511	survived	string	"continuation"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	517	survived	condition	frames > 0 or pumping or finished or source == nil	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	517	survived	number	0	1
@@ -1039,41 +1039,41 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	520	survived	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	520	survived	assignment	deferred = nil	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	522	survived	condition	lease	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	522	survived	condition	lease	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	522	survived	statement	retire(lease)	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	522	killed-by-later-test	condition	lease	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	522	killed-by-later-test	statement	retire(lease)	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	524	survived	condition	policy_scope	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	524	survived	condition	policy_scope	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	525	survived	condition	policy_scope.detach(owner, policy_token) ~= true or policy_scope.retired(owner, policy_token) ~= true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	525	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	528	survived	condition	source.retired(owner, source_token) == true	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	524	killed-by-later-test	condition	policy_scope	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	525	killed-by-later-test	condition	policy_scope.detach(owner, policy_token) ~= true or policy_scope.retired(owner, policy_token) ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	525	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	528	killed-by-later-test	condition	source.retired(owner, source_token) == true	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	528	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	531	survived	condition	lease.rotation and events.cancel(lease.rotation) ~= true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	condition	not terminal and lease and lease.complete and policy.status().state == "waiting"	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	condition	not terminal and lease and lease.complete and policy.status().state == "waiting"	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	531	killed-by-later-test	condition	lease.rotation and events.cancel(lease.rotation) ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	condition	not terminal and lease and lease.complete and policy.status().state == "waiting"	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	condition	not terminal and lease and lease.complete and policy.status().state == "waiting"	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	negation	not	
 {metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	logic	and	or
 {metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	logic	and	or
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	comparison	==	~=
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	string	"waiting"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	541	survived	assignment	hint_due = false	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	542	survived	statement	schedule()	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	561	survived	assignment	initializing = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	561	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	563	survived	assignment	initializing = false	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	563	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	565	survived	assignment	initialized = not initialized_ok	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	565	survived	negation	not	
-{metrics}/src/macos/engine/capture/physical_history_session.lua	568	survived	assignment	initialized = true	do end
-{metrics}/src/macos/engine/capture/physical_history_session.lua	568	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	573	survived	statement	assert(type(source_token) == "table", "Missing managed physical source identity")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	string	"waiting"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	541	killed-by-later-test	assignment	hint_due = false	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	542	killed-by-later-test	statement	schedule()	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	561	killed-by-later-test	assignment	initializing = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	561	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	563	killed-by-later-test	assignment	initializing = false	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	563	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	565	killed-by-later-test	assignment	initialized = not initialized_ok	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	565	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/capture/physical_history_session.lua	568	killed-by-later-test	assignment	initialized = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	568	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	573	killed-by-later-test	statement	assert(type(source_token) == "table", "Missing managed physical source identity")	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	573	survived	string	"Missing managed physical source identity"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	579	survived	logic	or	and
 {metrics}/src/macos/engine/capture/physical_history_session.lua	580	survived	number	0	1
 {metrics}/src/macos/engine/capture/physical_history_session.lua	580	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	580	survived	string	"physical_history_manager_not_prepared"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	585	survived	statement	assert(callback == nil or type(callback) == "function", "Invalid physical history stop observer")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	580	killed-by-later-test	string	"physical_history_manager_not_prepared"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	585	killed-by-later-test	statement	assert(callback == nil or type(callback) == "function", "Invalid physical history stop observer")	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	585	survived	string	"Invalid physical history stop observer"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	586	survived	condition	callback	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	586	killed-by-later-test	condition	callback	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	589	survived	condition	not observer_delivered	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	613	survived	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	618	survived	number	0	1
@@ -1090,24 +1090,24 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_history_session.lua	645	survived	string	"Invalid physical history stop observer"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	646	survived	condition	observer and callback_identity and not rawequal(observer, callback_identity)	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	646	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	647	survived	condition	observer	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	647	killed-by-later-test	condition	observer	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	652	survived	assignment	frames = frames + 1	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	652	survived	arithmetic	+	-
 {metrics}/src/macos/engine/capture/physical_history_session.lua	654	survived	number	1	2
-{metrics}/src/macos/engine/capture/physical_history_session.lua	659	survived	condition	observer	true
-{metrics}/src/macos/engine/capture/physical_history_session.lua	661	survived	condition	not ok or accepted ~= true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	659	killed-by-later-test	condition	observer	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	661	killed-by-later-test	condition	not ok or accepted ~= true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	661	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_history_session.lua	661	survived	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	661	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_history_session.lua	666	survived	condition	frames > 0	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	666	survived	number	0	1
-{metrics}/src/macos/engine/capture/physical_history_session.lua	667	survived	condition	not requested	false
-{metrics}/src/macos/engine/capture/physical_history_session.lua	667	survived	return	exact_retired() == true	nil
-{metrics}/src/macos/engine/capture/physical_history_session.lua	667	survived	comparison	==	~=
-{metrics}/src/macos/engine/capture/physical_history_session.lua	667	survived	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	667	killed-by-later-test	condition	not requested	false
+{metrics}/src/macos/engine/capture/physical_history_session.lua	667	killed-by-later-test	return	exact_retired() == true	nil
+{metrics}/src/macos/engine/capture/physical_history_session.lua	667	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/capture/physical_history_session.lua	667	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/capture/physical_history_session.lua	688	survived	string	"Invalid optional physical media constructor"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	689	survived	string	"Invalid optional physical spawn port"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	691	survived	string	"Invalid native history session budget"	""
-{metrics}/src/macos/engine/capture/physical_history_session.lua	692	survived	statement	assert(type(on_refused) == "function", "Missing native history session refusal observer")	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	692	killed-by-later-test	statement	assert(type(on_refused) == "function", "Missing native history session refusal observer")	do end
 {metrics}/src/macos/engine/capture/physical_history_session.lua	692	survived	string	"Missing native history session refusal observer"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	731	survived	string	"Invalid physical history stop observer"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	737	survived	assignment	module_frames = module_frames + 1	do end
