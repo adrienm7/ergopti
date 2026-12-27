@@ -71,6 +71,21 @@ local WINDOW = {
 		product_timer_retired = true },
 }
 
+local LOADED = { layout = "LayoutManager already loaded", permission = "PermissionDialog already loaded",
+	picker = "ActionPicker was already loaded" }
+
+local function reasons(kind)
+	local foreign = "foreign production owner"
+	return {
+		["an already loaded host"] = LOADED[kind], ["an already loaded pool"] = "ControllerPool was already loaded",
+		["a substituted WebView module"] = "identity differs", ["no GUI screen"] = "native GUI unavailable",
+		["a Lua WebView constructor"] = "WebView constructor is not native",
+		["a Lua controller constructor"] = "UCC constructor is not native", ["a foreign host owner"] = foreign,
+		["a foreign pool owner"] = foreign, ["a foreign builder owner"] = foreign,
+		["a foreign scheduler owner"] = foreign,
+	}
+end
+
 local function expected(kind)
 	local receipt = { errors = {} }
 	for key, value in pairs(COMMON) do receipt[key] = value end
@@ -134,6 +149,8 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 
 	helpers.describe(kind .. " pool probe refuses to start", function()
 		local host = World.KINDS[kind].host
+		local REASONS = reasons(kind)
+		if kind ~= "picker" then REASONS["an already loaded pool"] = "ControllerPool already loaded" end
 		local function loaded(name)
 			return { prepare = function(world) world.env.package.loaded[name] = {} end }
 		end
@@ -166,10 +183,11 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 			helpers.it(label, function()
 				local world
 				faults = setmetatable({ required = function(owner) world = owner end }, { __index = faults })
-				local ok = pcall(function()
+				local ok, detail = pcall(function()
 					world = World.start(kind, faults)
 				end)
 				helpers.assert_eq(ok, false, "the probe started despite " .. label)
+				helpers.assert_true(tostring(detail):find(REASONS[label] or "", 1, true) ~= nil, tostring(detail))
 			end)
 		end
 	end)

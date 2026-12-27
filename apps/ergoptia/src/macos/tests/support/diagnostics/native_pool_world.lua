@@ -62,6 +62,7 @@ local function schedule(world, delay, callback)
 		return self
 	end
 	entry.handle = handle
+	if world.fault("swallow", delay) then entry.stopped = true end
 	world.queue[#world.queue + 1] = entry
 	return handle
 end
@@ -91,10 +92,9 @@ local function answer(world, step, value, completed, effect)
 		if altered.silent then return end
 		value, failure = altered.value, altered.failure or failure
 	end
-	schedule(world, world.fault("delay", step) or 0.01, function()
-		if effect and not altered then effect() end
-		completed(value, failure)
-	end)
+	world.completions[#world.completions + 1] = function() completed(value, failure) end
+	if effect and not altered then schedule(world, world.fault("delay", "effect") or 0.01, effect) end
+	schedule(world, world.fault("delay", step) or 0.01, function() completed(value, failure) end)
 end
 
 --- Releases everything one window owned, as the product does on close.
@@ -275,7 +275,7 @@ local function hammerspoon(world)
 			world.delays[delay] = true
 			return schedule(world, delay, callback)
 		end,
-		absoluteTime = function() return (world.clock + 10) * 1e9 end,
+		absoluteTime = function() return world.fault("time") or (world.clock + 10) * 1e9 end,
 	}
 	world.controller = hs.webview.usercontent.new()
 	return hs
@@ -320,7 +320,7 @@ end
 function M.start(kind, faults)
 	local world = { kind = kind, faults = faults or {}, clock = 0, sequence = 0, queue = {}, sessions = {},
 		sessions_by_view = {}, scripts = {}, snapshots = {}, delays = {}, privacy = {}, kinds_shown = {},
-		product_timers = 0, callbacks = 0, pid = 4242 }
+		product_timers = 0, callbacks = 0, pid = 4242, completions = {} }
 	world.fault = function(name, ...)
 		local hook = world.faults[name]
 		if hook then return hook(world, ...) end
