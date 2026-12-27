@@ -562,7 +562,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		else { return false }
 		let isJoined = group.join(
 			touch, x: point.x, y: point.y, at: ProcessInfo.processInfo.systemUptime,
-			first: (first, press.start.x, press.start.y, press.time))
+			first: (first, Double(press.start.x), Double(press.start.y), press.time))
 		if !isJoined { return false }
 		for other in order {
 			timers.removeValue(forKey: other)?.invalidate()

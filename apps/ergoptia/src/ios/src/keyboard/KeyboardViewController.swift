@@ -469,7 +469,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
-		case .speak: read()
+		case .speak: readAloud()
 		case .stand: put(stand.side == .full ? .right : .full)
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: copySelection()
@@ -484,7 +484,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	/// Reads the selection aloud, or what iOS shows of the text, and stops at the second press.
-	private func read() {
+	private func readAloud() {
 		guard let text = Voice.text(selected: target.selected, before: target.before, after: target.after) else {
 			saying = "Rien à lire ici"
 			return
