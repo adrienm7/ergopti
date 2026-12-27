@@ -23,8 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-
-const lib = (name) => import(repoPaths.abs('tools', 'site-seo', 'lib', name));
+const { siteSeo: lib } = require('../lib/site/site-seo.cjs');
 
 async function main() {
 	const { loadConfig, validateConfig } = await lib('config.js');
