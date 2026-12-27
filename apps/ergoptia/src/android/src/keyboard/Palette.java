@@ -12,76 +12,22 @@ import android.os.Build;
  */
 final class Palette {
 
-	static final int ACCENT = 0xff6cb6ff,
-		ORANGE = 0xffff7a59,
-		NEUTRAL = 0xff14171a,
+	static final int ACCENT = Shared.Look.ACCENT,
+		ORANGE = Shared.Look.ORANGE,
+		NEUTRAL = Shared.Look.NEUTRAL,
 		WHITE = 0xffffffff,
 		BLACK = 0xff000000;
 	/** Contrast of WCAG AAA for text, and what a small sign or a shape needs. */
-	static final double TEXT = 7,
-		SIGN = 4.5;
+	static final double TEXT = Shared.Look.CONTRAST_TEXT,
+		SIGN = Shared.Look.CONTRAST_SIGN;
 	/** Accents to try, each with its name; any other color can be chosen too. */
-	static final int[] ACCENTS = {
-		ACCENT,
-		ORANGE,
-		0xffffab91,
-		0xffe8a87c,
-		0xffe5b567,
-		0xff8fbf9f,
-		0xff7fb7be,
-		0xffb9a7f0,
-		0xffe6a0b4,
-	};
-	static final String[] ACCENT_NAMES = {
-		"Bleu",
-		"Orange",
-		"Pêche",
-		"Abricot",
-		"Or",
-		"Sauge",
-		"Bleu-vert",
-		"Lavande",
-		"Rose",
-	};
+	static final int[] ACCENTS = Shared.Look.ACCENTS_COLOR;
+	static final String[] ACCENT_NAMES = Shared.Look.ACCENTS_NAME;
 	/** The themes, the first one until the user chooses; the last one needs Android 12. */
-	static final String[] THEMES = {
-		"petrol",
-		"blue",
-		"violet",
-		"rose",
-		"red",
-		"amber",
-		"green",
-		"light",
-		"dark",
-		"system",
-		"custom",
-		"dynamic",
-	};
-	static final String[] THEME_NAMES = {
-		"Pétrole",
-		"Bleu nuit",
-		"Violet",
-		"Rose",
-		"Rouge",
-		"Ambre",
-		"Vert",
-		"Clair",
-		"Sombre",
-		"Système",
-		"Les miennes",
-		"Fond d’écran",
-	};
+	static final String[] THEMES = Shared.Look.THEMES_ID;
+	static final String[] THEME_NAMES = Shared.Look.THEMES_NAME;
 	/** The themes of one hue: that of the keys, then that of the accent, in degrees. */
-	private static final float[][] HUES = {
-		{ 187, 208 },
-		{ 218, 208 },
-		{ 265, 265 },
-		{ 325, 325 },
-		{ 355, 355 },
-		{ 32, 38 },
-		{ 150, 150 },
-	};
+	private static final int[][] HUES = Shared.Look.HUES;
 
 	static String theme(SharedPreferences p) {
 		return p.getString("theme", THEMES[0]);
@@ -97,11 +43,18 @@ final class Palette {
 	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
 	static final String EDGE = "edge",
 		EDGE_WIDTH = "edgeWidth";
-	static final String[] EDGES = { "auto", "lighter", "darker", "none" },
-		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Aucune" };
+	static final String[] EDGES = Shared.Choices.EDGE_ID,
+		EDGE_NAMES = Shared.Choices.EDGE_NAME;
 	static final int EDGE_USUAL = 1;
 	private static final float EDGE_LIGHTER = .12f,
 		EDGE_DARKER = .18f;
+	/** The choices of the line that code tells apart: the usual one, one that stands out, and no line. */
+	private static final String AUTO = "auto",
+		STRONG = "strong",
+		NONE = "none";
+	/** Android's own setting for texts of high contrast, which has no public name. */
+	private static final String HIGH_CONTRAST = "high_text_contrast_enabled";
+	boolean strongEdge;
 	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
 	int edge;
 	private boolean lighter;
@@ -113,15 +66,8 @@ final class Palette {
 	/** How much of the accent the Enter key takes, in percent. */
 	/** The color of Enter: a shade of the theme, so that the accent is left to ★ and to what is on. */
 	static final String ENTER = "enterColor";
-	static final String[] ENTERS = { "deep", "soft", "lighter", "pale", "neon", "accent" },
-		ENTER_NAMES = {
-			"Couleur du thème, profonde",
-			"Couleur du thème, douce",
-			"Couleur du thème, un peu plus claire que les touches",
-			"Couleur du thème, pâle",
-			"Couleur du thème, néon",
-			"Couleur d’accent",
-		};
+	static final String[] ENTERS = Shared.Choices.ENTER_COLOR_ID,
+		ENTER_NAMES = Shared.Choices.ENTER_COLOR_NAME;
 	/** The saturation and the brightness of each shade; on a light theme it is darker, to stand out as much. */
 	private static final float[][] ENTER_SHADES = {
 		{ .82f, .5f },
@@ -149,27 +95,27 @@ final class Palette {
 
 	static final int VIVID = 100,
 		VIVID_LEAST = 20;
+
 	/** Ready-made sets of the user's own colors: background, keys, accent. */
-	static final int[][] SETS = {
-		{ 0xff0d3338, 0xff1f4d53, ORANGE },
-		{ BLACK, 0xff1c1c1e, 0xff8ab4f8 },
-		{ 0xfff7f3ea, WHITE, 0xffb8451f },
-		{ 0xff2b1b3d, 0xff47305f, 0xffffc857 },
-		{ 0xffdcefe3, WHITE, 0xff1b7f4b },
-		{ 0xff3a0d18, 0xff61202f, 0xffffa3b1 },
-		{ 0xff10233f, 0xff20406b, 0xff7fd8ff },
-		{ 0xffffe3ec, WHITE, 0xffc2185b },
-		{ 0xff1a1a1a, 0xff2d2d2d, 0xffffd400 },
-		{ 0xff282a36, 0xff44475a, 0xffbd93f9 },
-		{ 0xff2e3440, 0xff4c566a, 0xff88c0d0 },
-		{ 0xfffdf6e3, 0xffeee8d5, 0xff268bd2 },
-	};
+	static final int[][] SETS = sets();
+
+	private static int[][] sets() {
+		int[][] l = new int[Shared.Look.SETS_BACK.length][];
+		for (int i = 0; i < l.length; i++) l[i] = new int[] {
+			Shared.Look.SETS_BACK[i],
+			Shared.Look.SETS_KEY[i],
+			Shared.Look.SETS_ACCENT[i],
+		};
+		return l;
+	}
 
 	/** The keyboard: background, keys, special keys, and what is written on each. */
 	int vivid;
 	/** The accent dark enough to hold white, and light enough to hold a dark shade of itself. */
 	int deep, pale, paleInk;
 	private static final double DEEP = 5.5;
+	/** What is written on the special keys, and on what wears the color of the letters. */
+	int specialInk, onInk;
 	int back, key, special, ink, dim, pressed, accent, accentInk, enter, enterInk, mark, shadow;
 	/** The settings: page, cards, lines, texts, and the accent as a text and as a tint. */
 	int page, card, line, text, help, strong, strongInk, tint;
@@ -228,8 +174,12 @@ final class Palette {
 		int shade = s.getInt(COMMANDS, DARKER);
 		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
 		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
+		// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
+		p.ink = readable(p.ink, p.key, TEXT);
+		p.specialInk = readable(p.ink, p.special, TEXT);
+		p.onInk = readable(p.back, p.ink, TEXT);
 		p.accent = accent;
-		p.accentInk = ink(accent);
+		p.accentInk = readable(ink(accent), accent, SIGN);
 		p.deep = readable(accent, WHITE, DEEP);
 		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);
@@ -245,8 +195,9 @@ final class Palette {
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
 		p.mark = readable(accent, p.key, SIGN);
 		String edge = s.getString(EDGE, EDGES[0]);
-		p.edge = edge.equals(EDGES[3]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
-		p.lighter = edge.equals(EDGES[1]) || (edge.equals(EDGES[0]) && luminance(p.back) <= .18);
+		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.strongEdge = strongEdge(c);
+		p.lighter = edge.equals("lighter") || (edge.equals(AUTO) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
 		return p;
@@ -263,9 +214,19 @@ final class Palette {
 		strongInk = ink(strong);
 	}
 
-	/** The line around this fill, as see-through as it is. */
+	/** Whether the line must stand out: the user picked it, or picked none and has Android contrast its texts. */
+	static boolean strongEdge(Context c) {
+		String edge = Store.prefs(c).getString(EDGE, EDGES[0]);
+		return (
+			edge.equals(STRONG) ||
+			(edge.equals(AUTO) && android.provider.Settings.Secure.getInt(c.getContentResolver(), HIGH_CONTRAST, 0) == 1)
+		);
+	}
+
+	/** The line around this fill, as see-through as it is, unless it must stand out against the background. */
 	int edge(int fill) {
-		return clear(mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER), fill >>> 24);
+		int line = mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER);
+		return strongEdge ? readable(line, back, Shared.Look.CONTRAST_EDGE) : clear(line, fill >>> 24);
 	}
 
 	/** A rounded shape with its line. */
@@ -273,6 +234,16 @@ final class Palette {
 		android.graphics.drawable.GradientDrawable g = Ui.shape(fill, round);
 		if (edge > 0) g.setStroke(Math.round(edge * dp), edge(fill));
 		return g;
+	}
+
+	/** The accent of what is chosen among parts of this color, light or dark enough to tell it to who sees no color. */
+	int chosen(int beside) {
+		return readable(accent, beside, SIGN);
+	}
+
+	/** What is written on it. */
+	int chosenInk(int beside) {
+		return readable(accentInk, chosen(beside), TEXT);
 	}
 
 	/** What reads best straight on the background. */

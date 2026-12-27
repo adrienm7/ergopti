@@ -67,6 +67,24 @@ _KHGA_CulpritNeedsHalfTheHold() {
 }
 Test("keyboard hook guard: a culprit segment covers at least half of the hold", _KHGA_CulpritNeedsHalfTheHold)
 
+; So does a lifecycle: one 2 ms old was named for a hold of 3 s that ended before it.
+_KHGA_CulpritLifecycleNeedsHalfTheHold() {
+	Work := {Tag: "Khga", Msg: "Waiting…", Ms: 2.0, Running: true}
+	Text := _KeyboardHookGuardCulpritText(0, Work, 3060)
+	AssertContains(Text, "no logged lifecycle explains it")
+	AssertContains(Text, "[Khga] 'Waiting…' (2 ms, still running)", "the step is still shown, as a small part")
+	AssertContains(Text, "a native call outside the profiler", "the rest is said to be unseen")
+	Work.Ms := 1530.0
+	AssertEqual("[Khga] 'Waiting…' (1530 ms, still running)", _KeyboardHookGuardCulpritText(0, Work, 3060),
+		"half of the hold names the lifecycle")
+	Segment := {Segment: "Khga.Part", OwnMs: 20.0, TotalMs: 20.0, Parent: "none"}
+	Work.Ms := 2.0
+	AssertContains(_KeyboardHookGuardCulpritText(Segment, Work, 3060), "the slowest timed one, Khga.Part",
+		"a small segment is read before a small lifecycle")
+}
+Test("keyboard hook guard: a culprit lifecycle covers at least half of the hold (stall-culprit-lifecycle)",
+	_KHGA_CulpritLifecycleNeedsHalfTheHold)
+
 ; Whatever the driver has in flight keeps the hook from being reinstalled; with
 ; nothing in flight it may be.
 _KHGA_InFlightInputIsBusy() {

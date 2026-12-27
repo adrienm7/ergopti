@@ -2,6 +2,7 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import ergopti.dictionary.Letters;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -35,51 +36,35 @@ final class Store {
 	static final class Family {
 
 		String id, name, hint;
+		/** Whether it is on until the user chooses. */
+		boolean on;
 
-		Family(String i, String n, String h) {
+		Family(String i, String n, String h, boolean on) {
 			id = i;
 			name = n;
 			hint = h;
+			this.on = on;
 		}
 	}
 
-	static final Family[] FAMILIES = {
-		new Family("distances_reduction.qu", "Q écrit QU devant une voyelle", "qa → qua, qe → que, q’ → qu’"),
-		new Family("french_autocorrection", "Accents français", "etait → était"),
-		new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
-		new Family("autocorrection", "Marques et sigles", "youtube → YouTube"),
-		new Family("magic_key", "Symboles et émojis avec ★", "Flèches, exposants, git"),
-		new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
-		new Family("rolls", "Rolls", "Pensés pour Ergopti"),
-		new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
-		new Family("distances_reduction", "Moins de distance", "Virgule et ê, pensés pour Ergopti"),
-		new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti"),
-	};
-	private static JSONObject families;
+	static final Family[] FAMILIES = families();
+
+	private static Family[] families() {
+		Family[] l = new Family[Shared.Hotstrings.FAMILIES_ID.length];
+		for (int i = 0; i < l.length; i++) l[i] = new Family(
+			Shared.Hotstrings.FAMILIES_ID[i],
+			Shared.Hotstrings.FAMILIES_NAME[i],
+			Shared.Hotstrings.FAMILIES_HINT[i],
+			Shared.Hotstrings.FAMILIES_ON[i]
+		);
+		return l;
+	}
 
 	static final String LAYOUT = "ergopti";
 	/** From this width in dp the screen counts as open. */
 	static final int WIDE = 580;
-	static final String[] SHAPES = {
-		"iso",
-		"ansi",
-		"compact",
-		"planck",
-		"corne",
-		"ergodox",
-		"moonlander",
-		"kinesis_advantage",
-	};
-	static final String[] SHAPE_NAMES = {
-		"ISO, comme un clavier d’ordinateur",
-		"ANSI, comme un clavier américain",
-		"Compact, lettres en colonnes",
-		"Orthogonal, Planck 4 × 12",
-		"Colonnes décalées, Corne",
-		"ErgoDox",
-		"Moonlander",
-		"Kinesis Advantage",
-	};
+	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
+	static final String[] SHAPE_NAMES = Shared.Shapes.KEYBOARDS_NAME;
 	private static JSONObject boards;
 
 	/** The keys of a column keyboard: code, x, y, row. */
@@ -101,20 +86,29 @@ final class Store {
 		return c.getSharedPreferences("clavier", Context.MODE_PRIVATE);
 	}
 
-	/** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
-	static synchronized boolean family(Context c, String id) {
-		try {
-			if (families == null) families = new JSONObject(asset(c, "families.json"));
-			return prefs(c).getBoolean("family_" + id, families.getBoolean(id));
-		} catch (IOException e) {
-			throw new IllegalStateException("families", e);
-		} catch (JSONException e) {
-			throw new IllegalStateException("family " + id, e);
-		}
+	/** Whether a hotstring family is on: the user's choice, or that of the shared data. */
+	static boolean family(Context c, String id) {
+		for (Family f : FAMILIES) if (f.id.equals(id)) return prefs(c).getBoolean("family_" + id, f.on);
+		throw new IllegalArgumentException("family " + id);
 	}
 
 	static String asset(Context c, String path) throws IOException {
 		return new String(bytes(c, path), "UTF-8");
+	}
+
+	private static volatile Letters letters;
+
+	/** The letters every driver knows, read once: a key may ask for them. */
+	static Letters letters(Context c) {
+		Letters l = letters;
+		if (l != null) return l;
+		try {
+			l = new Letters(asset(c, "words/charset.txt"));
+		} catch (IOException e) {
+			throw new IllegalStateException("letters", e);
+		}
+		letters = l;
+		return l;
 	}
 
 	static byte[] bytes(Context c, String path) throws IOException {
@@ -128,6 +122,23 @@ final class Store {
 		} finally {
 			in.close();
 		}
+	}
+
+	/** No file or answer read here is nested deeper; beyond, reading it would fill the stack. */
+	private static final int DEEPEST = 32;
+
+	/** Reads an object that comes from outside the application. */
+	static JSONObject json(String s) throws JSONException {
+		int deep = 0;
+		boolean quoted = false;
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			if (quoted && c == '\\') i++;
+			else if (c == '"') quoted = !quoted;
+			else if (!quoted && (c == '{' || c == '[') && ++deep > DEEPEST) throw new JSONException("trop de niveaux");
+			else if (!quoted && (c == '}' || c == ']')) deep--;
+		}
+		return new JSONObject(s);
 	}
 
 	static String text(java.io.File f) throws IOException {
@@ -147,6 +158,8 @@ final class Store {
 		java.io.FileOutputStream o = new java.io.FileOutputStream(f);
 		try {
 			o.write(s.getBytes("UTF-8"));
+			// On the disk before the file takes its name, or a phone that stops now would keep an empty one.
+			o.getFD().sync();
 		} finally {
 			o.close();
 		}
@@ -159,11 +172,25 @@ final class Store {
 		return d;
 	}
 
+	/** A layout with fewer keys than this could not write a word. */
+	private static final int LEAST = 20;
+
+	/** The file of an imported layout: its name in plain letters, and a sign of its own when these do not say it all. */
+	static String id(String name) {
+		String folded = Words.fold(name),
+			plain = folded.replaceAll("[^a-z0-9]+", "-");
+		boolean whole = !plain.replace("-", "").isEmpty();
+		for (char c : folded.toCharArray()) whole &= c < 128 || !Character.isLetterOrDigit(c);
+		return "own-" + plain + (whole ? "" : "-" + Integer.toHexString(name.hashCode()));
+	}
+
 	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
 		String s = new String(file, "UTF-8");
-		JSONObject o = s.trim().startsWith("{") ? new JSONObject(s) : Keylayout.read(file);
-		String id = "own-" + Words.fold(o.getString("name")).replaceAll("[^a-z0-9]+", "-");
-		Layout.parse(id, o.toString());
+		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
+		String id = id(o.getString("name"));
+		if (Layout.parse(id, o.toString()).rows.size() < LEAST) throw new IOException(
+			"Moins de " + LEAST + " touches lues"
+		);
 		write(new java.io.File(imported(c), id + ".json"), o.toString());
 		return id;
 	}
