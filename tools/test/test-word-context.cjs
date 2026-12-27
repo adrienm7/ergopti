@@ -99,7 +99,8 @@ function replayLines() {
 			c.before,
 			c.touches?.join(',') ?? '',
 			c.count ?? '',
-			c.next ?? ''
+			c.next ?? '',
+			c.beyond ?? ''
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -227,24 +228,27 @@ function figures(text) {
 function mistakeFigures(text) {
 	const found = {};
 	const kinds =
-		/^(\w+): (\d+) words, repaired ([\d.]+) %, wrong ([\d.]+) %; (\d+) with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
-	for (const [, kind, all, repaired, wrong, followed, repairedNext, wrongNext] of text.matchAll(
-		kinds
-	)) {
+		/^(\w+): (\d+) words, repaired ([\d.]+) %, wrong ([\d.]+) %; (\d+) with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %; with two, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
+	for (const [, kind, all, repaired, wrong, followed, ...later] of text.matchAll(kinds)) {
 		// A language without accents or apostrophes has too few of them to tell anything.
 		if (Number(all) >= ENOUGH) {
 			found[kind] = { repaired: Number(repaired), wrong: Number(wrong) };
 		}
 		if (Number(followed) >= ENOUGH) {
-			found[kind].repaired_next = Number(repairedNext);
-			found[kind].wrong_next = Number(wrongNext);
+			const [repairedNext, wrongNext, repairedBeyond, wrongBeyond] = later.map(Number);
+			found[kind].repaired_next = repairedNext;
+			found[kind].wrong_next = wrongNext;
+			found[kind].repaired_beyond = repairedBeyond;
+			found[kind].wrong_beyond = wrongBeyond;
 		}
 	}
-	const right = /^right words: \d+, changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000$/m.exec(
-		text
-	);
+	const right =
+		/^right words: \d+, changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000$/m.exec(
+			text
+		);
 	assert.ok(right, `MeasureMistakes prints no right words: ${text.slice(-400)}`);
-	found.right = { wrong: Number(right[1]), wrong_next: Number(right[2]) };
+	const [wrong, wrongNext, wrongBeyond] = right.slice(1).map(Number);
+	found.right = { wrong, wrong_next: wrongNext, wrong_beyond: wrongBeyond };
 	return found;
 }
 

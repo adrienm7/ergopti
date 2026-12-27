@@ -13,11 +13,14 @@ fallback_cost = 4
 # (« parlez », « parler ») the grammar counts more: the rarer form was often not
 # seen at all beside this neighbor.
 [shares]
-sentence = { before = 70, next = 70, grammar = 90 }
-form = { before = 60, next = 40, grammar = 180 }
+sentence = { before = 70, next = 70, grammar = 90, beyond = 60 }
+form = { before = 60, next = 40, grammar = 180, beyond = 60 }
 # And for the ends offered to the word being typed. For the next word the kinds
 # of words brought nothing.
-ending = { before = 100, next = 0, grammar = 120 }
+ending = { before = 100, next = 0, grammar = 120, beyond = 0 }
+# « beyond » is the second word after, for a word left as typed until it is known:
+# three words seen together once are no proof, so they never say more than this.
+max_beyond = 15
 
 [detection]
 # Several languages: the last words typed tell which one this text is in. The
@@ -59,6 +62,8 @@ margin_homophone = { quiet = 60, normal = 45, eager = 34 }
 # Only who writes knows which of these two endings is right (« je suis arrivé »,
 # « je suis arrivée »), unless the words around leave no doubt.
 margin_chosen = { quiet = 75, normal = 60, eager = 50 }
+# What a word left as typed needs besides, once two words stand after it.
+margin_beyond = { quiet = 5, normal = 3, eager = 2 }
 # The word before allows one ending alone (« vous avez manger » is « mangé »).
 margin_bound = { quiet = 8, normal = 0, eager = -5 }
 # The same for a verb after « tu » or a noun after « des », with more exceptions.
@@ -359,6 +364,7 @@ chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês"
 ligature = false
 elisions = []
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
+margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
 agreed_endings = ["s", "m"]

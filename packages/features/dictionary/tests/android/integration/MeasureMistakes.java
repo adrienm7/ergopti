@@ -64,6 +64,8 @@ public final class MeasureMistakes {
 		int followed;
 		int repairedNext;
 		int wrongNext;
+		int repairedBeyond;
+		int wrongBeyond;
 	}
 
 	private final Letters letters;
@@ -239,6 +241,8 @@ public final class MeasureMistakes {
 		Typist.Typed typed;
 		String right;
 		String next;
+		/** The word after the next one, or null. */
+		String beyond;
 		/** Whether a space cut the word, so that the one before is a part of it. */
 		boolean isCut;
 	}
@@ -255,6 +259,9 @@ public final class MeasureMistakes {
 		made.before = word.before;
 		made.right = word.lower;
 		made.next = word.next;
+		// The next word is one with this one for these two.
+		boolean isAlone = word.follower != null && kind != Kind.APOSTROPHE && kind != Kind.GLUED;
+		made.beyond = isAlone ? word.follower.next : null;
 		boolean isLong = word.lower.length() >= SHORTEST && word.lower.indexOf(Letters.APOSTROPHE) < 0;
 		String asTyped = word.lower;
 		switch (kind) {
@@ -341,13 +348,17 @@ public final class MeasureMistakes {
 
 	/** The text a word ends up as, in lower case. */
 	private String answer(Case asked, String next) {
+		return answer(asked, next, null);
+	}
+
+	private String answer(Case asked, String next, String beyond) {
 		String typed = asked.typed.text.toString();
 		Context context = Context.of(asked.before + typed, elisions, letters);
 		if (!letters.toLower(context.typed).equals(typed)) return typed;
 		float[] touches = typed.indexOf(Letters.APOSTROPHE) >= 0 ? null : asked.typed.places();
 		long start = System.nanoTime();
-		WordEngine.Correction made = asked.before.endsWith(" ") ? engine.join(context, next, strength) : null;
-		if (made == null) made = engine.correct(context, next, strength, touches);
+		WordEngine.Correction made = beyond == null && asked.before.endsWith(" ") ? engine.join(context, next, strength) : null;
+		if (made == null) made = engine.correct(context, next, beyond, strength, touches);
 		nanos.add(System.nanoTime() - start);
 		if (made != null && made.kind == WordEngine.Kind.JOIN && asked.isCut) return made.text;
 		return made == null ? typed : made.kind == WordEngine.Kind.JOIN ? "+" + made.text : made.text;
@@ -372,10 +383,14 @@ public final class MeasureMistakes {
 		// What was corrected at the space stays when the next word has nothing to say.
 		String then = lower(answer(asked, asked.next));
 		String last = then.equals(typed) ? alone : then;
+		// A word left alone so far is judged once more behind a second one.
+		String late = last.equals(typed) && asked.beyond != null ? lower(answer(asked, asked.next, asked.beyond)) : last;
 		tally.followed++;
 		if (last.equals(asked.right)) tally.repairedNext++;
 		else if (!last.equals(typed)) tally.wrongNext++;
-		if (kind == shown && !last.equals(asked.right)) show(asked, last);
+		if (late.equals(asked.right)) tally.repairedBeyond++;
+		else if (!late.equals(typed)) tally.wrongBeyond++;
+		if (kind == shown && !late.equals(asked.right)) show(asked, late);
 	}
 
 	private void show(Case asked, String answer) {
@@ -385,9 +400,10 @@ public final class MeasureMistakes {
 	}
 
 	private static String line(String name, Tally t) {
-		return String.format(Locale.ROOT, "%s: %d words, repaired %s %%, wrong %s %%; %d with the next word, repaired %s %%, wrong %s %%",
+		return String.format(Locale.ROOT, "%s: %d words, repaired %s %%, wrong %s %%; %d with the next word, repaired %s %%, wrong %s %%; with two, repaired %s %%, wrong %s %%",
 			name, t.all, Measure.percent(t.repaired, Math.max(1, t.all)), Measure.percent(t.wrong, Math.max(1, t.all)), t.followed,
-			Measure.percent(t.repairedNext, Math.max(1, t.followed)), Measure.percent(t.wrongNext, Math.max(1, t.followed)));
+			Measure.percent(t.repairedNext, Math.max(1, t.followed)), Measure.percent(t.wrongNext, Math.max(1, t.followed)),
+			Measure.percent(t.repairedBeyond, Math.max(1, t.followed)), Measure.percent(t.wrongBeyond, Math.max(1, t.followed)));
 	}
 
 	private void measure(Path sentences) throws IOException {
@@ -413,6 +429,7 @@ public final class MeasureMistakes {
 		int alone = 0;
 		int followed = 0;
 		int after = 0;
+		int late = 0;
 		int all = 0;
 		for (int at = 0; at < words.size(); at++) {
 			Word word = words.get(at);
@@ -434,11 +451,14 @@ public final class MeasureMistakes {
 				if (better == null) better = engine.correct(context, word.next, strength, touches);
 				if (better != null) then = better;
 				if (isSpoilt(word, then)) after++;
+				String beyond = word.follower == null ? null : word.follower.next;
+				if (then == null && beyond != null) then = engine.correct(context, word.next, beyond, strength, touches);
+				if (isSpoilt(word, then)) late++;
 			}
 			if (isRightShown && isSpoilt(word, then)) System.out.println("  right: " + word.before + "[" + word.shown + "] " + word.next + " => " + then.text);
 		}
-		System.out.println(String.format(Locale.ROOT, "right words: %d, changed %.2f in 1000; %d with the next word, changed %.2f in 1000",
-			all, 1000.0 * alone / all, followed, 1000.0 * after / Math.max(1, followed)));
+		System.out.println(String.format(Locale.ROOT, "right words: %d, changed %.2f in 1000; %d with the next word, changed %.2f in 1000; with two, changed %.2f in 1000",
+			all, 1000.0 * alone / all, followed, 1000.0 * after / Math.max(1, followed), 1000.0 * late / Math.max(1, followed)));
 	}
 
 	/** Whether a right word was changed: a mistake of the text itself may be repaired. */

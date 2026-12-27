@@ -142,7 +142,7 @@ public final class ReplayContextCases {
 				if (f[0].equals("correct") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
 					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
-						: engine.correct(context, next, strength, touches(f));
+						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));

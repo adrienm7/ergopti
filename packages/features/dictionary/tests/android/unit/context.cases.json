@@ -2568,6 +2568,169 @@
 			"before": "eles come",
 			"next": "muito",
 			"answer": ["edit", "comem"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Quelle et",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Quelle et",
+			"next": "la",
+			"beyond": "plus",
+			"answer": ["edit", "est"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il à",
+			"next": "autant",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il à",
+			"next": "autant",
+			"beyond": "de",
+			"answer": ["edit", "a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ça sent l’arnaque a",
+			"next": "plein",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ça sent l’arnaque a",
+			"next": "plein",
+			"beyond": "nez",
+			"answer": ["accent", "à"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ne suis n",
+			"next": "aucune",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ne suis n",
+			"next": "aucune",
+			"beyond": "manière",
+			"answer": ["edit", "en"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il est occupe",
+			"next": "à",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il est occupe",
+			"next": "à",
+			"beyond": "préparer",
+			"answer": ["accent", "occupé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "personnes",
+			"next": "ne",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "personnes",
+			"next": "ne",
+			"beyond": "sait",
+			"answer": ["edit", "personne"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je paye",
+			"next": "par",
+			"beyond": "carte",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Quelle est",
+			"next": "la",
+			"beyond": "plus",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "échec et mat termine",
+			"next": "le",
+			"beyond": "match",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Mein Onkel star",
+			"next": "vor",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Mein Onkel star",
+			"next": "vor",
+			"beyond": "zwei",
+			"answer": ["edit", "starb"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Hay algunas revistas n",
+			"next": "mi",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Hay algunas revistas n",
+			"next": "mi",
+			"beyond": "habitación",
+			"answer": ["edit", "en"]
 		}
 	],
 	"join": [

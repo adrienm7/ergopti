@@ -156,6 +156,29 @@ public class WordDataTest {
 			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(english, "en", g[0], g[1]));
 	}
 
+	/** A word left alone is judged once more behind two words. */
+	@Test
+	public void twoWordsAfter() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		for (String[] g : new String[][] {
+			{ "Quelle et", "la", "plus", "est" },
+			{ "Il est occupe", "à", "préparer", "occupé" },
+			{ "Je paye", "par", "carte", null },
+			{ "des voitures", "rouges", "et", null },
+			{ "Quelle et", "la", "zzz", null },
+			{ "Quelle et", "zzz", "plus", null },
+			{ "Quelle et", "la", Context.START, null },
+		}) {
+			Context at = Context.of(g[0], rules().elisions("fr"), letters());
+			WordEngine.Correction made = french.correct(at, g[1], g[2], Rules.Strength.NORMAL, null);
+			Assert.assertEquals(g[0] + " " + g[1] + " " + g[2], g[3], made == null ? null : made.text);
+		}
+		Context at = Context.of("Quelle et", rules().elisions("fr"), letters());
+		Assert.assertThrows(IllegalArgumentException.class, () ->
+			french.correct(at, null, "plus", Rules.Strength.NORMAL, null)
+		);
+	}
+
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
 	@Test
 	public void typedOften() throws IOException {
