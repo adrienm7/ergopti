@@ -1896,6 +1896,7 @@
 	"dialog.hotstrings.delete_delimiter_body": "¿Está seguro de que desea eliminar este delimitador personalizado?",
 	"dialog.hotstrings.delete_delimiter_title": "Eliminar delimitador",
 	"dialog.hotstrings.delete_title": "Eliminar expansor",
+	"dialog.hotstrings.file_left_out": "{1} no se puede leer: se usa en su lugar la versión incluida de estos hotstrings. El archivo se deja como está.",
 	"dialog.hotstrings.invalid_body": "Por favor, introduzca exactamente un carácter.",
 	"dialog.hotstrings.invalid_title": "Entrada no válida",
 	"dialog.hotstrings.lines_left_out": "{1}: la(s) línea(s) {2} no se puede(n) leer y se han omitido. Los demás hotstrings funcionan. Corrige esas líneas en el archivo.",

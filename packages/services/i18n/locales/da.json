@@ -1896,6 +1896,7 @@
 	"dialog.hotstrings.delete_delimiter_body": "Er du sikker på, at du vil slette dette brugerdefinerede skilletegn?",
 	"dialog.hotstrings.delete_delimiter_title": "Slet skilletegn",
 	"dialog.hotstrings.delete_title": "Slet ekspander",
+	"dialog.hotstrings.file_left_out": "{1} kan ikke læses: den indbyggede version af disse hotstrings bruges i stedet. Filen efterlades, som den er.",
 	"dialog.hotstrings.invalid_body": "Indtast præcis ét tegn.",
 	"dialog.hotstrings.invalid_title": "Ugyldigt input",
 	"dialog.hotstrings.lines_left_out": "{1}: linje(r) {2} kan ikke læses og er sprunget over. De øvrige hotstrings virker. Ret disse linjer i filen.",

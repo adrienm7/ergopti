@@ -327,16 +327,17 @@ function M.routes()
 end
 
 --- The section sources a user's copy of a category leaves to the extensions:
---- the bound sections it does not declare itself. An unreadable copy declares
---- none; the loader then reports that file.
+--- the bound sections it does not declare itself. A damaged line costs only
+--- itself; a copy nothing can be read from declares none.
 --- @param section_sources table|nil Array of { path, sections }.
 --- @param path string The user's copy.
 --- @return table|nil
 local function sections_left_by(section_sources, path)
 	if section_sources == nil then return nil end
 	local ok, data, committed = pcall(require("core.text.engine.toml.reader").parse, path)
-	local declared = (ok and committed == true and type(data) == "table" and type(data.sections) == "table")
-		and data.sections or {}
+	local _, readable = require("hotstrings.engine.catalogue.readable_source").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	local declared = readable and readable.sections or {}
 	local left = {}
 	for _, source in ipairs(section_sources) do
 		local sections = {}

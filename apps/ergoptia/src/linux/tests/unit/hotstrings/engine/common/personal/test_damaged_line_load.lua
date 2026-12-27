@@ -114,9 +114,18 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 	end)
 
 	helpers.it("leaves a shipped file with such a line refused", function()
-		load("magickey.toml", source(DAMAGED[1].line), function(catalogue)
+		local Paths = require("core.fs.engine.paths")
+		local shared = Paths.shared
+		-- The temporary folder of the file stands for the shipped catalogue.
+		Paths.shared = function(rel)
+			if rel == "hotstrings/data/catalogue" then return (os.getenv("TMPDIR") or "/tmp") end
+			return shared(rel)
+		end
+		local ok, problem = pcall(load, "magickey.toml", source(DAMAGED[1].line), function(catalogue)
 			helpers.assert_eq(catalogue.committed, false)
 			helpers.assert_eq(#catalogue.mappings, 0)
 		end)
+		Paths.shared = shared
+		if not ok then error(problem, 0) end
 	end)
 end)

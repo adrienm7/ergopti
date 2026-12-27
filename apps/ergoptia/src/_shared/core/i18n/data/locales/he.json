@@ -1896,6 +1896,7 @@
 	"dialog.hotstrings.delete_delimiter_body": "האם אתה בטוח שברצונך למחוק את המפריד המותאם הזה?",
 	"dialog.hotstrings.delete_delimiter_title": "מחק מפריד",
 	"dialog.hotstrings.delete_title": "מחק מרחיב",
+	"dialog.hotstrings.file_left_out": "לא ניתן לקרוא את {1}: במקומו נעשה שימוש בגרסה המובנית של קיצורי הטקסט האלה. הקובץ נשאר כפי שהוא.",
 	"dialog.hotstrings.invalid_body": "אנא הזן תו אחד בדיוק.",
 	"dialog.hotstrings.invalid_title": "קלט לא חוקי",
 	"dialog.hotstrings.lines_left_out": "{1}: לא ניתן לקרוא את שורה(ות) {2} ולכן דולגו. שאר קיצורי הטקסט פועלים. תקנו את השורות האלה בקובץ.",

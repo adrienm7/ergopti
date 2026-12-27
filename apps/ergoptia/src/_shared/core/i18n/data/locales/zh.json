@@ -1896,6 +1896,7 @@
 	"dialog.hotstrings.delete_delimiter_body": "确定要删除此自定义分隔符吗？",
 	"dialog.hotstrings.delete_delimiter_title": "删除分隔符",
 	"dialog.hotstrings.delete_title": "删除扩展",
+	"dialog.hotstrings.file_left_out": "无法读取 {1}：改用这些热字串的内置版本。该文件保持原样。",
 	"dialog.hotstrings.invalid_body": "请输入恰好一个字符。",
 	"dialog.hotstrings.invalid_title": "输入无效",
 	"dialog.hotstrings.lines_left_out": "{1}：第 {2} 行无法读取，已忽略。其他热字串照常工作。请在文件中修正这些行。",

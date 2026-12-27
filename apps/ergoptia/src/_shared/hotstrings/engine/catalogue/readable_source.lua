@@ -12,7 +12,10 @@
 ---    is found by halving, so a broken line costs a few reads of the file.
 --- 2. The loaders register a personal file through `M.registered`: a damaged
 ---    line costs only itself, is told by its number and stays in the file.
---- 3. A stretch is read behind the metadata and its section header only. The
+--- 3. The user's copy of a shipped category, an extension pack and a file an
+---    extension binds load the same way; one nothing can be read from leaves
+---    the shipped category in its place.
+--- 4. A stretch is read behind the metadata and its section header only. The
 ---    whole of what was kept is read once more at the end, and if that refuses,
 ---    the file is gone through again behind everything kept.
 --- ==============================================================================
@@ -33,6 +36,8 @@ local NEXT_SECTION = "ergopti_next_section"
 local AFTER = '\n"ergopti_next_entry" = { output = "x" }\n[[' .. NEXT_SECTION .. "]]"
 -- A file damaged throughout is told by its first line numbers only.
 local MAX_TOLD_LINES = 20
+-- The shipped catalogue, under the shared tree: its files are checked by the gates.
+local CATALOGUE = "hotstrings/data/catalogue"
 -- The lines already told to the user, by file.
 local announced = {}
 
@@ -146,6 +151,19 @@ local function told(numbers)
 	return text
 end
 
+--- @param key string Translation key.
+--- @param values table The values of its numbered placeholders.
+--- @param send function The driver's notice.
+--- @return boolean shown
+local function tell_user(key, values, send)
+	local ok, sent = pcall(function()
+		return send((require("core.i18n.engine.i18n").get(key):gsub("{(%d)}", values)))
+	end)
+	if ok and sent == true then return true end
+	Logger.error(LOG, "The notice about a damaged hotstring file could not be shown.")
+	return false
+end
+
 --- Tells the user once which lines of a file are left out, never their text. The
 --- same lines are not told again at each reload; a repaired file forgets them.
 --- @param path string
@@ -158,11 +176,17 @@ local function announce(path, numbers, send)
 		return
 	end
 	local values = { ["1"] = path:match("[^/]*$"), ["2"] = list }
-	local ok, sent = pcall(function()
-		return send((require("core.i18n.engine.i18n").get("dialog.hotstrings.lines_left_out"):gsub("{(%d)}", values)))
-	end)
-	if ok and sent == true then announced[path] = list
-	else Logger.error(LOG, "The notice about the lines left out could not be shown.") end
+	if tell_user("dialog.hotstrings.lines_left_out", values, send) then announced[path] = list end
+end
+
+--- Tells the user once that nothing of a file can be read.
+--- @param path string
+--- @param send function|nil The driver's notice.
+local function announce_file(path, send)
+	if not send or announced[path] == "file" then return end
+	if tell_user("dialog.hotstrings.file_left_out", { ["1"] = path:match("[^/]*$") }, send) then
+		announced[path] = "file"
+	end
 end
 
 --- What a personal file gives those who only read it: every line but the damaged ones,
@@ -174,6 +198,7 @@ end
 --- @return boolean ok Always true: this call replaces the reader's.
 --- @return table|nil document nil when nothing of the file can be read.
 --- @return boolean committed Whether there is a document.
+--- @return table|nil numbers The lines left out of the document.
 function M.registered(path, projection, send)
 	local document, numbers = projection, projection and projection.refused_lines
 	if not projection then
@@ -186,7 +211,142 @@ function M.registered(path, projection, send)
 			told(numbers))
 	end
 	if document and send then announce(path, numbers, send) end
-	return true, document, document ~= nil
+	return true, document, document ~= nil, numbers
+end
+
+--- @param path string
+--- @return string path Without its "folder/.." detours.
+local function collapsed(path)
+	local count
+	repeat path, count = path:gsub("/[^/]+/%.%./", "/", 1) until count == 0
+	return path
+end
+
+--- @return string|nil root The shipped catalogue folder.
+local function shipped_root()
+	local root = require("core.fs.engine.paths").shared(CATALOGUE)
+	return root and collapsed(root:gsub("/+$", "") .. "/")
+end
+
+--- Whether a file is one of this build's own, which is read as a whole.
+--- @param path string
+--- @return boolean
+local function is_shipped(path)
+	local root = shipped_root()
+	return root ~= nil and collapsed(path):sub(1, #root) == root
+end
+
+--- The shipped file of a category: its own name, or <language>/<stem>.
+--- @param path string The user's file.
+--- @param category string|nil Runtime category; nil for the file's stem.
+--- @return string|nil
+local function counterpart(path, category)
+	local root = shipped_root()
+	category = category or path:match("([^/]+)%.toml$")
+	if not root or not category then return nil end
+	for _, name in ipairs({ category, (category:gsub("_", "/", 1)) }) do
+		local handle = io.open(root .. name .. ".toml", "rb")
+		if handle then
+			handle:close()
+			return root .. name .. ".toml"
+		end
+	end
+	return nil
+end
+
+--- @return boolean Whether lines were left out and not one hotstring remains.
+local function carries_nothing(document, numbers)
+	if not document then return true end
+	if not numbers or #numbers == 0 then return false end
+	for _, section in pairs(document.sections or {}) do
+		if type(section) == "table" and section.entries and #section.entries > 0 then return false end
+	end
+	return true
+end
+
+--- What a file this build did not ship gives the registry.
+--- @param category string|nil Runtime category.
+--- @param path string
+--- @param projection table|nil The reader's document, when it accepted the file.
+--- @param send function The driver's notice.
+--- @return boolean ok
+--- @return table|nil document
+--- @return boolean committed False when the file gives nothing to register.
+local function admitted(category, path, projection, send)
+	local _, document, _, numbers = M.registered(path, type(projection) == "table" and projection or nil)
+	if not document or (carries_nothing(document, numbers) and counterpart(path, category)) then
+		return true, nil, false
+	end
+	announce(path, numbers, send)
+	return true, document, true
+end
+
+--- The shipped category that takes the place of a file nothing can be read from.
+--- @param category string|nil Runtime category.
+--- @param path string The broken file.
+--- @param parse function The reader's parse(path).
+--- @param send function The driver's notice.
+--- @return table|nil document nil when the category is not a shipped one.
+function M.stand_in(category, path, parse, send)
+	local shipped = not is_shipped(path) and counterpart(path, category)
+	if not shipped then return nil end
+	local ok, document, committed = pcall(parse, shipped)
+	if not ok or committed ~= true then return nil end
+	Logger.error(LOG, "'%s' cannot be read: the shipped category is used instead.", path:match("[^/]*$"))
+	announce_file(path, send)
+	return document
+end
+
+--- Reads one catalogue file for a registry: a shipped one as a whole, any other
+--- through `admitted`.
+--- @param category string|nil Runtime category.
+--- @param path string
+--- @param parse function The reader's parse(path).
+--- @param send function The driver's notice.
+--- @return boolean ok
+--- @return table|nil document
+--- @return boolean committed
+function M.read(category, path, parse, send)
+	local ok, document, committed = pcall(parse, path)
+	if is_shipped(path) then return ok, document, committed end
+	return admitted(category, path, ok and committed == true and document or nil, send)
+end
+
+--- `read`, else the shipped category.
+--- @return boolean ok
+--- @return table|nil document
+--- @return boolean committed
+function M.load(category, path, parse, send)
+	local ok, document, committed = M.read(category, path, parse, send)
+	if committed ~= true then
+		local shipped = M.stand_in(category, path, parse, send)
+		if shipped then return true, shipped, true end
+	end
+	return ok, document, committed
+end
+
+--- A file an extension binds into a shipped category. A healthy one must carry
+--- every bound section; a broken one gives what reads, and the category keeps its
+--- own sections for the rest.
+--- @param source table { path, sections }.
+--- @param parse function The reader's parse(path).
+--- @param send function The driver's notice.
+--- @return table document
+--- @return table names The sections to take from it.
+--- @return string|nil refusal What the caller logs when a section cannot be taken.
+function M.bound(source, parse, send)
+	local ok, data, committed = pcall(parse, source.path)
+	local whole = ok and committed == true and type(data) == "table" and data or nil
+	if whole and not whole.refused_lines then return whole, source.sections end
+	local _, document = M.registered(source.path, whole, send)
+	local names = {}
+	for _, name in ipairs(source.sections) do
+		if document and (document.sections or {})[name] then names[#names + 1] = name end
+	end
+	if not document then announce_file(source.path, send) end
+	local refusal = #names < #source.sections
+		and "cannot parse the bound file '" .. source.path .. "': the category keeps its own sections." or nil
+	return document or {}, names, refusal
 end
 
 --- What an editor lists when the codec or the reader refused a file: nil when no

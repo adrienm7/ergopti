@@ -1896,6 +1896,7 @@
 	"dialog.hotstrings.delete_delimiter_body": "Ви справді хочете видалити цей власний роздільник?",
 	"dialog.hotstrings.delete_delimiter_title": "Видалити роздільник",
 	"dialog.hotstrings.delete_title": "Видалити розширювач",
+	"dialog.hotstrings.file_left_out": "Файл {1} не читається: замість нього використовується вбудована версія цих гарячих рядків. Файл залишено без змін.",
 	"dialog.hotstrings.invalid_body": "Введіть рівно один символ.",
 	"dialog.hotstrings.invalid_title": "Недопустиме введення",
 	"dialog.hotstrings.lines_left_out": "{1}: рядки {2} не читаються та пропущені. Інші гарячі рядки працюють. Виправте ці рядки у файлі.",

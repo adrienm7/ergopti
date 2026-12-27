@@ -10,19 +10,7 @@
 
 local helpers = require("tests.helpers")
 
-local OWNED_MODULES = {
-	"hotstrings.engine.expander.registry",
-	"hotstrings.engine.expander.registry_groups",
-	"hotstrings.engine.expander.registry_index",
-	"hotstrings.engine.expander.terminators",
-	"hotstrings.engine.expander.state",
-	"hotstrings.engine.expander.utils",
-	"hotstrings.engine.catalogue.readable_source",
-	"core.text.engine.toml.reader",
-	"core.timing.engine.timings",
-	"hotstrings.engine.catalogue.config",
-	"settings.engine.paths",
-}
+local with_registry = require("tests.support.hotstrings.worlds.damaged_file_world").with_registry
 
 local DAMAGED = {
 	{ name = "a half character", line = '"secretword" = { output = "\\uD800" }' },
@@ -37,27 +25,6 @@ local DAMAGED = {
 local function source(damaged)
 	return table.concat({ "[_meta]", 'sections_order = ["a"]', "[[a]]",
 		'"zzfirst" = { output = "y" }', damaged, '"zzlast" = { output = "y" }', "" }, "\n")
-end
-
-local function with_registry(callback)
-	return helpers.with_fresh_modules(OWNED_MODULES, function()
-		package.loaded["hotstrings.engine.catalogue.config"] = { get_user_override = function() return nil end }
-		package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/virtual/config/" end }
-		local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
-		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end }
-		local Logger = require("core.logger.engine.logger")
-		local lines, warn, fail = {}, Logger.warn, Logger.error
-		local function keep(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
-		Logger.warn, Logger.error = keep, keep
-		local ok, problem = pcall(function()
-			local Registry = require("hotstrings.engine.expander.registry")
-			local state = State.new({ trigger_char = "★", expansion_delay = 0.4 }, {})
-			helpers.assert_eq(Registry.init(state), true)
-			callback(Registry, state, lines)
-		end)
-		Logger.warn, Logger.error = warn, fail
-		if not ok then error(problem, 0) end
-	end)
 end
 
 local function triggers(state)
@@ -106,7 +73,16 @@ helpers.describe("personal group at load: a damaged line (personal-damaged-line-
 	helpers.it("leaves a shipped group with such a line refused", function()
 		with_file(source(DAMAGED[1].line), function(path)
 			with_registry(function(Registry)
-				helpers.assert_eq(Registry.load_toml("magickey", path), false)
+				local Paths = require("core.fs.engine.paths")
+				local shared = Paths.shared
+				-- The folder of the file stands for the shipped catalogue.
+				Paths.shared = function(rel)
+					if rel == "hotstrings/data/catalogue" then return path:match("^(.*)/") end
+					return shared(rel)
+				end
+				local ok, committed = pcall(Registry.load_toml, "magickey", path)
+				Paths.shared = shared
+				helpers.assert_eq(ok and committed, false)
 			end)
 		end)
 	end)

@@ -217,6 +217,8 @@ function M.load(paths, options)
 	return catalogue.mappings
 end
 
+local function tell_user(text) return require("platform.focus.application_notifier").send(text, { level = "warning" }) end -- damaged file
+
 --- Loads hotstring definitions AND the metadata the menu needs to describe them.
 ---
 --- One pass, because the two answers come from the same parse: splitting them
@@ -267,23 +269,19 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		local identity = source_identity(path, forced_group)
 		local prepared = prepared_sources and prepared_sources[path]
 		local ok, data, committed
-		if prepared ~= nil then
+		if prepared ~= nil then -- ours, about to be published: refused as a whole
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
-			ok, data, committed = pcall(Reader.parse, path)
-		end
-		-- A damaged line of a personal file costs only itself. Prepared bytes are
-		-- ours and about to be published: they stay refused as a whole.
-		if prepared == nil and (personal_source ~= nil or path:match("/personal_hotstrings%.toml$")) then
-			ok, data, committed = ReadableSource.registered(path, ok and committed == true and data or nil, function(text)
-				return require("platform.focus.application_notifier").send(text, { level = "warning" })
-			end)
+			ok, data, committed = ReadableSource.read(forced_group, path, Reader.parse, tell_user)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1
 			if inverse_receipt ~= nil then data = inverse and inverse[identity]
 			else data = _source_snapshots[identity] end
-			if data then
+			local shipped = not data and prepared == nil and ReadableSource.stand_in(forced_group, path, Reader.parse, tell_user)
+			if shipped then
+				data = shipped
+			elseif data then
 				Logger.warn(LOG, "Source '%s' did not commit — retaining its last healthy snapshot.",
 					tostring(path))
 			elseif Extensions.parse_category_key(forced_group) then

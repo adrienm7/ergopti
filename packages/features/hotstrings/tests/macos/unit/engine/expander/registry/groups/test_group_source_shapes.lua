@@ -72,14 +72,14 @@ helpers.describe("group loaders: what a reader hands back", function()
 		end
 	end)
 
-	case("refuses a bound file that is no committed table", function(w)
+	case("keeps the category beside a bound file that is no committed table", function(w)
 		base(w)
 		local answers = { text = { "junk", true }, uncommitted = { { sections = { one = { cc = "dd" } } }, false } }
 		for label, answer in pairs(answers) do
 			reads("/b.toml", answer[1], answer[2])
 			local before = w.logged("cannot parse the bound file '/b.toml'")
 			helpers.assert_eq(w.groups.load_toml("a", PATH, { { path = "/b.toml", sections = { "one" } } }),
-				false, label)
+				true, label)
 			helpers.assert_eq(w.logged("cannot parse the bound file '/b.toml'"), before + 1, label)
 		end
 	end)

@@ -155,12 +155,12 @@ helpers.describe("TOML groups: sections bound to other files", function()
 	end)
 
 	for label, extension in pairs({ unreadable = "throw", partial = "partial", absent = false }) do
-		case("a bound file that is " .. label .. " refuses the whole category", function(w)
+		case("a bound file that is " .. label .. " keeps the category's own section", function(w)
 			rules(w, BUNDLED, "bound", "old")
 			w.files[EXTENSION] = extension or nil
-			helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), false)
+			helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), true)
 			helpers.assert_eq(w.logged("cannot parse the bound file '" .. EXTENSION .. "'"), 1)
-			helpers.assert_nil(w.groups.list_groups().a)
+			helpers.assert_eq(w.live().old.repl, "OLD")
 		end)
 	end
 
