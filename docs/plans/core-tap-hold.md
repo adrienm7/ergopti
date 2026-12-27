@@ -33,14 +33,15 @@ the web engine (it replays the web engine's answers to 4,000 random sequences,
 Corpora live in `apps/ergoptia/src/_shared/tests/corpus/` (mounted from
 `packages/features/tap-hold/tests/common/unit/`).
 
-| Corpus                                  | Cases |      Linux      |                     macOS                      | Windows |    Web    |  Android  |
-| --------------------------------------- | ----: | :-------------: | :--------------------------------------------: | :-----: | :-------: | :-------: |
-| `tap_hold/decision_vectors.json`        |    45 |       yes       | yes, Karabiner simulator, 4 listed divergences |   yes   |    yes    |    yes    |
-| `tap_hold/thumb_backspace_vectors.json` |     — |       yes       |                 generator test                 |   yes   |    yes    |    no     |
-| `home_row/vectors.json`                 |    60 |       yes       | yes, Karabiner simulator, 3 listed divergences |   yes   | no engine |    yes    |
-| `tap_dance/vectors.json`                |    40 |       yes       |         no (generator unit tests only)         |   yes   | no engine |    yes    |
-| `tap_hold/key_combination_*.json`       |     — | shared contract |                shared contract                 |   yes   | no engine | no engine |
-| `tap_hold/vectors.json` (configuration) |     — |       yes       |                      yes                       |   yes   |     —     |     —     |
+| Corpus                                        | Cases |      Linux      |                     macOS                      | Windows |    Web    |  Android  |
+| --------------------------------------------- | ----: | :-------------: | :--------------------------------------------: | :-----: | :-------: | :-------: |
+| `tap_hold/decision_vectors.json`              |    45 |       yes       | yes, Karabiner simulator, 4 listed divergences |   yes   |    yes    |    yes    |
+| `tap_hold/thumb_backspace_vectors.json`       |     — |       yes       |                 generator test                 |   yes   |    yes    |    no     |
+| `home_row/vectors.json`                       |    60 |       yes       | yes, Karabiner simulator, 3 listed divergences |   yes   | no engine |    yes    |
+| `tap_dance/vectors.json`                      |    40 |       yes       |         no (generator unit tests only)         |   yes   | no engine |    yes    |
+| `tap_hold/key_combination_owner_vectors.json` |    19 | shared contract |                shared contract                 |    —    | no engine | no engine |
+| `tap_hold/key_combination_*.json`             |     — | shared contract |                shared contract                 |   yes   | no engine | no engine |
+| `tap_hold/vectors.json` (configuration)       |     — |       yes       |                      yes                       |   yes   |     —     |     —     |
 
 Every behavior already has a corpus with a machine-level replay on the three
 computers. The holes are features a system lacks (home row, tap dance and pair
@@ -104,17 +105,59 @@ reaches, and deletes the copy it replaces in the same branch):
   A core call is a few µs against that budget of hundreds of ms; the adapter
   takes the DLL's addresses once at start, never per key.
 
-## 6. Decisions for the maintainer
+## 5b. Measured (27 December 2026, about 22:00 Paris)
 
-1. **macOS.** Tap-hold, home row and tap dance run inside Karabiner today, as
-   generated rules, not in Hammerspoon: no Rust code can run there. Two ways:
-   (a) keep Karabiner as the executor, the generator as macOS's adapter, and
-   replay every corpus through the Karabiner simulators against the core's
-   answers (the five divergences above stay, listed); (b) decide in
-   Hammerspoon's event tap with the core and drop the Karabiner rules for these
-   keys, which removes the divergences but puts the decision on Hammerspoon's
-   main thread, where a busy moment delays a key. Recommended: (a) now, and
-   measure (b) on a field run before choosing it.
+Linux container, 4 cores, release build, one thread; the same streams through
+each engine (the crate's `examples/bench_cases.rs` and `examples/bench_home_row.rs`, section 7; the
+streams are those of the parity and balance tests).
+
+| Engine, 480,000 or 400,000 events | Per event (mean) | Worst seen |
+| --------------------------------- | ---------------: | ---------: |
+| Tap-hold, core (Rust, native)     |       118–166 ns |      42 µs |
+| Tap-hold, browser engine (Node)   |       553–714 ns |     6.8 ms |
+| Home row, core (Rust, native)     |           102 ns |          — |
+| Home row, `home_row.lua`, Lua 5.4 |   1,221–1,288 ns |          — |
+| Home row, `home_row.lua`, LuaJIT  |   3,988–4,147 ns |          — |
+
+The worst cases are the container's scheduler, not the engines. A binding's
+crossing (section 5) is added to each core figure once the adapters exist,
+and measured then.
+
+## 6. Decided, to review by the maintainer
+
+1. **macOS** (orchestrator, 27 December 2026, 21:12 Paris): option (a).
+   Karabiner stays the executor (lowest latency, proven on real Macs); its
+   rule generator becomes the macOS adapter and the core is the one source of
+   the semantics. The rules are generated from the core's description where
+   possible, and every shared corpus is replayed through the Karabiner
+   simulator against the core in CI, red on any difference. The five macOS
+   divergences follow the core's rule unless one is clearly more useful on
+   macOS, written as a vector. Option (b), deciding in Hammerspoon's event
+   tap, only after a field measure on a real Mac.
 2. **Android.** The Java port is on `keyboard-hardware-2`, owned by the
    keyboard-hardware session; the JNI adapter replaces it once that branch has
    landed, agreed with that session.
+3. **When.** The replacements and deletions of the Lua, AutoHotkey, Java and
+   JavaScript copies come after 2.0 (orchestrator, 27 December 2026).
+
+## 7. Where the Rust work stands
+
+Written and tested on 27 December 2026, kept outside the shared branches
+until the crate's skeleton (`rust-core`) is on origin, because the module
+structure gate does not yet admit `packages/core`:
+
+- `src/keys/`: the tap dance, home row, tap-hold and ordered pair machines,
+  the generated tap-hold data (`tools/build/gen-tap-hold-core-data.cjs`) and
+  their C interface. They replay every shared corpus named above; the
+  tap-hold engine answers 20,000 random sequences as the browser engine does.
+- Two LuaJIT adapters with the shared Lua machines' API replay the drivers'
+  own shared contracts unchanged (105 of 105).
+
+## 8. Next, for TODO.md
+
+- Land the key machines of the Rust core (tap dance, home row, tap-hold, ordered pairs, their C interface and LuaJIT adapters) on the `rust-core` skeleton once it is on origin: the work of 27 December 2026 waits as local commit aa76da5a67f2cf80ed0af9902fcda3d5d90816f2 of the core-tap-hold session (its archive tag was refused by the module structure gate, which does not admit `packages/core` yet).
+- After 2.0, replace each copy of the key machines by a thin adapter over the core, one system at a time with its whole suite green, and delete the copy in the same branch: Linux (LuaJIT FFI), Windows (the one DLL, hook path within its budget), the site (WebAssembly), Android (JNI, with the keyboard-hardware session).
+- macOS: generate the Karabiner tap-hold, home row and tap-dance rules from the core's description where possible, and replay every shared corpus through the Karabiner simulator against the core in CI, red on any difference.
+- Add a Karabiner simulator replay of the tap-dance corpus: macOS checks its dance rules only one by one today.
+- Bring into the core what only the Linux tap-hold engine has (sticky modifiers, several keyboards sharing one key, the navigation layer's chords and repeat counts, the Copilot chord), each with shared vectors, a doubtful one off by default.
+- Measure each binding's crossing per event against the copy it replaces (LuaJIT measured: 1.0 to 1.2 µs against 3.7 to 4.1 µs for the home row), and the Windows hook path under its budget.
