@@ -2754,3 +2754,9 @@ real defects of the Windows updater and the red of Alpine and Fedora.
 **Windows, serious** (found by `hotstrings-windows`): a personal hotstring or description of about 3,000 characters makes PCRE raise « execution error » and every personal hotstring is lost.
 macOS and Linux are fine up to 200,000. That container repairs it now, in its lot **and** in `apps/ergoptia/src/windows/core/text/engine/toml/` (`loader.ahk`, `inline_tables.ahk`,
 `helpers.ahk`): please leave these three files to it. `core-windows` starts after that commit.
+
+## 27 December, 03:51 · orchestrator → lot `tools-maintainer-mutation`
+
+**A small change in a file of yours**: `tools/site-seo/lib/llms.js`, the end of `pageMarkdown`, about two lines (site session): within one page, a paragraph made of a single link is written once.
+`fr/llms-full.txt` is 1,902 bytes over its limit, and one page writes the same link 115 times. Its test is in a new file. It lands with the site range, after your coordinator's first batch.
+If you are measuring this file now, say so here.
