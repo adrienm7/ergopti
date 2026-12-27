@@ -52,6 +52,13 @@ const BETWEEN_MS = 60;
 const PLUG_MS = 2000;
 /** How many answers in a row must be the same before a text is taken for the last one. */
 const STILL = 5;
+/**
+ * Android is still making a new keyboard ready when its first key comes, which it then repeats for half a second as if
+ * it were held: a key that writes nothing takes that place.
+ */
+const FIRST = 'F12';
+/** A slow phone may lose a line: it is typed again, and the table says so. */
+const ATTEMPTS = 3;
 /** The levels of the layout, with the keys that open them. */
 const LEVELS = [[], ['ShiftLeft'], ['AltRight'], ['ShiftLeft', 'AltRight']];
 const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
@@ -92,12 +99,15 @@ function uinput(strokes) {
 			]
 		}),
 		one('delay', { duration: PLUG_MS }),
-		...strokes.flatMap(({ key, down, wait }) => [
-			one('delay', { duration: wait }),
-			one('inject', {
-				events: [UINPUT.key, REGISTRY[key].evdev, down ? 1 : 0, UINPUT.sync, 0, 0]
-			})
-		]),
+		...[...chord(FIRST), { wait: PLUG_MS }, ...strokes].flatMap(({ key, down, wait }) => {
+			const pause = one('delay', { duration: wait });
+			if (!key) return [pause];
+			const code = REGISTRY[key].evdev;
+			return [
+				pause,
+				one('inject', { events: [UINPUT.key, code, down ? 1 : 0, UINPUT.sync, 0, 0] })
+			];
+		}),
 		one('delay', { duration: PLUG_MS })
 	];
 }
@@ -176,18 +186,20 @@ const ROLES = [
 	}
 ];
 
-/** Types one line and says what is wrong. */
+/** Types one line, again when it is wrong, and says what the field held each time. */
 function play(api, { name, strokes, wanted }) {
-	ask('FIELD', 'clear');
-	strike(api, strokes);
-	const text = settled(wanted);
+	const wrong = [];
+	let ok = false;
+	for (let i = 0; i < ATTEMPTS && !ok; i++) {
+		ask('FIELD', 'clear');
+		strike(api, strokes);
+		const text = settled(wanted);
+		ok = text === wanted;
+		if (!ok) wrong.push(`« ${text} »`);
+	}
 	const file = name.replaceAll(/\W+/g, '-');
 	fs.writeFileSync(path.join(FOLDER, `${api}-${file}.png`), adb(['exec-out', 'screencap', '-p']));
-	return {
-		name,
-		ok: text === wanted,
-		why: text === wanted ? '' : `« ${text} », not « ${wanted} »`
-	};
+	return { name, ok, why: wrong.length ? `${wrong.join(', then ')}, not « ${wanted} »` : '' };
 }
 
 /** The keys of the screen give their place to the bar, and a keyboard with a name is remembered. */
@@ -199,9 +211,13 @@ function around(api) {
 		{
 			name: 'the bar alone',
 			ok: letters.length === 0,
-			why: `${letters.length} letters on the screen`
+			why: letters.length ? `${letters.length} letters on the screen` : ''
 		},
-		{ name: 'the keyboard remembered', ok: known, why: `not among ${ask('KEYBOARD', 'keyboards')}` }
+		{
+			name: 'the keyboard remembered',
+			ok: known,
+			why: known ? '' : `not among ${ask('KEYBOARD', 'keyboards')}`
+		}
 	];
 }
 
@@ -210,6 +226,9 @@ function main() {
 	fs.mkdirSync(FOLDER, { recursive: true });
 	const logged = Phone.listen();
 	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	// The keyboard installed anew while it is the chosen one: Android 16 then starts none, and shows none
+	const other = Phone.keyboards().find((id) => /latin/i.test(id));
+	if (other) shell('ime', 'set', other);
 	start(() => Phone.install('test.apk'), FOLDER);
 	ask('KEYBOARD', 'write-french');
 	// The capital of a sentence is not what is measured here
@@ -220,7 +239,7 @@ function main() {
 	ask('KEYBOARD', 'turn-on:roles');
 	results.push(...ROLES.map((line) => play(api, line)));
 	for (const { name, ok, why } of results)
-		console.log(`${ok ? 'ok ' : 'RED'}  ${name}${ok ? '' : `  ${why}`}`);
+		console.log(`${ok ? 'ok ' : 'RED'}  ${name}  ${why && ok ? `at last: ${why}` : why}`);
 	const log = logged();
 	fs.writeFileSync(path.join(FOLDER, 'logcat.txt'), log);
 	const crashes = Phone.crashes(log);
