@@ -218,6 +218,20 @@ local function opening_cases()
 			assert_clean(dir, { "plain" })
 		end)
 	end)
+
+	helpers.it("refuses a foreign file without handing it to OpenSSL or staging anything", function()
+		scratch(function(dir)
+			local ran = dir .. "/.ran"
+			local spy = program(dir, "openssl", ": > " .. quote(ran))
+			with_programs({ mktemp = program(dir, "mktemp", "[ \"$1\" = -d ] && exec "
+				.. helpers.program("mktemp") .. " -d\nexit 1") }, function()
+				local ok, reason = Core.convert(FORMAT, "decrypt", dir .. "/plain", dir .. "/out", "pw", spy)
+				helpers.assert_eq(ok, false)
+				helpers.assert_eq(reason, "command_exited_nonzero")
+			end)
+			helpers.assert_eq(read(ran), nil)
+		end)
+	end)
 end
 
 helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
