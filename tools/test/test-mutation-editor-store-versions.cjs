@@ -82,6 +82,18 @@ function remove(page, si, ei) {
 	assert.equal(page.written().versions['sig★'][0].at, at(6));
 	assert.deepEqual(Object.keys(page.written().versions).sort(), ['adr★', 'sig★']);
 }
+
+// A hotstring saved from the form without an action keeps no empty action in its versions.
+{
+	const page = openEditor(library());
+	page.now(at(6));
+	edit(page, 0, 0, 'First');
+	page.now(at(7));
+	edit(page, 0, 0, 'Second');
+	const saved = versionsOf(page, 'adr★').find((e) => e.output === 'First');
+	assert.ok(saved, JSON.stringify(versionsOf(page, 'adr★')));
+	assert.ok(!('action' in saved), JSON.stringify(saved));
+}
 {
 	// Of two equal triggers the first one fires: it alone has a history.
 	const data = library();

@@ -183,4 +183,20 @@ const fill = (p, text, plain) =>
 	assert.equal(search.value, 't');
 }
 
+// Leaving the template language keeps a line break typed inside an unclosed brace as the
+// plain Enter, never as the template's own spelling.
+{
+	const p = open();
+	newForm(p);
+	template(p);
+	fill(p, '{a{enter}', true);
+	const before = field(p);
+	template(p, false);
+	assert.equal(
+		p.read("serializeEditor(document.getElementById('e-out'), false)"),
+		'{a{Enter}',
+		before
+	);
+}
+
 console.log('[OK] Shortcuts, templates and far places of the hotstring editor.');
