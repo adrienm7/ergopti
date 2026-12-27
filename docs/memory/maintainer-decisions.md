@@ -5228,3 +5228,11 @@ transfer files the user made before the purge stay: they are the user's own file
 Action: change the rule in `packages/services/metrics/src/common/maintenance.lua` (`ledger_survivors`) and its
 vectors `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is
 regenerated from it, so a line the store does not hold never survives a rewrite.
+
+## A space after the magic key, off on computers and on on phones (2026-12-27)
+
+The maintainer asked for an option that types a space after the magic key ★ expanded a hotstring: very useful on a phone,
+less on a computer, where it is offered too. So `hotstrings.magic_key_space_enabled` starts off on Windows, macOS and Linux
+(`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
+
+Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.

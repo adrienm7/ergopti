@@ -3527,6 +3527,7 @@
 	"menu.hotstrings.personal_header": "マイ hotstrings",
 	"menu.hotstrings.preview_bubbles": "プレビューバブル",
 	"menu.hotstrings.repeat_key_toggle": "★キーで直前のキー入力を繰り返す",
+	"menu.hotstrings.magic_key_space_enabled": "★による展開の後にスペースを追加",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace で直前の展開を取り消す",
 	"menu.hotstrings.backspace_restore_window": "Backspace で取り消せる時間",
 	"menu.hotstrings.backspace_restore_window_custom": "その他の値…",

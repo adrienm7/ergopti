@@ -22,6 +22,21 @@ enum Casing {
 		guard let first = text.unicodeScalars.first else { return text }
 		return upper(String(first)) + String(text.unicodeScalars.dropFirst())
 	}
+
+	/// The next case of a text: small letters, then a capital to each word, then capitals alone, and small again.
+	static func next(_ text: String) -> String {
+		let small = lower(text)
+		let large = upper(text)
+		var titled = ""
+		var isInside = false
+		for scalar in small.unicodeScalars {
+			titled += isInside ? String(scalar) : upper(String(scalar))
+			// « d’abord » has one capital, « jean-pierre » two.
+			isInside = scalar.isLetterOrDigit || scalar == "'" || scalar == "’"
+		}
+		if text.isSame(as: small) { return titled }
+		return text.isSame(as: titled) && !titled.isSame(as: large) ? large : small
+	}
 }
 
 extension Unicode.Scalar {

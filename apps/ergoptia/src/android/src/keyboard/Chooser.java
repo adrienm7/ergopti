@@ -5,9 +5,8 @@ import android.content.SharedPreferences;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -16,182 +15,296 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** The list of layouts, with a search, a language and an order. The keyboard and the settings show the same one. */
-final class Chooser extends LinearLayout {
+/**
+ * The list of layouts: one line to search, filter and sort, then as many layouts as fit. Over the keys it is higher than
+ * they are, and has no bar below; the settings show the same one in a window.
+ */
+final class Chooser extends Page {
 
-	interface Host {
+	interface Host extends Page.Host {
 		void chosen(String id);
-
-		/** Where the keyboard cannot type in its own list, the search opens elsewhere; null where it can. */
-		Runnable search();
 	}
 
-	static final String[] FILTERS = { "Toutes", "Françaises", "Anglaises", "Écrivent les deux" };
+	static final String[] FILTERS = { "Toutes", "Françaises", "Anglaises", "Les deux" };
+	private static final String[] FILTER_HELP = {
+		"",
+		"Pensées pour le français",
+		"Pensées pour l’anglais",
+		"Écrivent tous les signes du français et de l’anglais",
+	};
 	private static final String[] FILTER_LANGUAGES = { "", "fr", "en", "" };
 	private static final int BOTH = 3;
-	private static final String[] ORDERS = { "Récentes", "Nom" };
+	static final String[] ORDERS = { "Récentes", "Nom" };
+	private static final String[] ORDER_HELP = { "La dernière utilisée d’abord", "De A à Z" };
 	private static final String FILTER = "pickFilter",
 		ORDER = "pickOrder";
+	/** The share of the screen the list may take over an application, and the results always seen above the keys. */
+	private static final float TALL = .7f;
+	private static final int FOUND = 3;
 
 	private final Host host;
-	private final int ink, strong, plain, chip;
-	private final float dp;
+	private final boolean inside;
 	private final SharedPreferences prefs;
 	private final List<Store.Item> all,
 		shown = new ArrayList<Store.Item>();
 	private final Rows rows;
-	private final TextView count;
-	private final LinearLayout filters = new LinearLayout(getContext()),
-		orders = new LinearLayout(getContext());
+	private final TextView count, state, empty;
+	private final Picture filter, sort;
+	private final LinearLayout active;
 	private final ListView list;
+	private final FrameLayout body;
+	private PageInput search;
+	private Field field;
+	private Picture clear;
 	private String words = "";
 
-	Chooser(Context c, Host host, int back, int chip, int ink, int strong) {
-		super(c);
+	/** @param inside Over the keys, which then write in the search; or in the settings, where another keyboard may. */
+	Chooser(Context c, final Host host, Palette colors, int width, boolean inside) {
+		super(c, colors, width);
 		this.host = host;
-		this.ink = ink;
-		this.strong = strong;
-		this.chip = chip;
-		plain = back;
-		dp = getResources().getDisplayMetrics().density;
+		this.inside = inside;
 		prefs = Store.prefs(c);
 		all = Store.items(c);
-		setOrientation(VERTICAL);
-		setBackgroundColor(back);
-		setClickable(true);
-		LinearLayout top = new LinearLayout(c);
-		top.setGravity(Gravity.CENTER_VERTICAL);
-		top.setPadding(px(12), px(6), px(12), 0);
-		top.addView(search(), new LayoutParams(0, px(Ui.TARGET), 1));
-		count = text("", 13);
-		count.setPadding(px(10), 0, 0, 0);
-		top.addView(count);
-		addView(top);
-		addView(strip(filters));
-		addView(strip(orders));
+		LinearLayout top = row();
+		addView(top, new LayoutParams(-1, (int) (TOUCH * dp)));
+		if (inside) top.addView(
+			picture(
+				Icons.LEFT,
+				"Retour aux lettres",
+				new OnClickListener() {
+					public void onClick(View v) {
+						host.close();
+					}
+				}
+			)
+		);
+		count = new TextView(c);
+		count.setTextSize(14);
+		count.setGravity(Gravity.CENTER);
+		count.setTextColor(Palette.readable(colors.dim, colors.key, Palette.TEXT));
+		count.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+		FrameLayout asked = inside ? field() : written();
+		FrameLayout.LayoutParams end = new FrameLayout.LayoutParams(-2, -1, Gravity.END);
+		end.setMarginEnd(gap);
+		asked.addView(count, end);
+		top.addView(asked);
+		filter = picture(
+			Icons.FILTER,
+			"Filtrer",
+			new OnClickListener() {
+				public void onClick(View v) {
+					pick(filter, FILTER, FILTERS, FILTER_HELP, null, null);
+				}
+			}
+		);
+		sort = picture(
+			Icons.SORT,
+			"Trier",
+			new OnClickListener() {
+				public void onClick(View v) {
+					pick(sort, ORDER, ORDERS, ORDER_HELP, Scores.NAMES, Scores.HELP);
+				}
+			}
+		);
+		top.addView(filter);
+		top.addView(sort);
+		active = row();
+		state = new TextView(c);
+		state.setTextSize(15);
+		state.setTextColor(colors.contrastOnBack());
+		active.addView(state, new LayoutParams(0, -2, 1));
+		active.addView(
+			picture(
+				Icons.CROSS,
+				"Tout afficher, les récentes d’abord",
+				new OnClickListener() {
+					public void onClick(View v) {
+						prefs.edit().putInt(FILTER, 0).putInt(ORDER, 0).apply();
+						again();
+					}
+				}
+			)
+		);
+		addView(active, new LayoutParams(-1, (int) (TOUCH * dp)));
+		body = new FrameLayout(c);
+		addView(body, new LayoutParams(-1, 0, 1));
 		list = new ListView(c);
 		list.setFastScrollEnabled(true);
 		list.setDivider(null);
-		rows = new Rows(c, shown, prefs.getString("layout", Store.LAYOUT), ink, strong);
-		list.setAdapter(rows);
-		list.setOnItemClickListener(
-			new AdapterView.OnItemClickListener() {
-				public void onItemClick(AdapterView<?> a, View v, int i, long id) {
-					Chooser.this.host.chosen(shown.get(i).id);
+		list.setSelector(new android.graphics.drawable.ColorDrawable(0));
+		list.setItemsCanFocus(true);
+		rows = new Rows(
+			c,
+			shown,
+			prefs.getString("layout", Store.LAYOUT),
+			colors,
+			width - 2 * gap,
+			gap,
+			new Rows.Host() {
+				public void chosen(Store.Item t) {
+					host.chosen(t.id);
+				}
+
+				public void told(Store.Item t, View near) {
+					tell(t, near);
 				}
 			}
 		);
-		addView(list, new LayoutParams(-1, 0, 1));
+		list.setAdapter(rows);
+		body.addView(list, new FrameLayout.LayoutParams(-1, -1));
+		empty = new TextView(c);
+		empty.setTextSize(16);
+		empty.setGravity(Gravity.CENTER);
+		empty.setTextColor(colors.contrastOnBack());
+		empty.setText("Aucune disposition ne correspond.");
+		body.addView(empty, new FrameLayout.LayoutParams(-1, -1));
 		fill();
 	}
 
-	private int px(float v) {
-		return Math.round(v * dp);
-	}
+	private static final String HINT = "Nom, langue";
 
-	private TextView text(String s, float size) {
-		TextView t = new TextView(getContext());
-		t.setText(s);
-		t.setTextSize(size);
-		t.setTextColor(ink);
-		return t;
-	}
-
-	private View search() {
-		final Runnable elsewhere = host.search();
-		String hint = "Chercher un nom, une langue";
-		if (elsewhere != null) {
-			TextView t = text(hint, 16);
-			t.setGravity(Gravity.CENTER_VERTICAL);
-			t.setPadding(px(14), 0, px(14), 0);
-			t.setBackground(Ui.shape(chip, px(12)));
-			Ui.tap(
-				t,
-				new Act() {
-					void run() {
-						elsewhere.run();
-					}
+	/** The search the keys below write in. */
+	private FrameLayout field() {
+		search = new PageInput(
+			this,
+			new Runnable() {
+				public void run() {
+					field.show();
+					typed(search.toString());
 				}
-			);
-			return t;
-		}
+			}
+		);
+		field = new Field(search, HINT, Icons.SEARCH);
+		Ui.tap(
+			field,
+			new OnClickListener() {
+				public void onClick(View v) {
+					write(true);
+				}
+			}
+		);
+		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
+		Ui.tap(
+			clear,
+			new OnClickListener() {
+				public void onClick(View v) {
+					search.set("");
+					write(false);
+				}
+			}
+		);
+		return around(field, clear);
+	}
+
+	/** The search of the settings, which is a field like another. */
+	private FrameLayout written() {
 		EditText t = new EditText(getContext());
-		t.setHint(hint);
+		int ink = Palette.readable(colors.ink, colors.key, Palette.TEXT);
+		t.setHint(HINT);
 		t.setTextSize(16);
 		t.setTextColor(ink);
-		t.setHintTextColor(ink);
+		t.setHintTextColor(Palette.readable(colors.dim, colors.key, Palette.TEXT));
 		t.setSingleLine();
 		t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-		t.setPadding(px(14), 0, px(14), 0);
-		t.setBackground(Ui.shape(chip, px(12)));
+		t.setPadding(gap, 0, (int) (TOUCH * dp), 0);
+		t.setBackground(colors.edged(colors.key, round, dp));
 		t.addTextChangedListener(
 			new Dialogues.Typed() {
 				void typed(String s) {
-					words = Words.fold(s.trim());
-					fill();
+					Chooser.this.typed(s);
 				}
 			}
 		);
-		return t;
+		FrameLayout f = new FrameLayout(getContext());
+		f.setLayoutParams(new LayoutParams(0, (int) (TOUCH * dp), 1));
+		f.addView(t, new FrameLayout.LayoutParams(-1, -1));
+		return f;
 	}
 
-	private View strip(LinearLayout inside) {
-		HorizontalScrollView h = new HorizontalScrollView(getContext());
-		h.setHorizontalScrollBarEnabled(false);
-		inside.setPadding(px(8), px(4), px(8), 0);
-		h.addView(inside);
-		return h;
+	private void typed(String s) {
+		words = Words.fold(s.trim());
+		again();
 	}
 
-	/** One choice of a strip; the current one takes the accent. */
-	private void chip(LinearLayout to, String name, final String key, final int i, String said) {
-		boolean on = prefs.getInt(key, 0) == i;
-		TextView t = text(name, 14);
-		t.setGravity(Gravity.CENTER);
-		t.setMinHeight(px(Ui.TARGET));
-		t.setMinWidth(px(Ui.TARGET));
-		t.setPadding(px(14), 0, px(14), 0);
-		t.setBackground(Ui.shape(on ? strong : chip, px(19)));
-		t.setTextColor(on ? Palette.readable(plain, strong, Palette.SIGN) : ink);
-		t.setSelected(on);
-		t.setContentDescription(said + name);
-		LayoutParams p = new LayoutParams(-2, -2);
-		p.setMargins(px(4), 0, px(4), 0);
-		to.addView(t, p);
-		Ui.tap(
-			t,
-			new Act() {
-				void run() {
-					prefs.edit().putInt(key, i).apply();
-					fill();
-					list.setSelection(0);
-				}
+	private void write(boolean on) {
+		clear.setVisibility(on ? VISIBLE : GONE);
+		((FrameLayout.LayoutParams) count.getLayoutParams()).setMarginEnd(on ? (int) (TOUCH * dp) + gap : gap);
+		field.live(on);
+		host.typing(on ? search : null);
+		fill();
+	}
+
+	@Override
+	int height() {
+		int lines = (FOUND + rows.columns - 1) / rows.columns;
+		return gap + line(TOUCH) + line(lines * TOUCH);
+	}
+
+	@Override
+	int full(int keys) {
+		return Math.max(keys, Math.round(TALL * getResources().getDisplayMetrics().heightPixels));
+	}
+
+	/** Chooses the first layout found. */
+	@Override
+	void entered() {
+		if (!shown.isEmpty()) host.chosen(shown.get(0).id);
+	}
+
+	/** What a menu offers, each with what it means; those under a title come from the analysis. */
+	private void pick(View near, final String key, String[] names, String[] help, String[] more, String[] moreHelp) {
+		ClipMenu m = new ClipMenu(getContext(), colors, near);
+		int now = prefs.getInt(key, 0);
+		for (int i = 0; i < names.length; i++) m.line(names[i], help[i], i == now, picked(key, i));
+		if (more != null) {
+			m.title("Selon l’analyse");
+			for (int i = 0; i < more.length; i++) m.line(
+				more[i],
+				moreHelp[i],
+				names.length + i == now,
+				picked(key, names.length + i)
+			);
+		}
+		m.over(this, body);
+	}
+
+	private Runnable picked(final String key, final int i) {
+		return new Runnable() {
+			public void run() {
+				prefs.edit().putInt(key, i).apply();
+				again();
 			}
-		);
+		};
 	}
 
-	/** Makes the strips and the list again from the choices. */
+	/** All that is known of a layout. */
+	private void tell(Store.Item t, View near) {
+		ClipMenu m = new ClipMenu(getContext(), colors, near);
+		m.title(t.name);
+		m.said("Langue : " + Rows.language(t.lang));
+		m.said("Source : " + t.source);
+		Scores scores = Scores.of(getContext());
+		for (int i = 0; i < Scores.NAMES.length; i++) m.said(Scores.NAMES[i] + " : " + scores.figure(t.id, t.lang, i));
+		m.over(this, body);
+	}
+
+	private void again() {
+		fill();
+		list.setSelection(0);
+	}
+
+	/** Makes the list again from the choices, and says which ones are not the usual ones. */
 	private void fill() {
-		filters.removeAllViews();
-		orders.removeAllViews();
-		for (int i = 0; i < FILTERS.length; i++) chip(filters, FILTERS[i], FILTER, i, "Afficher : ");
-		for (int i = 0; i < ORDERS.length + Scores.NAMES.length; i++) chip(
-			orders,
-			i < ORDERS.length ? ORDERS[i] : Scores.NAMES[i - ORDERS.length],
-			ORDER,
-			i,
-			"Trier : "
-		);
-		final int filter = Math.min(prefs.getInt(FILTER, 0), BOTH),
+		final int filtered = Math.min(prefs.getInt(FILTER, 0), BOTH),
 			order = prefs.getInt(ORDER, 0);
-		final String language = FILTER_LANGUAGES[filter];
+		final String language = FILTER_LANGUAGES[filtered];
 		final Scores scores = Scores.of(getContext());
 		shown.clear();
 		for (Store.Item t : all) {
 			if (!language.isEmpty() && !t.lang.equals(language)) continue;
-			if (filter == BOTH && !(scores.writes(t.id, "fr") && scores.writes(t.id, "en"))) continue;
+			if (filtered == BOTH && !(scores.writes(t.id, "fr") && scores.writes(t.id, "en"))) continue;
 			if (!Words.fold(t.name + " " + t.source + " " + Rows.language(t.lang)).contains(words)) continue;
-			t.note = order < ORDERS.length ? "" : scores.shown(t.id, language, order - ORDERS.length);
+			t.note = order < ORDERS.length ? "" : scores.figure(t.id, language, order - ORDERS.length);
 			shown.add(t);
 		}
 		// Store.items gives the last used first; the sort is stable, so equals keep that order.
@@ -205,7 +318,33 @@ final class Chooser extends LinearLayout {
 				}
 			}
 		);
+		// What is typed is a name first: a layout found by its source or its language comes after those it names.
+		if (!words.isEmpty()) Collections.sort(
+			shown,
+			new Comparator<Store.Item>() {
+				public int compare(Store.Item a, Store.Item b) {
+					return Boolean.compare(!Words.fold(a.name).contains(words), !Words.fold(b.name).contains(words));
+				}
+			}
+		);
 		count.setText(String.valueOf(shown.size()));
+		count.setContentDescription(shown.size() + (shown.size() > 1 ? " dispositions" : " disposition"));
+		String by = order < ORDERS.length ? ORDERS[order] : Scores.NAMES[order - ORDERS.length];
+		filter.setSelected(filtered > 0);
+		filter.setContentDescription("Filtrer : " + FILTERS[filtered]);
+		// Without a search it would only hide a part of what the search takes.
+		count.setVisibility(words.isEmpty() ? GONE : VISIBLE);
+		sort.setSelected(order > 0);
+		sort.setContentDescription("Trier : " + by);
+		state.setText(
+			(filtered > 0 ? FILTERS[filtered] + " (" + shown.size() + ")" : "") +
+				(filtered > 0 && order > 0 ? " · " : "") +
+				(order > 0 ? "Tri : " + by.toLowerCase(java.util.Locale.FRENCH) : "")
+		);
+		// Above the keys every line is a result; the two buttons still tell that something is chosen.
+		boolean writes = clear != null && clear.getVisibility() == VISIBLE;
+		active.setVisibility((filtered > 0 || order > 0) && !writes ? VISIBLE : GONE);
+		empty.setVisibility(shown.isEmpty() ? VISIBLE : GONE);
 		rows.notifyDataSetChanged();
 	}
 

@@ -22,18 +22,47 @@ abstract class Page extends LinearLayout {
 		void typing(PageInput s);
 	}
 
-	/** The smallest side of a button, and the height of the top row. */
-	static final int TOUCH = Ui.TARGET,
-		TOP = 52;
-	private static final int WIDE = 52,
-		ROUND = 10;
+	/** The smallest side of a button. */
+	static final int TOUCH = Ui.TARGET;
+	private static final int WIDE = 52;
+	/** The one distance of every page, in dp: around it, between its rows and in what they hold; less on a narrow screen. */
+	private static final int GAP = 12,
+		GAP_NARROW = 8,
+		NARROW = 400;
 	final Palette colors;
 	final float dp;
+	/** That distance and the corners of the keys, which everything in a page has, in pixels. */
+	final int gap;
+	final float round;
 
-	Page(Context c, Palette colors) {
+	static int gap(Context c, int width) {
+		float dp = c.getResources().getDisplayMetrics().density;
+		return Math.round((width < NARROW * dp ? GAP_NARROW : GAP) * dp);
+	}
+
+	static float round(Context c) {
+		return (
+			Math.min(Store.prefs(c).getInt("round", KeyboardView.ROUND), TOUCH / 2) *
+			c.getResources().getDisplayMetrics().density
+		);
+	}
+
+	/** Parts what a line or a column holds by this distance, and nothing at its ends. */
+	static void apart(LinearLayout l, int gap) {
+		GradientDrawable d = new GradientDrawable();
+		d.setSize(gap, gap);
+		l.setDividerDrawable(d);
+		l.setShowDividers(SHOW_DIVIDER_MIDDLE);
+	}
+
+	Page(Context c, Palette colors, int width) {
 		super(c);
 		this.colors = colors;
 		dp = getResources().getDisplayMetrics().density;
+		gap = gap(c, width);
+		round = round(c);
+		setPadding(gap, gap, gap, gap);
+		apart(this, gap);
 		setOrientation(VERTICAL);
 		setBackgroundColor(colors.back);
 		setClickable(true);
@@ -42,17 +71,23 @@ abstract class Page extends LinearLayout {
 	/** The height the page needs while the keys below write in it. */
 	abstract int height();
 
+	/** The height it takes over keys that are this high, when it is not written in. */
+	int full(int keys) {
+		return keys;
+	}
+
 	/** What the Enter key does while the keys write in the page. */
 	abstract void entered();
 
-	LayoutParams margins(LayoutParams p) {
-		p.setMargins((int) (4 * dp), 0, (int) (4 * dp), 0);
-		return p;
+	/** The height of a row of buttons with what parts it from the next one, for a page that says how high it is. */
+	int line(float content) {
+		return Math.round(content * dp) + gap;
 	}
 
 	LinearLayout row() {
 		LinearLayout l = new LinearLayout(getContext());
 		l.setGravity(Gravity.CENTER_VERTICAL);
+		apart(l, gap);
 		return l;
 	}
 
@@ -63,12 +98,12 @@ abstract class Page extends LinearLayout {
 		t.setTextSize(16);
 		t.setGravity(Gravity.CENTER);
 		t.setTextColor(Palette.readable(colors.ink, colors.special, Palette.TEXT));
-		t.setBackground(colors.edged(colors.special, ROUND * dp, dp));
+		t.setBackground(colors.edged(colors.special, round, dp));
 		t.setContentDescription(description);
 		t.setMinWidth((int) (WIDE * dp));
-		t.setPadding((int) (12 * dp), 0, (int) (12 * dp), 0);
+		t.setPadding(gap, 0, gap, 0);
 		Ui.tap(t, tap);
-		t.setLayoutParams(margins(new LayoutParams(-2, (int) (TOUCH * dp))));
+		t.setLayoutParams(new LayoutParams(-2, (int) (TOUCH * dp)));
 		return t;
 	}
 
@@ -88,14 +123,14 @@ abstract class Page extends LinearLayout {
 	Picture picture(String icon, String name, OnClickListener tap) {
 		Picture p = new Picture(icon, name, colors.special);
 		Ui.tap(p, tap);
-		p.setLayoutParams(margins(new LayoutParams((int) (WIDE * dp), (int) (TOUCH * dp))));
+		p.setLayoutParams(new LayoutParams((int) (WIDE * dp), (int) (TOUCH * dp)));
 		return p;
 	}
 
 	/** The field and the cross that closes its search, in the width that is left. */
 	FrameLayout around(Field field, Picture clear) {
 		FrameLayout f = new FrameLayout(getContext());
-		f.setLayoutParams(margins(new LayoutParams(0, (int) (TOUCH * dp), 1)));
+		f.setLayoutParams(new LayoutParams(0, (int) (TOUCH * dp), 1));
 		f.addView(field, new FrameLayout.LayoutParams(-1, -1));
 		clear.setVisibility(GONE);
 		f.addView(clear, new FrameLayout.LayoutParams((int) (TOUCH * dp), -1, Gravity.END));
@@ -124,13 +159,13 @@ abstract class Page extends LinearLayout {
 			boolean on = isSelected();
 			int color = on ? colors.chosen(behind) : isPressed() ? colors.pressed : behind;
 			fill.setColor(color);
-			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, ROUND * dp, ROUND * dp, fill);
+			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, round, round, fill);
 			if (colors.edge > 0 && !tab) {
 				float in = (colors.edge * dp) / 2;
 				fill.setStyle(Paint.Style.STROKE);
 				fill.setStrokeWidth(colors.edge * dp);
 				fill.setColor(colors.edge(color));
-				c.drawRoundRect(in, in, getWidth() - in, getHeight() - in, ROUND * dp - in, ROUND * dp - in, fill);
+				c.drawRoundRect(in, in, getWidth() - in, getHeight() - in, round - in, round - in, fill);
 				fill.setStyle(Paint.Style.FILL);
 			}
 			int ink = on ? colors.chosenInk(behind) : Palette.readable(colors.ink, color, Palette.TEXT);
@@ -161,16 +196,14 @@ abstract class Page extends LinearLayout {
 			this.hint = hint;
 			this.icon = icon;
 			setTextSize(16);
-			setBackground(colors.edged(colors.key, ROUND * dp, dp));
-			int side = (int) (12 * dp);
+			setBackground(colors.edged(colors.key, round, dp));
 			if (icon == null) {
 				setGravity(Gravity.TOP);
-				setPadding(side, side, side, side);
+				setPadding(gap, gap, gap, gap);
 			} else {
 				setSingleLine();
-				setEllipsize(null);
 				setGravity(Gravity.CENTER_VERTICAL);
-				setPadding((int) (40 * dp), 0, (int) (TOUCH * dp), 0);
+				room();
 			}
 			line.setColor(colors.mark);
 			line.setStrokeWidth(2 * dp);
@@ -186,7 +219,14 @@ abstract class Page extends LinearLayout {
 		/** Whether the keys write here. */
 		void live(boolean live) {
 			this.live = live;
+			if (icon != null) room();
 			show();
+		}
+
+		/** The cross that closes the search takes its place only while the keys write; until then the hint has all of it. */
+		private void room() {
+			setEllipsize(live ? null : android.text.TextUtils.TruncateAt.END);
+			setPadding((int) (40 * dp), 0, live ? (int) (TOUCH * dp) : gap, 0);
 		}
 
 		void show() {
@@ -228,8 +268,8 @@ abstract class Page extends LinearLayout {
 	}
 
 	/** What floats over the page: the dark fill of the command keys parts it from the cards it covers. */
-	static GradientDrawable floating(Palette colors, float dp) {
-		return colors.edged(colors.special, 12 * dp, dp);
+	static GradientDrawable floating(Context c, Palette colors) {
+		return colors.edged(colors.special, round(c), c.getResources().getDisplayMetrics().density);
 	}
 
 	/** Puts something in front of a part of the page, over all of it. */

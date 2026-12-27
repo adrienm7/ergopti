@@ -34,9 +34,9 @@ _AHK04M_Count(Haystack, Needle) {
 _AHK04M_AllDispatchCallersConsumeTheVerdict() {
 	Src := _DriverSourceNoComments()
 	Assert(Src != "", "driver source must be readable for the AHK-04 class guard")
-	; One definition plus six user-reachable callers. A new caller raises the
+	; One definition plus seven user-reachable callers. A new caller raises the
 	; count and must join these exact state/publication verdict checks.
-	AssertEqual(7, _AHK04M_Count(Src, "HSE_DispatchMatch("),
+	AssertEqual(8, _AHK04M_Count(Src, "HSE_DispatchMatch("),
 		"every HSE_DispatchMatch caller must join the send-transaction guard")
 	EndKey := _DriverFuncBody("HotstringCompleteEndKey")
 	EndKeyDispatch := InStr(EndKey, "Fired := HSE_DispatchMatch(Match, HSE_LastEndChar, &Effect")
@@ -48,6 +48,7 @@ _AHK04M_AllDispatchCallersConsumeTheVerdict() {
 		"an end key must transfer deferred ownership or consume the verdict before publishing the effect")
 
 	; ActivateHotstrings' verdict is driven in test_activate_hotstrings_commits_synchronously.ahk.
+	; MagicKeySpace_CompleteEnter's is driven in test_magic_key_space.ahk.
 	OnChar := _DriverFuncBody("_OnPrefixChar")
 	SpaceTap := _DriverFuncBody("_SpaceTap")
 	for Name, Body in Map(
