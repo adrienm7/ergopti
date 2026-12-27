@@ -697,7 +697,6 @@ _LoggerFinishAppendDebt(Path, Debt, Repaired) {
 }
 
 _LoggerRepairAppendDebt(Path, FlushFn, TruncateFn) {
-	Debt := 0
 	Claim := _LoggerClaimAppendDebt(Path, &Debt)
 	if (Claim = 0)
 		return true
@@ -835,7 +834,6 @@ _LoggerFlush(ForceFlush := false) {
 		Critical(PreviousCritical)
 	}
 
-	ReplayForced := false
 	try {
 		_LoggerFlushOwned(ForceFlush)
 		return true
@@ -1068,7 +1066,7 @@ _LoggerShutdownRefusalSnapshot(Phase) {
 ; Called only by the serialized owner above. When ``ForceFlush`` is true, both
 ; the exact byte count and the FlushFileBuffers receipt must succeed before the
 ; batch is acknowledged. Failure restores the pre-append boundary.
-_LoggerFlushOwned(ForceFlush := false) {
+_LoggerFlushOwned(ForceFlush) {
 	global _LOGGER_PENDING, _LOGGER_PENDING_ERRORS, LOGGER_LOG_PATH, LOGGER_ERRORS_LOG_PATH
 	global _LOGGER_PATH_DATE, LOGGER_RETENTION_DAYS
 
