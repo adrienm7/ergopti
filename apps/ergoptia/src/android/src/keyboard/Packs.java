@@ -1,19 +1,16 @@
 package keyboard;
 
 import android.content.Context;
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import org.json.JSONException;
 
 /**
- * The layouts of the library, several to a file. Alone, each is too short to be compressed well, and eight hundred files
- * weigh on the APK by their names alone; all together, choosing one would read them all. A pack holds a few neighbors by
- * name, one « name, tab, layout » to a line, and packs.txt the first name of each pack.
+ * The layouts of the library, a file for each first letter of their names. Alone, each is too short to be compressed well,
+ * and eight hundred files weigh on the APK by their names alone; all together, choosing one would read them all. A line of
+ * a file is « name, tab, layout ».
  */
 final class Packs {
 
@@ -22,12 +19,11 @@ final class Packs {
 		InputStream open(String path) throws IOException;
 	}
 
-	private static final String FOLDER = "layouts/",
-		FIRSTS = FOLDER + "packs.txt";
+	private static final String FOLDER = "layouts/";
 
 	private Packs() {}
 
-	static String layout(final Context c, String id) throws IOException {
+	static Layout layout(final Context c, String id) throws IOException {
 		return layout(
 			new Files() {
 				public InputStream open(String path) throws IOException {
@@ -38,35 +34,43 @@ final class Packs {
 		);
 	}
 
-	static String layout(Files from, String id) throws IOException {
-		int at = Collections.binarySearch(lines(from, FIRSTS), id);
-		// Between two first names, the layout is in the pack of the one before.
-		if (at < 0) at = -at - 2;
-		if (at >= 0) {
-			BufferedReader r = reader(from, FOLDER + at + ".txt");
+	static Layout layout(Files from, String id) throws IOException {
+		if (!id.isEmpty()) try {
+			InputStream in = from.open(FOLDER + id.charAt(0) + ".txt");
 			try {
-				for (String l = r.readLine(); l != null; l = r.readLine()) if (
-					l.length() > id.length() && l.charAt(id.length()) == '\t' && l.startsWith(id)
-				) return l.substring(id.length() + 1);
+				String found = line(in, (id + '\t').getBytes("UTF-8"));
+				// A board of big keys comes as JSON, with the places of its keys.
+				if (found != null) return found.startsWith("{") ? Layout.parse(id, found) : Layout.carried(id, found);
 			} finally {
-				r.close();
+				in.close();
 			}
+		} catch (JSONException e) {
+			throw new IOException("layout " + id, e);
+		} catch (FileNotFoundException e) {
+			// No layout begins with this letter.
 		}
 		throw new FileNotFoundException("layout " + id);
 	}
 
-	private static List<String> lines(Files from, String path) throws IOException {
-		List<String> all = new ArrayList<String>();
-		BufferedReader r = reader(from, path);
-		try {
-			for (String l = r.readLine(); l != null; l = r.readLine()) all.add(l);
-		} finally {
-			r.close();
-		}
-		return all;
-	}
+	private static final int BUFFER = 8192;
 
-	private static BufferedReader reader(Files from, String path) throws IOException {
-		return new BufferedReader(new InputStreamReader(from.open(path), "UTF-8"));
+	/** The rest of the line that begins so, or null. Its neighbors go by as bytes: as texts they would cost more than it. */
+	private static String line(InputStream in, byte[] begins) throws IOException {
+		ByteArrayOutputStream kept = new ByteArrayOutputStream(BUFFER);
+		byte[] b = new byte[BUFFER];
+		// How many bytes of the beginning this line has so far, or -1 once it has another one.
+		int same = 0;
+		for (int n = in.read(b); n > 0; n = in.read(b)) for (int i = 0; i < n; ) {
+			int end = i;
+			while (end < n && b[end] != '\n') end++;
+			for (; same >= 0 && same < begins.length && i < end; i++) same = b[i] == begins[same] ? same + 1 : -1;
+			if (same == begins.length) kept.write(b, i, end - i);
+			if (end < n) {
+				if (same == begins.length) return kept.toString("UTF-8");
+				same = 0;
+			}
+			i = end + 1;
+		}
+		return null;
 	}
 }

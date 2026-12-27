@@ -46,7 +46,7 @@ public class EngineCheck {
 		);
 		for (int at = 0; at < index.length(); at++) {
 			String name = index.getJSONArray(at).getString(0);
-			Layout l = Layout.parse(name, Packs.layout(carried, name));
+			Layout l = Packs.layout(carried, name);
 			lay++;
 			// A layout of big keys comes with its own board, which BigTest and the package's boards.test.js hold.
 			if (l.big != null) continue;
@@ -131,7 +131,7 @@ public class EngineCheck {
 			if (l.id.equals("ergopti")) System.out.println(bs.length + " boards each");
 		}
 		for (String id : new String[] { "ergopti", "ergol", "bepo", "optimot" }) {
-			Layout w = Layout.parse(id, Packs.layout(carried, id)),
+			Layout w = Packs.layout(carried, id),
 				g = Layout.parse(
 					id,
 					Keylayout.read(Files.readAllBytes(Paths.get(a[0] + "/" + id + "/" + id + ".keylayout"))).toString()

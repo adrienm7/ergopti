@@ -102,7 +102,7 @@ public class LayoutsTest extends Bench {
 		List<Store.Item> all = Store.items(k);
 		Assert.assertTrue(all.size() > 800);
 		for (int i = 0; i < all.size(); i++) {
-			Layout l = Layout.parse(all.get(i).id, Packs.layout(k, all.get(i).id));
+			Layout l = Packs.layout(k, all.get(i).id);
 			layout.set(k, l);
 			v.setLayout(l);
 			type(l);
