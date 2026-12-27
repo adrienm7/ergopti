@@ -121,6 +121,7 @@ public class Clavier
 		Speller.ends(this);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
+		hand.removeCallbacks(unseen);
 		captures.close();
 		clips.stop();
 		dictee.stop();
@@ -2721,23 +2722,45 @@ public class Clavier
 	@Override
 	public boolean onShowInputRequested(int flags, boolean configured) {
 		hand.removeCallbacks(unwanted);
-		if (configured && !awaited()) hand.postDelayed(unwanted, TURNED_MS);
+		hand.removeCallbacks(unseen);
+		if (configured) hand.postDelayed(unwanted, TURNED_MS);
 		// Android opens nothing by itself beside a physical keyboard.
 		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
 	}
 
-	/** The time an application takes to make its page anew once the screen has turned. */
-	private static final int TURNED_MS = 1000;
+	/** The time an application takes to make its page anew once the screen has turned, then to say where its cursor is. */
+	private static final int TURNED_MS = 700,
+		SEEN_MS = 700;
 	/**
 	 * Closes what nobody waits for. When the screen turns, Android opens the keyboard again by itself: the page that is
 	 * made anew then finds its keys, and asks for none. But the Home key turns the screen upright too, before Android tells
-	 * us to close, and the keyboard stayed over the home screen. Only the field that comes, or not, tells them apart.
+	 * us to close, and the keyboard stayed over the home screen. The page left behind may still answer what its text is; only
+	 * one that is on the screen draws its cursor, and tells where.
 	 */
 	private final Runnable unwanted = new Runnable() {
 		public void run() {
-			if (!awaited()) requestHideSelf(0);
+			InputConnection c = field();
+			answered = awaited();
+			hand.postDelayed(unseen, SEEN_MS);
+			// A field that cannot say it is believed.
+			if (
+				answered && (c == null || !c.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE))
+			) hand.removeCallbacks(unseen);
 		}
 	};
+	private boolean answered;
+	private final Runnable unseen = new Runnable() {
+		public void run() {
+			// A slow application has a second time to answer.
+			if (answered || !awaited()) requestHideSelf(0);
+		}
+	};
+
+	@Override
+	public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo i) {
+		super.onUpdateCursorAnchorInfo(i);
+		hand.removeCallbacks(unseen);
+	}
 
 	/** Whether a field waits for the keys. */
 	private boolean awaited() {

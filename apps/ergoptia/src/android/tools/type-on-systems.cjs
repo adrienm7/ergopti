@@ -154,8 +154,9 @@ function turnRemade(api) {
 	try {
 		for (let i = 1; i <= TURNINGS; i++) {
 			const when = `at turn ${i} of ${TURNINGS}`;
-			turnTo(api, upright);
+			// From the Home screen Android forgets a turn that is asked for: the page comes first
 			openPage('Remade');
+			turnTo(api, upright);
 			until(`The keyboard of the page made anew, ${when}`, () => {
 				const state = look();
 				if (!state) ask('REMADE', 'show');

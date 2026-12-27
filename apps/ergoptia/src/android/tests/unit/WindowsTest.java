@@ -303,6 +303,9 @@ public class WindowsTest extends Options {
 		}
 	}
 
+	/** The field one second later, when it is another one. */
+	private Fake late;
+
 	/** How often the keyboard has closed itself, once the screen has turned and the field that comes is this one. */
 	private int turned(Fake before, Fake after) {
 		Closing c = (Closing) k;
@@ -310,7 +313,10 @@ public class WindowsTest extends Options {
 		k.f = before;
 		Assert.assertTrue("it stays while the page is made anew", k.onShowInputRequested(0, true));
 		k.f = after;
-		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		k.f = late == null ? after : late;
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		late = null;
 		return c.closed;
 	}
 
@@ -326,6 +332,17 @@ public class WindowsTest extends Options {
 		return f;
 	}
 
+	/** A field that can say where its cursor is, and does when its page is on the screen. */
+	private Fake placed(boolean seen) {
+		return new Fake(new View(k)) {
+			@Override
+			public boolean requestCursorUpdates(int mode) {
+				if (seen) k.onUpdateCursorAnchorInfo(new android.view.inputmethod.CursorAnchorInfo.Builder().build());
+				return true;
+			}
+		};
+	}
+
 	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
 	@Test
 	public void theKeysStayForAFieldAlone() throws Exception {
@@ -335,8 +352,13 @@ public class WindowsTest extends Options {
 		k.f = alive;
 		k.onStartInput(k.i, false);
 		Assert.assertEquals("a page that turns by itself", 0, turned(alive, alive));
+		// It answers what its text is, but it is no longer on the screen: it does not say where its cursor is.
+		Assert.assertEquals("a page left behind", 1, turned(alive, placed(false)));
+		Assert.assertEquals("a page on the screen", 0, turned(gone, placed(true)));
 		Assert.assertEquals("a page made anew", 0, turned(gone, alive));
 		Assert.assertEquals("the application left", 1, turned(gone, gone));
+		late = alive;
+		Assert.assertEquals("a slow application", 0, turned(gone, gone));
 		Assert.assertEquals("no field at all", 1, turned(null, null));
 		Fake little = silent(false);
 		Assert.assertEquals("a field that tells its text otherwise", 0, turned(little, little));
