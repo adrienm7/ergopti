@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "layout-lab",
+			"category": "layout",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_lab"
+				},
+				"ios": {
+					"reason": "phone_lab"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "lab",
+			"text": {
+				"en": {
+					"name": "Make a layout of your own",
+					"summary": "A window edits a layout key by key, measures it on real text and compares it.",
+					"details": "The result installs on Windows, macOS and Linux.",
+					"keywords": ["layout editor", "analyzer", "compare"]
+				},
+				"fr": {
+					"name": "Faire sa propre disposition",
+					"summary": "Une fenêtre modifie une disposition touche par touche, la mesure sur de vrais textes et la compare.",
+					"details": "Le résultat s’installe sur Windows, macOS et Linux.",
+					"keywords": ["éditeur de disposition", "analyse", "comparer"]
+				}
+			}
+		}
+	]
+}

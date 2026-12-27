@@ -1,0 +1,1 @@
+layout,azerty,bepo,qwerty,dvorak,hotstring,abbreviation,text expansion,snippet,shortcut,suggestions

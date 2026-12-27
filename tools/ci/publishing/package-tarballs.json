@@ -940,6 +940,7 @@
 						"mail.json": true,
 						"settings": {
 							"choices.json": true,
+							"en.json": true,
 							"pages.json": true
 						},
 						"shapes.json": true,

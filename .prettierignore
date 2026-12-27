@@ -18,6 +18,9 @@ yarn.lock
 **/_generated/
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
 **/docs/feature-inventory.md
+# Owned by codegen-user-features.cjs.
+**/docs/features.md
+**/docs/features.fr.md
 **/docs/behavior-inventory.md
 apps/ergoptia/src/_shared/core/ports/contracts.json
 apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json
@@ -291,6 +294,9 @@ docs/tooling/repo-paths.md
 # Owned by codegen-platform-parity.cjs.
 **/docs/platform-parity-table.md
 **/docs/feature-inventory.md
+# Owned by codegen-user-features.cjs.
+**/docs/features.md
+**/docs/features.fr.md
 packages/features/actions/catalog/_generated/availability.md
 packages/layout/layouts/catalog/common/index.json
 

@@ -31,6 +31,7 @@ export const ROUTES = Object.freeze({
 	phoneHelp: `${APP}/phone/help`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,
+	features: `${APP}/features`,
 	playground: '/playground',
 	lab: '/lab',
 	labCompare: '/lab/comparer',
@@ -94,6 +95,16 @@ export const DOWNLOAD_PAGES = Object.freeze({
 	linux: ROUTES.downloadLinux,
 	android: ROUTES.downloadAndroid
 });
+
+/** The page of what the app does on each system, the iOS keyboard in preparation included. */
+export const FEATURE_PAGES = Object.freeze(
+	Object.fromEntries(
+		['windows', 'macos', 'linux', 'android', 'ios'].map((system) => [
+			system,
+			`${ROUTES.features}/${system}`
+		])
+	)
+);
 
 /** The folders a route's file has and its address does not: the site's frame, then its languages. */
 const GROUPS = /^\/\(site\)(?:\/\[\[lang=language\]\])?/;

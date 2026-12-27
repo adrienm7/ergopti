@@ -1463,6 +1463,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-words-host-identity.cjs"],
 			"repro": "npm run test:windows-words-host-identity"
+		},
+		{
+			"id": "user-features",
+			"ordinal": 1309,
+			"name": "every feature of the app is described once, and nothing describes one it does not have",
+			"cmd": "node",
+			"args": ["tools/test/test-user-features.cjs"],
+			"repro": "npm run test:user-features",
+			"always": true
 		}
 	]
 }

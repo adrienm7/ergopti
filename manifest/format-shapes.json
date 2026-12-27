@@ -6069,6 +6069,16 @@
 				"_comment": ["string"]
 			}
 		},
+		"touch-keyboard-settings-english": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"rows": ["table"],
+				"rows.*": ["table"],
+				"rows.*.help": ["string"],
+				"rows.*.label": ["string"]
+			}
+		},
 		"touch-keyboard-settings-pages": {
 			"version": 1,
 			"shape": {
