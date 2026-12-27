@@ -284,20 +284,16 @@ const DEFAULTS = [
 const groups = (api) => [
 	{ settings: DEFAULTS, lines: typed(api) },
 	{ settings: ['choose:physicalShortcuts:layout'], lines: followed() },
-	{ settings: ['choose:physicalShortcuts:place', 'turn-on:roles'], lines: roles(api) },
+	// Before the roles: Android turns its Caps Lock on and off by itself although the key has another role there,
+	// and what it left on is seen once the roles are off.
+	{ settings: ['choose:physicalShortcuts:place', 'turn-on:home'], lines: home(api) },
+	{ settings: ['turn-off:home', 'turn-on:roles'], lines: roles(api) },
 	{
 		settings: [
 			...['choose:physicalShortcuts:layout', 'choose:role_delete_hold2:shift'],
 			...['choose:nav_KeyE:all', 'choose:nav_KeyK:letter', 'turn-on:homeOnce']
 		],
 		lines: added()
-	},
-	{
-		settings: [
-			...['choose:physicalShortcuts:place', 'turn-off:roles'],
-			...['turn-off:homeOnce', 'turn-on:home']
-		],
-		lines: home(api)
 	}
 ];
 

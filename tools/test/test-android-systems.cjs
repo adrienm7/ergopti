@@ -203,6 +203,13 @@ function checkStrokes() {
 		}
 		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
 	}
+	// Android keeps the Caps Lock a line struck: only lines whose settings give that key a role may follow
+	const order = groups(35);
+	const locks = order.findIndex(({ lines: own }) =>
+		own.some(({ strokes }) => strokes.some(({ key }) => key === 'CapsLock'))
+	);
+	const later = order.slice(locks + 1).flatMap(({ settings }) => settings);
+	assert.ok(locks > 0 && !later.includes('turn-off:roles'), 'The roles stay on after Caps Lock');
 	const [plugged, ...rest] = uinput(lines[0].strokes);
 	const first = rest.find(({ command }) => command === 'inject');
 	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
