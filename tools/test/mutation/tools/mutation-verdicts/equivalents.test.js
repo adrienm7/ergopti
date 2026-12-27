@@ -14,7 +14,8 @@ import test from 'node:test';
 
 import equivalents from '../../../../mutation/equivalents.cjs';
 
-const { acceptEquivalents, leaveOutEquivalents, nameEquivalents, NOT_RERUN } = equivalents;
+const { acceptEquivalents, judgeBroadEntry, leaveOutEquivalents, nameEquivalents, NOT_RERUN } =
+	equivalents;
 
 const mutant = (more = {}) => ({
 	file: 'a.lua',
@@ -161,6 +162,16 @@ test('a mutant the time budget cut short stays not judged, its entry is not stal
 	nameEquivalents([subject], [named]);
 	assert.deepEqual(acceptEquivalents([subject], [named], OPEN), []);
 	assert.equal(subject.state, 'not judged');
+});
+
+test('a broad entry whose look-alikes survive or do not compile is accepted', () => {
+	// A mutant that does not compile is no test's verdict: it must not hold the
+	// entry back as « not judged », and the verdict is the word the report reads.
+	const mutants = [mutant({ state: 'survived' }), mutant({ state: 'invalid' })];
+	const judged = judgeBroadEntry({ entry: entry(), mutants });
+	assert.equal(judged.verdict, 'accepted');
+	assert.deepEqual(judged.unjudged, []);
+	assert.deepEqual(judged.survived, [mutants[0]]);
 });
 
 test('the state of a mutant left out says so in the counts of a run', () => {
