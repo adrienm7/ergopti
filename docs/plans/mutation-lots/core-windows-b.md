@@ -1,9 +1,33 @@
 # Mutation lot core-windows-b: handover
 
-Branch `mutation/core-windows-b`. Scope: `{ergoptia.windows}/core/` in the folders
+Branch `mutation/core-windows-b-end`. Scope: `{ergoptia.windows}/core/` in the folders
 `crypto`, `events`, `i18n`, `timing`, `logger`, `network` and `ui`. The other core
 folders belong to `mutation/core-windows`. Lane `windows`, configuration
 `tools/mutation/modules/core-windows.mutation.json`, shared with that branch.
+
+## Work of 27 December
+
+Branch `mutation/core-windows-b-end`, from `dev` at 0e16aa80. The 44 files of `network` and `ui`
+that nobody had judged:
+
+| Files                                               | State at 05:00 (Paris)                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ui/adapters` (13 files, 3,727 mutants)             | tests written; judged by their writer, none alive but 109 equivalents, being read again |
+| `network` (7 files)                                 | under way, `http_client.ahk` first                                                      |
+| `ui/ui/tooltip` (9 files)                           | under way, `helpers.ahk` first                                                          |
+| `ui/engine`, `ui/ui/spotlight`, `ui/ui/editors.ahk` | under way, `engine/webview/utils.ahk` first                                             |
+| the 17 open mutants and 43 equivalents of `logger`  | being read again                                                                        |
+
+No official score yet: these runs use private configurations, which keep only the near tests. No bug
+found so far.
+
+To resume: read the tests this branch adds, run the command below on one folder, write what is
+missing. The tool has two faults until `tools-maintainer-mutation` repairs them: a run whose log
+names a fatal start, or tests failing without a mutant, gives false survivors; and its batch stage
+can miss a kill by a test that starts a child script. Its kills are right.
+
+Four test folders are full (40 entries): `core/network/adapters`, `core/ui/tooltip`,
+`core/ui/webview`, `core/ui/windows`. New files go in their subfolders.
 
 ## State
 
