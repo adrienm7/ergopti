@@ -94,6 +94,19 @@ function M.counted()
 	end, function() return made end
 end
 
+--- A poll that is genuine when it only looks, and otherwise counted and answered
+--- at once: a case then proves what was waited for without any time passing.
+--- @return function stand_in
+--- @return function The longest wait asked for each time, in milliseconds.
+function M.waits()
+	local asked = {}
+	return function(real, fds, count, timeout)
+		if timeout == 0 then return real(fds, count, timeout) end
+		asked[#asked + 1] = timeout
+		return 0
+	end, function() return asked end
+end
+
 --- A monotonic clock that reads these instants, in nanoseconds, then stays on the last.
 --- @param ... number
 --- @return function stand_in
