@@ -4,34 +4,21 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 
 ## Progress
 
-On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:55 (Paris).
+On branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
+`--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
 
-| File (`tools/build/`)                     | Score now | What is left                                 |
-| ----------------------------------------- | --------: | -------------------------------------------- |
-| `remap_runtime_auth_transport.py`         |   99.47 % | 5 equivalents                                |
-| `remap_runtime_patch.py`                  |   99.11 % | 7 equivalents, 1 untyped refusal (below)     |
-| `stage-macos-managed-ollama-catalogue.py` |   98.98 % | 11 equivalents                               |
-| `stage-macos-managed-ollama-inputs.py`    |   99.02 % | 1 equivalent                                 |
-| `remap_runtime_publish.py`                |   98.57 % | 4 equivalents                                |
-| `remap_runtime_macho.py`                  |   97.85 % | 17 equivalents                               |
-| `remap_runtime_vhd_transport.py`          |   99.39 % | 4 equivalents                                |
-| `owned_runtime_helper_compile_check.py`   |   98.57 % | 1 equivalent                                 |
-| `remap_runtime_producer.py`               |   99.67 % | 1 equivalent                                 |
-| `remap_runtime_artifact.py`               |   98.20 % | 11 equivalents                               |
-| `stage-linux-network-runtime.py`          |    96.2 % | 48 equivalents                               |
-| `remap_runtime_source.py`                 |  unscored | listed survivors killed or equivalent; rerun |
-| `owned_runtime_product_build.py`          |  unscored | listed survivors killed or equivalent; rerun |
-| `remap_runtime_build.py`                  |   89.33 % | signing lines 1190-2202 not re-run           |
+| File (`tools/build/`)                                                                       | State   |
+| ------------------------------------------------------------------------------------------- | ------- |
+| `macos_background_bundles.py`, `owned_runtime_helper_compile_check.py`                      | 100 %   |
+| `stage-macos-managed-ollama-inputs.py`, `stage-macos-managed-ollama-catalogue.py`           | 100 %   |
+| `remap_runtime_publish.py`, `remap_runtime_producer.py`, `remap_runtime_artifact.py`        | 100 %   |
+| `remap_runtime_vhd_transport.py`, `remap_runtime_macho.py`, `remap_runtime_patch.py`        | 100 %   |
+| `remap_runtime_auth_transport.py`, `remap_runtime_source.py`                                | 100 %   |
+| `stage-linux-network-runtime.py`, `owned_runtime_product_build.py`                          | running |
+| `remap_runtime_build.py` (33.31 % at the start, 89.33 % before the signing lines were done) | to run  |
 
-- **Under way** (27 December, about 04:10, Paris): fresh agents challenging every equivalent before it is
-  listed in the configuration, and one judging lines 1327-1987 of `remap_runtime_build.py`.
-- **Left**: the final run with `--check-equivalents`.
-- **To reseal, not done**: no tool of the repository reseals the digest pins, so the three defects below wait.
-  The patch is pinned in `remap_runtime_source.py` and `remap_runtime_build.py` (`PROVIDER_SHA256`); the source
-  provider in `owned_runtime_product_build.py`, `remap_runtime_build.py`, `core_sdk/operational_core_source.py`
-  and `remap_runtime_sdk_test.py`; the build provider in the last two. The ready fix of the first is commit
-  `2b42d46123`. The `validate_plist` fix is to catch `xml.parsers.expat.ExpatError` with the other errors; the
-  `staged_image` branches can then be removed with the same reseal.
+- **Left**: the three runs above. `remap_runtime_build.py` has a mutant of the signed-copy write loop that
+  fills the temporary folder until its deadline: keep `TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
 - **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
   and a command whose main thread had exited outlived its deadline.
 - **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
