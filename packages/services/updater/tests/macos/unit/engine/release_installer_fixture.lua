@@ -9,14 +9,17 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- The application's file name comes from the products manifest.
+local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
 local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
 local M = {}
 
 M.TAG = "v0.0.0-dev.139"
-M.APP = "/Applications/Ergoptia.app"
-M.EXECUTABLE = M.APP .. "/Contents/MacOS/Ergoptia"
-M.URL = "https://github.com/adrienm7/ergopti/releases/download/" .. M.TAG .. "/Ergoptia.app.zip"
+M.APP = "/Applications/" .. APP_NAME .. ".app"
+M.EXECUTABLE = M.APP .. "/Contents/MacOS/" .. APP_NAME
+M.URL = "https://github.com/adrienm7/ergopti/releases/download/" .. M.TAG .. "/" .. APP_NAME .. ".app.zip"
 M.DIGEST = string.rep("ab", 32)
 
 --- One well-formed Installer.stage() asset.

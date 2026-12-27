@@ -9,6 +9,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- The application's file name comes from the products manifest.
+local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
 local Fixture = require("tests.unit.updater.engine.release_installer_fixture")
 
 local with_installer, logged = Fixture.with_installer, Fixture.logged
@@ -26,8 +29,13 @@ helpers.describe("release staging: refusals before any child starts", function()
 		with_installer({ env = {} }, function(Installer, world, lines)
 			helpers.assert_eq(Installer.stage(Fixture.asset(), print), false)
 			helpers.assert_eq(Installer.stage(nil, print), false)
-			logged(lines, "error", { "Cannot stage " .. Fixture.TAG .. ": this is not a packaged ErgoptiPlus.",
-				"Cannot stage nil: this is not a packaged ErgoptiPlus." })
+			local errors = require("tests.unit.updater.engine.updater_log_fixture").texts(lines, "error")
+			helpers.assert_eq(#errors, 2)
+			for index, tag in ipairs({ Fixture.TAG, "nil" }) do
+				local head = "Cannot stage " .. tag .. ": this is not a packaged "
+				helpers.assert_eq(errors[index]:sub(1, #head), head)
+				helpers.assert_true(errors[index]:sub(#head + 1):match("^%a+%.$") ~= nil, errors[index])
+			end
 			helpers.assert_eq(lines[#lines].tag, "updater.release_installer")
 			helpers.assert_eq(#world.spawns, 0)
 		end)
@@ -85,14 +93,14 @@ helpers.describe("release staging: the child and its answer", function()
 			helpers.assert_eq(call.executable, "/bin/sh")
 			local stage_dir = call.args[6]
 			helpers.assert_eq(call.args, { "-c", Installer.STAGE_SCRIPT, "stage", Fixture.URL, Fixture.DIGEST,
-				stage_dir, "0.0.0-dev.139", Fixture.APP, "zip", "Ergoptia.app" })
+				stage_dir, "0.0.0-dev.139", Fixture.APP, "zip", APP_NAME .. ".app" })
 			logged(lines, "start", { "Downloading and verifying " .. Fixture.TAG .. " into " .. stage_dir .. "…" })
 			helpers.assert_eq(#world.polls, 0, "no observer, no size poll")
 		end)
 	end)
 
 	helpers.it("names each stage by the time and an attempt number", function()
-		with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = "/Users/a//Ergoptia.app/Contents/MacOS/Ergoptia" } },
+		with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = "/Users/a//" .. APP_NAME .. ".app/Contents/MacOS/" .. APP_NAME } },
 			function(Installer, world)
 				local date = os.date
 				os.date = function(format) return format end
@@ -119,7 +127,7 @@ helpers.describe("release staging: the child and its answer", function()
 	end)
 
 	helpers.it("places the stage beside an app at the filesystem root", function()
-		with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = "/Ergoptia.app/Contents/MacOS/Ergoptia" } },
+		with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = "/" .. APP_NAME .. ".app/Contents/MacOS/" .. APP_NAME } },
 			function(Installer, world)
 				local _, call = staged(Installer, world)
 				helpers.assert_true(call.args[6]:match("^/%.ergopti%-release%-install%-") ~= nil, call.args[6])
@@ -131,7 +139,7 @@ helpers.describe("release staging: the exit classification", function()
 	helpers.it("answers the verified app once and logs it", function()
 		with_installer({}, function(Installer, world, lines)
 			local _, call, answers = staged(Installer, world)
-			local app = call.args[6] .. "/app/Ergoptia.app"
+			local app = call.args[6] .. "/app/" .. APP_NAME .. ".app"
 			call.on_done(0, "READY " .. app .. "\n", "")
 			helpers.assert_eq(answers[1][1], app)
 			helpers.assert_nil(answers[1][2])
@@ -150,7 +158,7 @@ helpers.describe("release staging: the exit classification", function()
 		helpers.it("classifies exit " .. tostring(case.code) .. " as a " .. case.stage .. " failure", function()
 			with_installer({}, function(Installer, world, lines)
 				local _, call, answers = staged(Installer, world)
-				local stdout = case.ready and ("READY " .. call.args[6] .. "/app/Ergoptia.app\n")
+				local stdout = case.ready and ("READY " .. call.args[6] .. "/app/" .. APP_NAME .. ".app\n")
 					or "FAILED curl:6\n"
 				call.on_done(case.code, stdout, "curl: (6) no host \n\n")
 				local detail = "exit " .. tostring(case.code) .. ": curl: (6) no host"

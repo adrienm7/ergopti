@@ -219,6 +219,7 @@ helpers.describe("update-check window: the session's links and reports", functio
 			helpers.assert_eq(ports.open_changelog("dev"), false)
 			helpers.assert_eq(ports.open_url("https://example.test"), false)
 			local opened_target
+			local shell_runner = package.loaded["core.process.adapters.shell_runner"]
 			package.loaded["core.process.adapters.shell_runner"] = { open = function(target)
 				opened_target = target
 				return true, "extra"
@@ -226,6 +227,7 @@ helpers.describe("update-check window: the session's links and reports", functio
 			package.loaded["diagnostics.ui.log_openers"] = { open_today_log = function(open) return open("today") end }
 			helpers.assert_eq(ports.open_log(), true)
 			helpers.assert_eq(opened_target, "today")
+			package.loaded["core.process.adapters.shell_runner"] = shell_runner
 		end)
 	end)
 

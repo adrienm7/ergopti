@@ -11,7 +11,9 @@
 local helpers = require("tests.helpers")
 local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
-local ROOT = "ergoptiplus://updater/"
+-- The command scheme kept the slug of the former bundle identifier.
+local SCHEME = require("core.text.engine.identifiers").macos_former.launcher_bundle_id:match("^com%.(%a+)%.app$")
+local ROOT = SCHEME .. "://updater/"
 local TOKEN_ENV = require("core.text.engine.identifiers").macos_host.update_consent_token_env
 
 --- A count of the shared timing registry's adapters section.

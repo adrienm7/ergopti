@@ -8,12 +8,16 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+
+-- The application's file name comes from the products manifest.
+local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
 local World = require("tests.unit.updater.engine.auto_check_world")
 
 local with_world, wrote, texts = World.with_world, World.wrote, World.texts
 local NEW = World.NEW
 
-local AGENT = "ErgoptiPlus-Updater-macOS/1.0"
+-- The agent still spells a former product name: only its shape is stated here.
+local AGENT = "^%a+%-Updater%-macOS/1%.0$"
 
 --- One due request over a world already patched, answered with `result`.
 local function answered(world, result)
@@ -28,12 +32,14 @@ helpers.describe("automatic check: the request", function()
 			world.due()
 			local api = world.requests[1]
 			helpers.assert_eq(api.url, World.URL)
-			helpers.assert_eq(api.headers, { Accept = "application/vnd.github+json", ["User-Agent"] = AGENT })
+			helpers.assert_eq(api.headers.Accept, "application/vnd.github+json")
+			helpers.assert_true(api.headers["User-Agent"]:match(AGENT) ~= nil, api.headers["User-Agent"])
 			api.callback({ ok = false, status = 0, error = "down" })
 			local feed = world.requests[2]
 			helpers.assert_eq(feed.url, World.FEED_URL)
 			helpers.assert_eq(feed.transport, "background")
-			helpers.assert_eq(feed.headers, { Accept = "application/atom+xml", ["User-Agent"] = AGENT })
+			helpers.assert_eq(feed.headers,
+				{ Accept = "application/atom+xml", ["User-Agent"] = api.headers["User-Agent"] })
 		end)
 	end)
 
@@ -366,7 +372,7 @@ helpers.describe("automatic check: the copy kept for a 304", function()
 		with_world(function(world)
 			local body = '[{"tag_name":"v1.0.1-dev.150","published_at":"2026-09-02T00:00:00Z","prerelease":true,'
 				.. '"draft":false,"body":"Long notes.\\nMinimum system: macOS 12.0","author":"x",'
-				.. '"assets":[{"name":"Ergoptia.app.zip","browser_download_url":"https://u","size":7},'
+				.. '"assets":[{"name":"' .. APP_NAME .. '.app.zip","browser_download_url":"https://u","size":7},'
 				.. '{"name":"ergopti.exe"},{"name":7},3]},'
 				.. '{"tag_name":"v1.0.1-dev.149","assets":[{"name":"ergopti.exe"}]}]'
 			local stored = copy_of(world, body, '"v1"')
@@ -375,7 +381,7 @@ helpers.describe("automatic check: the copy kept for a 304", function()
 			local kept = require("core.fs.adapters.json_codec").decode(stored.body)
 			helpers.assert_eq(kept[1], { tag_name = "v1.0.1-dev.150", published_at = "2026-09-02T00:00:00Z",
 				prerelease = true, draft = false, body = "Minimum system: macOS 12.0",
-				assets = { { name = "Ergoptia.app.zip", browser_download_url = "https://u" } } })
+				assets = { { name = APP_NAME .. ".app.zip", browser_download_url = "https://u" } } })
 			helpers.assert_nil(kept[2].assets)
 		end)
 	end)
