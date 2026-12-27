@@ -30,8 +30,8 @@ module.exports = 4 + 1;
 `;
 
 /** The verdict of each mutant of the sample script, judged by one check. */
-async function verdicts(check) {
-	const files = { 'sample/limit.cjs': SCRIPT, 'test-limit.cjs': check };
+async function verdicts(check, file = 'sample/limit.cjs', script = SCRIPT) {
+	const files = { [file]: script, 'test-limit.cjs': check };
 	const { base, source, dispose } = repository(files);
 	const copy = copyTree(source, path.join(base, 'copy'));
 	try {
@@ -42,15 +42,15 @@ async function verdicts(check) {
 			roots: [copy],
 			checks: [{ name: 'limit', args: ['test-limit.cjs'], script: 'test-limit.cjs', seconds: 0 }],
 			tests: () => true,
-			mutated: ['sample/limit.cjs'],
+			mutated: [file],
 			coverage: { get: (key) => entries.get(key), set: (key, value) => entries.set(key, value) },
 			each: async (items, job) => {
 				for (const item of items) await job(item, 0);
 			}
 		});
 		const found = {};
-		for (const listed of listNodeMutants(SCRIPT)) {
-			const mutant = { ...listed, file: 'sample/limit.cjs', source: SCRIPT };
+		for (const listed of listNodeMutants(script)) {
+			const mutant = { ...listed, file, source: script };
 			mutant.paths = [mutant.file];
 			const names = lane.select(mutant.paths, mutant);
 			const { state, diskOnly } = names.length
@@ -60,7 +60,7 @@ async function verdicts(check) {
 				? `${state} on disk only`
 				: state;
 		}
-		assert.equal(fs.readFileSync(path.join(copy, 'sample/limit.cjs'), 'utf8'), SCRIPT);
+		assert.equal(fs.readFileSync(path.join(copy, file), 'utf8'), script);
 		return found;
 	} finally {
 		dispose();
@@ -132,4 +132,17 @@ test('a script evaluated under its path from the repository receives the mutant'
 if (box.module.exports !== 5) process.exit(1);
 `;
 	assert.deepEqual(await verdicts(check), each('killed'));
+});
+
+test('each instance a check imports under its own query receives the mutant', async () => {
+	// The site's loaders import a module again as « ?instance= », to load it anew.
+	const check = `(async () => {
+	for (const instance of [1, 2]) {
+		const loaded = await import('./sample/limit.mjs?instance=' + instance);
+		if (loaded.default !== 5) process.exit(1);
+	}
+})();
+`;
+	const module = 'export default 4 + 1;\n';
+	assert.deepEqual(await verdicts(check, 'sample/limit.mjs', module), each('killed'));
 });

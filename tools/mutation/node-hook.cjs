@@ -33,7 +33,8 @@ function record(url, context, next) {
 function serve({ name, source, text }) {
 	return (url, context, next) => {
 		const loaded = next(url, context);
-		if (!url.endsWith(name) || !loaded.source) return loaded;
+		// An import may carry a query, which the file's name comes before.
+		if (!url.replace(/[?#].*$/, '').endsWith(name) || !loaded.source) return loaded;
 		return String(loaded.source) === source ? { ...loaded, source: text } : loaded;
 	};
 }

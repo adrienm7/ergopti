@@ -81,8 +81,11 @@ function scriptOwner(root, files) {
 }
 
 const PROCESS_ID = /^coverage-(\d+)-/;
-// Node's own scripts (`node:`) and anonymous evaluations are no file of ours.
-const SCRIPT_URL = /^(?!node:|evalmachine\.).*\.[cm]?js$/;
+// A name that is no URL and names a script; `node:` and anonymous evaluations
+// are no file of ours.
+const SCRIPT_NAME = /^(?!node:|evalmachine\.).*\.[cm]?js$/;
+// A file URL is kept whatever follows its path: « ?instance=1 » loads it anew.
+const reported = (url) => url.startsWith('file:') || SCRIPT_NAME.test(url);
 
 /** How often the module hook gave each « process, script » its source. */
 function hookedLoads(log) {
@@ -95,7 +98,7 @@ function hookedLoads(log) {
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
 	fs.chmodSync(file, 0o600);
-	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) => SCRIPT_URL.test(url));
+	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) => reported(url));
 }
 
 /**
