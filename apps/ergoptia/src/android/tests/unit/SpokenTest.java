@@ -53,7 +53,9 @@ public class SpokenTest extends Bench {
 	int numbered(String name) {
 		AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
 		int all = n.createAccessibilityNodeInfo(View.NO_ID).getChildCount();
-		for (int i = 0; i < all; i++) if (name.equals("" + n.createAccessibilityNodeInfo(i).getContentDescription())) return i;
+		for (int i = 0; i < all; i++) if (
+			name.equals("" + n.createAccessibilityNodeInfo(i).getContentDescription())
+		) return i;
 		throw new AssertionError("no " + name);
 	}
 
@@ -87,11 +89,13 @@ public class SpokenTest extends Bench {
 		write("bjr");
 		drawn();
 		Tip seen = v.tips.get(0);
-		v.tips = java.util.Collections.singletonList(new Tip("", "autre", null) {
-			public void run() {
-				throw new AssertionError("not on the screen yet");
+		v.tips = java.util.Collections.singletonList(
+			new Tip("", "autre", null) {
+				public void run() {
+					throw new AssertionError("not on the screen yet");
+				}
 			}
-		});
+		);
 		int place = numbered("Hotstring : bonjour, touche ★");
 		v.getAccessibilityNodeProvider().performAction(place, AccessibilityNodeInfo.ACTION_CLICK, null);
 		Assert.assertTrue("" + k.f.e, k.f.e.toString().startsWith(seen.label));
@@ -138,13 +142,15 @@ public class SpokenTest extends Bench {
 		ready();
 		new FrameLayout(k).addView(fr); // Android asks the parent of the parent.
 		int[] told = { 0 };
-		((View) v.getParent()).setAccessibilityDelegate(new View.AccessibilityDelegate() {
-			@Override
-			public boolean onRequestSendAccessibilityEvent(ViewGroup host, View child, AccessibilityEvent e) {
-				if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) told[0]++;
-				return false;
+		((View) v.getParent()).setAccessibilityDelegate(
+			new View.AccessibilityDelegate() {
+				@Override
+				public boolean onRequestSendAccessibilityEvent(ViewGroup host, View child, AccessibilityEvent e) {
+					if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) told[0]++;
+					return false;
+				}
 			}
-		});
+		);
 		v.shift = 0;
 		drawn();
 		Assert.assertEquals("nobody listens", 0, told[0]);
