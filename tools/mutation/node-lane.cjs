@@ -17,6 +17,9 @@
  * 3. A check longer than the ceiling is not run. A survivor such a check could
  *    still kill names it, so its verdict is never taken for the whole suite's.
  * 4. No check judges before it passed without any mutant in this very run.
+ * 5. A check whose coverage report is cut short is measured once more. Cut
+ *    again, it is named as an error and left out like a check over the ceiling:
+ *    what it executes is unknown, so it is neither kept nor taken as nothing.
  * ==============================================================================
  */
 
@@ -29,7 +32,7 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { parses } = require('./node-mutants.cjs');
 const { nodeChecks, reachingScripts } = require('./node-checks.cjs');
-const { readNodeCoverage, scriptOwner } = require('./node-coverage.cjs');
+const { readNodeCoverage, scriptOwner, TruncatedCoverage } = require('./node-coverage.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
 
 const DEFAULT_CEILING_SECONDS = 20;
@@ -102,7 +105,13 @@ class NodeLane {
 		if (check.seconds * 1000 > this.ceilingMs) return this.leaveOut(check, 'over the ceiling');
 		let entry = this.known(check);
 		if (!entry || (entry.over && entry.over < this.ceilingMs)) {
-			entry = await this.cover(check, worker);
+			try {
+				entry = await this.coverWhole(check, worker);
+			} catch (error) {
+				if (!(error instanceof TruncatedCoverage)) throw error;
+				console.log(`  ERROR ${check.name}: ${error.message}, twice: left out`);
+				return this.leaveOut(check, 'truncated coverage report');
+			}
 			if (!entry) return this.leaveOut(check, 'red without any mutant');
 			this.coverage.set(check.name, entry);
 		}
@@ -110,6 +119,17 @@ class NodeLane {
 			return this.leaveOut(check, 'over the ceiling');
 		this.checks.set(check.name, { ...check, ms: entry.ms, scripts: entry.scripts });
 		return undefined;
+	}
+
+	/** Measures one check, once more when a report of the first run is cut short. */
+	async coverWhole(check, worker) {
+		try {
+			return await this.cover(check, worker);
+		} catch (error) {
+			if (!(error instanceof TruncatedCoverage)) throw error;
+			console.log(`  ${check.name}: ${error.message}: measured once more`);
+			return this.cover(check, worker);
+		}
 	}
 
 	/** Runs one check under coverage; null when it is red. */
@@ -121,10 +141,14 @@ class NodeLane {
 		const extra = { NODE_V8_COVERAGE: folder, ERGOPTI_MUTATION_LOADED: log };
 		const sandbox = this.sandboxes[worker];
 		const result = await sandbox.run(check.args, extra, this.ceilingMs * MEASURE_FACTOR);
-		const scripts = result.timedOut
-			? {}
-			: readNodeCoverage({ folder, log, owner: this.owner, root: sandbox.root });
-		sandbox.clean();
+		let scripts = {};
+		try {
+			// A red check is left out whatever it recorded.
+			if (!result.timedOut && result.status === 0)
+				scripts = readNodeCoverage({ folder, log, owner: this.owner, root: sandbox.root });
+		} finally {
+			sandbox.clean();
+		}
 		const files = [...new Set([check.script, ...Object.keys(scripts)])];
 		const entry = {
 			ms: result.ms,
