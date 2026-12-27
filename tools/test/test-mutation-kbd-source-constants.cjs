@@ -60,36 +60,37 @@ t.check('the virtual keys have their Windows codes', () => {
 	assert.deepEqual({ ...C.VK }, expectedVirtualKeys());
 });
 
-t.check('the kbd.h bits, markers and flags have their values', () => {
-	assert.equal(C.VK_FOLLOW_ROW, 0xff);
-	assert.deepEqual({ ...C.MOD_BITS }, { shift: 1, ctrl: 2, alt: 4, kana: 8, roya: 16, loya: 32 });
-	assert.deepEqual(
-		{ ...C.MOD_VK },
-		{ shift: 0x10, ctrl: 0x11, alt: 0x12, kana: 0x15, roya: 0x96, loya: 0x95 }
-	);
-	assert.equal(C.SHFT_INVALID, 15);
-	assert.deepEqual({ ...C.ATTRIBUTES }, { caplok: 1, sgcaps: 2, caplokaltgr: 4, kanalok: 8 });
-	assert.deepEqual({ ...C.WCH }, { NONE: 0xf000, DEAD: 0xf001, LGTR: 0xf002 });
-	assert.equal(C.DKF_DEAD, 1);
-	assert.deepEqual({ ...C.LOCALE_FLAGS }, { altgr: 1, shiftlock: 2, lrm_rlm: 4 });
-	assert.equal(C.KBD_VERSION, 1);
-	assert.deepEqual(
-		{ ...C.SC_FLAGS },
-		{ EXT: 0x100, MULTIVK: 0x200, SPECIAL: 0x400, NUMPAD: 0x800 }
-	);
+// name=value pairs in hexadecimal, one constant group a line.
+const KBD_H = `
+	MOD_BITS shift=1 ctrl=2 alt=4 kana=8 roya=10 loya=20
+	MOD_VK shift=10 ctrl=11 alt=12 kana=15 roya=96 loya=95
+	ATTRIBUTES caplok=1 sgcaps=2 caplokaltgr=4 kanalok=8
+	WCH NONE=f000 DEAD=f001 LGTR=f002
+	LOCALE_FLAGS altgr=1 shiftlock=2 lrm_rlm=4
+	SC_FLAGS EXT=100 MULTIVK=200 SPECIAL=400 NUMPAD=800
+	JIS_VKS 112=f2 121=1c 123=1d 125=e1
+`;
+const SINGLES = { VK_FOLLOW_ROW: 255, SHFT_INVALID: 15, DKF_DEAD: 1, KBD_VERSION: 1 };
+
+t.check('the kbd.h bits, markers, flags and JIS keys have their values', () => {
+	for (const line of KBD_H.trim().split('\n')) {
+		const [group, ...entries] = line.trim().split(' ');
+		const expected = entries
+			.map((entry) => entry.split('='))
+			.map(([k, v]) => [k, Number(`0x${v}`)]);
+		assert.deepEqual(Object.entries(C[group]), expected, group);
+	}
+	for (const [name, value] of Object.entries(SINGLES)) assert.equal(C[name], value, name);
 });
 
-t.check('the keyboard types, JIS keys and display name resource', () => {
-	assert.equal(C.KEYBOARD_TYPE, 4);
+t.check('the keyboard types, IME scan codes and display name resource', () => {
+	const { generic, jis } = C.KEYBOARD_TYPES;
+	assert.equal(Object.keys(C.KEYBOARD_TYPES).join(), 'generic,jis');
 	assert.deepEqual(
-		{ ...C.KEYBOARD_TYPES },
-		{
-			generic: { type: 4, subtype: 0 },
-			jis: { type: 7, subtype: 2 }
-		}
+		[C.KEYBOARD_TYPE, generic.type, generic.subtype, jis.type, jis.subtype],
+		[4, 4, 0, 7, 2]
 	);
-	assert.deepEqual({ ...C.JIS_VKS }, { 0x70: 0xf2, 0x79: 0x1c, 0x7b: 0x1d, 0x7d: 0xe1 });
-	assert.deepEqual([...C.JIS_IME_SCANCODES], [0x70, 0x79, 0x7b]);
+	assert.equal(C.JIS_IME_SCANCODES.join(), '112,121,123');
 	assert.equal(C.DISPLAY_NAME_RESOURCE, 1000);
 });
 
@@ -165,26 +166,12 @@ t.check('the keypad digits type their digit', () => {
 	);
 });
 
-t.check('the shared tables cannot be edited by a caller', () => {
-	for (const name of [
-		'VK',
-		'MOD_BITS',
-		'MOD_VK',
-		'ATTRIBUTES',
-		'WCH',
-		'LOCALE_FLAGS',
-		'SC_FLAGS',
-		'KEYBOARD_TYPES',
-		'JIS_VKS',
-		'JIS_IME_SCANCODES',
-		'DEFAULT_SCANCODES',
-		'DEFAULT_E0',
-		'DEFAULT_E1',
-		'SYSTEM_KEYS',
-		'NUMPAD_KEYS'
-	])
-		assert(Object.isFrozen(C[name]), name);
-	assert(Object.isFrozen(C.KEYBOARD_TYPES.generic) && Object.isFrozen(C.KEYBOARD_TYPES.jis));
+t.check('a caller cannot edit any exported table', () => {
+	const tables = Object.entries(C).filter(([, value]) => typeof value === 'object');
+	assert.equal(tables.length, 15);
+	for (const [name, value] of tables) assert(Object.isFrozen(value), name);
+	for (const [name, value] of Object.entries(C.KEYBOARD_TYPES))
+		assert(Object.isFrozen(value), name);
 });
 
 t.done();
