@@ -22,7 +22,10 @@ entries, now killed too. The mutants left after that:
   2248-2252: the statement and the three names): not listed, as their text holds repository paths the path
   ratchet refuses.
 
-The run that confirms this score is to be read from `--report` of the last command below.
+The confirming run (`--check-equivalents`, same tool) gave **99.90 %**: 4,040 killed, 4 timeouts, 248
+equivalents, 4 survivors, the three above and one `check_deadline` after the publication rename, killed since
+by `remap_runtime_build_survivors_publication_mutation_test.py`. With the four unlisted mutants, the file
+stands at 4,045 of 4,052 (99.83 %); the seven left are the ones named above, none a gap of the tests.
 
 Earlier, on branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
 `--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
