@@ -56,6 +56,9 @@ const SPREAD = (() => {
 	return low;
 })();
 
+/** The chance that an angle falls outside a sector, aimed at its middle, in degrees. */
+const outside = (width) => 2 * beyond(width / 2 / SPREAD);
+
 /** Three movements of a thumb: to see the mistake, to erase it, to write again. */
 const MOVEMENT = 230;
 const REPAIR = 3 * MOVEMENT;
@@ -98,4 +101,4 @@ function mistakes(tap, slides, used) {
 	return sum;
 }
 
-module.exports = { REPAIR, chance, mistakes };
+module.exports = { REPAIR, chance, mistakes, outside };

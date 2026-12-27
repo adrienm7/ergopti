@@ -30,6 +30,7 @@ const { arrange, frequencyOf, score, speed } = require('./arrange.cjs');
 const designs = require('./board-designs.cjs');
 const { size, slotsOf } = require('./board-slots.cjs');
 const { trigrams, words } = require('./language-counts.cjs');
+const loops = require('./loops.cjs');
 const nine = require('./nine-keys.cjs');
 const errors = require('./slide-errors.cjs');
 const model = require('./thumb-model.cjs');
@@ -120,6 +121,12 @@ const BOARDS = {
 		name: 'Écriture au doigt',
 		hint: 'Une lettre à la fois, dessinée en grand dans une zone',
 		design: designs.PEN,
+		languages: ['fr', 'en']
+	},
+	'board-loops': {
+		name: 'Boucles autour d’un cercle',
+		hint: 'Sortir du cercle, tourner, revenir : un mot s’écrit sans lever le doigt',
+		design: designs.LOOPS,
 		languages: ['fr', 'en']
 	},
 	'board-scan': {
@@ -365,6 +372,25 @@ function chordsFile() {
 	};
 }
 
+/** The letter of each loop, and the digits and signs after their key. */
+function loopsFile() {
+	const { more, numbers } = designs.LOOPS;
+	const characters = [...CHARACTERS, ...more];
+	const {
+		sides,
+		most,
+		texts: letters
+	} = loops.arrange(trigrams(['fr', 'en'], new Set([...characters, SPACE])), characters);
+	return {
+		_comment:
+			'Written by build-boards.cjs (loops.cjs says how). By side, clockwise from the top; within one, from the longest turn against the clock to the longest one with it.',
+		sides,
+		most,
+		letters,
+		signs: loops.signsOf(numbers, most)
+	};
+}
+
 /** The keyboards of today under the same model. */
 const TODAY = [
 	['azerty', 'AZERTY'],
@@ -409,6 +435,7 @@ async function buildAll() {
 	};
 	fs.writeFileSync(path.join(FOLDER, FIGURES), json(figures));
 	fs.writeFileSync(path.join(FOLDER, '..', 'chords.json'), json(chordsFile()));
+	fs.writeFileSync(path.join(FOLDER, '..', 'loops.json'), json(loopsFile()));
 	return figures;
 }
 
@@ -418,6 +445,7 @@ module.exports = {
 	FOLDER,
 	build,
 	chordsFile,
+	loopsFile,
 	placesOf,
 	reference,
 	slidesOf,

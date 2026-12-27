@@ -21,10 +21,20 @@ const { createRequire } = require('node:module');
 const repoPaths = createRequire(path.join(process.cwd(), 'package.json'))('#paths');
 
 const TOOLS = repoPaths.abs('tools.codegen', 'touch-keyboard');
-const { BOARDS, FIGURES, chordsFile, FOLDER, placesOf, slidesOf, speeds, texts } = require(
-	path.join(TOOLS, 'build-boards.cjs')
-);
-const { CHARACTERS } = require(path.join(TOOLS, 'board-designs.cjs'));
+const {
+	BOARDS,
+	FIGURES,
+	chordsFile,
+	loopsFile,
+	FOLDER,
+	placesOf,
+	slidesOf,
+	speeds,
+	texts
+} = require(path.join(TOOLS, 'build-boards.cjs'));
+const { CHARACTERS, LOOPS } = require(path.join(TOOLS, 'board-designs.cjs'));
+const loops = require(path.join(TOOLS, 'loops.cjs'));
+const { trigrams } = require(path.join(TOOLS, 'language-counts.cjs'));
 const { slotsOf } = require(path.join(TOOLS, 'board-slots.cjs'));
 const model = require(path.join(TOOLS, 'thumb-model.cjs'));
 const nine = require(path.join(TOOLS, 'nine-keys.cjs'));
@@ -200,6 +210,27 @@ test('each chord writes one character, and each hand can make it', () => {
 	assert.deepEqual(signs.map(({ text }) => text).sort(), [...CHARACTERS].sort());
 	for (const { fingers } of signs) assert.match(fingers, /^(?:[1-8]{1,2}|123|234|567|678)$/);
 	assert.equal(signs.find(({ text }) => text === 'e').fingers.length, 1);
+});
+
+test('each loop writes one character, and the frequent letters go straight out and back', () => {
+	const file = JSON.parse(fs.readFileSync(path.join(FOLDER, '..', 'loops.json'), 'utf8'));
+	const { _comment, ...rules } = loopsFile();
+	for (const [key, value] of Object.entries(rules)) assert.deepEqual(file[key], value, key);
+	const all = loops.loopsOf(file.sides, file.most);
+	assert.deepEqual([...file.letters].sort(), [...CHARACTERS, ...LOOPS.more].sort());
+	assert.equal(new Set(file.signs).size, all.length, 'a sign twice, or a loop without one');
+	const turnOf = (list, text) => Math.abs(all[list.indexOf(text)].turn);
+	for (const letter of 'aeinst') assert.equal(turnOf(file.letters, letter), 0, letter);
+	for (const digit of '0123456789') assert.ok(turnOf(file.signs, digit) <= 1, digit);
+});
+
+test('six sides cost less than four, and make fewer mistakes than seven or eight', () => {
+	const characters = [...CHARACTERS, ...LOOPS.more];
+	const texts = trigrams(['fr', 'en'], new Set([...characters, ' ']));
+	const [four, , six, seven, eight] = loops.compare(texts, characters);
+	assert.equal(six.sides, loops.SIDES);
+	assert.ok(six.cost < four.cost && six.cost < eight.cost);
+	assert.ok(six.cost < 1.01 * seven.cost && 3 * six.missed < seven.missed);
 });
 
 test('the braille cells are those of the French code, each once', () => {

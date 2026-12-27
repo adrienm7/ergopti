@@ -5876,6 +5876,18 @@
 				"themes[].name": ["string"]
 			}
 		},
+		"touch-keyboard-loops": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"letters": ["list"],
+				"letters[]": ["string"],
+				"most": ["number"],
+				"sides": ["number"],
+				"signs": ["list"],
+				"signs[]": ["string"]
+			}
+		},
 		"touch-keyboard-morse": {
 			"version": 1,
 			"shape": {
