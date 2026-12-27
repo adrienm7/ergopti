@@ -255,6 +255,20 @@ test('a mutant says its lines, its span and its range, in source order', () => {
 	for (const mutant of found) assert.equal(source.slice(mutant.start, mutant.end), mutant.original);
 });
 
+test('two mutants that start together are ordered by their end, not by the operator', () => {
+	// The bracket is listed before the case pattern it overlaps, yet the
+	// pattern ends first: only the tie-break on the end puts it first.
+	const source = 'case $x in\n[ -f a) ] ;;\nesac\n';
+	assert.deepEqual(
+		listShellMutants(source).map((m) => [m.operator, m.start, m.end]),
+		[
+			['pattern', 11, 17],
+			['file test', 11, 20],
+			['file test', 11, 20]
+		]
+	);
+});
+
 test('nested brackets inside $( ) close one at a time', () => {
 	assert.deepEqual(only('x="$( ( (a) ) ; b && c)"', 'logic'), ['&& -> ||']);
 });
