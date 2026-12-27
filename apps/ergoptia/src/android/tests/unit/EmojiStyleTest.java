@@ -162,6 +162,52 @@ public class EmojiStyleTest extends Options {
 		Assert.assertFalse(new File(k.getFilesDir(), "emojis.part").exists());
 	}
 
+	/** An application that draws every emoji with Google's set has it in the keyboard too, once that is chosen. */
+	@Test
+	public void likeTheApplication() throws Exception {
+		open(1170);
+		byte[] font = Files.readAllBytes(SQUARES.toPath());
+		publish(font, digest(font));
+		EmojiStyle.list = EmojiStyle.list.replace("\ncarres\t", "\nnoto\t");
+		android.view.inputmethod.EditorInfo says = new android.view.inputmethod.EditorInfo();
+		says.inputType = k.i.inputType;
+		says.packageName = "org.chat";
+		says.extras = new android.os.Bundle();
+		says.extras.putBoolean("android.support.text.emoji.emojiCompat_replaceAll", true);
+		k.onStartInput(says, false);
+		came();
+		Assert.assertTrue("not asked for", asked.isEmpty());
+		k.onStartInput(k.i, false);
+		p.edit().putString(EmojiStyle.STYLE, EmojiStyle.APPLICATION).commit();
+		came();
+		Assert.assertTrue("an application that tells nothing", asked.isEmpty());
+		Assert.assertNull(EmojiStyle.of(FACE));
+		k.onStartInput(says, false);
+		came();
+		Assert.assertEquals(1, asked.size());
+		Assert.assertEquals(RED, drawn(FACE));
+		k.onStartInput(k.i, false);
+		Assert.assertNull("the other application again", EmojiStyle.of(FACE));
+		k.onStartInput(says, false);
+		came();
+		Assert.assertEquals("its font was kept", 1, asked.size());
+		Assert.assertEquals(RED, drawn(FACE));
+		k.onStartInput(k.i, false);
+	}
+
+	/** Who drew each set is told, with its license. */
+	@Test
+	public void licenses() throws Exception {
+		open(1170);
+		a = page();
+		press(Reglages.THEME, "Style des emojis");
+		dialog().getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+		settle(a);
+		String all = Store.asset(k, "emoji-styles-license.txt");
+		Assert.assertNotNull(find(dialog().getWindow().getDecorView(), TextView.class, all));
+		for (EmojiStyle.Set s : EmojiStyle.sets(k)) Assert.assertTrue(s.name, all.contains(s.name));
+	}
+
 	/** A style of another version leaves the phone to draw. */
 	@Test
 	public void unknown() throws Exception {

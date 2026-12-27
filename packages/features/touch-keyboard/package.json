@@ -31,7 +31,7 @@
 		"types",
 		"README.md",
 		"CHANGELOG.md",
-		"!catalog/common/emoji/styles.*"
+		"!catalog/common/emoji/styles*"
 	],
 	"sideEffects": false,
 	"engines": {

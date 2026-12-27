@@ -647,6 +647,7 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		if (EmojiStyle.field(this, a)) restyled();
 		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
 		read = seen = null;

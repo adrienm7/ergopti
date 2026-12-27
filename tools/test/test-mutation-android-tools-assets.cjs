@@ -162,6 +162,7 @@ assert.equal(
 	`https://example.org/fonts-1/\n${[STYLE.id, STYLE.file, STYLE.bytes, STYLE.sha256, STYLE.name, STYLE.credit, STYLE.share].join('\t')}\n`
 );
 assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
+assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
 for (const name of ['list', 'words', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
 // The pages of settings, each choice with its list in place of the list's name.

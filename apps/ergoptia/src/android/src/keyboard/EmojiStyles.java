@@ -1,6 +1,7 @@
 package keyboard;
 
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.view.Gravity;
@@ -16,6 +17,7 @@ import java.util.List;
 final class EmojiStyles {
 
 	private static final String SAID_PHONE = "Celui du téléphone",
+		SAID_APPLICATION = "Comme l’application",
 		SAID_OWN = "Mon fichier de police";
 	/** The emojis of the pictures of the sets, in their order: make-emoji-fonts.mjs draws the same. */
 	static final String[] SHOWN = {
@@ -38,7 +40,7 @@ final class EmojiStyles {
 		this.browse = browse;
 		this.again = again;
 		String id = EmojiStyle.chosen(ui.a),
-			name = id.equals(EmojiStyle.PHONE) ? SAID_PHONE : SAID_OWN;
+			name = id.equals(EmojiStyle.PHONE) ? SAID_PHONE : id.equals(EmojiStyle.APPLICATION) ? SAID_APPLICATION : SAID_OWN;
 		for (EmojiStyle.Set s : EmojiStyle.sets(ui.a)) if (s.id.equals(id)) name = s.name;
 		ui.link(
 			"Style des emojis",
@@ -73,6 +75,16 @@ final class EmojiStyles {
 		l.setPadding(ui.px(12), ui.px(8), ui.px(12), 0);
 		String now = EmojiStyle.chosen(ui.a);
 		l.addView(line(d, EmojiStyle.PHONE, SAID_PHONE, "Rien à télécharger", now, written()));
+		l.addView(
+			line(
+				d,
+				EmojiStyle.APPLICATION,
+				SAID_APPLICATION,
+				"Noto Color là où l’application dit dessiner ainsi tous ses emojis. La plupart ne disent rien au clavier : c’est alors le style du téléphone",
+				now,
+				null
+			)
+		);
 		List<EmojiStyle.Set> sets = EmojiStyle.sets(ui.a);
 		Bitmap sheet = sheet();
 		int side = sheet.getHeight() / sets.size();
@@ -94,8 +106,27 @@ final class EmojiStyles {
 			.setMessage("Un emoji absent d’un style est dessiné par le téléphone.")
 			.setView(all)
 			.setNegativeButton("Fermer", null)
+			.setNeutralButton(
+				"Licences",
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface x, int i) {
+						licenses();
+					}
+				}
+			)
 			.create();
 		d[0].show();
+	}
+
+	/** Who drew each set, and the license that lets the keyboard use it. */
+	private void licenses() {
+		String said = new String(carried("emoji-styles-license.txt"), java.nio.charset.StandardCharsets.UTF_8);
+		TextView t = ui.text(said, 13.5f, ui.ink, false);
+		t.setPadding(ui.px(20), ui.px(12), ui.px(20), ui.px(12));
+		t.setTextIsSelectable(true);
+		ScrollView all = new ScrollView(ui.a);
+		all.addView(t);
+		new AlertDialog.Builder(ui.a).setTitle("Licences des emojis").setView(all).setNegativeButton("Fermer", null).show();
 	}
 
 	/** The six emojis, as the phone draws them. */
@@ -108,11 +139,15 @@ final class EmojiStyles {
 	}
 
 	private Bitmap sheet() {
+		byte[] b = carried("emoji-styles.webp");
+		return BitmapFactory.decodeByteArray(b, 0, b.length);
+	}
+
+	private byte[] carried(String file) {
 		try {
-			byte[] b = Store.bytes(ui.a, "emoji-styles.webp");
-			return BitmapFactory.decodeByteArray(b, 0, b.length);
+			return Store.bytes(ui.a, file);
 		} catch (IOException e) {
-			throw new IllegalStateException("emoji styles", e);
+			throw new IllegalStateException(file, e);
 		}
 	}
 
