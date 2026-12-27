@@ -28,16 +28,21 @@ final class ClipChips extends HorizontalScrollView {
 	private final Host host;
 	private final float dp;
 
-	ClipChips(Context c, Palette colors, ClipApps apps, ClipFilter filter, Host host) {
+	/** Drawn lower than a finger needs: it also takes what is between it and its neighbors. */
+	static final int HIGH = 40;
+	private final int gap;
+
+	ClipChips(Context c, Palette colors, ClipApps apps, ClipFilter filter, int gap, Host host) {
 		super(c);
 		this.colors = colors;
 		this.apps = apps;
 		this.filter = filter;
 		this.host = host;
+		this.gap = gap;
 		dp = getResources().getDisplayMetrics().density;
 		setHorizontalScrollBarEnabled(false);
 		row = new LinearLayout(c);
-		row.setPadding((int) (2 * dp), 0, (int) (2 * dp), 0);
+		Page.apart(row, gap);
 		addView(row);
 	}
 
@@ -109,8 +114,7 @@ final class ClipChips extends HorizontalScrollView {
 	private void chip(String name, Drawable icon, boolean on, OnClickListener tap) {
 		TextView t = new TextView(getContext());
 		int fill = on ? colors.chosen(colors.special) : colors.special,
-			side = (int) (14 * dp),
-			apart = (int) (4 * dp);
+			over = (int) (((Page.TOUCH - HIGH) / 2) * dp);
 		t.setText(name);
 		t.setTextSize(14);
 		t.setMaxLines(1);
@@ -118,8 +122,8 @@ final class ClipChips extends HorizontalScrollView {
 		t.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		t.setGravity(Gravity.CENTER);
 		t.setTextColor(on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT));
-		t.setBackground(new InsetDrawable(colors.edged(fill, 18 * dp, dp), apart / 2, apart, apart / 2, apart));
-		t.setPadding(side, 0, side, 0);
+		t.setBackground(new InsetDrawable(colors.edged(fill, Page.round(getContext()), dp), 0, over, 0, over));
+		t.setPadding(gap, 0, gap, 0);
 		t.setMinWidth((int) (Page.TOUCH * dp));
 		t.setCompoundDrawablePadding((int) (6 * dp));
 		t.setCompoundDrawablesRelative(icon, null, null, null);

@@ -89,8 +89,14 @@ public final class Rules: Sendable {
 		try texts(key).map { $0.split(separator: " ").map { Units($0.utf16) } }
 	}
 
-	/// What stands before an apostrophe as a word of its own in a language.
-	public func elisions(_ language: String) throws -> Set<Units> {
-		Set(try list("languages.\(language).elisions").map { Units($0.utf16) })
+	/// How some languages use an apostrophe and a dot.
+	public func signs(_ languages: some Sequence<String>) throws -> Context.Signs {
+		var elisions: [String] = []
+		var shortened = try texts("sentence.shortened")
+		for language in languages {
+			elisions += try list("languages.\(language).elisions")
+			shortened += try texts("languages.\(language).shortened")
+		}
+		return Context.Signs(elisions: Set(elisions.map { Units($0.utf16) }), shortened: Set(shortened.map { Units($0.utf16) }))
 	}
 }

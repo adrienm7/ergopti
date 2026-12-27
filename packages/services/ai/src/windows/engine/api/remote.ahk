@@ -1256,6 +1256,8 @@ _LLMRemote_PollRequest(req_id) {
         if !_LLMRemote_DeleteOwned(req_id, entry, true) || entry["cancelled"]
             return
         try LoggerWarn("LLM.remote", "Poll deadline exceeded for req_id={1} — aborting.", req_id)
+        if entry.Has("http") && HasProp(entry["http"], "ManagedSteps") && entry["http"].ManagedSteps != ""
+            try LoggerWarn("LLM.remote", "The network worker of req_id={1} went through: {2}.", req_id, entry["http"].ManagedSteps)
         _LLM_InvokeCallback(on_fail, "on_fail", _LLMRemote_FailInfo("timeout"))
         return
     }

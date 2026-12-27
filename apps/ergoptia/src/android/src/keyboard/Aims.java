@@ -201,6 +201,11 @@ final class Aims {
 		return m == null ? moved.get("") : m;
 	}
 
+	/** Whether what the fingers do may be remembered: the user agrees, and the field takes ordinary text. */
+	boolean learns() {
+		return on && listens;
+	}
+
 	/** How far a touch is from an area: over 0 outside; inside, the less the nearer to its middle. Two areas that overlap share. */
 	static float away(RectF r, float x, float y) {
 		float dx = Math.max(0, Math.max(r.left - x, x - r.right)),

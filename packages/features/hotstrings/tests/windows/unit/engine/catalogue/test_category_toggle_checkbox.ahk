@@ -275,7 +275,8 @@ _CTC_MetricsMenuFirstRowIsCheckbox() {
 
 ; IA: the first row is the manifest's llm_toggle, not the retired on/off labels.
 _CTC_LlmMenuFirstRowIsCheckbox() {
-	global _LLM_Menu, _LLM_Menu_Handle, ConfigurationFile
+	global _LLM_Menu, _LLM_Menu_Handle, ConfigurationFile, _MenuDispatchCallbacks
+	Registered := _MenuDispatchCallbacks.Count
 	SavedPath := ConfigurationFile, Fixture := 0
 	Saved := _LLM_Menu
 	SavedHandle := (IsSet(_LLM_Menu_Handle) && IsObject(_LLM_Menu_Handle)) ? _LLM_Menu_Handle : ""
@@ -289,9 +290,11 @@ _CTC_LlmMenuFirstRowIsCheckbox() {
 			_LLM_Menu := _CTC_LlmFixture(State)
 			_LLM_Menu_Handle := Menu()
 			Sub := LLM_Menu_BuildSubmenu()
-			AssertEqual(Label, _CTC_LabelAt(Sub, 0), "the IA submenu opens with its switch")
-			AssertEqual(State, _CTC_IsChecked(Sub, 0), "the IA switch is ticked from the IA state")
-			AssertEqual(1, _CTC_CountLabel(Sub, Label), "the IA switch is drawn once")
+			try {
+				AssertEqual(Label, _CTC_LabelAt(Sub, 0), "the IA submenu opens with its switch")
+				AssertEqual(State, _CTC_IsChecked(Sub, 0), "the IA switch is ticked from the IA state")
+				AssertEqual(1, _CTC_CountLabel(Sub, Label), "the IA switch is drawn once")
+			} finally _CTC_ReleaseMenu(Sub)
 		}
 	} finally {
 		_LLM_Menu := Saved
@@ -301,6 +304,7 @@ _CTC_LlmMenuFirstRowIsCheckbox() {
 		if IsObject(Fixture)
 			_ScopeOwnerCleanup(Fixture)
 	}
+	AssertEqual(Registered, _MenuDispatchCallbacks.Count, "every command of the drawn submenus is given back")
 }
 
 ; The IA state the submenu builder reads, with one API entry so no probe runs.

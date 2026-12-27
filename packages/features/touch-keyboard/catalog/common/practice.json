@@ -1,0 +1,53 @@
+{
+	"_comment": "The words of the training on the boards of big keys. Each stage takes the first words a board can write with the gestures already met: touches, then slides, then capitals and digits. Frequent words without accents come first, then the accented ones.",
+	"stages": [
+		{
+			"id": "touch",
+			"name": "Les appuis",
+			"help": "Un appui écrit la grande lettre."
+		},
+		{
+			"id": "slide",
+			"name": "Les glissés",
+			"help": "Un glissé vers une petite lettre l’écrit, d’où que parte le doigt sur la touche."
+		},
+		{
+			"id": "capital",
+			"name": "Les majuscules",
+			"help": "Aller et revenir donne la majuscule de la petite lettre, un cercle celle de la grande."
+		}
+	],
+	"words": [
+		"est",
+		"une",
+		"sur",
+		"ton",
+		"tout",
+		"son",
+		"nous",
+		"route",
+		"tenir",
+		"sortie",
+		"note",
+		"rien",
+		"suite",
+		"train",
+		"nature",
+		"bonjour",
+		"merci",
+		"demain",
+		"clavier",
+		"pouce",
+		"photo",
+		"bravo",
+		"musique",
+		"vélo",
+		"voyage",
+		"week-end",
+		"jamais",
+		"quelqu'un",
+		"français",
+		"été"
+	],
+	"capitals": ["Paris", "Lyon", "Marie", "Hugo", "Québec", "Nantes"]
+}

@@ -133,8 +133,8 @@ Ergopti prend une voie médiane, selon les mots de son auteur. D’après le sit
 disposition, elle a été « pensée dès le départ pour maximiser les roulements, mais sans
 sacrifier l’alternance des mains »{fr: designed from the start to maximize rolls, but
 without sacrificing hand alternation}. Ses voyelles sont à gauche, comme en bépo et en
-Optimot, dont elle garde donc le niveau d’alternance. Sa rangée de repos à droite,
-`S N T R`, a été choisie pour que `NT`, la paire de consonnes la plus fréquente en
+Optimot, dont elle garde donc le niveau d’alternance. Sa rangée de repos à droite est
+`S N T R`. Elle a été choisie pour que `NT`, la paire de consonnes la plus fréquente en
 français, et `NTR` se tapent en roulement. Le site reconnaît aussi un compromis : `W`
 est sous l’index gauche, ce qui rompt l’alternance stricte mais donne à l’anglais des
 roulements comme `WO` et `OW`.

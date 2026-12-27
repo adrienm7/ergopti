@@ -35,6 +35,7 @@ const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
@@ -44,8 +45,6 @@ const TESTS = path.join(PACKAGE, 'tests', 'android');
 const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
 const JAVA_RELEASE = '8';
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
-/** The least words of a kind of mistake for its figures to be held. */
-const ENOUGH = 100;
 const RAISE = process.argv.includes('--raise');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
@@ -80,13 +79,24 @@ const start = (command, args) =>
 		({ stdout }) => stdout
 	);
 
+/** A key as ReplayContextCases reads it; the characters that part its fields go by their number. */
+const keyText = (key) =>
+	key
+		.map((field) =>
+			String(field).replace(
+				/[,;]/g,
+				(sign) => `U+${sign.codePointAt(0).toString(16).padStart(4, '0')}`
+			)
+		)
+		.join(',');
+
 /**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @returns {{line: string, expected?: string, where: string}[]} The lines.
  */
 function replayLines() {
 	const lines = Object.entries(vectors.keyboards).map(([name, keys]) => ({
-		line: ['keyboard', name, keys.map((key) => key.join(',')).join(';')].join('\t'),
+		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
 		where: `keyboard ${name}`
 	}));
 	const question = (kind, c) =>
@@ -99,7 +109,9 @@ function replayLines() {
 			c.before,
 			c.touches?.join(',') ?? '',
 			c.count ?? '',
-			c.next ?? ''
+			c.next ?? '',
+			c.beyond ?? '',
+			(c.strays ?? []).map((stray) => stray.join(',')).join(';')
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -118,6 +130,7 @@ function replayLines() {
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],
+		['mend', 'mend'],
 		['join', 'join'],
 		['next_letters', 'next-letters']
 	]) {
@@ -192,60 +205,6 @@ function checkLearned(jvm) {
 		if (expected !== undefined) assert.equal(answers[i], expected, where);
 	});
 	assert.ok(steps.filter(({ expected }) => expected !== undefined).length > 80, 'stories compared');
-}
-
-/**
- * Reads the figures Measure prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, number>} The figures of the normal strength.
- */
-function figures(text) {
-	const line = (start) => text.split('\n').find((l) => l.startsWith(start)) ?? '';
-	const number = (start, label) => {
-		const found = new RegExp(`${label} ([\\d.]+)`).exec(line(start));
-		assert.ok(found, `Measure prints no « ${label} » for ${start}`);
-		return Number(found[1]);
-	};
-	return {
-		next_first: number('suggest NORMAL', 'first'),
-		next_in_three: number('suggest NORMAL', 'in three'),
-		keys_saved_one: number('suggest NORMAL', 'keys saved, one'),
-		keys_saved_three: number('suggest NORMAL', 'one [\\d.]+ %, three'),
-		repaired: number('correct NORMAL', 'repaired'),
-		made_another_word: number('correct NORMAL', 'made another word'),
-		next_letter_first: number('next letter', 'likeliest'),
-		wrong_letters_noisy: number('noise 0.24, areas 1.0', 'after correction'),
-		right_words_changed: number('correct NORMAL', 'right words changed')
-	};
-}
-
-/**
- * Reads the figures MeasureMistakes prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, Record<string, number>>} By kind of mistake; « right » is in words out of a thousand.
- */
-function mistakeFigures(text) {
-	const found = {};
-	const kinds =
-		/^(\w+): (\d+) words, repaired ([\d.]+) %, wrong ([\d.]+) %; (\d+) with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
-	for (const [, kind, all, repaired, wrong, followed, repairedNext, wrongNext] of text.matchAll(
-		kinds
-	)) {
-		// A language without accents or apostrophes has too few of them to tell anything.
-		if (Number(all) >= ENOUGH) {
-			found[kind] = { repaired: Number(repaired), wrong: Number(wrong) };
-		}
-		if (Number(followed) >= ENOUGH) {
-			found[kind].repaired_next = Number(repairedNext);
-			found[kind].wrong_next = Number(wrongNext);
-		}
-	}
-	const right = /^right words: \d+, changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000$/m.exec(
-		text
-	);
-	assert.ok(right, `MeasureMistakes prints no right words: ${text.slice(-400)}`);
-	found.right = { wrong: Number(right[1]), wrong_next: Number(right[2]) };
-	return found;
 }
 
 /**
@@ -372,6 +331,29 @@ async function checkQuality(jvm) {
 			() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
 		])
 	);
+	const signs = await pooled(
+		sources.map(
+			(source) => () =>
+				measure(
+					'MeasureSigns',
+					{ source, held: source.held_out },
+					path.join(TESTS, 'integration', 'signs.txt')
+				)
+		)
+	);
+	const worseSigns = sources.flatMap(({ language }, i) => {
+		const measured = signFigures(signs[i]);
+		assert.deepEqual(Object.keys(measured), Object.keys(floors[language].signs), language);
+		return Object.entries(measured).flatMap(([keyboard, found]) =>
+			compare(
+				`${language}, signs on ${keyboard}`,
+				found,
+				floors[language].signs[keyboard],
+				(figure) => figure.startsWith('repaired')
+			)
+		);
+	});
+	assert.deepEqual(worseSigns, [], 'signs worse than their record');
 	const worse = texts.flatMap(({ floor: name }, i) => {
 		const measured = figures(measures[2 * i]);
 		const mistakes = mistakeFigures(measures[2 * i + 1]);

@@ -102,7 +102,7 @@ for Step in ["QueryThreadCycleTime1", "GetThreadTimes1", "K32GetProcessMemoryInf
 Told("modules", Modules), Told("no modules", Modules, "K32EnumProcessModules1")
 for Count in [512, 513]
 	Told("modules " . Count, Modules, , , "modules", Count)
-Name := () => ProcessModuleBaseName(0x10001)
+Name := () => ProcessModuleBaseName(0x4001)
 Told("name", Name), Told("no name", Name, "K32GetModuleBaseNameW1")
 Told("age", ProcessAgeMs), Told("no age", ProcessAgeMs, "GetProcessTimes1")
 ExitApp(0)

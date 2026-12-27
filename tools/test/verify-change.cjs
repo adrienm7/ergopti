@@ -39,7 +39,7 @@ const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots
 const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
-const { runStaticFirst } = require('./lib/static-gates.cjs');
+const { runStaticFirst, thenRelease } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
@@ -1921,9 +1921,14 @@ function main() {
 
 	// The literal ratchets count the changed files only; a full audit counts all.
 	const scopeFile = all ? null : writeChangeScope(files);
-	try {
-		// Every gate that reads the scope file runs before runGates returns; only
-		// the background Lua suites, which do not read it, may still be running.
+	const release = () => {
+		if (!scopeFile) return;
+		fs.rmSync(scopeFile, { force: true });
+		changeScopeFile = null;
+	};
+	// Lua suites run in the background: with them, the first of the two runs answers
+	// later, and the gates of the second still read the scope file.
+	return thenRelease(() => {
 		// A scoped run blocks only on the reds the change introduced.
 		const openBaseline = () =>
 			all
@@ -1958,12 +1963,7 @@ function main() {
 		return outcome instanceof Promise
 			? outcome.then((code) => passed(code, gates.keys()))
 			: passed(outcome, gates.keys());
-	} finally {
-		if (scopeFile) {
-			fs.rmSync(scopeFile, { force: true });
-			changeScopeFile = null;
-		}
-	}
+	}, release);
 }
 
 /** How carried-evidence.cjs asks what a commit's evidence still proves for HEAD. */

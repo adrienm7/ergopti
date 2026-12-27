@@ -37,6 +37,22 @@ _LNEO_Teardown() {
 	global _TooltipActiveSurface
 	try LLM_NavEventOwner_Stop(false, true)
 	_TooltipActiveSurface := 0
+	_LNEO_LetReportsOut()
+}
+
+; A failure met in a critical section is logged a moment later, by a timer. It is
+; let out here, or a later test that counts the errors of its own log counts it.
+_LNEO_LetReportsOut() {
+	global _LLM_NavEventOwnerReportTimes
+	RecentMs := 1000
+	for _, ReportedAt in _LLM_NavEventOwnerReportTimes {
+		if (TickElapsed(ReportedAt) < RecentMs) {
+			PreviousCritical := Critical("Off")
+			Sleep(20) ; host-bound: a timer has no sign that it has run
+			Critical(PreviousCritical)
+			return
+		}
+	}
 }
 
 ; Watchdog-state tests invoke the service callback manually at exact boundaries.
