@@ -95,4 +95,5 @@ return {
 	"tests.unit.diagnostics.bench.test_trigger_recognition_bench",
 	"tests.unit.diagnostics.bench.test_metrics_reader_bench",
 	"tests.unit.diagnostics.bench.test_hot_path_bench",
+	"tests.unit.diagnostics.bench.test_module_graph_bench",
 }
