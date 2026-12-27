@@ -33,6 +33,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] `tools-dev-bench` (branch `mutation/tools-dev-bench-tests`): every file at 100 % with listed equivalents. Left: one
+        full run of the whole configuration, since Python and Lua were measured per task with short test lists.
+  - [ ] `menu-windows` (branch `mutation/menu-windows-end`, test files only), far from 100 %. Last measures, each before
+        some of the newest tests: `manifest_menu.ahk` shards 7/8 and 8/8 at 87.8 % and 87.5 %, and of 1,214 earlier open
+        mutants rejudged 720 killed, 406 alive, 88 unjudged; `clipboard.ahk` shard 1/4 at 92.1 %; `editor_replace.ahk`
+        89.6 %; `reload_replay.ahk` 85.8 %. No score for the other files; `helpers.ahk` is kept for last. Resume with the
+        [lot page](docs/plans/mutation-lots/menu-windows.md) and the Windows tool of `mutation/tools-maintainer-mutation-tests`
+        (`git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`, never committed).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
