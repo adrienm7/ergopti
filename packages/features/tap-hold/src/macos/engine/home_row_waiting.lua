@@ -150,15 +150,25 @@ end
 --- be typed. The modifiers stay down until the last one that holds comes up, so its
 --- release types them, in the order struck.
 local function rolled(ctx, key, events, others)
-	local keys = ctx.home[key.hand]
-	-- One condition for « it holds, no other does, the hand rolled »: the rules are
-	-- many, and each event carries its conditions.
-	local last = { { type = "expression_if", expression = string.format("%s + %s >= %s + 2",
-		Events.name("held_by_" .. key.code), Events.name("rolled"), others) } }
-	if not ctx.opposite_hand then last[2] = is_not("held", PENDING) end
-	extend(events, type_waiting(keys), table.unpack(last))
-	extend(events, decided(keys, true), table.unpack(last))
-	extend(events, { set("rolled", 0) }, table.unpack(last))
+	local keys, name = ctx.home[key.hand], Events.name
+	-- « The hand rolled, no other key holds, and nothing struck since waits but one
+	-- letter pending under this modifier », in one condition: the rules are many, and
+	-- each event carries its own. With others waiting, released types them all.
+	local last = { type = "expression_if", expression = string.format("%s + %s >= %s + %s + 2",
+		name("rolled"), name("held"), others, name("waiting")) }
+	extend(events, type_waiting(keys), last)
+	if ctx.opposite_hand then
+		-- Nothing waits then: only what the roll left of its other letters goes.
+		for _, other in ipairs(keys) do
+			if other ~= key then extend(events, { set("rank_" .. other.code, 0), set("down_" .. other.code, 0) }, last) end
+		end
+	else
+		extend(events, decided(keys, true), last)
+		extend(events, { set("held", 0), set("real", 0) }, last)
+	end
+	events[#events + 1] = when(set("nested", 0), last)
+	events[#events + 1] = when(set("rolled", 0),
+		{ type = "expression_if", expression = string.format("%s >= %s + 1", name("held_by_" .. key.code), others) })
 	events[#events + 1] = when(set("rolled", 1), is_not("rank_" .. key.code, 0), is("waiting", 0), is("held", 1),
 		{ type = "expression_if", expression = others .. " >= 1" }, Events.before("lone_until_" .. key.code))
 end
