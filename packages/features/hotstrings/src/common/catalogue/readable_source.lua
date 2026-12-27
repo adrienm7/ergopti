@@ -226,7 +226,8 @@ local function counterpart(state, path, category)
 	category = category or path:match("([^/]+)%.toml$")
 	if not root or not category then return nil end
 	for _, name in ipairs({ category, (category:gsub("_", "/", 1)) }) do
-		if state.ports.exists(root .. name .. ".toml") then return root .. name .. ".toml" end
+		local _, status = state.ports.read(root .. name .. ".toml")
+		if status == "ok" then return root .. name .. ".toml" end
 	end
 	return nil
 end
@@ -293,7 +294,7 @@ end
 ---   exists = function(path) -> boolean, send = function(text) -> boolean shown }.
 --- @return table The reading object.
 function M.new(ports)
-	for _, name in ipairs({ "read", "shipped_root", "exists", "send" }) do
+	for _, name in ipairs({ "read", "shipped_root", "send" }) do
 		assert(type(ports) == "table" and type(ports[name]) == "function",
 			"readable_source.new needs the '" .. name .. "' port")
 	end
