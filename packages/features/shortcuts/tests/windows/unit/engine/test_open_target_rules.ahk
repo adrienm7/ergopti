@@ -168,7 +168,7 @@ _OTRL_RetryKeepsTheRightReading() {
 	AssertEqual("path", Got["kind"])
 	AssertEqual("C:\a\report", Got["target"])
 	AssertEqual("C:\a\report.", Got["exact_path"], "the spelling with its dot is kept for the disk")
-	_OTRL_Check([["...", "search", "..."], ["(.)", "search", "(.)"]])
+	_OTRL_Check([["...", "search", "..."], ["(.)", "search", "(.)"], ["mutated.", "search", "mutated."]])
 }
 Test("copy_selected_path: a punctuated selection keeps the reading of the same kind", _OTRL_RetryKeepsTheRightReading)
 
