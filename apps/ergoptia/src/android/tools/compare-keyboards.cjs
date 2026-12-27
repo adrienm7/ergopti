@@ -34,8 +34,11 @@ const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
 const ANEW = 'stays with a page made anew';
-/** The least a keyboard may be, with the whole screen of a phone on its side or without: they tell Android's part. */
-const BARE = [`${APP}.probe/probe.Plain`, `${APP}.probe/probe.Low`];
+/**
+ * The least a keyboard may be: with the whole screen of a phone on its side or without, then with one
+ * thing ours does too. They tell the part of Android, and of each of these things.
+ */
+const BARE = ['Plain', 'Low', 'Asking', 'Barless'].map((name) => `${APP}.probe/probe.${name}`);
 /** One point of a picture without a format. */
 const BYTES = 4;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
