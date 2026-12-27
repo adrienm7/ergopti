@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 09:02 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 09:11 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -118,6 +118,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Broad equivalents** (found by `ai-linux`): an entry without `occurrence` covers every mutant of the same line and change, so a real survivor can hide. On dev, Lua only: 2,070 such entries, 8,010 places (ai-macos-models, platform-lua, ai-macos-api, hotstrings-macos, diagnostics, hotstrings-linux). The tool must refuse them (`tools-maintainer-mutation`), then these closed lots are judged again: a work to share out.
 - **Batch 5 assembled on batch 4** (local branch `batch-5`, not verified): the six lots listed as « next batch », engine included, runtime not yet. After it: `tools-maintainer-mutation` `56288bac93` (kills confirmed twice and named, `--rejudge-unnamed`), `updater-lua`, `shortcuts-lua`.
 - Order of the pushes to dev: my batch 4 (verification running since 08:35), then the orchestrator's `ci-green-3-third` `c3a9ab0894`, then my batch 5.
+- **SHAs of 09:10**: `gestures-windows` `6c285e3422` (all killed or equivalent but 7 race guards and one hook handle, to try on a real Windows), `gestures-linux` 100 %, SHA to come, `entry-points` `d8c0ff4b89`, `tools-dev-bench` `012d5ea429`, `core-windows-b` `4cdc552683`, `core-windows` `60b99d19a2`, `keyboard-macos-runtime` `3c0132bc3f` on GitHub, `hotstrings-windows` push of `69d7b6b91b` running.
+- **Taking the repaired tool**: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'` (without the exclusion the configuration of the lot is replaced by an old one).
 
 ## Branches
 
@@ -143,7 +145,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 07:28 | 103 | `99d9ca1e2b` | test(keyboard): share the helpers that start a second bridge |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 08:30 | 187 | `3c0132bc3f` | docs(keyboard): close the macOS runtime mutation lot |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 09:03 | 188 | `7faae9b63a` | test(keyboard): name the one equivalent a repeated change hides |
 | `mutation/keyboard-windows-tests` | 27/12 07:09 | 70 | `72c580dfa1` | fix(ai): offer no prediction made only of no-break spaces |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
