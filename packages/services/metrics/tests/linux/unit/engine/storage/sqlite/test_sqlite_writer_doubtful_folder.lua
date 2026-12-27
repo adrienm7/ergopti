@@ -33,15 +33,13 @@ local function altered(over)
 	end })
 end
 
---- How many entries the backup folders beside the store hold.
-local function copied(dir)
+--- How many files the folders beside the store hold.
+local function copied(dir, inside)
 	local count = 0
 	local scan = assert(uv.fs_scandir(dir))
 	for name, kind in function() return uv.fs_scandir_next(scan) end do
-		if kind == "directory" then
-			local inside = assert(uv.fs_scandir(dir .. "/" .. name))
-			while uv.fs_scandir_next(inside) do count = count + 1 end
-		end
+		if kind == "directory" then count = count + copied(dir .. "/" .. name, true)
+		elseif inside then count = count + 1 end
 	end
 	return count
 end
@@ -62,9 +60,14 @@ helpers.describe("metrics writer: the folder of its backup", function()
 	for name, answer in pairs({
 		["was not made"] = function() error("refused") end,
 		["has no name"] = function() return nil end,
-		["is another folder"] = function(real, template) return "/elsewhere" .. real(template):sub(11) end,
-		["has a longer name"] = function(real, template) return real(template) .. "x" end,
-		["is inside another folder"] = function(real, template) return real(template):sub(1, -3) .. "/x" end,
+		["is another folder"] = function(real, template) return real((template:gsub("/metrics", "/another"))) end,
+		["has a longer name"] = function(real, template) return real(template:sub(1, -7) .. "xXXXXXX") end,
+		["is inside another folder"] = function(_, template)
+			local parent = template:sub(1, -7) .. "a"
+			assert(uv.fs_mkdir(parent, 448))
+			assert(uv.fs_mkdir(parent .. "/bcde", 448))
+			return parent .. "/bcde"
+		end,
 	}) do
 		helpers.it("is not used when it " .. name, function() refuses({ fs_mkdtemp = answer }) end)
 	end
@@ -115,6 +118,17 @@ helpers.describe("metrics writer: one flush at a time", function()
 				helpers.assert_eq(Store.value(db, "SELECT count(*) FROM meta WHERE key='late';"), "0")
 				helpers.assert_eq(Store.value(db, "SELECT count(*) FROM devices;"), "0")
 			end)
+		end)
+	end)
+end)
+
+helpers.describe("metrics writer: a second store", function()
+	helpers.it("is made whole when it is new, after the first one was closed", function()
+		Store.with({}, function(writer, _, dir)
+			writer.close_db()
+			local lines = Store.logged(function() helpers.assert_eq(writer.open_db(dir .. "/second.sqlite"), true) end)
+			helpers.assert_eq(Store.count(lines, "warn", "only part of its schema"), 0)
+			helpers.assert_eq(writer.register_device(DEVICE, "desk"), true)
 		end)
 	end)
 end)
