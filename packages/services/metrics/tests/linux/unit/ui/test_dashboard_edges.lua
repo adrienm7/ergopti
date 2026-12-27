@@ -190,3 +190,14 @@ H.describe("statistics submenu over a figure without a reason", function()
 		end)
 	end)
 end)
+
+H.describe("statistics submenu without a window to open", function()
+	H.it("signs its refusal with its own name (menu-signed)", function()
+		Menu.with({ context = { webview = false } }, function(menu)
+			local signed
+			package.loaded["core.logger.engine.shim"].error = function(tag) signed = tag end
+			menu.row("métriques de frappe").fn()
+			H.assert_eq(signed, "metrics.ui.menu.metrics")
+		end)
+	end)
+end)
