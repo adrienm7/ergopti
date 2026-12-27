@@ -5587,6 +5587,7 @@
 				"rows.hands": ["string"],
 				"rows.handsFree": ["string"],
 				"rows.side": ["string"],
+				"rows.sideKey": ["string"],
 				"rows.wide": ["string"],
 				"zero": ["list"],
 				"zero[]": ["table"],
