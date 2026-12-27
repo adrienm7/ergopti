@@ -53,6 +53,9 @@ end
 -- when a burst of key presses writes many lines before the watcher fires.
 local MAX_DRAIN_LINES = 200
 
+-- ENOENT: Karabiner has not written the ledger yet
+local NO_SUCH_FILE = 2
+
 -- The physical ledger remains append-only while this reader is active. A
 -- consumer cannot safely compact a file that Karabiner appends independently.
 
@@ -198,19 +201,6 @@ end
 -- ====================================
 -- ====================================
 
---- Drains new lines from KC_LOG_PATH since _file_offset.
---- Each line is a Karabiner key_code name (e.g. "left_command").
---- Converts to numeric kc and calls LogManager.log_karabiner_press().
----
---- F-MED-26 / F-MED-33: KcBridge.init() arms the path watcher at module
---- load time regardless of whether the keystats feature is enabled (KE writes
---- to the log unconditionally), but _log_manager is only injected once the
---- feature is turned on. The file-offset bookkeeping below MUST always advance
---- — even while _log_manager is nil and the logging branch is skipped —
---- otherwise every line KE appends while the feature is off piles up unread,
---- and the very first drain_log() after the feature is enabled replays the
---- entire backlog in one burst with fabricated (current-time) timestamps
---- instead of the real press times.
 --- Reports whether this bridge may persist an event right now.
 ---
 --- kc_bridge is a FOURTH keystats writer, and it carried neither guard: no
@@ -237,12 +227,101 @@ local function may_persist()
 	return allowed_or_err == true
 end
 
+--- Credits one ledger line: a bare key_code is a press, "U:" before it a release.
+--- @param raw string The trimmed line, never empty.
+--- @param app_name string The application the event belongs to.
+--- @return boolean credited False for a name that is no key.
+local function credit_line(raw, app_name)
+	-- On release, compute hold duration vs the matching pending press timestamp
+	-- and feed log_karabiner_release.
+	local released = raw:match("^U:(.+)$")
+	local kc_num = ke_name_to_num(released or raw)
+	if not kc_num then
+		Logger.warn(LOG, "Unknown KE key_code name '%s' — skipped.", released or raw)
+		return false
+	end
+	local now_ms = hs.timer.absoluteTime() / 1000000
+	if released then
+		local down_at = _pending_down[kc_num]
+		_pending_down[kc_num] = nil
+		local hold_ms = down_at and math.floor(now_ms - down_at) or 0
+		-- LogManager is nil while the keystats feature is off (F-MED-26):
+		-- keep advancing the offset/pending_down bookkeeping, but there is no
+		-- consumer for the event, so skip only the log call.
+		if _log_manager and type(_log_manager.log_karabiner_release) == "function"
+			and may_persist() then
+			_log_manager.log_karabiner_release(kc_num, app_name, hold_ms)
+		end
+	else
+		_pending_down[kc_num] = now_ms
+		if _log_manager and may_persist() then
+			_log_manager.log_karabiner_press(kc_num, app_name)
+		end
+	end
+	return true
+end
+
+--- Reads the lines after _file_offset. The offset passes each line before the
+--- line is credited: a sink that raises loses that line, and never makes the
+--- next drain credit the ones before it a second time.
+--- @param fh userdata The opened ledger.
+--- @param file_size number Its size when it was opened.
+--- @return boolean capped True when the drain stopped at MAX_DRAIN_LINES.
+local function drain_lines(fh, file_size)
+	local open_tail = false
+	if file_size > _file_offset then
+		fh:seek("set", file_size - 1)
+		open_tail = fh:read(1) ~= "\n"
+	end
+	fh:seek("set", _file_offset)
+
+	local app_name = (_state and type(_state.active_app_name) == "string")
+		and _state.active_app_name or "Unknown"
+
+	local drained = 0
+	for line in fh:lines() do
+		local line_start = _file_offset
+		_file_offset = fh:seek("cur") or error("the ledger has no position")
+		-- A line still being appended is left for the drain that sees its newline
+		if open_tail and _file_offset >= file_size then
+			_file_offset = line_start
+			break
+		end
+		local raw = TextUtils.trim(line)
+		if raw ~= "" and credit_line(raw, app_name) then
+			drained = drained + 1
+			_drained_total = _drained_total + 1
+		end
+		if drained >= MAX_DRAIN_LINES then break end
+	end
+	if drained > 0 then
+		Logger.debug(LOG, "Drained %d physical kc event(s) (total since start: %d).",
+			drained, _drained_total)
+	end
+	return drained >= MAX_DRAIN_LINES
+end
+
+--- Drains new lines from KC_LOG_PATH since _file_offset.
+--- Each line is a Karabiner key_code name (e.g. "left_command").
+---
+--- F-MED-26 / F-MED-33: KcBridge.init() arms the path watcher at module
+--- load time regardless of whether the keystats feature is enabled (KE writes
+--- to the log unconditionally), but _log_manager is only injected once the
+--- feature is turned on. The file offset MUST always advance — even while
+--- _log_manager is nil and the logging branch is skipped — otherwise every line
+--- KE appends while the feature is off piles up unread, and the very first
+--- drain_log() after the feature is enabled replays the entire backlog in one
+--- burst with fabricated (current-time) timestamps instead of the real press times.
 --- @return boolean more True when the drain stopped at MAX_DRAIN_LINES and
 --- unread lines may remain.
 local function drain_log()
-	local fh = io.open(KC_LOG_PATH, "r")
+	local fh, open_error, open_code = io.open(KC_LOG_PATH, "r")
 	if not fh then
-		Logger.trace(LOG, "KC log not yet created — nothing to drain.")
+		if open_code == NO_SUCH_FILE then
+			Logger.trace(LOG, "KC log not yet created — nothing to drain.")
+		else
+			Logger.error(LOG, "KC log could not be opened — its lines wait for the next append: %s.", tostring(open_error))
+		end
 		return false
 	end
 
@@ -269,74 +348,9 @@ local function drain_log()
 		Logger.info(LOG, "KC log rotated or truncated (was %d bytes, now %d) — resetting offset.", _file_offset, file_size)
 		_file_offset = 0
 	end
-	local open_tail = false
-	if file_size > _file_offset then
-		fh:seek("set", file_size - 1)
-		open_tail = fh:read(1) ~= "\n"
-	end
-	fh:seek("set", _file_offset)
-	local line_start, unfinished_at = _file_offset, nil
-
-	local app_name = (_state and type(_state.active_app_name) == "string")
-		and _state.active_app_name or "Unknown"
-
-	local drained = 0
-	local capped = false
-	for line in fh:lines() do
-		-- A line still being appended is left for the drain that sees its newline
-		if open_tail then
-			if fh:seek("cur") >= file_size then
-				unfinished_at = line_start
-				break
-			end
-			line_start = fh:seek("cur")
-		end
-		local raw = TextUtils.trim(line)
-		if raw ~= "" then
-			-- Discriminate release lines (prefix "U:") from press lines (bare
-			-- key_code). On release, compute hold duration vs the matching
-			-- pending press timestamp and feed log_karabiner_release.
-			local is_release, kc_name = false, raw
-			local up_kc = raw:match("^U:(.+)$")
-			if up_kc then is_release, kc_name = true, up_kc end
-
-			local kc_num = ke_name_to_num(kc_name)
-			if kc_num then
-				if is_release then
-					local now_ms  = hs.timer.absoluteTime() / 1000000
-					local down_at = _pending_down[kc_num]
-					_pending_down[kc_num] = nil
-					local hold_ms = down_at and math.floor(now_ms - down_at) or 0
-					-- LogManager is nil while the keystats feature is off (F-MED-26):
-					-- keep advancing the offset/pending_down bookkeeping below, but
-					-- there is no consumer for the event, so skip only the log call.
-					if _log_manager and type(_log_manager.log_karabiner_release) == "function"
-						and may_persist() then
-						_log_manager.log_karabiner_release(kc_num, app_name, hold_ms)
-					end
-				else
-					_pending_down[kc_num] = hs.timer.absoluteTime() / 1000000
-					if _log_manager and may_persist() then
-						_log_manager.log_karabiner_press(kc_num, app_name)
-					end
-				end
-				drained = drained + 1
-			else
-				Logger.warn(LOG, "Unknown KE key_code name '%s' — skipped.", kc_name)
-			end
-		end
-		if drained >= MAX_DRAIN_LINES then capped = true; break end
-	end
-
-	_file_offset = fh:seek("cur") or _file_offset
-	if unfinished_at then _file_offset = unfinished_at end
+	local passed, capped = xpcall(drain_lines, debug.traceback, fh, file_size)
 	fh:close()
-
-	if drained > 0 then
-		_drained_total = _drained_total + drained
-		Logger.debug(LOG, "Drained %d physical kc event(s) (total since start: %d).",
-			drained, _drained_total)
-	end
+	if not passed then error(capped, 0) end
 
 	-- This file is an append-only hand-off from an independent Karabiner shell
 	-- process. Any reader-side rewrite has an unavoidable tail-read-to-truncate
