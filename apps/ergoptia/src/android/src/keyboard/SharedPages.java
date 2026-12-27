@@ -151,6 +151,8 @@ final class SharedPages {
 					JSONArray rows = sections.getJSONObject(i).getJSONArray("rows");
 					for (int k = 0; k < rows.length(); k++) {
 						JSONObject r = rows.getJSONObject(k);
+						// An old version kept some of these without their mode: nothing reads that name any more.
+						if (r.optBoolean("perMode") && plain.equals(key)) continue;
 						if (r.has("label") && r.getString("id").equals(r.optBoolean("perMode") ? plain : key)) return r;
 					}
 				}
