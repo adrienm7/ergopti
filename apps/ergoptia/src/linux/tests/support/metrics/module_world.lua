@@ -13,13 +13,13 @@ local M = {}
 local LOGGER = "core.logger.engine.shim"
 local LEVELS = { "debug", "trace", "done", "info", "start", "success", "warn", "error" }
 
---- A logger that keeps each line as { level, text }.
+--- A logger that keeps each line as { level, tag, text }.
 --- @return table logger, table lines
 function M.recorder()
 	local lines, logger = {}, {}
 	for _, level in ipairs(LEVELS) do
-		logger[level] = function(_, message, ...)
-			lines[#lines + 1] = { level = level, text = select("#", ...) > 0 and string.format(message, ...) or message }
+		logger[level] = function(tag, message, ...)
+			lines[#lines + 1] = { level = level, tag = tag, text = select("#", ...) > 0 and string.format(message, ...) or message }
 		end
 	end
 	return logger, lines
@@ -35,6 +35,16 @@ function M.said(lines, level)
 		if line.level == level then out[#out + 1] = line.text end
 	end
 	return table.concat(out, "\n")
+end
+
+--- Every line must be filed under this tag: it is what a reader searches by.
+--- @param lines table From recorder().
+--- @param tag string
+function M.assert_tag(lines, tag)
+	assert(#lines > 0, "nothing was logged")
+	for _, line in ipairs(lines) do
+		assert(line.tag == tag, "logged under " .. tostring(line.tag) .. ", not " .. tag)
+	end
 end
 
 --- Runs body over doubles and freshly loaded modules.

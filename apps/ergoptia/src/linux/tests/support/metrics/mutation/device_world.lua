@@ -116,7 +116,8 @@ local function stubs_of(world, options)
 			is_settled = function() return world.settled == true end,
 		},
 		["metrics.engine.transfer.host"] = { service = function()
-			return { backup = { daily = function() world.daily = world.daily + 1 end } }
+			return { backup = { daily = function() world.daily = world.daily + 1 end,
+				purged = function(device_id) world.copy_refreshed = device_id return world.copy_answer end } }
 		end },
 	}
 end
