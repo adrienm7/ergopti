@@ -144,8 +144,6 @@ _TooltipTimerFn() {
     ; already guard against. The suspend reactor has already hidden the tooltip
     ; and reset the engine, so a fire while paused would only tear down a
     ; surface that is already gone.
-    ExpectedGeneration := 0
-    ExpectedSurface := 0
     PreviousCritical := Critical("On")
     try {
         if (_TooltipTimerGeneration != _TooltipGeneration)
@@ -175,7 +173,6 @@ _TooltipScheduleTimerRetry(ExpectedGeneration, ExpectedSurface,
 		ScheduleFn := 0) {
 	global _TooltipGeneration, _TooltipActiveSurface
 	global _TOOLTIP_OWNER_RETRY_MS
-	RetryCurrentOwner := false
 	PreviousCritical := Critical("On")
 	try {
 		RetryCurrentOwner := _TooltipSurfaceOwnerMatches(
@@ -213,7 +210,6 @@ _TooltipTimerHideOrRetry(ExpectedGeneration, ExpectedSurface,
 
 _TooltipDeferredShowFn(ExpectedSerial) {
 	global _TooltipPendingRequest, TOOLTIP_RENDER_DEBOUNCE_MS
-	Request := 0
 	; Snapshot one complete tuple atomically. Keep it globally visible until it
 	; either pixel-commits or fails: old surface timers/polls must see that a newer
 	; output is pending and may not cancel it during GUI/UIA work.
@@ -323,7 +319,6 @@ _TooltipDequeuePollFn(ExpectedGeneration := unset, ExpectedSurface := 0) {
     ; items untouched; they are re-evaluated on resume or torn down by the watchdog.
     if A_IsSuspended
         return false
-    ItemsSnapshot := 0
     PreviousCritical := Critical("On")
     try {
         if IsObject(_TooltipPendingRequest)
@@ -481,7 +476,6 @@ Tooltip_UpdateStyles() {
     _TOOLTIP_TIMEOUT_FLOOR_SEC := UI_TIMEOUT_FLOOR_SEC
     _TOOLTIP_SAFETY_SEC := UI_TOOLTIP_SAFETY_SEC
 }
-Tooltip_UpdateStyles()
 
 ; Raw HWND backstops live inside each immutable surface record. The retired
 ; record therefore carries exactly the handles its deferred disposer owns;
@@ -492,7 +486,7 @@ Tooltip_UpdateStyles()
 ; otherwise the user can still see the preview and press the magic key
 ; just past the deadline, where the expansion silently does not fire.
 ; Mirrors Hammerspoon's TIMEOUT_DECREMENT_SEC / TIMEOUT_FLOOR_SEC.
-; Start at the sentinel 0 (not the real 0.2 / 0.05): Tooltip_UpdateStyles() above
+; Start at the sentinel 0 (not the real 0.2 / 0.05): Tooltip_UpdateStyles()
 ; overwrites these from the shared UI_TIMEOUT_* values at boot, so if that copy
 ; ever fails to run the tooltip dismisses with no decrement/floor — an obvious
 ; symptom — instead of a plausible hardcoded value masking the missing load.
@@ -559,9 +553,7 @@ TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0,
 		QueuedWallMs: BootClockWallMs(),
 		; Only this continuation changes during positioning; request semantics stay
 		; immutable while the disposable provider is pending.
-		Position: { Done: false, Anchor: 0 },
-		Serial: 0,
-		TimerFn: 0
+		Position: { Done: false, Anchor: 0 }
 	}
 	; Each new keystroke supersedes the prior request. State publication and timer
 	; ownership are one short transaction; the deferred callback takes the same
@@ -683,7 +675,6 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     ; The buffer can change while this request waits behind either debounce.
     ; Ask the engine-owned oracle instead of reproducing its matching rules here.
     if !OwnedPresentation {
-		DecisionCurrent := false
 		try DecisionCurrent := _TooltipDecisionItemsStillCurrent(Items)
 		catch Error as Err {
 			_UiOracleReportError(
@@ -738,7 +729,6 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     ; Never let the older invocation arm a timer, present, or clean up the newer
     ; surface after that point.
     _hpBuild := HotPath_Now()
-    Row := 0
     Parked := 0
     try {
         ; A preview drawn over a visible preview of the same shape keeps its
@@ -761,8 +751,7 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
         }
     } catch {
         ; A hidden window taken from the park must not be lost with the row.
-        if IsObject(Parked) && !IsObject(Row)
-            _TooltipQueueSurfaceDisposal(Parked)
+        _TooltipQueueSurfaceDisposal(Parked)
         TooltipHide("BuildFail", true, RenderGeneration,
             unset, RequestSerial)
         return
@@ -784,7 +773,7 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     ; AHK-34: the UIA COM call is the hottest blocking call on this path;
     ; wrap it so a slow resolve surfaces in HotPath slow-segment logs
     _hpResolve := HotPath_Now()
-    IsPreview := Items.Length > 0 && Items[1].HasOwnProp("PreviewStartedWallMs")
+    IsPreview := Items[1].HasOwnProp("PreviewStartedWallMs")
     Pos := IsObject(PreparedAnchor) ? PreparedAnchor : _TooltipResolvePosition(IsPreview)
     HotPath_LogIfSlow("Tooltip.ResolvePos", _hpResolve, "")
     if (RenderGeneration != _TooltipGeneration
@@ -794,7 +783,6 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
         return
     }
     _hpPresent := HotPath_Now()
-    Presented := false
     try {
         Presented := _TooltipPresentStack(Pos, Row, ArmSafety,
 			OwnedPresentation ? [] : Items,
@@ -859,17 +847,11 @@ TooltipHide(DbgTag := "?", Force := false, ExpectedGeneration := unset,
     global _TooltipDequeueDeadlineTimer
     global _TooltipGeneration, _TooltipTimerGeneration
     global _TooltipPendingRequest, _TooltipRequestSerial
-    RetiredSurface := 0
     DismissedRecord := 0
-    RefusedReason := ""
     Authorized := false
 	NavSwap := 0
-	NavSwapCommitted := false
 	NavSurfaceCleared := false
 	NavBoundaryFailed := false
-    _llm_on_screen := false
-    _llm_was_visible := false
-    _llm_was_loading := false
     PreviousCritical := Critical("On")
     try {
         LlmRecord := IsSet(_LLM_TooltipPresentedFromSurface)
@@ -879,41 +861,35 @@ TooltipHide(DbgTag := "?", Force := false, ExpectedGeneration := unset,
             and LlmRecord.Kind == "prediction"
         _llm_was_loading := _llm_on_screen
             and LlmRecord.Kind == "loading"
-        if (IsSet(ExpectedRequestSerial) and ExpectedRequestSerial != -1
-            and ExpectedRequestSerial != _TooltipRequestSerial) {
-            RefusedReason := "request_owner"
-        } else if (IsSet(ExpectedSurface)
-            and IsObject(_TooltipPendingRequest)) {
-            ; A timer/poll may have captured the old surface immediately before
-            ; request B published. The exact surface can still match in that
-            ; tiny gap, but B already owns the next output and must not be erased.
-            RefusedReason := "pending_request"
-        } else if (IsSet(ExpectedSurface)
-            and (!IsObject(ExpectedSurface)
-                or !IsObject(_TooltipActiveSurface)
-                or ObjPtr(ExpectedSurface) != ObjPtr(_TooltipActiveSurface)
-                or (IsSet(ExpectedGeneration)
-                    and (!ExpectedSurface.HasOwnProp("Generation")
-                        or ExpectedSurface.Generation
-                            != ExpectedGeneration)))) {
-            RefusedReason := "surface_owner"
-        } else if (IsSet(ExpectedGeneration)
-            and !IsSet(ExpectedSurface)
-            and ExpectedGeneration != _TooltipGeneration) {
-            RefusedReason := "generation"
-        } else if (DbgTag != "LLM" and DbgTag != "Suspend"
-            and DbgTag != "TimerFn" and _llm_was_visible) {
-            RefusedReason := "llm_owner"
-        } else if (!Force and _TooltipDequeueActive) {
-            RefusedReason := "dequeue_owner"
-        } else {
+        ; A timer/poll may have captured the old surface immediately before
+        ; request B published. The exact surface can still match in that
+        ; tiny gap, but B already owns the next output and must not be erased.
+        OwnerLost := (IsSet(ExpectedRequestSerial) and ExpectedRequestSerial != -1
+                and ExpectedRequestSerial != _TooltipRequestSerial)
+            or (IsSet(ExpectedSurface)
+                and (IsObject(_TooltipPendingRequest)
+                    or !IsObject(ExpectedSurface)
+                    or !IsObject(_TooltipActiveSurface)
+                    or ObjPtr(ExpectedSurface) != ObjPtr(_TooltipActiveSurface)
+                    or (IsSet(ExpectedGeneration)
+                        and (!ExpectedSurface.HasOwnProp("Generation")
+                            or ExpectedSurface.Generation
+                                != ExpectedGeneration))))
+            or (IsSet(ExpectedGeneration)
+                and !IsSet(ExpectedSurface)
+                and ExpectedGeneration != _TooltipGeneration)
+        KeptByPrediction := !OwnerLost and DbgTag != "LLM" and DbgTag != "Suspend"
+            and DbgTag != "TimerFn" and _llm_was_visible
+        Refused := OwnerLost or KeptByPrediction
+        if (!Force and _TooltipDequeueActive)
+            Refused := true
+        if !Refused {
 			if IsSet(LLM_NavEventOwner_BeginSurfaceSwap) {
 				NavSwap := LLM_NavEventOwner_BeginSurfaceSwap(
 					_TooltipActiveSurface, 0)
-				if !(NavSwap is Map)
-					RefusedReason := "nav_owner_fence"
 			}
-			if RefusedReason == "" {
+			; A refused fence leaves the pixels to the surface it protects.
+			if (NavSwap is Map or !IsSet(LLM_NavEventOwner_BeginSurfaceSwap)) {
 				Authorized := true
             if IsSet(HotstringPrefixWatcherClearVisibleDecisions) {
                 ; Pure detach only. Privacy/keystats work is emitted below after
@@ -946,20 +922,16 @@ TooltipHide(DbgTag := "?", Force := false, ExpectedGeneration := unset,
             _TooltipHideSurfaceObjects(RetiredSurface)
             _TooltipActiveSurface := 0
 				NavSurfaceCleared := true
-				if NavSwap is Map {
-					if LLM_NavEventOwner_CommitSurfaceSwap(NavSwap)
-						NavSwapCommitted := true
-					else
-						NavBoundaryFailed := true
-				}
+				if NavSwap is Map
+					NavBoundaryFailed := !LLM_NavEventOwner_CommitSurfaceSwap(NavSwap)
 			}
         }
     } finally {
-		if (NavSwap is Map) && !NavSwapCommitted && !NavSurfaceCleared
+		if (NavSwap is Map) && !NavSurfaceCleared
 			try LLM_NavEventOwner_AbortSurfaceSwap(NavSwap)
         Critical(PreviousCritical)
     }
-    if (RefusedReason == "llm_owner" and _llm_on_screen)
+    if KeptByPrediction
         _TooltipReportDebug(Format(
             "KEPT: hide tag={1} ignored — a prediction owns the surface.",
             DbgTag))
@@ -1002,8 +974,7 @@ _TooltipDisposeRetired(RetiredSurface) {
             for , Hwnd in RetiredSurface.ContentHwnds
                 try GR_DestroyWindow(Hwnd)
         }
-        if RetiredSurface.Border
-            try _TooltipRecycleBorder(RetiredSurface.Border)
+        try _TooltipRecycleBorder(RetiredSurface.Border)
         if (RetiredSurface.Rows is Array) {
             for , Row in RetiredSurface.Rows {
                 try Row.Gui.Destroy()
@@ -1024,8 +995,7 @@ TooltipIsVisible() {
     PreviousCritical := Critical("On")
     try {
         Surface := IsSet(_TooltipActiveSurface) ? _TooltipActiveSurface : 0
-        LlmRecord := (IsObject(Surface)
-            and IsSet(_LLM_TooltipPresentedFromSurface))
+        LlmRecord := IsSet(_LLM_TooltipPresentedFromSurface)
             ? _LLM_TooltipPresentedFromSurface(Surface) : 0
     } finally {
         Critical(PreviousCritical)
