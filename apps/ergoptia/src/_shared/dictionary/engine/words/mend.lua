@@ -98,7 +98,7 @@ function M:apart(units, at, next_word)
 end
 
 --- Adds to a contest the words that a text ends with, once a letter stands where the sign was.
-function M:compare_mended(units, start, next_word, cost, contest)
+local function compare_mended(self, units, start, next_word, cost, contest)
 	local letters = self.letters
 	local text = Text.from_units(units, 1, #units)
 	local context = Context.of(text, self.elisions, self.shortened, letters)
@@ -182,7 +182,7 @@ local function compare_letters(self, units, token, start, at, next_word, touches
 			for i = 1, start + at do mended[i] = units[i] end
 			for _, u in ipairs(Text.units(letters:write(letter, written))) do mended[#mended + 1] = u end
 			for i = start + at + 2, #units do mended[#mended + 1] = units[i] end
-			self:compare_mended(mended, start, next_word, self:cost_of(near, plain_sign, letter, touches, at), contest)
+			compare_mended(self, mended, start, next_word, self:cost_of(near, plain_sign, letter, touches, at), contest)
 		end
 	end
 end
