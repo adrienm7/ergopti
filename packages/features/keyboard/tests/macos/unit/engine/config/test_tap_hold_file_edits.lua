@@ -74,6 +74,13 @@ local function number_cases()
 end
 
 local function nested_cases()
+	helpers.it("publishes the bytes it read when all that changed is an empty table", function()
+		FileLog.with_file(function(File, lines)
+			local body = "[box]\none = 1\n"
+			edits(File, lines, body, function(d) d.box.fresh = {} end, body)
+		end)
+	end)
+
 	helpers.it("removes a table with all it holds", function()
 		FileLog.with_file(function(File, lines)
 			edits(File, lines, "[box]\none = 1\n\n[box.inner]\nleaf = 1\n", function(d) d.box.inner = nil end, "[box]\none = 1\n\n")
