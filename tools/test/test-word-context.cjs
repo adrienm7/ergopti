@@ -35,6 +35,7 @@ const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
@@ -44,10 +45,6 @@ const TESTS = path.join(PACKAGE, 'tests', 'android');
 const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
 const JAVA_RELEASE = '8';
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
-/** The least words of a kind of mistake for its figures to be held. */
-const ENOUGH = 100;
-/** The texts MeasureSigns must leave alone: right ones, without the space after a sign, and codes, prices and smileys. */
-const SIGNED_TEXTS = 3;
 const RAISE = process.argv.includes('--raise');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
@@ -207,85 +204,6 @@ function checkLearned(jvm) {
 		if (expected !== undefined) assert.equal(answers[i], expected, where);
 	});
 	assert.ok(steps.filter(({ expected }) => expected !== undefined).length > 80, 'stories compared');
-}
-
-/**
- * Reads the figures Measure prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, number>} The figures of the normal strength.
- */
-function figures(text) {
-	const line = (start) => text.split('\n').find((l) => l.startsWith(start)) ?? '';
-	const number = (start, label) => {
-		const found = new RegExp(`${label} ([\\d.]+)`).exec(line(start));
-		assert.ok(found, `Measure prints no « ${label} » for ${start}`);
-		return Number(found[1]);
-	};
-	return {
-		next_first: number('suggest NORMAL', 'first'),
-		next_in_three: number('suggest NORMAL', 'in three'),
-		keys_saved_one: number('suggest NORMAL', 'keys saved, one'),
-		keys_saved_three: number('suggest NORMAL', 'one [\\d.]+ %, three'),
-		repaired: number('correct NORMAL', 'repaired'),
-		made_another_word: number('correct NORMAL', 'made another word'),
-		next_letter_first: number('next letter', 'likeliest'),
-		wrong_letters_noisy: number('noise 0.24, areas 1.0', 'after correction'),
-		right_words_changed: number('correct NORMAL', 'right words changed')
-	};
-}
-
-/**
- * Reads the figures MeasureMistakes prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, Record<string, number>>} By kind of mistake; « right » is in words out of a thousand.
- */
-function mistakeFigures(text) {
-	const found = {};
-	const kinds =
-		/^(\w+): (\d+) words, repaired ([\d.]+) %, wrong ([\d.]+) %; (\d+) with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %; with two, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
-	for (const [, kind, all, repaired, wrong, followed, ...later] of text.matchAll(kinds)) {
-		// A language without accents or apostrophes has too few of them to tell anything.
-		if (Number(all) >= ENOUGH) {
-			found[kind] = { repaired: Number(repaired), wrong: Number(wrong) };
-		}
-		if (Number(followed) >= ENOUGH) {
-			const [repairedNext, wrongNext, repairedBeyond, wrongBeyond] = later.map(Number);
-			found[kind].repaired_next = repairedNext;
-			found[kind].wrong_next = wrongNext;
-			found[kind].repaired_beyond = repairedBeyond;
-			found[kind].wrong_beyond = wrongBeyond;
-		}
-	}
-	const right =
-		/^right words: \d+, changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000; .* changed ([\d.]+) in 1000$/m.exec(
-			text
-		);
-	assert.ok(right, `MeasureMistakes prints no right words: ${text.slice(-400)}`);
-	const [wrong, wrongNext, wrongBeyond] = right.slice(1).map(Number);
-	found.right = { wrong, wrong_next: wrongNext, wrong_beyond: wrongBeyond };
-	return found;
-}
-
-/**
- * Reads the figures MeasureSigns prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, Record<string, number>>} By keyboard: the letters given back in the place of a sign, in
- *     percent, and how many pieces of right text were changed.
- */
-function signFigures(text) {
-	const found = {};
-	const back =
-		/^(\w+): \d+ signs in the place of a letter, .*; with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
-	for (const [, keyboard, repaired, wrong] of text.matchAll(back)) {
-		const changed = [...text.matchAll(new RegExp(`^${keyboard}: \\d+ .*, changed (\\d+)$`, 'gm'))];
-		assert.equal(changed.length, SIGNED_TEXTS, `MeasureSigns: ${text.slice(-400)}`);
-		found[keyboard] = {
-			repaired: Number(repaired),
-			wrong: Number(wrong),
-			changed: changed.reduce((sum, [, count]) => sum + Number(count), 0)
-		};
-	}
-	return found;
 }
 
 /**
