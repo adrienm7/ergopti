@@ -71,6 +71,31 @@ function M.new(opts)
 		return calls
 	end
 
+	--- Hands one physical key-down to the tap, without running queued work.
+	--- @return boolean|nil consumed
+	--- @return table|nil events What the tap returns to Quartz with its answer.
+	function w.send(spec) return w.tap.fn(w.event(spec or {})) end
+
+	--- Answers the next provenance reads with what `answer` returns, or reads
+	--- them for real again when it is nil.
+	local real_classify = w.module("diagnostics.adapters.event_provenance").classify_with_fence
+	function w.classify(answer)
+		w.module("diagnostics.adapters.event_provenance").classify_with_fence = answer or real_classify
+	end
+
+	--- Starts the engine over a one-shot Shift double.
+	--- @return table shift The double; replace its functions to make one fail.
+	function w.start()
+		local shift = {}
+		for _, name in ipairs({ "claim_repeat", "key_down", "key_up", "forget_passed_key",
+			"finish", "reset", "arm" }) do
+			shift[name] = function() return false end
+		end
+		package.loaded["keyboard.adapters.one_shot_shift"] = { new = function() return shift end }
+		assert(w.keymap.start() == true, "the engine must start over the stub")
+		return shift
+	end
+
 	--- Declares a hotstring as a category file would.
 	function w.add(trigger, replacement, options)
 		w.keymap.add(trigger, replacement, options)
