@@ -1642,7 +1642,7 @@
 						}
 					}
 				],
-				"help": "Un clavier branché à l’appareil écrit avec nos dispositions, nos hotstrings et nos corrections, dans tout champ de texte."
+				"help": "Un clavier branché à l’appareil écrit avec nos dispositions, nos hotstrings et nos corrections, dans tout champ de texte. Android garde ses propres raccourcis, comme Alt et Tab ou la touche Windows, et Verr. Maj allume toujours son voyant."
 			},
 			{
 				"title": "Mes claviers",
