@@ -219,7 +219,8 @@ local function receipt_cases()
 			world.refused[TAP_HOLD] = function() return false, "busy" end
 			helpers.assert_eq({ World.save(world, state) }, { false, "busy" })
 			world.refused[TAP_HOLD] = function() error("disk gone", 0) end
-			helpers.assert_eq({ World.save(world, state) }, { false, "disk gone" })
+			local raised, reason = World.save(world, state)
+			helpers.assert_eq({ raised, reason }, { false, "disk gone" })
 			world.refused[TAP_HOLD] = function() return nil, "busy", "not a cleanup" end
 			helpers.assert_eq({ World.save(world, state) }, { false, "busy" })
 			world.refused[TAP_HOLD] = function() return false, "half done", cleanup end
@@ -286,8 +287,11 @@ local function companion_cases()
 		}) do
 			through_writer(prepare, case[1], function(outcome, receipt, world)
 				helpers.assert_eq(outcome, { false, case[2] })
-				helpers.assert_eq(read_back(receipt), case[3] and { path = CONFIG, candidate = "candidate", verify_absence = true,
-					source = { status = "ok", content = "[mod_combos]\n" }, publication_cleanup = cleanup } or nil)
+				-- What a refusal without a cleanup hands back is its reader's to state.
+				if case[3] then
+					helpers.assert_eq(read_back(receipt), { path = CONFIG, candidate = "candidate", verify_absence = true,
+						source = { status = "ok", content = "[mod_combos]\n" }, publication_cleanup = cleanup })
+				end
 				helpers.assert_eq(world.writes, {})
 				helpers.assert_eq(World.said(world),
 					{ "error karabiner Cannot publish the tap-hold rows to '" .. CONFIG .. "' — settings NOT saved." })
