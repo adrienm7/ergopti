@@ -53,8 +53,7 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	837	condition	!br.nextSibling	false	the caret is in a text node, which insertNode splits: br.nextSibling always exists
 {lab.ui}/hotstring_editor/script.js	837	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0	the caret is in a text node, which insertNode splits: br.nextSibling always exists
 {lab.ui}/hotstring_editor/script.js	837	string	''	'mutated'	the caret is in a text node, which insertNode splits: br.nextSibling always exists
-{lab.ui}/hotstring_editor/script.js	843	statement	checkPh()	void 0	the field already hides its placeholder: it held '{partial' through a path that ran checkPh
-{lab.ui}/hotstring_editor/script.js	855	statement	checkPh()	void 0	the field already hides its placeholder: it held '{partial' through a path that ran checkPh
+{lab.ui}/hotstring_editor/script.js	855	statement	checkPh()	void 0	the field already hides its placeholder, it held text through a path that ran checkPh, and no break can end it after a chip, so checkPh has nothing left to do
 {lab.ui}/hotstring_editor/script.js	901	condition	c	true	the drop listener sits on #sc-si itself, so that element exists when a drop reaches it
 {lab.ui}/hotstring_editor/script.js	930	condition	handle	true	the handle that was pressed exists, so the unnarrowed redraw makes dh-to for an index in range
 {lab.ui}/hotstring_editor/script.js	982	string	'</kbd>'	''	the HTML parser closes the open kbd at the end of the button: same tree
