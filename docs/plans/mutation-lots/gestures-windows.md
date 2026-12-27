@@ -98,22 +98,22 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 
 ## Progress
 
-Updated 27 December, 03:15 (Paris). Every test file is committed and passes under Wine. No file
+Updated 27 December, 05:00 (Paris). Every test file is committed and passes under Wine. No file
 has had the final run (`--check-equivalents`, no budget), so the scores below come from narrowed
-runs, some of them completed by hand. The configuration holds 133 equivalents from those runs.
+runs, some of them completed by hand. The configuration holds 211 equivalents from those runs; the reason of the 75 in `config.ahk` starts with « Unproven by input »: read them again before counting them.
 
-| File                                                       | State                                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `virtual_desktops.ahk`                                     | 214 killed, 1 invalid, 3 equivalent, of 218                                                 |
-| `window_cycle.ahk`                                         | 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289                          |
-| `gestures/ui/conflicts.ahk`                                | 176 killed, 21 equivalent                                                                   |
-| `gestures/ui/menu/gestures.ahk`                            | 302 killed, 11 equivalent                                                                   |
-| `raw_touchpad`, `touchpad_hid`, `_registry`                | 1364 of 1420 killed, the rest equivalent                                                    |
-| `constants`, `terminal_chords`                             | all killed                                                                                  |
-| `direction`, `incremental`, `incremental_tracker`, `click` | only equivalents left                                                                       |
-| `engine/init.ahk`                                          | open: lines 334-357 and 405 (module boot with a prepared config), 374-387 (the window hook) |
-| `engine/config.ahk`                                        | 80.6 % of 1749 before the last tests; more tests added since, not measured                  |
-| `adapters/screenshots.ahk`                                 | shards 1 and 2 of 6 measured (80 to 82 %, before later tests); 3 to 6 not measured          |
+| File                                                       | State                                                                                  |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `virtual_desktops.ahk`                                     | 214 killed, 1 invalid, 3 equivalent, of 218                                            |
+| `window_cycle.ahk`                                         | 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289                     |
+| `gestures/ui/conflicts.ahk`                                | 176 killed, 21 equivalent                                                              |
+| `gestures/ui/menu/gestures.ahk`                            | 302 killed, 11 equivalent                                                              |
+| `raw_touchpad`, `touchpad_hid`, `_registry`                | 1364 of 1420 killed, the rest equivalent                                               |
+| `constants`, `terminal_chords`                             | all killed                                                                             |
+| `direction`, `incremental`, `incremental_tracker`, `click` | only equivalents left                                                                  |
+| `engine/init.ahk`                                          | done but line 382 (`WINEVENT_SKIPOWNTHREAD`), which Wine cannot observe                |
+| `engine/config.ahk`                                        | 91.2 % of 1749: 1559 killed, 152 survived (77 in the PowerShell worker), 22 not judged |
+| `adapters/screenshots.ahk`                                 | shards 1 and 2 of 6 measured (80 to 82 %, before later tests); 3 to 6 not measured     |
 
 Bug fixed: saving a region capture threw on the first clipboard poll (`ClipWait` mode 2), in
 `adapters/screenshots.ahk`, with a test seen red first.
