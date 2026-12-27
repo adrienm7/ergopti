@@ -109,6 +109,20 @@ for (let i = 0; i <= empty.u16(modifiers + empty.width); i++)
 	empty.set8(modifiers + empty.width + 2 + i, 15);
 assert.deepEqual(readDll(empty.bytes).layout.columns, []);
 
+// The first table's width is checked when it is the only one.
+const single = altered(model);
+const second = single.pointer(single.fields.wchTables) + 16;
+single.clear(second);
+single.set16(second + single.width, 0);
+assert.equal(readDll(single.bytes).layout.keys.length, reference.layout.keys.length);
+single.set8(single.pointer(single.fields.modifiers) + single.width + 2 + 8, 15);
+refused(single.bytes, 'more cells than columns');
+
+// A KBDTABLES cut short by its section: the pointer width is still read first.
+const cut = altered(model, 'x86');
+cut.bytes.writeUInt32LE(cut.base + end(cut) - 8, cut.at(0x1001));
+refused(cut.bytes, 'the wow64 KbdLayerDescriptor returns 32 bits, not the 64-bit KBD_LONG_POINTER');
+
 // A dead name has the same 4096-unit limit as a key name.
 const long = Models.richModel();
 long.dead_keys[0].name = 'n'.repeat(4097);

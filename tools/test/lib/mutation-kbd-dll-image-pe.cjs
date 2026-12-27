@@ -104,4 +104,4 @@ function versionStrings(image) {
 	return strings;
 }
 
-module.exports = { open, resourceData, versionStrings };
+module.exports = { open, versionStrings };
