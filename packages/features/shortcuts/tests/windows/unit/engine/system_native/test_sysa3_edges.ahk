@@ -14,11 +14,17 @@ _SysA3_RetiredAfter(Rig, Action, Announcement) {
 	global _LifecycleLatestTransition
 	Before := _LifecycleLatestTransition
 	Answer := ""
+	Lines := []
+	Watch(Line) {
+		Lines.Push(Line)
+		if InStr(Line, Announcement)
+			_SysA3_Retire()
+	}
 	Body() {
 		global _LOGGER_INFO_ENABLED
 		Prior := _LOGGER_INFO_ENABLED
 		_LOGGER_INFO_ENABLED := true
-		LoggerSetTestSink((Line) => InStr(Line, Announcement) ? _SysA3_Retire() : 0)
+		LoggerSetTestSink(Watch)
 		try Answer := Action.Call()
 		finally {
 			LoggerClearTestSink()
@@ -28,22 +34,23 @@ _SysA3_RetiredAfter(Rig, Action, Announcement) {
 	_SysA3_Logged(() => 0)
 	try _SysA3_Unpaused(() => _SysA3_WithNative(Rig.Stubs(), Body))
 	finally _LifecycleLatestTransition := Before
-	return Answer
+	return { Answer: Answer, Lines: Lines }
 }
 
 _SysA3_ReloadBeforeRename() {
 	State := _SysA3_State()
 	Rig := _SysA3_FolderRig(State)
-	Answer := _SysA3_RetiredAfter(Rig, () => GestureSysNewTextFileHere(), "Created the text file")
-	AssertEqual(false, Answer)
+	Result := _SysA3_RetiredAfter(Rig, () => GestureSysNewTextFileHere(), "Created the text file")
+	AssertEqual(false, Result.Answer)
+	AssertEqual(1, _SysA3_Count(Result.Lines, "INFO", "before preparing its rename"))
 	AssertEqual(0, State.Selected.Length, "no rename starts in Explorer after a reload")
 }
 Test("system actions: a reload after the file was created starts no rename (sysa3-edges)", _SysA3_ReloadBeforeRename)
 
 _SysA3_ReloadBeforeSelectionNotice() {
 	Rig := _SysA3_ExplorerRig([])
-	Answer := _SysA3_RetiredAfter(Rig, () => GestureSysUnblockFileSelection(), "no file is selected in Explorer.")
-	AssertEqual(false, Answer)
+	Result := _SysA3_RetiredAfter(Rig, () => GestureSysUnblockFileSelection(), "no file is selected in Explorer.")
+	AssertEqual(false, Result.Answer)
 	AssertEqual(0, Rig.Calls("Notify").Length)
 }
 Test("system actions: a dropped selection notice answers that nothing was done (sysa3-edges)",

@@ -29,6 +29,7 @@ _SysA3_OpenApp() {
 		GestureActionParameters := Map(GestureActionParameterKey(Id, "open_app"), "sysa3tool.exe")
 		Rig := _SysA3Rig().Run(() => GestureSysOpenApp(Id))
 		AssertEqual("sysa3tool.exe", Rig.Calls("Launch")[1][2])
+		AssertEqual(1, Rig.Logged("INFO", "Opened the application 'sysa3tool.exe'."))
 		Rig := _SysA3Rig()
 		Rig.Overrides["Launch"] := _SysA3_Throw.Bind("missing")
 		Rig.Run(() => GestureSysOpenApp(Id))
@@ -38,6 +39,7 @@ _SysA3_OpenApp() {
 		Rig.Run(() => GestureSysOpenApp(Id))
 		AssertEqual(false, Rig.Answer)
 		AssertEqual(0, Rig.Calls("Launch").Length)
+		AssertEqual(1, Rig.Logged("INFO", "open_app was cancel"))
 	} finally GestureActionParameters := Saved
 }
 Test("system actions: a stored application is opened, or says why not (sysa3-apps)", _SysA3_OpenApp)

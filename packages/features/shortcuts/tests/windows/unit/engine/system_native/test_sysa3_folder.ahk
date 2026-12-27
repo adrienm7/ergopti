@@ -49,13 +49,14 @@ _SysA3_Terminal() {
 	Rig.Run(() => GestureSysOpenTerminalHere())
 	AssertEqual(1, Rig.Logged("ERROR", "The terminal could not be opened in 'C:\sysa3': not found"))
 
-	for Trip in ["ActiveExplorerTab", "WindowsTerminalPath"] {
+	for Trip, Moment in Map("ActiveExplorerTab", "after its folder query",
+		"WindowsTerminalPath", "before launching the terminal") {
 		Rig := _SysA3_FolderRig(_SysA3_State())
 		Rig.Hooks[Trip] := _SysA3_Retire
 		Rig.Run(() => GestureSysOpenTerminalHere())
 		AssertEqual(false, Rig.Answer, Trip)
 		AssertEqual(0, Rig.Calls("Launch").Length, Trip)
-		AssertEqual(1, Rig.Logged("INFO", "open_terminal_here was cancel"), Trip)
+		AssertEqual(1, Rig.Logged("INFO", Moment), Trip)
 	}
 }
 Test("system actions: a terminal opens in the folder shown, or says why not (sysa3-folder)", _SysA3_Terminal)
@@ -76,8 +77,10 @@ _SysA3_NoFolder() {
 		Rig.Fake.Active := { Hwnd: 1, Pid: 2, Class: "Notepad" }
 		return Rig
 	}
-	for Action in [() => GestureSysOpenTerminalHere(), () => GestureSysNewTextFileHere()] {
-		_SysA3_Notices(Prepare, Action, "system_actions.no_folder", "no Explorer folder is active.")
+	for Row in [{ Action: () => GestureSysOpenTerminalHere(), Dropped: "open_terminal_here was cancel" },
+		{ Action: () => GestureSysNewTextFileHere(), Dropped: "new_text_file_here was cancel" }] {
+		Action := Row.Action
+		_SysA3_Notices(Prepare, Action, "system_actions.no_folder", "no Explorer folder is active.", Row.Dropped)
 		Rig := Prepare.Call().Run(Action)
 		AssertEqual(0, Rig.Calls("Launch").Length)
 		AssertEqual(0, Rig.Calls("CreateNewFile").Length)

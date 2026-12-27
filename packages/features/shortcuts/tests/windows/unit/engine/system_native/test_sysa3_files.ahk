@@ -54,9 +54,9 @@ _SysA3_Eject() {
 	Rig.Run(() => GestureSysEjectAllDisks())
 	AssertEqual(2, Ejected.Length, "a busy drive does not stop the next")
 	AssertEqual(1, Rig.Logged("ERROR", "Drive F: could not be ejected: drive busy"))
-	AssertEqual(1, Rig.Logged("INFO", "2 removable drive(s) ejected."))
+	AssertEqual(1, Rig.Logged("INFO", " 2 removable drive(s) ejected."))
 
-	for Trip in ["RemovableDrives", "ShellApplication"] {
+	for Trip, Moment in Map("RemovableDrives", "after its drive query", "ShellApplication", "before its next drive") {
 		Ejected := []
 		Rig := _SysA3Rig()
 		Rig.Fake.Drives := "E"
@@ -65,7 +65,7 @@ _SysA3_Eject() {
 		Rig.Run(() => GestureSysEjectAllDisks())
 		AssertEqual(false, Rig.Answer, Trip)
 		AssertEqual(0, Ejected.Length, Trip . ": no drive leaves after a reload")
-		AssertEqual(1, Rig.Logged("INFO", "eject_all_disks was cancel"), Trip)
+		AssertEqual(1, Rig.Logged("INFO", Moment), Trip)
 	}
 
 	Ejected := []
@@ -83,7 +83,7 @@ Test("system actions: drives are ejected one by one until the authority goes (sy
 
 ; Runs a notice action, then again with the lifecycle retired right after its log
 ; line, which is after the check before the notice was built.
-_SysA3_Notices(Prepare, Action, Key, Announcement) {
+_SysA3_Notices(Prepare, Action, Key, Announcement, Dropped) {
 	Rig := Prepare.Call()
 	Rig.Run(Action)
 	Notices := Rig.Calls("Notify")
@@ -93,11 +93,17 @@ _SysA3_Notices(Prepare, Action, Key, Announcement) {
 	AssertEqual(1, Rig.Logged("INFO", Announcement))
 
 	Rig := Prepare.Call()
+	Lines := []
+	Watch(Line) {
+		Lines.Push(Line)
+		if InStr(Line, Announcement)
+			_SysA3_Retire()
+	}
 	Body() {
 		global _LOGGER_INFO_ENABLED
 		Prior := _LOGGER_INFO_ENABLED
 		_LOGGER_INFO_ENABLED := true
-		LoggerSetTestSink((Line) => InStr(Line, Announcement) ? _SysA3_Retire() : 0)
+		LoggerSetTestSink(Watch)
 		try return Action.Call()
 		finally {
 			LoggerClearTestSink()
@@ -110,11 +116,12 @@ _SysA3_Notices(Prepare, Action, Key, Announcement) {
 	try _SysA3_Unpaused(() => _SysA3_WithNative(Rig.Stubs(), Body))
 	finally _LifecycleLatestTransition := Before
 	AssertEqual(0, Rig.Calls("Notify").Length, "no notice after a reload: " . Announcement)
+	AssertEqual(1, _SysA3_Count(Lines, "INFO", Dropped), "the dropped notice is logged")
 }
 
 _SysA3_NoDrive() {
 	_SysA3_Notices(() => _SysA3Rig(), () => GestureSysEjectAllDisks(), "system_actions.no_disk_to_eject",
-		"eject_all_disks: no removable drive.")
+		"eject_all_disks: no removable drive.", "eject_all_disks was cancel")
 }
 Test("system actions: nothing to eject is said, unless a reload came first (sysa3-files)", _SysA3_NoDrive)
 
@@ -180,7 +187,7 @@ Test("system actions: unblocking needs the approved window before it deletes (sy
 
 _SysA3_NothingSelected() {
 	_SysA3_Notices(() => _SysA3_ExplorerRig([]), () => GestureSysUnblockFileSelection(),
-		"system_actions.no_file_selected", "no file is selected in Explorer.")
+		"system_actions.no_file_selected", "no file is selected in Explorer.", "before its selection notice")
 	Rig := _SysA3_ExplorerRig(["C:\sysa3\x"])
 	Rig.Fake.Active := { Hwnd: 0x100, Pid: 812, Class: "Notepad" }
 	Rig.Run(() => GestureSysUnblockFileSelection())

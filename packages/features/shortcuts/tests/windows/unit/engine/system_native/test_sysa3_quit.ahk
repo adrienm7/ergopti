@@ -20,6 +20,7 @@ _SysA3_Notepad() => _SysA3_RigOn({ Hwnd: 0x100, Pid: 812, Class: "Notepad" })
 
 _SysA3_QuitRefusals() {
 	AssertEqual("there is no active window", GestureSysQuitRefusal("", 1))
+	AssertEqual(0, GestureSysForceQuitTarget("", _SysActionsFake()).Pid, "a refusal names no process")
 	for Class in ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"]
 		AssertEqual("it is the Windows shell", GestureSysQuitRefusal({ Hwnd: 1, Pid: 5, Class: Class }, 1), Class)
 	Rig := _SysA3_RigOn("").Run(() => GestureSysQuitFrontmostApp())
@@ -86,7 +87,7 @@ _SysA3_ForceRefusalTexts() {
 		{ Active: { Hwnd: 1, Pid: 900, Class: "Notepad" }, App: 1,
 			Why: "its process also runs the desktop and the taskbar" },
 		{ Active: Frame, App: 0, Why: "the packaged app behind its frame could not be found" },
-		{ Active: Frame, App: 4000, Why: "it is " . Identifiers.ProductNames.ByName["app"] . " itself (use its Quit command)" },
+		{ Active: Frame, App: 4000, Why: "it is Ergoptia itself (use its Quit command)" },
 		{ Active: Frame, App: 900, Why: "its process also runs the desktop and the taskbar" }] {
 		Rig.Fake.FramedApp := Row.App
 		Target := GestureSysForceQuitTarget(Row.Active, Rig.Fake)
