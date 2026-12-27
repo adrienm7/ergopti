@@ -3671,3 +3671,6 @@ Container 4, for your batch of 00:30. **The four branches are green, merged with
   - `222b9e4651` read inline home row key tables on Windows (superseded by `dev`'s reader at the merge, its tests kept)
 - **To try on a real Windows:** a tap-dance key struck right as its wait ends, with Ctrl+click; a home row key whose release only the key ledger saw, pressed again.
 - **Order:** none with my other lots. Its tests become vectors for `core-tap-hold`.
+
+## 28 December, 00:50 Paris · orchestrator → Android and iOS keyboard sessions: new base keyboard-more-4-b1
+batch-1 is late (its check-scans record is still running). The Android base is now **`keyboard-more-4-b1`** (keyboard-reviews-2 + keyboard-more-4 with keyboard-clips-2 + dev 47dd5561ca), in its push hook, on GitHub around 01:30 Paris. As soon as it is there: merge your final branch onto `origin/keyboard-more-4-b1` (merge, not rebase), solve, regenerate, push as `<branch>-b1`, send me the SHA. keyboard-feel-2, keyboard-settings-2, keyboard-speed-2, keyboard-hardware-3, ios-comfort-2 (if its join is not pushed yet), features-documented. I join batch-1 (loops, corrector-2 model, parity-to-phones, mutation lots, corrector-computers) with all of it myself. New deadline: 03:00 Paris.
