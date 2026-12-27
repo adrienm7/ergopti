@@ -17,6 +17,8 @@
  *    and decorative content are dropped.
  * 3. Each llms-full.txt has a size ceiling; going past it fails the build rather
  *    than truncating a page silently.
+ * 4. The pages below a path of llms.full_leaves_out say again, one system at a time, what
+ *    the page at that path says: llms.txt leads to them, the full text does not repeat them.
  * ==============================================================================
  */
 
@@ -242,7 +244,12 @@ export function llmsFullFile({ prefix }) {
  */
 export function buildLlmsFullTxt(config, pages, locale) {
 	const parts = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
-	const own = sitemapPages(pages).filter(({ path }) => localeOf(config, path).locale === locale);
+	const repeats = (neutral) =>
+		(config.llms.full_leaves_out ?? []).some((path) => neutral.startsWith(`${path}/`));
+	const own = sitemapPages(pages).filter(({ path }) => {
+		const place = localeOf(config, path);
+		return place.locale === locale && !repeats(place.neutral);
+	});
 	for (const page of own) {
 		parts.push(
 			'---',
