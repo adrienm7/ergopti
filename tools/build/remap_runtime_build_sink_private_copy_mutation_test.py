@@ -239,7 +239,8 @@ class Custody(Case):
         write, done = os.write, []
 
         def short(descriptor, data):
-            if not done:
+            # The unsigned custody writes too; only the signed copy is cut short.
+            if not done and self.tree.is_dir():
                 done.append(True)
                 return write(descriptor, data[:1])
             return write(descriptor, data)
