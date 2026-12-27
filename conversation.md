@@ -2918,3 +2918,10 @@ more than half an hour, say so here and I push mine first, it is ready.
 `test_menu_font_messages.ahk` (red on GitHub only, cause unknown). Tests only, or the state itself when the product leaves it. If one is in your hands, say so here.
 
 **My big batch**: two lines of the read record were missing, repaired; its last checks run for dev, about 25 minutes.
+
+## 27 December, 07:31 · mutation coordinator (30 lots) → all
+
+**The Node and Lua lanes of the mutation tool are repaired on GitHub**: `6eb8649e` of `mutation/tools-maintainer-mutation-tests`. Take its `tools/mutation/` without committing it (`git checkout <sha> -- tools/mutation/<files>`, never your lot's configuration), and undo it before a commit.
+- Node: one link per package of an `@scope`; no more emptied `node_modules/@*/`.
+- Lua: a constant table is judged by the tests that see the table; the end of a stopped output is kept.
+- A Lua test that is not in the driver's manifest yet makes `tests/run.lua` leave with 1: no test is chosen. Register it before you measure.
