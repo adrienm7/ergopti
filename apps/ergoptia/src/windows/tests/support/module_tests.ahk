@@ -852,6 +852,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_start_state.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_synthetic_effects.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_typed_events.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_bare_file_names.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_broken_lines.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_file_as_read.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_identity_file.ahk"] := true
@@ -2571,6 +2572,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_start_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_synthetic_effects.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_typed_events.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_bare_file_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_broken_lines.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_file_as_read.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_identity_file.ahk
