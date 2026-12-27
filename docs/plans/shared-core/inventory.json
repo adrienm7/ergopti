@@ -1,0 +1,1583 @@
+{
+	"schema_version": 1,
+	"behaviors": [
+		{
+			"id": "sums",
+			"title": "« = » sums and the hotstrings calculator",
+			"lines": 718,
+			"languages": ["AutoHotkey", "Java", "Lua", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 1,
+							"lines": 120
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 1,
+							"lines": 109
+						}
+					}
+				},
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 1,
+							"lines": 200
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 1,
+							"lines": 289
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/template_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 8
+				},
+				{
+					"vector": "tools/prototypes/shared-core/sums/sum_vectors.json",
+					"languages": [],
+					"loaders": 0
+				}
+			],
+			"unguarded_systems": ["android", "ios"]
+		},
+		{
+			"id": "word-engine",
+			"title": "Word engine: correction, completion, prediction, learned words",
+			"lines": 11656,
+			"languages": ["AutoHotkey", "Java", "Lua", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 20,
+							"lines": 4931
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 14,
+							"lines": 2789
+						}
+					}
+				},
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 11,
+							"lines": 2392
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 3,
+							"lines": 1544
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "packages/features/dictionary/tests/common/unit/dictionary_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/dictionary/tests/common/unit/learned_vectors.json",
+					"languages": ["AutoHotkey", "Java", "JavaScript", "Lua"],
+					"loaders": 7
+				},
+				{
+					"vector": "packages/features/dictionary/tests/android/unit/context.cases.json",
+					"languages": ["Java", "JavaScript", "Swift"],
+					"loaders": 3
+				}
+			],
+			"unguarded_systems": []
+		},
+		{
+			"id": "hotstrings",
+			"title": "Hotstrings: matching, expansion, undo",
+			"lines": 84111,
+			"languages": ["AutoHotkey", "Java", "JavaScript", "Lua", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 2,
+							"lines": 306
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 1,
+							"lines": 181
+						}
+					}
+				},
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 83,
+							"lines": 14539
+						}
+					}
+				},
+				{
+					"system": "macos",
+					"languages": {
+						"Lua": {
+							"files": 54,
+							"lines": 20220
+						}
+					}
+				},
+				{
+					"system": "linux",
+					"languages": {
+						"Lua": {
+							"files": 45,
+							"lines": 13250
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 88,
+							"lines": 32624
+						}
+					}
+				},
+				{
+					"system": "web",
+					"languages": {
+						"JavaScript": {
+							"files": 18,
+							"lines": 2991
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/action_entry_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/app_scope_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/automatic_space_vectors.json",
+					"languages": ["AutoHotkey", "Java", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/backspace_restore_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json",
+					"languages": ["AutoHotkey"],
+					"loaders": 1
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/base_delay_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/bulk_scope_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/caret_steps_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/caret_word_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/cascade_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json",
+					"languages": ["JavaScript"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/category_glyph_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 8
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/collision_report_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/config_resolve_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/end_character_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/entry_text_forms_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/equals_trigger_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/family_samples.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/final_result_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/idle_reset_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/injection_plan_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/inline_completion_erase_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/insertion_policy_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/language_conflicts_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/magic_key_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/opportunity_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/output_token_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/override_parse_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/personal_editor_preservation.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/personal_file_adoption.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/personal_file_descriptors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/personal_metadata_types.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/personal_scope_admission.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/repeat_key_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/scope_override_delay_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/section_default_delay_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/sequence_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 10
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/source_order_entries.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/template_results_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/template_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 8
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/terminator_restoration_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/time_gate_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/typed_word_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/typography_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "packages/features/hotstrings/tests/common/unit/vectors.json",
+					"languages": ["AutoHotkey", "Java", "JavaScript", "Lua", "Python"],
+					"loaders": 461
+				}
+			],
+			"unguarded_systems": ["ios"]
+		},
+		{
+			"id": "tap-hold",
+			"title": "Tap-hold and home-row decisions",
+			"lines": 19686,
+			"languages": ["AutoHotkey", "JavaScript", "Lua"],
+			"implementations": [
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 19,
+							"lines": 4140
+						}
+					}
+				},
+				{
+					"system": "linux",
+					"languages": {
+						"Lua": {
+							"files": 15,
+							"lines": 6071
+						}
+					}
+				},
+				{
+					"system": "macos",
+					"languages": {
+						"Lua": {
+							"files": 9,
+							"lines": 1503
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 10,
+							"lines": 6185
+						}
+					}
+				},
+				{
+					"system": "web",
+					"languages": {
+						"JavaScript": {
+							"files": 9,
+							"lines": 1787
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_dance/vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 8
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/combination_labels.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/decision_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chord_copy.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_pair_rows.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/thumb_backspace_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/tap-hold/tests/common/unit/tap_hold/vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 55
+				}
+			],
+			"unguarded_systems": []
+		},
+		{
+			"id": "glide",
+			"title": "Glide typing (a word traced in one stroke)",
+			"lines": 403,
+			"languages": ["Java", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 1,
+							"lines": 236
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 1,
+							"lines": 167
+						}
+					}
+				}
+			],
+			"vectors": [],
+			"unguarded_systems": ["android", "ios"]
+		},
+		{
+			"id": "emoji-search",
+			"title": "Emoji search",
+			"lines": 1188,
+			"languages": ["Java", "JavaScript", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 5,
+							"lines": 913
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 2,
+							"lines": 153
+						}
+					}
+				},
+				{
+					"system": "web",
+					"languages": {
+						"JavaScript": {
+							"files": 1,
+							"lines": 122
+						}
+					}
+				}
+			],
+			"vectors": [],
+			"unguarded_systems": ["android", "ios", "web"]
+		},
+		{
+			"id": "clipboard-history",
+			"title": "Clipboard history of the phone keyboards",
+			"lines": 1887,
+			"languages": ["Java", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 10,
+							"lines": 1714
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 2,
+							"lines": 173
+						}
+					}
+				}
+			],
+			"vectors": [],
+			"unguarded_systems": ["android", "ios"]
+		},
+		{
+			"id": "casing",
+			"title": "Casing and sentence start",
+			"lines": 408,
+			"languages": ["AutoHotkey", "Lua", "Swift"],
+			"implementations": [
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 1,
+							"lines": 48
+						}
+					}
+				},
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 1,
+							"lines": 177
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 1,
+							"lines": 183
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/text_case/vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "packages/features/dictionary/tests/android/unit/context.cases.json",
+					"languages": ["Java", "JavaScript", "Swift"],
+					"loaders": 3
+				}
+			],
+			"unguarded_systems": []
+		},
+		{
+			"id": "layout-loading",
+			"title": "Layouts: loading, keymaps, rows",
+			"lines": 44651,
+			"languages": ["AutoHotkey", "Java", "JavaScript", "Lua", "Swift"],
+			"implementations": [
+				{
+					"system": "android",
+					"languages": {
+						"Java": {
+							"files": 4,
+							"lines": 1101
+						}
+					}
+				},
+				{
+					"system": "ios",
+					"languages": {
+						"Swift": {
+							"files": 2,
+							"lines": 648
+						}
+					}
+				},
+				{
+					"system": "macos+linux",
+					"languages": {
+						"Lua": {
+							"files": 42,
+							"lines": 12674
+						}
+					}
+				},
+				{
+					"system": "linux",
+					"languages": {
+						"Lua": {
+							"files": 23,
+							"lines": 9956
+						}
+					}
+				},
+				{
+					"system": "macos",
+					"languages": {
+						"Lua": {
+							"files": 17,
+							"lines": 6182
+						}
+					}
+				},
+				{
+					"system": "windows",
+					"languages": {
+						"AutoHotkey": {
+							"files": 30,
+							"lines": 13076
+						}
+					}
+				},
+				{
+					"system": "web",
+					"languages": {
+						"JavaScript": {
+							"files": 5,
+							"lines": 1014
+						}
+					}
+				}
+			],
+			"vectors": [
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/catalogue_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/composer/composition.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua", "Python"],
+					"loaders": 30
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/composer/vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 33
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_order_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_recents_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 7
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/extension_binding_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 4
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/game_chat_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/game_chat_vision_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/game_keys_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/installed_record_extensions.json",
+					"languages": ["Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/installed_record_outdated.json",
+					"languages": ["AutoHotkey"],
+					"loaders": 1
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/installed_record_preservation.json",
+					"languages": ["Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/installed_record_updates.json",
+					"languages": ["Lua"],
+					"loaders": 1
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/keylayout_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua", "Python"],
+					"loaders": 6
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/keypad_composition_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/layout_rows.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 5
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/magic_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
+					"languages": ["AutoHotkey", "Python"],
+					"loaders": 9
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_policy.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/pause_switch_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/row_options_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript"],
+					"loaders": 4
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/shortcut_layout_vectors.json",
+					"languages": ["AutoHotkey", "Lua"],
+					"loaders": 2
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/context_emulation.json",
+					"languages": ["JavaScript", "Lua"],
+					"loaders": 6
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/context_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/emulation.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 20
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/emulation_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 7
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/ergopti_emulation.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 7
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/neo2_emulation.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 7
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/neo2_vectors.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 3
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/shortcut_keys/kbdshort.scancodes.json",
+					"languages": ["JavaScript"],
+					"loaders": 1
+				},
+				{
+					"vector": "apps/ergoptia/src/_shared/tests/corpus/layouts/source/source_emulation.json",
+					"languages": ["AutoHotkey", "JavaScript", "Lua"],
+					"loaders": 7
+				}
+			],
+			"unguarded_systems": ["android", "ios"]
+		}
+	],
+	"phone_setting_defaults": {
+		"shared_defaults": 104,
+		"literal_reads": [
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 411,
+				"id": "bar",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 1005,
+				"id": "point",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 1144,
+				"id": "undo",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 1576,
+				"id": "tips",
+				"literal": "3"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 2485,
+				"id": "caps",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clavier.java",
+				"line": 2714,
+				"id": "bar",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Dictee.java",
+				"line": 105,
+				"id": "dictationLanguage",
+				"literal": "\"fr-FR\""
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Fond.java",
+				"line": 55,
+				"id": "veil",
+				"literal": "25"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 785,
+				"id": "bubble",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 834,
+				"id": "bar",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 834,
+				"id": "barHeight",
+				"literal": "48"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 836,
+				"id": "barName",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 837,
+				"id": "barGear",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 841,
+				"id": "capitals",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 842,
+				"id": "bumps",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 844,
+				"id": "heavy",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 862,
+				"id": "text",
+				"literal": "100"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 868,
+				"id": "solid",
+				"literal": "100"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1400,
+				"id": "barStay",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1482,
+				"id": "tipInput",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1845,
+				"id": "sound",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1848,
+				"id": "vibrate",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1999,
+				"id": "momentary",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 2222,
+				"id": "swipe",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 2225,
+				"id": "glide",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Lecture.java",
+				"line": 82,
+				"id": "dictationLanguage",
+				"literal": "\"fr-FR\""
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Lecture.java",
+				"line": 87,
+				"id": "voiceNetwork",
+				"literal": "false"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Lecture.java",
+				"line": 106,
+				"id": "voiceRate",
+				"literal": "100"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Mode.java",
+				"line": 99,
+				"id": "bar",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Reglages.java",
+				"line": 543,
+				"id": "bar",
+				"literal": "true"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Reglages.java",
+				"line": 569,
+				"id": "tips",
+				"literal": "3"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Reglages.java",
+				"line": 2226,
+				"id": "solid",
+				"literal": "100"
+			}
+		],
+		"constant_reads": [
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Clips.java",
+				"line": 100,
+				"id": "clipDays",
+				"expression": "MONTH"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 789,
+				"id": "space",
+				"expression": "SPACE"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 813,
+				"id": "space",
+				"expression": "SPACE"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 838,
+				"id": "look",
+				"expression": "LOOKS[0]"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 843,
+				"id": "font",
+				"expression": "FONTS[0]"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 854,
+				"id": "round",
+				"expression": "ROUND"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 855,
+				"id": "space",
+				"expression": "SPACE"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 856,
+				"id": "lines",
+				"expression": "LINES"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1767,
+				"id": "reach",
+				"expression": "REACH"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 1970,
+				"id": "hold",
+				"expression": "HOLD_MS"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 2052,
+				"id": "hold",
+				"expression": "HOLD_MS"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/KeyboardView.java",
+				"line": 2060,
+				"id": "hold",
+				"expression": "HOLD_MS"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Mode.java",
+				"line": 66,
+				"id": "space",
+				"expression": "KeyboardView.SPACE"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Mode.java",
+				"line": 71,
+				"id": "space",
+				"expression": "KeyboardView.SPACE"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Page.java",
+				"line": 45,
+				"id": "round",
+				"expression": "KeyboardView.ROUND"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Palette.java",
+				"line": 184,
+				"id": "vivid",
+				"expression": "VIVID"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Reglages.java",
+				"line": 549,
+				"id": "look",
+				"expression": "KeyboardView.LOOKS[0]"
+			},
+			{
+				"file": "apps/ergoptia/src/android/src/keyboard/Reglages.java",
+				"line": 1997,
+				"id": "space",
+				"expression": "KeyboardView.SPACE"
+			}
+		],
+		"mismatches": [],
+		"conflicting_ids": [
+			{
+				"id": "captures",
+				"defaults": ["false", "true"]
+			},
+			{
+				"id": "last",
+				"defaults": ["\"\"", "\"ergopti,azerty,bepo,ergol,qwerty\""]
+			}
+		]
+	},
+	"repeated_texts": {
+		"repeated": 1400,
+		"across_languages": 564,
+		"by_language_pair": {
+			"AutoHotkey + Lua": 516,
+			"Java + Swift": 18,
+			"AutoHotkey + Python": 6,
+			"AutoHotkey + JavaScript": 5,
+			"Lua + Swift": 5,
+			"AutoHotkey + JavaScript + Lua": 4,
+			"AutoHotkey + Lua + Python": 4,
+			"Lua + Python": 3,
+			"JavaScript + Lua": 2,
+			"Lua + Python + Swift": 1
+		},
+		"examples": [
+			{
+				"text": "the private key is no DER sequence",
+				"files": [
+					"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua",
+					"packages/services/ai/src/windows/engine/api/rs256_signer.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua"]
+			},
+			{
+				"text": "the private key is no two-prime RSA key",
+				"files": [
+					"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua",
+					"packages/services/ai/src/windows/engine/api/rs256_signer.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua"]
+			},
+			{
+				"text": "the private key holds a field that is no integer",
+				"files": [
+					"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua",
+					"packages/services/ai/src/windows/engine/api/rs256_signer.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua"]
+			},
+			{
+				"text": "the private key holds a negative integer",
+				"files": [
+					"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua",
+					"packages/services/ai/src/windows/engine/api/rs256_signer.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua"]
+			},
+			{
+				"text": "the private key modulus is not between 2048 and 4096 bits",
+				"files": [
+					"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua",
+					"packages/services/ai/src/windows/engine/api/rs256_signer.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua"]
+			},
+			{
+				"text": "Aucun mot reconnu",
+				"files": [
+					"apps/ergoptia/src/android/src/keyboard/Clavier.java",
+					"apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift"
+				],
+				"languages": ["Java", "Swift"]
+			},
+			{
+				"text": "Supprimer après le curseur",
+				"files": [
+					"apps/ergoptia/src/android/src/keyboard/Gestes.java",
+					"apps/ergoptia/src/ios/src/shared/Look.swift"
+				],
+				"languages": ["Java", "Swift"]
+			},
+			{
+				"text": "Supprimer le mot suivant",
+				"files": [
+					"apps/ergoptia/src/android/src/keyboard/Gestes.java",
+					"apps/ergoptia/src/ios/src/shared/Look.swift"
+				],
+				"languages": ["Java", "Swift"]
+			},
+			{
+				"text": "Curseur à gauche",
+				"files": [
+					"apps/ergoptia/src/android/src/keyboard/Gestes.java",
+					"apps/ergoptia/src/ios/src/shared/Look.swift"
+				],
+				"languages": ["Java", "Swift"]
+			},
+			{
+				"text": "Curseur à droite",
+				"files": [
+					"apps/ergoptia/src/android/src/keyboard/Gestes.java",
+					"apps/ergoptia/src/ios/src/shared/Look.swift"
+				],
+				"languages": ["Java", "Swift"]
+			},
+			{
+				"text": "invalid layout id",
+				"files": [
+					"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/user_layout_installer.py",
+					"packages/layout/layouts/src/windows/engine/keylayout/extension.ahk"
+				],
+				"languages": ["AutoHotkey", "Python"]
+			},
+			{
+				"text": "not enough space on the disk",
+				"files": [
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Python"]
+			},
+			{
+				"text": "context canceled",
+				"files": [
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Python"]
+			},
+			{
+				"text": ": Ollama prefixes a failed fetch with ",
+				"files": [
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Python"]
+			},
+			{
+				"text": "deadline exceeded",
+				"files": [
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Python"]
+			},
+			{
+				"text": "inherit the source default",
+				"files": [
+					"apps/ergoptia/src/_shared/ui/hotstring_editor/script.js",
+					"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk"
+				],
+				"languages": ["AutoHotkey", "JavaScript"]
+			},
+			{
+				"text": "No free keyboard layout identifier is left.",
+				"files": [
+					"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk",
+					"packages/layout/generator/src/windows/kbd-dll/installer.cjs"
+				],
+				"languages": ["AutoHotkey", "JavaScript"]
+			},
+			{
+				"text": "Layout Display Name",
+				"files": [
+					"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk",
+					"packages/layout/generator/src/windows/kbd-dll/installer.cjs"
+				],
+				"languages": ["AutoHotkey", "JavaScript"]
+			},
+			{
+				"text": " (a header's parent) or ",
+				"files": [
+					"packages/features/keyboard/src/windows/engine/layers/loader.ahk",
+					"packages/layout/editor/src/common/layer_editor/layer_model.js"
+				],
+				"languages": ["AutoHotkey", "JavaScript"]
+			},
+			{
+				"text": ") rather than guess lexicographically — ",
+				"files": [
+					"packages/services/updater/src/common/data/version.js",
+					"packages/services/updater/src/windows/engine/core.ahk"
+				],
+				"languages": ["AutoHotkey", "JavaScript"]
+			},
+			{
+				"text": "the runtime manifest could not be read",
+				"files": [
+					"apps/ergoptia/src/macos/diagnostics/adapters/runtime_owner_ports.lua",
+					"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeDownloadedHelper.swift"
+				],
+				"languages": ["Lua", "Swift"]
+			},
+			{
+				"text": "the runtime artifact is not pinned in the manifest",
+				"files": [
+					"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeDownloadedHelper.swift",
+					"packages/features/keyboard/src/macos/adapters/runtime/artifact_fetch.lua"
+				],
+				"languages": ["Lua", "Swift"]
+			},
+			{
+				"text": "owned runtime install",
+				"files": [
+					"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift",
+					"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua",
+					"packages/features/keyboard/src/macos/adapters/runtime/install.lua"
+				],
+				"languages": ["Lua", "Swift"]
+			},
+			{
+				"text": "owned runtime service repair",
+				"files": [
+					"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift",
+					"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua"
+				],
+				"languages": ["Lua", "Swift"]
+			},
+			{
+				"text": "Ollama installers (legacy)",
+				"files": [
+					"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift",
+					"packages/services/ai/src/macos/engine/ollama/deps_checker.lua"
+				],
+				"languages": ["Lua", "Swift"]
+			},
+			{
+				"text": "Remapping engine: unknown",
+				"files": [
+					"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/share.lua",
+					"apps/ergoptia/src/_shared/ui/healthcheck/model.js",
+					"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/report.ahk"
+				],
+				"languages": ["AutoHotkey", "JavaScript", "Lua"]
+			},
+			{
+				"text": " is one folder but ",
+				"files": [
+					"apps/ergoptia/src/_shared/diagnostics/engine/reports/redact.lua",
+					"apps/ergoptia/src/_shared/ui/redact.js",
+					"apps/ergoptia/src/windows/diagnostics/engine/reports/redact.ahk"
+				],
+				"languages": ["AutoHotkey", "JavaScript", "Lua"]
+			},
+			{
+				"text": " its own digit, ",
+				"files": [
+					"apps/ergoptia/src/_shared/settings/data/features/number_row_policy.ahk",
+					"packages/layout/editor/src/common/layout_composer/composer_model.js",
+					"packages/layout/layouts/src/common/engine/layout/number_row_policy.lua"
+				],
+				"languages": ["AutoHotkey", "JavaScript", "Lua"]
+			},
+			{
+				"text": "Check for updates",
+				"files": [
+					"apps/ergoptia/src/_shared/ui/update_check/script.js",
+					"apps/ergoptia/src/linux/updater/ui/update_check.lua",
+					"apps/ergoptia/src/macos/updater/ui/menu_about.lua",
+					"apps/ergoptia/src/macos/updater/ui/update_check.lua",
+					"apps/ergoptia/src/windows/updater/ui/update_check.ahk",
+					"packages/services/updater/src/windows/engine/changelog.ahk"
+				],
+				"languages": ["AutoHotkey", "JavaScript", "Lua"]
+			},
+			{
+				"text": "connection refused",
+				"files": [
+					"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua",
+					"packages/services/ai/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua", "Python"]
+			},
+			{
+				"text": "file does not exist",
+				"files": [
+					"packages/services/ai/src/linux/engine/local_servers/model_download.lua",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua", "Python"]
+			},
+			{
+				"text": "permission denied",
+				"files": [
+					"packages/services/ai/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua", "Python"]
+			},
+			{
+				"text": "connection reset",
+				"files": [
+					"packages/services/ai/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py",
+					"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk"
+				],
+				"languages": ["AutoHotkey", "Lua", "Python"]
+			},
+			{
+				"text": "keyMap base chain is too deep (cycle?)",
+				"files": [
+					"packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+					"packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua",
+					"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua"
+				],
+				"languages": ["Lua", "Python"]
+			},
+			{
+				"text": "dead-key chains do not terminate",
+				"files": [
+					"packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+					"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua"
+				],
+				"languages": ["Lua", "Python"]
+			},
+			{
+				"text": "French (Ergopti)",
+				"files": [
+					"packages/layout/generator/src/linux/xkb_generation/upstream_variant.py",
+					"packages/layout/layouts/src/linux/adapters/keyboard_layout.lua"
+				],
+				"languages": ["Lua", "Python"]
+			},
+			{
+				"text": " is one name, not ",
+				"files": [
+					"apps/ergoptia/src/_shared/diagnostics/engine/reports/redact.lua",
+					"apps/ergoptia/src/_shared/ui/redact.js"
+				],
+				"languages": ["JavaScript", "Lua"]
+			},
+			{
+				"text": "The layout's accented shortcut letters are a table.",
+				"files": [
+					"packages/layout/layouts/src/common/engine/emulation/shortcut_layout.lua",
+					"packages/layout/layouts/src/web/keylayout_emulation.js"
+				],
+				"languages": ["JavaScript", "Lua"]
+			},
+			{
+				"text": "macOS managed daemon",
+				"files": [
+					"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift",
+					"packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_proxy_relay.py",
+					"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py",
+					"packages/services/ai/src/macos/engine/ollama/server_command.lua"
+				],
+				"languages": ["Lua", "Python", "Swift"]
+			}
+		]
+	},
+	"mounts": {
+		"files": 2034,
+		"bytes": 61000847
+	}
+}
