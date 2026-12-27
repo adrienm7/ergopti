@@ -18,17 +18,18 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: 961d8d64d6eb -->
+<!-- translates: b95d31f8b085 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`. Les
+claviers à grandes touches et leurs codes restent ici : seules les applications les lisent.
 
 ## Données
 
-<!-- translates: a0c32917354c -->
+<!-- translates: 520c980c625b -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -46,6 +47,7 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
   dans `board-designs.cjs`.
 - `morse.json`, `braille.json` et `chords.json` : ces codes, pour les claviers qui écrivent avec eux
   ([comment](docs/ways.md)).
+- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.

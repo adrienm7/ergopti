@@ -140,6 +140,29 @@
 				]
 			},
 			{
+				"title": "Écriture au doigt",
+				"help": "Les lettres sont lues d’après UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0.",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-pen"]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "penPause",
+						"label": "Fin d’une lettre",
+						"help": "Le temps sans doigt qui termine la lettre : plus long pour dessiner sans se presser",
+						"unit": " ms",
+						"default": 600,
+						"min": 200,
+						"max": 3000,
+						"step": 50,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
 				"title": "Balayage",
 				"help": "Un appui n’importe où sur les touches, ou une touche d’un clavier ou d’un contacteur, choisit ce qui est allumé.",
 				"when": {

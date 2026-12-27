@@ -1,7 +1,9 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A way to write whose keys are only a part of a letter: the dot of the Morse code, a point of braille. The board gives
@@ -29,10 +31,15 @@ abstract class Way {
 		this.host = host;
 	}
 
-	static Way of(String id, SharedPreferences p, Host host) {
+	/**
+	 * @param likely The letters likely to come, kept up to date by the application.
+	 */
+	static Way of(String id, Context c, Map<Character, Float> likely, Host host) {
+		SharedPreferences p = Store.prefs(c);
 		if (id.equals(Morse.ID)) return new Morse(p, host);
 		if (id.equals(Braille.ID)) return new Braille(p, host);
 		if (id.equals(Chords.ID)) return new Chords(host);
+		if (id.equals(Pen.ID)) return new Pen(p, c.getAssets(), likely, host);
 		throw new IllegalArgumentException("way " + id);
 	}
 
@@ -57,12 +64,14 @@ abstract class Way {
 	}
 
 	static String show(String v) {
+		if (Pen.draws(v)) return Pen.show(v.substring(1));
 		return v.substring(1).equals(PRESSED) ? "·  –" : Morse.show(v.substring(1));
 	}
 
 	/** What a screen reader says of a key. */
 	static String said(String v) {
 		String s = v.substring(1);
+		if (Pen.draws(v)) return Pen.said(s);
 		return s.equals(PRESSED)
 			? "Point, ou trait si l’appui dure"
 			: Character.isDigit(s.charAt(0))

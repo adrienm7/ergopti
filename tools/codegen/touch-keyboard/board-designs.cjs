@@ -343,6 +343,28 @@ const MORSE_TWO = waiting('morse', 3, [
 /** A short press is a dot, a long one a dash. */
 const MORSE_ONE = waiting('morse', 3, [signal('_', 0, 0, 4, 2), ...below(2)]);
 
+/**
+ * A large area where a letter is drawn, and the signs that a drawing would confuse on keys of their own. After the key of
+ * the signs the area reads digits.
+ */
+const PEN = {
+	columns: 4,
+	rows: 4,
+	row: 64,
+	most: 130,
+	thumbs: 1,
+	way: 'pen',
+	keys: [
+		{ ...signal('~', 0, 0, 4, 2.3), other: '#' },
+		doing('alt', 0, 2.3, 0.8, 0.85),
+		{ tap: 'é', slides: { n: 'è', e: 'ê', w: 'à', s: 'ç' }, numbers: { tap: '@', n: '/', s: '_' } },
+		{ tap: "'", slides: { n: '"', e: '-' }, numbers: { tap: '(', e: ')', n: '+', s: '=' } },
+		{ tap: ',', slides: { n: ';', s: ':' }, numbers: { tap: '%', n: '€', s: '#' } },
+		{ tap: '.', slides: { n: '?', s: '!', e: '…' }, numbers: { tap: '&', n: '*' } },
+		...below(3.15).map((key) => ({ ...key, h: 0.85 }))
+	].map((key, i) => (key.tap ? { x: 0.8 * (i - 1), y: 2.3, w: 0.8, h: 0.85, ...key } : key))
+};
+
 /** The six dots of a braille cell, three for each hand; the fingers that press together make one letter. */
 const BRAILLE = {
 	columns: 4,
@@ -413,6 +435,7 @@ module.exports = {
 	NINE,
 	ONE_THUMB,
 	PAIRS,
+	PEN,
 	SCAN,
 	TWELVE,
 	TWO_THUMBS,

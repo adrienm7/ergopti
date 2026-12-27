@@ -116,6 +116,12 @@ const BOARDS = {
 		design: designs.BRAILLE,
 		languages: ['fr']
 	},
+	'board-pen': {
+		name: 'Écriture au doigt',
+		hint: 'Une lettre à la fois, dessinée en grand dans une zone',
+		design: designs.PEN,
+		languages: ['fr', 'en']
+	},
 	'board-scan': {
 		name: 'Balayage, un seul bouton',
 		hint: 'Les rangées puis les touches s’allument : un appui choisit',
@@ -326,6 +332,7 @@ function fileOf(id, { name, hint, languages, design }, keys, all) {
 		keys: design.keys.map((key, i) => {
 			const { numbers, slides: _, ...place } = key;
 			if (key.does || key.signal) return place;
+			if (key.tap) return key;
 			const { tap, ...slides } = keys.get(i) ?? {};
 			const seldom = Object.keys(ordered(slides)).filter(
 				(side) => !/[a-z]/.test(slides[side]) && frequencyOf(all, slides[side]) < SELDOM

@@ -29,6 +29,12 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const DEAD = '\u0001';
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
+const { default: penNet } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
+);
+const { default: penShapes } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-shapes.cjs')
+);
 const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 	feature('hotstrings/src/web/catalogue.js')
 );
@@ -99,7 +105,7 @@ function bigBoards() {
 		board.keys.forEach((key, i) => {
 			if (key.does) return;
 			if (key.signal) {
-				rows[`k${i}`] = [SIGNAL + key.signal, null, null, null];
+				rows[`k${i}`] = [SIGNAL + key.signal, null, key.other ? SIGNAL + key.other : null, null];
 				return;
 			}
 			const letter = key.tap?.length > 1 && board.guess ? GROUP + key.tap : key.tap;
@@ -109,7 +115,7 @@ function bigBoards() {
 			for (const side of sides)
 				rows[`k${i}${side}`] = [key.slides[side] ?? null, null, key.numbers[side] ?? null, null];
 		});
-		const keys = board.keys.map(({ tap, slides, numbers, signal, ...place }) => place);
+		const keys = board.keys.map(({ tap, slides, numbers, signal, other, ...place }) => place);
 		const { columns, rows: high, row, most, split, guess, way } = board;
 		fs.writeFileSync(
 			path.join(ASSETS, 'layouts', `${id}.json`),
@@ -305,12 +311,55 @@ function scores() {
 	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), lines.join('\n'));
 }
 
+/** What pen-net.cjs reads of a shape of each letter, from the nearest to the farthest: the phone must read the same. */
+function penCases(data) {
+	const net = penNet.Net.of(data);
+	const all = data.letters + data.digits;
+	const lines = Object.entries(penShapes).map(([character, strokes]) => {
+		const scores = net.scores(
+			net.middle(penNet.featuresOf(strokes.map((stroke) => stroke.split(' ').map(Number))))
+		);
+		const order = [...all.slice(...net.setOf(all.indexOf(character)))].sort(
+			(a, b) => scores[all.indexOf(b)] - scores[all.indexOf(a)]
+		);
+		return [character, strokes.join(';'), order.join('')].join('\t');
+	});
+	fs.writeFileSync(path.join(OUT, 'pen.tsv'), lines.join('\n'));
+}
+
+/** The weights that read a letter drawn with a finger, as Pen.java reads them. */
+function pen() {
+	const data = JSON.parse(read(feature('touch-keyboard/catalog/common/pen.json')));
+	const text = (value) => {
+		const bytes = Buffer.from(value, 'utf8');
+		return Buffer.concat([Buffer.from([bytes.length >> 8, bytes.length & 255]), bytes]);
+	};
+	const floats = (values) => {
+		const bytes = Buffer.alloc(4 * values.length);
+		values.forEach((value, i) => bytes.writeFloatBE(value, 4 * i));
+		return bytes;
+	};
+	const hidden = Buffer.alloc(4);
+	hidden.writeInt32BE(data.first.bias.length);
+	const layers = [data.first, data.second].flatMap(({ bias, scales, weights }) => [
+		floats(bias),
+		floats(scales),
+		Buffer.from(weights, 'base64')
+	]);
+	fs.writeFileSync(
+		path.join(ASSETS, 'pen.bin'),
+		Buffer.concat([text(data.letters), text(data.digits), hidden, ...layers])
+	);
+	penCases(data);
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 downloads();
 rules();
 scores();
+pen();
 fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
 for (const name of ['list', 'words', 'license'])
 	fs.copyFileSync(

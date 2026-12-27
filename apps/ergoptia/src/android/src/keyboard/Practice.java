@@ -69,15 +69,19 @@ public class Practice extends Activity implements KeyboardView.Host {
 		}
 		if (layout.big.way != null) way = Way.of(
 			layout.big.way,
-			prefs,
+			this,
+			// The letter asked for is known: nothing helps the drawing.
+			new java.util.HashMap<Character, Float>(),
 			new Way.Host() {
 				public void wrote(String text) {
+					keys.dry();
 					value(text);
 				}
 
 				public void waits() {}
 
 				public void refused() {
+					keys.dry();
 					show("Aucune lettre. ");
 				}
 			}
