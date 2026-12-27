@@ -74,6 +74,9 @@ _WVB_Suspended() {
 	Suspend(true)
 	_WVB_Post('{"action":"previewLocale","locale":"fr"}')
 	_WVB_Post('{"locale":"fr"}')
+	; Not a message of the page: nobody asked for anything.
+	_WVB_Post('["finish"]')
+	_WVB_Post('3')
 	_WVB_Sent("paused")
 	_WVP_Say("picks=" . _OnbWeb_PickConfigDir("C:\Now"))
 	_WVP_Say("auto=" . _OnbWeb_RegisterGesturesAuto() . " manual=" . _OnbWeb_RegisterGesturesManual())
@@ -166,6 +169,7 @@ _WVB_Sessions() {
 	global _OnbWeb_SessionEpoch := 5, _OnbWeb_WebView := _WVP_View(), _OnbWeb_Ready
 	Asked := { TryGetWebMessageAsString: (*) => (_WVP_Say("read"), '{"action":"ready"}') }
 	Plan := Map("locale", "fr", "operations", [], "import_now", 0)
+	Build := (Folder, Request) => (_WVP_Say("builds"), _OnbWeb_MetricsPathJs(Folder, Request))
 	for Epoch in [4, 5] {
 		_WVP_Say("session " . Epoch)
 		_OnbWeb_Ready := false
@@ -180,7 +184,7 @@ _WVB_Sessions() {
 		_WVP_Say("call " . _OnbWeb_SessionCall(Epoch, _WVP_Say, "called"))
 		_WVP_Say("init " . _OnbWeb_InjectInitData(Epoch))
 		_WVP_Say("preview " . _OnbWeb_PreviewLocale("fr", Epoch))
-		_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1, Epoch))
+		_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1, Epoch, Build))
 		_WVP_Say("load " . _OnbWeb_LoadExistingConfig("D:\L", 1, Epoch))
 		_WVP_Say("finish " . _OnbWeb_Finish(Plan, Epoch))
 		_WVP.registered := true

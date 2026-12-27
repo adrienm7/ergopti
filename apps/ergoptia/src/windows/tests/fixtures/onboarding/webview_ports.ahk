@@ -7,7 +7,7 @@
 
 #Include %A_LineFile%\..\..\..\..\core\text\engine\json.ahk
 
-global _WVP := { on: Map(), timers: [], guards: 0, values: Map("base", TOML_Bool(false)), titles: Map("fr", "Configuration", "de", "", "en", "Setup") }
+global _WVP := { on: Map(), timers: [], guards: 0, guarded: false, values: Map("base", TOML_Bool(false)), titles: Map("fr", "Configuration", "de", "", "en", "Setup") }
 global ONBOARDING_CATALOGUE_DRIVER := "windows", ConfigurationFile := "C:\Now\config.toml"
 global _SharedDir := A_ScriptDir . "\shared", _ImgDir := A_ScriptDir . "\images", _VendorDir := A_ScriptDir . "\vendor"
 global _DefaultConfigDir := "C:\Default\", _ConfigDir := "C:\Now\", _AhkSubDir := "ahk\"
@@ -35,6 +35,7 @@ SetTimer(Fn, Period) {
 	_WVP_Say("later " . Period)
 }
 Critical(Setting := "On") {
+	_WVP.guarded := Setting != 0
 	if Setting == 0
 		return 0
 	_WVP.guards += 1
@@ -73,7 +74,8 @@ t(Key) => Key
 WMPresentWindow(Window) => _WVP_Say("presented " . Window.Title)
 
 class _WVP_Subscription {
-	__Delete() => _WVP_Say("unsubscribed")
+	; Its native call must not run where nothing can interrupt it.
+	__Delete() => _WVP_Say("unsubscribed" . (_WVP.guarded ? " too early" : ""))
 }
 class _WVP_View {
 	Settings := {}
