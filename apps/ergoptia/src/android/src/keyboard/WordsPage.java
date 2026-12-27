@@ -148,6 +148,9 @@ final class WordsPage {
 		final List<LearnedCore.Entry> l = found();
 		list.removeAllViews();
 		ui.into(list);
+		// The words are not settings: the search of the settings leaves them alone.
+		Finder.Listener lines = ui.lines;
+		ui.lines = null;
 		int least = ui.prefs.getInt(Learned.TIMES, Learned.TWICE);
 		for (int i = 0; i < Math.min(shown, l.size()); i++) word(l.get(i), least);
 		if (l.size() > shown) ui.button(
@@ -160,6 +163,7 @@ final class WordsPage {
 				}
 			}
 		);
+		ui.lines = lines;
 		count.setText(
 			all.isEmpty()
 				? "Aucun mot appris pour l’instant."

@@ -433,6 +433,60 @@ final class Learned {
 		dirty = true;
 	}
 
+	/** Refuses learned words that come from outside when anything in them is none. */
+	static void check(JSONObject o) throws JSONException {
+		for (String part : new String[] { "words", "pairs" }) {
+			JSONObject l = o.getJSONObject(part);
+			if (l.length() > (part.equals("words") ? MOST_WORDS : MOST_PAIRS)) throw new JSONException("trop de mots appris");
+			for (Iterator<String> i = l.keys(); i.hasNext(); ) {
+				String k = i.next();
+				JSONArray a = l.getJSONArray(k);
+				boolean pair = part.equals("pairs");
+				for (String w : k.split(" ", -1))
+					if (w.isEmpty() || w.length() > LONGEST || isCode(w)) throw new JSONException("mot appris");
+				if (k.split(" ", -1).length != (pair ? 2 : 1)) throw new JSONException("mot appris");
+				if (a.getInt(0) < 1 || a.getInt(0) > MOST_TIMES || a.getInt(1) < 0) throw new JSONException("mot appris");
+			}
+		}
+		for (String part : new String[] { "kept", "banned" }) {
+			JSONArray l = o.optJSONArray(part);
+			for (int i = 0; l != null && i < l.length(); i++) l.getString(i);
+		}
+	}
+
+	/** More than anyone types a word: a count beyond it comes from a damaged file. */
+	private static final int MOST_TIMES = 1000000;
+
+	/** Adds the words of a file to those known here; the larger count of both stays. */
+	synchronized void merge(JSONObject o) throws JSONException {
+		for (String part : new String[] { "words", "pairs" }) {
+			JSONObject l = o.getJSONObject(part);
+			for (Iterator<String> i = l.keys(); i.hasNext(); ) {
+				String k = i.next();
+				int space = k.indexOf(' ');
+				String before = space < 0 ? "" : k.substring(0, space),
+					word = k.substring(space + 1);
+				java.util.Map<String, LearnedCore.Entry> known = space < 0 ? core.words : core.pairs.get(before);
+				LearnedCore.Entry e = known == null ? null : known.get(word);
+				int times = l.getJSONArray(k).getInt(0),
+					day = l.getJSONArray(k).getInt(1);
+				LearnedCore.restore(
+					core,
+					letters,
+					before,
+					word,
+					e == null ? times : Math.max(times, e.times),
+					e == null ? day : Math.max(day, e.day)
+				);
+			}
+		}
+		JSONArray k = o.optJSONArray("kept"),
+			b = o.optJSONArray("banned");
+		for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
+		for (int i = 0; b != null && i < b.length(); i++) banned.add(b.getString(i));
+		dirty = true;
+	}
+
 	/** All that is kept, as its file holds it, or an empty text. */
 	static String text(Context c) {
 		settle();

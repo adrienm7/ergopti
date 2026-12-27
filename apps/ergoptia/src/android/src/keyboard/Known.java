@@ -174,7 +174,9 @@ final class Known {
 			Lessons.ON,
 			Autofills.ON,
 			Reglages.PREVIEW,
-			TryField.ON
+			TryField.ON,
+			Reglages.ALL,
+			Backup.WORDS
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
