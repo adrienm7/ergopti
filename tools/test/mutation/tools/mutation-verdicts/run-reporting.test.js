@@ -87,6 +87,8 @@ test('the budget is not spent until its last millisecond is past', { skip }, () 
 	shop.scenario({ tickMs: 1000 });
 	const { said } = run('--budget=1');
 	assert.match(said, /\{"killed":2,"not run":1\}; 1 left out$/m);
+	shop.scenario({ tickMs: 1001 });
+	assert.match(run('--budget=1').said, /\{"killed":1,"not run":2\}; 2 left out$/m);
 });
 
 test('a sample takes distinct mutants spread over the list', { skip }, () => {
