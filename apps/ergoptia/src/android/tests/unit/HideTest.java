@@ -126,6 +126,95 @@ public class HideTest extends Bench {
 		eq("\n");
 	}
 
+	/** Over the finger, the letters of a password would be read by whoever looks at the screen. */
+	@Test
+	public void noBubbleTellsAPassword() throws Exception {
+		open("w411dp-h914dp-port-420dpi", 1080);
+		Store.prefs(k).edit().putBoolean("bubble", true).commit();
+		int text = android.text.InputType.TYPE_CLASS_TEXT;
+		int[] fields = {
+			text,
+			text | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD,
+			text | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+			text | android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+			text,
+		};
+		for (int i = 0; i < fields.length; i++) {
+			field(fields[i]);
+			float[] key = at(0, "KeyS");
+			android.graphics.Bitmap calm = drawn();
+			ev(0, key[0], key[1]);
+			int over = 0;
+			android.graphics.Bitmap held = drawn();
+			// Two rows above the finger, where only the bubble may change something.
+			int y = (int) (key[1] - 1.1f * (float) g("rowH"));
+			for (int x = (int) key[0] - 40; x < key[0] + 40; x++) if (calm.getPixel(x, y) != held.getPixel(x, y)) over++;
+			ev(1, key[0], key[1]);
+			Assert.assertEquals("field " + i, i == 0 || i == fields.length - 1, over > 0);
+		}
+	}
+
+	private android.graphics.Bitmap drawn() {
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+			v.getWidth(),
+			v.getHeight(),
+			android.graphics.Bitmap.Config.ARGB_8888
+		);
+		v.draw(new android.graphics.Canvas(b));
+		return b;
+	}
+
+	private String lead() throws Exception {
+		Board b = (Board) g("board");
+		for (Board.Key q : b.keys) if (q.x < .5f && q.y < .5f) return q.kind == Board.CHAR ? q.code : "" + q.kind;
+		return "";
+	}
+
+	/** At the left of 1, a wide keyboard has the key of the layout, unless it brings nothing or the copied texts need it. */
+	@Test
+	public void theKeyBeforeTheOne() throws Exception {
+		open("w840dp-h900dp-xhdpi", 1680);
+		int kept = 0,
+			own = 0;
+		for (Store.Item t : Store.items(k)) {
+			keyboard.Layout l = Store.layout(k, t.id);
+			v.setLayout(l);
+			lay();
+			String first = lead(),
+				sign = l.rows.containsKey("Backquote") ? l.at("Backquote", 0) : null;
+			if (first.equals("Backquote")) {
+				own++;
+				Assert.assertNotNull(t.id, sign);
+				int same = 0;
+				for (Board.Key q : ((Board) g("board")).keys)
+					if (sign.equals(q.kind == Board.CHAR ? l.at(q.code, 0) : q.kind == Board.TEXT ? q.code : null)) same++;
+				Assert.assertEquals(t.id + " types " + sign + " once", 1, same);
+			} else {
+				kept++;
+				Assert.assertEquals(t.id, "" + Board.CLIPS, first);
+			}
+		}
+		Assert.assertTrue(own + " and " + kept, own > 100 && kept > 0);
+		v.setLayout(Store.layout(k, "ergopti"));
+		lay();
+		shot(fr, "lead_ergopti");
+		Assert.assertEquals("Backquote", lead());
+		float[] key = at(0, "Backquote");
+		ev(0, key[0], key[1]);
+		ev(1, key[0], key[1]);
+		Assert.assertEquals(1, k.f.e.length());
+		v.setLayout(Store.layout(k, "bepo"));
+		lay();
+		shot(fr, "lead_bepo");
+		Store.prefs(k)
+			.edit()
+			.putBoolean("tool" + KeyboardView.CLIPS_TOOL, false)
+			.commit();
+		v.rebuild();
+		lay();
+		Assert.assertEquals("out of the bar, they stay here", "" + Board.CLIPS, lead());
+	}
+
 	/** Who keeps the arrow of Android under the keys, or turned the button off, does not see it. */
 	@Test
 	public void itCanBeTurnedOff() throws Exception {
