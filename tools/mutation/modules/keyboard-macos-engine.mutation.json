@@ -5397,6 +5397,261 @@
 			"original": "\"owned-phase-settled\"",
 			"replacement": "\"\"",
 			"reason": "Whenever this line schedules a series, last_reason is set: a fence, an attempt or a schedule wrote it; otherwise the schedule is refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local pending_ok = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "pending_ok is read only once callback_seen is true, and the terminal that sets callback_seen assigns pending_ok first"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not transaction then return true end",
+			"original": "not transaction",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "without a transaction no saver is registered, so the next line releases nothing, and the test after it returns the same true"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _bulk_settings_transaction == nil then return true end",
+			"original": "_bulk_settings_transaction == nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the phase read next is the saved edit's own, never a rollback one, so nothing is retried and the same test three lines below returns the same true"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\" then",
+			"original": "phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "in every other phase retry_bulk_settings_recovery reaches its last line and answers false without changing anything: tried with an edit being deployed"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _bulk_settings_transaction == transaction then",
+			"original": "_bulk_settings_transaction == transaction",
+			"replacement": "true",
+			"reason": "a recovery that let the transaction go already answered its caller, and finish_bulk_settings_callback ignores a second answer"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "nil",
+			"reason": "the count goes through tonumber(count) or 0, which gives 0 for nil too"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\" then",
+			"original": "phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\"",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "in every other phase retry_bulk_settings_recovery reaches its last line and answers false without changing anything: tried with an edit being deployed"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\" then",
+			"original": "phase == \"rollback-persistence\" or phase == \"rollback-regeneration\" or phase == \"rollback-sibling\"",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "in every other phase retry_bulk_settings_recovery reaches its last line and answers false without changing anything: tried with an edit being deployed"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Clear tap/hold binding transaction requested: %s.\", tostring(key_id))",
+			"original": "Logger.debug(LOG, \"Clear tap/hold binding transaction requested: %s.\", tostring(key_id))",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Clear modifier combo transaction requested: %s.\", tostring(combo_id))",
+			"original": "Logger.debug(LOG, \"Clear modifier combo transaction requested: %s.\", tostring(combo_id))",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Clear-all bindings transaction requested.\")",
+			"original": "Logger.debug(LOG, \"Clear-all bindings transaction requested.\")",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Remap scope %s '%s' transaction requested.\", request.scope, request.mode)",
+			"original": "Logger.debug(LOG, \"Remap scope %s '%s' transaction requested.\", request.scope, request.mode)",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Reset-to-defaults transaction requested.\")",
+			"original": "Logger.debug(LOG, \"Reset-to-defaults transaction requested.\")",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Tap-to-combo transaction requested.\")",
+			"original": "Logger.debug(LOG, \"Tap-to-combo transaction requested.\")",
+			"replacement": "do end",
+			"reason": "a pure progress line at debug level: the edit's own outcome, or the error that names its refusal, is asserted for every command"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or type(definition) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "an index below 1 or not whole still leaves a hole between 1 and the count, which the loop after this one refuses: tried with entries at 0 and at 1.5"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or type(action) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "an index below 1 or not whole still leaves a hole between 1 and the count, which the loop after this one refuses: tried with entries at 0 and at 1.5"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if activators == nil then return nil end",
+			"original": "activators == nil",
+			"replacement": "false",
+			"reason": "definitions_current() reads the same malformed action list again and answers false, so owned() refuses the frame: tried with each malformed action"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not source_ports_current() or _state == nil or _state.nav_layer ~= layer",
+			"original": "not source_ports_current() or _state == nil or _state.nav_layer ~= layer\n\t\t\tor _lifecycle_epoch ~= epoch",
+			"replacement": "false",
+			"reason": "owned(), asked right after the frame is built and before anything is kept, compares the same modules, settings, layer and epoch and refuses the same cases"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _lifecycle_epoch ~= epoch then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "owned(), asked right after the frame is built and before anything is kept, compares the same modules, settings, layer and epoch and refuses the same cases"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local frame = { owner = setmetatable({ _state }, { __mode = \"v\" }), epoch = epoch,",
+			"original": "\"v\"",
+			"replacement": "\"\"",
+			"reason": "the weak mode only lets a retired settings table be collected: a held one is still not the table in force, which is what is compared"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not owned() then return nil end",
+			"original": "not owned()",
+			"replacement": "false",
+			"reason": "the same owned() is asked again as soon as the path is read, before anything uses it"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not called or not owned() or not equal(frame.settings, snapshot(parsed))",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "a load that raised gives an error text, whose settings are never equal, and settings_current() asks owned() again on the way"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not settings_current() then return nil end",
+			"original": "not settings_current()",
+			"replacement": "false",
+			"reason": "settings_current() is asked again right after the layer is observed, before anything is kept"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ports.record ~= frame or not settings_current() or nav.current() ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "the return of the same function asks settings_current() and the record again: a change that lasts is refused there, tried for each"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ports.record ~= frame or transaction ~= frame.enable_transaction",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the only caller takes the frame from ports.record and has just compared its transaction, so both sides are false: tried with another transaction"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not owned(expected) or nav.current() ~= true or ports.record ~= frame then return false end",
+			"original": "not owned(expected) or nav.current() ~= true or ports.record ~= frame",
+			"replacement": "false",
+			"reason": "frame.current(), whose answer decides, asks the modules, the settings, the file, the layer and the record again: a change that lasts is refused there, tried for each"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not owned(expected) or nav.current() ~= true or ports.record ~= frame then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "frame.current(), whose answer decides, asks the modules, the settings, the file, the layer and the record again: a change that lasts is refused there, tried for each"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not owned(expected) or nav.current() ~= true or ports.record ~= frame then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "frame.current(), whose answer decides, asks the modules, the settings, the file, the layer and the record again: a change that lasts is refused there, tried for each"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if frame == nil or not frame.eligible or not _running or _shutdown_requested",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "the current() asked on the next lines, before anything is returned, checks the same states again: each was forced in turn and refused"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if frame == nil or not frame.eligible or not _running or _shutdown_requested",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "the current() asked on the next lines, before anything is returned, checks the same states again: each was forced in turn and refused"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _enabled_preflight or _enabled_transition or _bulk_settings_transaction then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "the current() asked on the next lines, before anything is returned, checks the same states again: each was forced in turn and refused"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _enabled_preflight or _enabled_transition or _bulk_settings_transaction then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "the current() asked on the next lines, before anything is returned, checks the same states again: each was forced in turn and refused"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _enabled_preflight or _enabled_transition or _bulk_settings_transaction then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "the current() asked on the next lines, before anything is returned, checks the same states again: each was forced in turn and refused"
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not current() then return nil end",
+			"original": "not current()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the same current() is asked once more after the codes are worked out, which changes nothing, and refuses the same cases"
 		}
 	]
 }

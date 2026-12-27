@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 01:56 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 02:10 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -24,6 +24,7 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 - Corrected, each with its test: a settings write that raised could leave the refused values on the disk; a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded; a refused disable could be explained by « ready »; the log counted combinations never set; a layout change during a quit could bind shortcuts again.
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
 - Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
+- To decide: only tests call `M.capture_configured_navigation_inventory` (736 mutants of `init.lua`): connect it or remove it.
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
 The equivalents were argued from the code; the run with `--check-equivalents` that judges them again is still to do. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant. The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
@@ -119,33 +120,21 @@ All tests are committed on lot-a3 (last commit 6dde3cae72), green, quality 0. No
 
 ### Bulk settings, backups, restore: `init.lua` 4220-4937, 5702-6339
 
-**Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants)**
+**Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants): finished**
 
-Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (18 files, all green and committed).
-Support: tests/support/keyboard/settings_edit_fixture.lua and navigation_inventory_fixture.lua.
+Every mutant judged with the settings_edit tests: 1,864 killed, 34 alive, all 34 listed as equivalent in a5.equivalents.json.
 
-**Done (killed / judged, with only the settings_edit tests selected)**
+- 4220-4267 + 5702-5734 + 6013-6078: 139 / 140. 4268-4600: 334 / 339. 4601-4937: 459 / 461. 6079-6339: 216 / 222. 5735-6012: 716 / 736.
+- The older tests that reach these lines (a5.full list: enable*transaction, guardian_recovery/test_bulk*\*, two of rules) kill none of
+  the 28 non-log equivalents either. The 6 debug lines were not run against them. The full list of the lot was not run.
 
-- 4220-4267 + 5702-5734 + 6013-6078 (clone, publish, snapshot, restore): 139 / 140, 1 equivalent.
-- 4268-4600 (save, deploy, recovery, lifecycle boundary): 334 / 339, 5 equivalent.
-- 6079-6339 (clear, reset, scope, copy): 215 / 222; 6 debug lines equivalent; 6208 has a test since (test_admitted_source), measured again.
-- 5735-5850 (inventory: settings, catalogues): 305 / 324. 5851-6012 (inventory: file, layer, switch-on): 390 / 412.
-  test_navigation_edges.lua was written for these survivors (commit b6ba218168 says 306 by mistake: it is 305).
+Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (17 files). Support: tests/support/keyboard/
+settings_edit_fixture.lua and navigation_inventory_fixture.lua.
 
-**Under way**
+To know
 
-- a5loop.sh measures 4601-4937, 6079-6339 and 5735-6012 again with the two new files.
-
-**Left**
-
-- Equivalents of the inventory (checks that owned() or current() asks again before anything is given): a5.eq.list.json, then
-  `node a5.eq.cjs` rewrites a5.equivalents.json.
-- The full test list was not run on this part.
-
-**To know**
-
-- The three bugs are in a5.bugs.md; bug 3 (caller answered before the inverse deploy) is still open; no test pins the wrong behavior.
-- A test that forces a private state (desk.force) stands for the lifecycle changing while a port is asked.
+- Bugs: a5.bugs.md; 1 and 2 are fixed on lot-fix, 3 is open.
+- desk.force and Fixture.upvalue reach private state for guards no public call can trip today.
 
 ### Every other file of the lot
 
