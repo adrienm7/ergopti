@@ -21,14 +21,14 @@ The figures of « State » and of « Scores » are those **before** this work.
   `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
 - **Second reading:** two readers who had not proposed the new equivalents tried to refute them. Each one
   refuted has a test, or an entry that names only the half that holds.
-- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading. Its 75 survivors, in the save and
-  in what follows it, have since been given a test (57) or a reason (18, read again by another reader).
-  **Every other file is still to be measured on this branch.**
-- **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
-  copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
-  `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
-  `hotstrings/engine/catalogue/{helpers,autocorrection,distances}` and
-  `hotstrings/ui/{hotstrings_config_window/webview,personal_info_editor/init}`.
+- **Measured on this branch (27 December, 08:20 Paris, `0596598548`, `--quick --mutant-budget=60`, equivalents not run
+  again):** 97.67 % over 7,452 mutants, 169 survived and 14 not judged. By file: `personal_toml_editor_webview` 96.64 %,
+  `extension_packs` 97.36 %, `personal_toml_io` 99.36 %, `personal_toml_preservation` 92.23 %, `scope` 97.05 %,
+  `typography` 98.86 %, `calc` 99.34 %. Tests for what is left are being written. **Every other file is being measured.**
+  At most 165 kills come from a group of tests whose killer is not named.
+- **Tool:** take `ahk-runner.cjs` of `9111a20c`, uncommitted, and in its `MODULE_TESTS` branch hand over what a dropped test
+  includes, as the branch below it does: `files.get(file).includes.flatMap((test) => handOver(test, seen))`. Without it
+  the measure stops with « the coverage of … ran nothing ».
 - **Three TOML tests of dev expect something else here** (`test_config_snapshot_steps`, `test_config_loading_steps`,
   `test_toml_reading_steps`): a refused file says why, and an integer is read over 64 bits or refused with its
   line, where Windows kept a text. macOS and Linux answer the same to the same four numbers, with the
