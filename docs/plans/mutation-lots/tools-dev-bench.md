@@ -42,9 +42,9 @@ Each with a test seen red first.
 - `prepare_windows_key_combination_cohort_inputs.py` pins a hash its committed
   input no longer has: it always refuses and its test is red. Maintainer
   decision.
-- `npm run sync:ahk` copies the private AutoHotkey file over the driver entry;
-  the personal section is stripped only between two banners no tracked `.ahk`
-  file has, and nothing is said without them. Maintainer decision.
+- `npm run sync:ahk` now writes nothing when the personal section cannot be
+  delimited for certain, but it publishes the comments above its first
+  `#InputLevel` line and everything outside the two banners.
 - The redaction keeps the second word of another person's profile folder that
   holds a space. Running the log scrub twice changes its own output.
 - `hotstring-collisions.py` needs Python 3.11, which a Mac's system Python may
