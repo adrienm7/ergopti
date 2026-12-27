@@ -33,7 +33,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
-  - [ ] `metrics-macos` (`mutation/metrics-macos-end`): 86.92 % over 56 of 69 files, before a part of the tests; 424
+  - [ ] `metrics-macos` (`mutation/metrics-macos-end`): 86.92 % over 56 of 69 files, before a part of the tests; 302
         open survivors at most. Left: the 13 files without a run (`log_manager`, `export`, `init`, `sqlite_*`, …), the
         final run with `--check-equivalents`, the trials on a real Mac. Its page says how to go on.
   - [ ] `metrics-windows` (`mutation/metrics-windows-end`): the 62 known survivors are settled; about 9,000 mutants of

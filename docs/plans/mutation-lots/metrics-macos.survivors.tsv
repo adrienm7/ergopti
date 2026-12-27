@@ -498,81 +498,49 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	statement	assert(not decode_error and type(catalogue) == "table", "Media catalogue is invalid")	do end
 {metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	string	"Media catalogue is invalid"	""
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	1000	1001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	2000	2001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	3000	3001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	5000	5001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	10000	10001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	20000	20001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	30000	30001
-{metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	60000	60001
-{metrics}/src/macos/engine/aggregator/core.lua	74	survived	number	50	51
 {metrics}/src/macos/engine/aggregator/core.lua	86	killed-by-later-test	number	1	2
 {metrics}/src/macos/engine/aggregator/core.lua	86	killed-by-later-test	number	5	6
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	10	11
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	20	21
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	50	51
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	100	101
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	200	201
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	500	501
-{metrics}/src/macos/engine/aggregator/core.lua	92	survived	number	3	4
-{metrics}/src/macos/engine/aggregator/core.lua	98	survived	number	100	101
-{metrics}/src/macos/engine/aggregator/core.lua	132	survived	condition	type(path) ~= "string" or path == ""	false
-{metrics}/src/macos/engine/aggregator/core.lua	132	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/core.lua	132	survived	string	""	"mutated"
-{metrics}/src/macos/engine/aggregator/core.lua	136	survived	statement	fh:close()	do end
-{metrics}/src/macos/engine/aggregator/core.lua	137	survived	condition	type(content) ~= "string" or content == ""	false
-{metrics}/src/macos/engine/aggregator/core.lua	137	survived	logic	or	and
+{metrics}/src/macos/engine/aggregator/core.lua	132	killed-by-later-test	condition	type(path) ~= "string" or path == ""	false
+{metrics}/src/macos/engine/aggregator/core.lua	132	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/core.lua	132	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/aggregator/core.lua	136	killed-by-later-test	statement	fh:close()	do end
+{metrics}/src/macos/engine/aggregator/core.lua	137	killed-by-later-test	condition	type(content) ~= "string" or content == ""	false
+{metrics}/src/macos/engine/aggregator/core.lua	137	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/aggregator/core.lua	137	equivalent-recorded	string	""	"mutated"
-{metrics}/src/macos/engine/aggregator/core.lua	141	survived	condition	decode_error or type(data) ~= "table" or type(data.keys) ~= "table"	false
-{metrics}/src/macos/engine/aggregator/core.lua	141	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/core.lua	141	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/core.lua	159	survived	statement	Logger.warn(LOG, "Shared azerty.json keycode catalogue unreadable — using emergency fallback finger map.")	do end
-{metrics}/src/macos/engine/aggregator/core.lua	164	survived	assignment	M.THINK_PAUSE_THRESHOLD_MS = THINK_PAUSE_THRESHOLD_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	165	survived	assignment	M.MAX_KEYSTROKE_DELAY_MS   = MAX_KEYSTROKE_DELAY_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	166	survived	assignment	M.UI_PAUSE_BUCKETS_MS      = UI_PAUSE_BUCKETS_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	167	survived	assignment	M.TRIGGER_LOOKBACK_LEN     = TRIGGER_LOOKBACK_LEN	do end
-{metrics}/src/macos/engine/aggregator/core.lua	168	survived	assignment	M.BURST_GAP_MS             = BURST_GAP_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	169	survived	assignment	M.SESSION_GAP_MS           = SESSION_GAP_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	170	survived	assignment	M.AUTO_REPEAT_MAX_DELAY_MS = AUTO_REPEAT_MAX_DELAY_MS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	171	survived	assignment	M.CASCADE_MIN_BS           = CASCADE_MIN_BS	do end
-{metrics}/src/macos/engine/aggregator/core.lua	303	survived	statement	AggHelper.bucket_add(target_map, delay, value, UI_PAUSE_BUCKETS_MS)	do end
-{metrics}/src/macos/engine/aggregator/core.lua	308	survived	return	AggHelper.burst_length_bucket(n, BURST_LENGTH_BUCKETS)	nil
-{metrics}/src/macos/engine/aggregator/core.lua	313	survived	return	KUtils.char_class(c)	nil
-{metrics}/src/macos/engine/aggregator/core.lua	318	survived	return	KUtils.pop_utf8(s)	nil
-{metrics}/src/macos/engine/aggregator/core.lua	329	survived	statement	AggHelper.add_ngram_metric(S.agg_batch, table_name, key, delay, is_error, synth_type)	do end
-{metrics}/src/macos/engine/aggregator/core.lua	334	survived	statement	AggHelper.push_ngram(S.agg_batch, table_name, date_str, app, token, delay, is_error, synth_type)	do end
-{metrics}/src/macos/engine/aggregator/core.lua	359	survived	statement	AggHelper.finalize_session(S.agg_batch, date_str, app, s, AggHelper.SESSION_DURATIONS_CAP)	do end
-{metrics}/src/macos/engine/aggregator/events.lua	45	survived	string	"walk_typing"	""
-{metrics}/src/macos/engine/aggregator/events.lua	46	survived	statement	C.ensure_batch()	do end
-{metrics}/src/macos/engine/aggregator/events.lua	75	survived	string	"settle_contexts"	""
-{metrics}/src/macos/engine/aggregator/events.lua	76	survived	statement	C.ensure_batch()	do end
-{metrics}/src/macos/engine/aggregator/events.lua	78	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/events.lua	82	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/events.lua	101	survived	string	"walk_app_switch"	""
-{metrics}/src/macos/engine/aggregator/events.lua	102	survived	statement	C.ensure_batch()	do end
-{metrics}/src/macos/engine/aggregator/events.lua	103	survived	statement	C.walker.walk_app_switch(S.agg_batch, entry)	do end
-{metrics}/src/macos/engine/aggregator/events.lua	109	survived	string	"walk_window_switch"	""
-{metrics}/src/macos/engine/aggregator/events.lua	110	survived	statement	C.ensure_batch()	do end
-{metrics}/src/macos/engine/aggregator/events.lua	111	survived	statement	C.walker.walk_window_switch(S.agg_batch, entry)	do end
-{metrics}/src/macos/engine/aggregator/events.lua	153	survived	condition	action == "focus_first_key"	true
-{metrics}/src/macos/engine/aggregator/events.lua	188	survived	number	0	1
+{metrics}/src/macos/engine/aggregator/core.lua	141	killed-by-later-test	condition	decode_error or type(data) ~= "table" or type(data.keys) ~= "table"	false
+{metrics}/src/macos/engine/aggregator/core.lua	141	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/core.lua	141	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/core.lua	159	killed-by-later-test	statement	Logger.warn(LOG, "Shared azerty.json keycode catalogue unreadable — using emergency fallback finger map.")	do end
+{metrics}/src/macos/engine/aggregator/events.lua	45	killed-by-later-test	string	"walk_typing"	""
+{metrics}/src/macos/engine/aggregator/events.lua	46	killed-by-later-test	statement	C.ensure_batch()	do end
+{metrics}/src/macos/engine/aggregator/events.lua	75	killed-by-later-test	string	"settle_contexts"	""
+{metrics}/src/macos/engine/aggregator/events.lua	76	killed-by-later-test	statement	C.ensure_batch()	do end
+{metrics}/src/macos/engine/aggregator/events.lua	78	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/events.lua	82	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/events.lua	101	killed-by-later-test	string	"walk_app_switch"	""
+{metrics}/src/macos/engine/aggregator/events.lua	102	killed-by-later-test	statement	C.ensure_batch()	do end
+{metrics}/src/macos/engine/aggregator/events.lua	103	killed-by-later-test	statement	C.walker.walk_app_switch(S.agg_batch, entry)	do end
+{metrics}/src/macos/engine/aggregator/events.lua	109	killed-by-later-test	string	"walk_window_switch"	""
+{metrics}/src/macos/engine/aggregator/events.lua	110	killed-by-later-test	statement	C.ensure_batch()	do end
+{metrics}/src/macos/engine/aggregator/events.lua	111	killed-by-later-test	statement	C.walker.walk_window_switch(S.agg_batch, entry)	do end
+{metrics}/src/macos/engine/aggregator/events.lua	153	killed-by-later-test	condition	action == "focus_first_key"	true
+{metrics}/src/macos/engine/aggregator/events.lua	188	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/aggregator/events.lua	191	equivalent-recorded	comparison	>	>=
-{metrics}/src/macos/engine/aggregator/events.lua	207	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/physical.lua	15	survived	statement	assert(type(entry.device) == "string" and entry.device:match("^[1-9]%d*$"),\n\t\t"Physical press requires an exact device identifier")	do end
-{metrics}/src/macos/engine/aggregator/physical.lua	15	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/physical.lua	15	survived	string	"^[1-9]%d*$"	""
-{metrics}/src/macos/engine/aggregator/physical.lua	16	survived	string	"Physical press requires an exact device identifier"	""
-{metrics}/src/macos/engine/aggregator/physical.lua	17	survived	statement	Wire.decimal(entry.device, true)	do end
+{metrics}/src/macos/engine/aggregator/events.lua	207	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/physical.lua	15	killed-by-later-test	statement	assert(type(entry.device) == "string" and entry.device:match("^[1-9]%d*$"),\n\t\t"Physical press requires an exact device identifier")	do end
+{metrics}/src/macos/engine/aggregator/physical.lua	15	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/physical.lua	15	killed-by-later-test	string	"^[1-9]%d*$"	""
+{metrics}/src/macos/engine/aggregator/physical.lua	16	killed-by-later-test	string	"Physical press requires an exact device identifier"	""
+{metrics}/src/macos/engine/aggregator/physical.lua	17	killed-by-later-test	statement	Wire.decimal(entry.device, true)	do end
 {metrics}/src/macos/engine/aggregator/physical.lua	17	equivalent-recorded	boolean	true	false
-{metrics}/src/macos/engine/aggregator/physical.lua	19	survived	string	"Physical press requires an integer keycode"	""
-{metrics}/src/macos/engine/aggregator/physical.lua	21	survived	string	"Physical press requires its captured application"	""
-{metrics}/src/macos/engine/aggregator/physical.lua	23	survived	string	"Physical press requires its captured timestamp"	""
-{metrics}/src/macos/engine/aggregator/physical.lua	34	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/physical.lua	35	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/physical.lua	35	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/physical.lua	79	survived	statement	require_attribution(entry)	do end
-{metrics}/src/macos/engine/aggregator/physical.lua	84	survived	number	0	1
+{metrics}/src/macos/engine/aggregator/physical.lua	19	killed-by-later-test	string	"Physical press requires an integer keycode"	""
+{metrics}/src/macos/engine/aggregator/physical.lua	21	killed-by-later-test	string	"Physical press requires its captured application"	""
+{metrics}/src/macos/engine/aggregator/physical.lua	23	killed-by-later-test	string	"Physical press requires its captured timestamp"	""
+{metrics}/src/macos/engine/aggregator/physical.lua	34	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/physical.lua	35	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/physical.lua	35	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/physical.lua	79	killed-by-later-test	statement	require_attribution(entry)	do end
+{metrics}/src/macos/engine/aggregator/physical.lua	84	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/aggregator/sql.lua	22	killed-by-later-test	string	"keystats.aggregator"	""
 {metrics}/src/macos/engine/aggregator/sql.lua	66	equivalent-recorded	condition	not db	false
 {metrics}/src/macos/engine/aggregator/sql.lua	66	equivalent-recorded	boolean	false	true
@@ -698,81 +666,81 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_context.lua	93	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/capture/physical_context.lua	94	equivalent-recorded	statement	assert(active, "Physical context owner was revoked during formatting")	do end
 {metrics}/src/macos/engine/capture/physical_context.lua	94	equivalent-recorded	string	"Physical context owner was revoked during formatting"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	18	survived	condition	left.page ~= right.page	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	18	survived	return	left.page < right.page	nil
+{metrics}/src/macos/engine/capture/physical_delivery.lua	18	killed-by-later-test	condition	left.page ~= right.page	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	18	killed-by-later-test	return	left.page < right.page	nil
 {metrics}/src/macos/engine/capture/physical_delivery.lua	18	equivalent-recorded	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	18	survived	comparison	<	>=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	19	survived	condition	left.usage ~= right.usage	true
-{metrics}/src/macos/engine/capture/physical_delivery.lua	19	survived	condition	left.usage ~= right.usage	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	18	killed-by-later-test	comparison	<	>=
+{metrics}/src/macos/engine/capture/physical_delivery.lua	19	killed-by-later-test	condition	left.usage ~= right.usage	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	19	killed-by-later-test	condition	left.usage ~= right.usage	false
 {metrics}/src/macos/engine/capture/physical_delivery.lua	19	equivalent-recorded	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	20	survived	condition	left.keyboard_type ~= right.keyboard_type	true
-{metrics}/src/macos/engine/capture/physical_delivery.lua	20	survived	condition	left.keyboard_type ~= right.keyboard_type	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	20	survived	comparison	~=	==
-{metrics}/src/macos/engine/capture/physical_delivery.lua	20	survived	return	left.keyboard_type < right.keyboard_type	nil
+{metrics}/src/macos/engine/capture/physical_delivery.lua	20	killed-by-later-test	condition	left.keyboard_type ~= right.keyboard_type	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	20	killed-by-later-test	condition	left.keyboard_type ~= right.keyboard_type	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	20	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/capture/physical_delivery.lua	20	killed-by-later-test	return	left.keyboard_type < right.keyboard_type	nil
 {metrics}/src/macos/engine/capture/physical_delivery.lua	20	equivalent-recorded	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	20	survived	comparison	<	>=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	21	survived	return	left.reason < right.reason	nil
-{metrics}/src/macos/engine/capture/physical_delivery.lua	21	survived	comparison	<	<=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	21	survived	comparison	<	>=
-{metrics}/src/macos/engine/capture/physical_delivery.lua	37	survived	string	"Missing physical delivery callback: "	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	41	survived	string	"Invalid physical baseline observer"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	44	survived	string	"Invalid physical batch limit"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	50	survived	statement	assert(type(dependencies.holds) == "table", "Invalid physical hold capability")	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	50	survived	string	"Invalid physical hold capability"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	59	survived	statement	assert(type(dependencies.media) == "table", "Invalid semantic media capability")	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	59	survived	string	"Invalid semantic media capability"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	73	survived	string	"k"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	20	killed-by-later-test	comparison	<	>=
+{metrics}/src/macos/engine/capture/physical_delivery.lua	21	killed-by-later-test	return	left.reason < right.reason	nil
+{metrics}/src/macos/engine/capture/physical_delivery.lua	21	killed-by-later-test	comparison	<	<=
+{metrics}/src/macos/engine/capture/physical_delivery.lua	21	killed-by-later-test	comparison	<	>=
+{metrics}/src/macos/engine/capture/physical_delivery.lua	37	killed-by-later-test	string	"Missing physical delivery callback: "	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	41	killed-by-later-test	string	"Invalid physical baseline observer"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	44	killed-by-later-test	string	"Invalid physical batch limit"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	50	killed-by-later-test	statement	assert(type(dependencies.holds) == "table", "Invalid physical hold capability")	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	50	killed-by-later-test	string	"Invalid physical hold capability"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	59	killed-by-later-test	statement	assert(type(dependencies.media) == "table", "Invalid semantic media capability")	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	59	killed-by-later-test	string	"Invalid semantic media capability"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	73	killed-by-later-test	string	"k"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	77	equivalent-recorded	condition	observation == record	true
-{metrics}/src/macos/engine/capture/physical_delivery.lua	83	survived	condition	observation	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	84	survived	assignment	observation.cancelled = true	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	84	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	85	survived	statement	retire_observation(observation)	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	100	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_delivery.lua	83	killed-by-later-test	condition	observation	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	84	killed-by-later-test	assignment	observation.cancelled = true	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	84	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	85	killed-by-later-test	statement	retire_observation(observation)	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	100	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	102	equivalent-recorded	number	1	2
-{metrics}/src/macos/engine/capture/physical_delivery.lua	106	survived	condition	not called or accepted ~= true or observation ~= record\n\t\t\tor state ~= "active" and state ~= "delivering" or record.cancelled	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	106	survived	logic	or	and
-{metrics}/src/macos/engine/capture/physical_delivery.lua	106	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_delivery.lua	106	killed-by-later-test	condition	not called or accepted ~= true or observation ~= record\n\t\t\tor state ~= "active" and state ~= "delivering" or record.cancelled	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	106	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/capture/physical_delivery.lua	106	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	107	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	107	equivalent-recorded	logic	or	and
-{metrics}/src/macos/engine/capture/physical_delivery.lua	108	survived	assignment	record.cancelled = true	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	108	survived	boolean	true	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	109	survived	statement	retire_observation(record)	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	108	killed-by-later-test	assignment	record.cancelled = true	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	108	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	109	killed-by-later-test	statement	retire_observation(record)	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	119	equivalent-recorded	condition	type(token) ~= "table"	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	119	survived	boolean	false	true
-{metrics}/src/macos/engine/capture/physical_delivery.lua	122	survived	condition	not record or not rawequal(record.token, token)	false
-{metrics}/src/macos/engine/capture/physical_delivery.lua	122	survived	logic	or	and
+{metrics}/src/macos/engine/capture/physical_delivery.lua	119	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	122	killed-by-later-test	condition	not record or not rawequal(record.token, token)	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	122	killed-by-later-test	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	129	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	129	equivalent-recorded	logic	or	and
-{metrics}/src/macos/engine/capture/physical_delivery.lua	131	survived	condition	observation ~= record or record.cancelled or record.completed or state ~= "active"	false
+{metrics}/src/macos/engine/capture/physical_delivery.lua	131	killed-by-later-test	condition	observation ~= record or record.cancelled or record.completed or state ~= "active"	false
 {metrics}/src/macos/engine/capture/physical_delivery.lua	131	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	131	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_delivery.lua	131	equivalent-recorded	logic	or	and
-{metrics}/src/macos/engine/capture/physical_delivery.lua	142	survived	condition	not checked or still_current ~= true	true
-{metrics}/src/macos/engine/capture/physical_delivery.lua	142	survived	negation	not	
+{metrics}/src/macos/engine/capture/physical_delivery.lua	142	killed-by-later-test	condition	not checked or still_current ~= true	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	142	killed-by-later-test	negation	not	
 {metrics}/src/macos/engine/capture/physical_delivery.lua	165	equivalent-recorded	statement	revoke_observation()	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	166	equivalent-recorded	string	"stopped"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	185	survived	string	"Physical receiver cannot reopen"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	189	survived	string	"Invalid physical opening envelope"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	207	survived	statement	assert(state == "baselining", "Physical baseline is not pending")	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	207	survived	string	"Physical baseline is not pending"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	210	survived	string	"Physical capture ownership changed or ended"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	185	killed-by-later-test	string	"Physical receiver cannot reopen"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	189	killed-by-later-test	string	"Invalid physical opening envelope"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	207	killed-by-later-test	statement	assert(state == "baselining", "Physical baseline is not pending")	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	207	killed-by-later-test	string	"Physical baseline is not pending"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	210	killed-by-later-test	string	"Physical capture ownership changed or ended"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	217	equivalent-recorded	logic	and	or
-{metrics}/src/macos/engine/capture/physical_delivery.lua	217	survived	string	"Physical baseline completion was revoked"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	218	survived	string	"Physical baseline observer refused completion"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	217	killed-by-later-test	string	"Physical baseline completion was revoked"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	218	killed-by-later-test	string	"Physical baseline observer refused completion"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	224	equivalent-recorded	string	"failed"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	224	survived	number	0	1
+{metrics}/src/macos/engine/capture/physical_delivery.lua	224	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/capture/physical_delivery.lua	234	equivalent-recorded	statement	revoke_observation()	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	235	equivalent-recorded	string	"failed"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	256	survived	statement	assert(type(row) == "table", "Missing physical record")	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	256	survived	string	"Missing physical record"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	261	survived	statement	decimal(row.timestamp, false)	do end
-{metrics}/src/macos/engine/capture/physical_delivery.lua	261	survived	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	256	killed-by-later-test	statement	assert(type(row) == "table", "Missing physical record")	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	256	killed-by-later-test	string	"Missing physical record"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	261	killed-by-later-test	statement	decimal(row.timestamp, false)	do end
+{metrics}/src/macos/engine/capture/physical_delivery.lua	261	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/capture/physical_delivery.lua	268	equivalent-recorded	condition	transition == "press"	true
 {metrics}/src/macos/engine/capture/physical_delivery.lua	270	equivalent-recorded	condition	request	true
 {metrics}/src/macos/engine/capture/physical_delivery.lua	279	equivalent-recorded	logic	and	or
 {metrics}/src/macos/engine/capture/physical_delivery.lua	289	equivalent-recorded	statement	assert(state == "delivering" and ownership == owner, "Physical delivery was revoked")	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	289	equivalent-recorded	logic	and	or
-{metrics}/src/macos/engine/capture/physical_delivery.lua	291	survived	string	"^media%.[a-z][a-z_]+$"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	291	killed-by-later-test	string	"^media%.[a-z][a-z_]+$"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	294	equivalent-recorded	statement	assert(state == "delivering" and ownership == owner, "Physical delivery was revoked")	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	294	equivalent-recorded	logic	and	or
 {metrics}/src/macos/engine/capture/physical_delivery.lua	294	equivalent-recorded	string	"Physical delivery was revoked"	""
@@ -798,7 +766,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/physical_delivery.lua	358	equivalent-recorded	statement	assert(state == "delivering" and ownership == owner, "Physical delivery was revoked")	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	358	equivalent-recorded	logic	and	or
 {metrics}/src/macos/engine/capture/physical_delivery.lua	358	equivalent-recorded	string	"Physical delivery was revoked"	""
-{metrics}/src/macos/engine/capture/physical_delivery.lua	360	survived	string	":"	""
+{metrics}/src/macos/engine/capture/physical_delivery.lua	360	killed-by-later-test	string	":"	""
 {metrics}/src/macos/engine/capture/physical_delivery.lua	372	equivalent-recorded	statement	revoke_observation()	do end
 {metrics}/src/macos/engine/capture/physical_delivery.lua	373	equivalent-recorded	string	"failed"	""
 {metrics}/src/macos/engine/capture/physical_history_session.lua	19	survived	string	"Missing native history port: "	""

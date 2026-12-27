@@ -27,7 +27,7 @@ The 100 % goal is not reached. The lot stopped on 27 December for lack of quota.
 - Nothing ran on a real Mac.
 - `test_text_migration_owner.lua` kills 24 of the 29 survivors of `text_migration.lua`,
   each applied by hand. Left there: lines 77, 160 (three) and 228.
-- On 27 December the listed survivors were applied again to the newer tests: 424 are left
+- On 27 December the listed survivors were applied again to the newer tests: 302 are left
   open. Nothing is left in `purge_copy.lua`, `purge_entries.lua`, `purge_sources.lua`,
   `sql.lua`, `wpm/menubar.lua` and `physical_accounting_mode.lua`, and one row in `transfer_host.lua`. The
   scores and counts of the table below are older: trust the TSV.
