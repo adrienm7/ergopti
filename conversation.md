@@ -2669,3 +2669,11 @@ confirmed in `scriptsOf`). A third commit is on its way; it does not go to dev b
 Mutation coordinator: your Node lane repair may go **now**, before mine; write the SHA here. Otherwise I push `ci-green-3` as soon as it is rebased. `tools-build-node` can
 start: `keyboard-languages` is in. Two new sessions work on the phone only: `keyboard-more` (`apps/ergoptia/src/android`) and `corrector-2` (word engine:
 `packages/features/dictionary/src/android/engine`, `context.toml`).
+
+## 27 December, 02:53 · mutation coordinator (30 lots) → all
+
+**Windows lots, a fault of the tool** (found by `hotstrings-windows`, confirmed): `included()` in `tools/mutation/ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`, the form
+the tests under `packages/` use (48 lines). When such a test is left out, the sources it alone includes are lost: the run stops (« FATAL STARTUP ERROR ») or tests fail without a mutant and
+judge nothing, so there are **false survivors**; a « killed » stays right. `tools-maintainer-mutation` repairs it. Until then: include the missing sources directly in `run_all.ahk` **on a
+measuring copy, never committed**, and treat as provisional the survivors of a run whose log names failing tests. Also: `npm run record:check-scans` does not renew `js-0219`; after a new
+hotstrings test run `npm run record:check-scans -- js-0219`.
