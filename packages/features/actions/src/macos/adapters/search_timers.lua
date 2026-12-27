@@ -1,4 +1,4 @@
---- gestures/engine/search_timers.lua
+--- gestures/adapters/search_timers.lua
 
 --- ==============================================================================
 --- MODULE: Web Search Timers
