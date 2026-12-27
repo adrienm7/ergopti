@@ -25,7 +25,7 @@ public final class WordEngine {
 	}
 
 	private struct Costs {
-		let neighbour, brushed, doubled, swapped, missing, other, unfinished, apostrophe, touchSquare: Int
+		let neighbour, brushed, doubled, swapped, spaceHit, missing, other, unfinished, apostrophe, touchSquare: Int
 		/// A sound written another way, and a name nobody listed typed for one that is.
 		let sound, name: Int
 		/// What two mistakes cost besides each of them, before the next word is known and after.
@@ -37,6 +37,7 @@ public final class WordEngine {
 			brushed = try cost("brushed")
 			doubled = try cost("doubled")
 			swapped = try cost("swapped")
+			spaceHit = try cost("space_hit")
 			missing = try cost("missing")
 			other = try cost("other")
 			unfinished = try cost("unfinished")
@@ -128,8 +129,8 @@ public final class WordEngine {
 	private let sentence, form, ending: Shares
 	/// The most the second word after says.
 	private let maxBeyond: Int
-	/// What stands before an apostrophe as a word of its own, in every language words are offered in.
-	private let elisions: Set<Units>
+	/// How every language words are offered in uses an apostrophe and a dot.
+	private let signs: Context.Signs
 	/// How many of the most frequent ends of a word are compared in their context.
 	private let compared: Int
 
@@ -183,7 +184,7 @@ public final class WordEngine {
 		ending = try Shares(rules, "ending")
 		compared = try rules.number("suggestion.compared")
 		maxBeyond = try rules.number("shares.max_beyond")
-		elisions = try languages.reduce(into: []) { try $0.formUnion(rules.elisions($1.language)) }
+		signs = try rules.signs(languages.map(\.language))
 		costs = try Costs(rules)
 		step = try rules.number("ranking.fallback_cost")
 		detected = try rules.number("detection.words")
@@ -834,8 +835,8 @@ public final class WordEngine {
 		return made(best.shown, kind)
 	}
 
-	/// The one word that a space cut in two (« bon jour », « impor tant »), or nil: it takes the place of the word typed
-	/// and of the one before it. To ask only when a space alone parts them: a dash is there on purpose.
+	/// The one word that a space cut in two (« bon jour », « impor tant »), or stands in for a letter just above the space
+	/// bar (« pou oir » is « pouvoir »), or nil: it takes the place of the word typed and of the one before it. To ask only when a space alone parts them: a dash is there on purpose.
 	/// - Parameters:
 	///   - context: The word just typed, after the one it may belong to.
 	///   - next: As `correct` is told it.
@@ -845,7 +846,6 @@ public final class WordEngine {
 			!end.contains(Letters.apostrophe), !start.contains(Letters.apostrophe), start.count + end.count >= minLengthJoined,
 			![start, end].contains(where: { user.isKept($0) || isOwn($0) || names.contains($0) })
 		else { return nil }
-		let whole = start + end
 		let before = context.ofPrevious
 		let learnedAfter = user.after(before.second)
 		// The two words in the language that says the most for them.
@@ -855,11 +855,20 @@ public final class WordEngine {
 			let second = vocabulary.place(of: end).map { score(after(place, before, start), $0) } ?? strangerScore(end)
 			return first + second - WordEngine.certainScore
 		}.max()!
+		let costHit = isListed(start) ? costs.spaceHit : costs.neighbour
 		var best: (shown: Units, gained: Int)?
 		for vocabulary in languages {
-			guard let joined = vocabulary.place(of: whole), !vocabulary.isOnlyName(whole) else { continue }
-			let gained = score(judged(vocabulary, before, learnedAfter, next: next, countsUse: false), joined) - apart
-			if gained >= marginJoined[vocabulary, strength], gained > best?.gained ?? 0 { best = (vocabulary.shown(joined), gained) }
+			let place = judged(vocabulary, before, learnedAfter, next: next, countsUse: false)
+			/// Whether the two words are one in this language, which becomes the best one if it says more.
+			func compare(_ whole: Units, _ cost: Int) -> Bool {
+				guard let joined = vocabulary.place(of: whole), !vocabulary.isOnlyName(whole) else { return false }
+				let gained = score(place, joined) - cost - apart
+				guard gained >= marginJoined[vocabulary, strength] else { return false }
+				if gained > best?.gained ?? 0 { best = (vocabulary.shown(joined), gained) }
+				return true
+			}
+			if compare(start + end, 0) { continue }
+			for missed in neighbours.around(WordEngine.space[0]) { _ = compare(start + [missed] + end, costHit) }
 		}
 		return best.map { Correction(text: WordEngine.text($0.shown), kind: .join) }
 	}
@@ -869,6 +878,7 @@ public final class WordEngine {
 	/// The signs that end a word, which is then seldom cut short.
 	private static let ends = Set(".,;:!?…)»\"".utf16)
 	private static let straightApostrophe: UInt16 = 0x27
+	private static let dot: UInt16 = 0x2E
 
 	private static func isApostrophe(_ c: UInt16) -> Bool { c == straightApostrophe || c == Letters.apostrophe }
 
@@ -882,7 +892,7 @@ public final class WordEngine {
 	}
 
 	private func context(_ text: some Sequence<UInt16>) -> Context {
-		Context(before: String(decoding: Units(text), as: UTF16.self), elisions: elisions, letters: letters)
+		Context(before: String(decoding: Units(text), as: UTF16.self), signs: signs, letters: letters)
 	}
 
 	/// Where the sign that may stand in the place of a letter is: the only character that is no letter, or an apostrophe
@@ -915,6 +925,8 @@ public final class WordEngine {
 		if at == token.count - 1, WordEngine.ends.contains(sign) {
 			guard let left = letters.toLower(context(text.dropLast()).typed), !left.isEmpty, !knows(left) else { return nil }
 		}
+		// « M. », « J. »: a letter and its dot are an initial.
+		if token.count == 2, token[1] == WordEngine.dot { return nil }
 		// « :s » is a smiley, and « ;e » says nothing before the word after it.
 		let isAlone = next == nil || next == Context.start || next == Context.break
 		if token.count < minLengthAccent, isAlone { return nil }
@@ -922,7 +934,7 @@ public final class WordEngine {
 		let written: Shape = token.count > 2 && letters.shape(token) == .upper ? .upper : .lower
 		let plain = neighbours.plain(sign)
 		var contest = Contest()
-		for letter in neighbours.around(sign) where WordEngine.isWritten(letter) {
+		for letter in neighbours.around(sign) where WordEngine.isWritten(letter) && !(at == 0 && WordEngine.isApostrophe(letter)) {
 			let mended = token[..<at] + letters.write([letter], written) + token[(at + 1)...]
 			compareMended(text[..<start], Units(mended), next, cost(plain, letter, touches?[at]), &contest)
 		}

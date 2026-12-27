@@ -48,6 +48,29 @@ final class SentenceTests: XCTestCase {
 		typed("bon-jour ", "bon-jour ", typist)
 	}
 
+	/// The space bar takes a letter of the row above it, of which the keyboard tells the place.
+	func testASpaceHitForALetterIsThatLetter() throws {
+		let words = try Fixtures.words()
+		let space: UInt16 = 0x20
+		words.place(
+			"wxcvbn".utf16.enumerated().map {
+				.init(letter: $0.element, left: Float($0.offset) + 1, top: 2, width: 1, height: 1)
+			} + [.init(letter: space, left: 3, top: 3, width: 4, height: 1)])
+		let typist = Typist(
+			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()), words: words,
+			target: field)
+		typed("sans pou oir dire ", "sans pouvoir dire ", typist)
+		// A first part that is a word asks for more proof.
+		typed("la ille est ", "la ille est ", typist)
+	}
+
+	func testADotThatShortensEndsNoSentence() throws {
+		let words = try Fixtures.words()
+		XCTAssertFalse(words.startsSentence("des pommes, etc. "))
+		XCTAssertFalse(words.startsSentence("voir p. ex. "))
+		XCTAssertTrue(words.startsSentence("le film. "))
+	}
+
 	/// Backspace parts the two words again: they stay two from then on, the next time the keyboard opens too.
 	func testTwoWordsGivenBackStayTwo() throws {
 		let words = try Fixtures.words()
