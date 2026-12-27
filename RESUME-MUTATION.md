@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:53 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:56 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -58,6 +58,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Purge texts (common, `fr.json`): none says every copy is erased, but `maintenance_confirm_purge` and `maintenance_purge_done` suggest it. Proposed, waiting for the maintainer: add to the confirmation « Les fichiers exportés et les copies laissées dans un ancien dossier ne sont pas effacés. » (21 languages).
 - At each integration that removes a lot page and its TSV: `npm run -s test:code-quality-ratchet` on the whole tree (`dead_export` reads the TSV words).
 - `keyboard-macos-adapters`: the second reading of its equivalents finds real bugs (re-entrance of the lease controller); wait for its final SHA. `actions-workflows-windows` pushed `bc99f4c987` (four fixes), five files left to measure. `web-imports-palette` 96.1 %, 275 survivors under way. `web-layout-editor` measuring. `tools-build-python-b` 99.99 %, last push under way.
+- `gestures-macos` pushed `ab4e866120`; three files at 100 % with equivalents checked, the rest running.
+- **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 
 ## Branches
 
@@ -65,11 +67,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 00:52 | 56 | `1d52aa6956` | test(actions): cycle windows whatever their stacking |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 01:25 | 46 | `69643ed19b` | test(actions): pixel captures overtaken within one call |
-| `mutation/actions-workflows-lua-tests` | 27/12 01:25 | 72 | `b1f54ba2d6` | fix(actions): never open a file URI holding a raw control byte on macOS and Linux |
+| `mutation/actions-workflows-lua-tests` | 27/12 01:50 | 73 | `1009202b14` | docs(tests): record the state of the actions and workflows mutation lot |
 | `mutation/actions-workflows-windows-tests` | 27/12 01:23 | 54 | `bc99f4c987` | test(actions): keep loop values out of a port stub and derive the product name |
+| `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 01:21 | 35 | `df48003e95` | docs(mutation): bring the gestures-linux page up to date |
-| `mutation/gestures-macos-tests` | 27/12 01:21 | 17 | `fde2f3a5d5` | test(gestures): kill the mutants the equivalence review refuted |
+| `mutation/gestures-linux-tests` | 27/12 01:42 | 36 | `ccf666aa41` | test(gestures): ignore an axis that is not a pointer coordinate |
+| `mutation/gestures-macos-tests` | 27/12 01:44 | 18 | `ab4e866120` | test(gestures): split a sticky timer block and cover recognizer guards |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 27/12 00:47 | 31 | `600525c8a3` | refactor(shortcuts): describe the workflow file dialogs in one table on Linux |
@@ -81,13 +84,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
 | `mutation/shortcuts-lua-tests` | 27/12 00:55 | 50 | `072d0b5bd0` | docs(shortcuts): bring the state of the mutation lot up to date |
-| `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
+| `mutation/shortcuts-macos-tests` | 27/12 01:22 | 45 | `341f383a38` | test(shortcuts): split the pause observer cases under the function limit |
 | `mutation/swift-end` | 27/12 01:29 | 128 | `a4ba31fe7a` | test(launcher): pin the session supervisor at the edges of its waits |
 | `mutation/tap-hold-windows-tests` | 27/12 01:09 | 51 | `5a9f289688` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-python-a-tests` | 27/12 01:48 | 53 | `0c7c43499b` | test(tools): refuse another claim or payload at the remap packaging sink |
 | `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
-| `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:39 | 60 | `cd625a8be2` | docs(repo): review the candidate equivalents of the web-imports-palette lot |
