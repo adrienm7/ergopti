@@ -29,7 +29,8 @@ const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
 const { APP, OUT, SERVICE, adb, shell, sleep, tap, until } = Phone;
-const { BARS_SINCE, barsOf, buttonsOf, covered, moved, placed, viewsOf, withControls } = Places;
+const { BARS_SINCE, barsOf, buttonsOf, covered, middle, moved, placed, viewsOf, withControls } =
+	Places;
 
 const SYSTEMS = path.join(OUT, 'systems');
 /** The sentence: a hotstring that ★ ends, words that a space ends, and a comma on the last rows. */
@@ -81,14 +82,11 @@ function look() {
 	return state?.shown && state.keys.length > 0 ? state : null;
 }
 
-const middle = ([left, top, right, bottom]) => ({
-	x: Math.round((left + right) / 2),
-	y: Math.round((top + bottom) / 2)
-});
-
 /** Types the sentence where the keys are now; the text of the field. */
 function type(state, pressed = PRESSED) {
 	ask('FIELD', 'clear');
+	// Emptied by its page, the field takes a new connection: a letter pressed at once would go to the former one
+	sleep(SETTLE_MS);
 	const places = new Map();
 	for (const sign of new Set(pressed)) {
 		const names = NAMES[sign] ?? [sign, `${sign.toUpperCase()} majuscule`];
