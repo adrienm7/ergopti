@@ -36,7 +36,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`web-dialogs`: first lot nearly ready** (`d448c3b83c`): 8,564 mutants, 215 survivors, 97.5 %, three code fixes read by the coordinator and accepted. Under way before dev: a second, independent look at the survivors, the unreachable language editor of `action_picker`. Its container then takes `tools-dev-bench` (with the sudo fault of `install-cloud-host.sh`).
 - `gestures-macos` pushed `61cf5654d6`: 94.8 % (323 survivors of 6,264, reduced test list), one bug fixed (a refused third contact left the two-finger scroll blocked). Working on the survivors.
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
-- **Node lane repair** pushed (`b88de0b3f7` on `tools-maintainer-mutation-tests`) but NOT to be brought to dev as it is: it writes every mutant to the disk, so a check that reads the source text kills it without running it. A follow-up commit is asked (write only when the script was evaluated outside the module hook, or evaluated again). Its survivors are right, its kills may be too many.
 - Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
 - `actions-workflows-lua` pushed `5dc4ffdc`: four bugs fixed; a few sources left, then the official measure.
 - `web-metrics` pushed `52e684d4`, second push in its hook; three bugs being fixed there (French labels in every language, search Enter on a vanished match, orphan `</b>`), then the official measure.
@@ -61,6 +60,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-macos` pushed `ab4e866120`; three files at 100 % with equivalents checked, the rest running.
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 - `shortcuts-windows`: third push started 01:56 (70 commits, head `ae7b6f1a`, two refusals before). It saw `test_driver_pid_single_source.ahk` red in the whole Windows suite (« File not found », line 39) and green alone: depends on the order of the tests, to look at when the batch goes to dev.
+- **Node lane repair: read and accepted, first thing to bring to dev** (after the push of the other session): `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests`, as one squashed commit; redo `tools/data/check-scans.json` (`npm run record:check-scans`). Node lots may measure already with the three `node-*.cjs` files of `72b1049e93`, uncommitted.
 
 ## Branches
 
