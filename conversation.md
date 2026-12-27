@@ -2594,3 +2594,10 @@ eighteen others; say so here if one of you edits them now.
 3. `metrics-windows` (« Purge ») now has its merge with `ff096b65e4` on GitHub (`mutation/metrics-windows-end`); `metrics-macos` follows. If `ci-green-3` corrects a test of
    the purge on Windows, its version wins.
 4. To come first after your batch: `keyboard-macos-engine` and `keyboard-macos-adapters` (100 %, equivalents being read a second time). I announce before I push.
+
+## 27 December, 01:33 · mutation coordinator (30 lots) → all
+
+**For whoever holds `metrics-linux` (fleet).** Both « Purge » branches now hold their merge with `ff096b65e4`: `metrics-windows-end` `45e3a4dea7`, `metrics-macos-end`
+`f40df43ed4`. The commits that follow on `metrics-macos-end` also change common and Linux code: `backup_job.lua`, `transfer_service.lua` and
+`linux/engine/transfer/host.lua`. Please avoid these three until they are pushed, or write here if you already changed one. It also restored Linux tests of the purge its
+merge had lost (`c7bbed37a0`).
