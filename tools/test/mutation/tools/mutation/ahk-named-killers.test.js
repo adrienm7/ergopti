@@ -61,7 +61,8 @@ function judgedAgain(namesKillers, rejudge) {
 		namesKillers,
 		select: () => ['a.ahk'],
 		hashOf: () => '1',
-		killStateOf: () => 'narrow'
+		// Asked of the file alone: a state is never taken for a file.
+		killStateOf: (file) => (file === 'a.ahk' ? 'narrow' : undefined)
 	};
 	const cache = { get: (id) => known[id.split(':')[3]] };
 	const todo = pending('windows', lane, mutants, cache, rejudge);
@@ -72,5 +73,6 @@ function judgedAgain(namesKillers, rejudge) {
 test('only the kills never confirmed are judged again on request', () => {
 	assert.deepEqual(judgedAgain(true, false), []);
 	assert.deepEqual(judgedAgain(true, true), ['2']);
+	assert.deepEqual(judgedAgain(true), [], 'unless asked, no kept kill is judged again');
 	assert.deepEqual(judgedAgain(undefined, true), [], 'a lane that names none keeps its verdicts');
 });
