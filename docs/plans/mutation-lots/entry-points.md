@@ -8,8 +8,8 @@ Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wi
 
 | Files                                                                                  | Score                                                               | Left                                     |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| `{apps.package}/src/linux/encryptor.lua`                                               | 95.1 % (137 of 144), before its last tests                          | measure again                            |
-| `encryptor_core.lua`                                                                   | 325 killed and 22 survived of 347 judged, before its last tests     | measure to the end                       |
+| `{apps.package}/src/linux/encryptor.lua`                                               | 100 % (144 of 144)                                                  | nothing                                  |
+| `encryptor_core.lua`                                                                   | 96.0 % (697 of 726), before its last three kills                    | 26 equivalents to list                   |
 | `{ergoptia.linux}/tap_hold/ui/{delay_prompts,home_row,remap_capability,user_file}.lua` | 100 %, against the tap-hold tests only                              | confirm with the lot configuration       |
 | `dance_rows.lua`, `keyboards_editor.lua`, `menu_tap_holds.lua` (Linux)                 | 99.2 %, 98.6 %, 96.6 %                                              | 18 equivalents to list (below)           |
 | `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua`               | no verdict after two hours with the lot configuration               | measuring against their own test folders |
@@ -65,28 +65,28 @@ demo extension's `menu.ahk`. **Left out as generated** (their header says so): `
 `startup_tray_projection.ahk`, `personal_info/defaults.lua`, `studio_ngrams_contract.lua`,
 `roi_policy_core.lua`.
 
-| File                                                    | Run    | Judged | Score | Survivors | No test reaches |
-| ------------------------------------------------------- | ------ | -----: | ----: | --------: | --------------: |
-| `{ergoptia.macos}/init.lua`                             | sample |    295 |   0 % |         0 |             295 |
-| `{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua`       | sample |     64 |  19 % |        52 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua`       | sample |    149 |  76 % |        36 |               0 |
-| `{apps.package}/src/linux/encryptor_core.lua`           | sample |     89 |  73 % |        24 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/dance_rows.lua`           | sample |     14 |   7 % |        13 |               0 |
-| `{apps.package}/src/linux/encryptor.lua`                | sample |     18 |  33 % |        12 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/delay_prompts.lua`        | sample |     12 |   0 % |        12 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/slot_picker.lua`          | sample |     17 |  71 % |         5 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua`        | sample |     14 |  71 % |         4 |               0 |
-| `{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua` | sample |      3 |   0 % |         3 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/dance_rows.lua`           | sample |      6 |  67 % |         2 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/keyboards_editor.lua`     | sample |      6 |  83 % |         1 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/home_row.lua`             | sample |      5 |  80 % |         1 |               0 |
-| `{ergoptia.macos}/core/fs/adapters/shared_file.lua`     | sample |      1 |   0 % |         1 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/remap_capability.lua`     | sample |      5 |  80 % |         1 |               0 |
-| `{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua`     | sample |     13 | 100 % |         0 |               0 |
-| `{ergoptia.macos}/core/fs/adapters/file_head.lua`       | sample |      1 | 100 % |         0 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/user_file.lua`            | sample |      2 | 100 % |         0 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/keyboards_editor.lua`     | sample |      8 | 100 % |         0 |               0 |
-| `{ergoptia.linux}/tap_hold/ui/home_row.lua`             | sample |      4 | 100 % |         0 |               0 |
+| File                                                    | Run                |  Judged | Score | Survivors | No test reaches |
+| ------------------------------------------------------- | ------------------ | ------: | ----: | --------: | --------------: |
+| `{ergoptia.macos}/init.lua`                             | sample             |     295 |   0 % |         0 |             295 |
+| `{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua`       | sample             |      64 |  19 % |        52 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua`       | sample             |     149 |  76 % |        36 |               0 |
+| `{apps.package}/src/linux/encryptor_core.lua`           | sample             |      89 |  73 % |        24 |               0 |
+| `{ergoptia.linux}/tap_hold/ui/dance_rows.lua`           | sample             |      14 |   7 % |        13 |               0 |
+| `{apps.package}/src/linux/encryptor.lua`                | 100 % (144 of 144) | nothing |
+| `{ergoptia.linux}/tap_hold/ui/delay_prompts.lua`        | sample             |      12 |   0 % |        12 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/slot_picker.lua`          | sample             |      17 |  71 % |         5 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua`        | sample             |      14 |  71 % |         4 |               0 |
+| `{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua` | sample             |       3 |   0 % |         3 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/dance_rows.lua`           | sample             |       6 |  67 % |         2 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/keyboards_editor.lua`     | sample             |       6 |  83 % |         1 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/home_row.lua`             | sample             |       5 |  80 % |         1 |               0 |
+| `{ergoptia.macos}/core/fs/adapters/shared_file.lua`     | sample             |       1 |   0 % |         1 |               0 |
+| `{ergoptia.linux}/tap_hold/ui/remap_capability.lua`     | sample             |       5 |  80 % |         1 |               0 |
+| `{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua`     | sample             |      13 | 100 % |         0 |               0 |
+| `{ergoptia.macos}/core/fs/adapters/file_head.lua`       | sample             |       1 | 100 % |         0 |               0 |
+| `{ergoptia.linux}/tap_hold/ui/user_file.lua`            | sample             |       2 | 100 % |         0 |               0 |
+| `{ergoptia.linux}/tap_hold/ui/keyboards_editor.lua`     | sample             |       8 | 100 % |         0 |               0 |
+| `{ergoptia.linux}/tap_hold/ui/home_row.lua`             | sample             |       4 | 100 % |         0 |               0 |
 
 Total: 726 judged, score 36.4 %, 167 survivors, 295 no test reaches, 0 not run.
 
