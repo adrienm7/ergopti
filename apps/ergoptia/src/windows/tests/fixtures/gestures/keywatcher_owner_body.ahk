@@ -289,7 +289,7 @@ _GKO_NativeRetry() {
 		Started := A_TickCount
 		while Editor.Value != Keys . "d" && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
-		_GKO_Require(Editor.Value == Keys . "d", "all observed native keys must pass through normally to the owned Edit")
+		_GKO_Require(Editor.Value == Keys . "d", "all observed native keys must pass through normally to the owned Edit, which holds « " . Editor.Value . " »")
 		_GKO_Released()
 	} finally {
 		SendLevel(PreviousLevel)
