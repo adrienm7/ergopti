@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:58 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:59 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -109,6 +109,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - For the third batch from `entry-points`: file name with a line break, `3cfd1b0396` then `73dc4a6b3a`, `18db6f9ffb` (Linux only; macOS and Windows read, not concerned).
 - **`actions-workflows-lua`: `887e3c001c` on GitHub, every shipped change read and accepted**, third batch (after `keyboard-linux`; adapt `editor_host.lua`).
 - `keyboard-windows`: `209769ed2d` on GitHub, final report to come. `shortcuts-macos` `2c750f438b`: 218 false equivalents found, removed, then measured again. `actions-macos-shortcuts`: 99.98 %, measured again.
+- `keyboard-linux-after`: broken extension manifest hiding every extension's shortcuts in the Linux menu, corrected, SHA to come (third batch).
+- `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
 
 ## Branches
 
@@ -145,7 +147,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
+| `mutation/tools-build-python-a-tests` | 27/12 03:45 | 64 | `d2006faf9f` | test(tools): record what the URL source check reads |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
