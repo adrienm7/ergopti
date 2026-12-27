@@ -230,3 +230,11 @@ Survivors and mutants not judged of the measured files (some killed since by the
 - `core/text/engine/toml/refusals.ahk` line 56: condition
 - `core/text/engine/utils.ahk` line 267: number
 - `core/text/engine/utils.ahk` line 268: comparison
+
+### Stopped on 27 December, 10:20 (Paris time)
+
+The numbers and the files left to measure are in `TODO.md`, under « Finish the mutation campaign ».
+To resume: a measuring copy of the branch, the tool of 56288bac93 without its `modules` folder, a
+private filter in `run.cjs` that keeps the mutants of `core-windows.survivors.tsv`, then
+`run.cjs tools/mutation/modules/core-windows.mutation.json --quick --workers=4 --mutant-budget=30
+--rejudge-unnamed --file=<source>`, one file at a time.

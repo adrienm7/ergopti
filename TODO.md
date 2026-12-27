@@ -33,7 +33,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `core-windows` (branch `mutation/core-windows-end`, open mutants only, measured before the newest
-      tests): 2,058 killed, 130 survived, 4 not run, 113 not judged within 30 s (93.9 % of those judged).
+      tests): 2,058 killed, 130 survived, 4 reached by no test, 113 not judged within 30 s (93.9 % of those judged).
       Many of the survivors are killed or listed since. Left to measure: `text/engine/json.ahk`,
       `reload/terminal_handoff.ahk`, `toml/document.ahk`, `file_system.ahk` and the four TOML files of the
       engine; 109 listed equivalents each name several mutants; then the closing run with
