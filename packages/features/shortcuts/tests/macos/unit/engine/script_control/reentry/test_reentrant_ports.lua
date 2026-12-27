@@ -119,6 +119,35 @@ helpers.describe("script control: reentrant and faulty ports", function()
 		end)
 	end)
 
+	helpers.it("grants no commit when the fence it asked for is refused after all", function()
+		Desk.run(function(desk)
+			desk.start()
+			desk.enabled = false
+			local records = observe(desk)
+			desk.defer_idle = true
+			local input = package.loaded["platform.input.synthetic_input"]
+			local acquire = input.acquire_admission_fence
+			local notifications = package.loaded["core.ui.engine.notifications"]
+			local notify = notifications.notify
+			input.acquire_admission_fence = function(owner)
+				input.acquire_admission_fence = acquire
+				-- The drain delivered again pauses, its announcement raises, and
+				-- the first acquisition then answers no fence.
+				notifications.notify = function()
+					notifications.notify = notify
+					error("notification center exploded", 0)
+				end
+				helpers.assert_eq(pcall(desk.idle[1]), false)
+				return nil
+			end
+			desk.sc.pause_all()
+			desk.idle[1]()
+			helpers.assert_eq(desk.sc.is_paused(), true)
+			helpers.assert_eq(records[#records].stage, "incomplete")
+			helpers.assert_eq(records[#records].complete, false)
+		end)
+	end)
+
 	helpers.it("registers an owner whose pause resumes the driver", function()
 		Desk.run(function(desk)
 			desk.start()
