@@ -198,7 +198,7 @@ runs:
         test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
         git init "$ERGOPTI_OLLAMA_SOURCE"
         git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
-        git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
+        bash tools/ci/runner/retry-network.sh git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
         test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"

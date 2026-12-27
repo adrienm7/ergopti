@@ -165,7 +165,7 @@ final class Known {
 			among(Shared.Settings.COUNTS_VALUES[i]),
 			Shared.Settings.COUNTS_ID[i]
 		);
-		put(YES, "whole", "captures", Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
+		put(YES, "whole", "captures", Names.CONTACTS, Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
@@ -192,8 +192,8 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
-		put(number(0, 35), "gap*");
-		put(number(0, 150), "apart*");
+		put(number(0, 35), "gap*", "gap" + Lying.END + "*");
+		put(number(0, 150), "apart*", "apart" + Lying.END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));

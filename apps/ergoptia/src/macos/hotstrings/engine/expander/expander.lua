@@ -30,6 +30,7 @@ local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
+local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -1293,6 +1294,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 		})
 	end
 	if over then injection.erase = over_erase + (is_ignored and char_len or 0) end
+	local space = MagicKeySpace.extend(_state, injection, m, active_buffer)
 
 	local replaced = M.perform_text_replacement(
 		injection.erase,
@@ -1306,7 +1308,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 			_state.buffer = active_buffer:sub(1, tstart_byte - 1) .. injection.buffer_suffix
 			if _state.llm_context_text ~= nil then
 				if m.plain_repl == m.repl then
-					LlmContext.replace_tail(_state, over and over_erase + char_len or trig_len, repl_text)
+					LlmContext.replace_tail(_state, over and over_erase + char_len or trig_len, repl_text .. space)
 				else LlmContext.reset(_state) end
 			end
 			forget_buffer_after_keys(m)
@@ -1326,6 +1328,7 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 	-- The auto path's plan types the replacement alone: no terminator follows it.
 	remember_undo(m.plain_repl == m.repl, typed, injection.text, nil, is_private,
 		event_prefix == "" and is_ignored ~= true, buffer_before, boundary_before)
+	if space ~= "" then MagicKeySpace.note(_state) end
 
 	-- Private mappings carry PII sourced from personal_info.toml (phone, SSN,
 	-- IBAN). keystats.log_hotstring writes trigger + replacement verbatim into
@@ -1467,6 +1470,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 			})
 		end
 		if over then injection.erase = over_erase + (is_ignored and char_len or 0) end
+		local space = MagicKeySpace.extend(_state, injection, m, chars)
 		local to_type, replay_tail, replay_spec = injection.text, injection.tail, injection.replay
 		local is_final = injection.final_result
 		local matched_buffer = _state.buffer
@@ -1527,6 +1531,7 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 		local replayed = replay_tail and chars or nil
 		remember_undo(m.plain_repl == m.repl, typed_trigger, to_type .. (replayed or ""), replayed,
 			is_private, is_ignored ~= true, buffer_before, boundary_before)
+		if space ~= "" then MagicKeySpace.note(_state) end
 
 		-- Same privacy contract as try_auto_expand: a private mapping's trigger
 		-- and replacement are both secrets and must reach neither the keystats
@@ -1694,6 +1699,15 @@ function M.try_dictionary_correction(correction, chars, char_len)
 		buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
+end
+
+--- Lets the character typed right after the space of a magic-key expansion decide
+--- it (hotstrings/engine/matcher/magic_key_space.lua).
+--- @param chars string The character, the end of the buffer.
+--- @return boolean consumed
+function M.decide_magic_key_space(chars)
+	if not require_state("decide_magic_key_space") then return false end
+	return MagicKeySpace.typed(_state, M.perform_text_replacement, chars)
 end
 
 --- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)

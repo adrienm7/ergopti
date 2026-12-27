@@ -58,7 +58,7 @@ or the cursor position, which the ones of macOS cannot.
 
 Turn them off or delete them once you have checked the import, or both could answer.
 Keep them if you also use them on an iPhone or an iPad: Ergoptia has no version for
-phones.
+either.
 
 ## When are those of macOS enough?
 

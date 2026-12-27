@@ -25,6 +25,7 @@ const HOST_PREREQUISITES = Object.freeze([
 	'pwsh',
 	'python',
 	'python3',
+	'sqlite3',
 	'symlink',
 	'xmllint'
 ]);

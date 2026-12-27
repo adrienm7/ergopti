@@ -72,7 +72,8 @@ sx = "SX ➜ SK"
 # =======================================
 
 [[assign_arrow_equal_left]]
-" = $" = { output = " <= ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
+" =$" = { output = " <= ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
+"=$" = { output = " <= ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
 
 
 
@@ -85,8 +86,8 @@ sx = "SX ➜ SK"
 # ========================================
 
 [[assign_arrow_equal_right]]
-" $ = " = { output = " => ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
-"$ = " = { output = " => ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
+" $=" = { output = " => ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
+"$=" = { output = " => ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
 
 
 
@@ -581,7 +582,8 @@ sx = "SX ➜ SK"
 # ==========================
 
 [[left_arrow]]
-" = +" = { output = " ➜ ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
+" =+" = { output = " ➜ ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
+"=+" = { output = " ➜ ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
 
 
 

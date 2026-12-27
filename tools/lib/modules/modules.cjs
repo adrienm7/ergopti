@@ -61,7 +61,7 @@ const DECLARED_PLATFORMS = Object.freeze(['windows', 'macos', 'linux', 'web']);
  * Every platform a module may hold code for. The phone keyboard takes few modules, so only
  * those that run on Android name it in their module.json.
  */
-const PLATFORMS = Object.freeze([...DECLARED_PLATFORMS, 'android']);
+const PLATFORMS = Object.freeze([...DECLARED_PLATFORMS, 'android', 'ios']);
 
 // ---------------------------------------------------------------------------
 // Schema subset validator

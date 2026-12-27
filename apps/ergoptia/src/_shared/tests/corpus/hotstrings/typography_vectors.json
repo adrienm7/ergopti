@@ -300,6 +300,11 @@
 			"screen": "git commit -m \"fix: l'x\" fin"
 		},
 		{
+			"name": "a command option and several spaces",
+			"typed": "git commit -m  \"fix: l'x\" et run --msg   \"l'y\"",
+			"screen": "git commit -m  \"fix: l'x\" et run --msg   \"l'y\""
+		},
+		{
 			"name": "a formula",
 			"typed": "=SI(A1=\"x\" ; \"oui\" ; \"non\")",
 			"screen": "=SI(A1=\"x\" ; \"oui\" ; \"non\")"

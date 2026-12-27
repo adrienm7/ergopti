@@ -113,6 +113,30 @@ Test("delimiter edits: a table written on one line stays on one line (terminator
 
 
 
+; The list of a user may hold rows that are no delimiter: they stay where they are.
+_HTRE_OddRows() {
+	Source := 'hotstrings.terminators = [5, { char = "x" }, { key = 7 }]`n'
+	Added := _HTRE_Plan(Source, "mode", "add", "record", _HTRE_Record("two", "§"))
+	Rows := TOML_ParseDocument(Added.Content)["hotstrings"]["terminators"]
+	AssertEqual(4, Rows.Length)
+	AssertTrue(Rows[1] == 5 && Rows[2]["char"] == "x" && Rows[3]["key"] == 7 && Rows[4]["key"] == "two")
+}
+Test("delimiter edits: rows that are no delimiter are kept (terminator-record-edits)", _HTRE_OddRows)
+
+; A file whose last line is not ended: what is put after it starts its own line.
+_HTRE_UnendedLine() {
+	Source := "[hotstrings]`nterminators = []`n[hotstrings.terminator_states]`n# of the states`none = true`n[other]`nkept = 1"
+	Plan := _HTRE_Plan(Source, "mode", "add", "record", _HTRE_Record("two", "§"))
+	AssertExact("kept = 1`n# of the states`n", SubStr(Plan.Content, InStr(Plan.Content, "kept")))
+	Inline := _HTRE_Plan("hotstrings = { terminators = [] }", "mode", "add", "record", _HTRE_Record("two", "§"))
+	AssertExact("`n", SubStr(Inline.Content, -1))
+}
+Test("delimiter edits: a last line without an end keeps its own line (terminator-record-edits)", _HTRE_UnendedLine)
+
+
+
+
+
 ; ==================================
 ; ==================================
 ; ======= 2/ What is refused =======
@@ -129,14 +153,19 @@ _HTRE_WrongRequests() {
 	Refuses("ValueError", "namespace is not a table", "hotstrings = 5`n", "mode", "add", "record", Good)
 	Refuses("ValueError", "list is not an array", "hotstrings.terminators = 5`n", "mode", "add", "record", Good)
 	Refuses("TypeError", "requires a record", One, "mode", "add")
+	Refuses("TypeError", "requires a record", One, "mode", "add", "record", "§")
 	Refuses("TypeError", "nonempty preferred key", One, "mode", "add", "record", Map("char", "§"))
+	Refuses("TypeError", "nonempty preferred key", One, "mode", "add", "record", _HTRE_Record(5, "§"))
 	Refuses("TypeError", "nonempty preferred key", One, "mode", "add", "record", _HTRE_Record("", "§"))
 	Refuses("ValueError", "addressable record and state", "hotstrings.terminator_states = 5`n", "mode", "add", "record", Good)
 	Refuses("TypeError", "keyed record", One, "mode", "upsert")
 	Refuses("TypeError", "keyed record", One, "mode", "upsert", "record", Map("char", "§"))
+	Refuses("ValueError", "violates the catalogue policy", One, "mode", "upsert", "record", Map("key", "one", "label", "New"))
 	Refuses("TypeError", "exact key", One, "mode", "remove")
+	Refuses("TypeError", "exact key", One, "mode", "remove", "key", 5)
 	Refuses("ValueError", "no admitted record owner", One, "mode", "remove", "key", "two")
 	Refuses("TypeError", "strict Boolean", One, "mode", "state", "enabled", 1)
+	Refuses("TypeError", "strict Boolean", One, "mode", "state", "key", "one")
 	for Enabled in ["1", 2, -1, 0.0]
 		Refuses("TypeError", "strict Boolean", One, "mode", "state", "key", "one", "enabled", Enabled)
 	Refuses("ValueError", "no admitted record owner", One, "mode", "state", "key", "two", "enabled", 1)
@@ -160,3 +189,12 @@ _HTRE_WrongRecords() {
 	AssertTrue(Off.Settings.Records[1].Enabled == false, "a change leaves a delimiter that is off as it is")
 }
 Test("delimiter edits: a character has one delimiter only (terminator-record-edits)", _HTRE_WrongRecords)
+
+; The written text is read again before it replaces the file.
+_HTRE_WrongImage() {
+	global _HTRE_ONE
+	Plan() => _EXP_Answer(() => _HTRE_Plan(_HTRE_ONE, "mode", "remove", "key", "one"))
+	AssertExact("ValueError: The terminator image changed a foreign semantic owner.",
+		_HUI_With([[_HotstringsTerminatorRecordImage, (*) => "[hotstrings]`nterminators = []`nother = 1`n"]], Plan))
+}
+Test("delimiter edits: a text that says something else is not written (terminator-record-edits)", _HTRE_WrongImage)

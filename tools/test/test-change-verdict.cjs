@@ -230,28 +230,27 @@ try {
 	fs.rmSync(journal, { recursive: true, force: true });
 }
 
-const baseRed = { gate: () => ({ failed: ['ahk-suite'], unknown: [] }), js: none, dispose() {} };
-const baseGreen = { gate: () => ({ failed: [], unknown: [] }), js: none, dispose() {} };
-const baseUnknown = {
-	gate: () => ({ failed: [], unknown: ['ahk-suite'] }),
-	js: none,
-	dispose() {}
+// A whole gate is judged by the failures its output names (test-gate-failures.cjs).
+const baseRed = { gate: (gate, info, names) => names, js: none, dispose() {} };
+const baseGreen = { gate: () => [], js: none, dispose() {} };
+const red = {
+	status: 1,
+	said: '1..1\nRUNNING 1/1 - a test\nnot ok 1 - a test — no\n# 0 passed, 1 failed.\n'
 };
-const red = { status: 1 };
 assert.equal(
 	classifyGateResult('ahk-suite', judgeRed('ahk-suite', {}, red, baseRed), true).kind,
 	'pre-existing',
-	'a gate red on the base and on head does not block'
+	'a failure red on the base and on head does not block'
 );
 assert.equal(
 	classifyGateResult('ahk-suite', judgeRed('ahk-suite', {}, red, baseGreen), true).kind,
 	'candidate-regression',
-	'a gate green on the base and red on head blocks'
+	'a failure the base does not have, or cannot say, blocks'
 );
 assert.equal(
-	classifyGateResult('ahk-suite', judgeRed('ahk-suite', {}, red, baseUnknown), true).kind,
+	classifyGateResult('ahk-suite', judgeRed('ahk-suite', {}, { status: 1 }, baseRed), true).kind,
 	'candidate-regression',
-	'a gate the base cannot run proves nothing and blocks'
+	'a red that names no failure blocks, whatever the base says'
 );
 
 // The Lua suites are judged file by file. The pre-push run of 2026-12-20 was

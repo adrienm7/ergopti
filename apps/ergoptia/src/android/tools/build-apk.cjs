@@ -17,6 +17,8 @@
  *    Android refuses to update the installed app.
  * 3. --test-key signs with a key made for this build alone, for the checks: the file
  *    is then named out/test.apk, so that it is never taken for the published one.
+ * 4. ANDROID_CARRY_WORDS=1 builds an app that carries its words, for a build by hand that
+ *    no release holds the words of (word-files.cjs).
  *
  * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
@@ -33,6 +35,7 @@ const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
+const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -65,8 +68,9 @@ function required(name, what) {
 	return process.env[name];
 }
 
-/** The absolute path of a tool found on PATH. */
+/** The absolute path of a tool found on PATH, or given with its path. */
 function tool(name) {
+	if (path.isAbsolute(name)) return name;
 	const found = (process.env.PATH || '')
 		.split(path.delimiter)
 		.map((folder) => path.join(folder, name))
@@ -171,6 +175,8 @@ function testKey() {
 /** The signing key of the published app. */
 function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
+	if (!wordFiles.carries())
+		required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
 	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 }
 
@@ -193,7 +199,9 @@ function main() {
 		...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 		...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
 		// The recent Android, since the packaged platform does not know the attributes added after it.
-		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
+		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc'],
+		// The numbers of the resources, which the bundle must keep: the classes hold them.
+		...['--output-text-symbols', 'out']
 	]);
 	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
 	const sources = [
@@ -223,4 +231,7 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME, run });
+module.exports = Object.freeze({
+	...{ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ releaseKey, run, testKey }
+});

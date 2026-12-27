@@ -104,7 +104,7 @@ done
 for label in "$CORE" "$VHID"; do
 	sudo launchctl print "system/$label" > /dev/null || { diagnose; fail "$label is not loaded after the install"; }
 done
-plutil -extract Label raw -o - "/Library/LaunchDaemons/$VHID.plist" | grep -qx "$VHID" || fail "the VirtualHIDDevice job has another label"
+grep -qx "$VHID" <<< "$(plutil -extract Label raw -o - "/Library/LaunchDaemons/$VHID.plist")" || fail "the VirtualHIDDevice job has another label"
 for journal in .runtime-install-journal .runtime-service-journal .runtime-vhid-service-journal; do
 	if sudo test -e "$PARENT/$journal"; then diagnose; fail "the transaction left its ledger $journal"; fi
 done

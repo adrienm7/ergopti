@@ -92,7 +92,7 @@ LanguageConflicts_ValidLanguages(Value) {
 	for Code in Value {
 		if !LanguageConflicts_Bit(Code) || Seen.Has(Code)
 			return false
-		Seen[Code] := true
+		Seen[Code] := Code
 	}
 	return true
 }
@@ -136,10 +136,10 @@ LanguageConflicts_Join(List, Separator) {
  * @param {VarRef} Unknown Set to the refused codes.
  * @returns {Array} The known codes.
  */
-LanguageConflicts_CheckTag(Conflicts, &Unknown := "") {
+LanguageConflicts_CheckTag(Conflicts, &Unknown?) {
 	Unknown := [], Known := []
 	if !(Conflicts is Array) {
-		if IsSet(Conflicts) && Conflicts != ""
+		if Conflicts != ""
 			Unknown.Push(String(Conflicts))
 		return Known
 	}
@@ -245,7 +245,7 @@ LanguageConflicts_Resolve(Section, Report := 0) {
 	DisabledSet := Map(), DisabledList := []
 	for Key in Disabled
 		if !DisabledSet.Has(Key)
-			DisabledSet[Key] := true, DisabledList.Push(Key)
+			DisabledSet[Key] := Key, DisabledList.Push(Key)
 	return Map("languages", LanguageConflicts_Sorted(Languages), "apps", AppsCopy,
 		"disabled", LanguageConflicts_Sorted(DisabledList), "disabled_set", DisabledSet)
 }
@@ -280,11 +280,9 @@ _LanguageConflicts_StoredKey(Settings, Platform, Key) {
  */
 LanguageConflicts_LanguagesFor(Settings, Platform, App) {
 	Key := _LanguageConflicts_AppKey(Platform, App)
-	if Key != "" {
-		Stored := _LanguageConflicts_StoredKey(Settings, Platform, Key)
-		if Stored != ""
-			return Map("languages", Settings["apps"][Stored], "overridden", true)
-	}
+	Stored := _LanguageConflicts_StoredKey(Settings, Platform, Key)
+	if Stored != ""
+		return Map("languages", Settings["apps"][Stored], "overridden", true)
 	return Map("languages", Settings["languages"], "overridden", false)
 }
 
@@ -398,7 +396,7 @@ LanguageConflicts_Publish(Section) {
 	ReportOnce(Path) {
 		if Reported.Has(Path)
 			return
-		Reported[Path] := true
+		Reported[Path] := Path
 		try LoggerWarn("Hotstrings", "{1} is not in its expected shape — read as its default.", Path)
 	}
 	_LC_Settings := LanguageConflicts_Resolve(Section, ReportOnce)
@@ -447,13 +445,11 @@ LanguageConflicts_SectionOfCache(Cache) {
 }
 
 /**
- * The executable of a window, lower case; "" when unreadable.
+ * The executable of a window, lower case; "" when unreadable, or without a window (0).
  * @param {Integer} Hwnd
  * @returns {String}
  */
 LanguageConflicts_WindowApp(Hwnd) {
-	if !Hwnd
-		return ""
 	try return StrLower(WinGetProcessName("ahk_id " . Hwnd))
 	return ""
 }

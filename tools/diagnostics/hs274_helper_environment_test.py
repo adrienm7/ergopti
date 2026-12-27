@@ -1,7 +1,6 @@
 # tools/diagnostics/hs274_helper_environment_test.py
-"""A retained helper must match both its archive bytes and the current sources."""
+"""A built helper must match both its archive bytes and the current sources."""
 
-import copy
 import hashlib
 import json
 from pathlib import Path
@@ -19,19 +18,17 @@ class HelperArtifactTests(unittest.TestCase):
             archive = root / "Ergoptia.app.zip"
             archive.write_bytes(b"verified helper archive")
             identity = {
+                "kind": "native-helper-package",
                 "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
                 "archive_bytes": archive.stat().st_size,
                 "sources": {"source.swift": "current"},
             }
             receipt = root / "native-helper.json"
             receipt.write_text(json.dumps(identity), encoding="utf-8")
-            with (
-                patch.object(probe, "selection", return_value={"identity": identity}),
-                patch.object(
-                    probe, "source_identity", return_value=copy.deepcopy(identity["sources"])
-                ) as sources,
-            ):
-                self.assertEqual(probe.authenticate(root), archive)
+            with patch.object(
+                probe, "source_identity", return_value=dict(identity["sources"])
+            ) as sources:
+                self.assertEqual(probe.authenticate(root), (archive, identity))
                 archive.write_bytes(b"unverified replacement")
                 with self.assertRaisesRegex(ValueError, "integrity"):
                     probe.authenticate(root)

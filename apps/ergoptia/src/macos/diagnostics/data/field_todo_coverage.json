@@ -1112,6 +1112,12 @@
 			"not_testable": "The undo is a person's Backspace timed against an expansion in a real text field; the field run types no hotstring and presses no Backspace into an installed driver."
 		},
 		{
+			"id": "magic_key_space",
+			"title": "Space after the magic key: added, taken back by a sign, Backspace and Enter",
+			"checks": [],
+			"not_testable": "A field run types no hotstring into an installed driver: a person expands a magic-key trigger in a real text field and reads what a comma, Space, Backspace and Return leave."
+		},
+		{
 			"id": "tray_icon_missing",
 			"title": "Missing menu-bar logo: the warning sign, its VoiceOver name and one logged error (TRAY-05)",
 			"checks": [],

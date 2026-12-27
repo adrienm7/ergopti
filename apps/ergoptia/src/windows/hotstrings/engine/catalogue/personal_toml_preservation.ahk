@@ -16,10 +16,11 @@
 ; fields stays outside.
 _PersonalTomlTypedEntry(Line, LineIndex) {
 	Position := 1
-	Key := _TOML_DocumentToken(Line, &Position, "=", &Separated)
-	if !Separated
-		return false
+	; A quote never closed or a bracket never opened makes the split itself throw.
 	try {
+		Key := _TOML_DocumentToken(Line, &Position, "=", &Separated)
+		if !Separated
+			return false
 		Parts := TOML_ParseKeyPath(Key, true)
 		if Parts.Length != 1
 			return false
@@ -210,7 +211,6 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	for Name, Section in Projected["sections"] {
 		Group := { Name: Name, Rows: [], Headers: [], Foreign: false, Last: 0,
 			Originals: Map(), Desired: Map(), Rendered: [], NewRows: [] }
-		Group.Originals.CaseSense := "On", Group.Desired.CaseSense := "On"
 		Groups[Name] := Group
 		for Entry in Section["entries"]
 			ProjectedLines[Entry["line_index"]] := Entry
@@ -297,7 +297,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	for Name, Group in Groups {
 		Retained := DesiredSections.Has(Name)
 		for Original in Group.Rows {
-			Removed[Original.Index] := true
+			Removed[Original.Index] := Original.Index
 			if !Retained || !Group.Desired.Has(Original.Trigger) {
 				Comment := _PersonalTomlRetiredRowComment(Original.Text)
 				if Comment != "" {
@@ -317,7 +317,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 				if !Retained || Index > 1 {
 					Comment := _PersonalTomlRetiredHeaderComment(Physical[Header].Text)
 					if Comment == ""
-						Removed[Header] := true
+						Removed[Header] := Header
 					else
 						Replacements[Header] := Comment
 				}
@@ -463,13 +463,54 @@ _PersonalTomlRetiredHeaderComment(Text) {
 	return SubStr(LTrim(Tail, " `t"), 1, 1) == "#" ? Tail : ""
 }
 
+/**
+ * What keeps the editor from saving a file, whatever the user changed in it: the
+ * writer is asked for the same file back, so only the file itself can be at fault.
+ * The answer never holds the text of the line, which is the user's.
+ * @param {String} Content The text of the file.
+ * @returns {Integer|Object} 0 when the file can be saved, else { Line }, the number
+ *   of the line to correct, 0 when it is not known.
+ */
+PersonalTomlContentFault(Content) {
+	try {
+		Data := ReadPersonalToml(true, 0, Content)
+		Order := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
+		if !(Order is Array)
+			throw ValueError(Detail)
+		_PersonalTomlPreserveModel(Content, Data, Order)
+	} catch
+		return { Line: _PersonalTomlFaultLine(Content) }
+	return 0
+}
+
+; The number of the first line the TOML reader refuses, 0 when it refuses none.
+_PersonalTomlFaultLine(Content) {
+	Source := _PersonalTomlJoinNames(TOML_LoneReturnsAsLineFeeds(Content), &Origins)
+	Physical := [], Refused := false
+	; A refused document still leaves in Physical the records read before the fault.
+	try TOML_ParseDocument(Source, &Records, &Physical)
+	catch
+		Refused := true
+	Line := 1
+	for Row in Physical {
+		if Row.Kind == "opaque" {
+			Refused := true
+			break
+		}
+		StrReplace(Row.Text, "`n", , , &Breaks)
+		Line += Breaks
+	}
+	return Refused ? Origins[Line] : 0
+}
+
 ; The editor writes the name of a section as « words = "Name" » under
 ; [_meta.sections], a setting of the section goes under [_meta.sections.words]:
 ; the two together are no TOML. The name then moves into the table, where every
 ; driver reads it too. A table that has a name keeps its own.
 ; @param {String} Content The text of the file.
+; @param {Array} Origins - Receives, for each line of the answer, its line in Content.
 ; @returns {String} The same text, its names joined.
-_PersonalTomlJoinNames(Content) {
+_PersonalTomlJoinNames(Content, &Origins := 0) {
 	Lines := StrSplit(Content, "`n"), Names := Map(), Tables := Map(), Named := Map()
 	Zone := ""
 	for Index, Line in Lines {
@@ -481,20 +522,26 @@ _PersonalTomlJoinNames(Content) {
 		} else if (Zone == "[_meta.sections]" && RegExMatch(Line, "^\s*([" . Chr(34) . "']?)([A-Za-z0-9_-]+)\1\s*=\s*", &Pair))
 			Names[Pair[2]] := { Index: Index, Text: SubStr(Line, StrLen(Pair[0]) + 1) }
 		else if Tables.Has(Zone) && RegExMatch(Line, "^\s*description\s*=")
-			Named[Zone] := true
+			Named[Zone] := Zone
 	}
-	Removed := Map()
+	Removed := Map(), Joined := Map()
 	for Zone, Table in Tables {
 		if !Names.Has(Table.Name)
 			continue
 		Name := Names[Table.Name]
-		Removed[Name.Index] := true
-		if !Named.Has(Zone)
+		Removed[Name.Index] := Name.Index
+		if !Named.Has(Zone) {
 			Lines[Table.Index] .= "`ndescription = " . Name.Text
+			Joined[Table.Index] := Name.Index
+		}
 	}
-	Kept := []
-	for Index, Line in Lines
-		if !Removed.Has(Index)
-			Kept.Push(Line)
+	Kept := [], Origins := []
+	for Index, Line in Lines {
+		if Removed.Has(Index)
+			continue
+		Kept.Push(Line), Origins.Push(Index)
+		if Joined.Has(Index)
+			Origins.Push(Joined[Index])
+	}
 	return ArrayJoin(Kept, "`n")
 }

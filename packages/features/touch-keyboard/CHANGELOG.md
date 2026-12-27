@@ -2,6 +2,7 @@
 
 # @ergopti/touch-keyboard
 
-## Unreleased
+## 0.1.0
 
+- First version on npm: `listEmoji`, `searchEmoji`, and the data of the phone keyboards.
 - Created.

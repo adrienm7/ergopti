@@ -104,9 +104,9 @@
 		if (typeof event.key === 'string' && /^[a-z0-9]$/i.test(event.key))
 			return event.key.toLowerCase();
 		if (KEY_OF_CODE[event.code]) return KEY_OF_CODE[event.code];
-		const letter = /^Key([A-Z])$/.exec(event.code || '');
+		const letter = /^Key([A-Z])$/.exec(event.code);
 		if (letter) return letter[1].toLowerCase();
-		const digit = /^Digit([0-9])$/.exec(event.code || '');
+		const digit = /^Digit([0-9])$/.exec(event.code);
 		if (digit) return digit[1];
 		return null;
 	}
@@ -129,28 +129,31 @@
 			this.steps = [];
 			this.times = [];
 			this.cancelled = false;
-			this.modifierDown = null;
-			this.modifierClean = false;
+			// The last modifier pressed and not yet let go: its role, and whether it
+			// went down with no other modifier and no key since.
+			this.modifier = null;
 			// The modifier keys down now, and those pressed since the last pause.
 			this.held = new Set();
 			this.together = [];
 			this.released = null;
 		}
 
-		/** Reads the edge of a modifier key for a release of two of them. */
-		modifierEdge(code, isDown) {
-			if (isDown) {
-				if (this.held.size === 0) this.together = [];
-				this.held.add(code);
-				this.together.push(code);
-				return false;
-			}
+		/** Notes a modifier key going down, for a release of two of them. */
+		modifierPressed(code) {
+			if (this.held.size === 0) this.together = [];
+			this.held.add(code);
+			this.together.push(code);
+		}
+
+		/** Whether a modifier key going up ends a release of two of them. */
+		modifierReleased(code) {
 			this.held.delete(code);
 			if (this.held.size > 0 || this.steps.length > 0) return false;
 			const keys = this.together
 				.map((pressed) => RELEASE_KEY_OF_CODE[pressed])
 				.sort((a, b) => Core.DATA.release_keys.indexOf(a) - Core.DATA.release_keys.indexOf(b));
-			this.released = keys.includes(undefined) ? null : Core.id('release', keys);
+			// A modifier that is no release key leaves a hole, which the grammar refuses.
+			this.released = Core.id('release', keys);
 			return this.released !== null;
 		}
 
@@ -181,17 +184,16 @@
 			}
 			const role = roleOfModifier(event.key, this.roles);
 			if (role) {
-				this.modifierEdge(event.code, true);
-				this.modifierClean = this.modifierDown === null;
-				this.modifierDown = role;
+				this.modifierPressed(event.code);
+				this.modifier = { role, alone: this.modifier === null };
 				return { ignored: true };
 			}
-			this.modifierClean = false;
+			if (this.modifier) this.modifier.alone = false;
 			this.together.push(event.code);
 			const key = keyOf(event);
 			if (key === null) return { ignored: true };
 			const roles = heldRoles(event, this.roles);
-			return this.push(roles.length ? [...roles, key].join('_') : key, at);
+			return this.push([...roles, key].join('_'), at);
 		}
 
 		/**
@@ -203,12 +205,11 @@
 		keyUp(event, at) {
 			const role = roleOfModifier(event.key, this.roles);
 			if (this.cancelled || role === null) return { ignored: true };
-			if (this.modifierEdge(event.code, false)) return { released: true };
-			if (role !== this.modifierDown) return { ignored: true };
-			const lone = this.modifierClean;
-			this.modifierDown = null;
-			this.modifierClean = false;
-			return lone ? this.push(role, at) : { ignored: true };
+			if (this.modifierReleased(event.code)) return { released: true };
+			if (role !== this.modifier?.role) return { ignored: true };
+			const { alone } = this.modifier;
+			this.modifier = null;
+			return alone ? this.push(role, at) : { ignored: true };
 		}
 
 		/**
@@ -228,17 +229,16 @@
 			const quick = this.times.every(
 				(at, index) => index === 0 || at - this.times[index - 1] <= this.doubleWindowMs
 			);
-			if (steps.length > 1 && quick && steps.every((step) => step === steps[0])) {
-				const trigger = Core.id('taps', [steps[0]], steps.length);
+			const [first] = steps;
+			if (steps.length > 1 && quick && steps.every((step) => step === first)) {
+				const trigger = Core.id('taps', [first], steps.length);
 				return trigger
-					? { trigger, kind: 'taps', count: steps.length, steps: [steps[0]] }
+					? { trigger, kind: 'taps', count: steps.length, steps: [first] }
 					: { refusal: 'invalid' };
 			}
 			if (steps.length === 1) return { refusal: 'one_step' };
 			const written =
-				this.leader && steps[0] === this.leader
-					? [Core.DATA.leader_token, ...steps.slice(1)]
-					: steps;
+				this.leader && first === this.leader ? [Core.DATA.leader_token, ...steps.slice(1)] : steps;
 			const trigger = Core.id('sequence', written);
 			return trigger ? { trigger, kind: 'sequence', steps: written } : { refusal: 'invalid' };
 		}

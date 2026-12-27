@@ -88,12 +88,12 @@ class VerdictEdgeTests(unittest.TestCase):
             ),
         ):
             with self.subTest(changes=changes):
-                self.assertIn(expected, gate.native_failures("clean", dict(base, **changes), False))
+                self.assertIn(expected, gate.native_failures("clean", dict(base, **changes)))
 
     def test_karabiner_features_name_their_refusals(self):
         def failures(**changes):
             return gate.native_failures(
-                "karabiner_config", fixtures.karabiner_observation(**changes), False
+                "karabiner_config", fixtures.karabiner_observation(**changes)
             )
 
         self.assertEqual(failures(), [])
@@ -123,9 +123,8 @@ class VerdictEdgeTests(unittest.TestCase):
         )
         self.assertEqual(gate.evaluate("plain_open", observation), [])
         self.assertTrue(gate.evaluate("clean", observation))
-        self.assertEqual(
-            gate.ready_marker("configured_symlink"), "Waiting for the Accessibility permission"
-        )
+        # A configured boot completes without the Accessibility permission.
+        self.assertEqual(gate.ready_marker("configured_symlink"), "Hammerspoon boot SUCCESSFUL.")
         self.assertEqual(gate.ready_marker("plain_open"), "Onboarding wizard opened.")
 
     def test_every_lifecycle_failure_is_stated_in_full(self):

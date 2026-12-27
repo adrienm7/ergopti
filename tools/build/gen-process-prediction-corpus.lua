@@ -7,7 +7,8 @@
 --- (process_prediction) by running the SHARED Lua implementation
 --- (_shared/ai/engine/api/parser_core.lua) — the canonical source after the parser lift — as
 --- the oracle over a curated set of input vectors. The emitted corpus
---- (_shared/tests/corpus/llm/process_prediction_vectors.json) is consumed by both
+--- (the AI package's process_prediction_vectors.json, which `npm run gen` mounts
+--- into the shared corpus folder) is consumed by both
 --- the macOS Lua suite and the AHK suite, which assert their parser produces the
 --- same PHYSICAL output (deletes / to_type / nw / has_corrections / disable_bold)
 --- for each vector. The `chunks` field is tooltip-display-only and is computed
@@ -22,15 +23,17 @@
 --- Both paths below used to be absolute — "D:/Documents/GitHub/ergopti/…", one
 --- maintainer's checkout. The generator therefore could not run on any other
 --- machine or in CI: it would either fail to require the shared parser or, worse,
---- write its corpus to a directory that does not exist.
---- @return string Absolute repo root, no trailing slash.
+--- write its corpus to a directory that does not exist. The root is reached from
+--- the script's folder, so a relative invocation works from any directory too.
+--- @return string Repo root, relative when the script path is, no trailing slash.
 local function repo_root()
 	local src = debug.getinfo(1, "S").source
 	if src:sub(1, 1) == "@" then src = src:sub(2) end
 	src = src:gsub("\\", "/")
-	-- src is <root>/tools/build/gen-process-prediction-corpus.lua
-	local root = src:match("^(.*)/tools/build/[^/]+$")
-	return root or "."
+	-- src is <root>/tools/build/gen-process-prediction-corpus.lua, or the bare
+	-- file name when it is run from its own folder
+	local folder = src:match("^(.*)/[^/]*$") or "."
+	return folder .. "/../.."
 end
 
 local ROOT = repo_root()
@@ -361,6 +364,24 @@ local VECTORS = {
 		full_text = "ok pr jd 14h", tail_text = "ok pr",
 		block = "REWRITE: Ok pour", min_words = 1, max_words = 5,
 	},
+	{
+		id = "empty_tail_label_then_more_lines",
+		description = "An empty TAIL_CORRECTED never takes the NEXT_WORDS line as its value.",
+		full_text = "il est", tail_text = "il est",
+		block = "TAIL_CORRECTED:\nNEXT_WORDS: là\nfoo", min_words = 1, max_words = 0,
+	},
+	{
+		id = "empty_tail_label_then_comment",
+		description = "An empty TAIL_CORRECTED never types the comment on the line below.",
+		full_text = "il est", tail_text = "il est",
+		block = "TAIL_CORRECTED:\nIl est déjà correct.\nNEXT_WORDS: là", min_words = 1, max_words = 0,
+	},
+	{
+		id = "empty_rewrite_label_then_comment",
+		description = "An empty REWRITE never replaces the text with the comment below it.",
+		full_text = "il est", tail_text = "il est",
+		block = "REWRITE:\nRien à changer.\nfin", min_words = 1, max_words = 0,
+	},
 }
 
 
@@ -386,13 +407,16 @@ local function jstr(s) return '"' .. json_escape(tostring(s)) .. '"' end
 local function jbool(b) return b and "true" or "false" end
 
 -- Serialise the PHYSICAL parity fields of a prediction result (or nil) into a
--- compact JSON object. chunks are intentionally excluded (display-only, per-driver).
+-- JSON object laid out as the formatting gate keeps it, so a run over unchanged
+-- inputs leaves the committed corpus as it is. chunks are intentionally excluded
+-- (display-only, per-driver).
 local function serialize_expected(pred)
 	if pred == nil then
 		return '{ "is_nil": true }'
 	end
 	return string.format(
-		'{ "is_nil": false, "deletes": %d, "to_type": %s, "nw": %s, "has_corrections": %s, "disable_bold": %s }',
+		'{\n\t\t\t\t"is_nil": false,\n\t\t\t\t"deletes": %d,\n\t\t\t\t"to_type": %s,\n\t\t\t\t"nw": %s,\n'
+			.. '\t\t\t\t"has_corrections": %s,\n\t\t\t\t"disable_bold": %s\n\t\t\t}',
 		tonumber(pred.deletes) or 0,
 		jstr(pred.to_type or ""),
 		jstr(pred.nw or ""),
@@ -444,8 +468,12 @@ end
 table.insert(lines, "\t]")
 table.insert(lines, "}")
 
-local OUT = ROOT .. "/apps/ergoptia/src/_shared/tests/corpus/llm/process_prediction_vectors.json"
+-- The package owns the corpus: the copy in the shared corpus folder is a mount
+-- that `npm run gen` rewrites from here.
+local OUT = ROOT .. "/packages/services/ai/tests/common/unit/process_prediction_vectors.json"
 local fh = assert(io.open(OUT, "wb"))
-fh:write(table.concat(lines, "\n") .. "\n")
-fh:close()
+-- A full disk must fail the run, not leave a cut corpus behind a success report.
+assert(fh:write(table.concat(lines, "\n") .. "\n"))
+assert(fh:close())
 io.stderr:write("\nWrote " .. #VECTORS .. " vectors to " .. OUT .. "\n")
+io.stderr:write("Run npm run gen to copy it to the drivers.\n")

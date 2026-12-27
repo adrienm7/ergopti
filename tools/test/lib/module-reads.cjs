@@ -64,10 +64,10 @@ const pathsOf = (text) => text.split('\0').filter(Boolean);
 
 /**
  * Says which modules the scripts of this branch load that they did not on dev.
+ * @param {string} [base] The commit to compare with, instead of where it left dev.
  * @returns {(file: string) => string[]} The added modules of a script.
  */
-function createAddedModules() {
-	const base = baseOf();
+function createAddedModules(base = baseOf()) {
 	const changed = pathsOf(git(['diff', '--name-only', '-z', base]));
 	const added = new Map();
 	for (const file of changed.filter((name) => SCRIPT.test(name))) {
@@ -107,11 +107,12 @@ function unrecordedModules({ scans }, sources, addedModules) {
 
 /**
  * The files this branch added, each with the files of its kind its folder held before.
+ * @param {string} [base] The commit to compare with, instead of where it left dev.
  * @returns {Map<string, string[]>} Repo-relative paths.
  */
-function addedBeside() {
+function addedBeside(base = baseOf()) {
 	const added = new Set([
-		...pathsOf(git(['diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', baseOf()])),
+		...pathsOf(git(['diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', base])),
 		...pathsOf(git(['ls-files', '--others', '--exclude-standard', '-z']))
 	]);
 	const places = new Map();

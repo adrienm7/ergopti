@@ -100,7 +100,7 @@
 	 * @param {string} kind "ok", "fail" or "info".
 	 */
 	function setStatus(key, args, kind) {
-		statusLine = { key: key, args: args, kind: kind || 'info' };
+		statusLine = { key: key, args: args, kind: kind };
 		renderStatus();
 	}
 
@@ -290,10 +290,11 @@
 	 */
 	function onStep(message) {
 		if (!run || STATES.indexOf(message.state) < 0) return;
-		var index = -1;
-		run.steps.forEach(function (step, position) {
-			if (step.id === message.id) index = position;
-		});
+		var index = run.steps
+			.map(function (step) {
+				return step.id;
+			})
+			.lastIndexOf(message.id);
 		if (index < 0) return;
 		var step = run.steps[index];
 		step.state = message.state;
@@ -336,7 +337,7 @@
 				run = {
 					steps: (message.steps || []).map(function (step) {
 						// A window opened during the run starts from the states so far
-						var state = STATES.indexOf(step.state) >= 0 ? step.state : 'pending';
+						var state = STATES.includes(step.state) ? step.state : 'pending';
 						return { id: step.id, title: step.title, state: state };
 					}),
 					not_run: message.not_run || [],
@@ -375,8 +376,8 @@
 	window.__hostBridgeResponse = function (bridge, isBase64, payload) {
 		// config-key-literal-ok: the host bridge name, named like the menu row
 		if (bridge !== 'field_report') return;
-		var message = decodeHostBridgeResponse(isBase64, payload);
-		if (message !== null) window.receiveFieldReport(message);
+		// A response that does not decode is null, which the entry point ignores
+		window.receiveFieldReport(decodeHostBridgeResponse(isBase64, payload));
 	};
 
 	// ==============================

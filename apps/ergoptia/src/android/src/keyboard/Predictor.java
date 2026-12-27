@@ -34,11 +34,7 @@ final class Predictor {
 	static final String BOLD = "wordsBold";
 	static final String[] BOLDS = Shared.Choices.WORDS_BOLD_ID,
 		BOLD_NAMES = Shared.Choices.WORDS_BOLD_NAME;
-	/** The languages with a dictionary: code, folder, name. */
-	static final String[][] LANGUAGES = {
-		{ "fr", "french", "Français" },
-		{ "en", "english", "Anglais" },
-	};
+	/** Followed by the code of a language: whether the user writes it. */
 	static final String LANGUAGE = "words_";
 
 	/** Whether a language is used until the user chooses: those of the phone, and English, which everyone types. */
@@ -57,6 +53,10 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
+	/** The languages whose words are read: one may be chosen, and still on its way. */
+	private volatile List<String> loaded = Collections.emptyList();
+	/** How many times the words were asked for: only the last reading counts. */
+	private int turns;
 	private Letters letters;
 	private boolean french;
 	private Rules rules;
@@ -73,11 +73,15 @@ final class Predictor {
 
 	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
 	void load(final Future<Learned> learned, final Runnable then) {
+		final int turn;
+		synchronized (this) {
+			turn = ++turns;
+		}
 		new Thread("words") {
 			@Override
 			public void run() {
 				try {
-					read(Store.waited(learned).memory());
+					read(Store.waited(learned).memory(), turn);
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}
@@ -86,54 +90,59 @@ final class Predictor {
 		}.start();
 	}
 
-	private void read(String known) throws IOException {
+	private void read(String known, int turn) throws IOException {
 		Letters l = Store.letters(c);
 		Rules r = new Rules(Store.asset(c, "words/context.toml"));
 		UserWords u = new UserWords(l, r);
-		List<Vocabulary> offered = new ArrayList<Vocabulary>(),
-			every = new ArrayList<Vocabulary>();
-		List<String> cut = new ArrayList<String>();
-		for (String[] g : LANGUAGES) {
-			// A language that is off still says which words exist, so that none of them is called a mistake.
-			Vocabulary v = vocabulary(g[0], l);
-			every.add(v);
-			if (!uses(c, g[0])) continue;
-			offered.add(v);
-			Collections.addAll(cut, r.elisions(g[0]));
+		List<Vocabulary> offered = new ArrayList<Vocabulary>();
+		List<String> cut = new ArrayList<String>(),
+			codes = new ArrayList<String>();
+		for (String[] g : Languages.ALL) {
+			File words = Languages.stored(c, g[0]);
+			if (words == null || !uses(c, g[0])) continue;
+			try {
+				offered.add(vocabulary(words, l));
+				codes.add(g[0]);
+				Collections.addAll(cut, r.elisions(g[0]));
+			} catch (IOException | RuntimeException e) {
+				// Written for another version of the engine: its own words are on their way.
+				Log.w("Clavier", "words of " + g[0], e);
+			}
 		}
 		u.load(known);
 		synchronized (this) {
+			// The languages changed since: a later reading, which may have ended before, knows them.
+			if (turn != turns) return;
 			letters = l;
 			rules = r;
 			user = u;
 			elisions = cut;
 			read = null;
 			french = uses(c, "fr");
-			engine = new WordEngine(l, r, offered, every, keys, u);
+			engine = new WordEngine(l, r, offered, offered, keys, u);
+			loaded = codes;
+			notifyAll();
 		}
 	}
 
 	/**
-	 * The words of a language, from the file prepared at the first start: it opens in a moment, and its pages are the
-	 * system's to take back. Android empties this folder with each update of the app, so it never outlives its source.
+	 * The words of a language, from the file prepared the first time they are read: it opens in a moment, and its pages are
+	 * the system's to take back. Android empties this folder with each update of the app.
 	 */
-	private Vocabulary vocabulary(String language, Letters l) throws IOException {
-		File prepared = new File(c.getCodeCacheDir(), "words-" + language + ".bin");
+	private Vocabulary vocabulary(File words, Letters l) throws IOException {
+		File prepared = Languages.prepared(c, words);
 		if (prepared.isFile()) try {
 			return new Vocabulary(map(prepared), l);
 		} catch (RuntimeException e) {
-			Log.w("Clavier", "prepared words of " + language + ", made again", e);
+			Log.w("Clavier", prepared.getName() + ", made again", e);
 		}
-		Vocabulary read = new Vocabulary(
-			Store.bytes(c, "words/" + language + ".txt"),
-			Store.bytes(c, "words/" + language + "-context.txt"),
-			l
-		);
+		byte[][] from = Languages.read(words);
+		Vocabulary read = new Vocabulary(from[0], from[1], l);
 		try {
 			prepare(read, prepared);
 		} catch (IOException e) {
 			// A full phone: the words serve from memory, and the next start tries again.
-			Log.w("Clavier", "words of " + language + " not prepared", e);
+			Log.w("Clavier", words.getName() + " not prepared", e);
 			return read;
 		}
 		return new Vocabulary(map(prepared), l);
@@ -169,6 +178,19 @@ final class Predictor {
 		return engine != null;
 	}
 
+	/** Waits for the dictionaries, this long at most. Never called on the main thread. */
+	synchronized boolean waited(long ms) {
+		long until = android.os.SystemClock.elapsedRealtime() + ms;
+		try {
+			for (long left = ms; engine == null && left > 0; left = until - android.os.SystemClock.elapsedRealtime()) wait(
+				left
+			);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		return engine != null;
+	}
+
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
 		keys = new KeyNeighbours(drawn);
@@ -192,11 +214,12 @@ final class Predictor {
 	private ergopti.dictionary.Context context(String before) {
 		Read last = read;
 		if (last != null && last.text.equals(before)) return last.context;
-		read = last = new Read(
-			before,
-			ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters)
-		);
+		read = last = new Read(before, fresh(before));
 		return last.context;
+	}
+
+	private ergopti.dictionary.Context fresh(String before) {
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
 	}
 
 	private Rules.Strength strength() {
@@ -210,8 +233,11 @@ final class Predictor {
 
 	/** The word being typed at the end of a text, without « l’ » or « qu’ ». */
 	String word(String before) {
-		if (engine == null) return "";
-		int n = context(before).typed.length(),
+		return engine == null ? "" : word(before, context(before));
+	}
+
+	private static String word(String before, ergopti.dictionary.Context at) {
+		int n = at.typed.length(),
 			i = before.length();
 		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
 		return before.substring(i);
@@ -226,6 +252,12 @@ final class Predictor {
 	boolean knows(String word) {
 		String l = engine == null ? null : letters.toLower(word);
 		return l != null && engine.knows(l);
+	}
+
+	/** Whether a language has this word, whatever the user types. */
+	boolean lists(String word) {
+		String l = engine == null ? null : letters.toLower(apart(word));
+		return l != null && engine.isListed(l);
 	}
 
 	/** Whether a word is one of the user's languages without its accents: « regle ». */
@@ -250,6 +282,19 @@ final class Predictor {
 		return r;
 	}
 
+	/** The words expected after this text, in small letters, each with its score. */
+	Map<String, Integer> expected(String before, int count) {
+		Map<String, Integer> r = new HashMap<String, Integer>();
+		if (engine != null) for (WordEngine.Suggestion s : engine.suggest(fresh(before), strength(), count))
+			r.put(Hotstrings.lower(s.text), s.score);
+		return r;
+	}
+
+	/** The word as the languages write it, with its own capital: « Paris ». */
+	String written(String word) {
+		return mark(word, "");
+	}
+
 	/** What the word that ends this text could have been. */
 	List<String> alternatives(String before, int count) {
 		List<String> r = new ArrayList<String>();
@@ -261,19 +306,57 @@ final class Predictor {
 		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
 	}
 
+	// ----- The text of an application, for the spell checker: on its own threads, once `waited` said yes, and without
+	// keeping anything of it -----
+
+	/** Whether the words of this language are read. */
+	boolean speaks(String language) {
+		return loaded.contains(language);
+	}
+
+	/** The word that ends this text, without « l’ » or « qu’ ». */
+	String ending(String before) {
+		return word(before, fresh(before));
+	}
+
+	boolean begins(String before) {
+		return fresh(before).startsSentence();
+	}
+
+	/** What the word that ends this text should have been, or null. */
+	String judged(String before) {
+		ergopti.dictionary.Context at = fresh(before);
+		String w = word(before, at);
+		if (ligated(w)) return ligature(w);
+		WordEngine.Correction k = engine.correct(at, strength(), null);
+		return k == null ? null : mark(k.text, before);
+	}
+
+	/** What else it could be. */
+	List<String> others(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		for (String s : engine.alternatives(fresh(before), count)) r.add(mark(s, before));
+		return r;
+	}
+
 	/** The share of each letter to come. */
 	Map<Character, Float> next(String before) {
 		return engine == null ? new HashMap<Character, Float>() : engine.nextLetters(context(before));
 	}
 
-	/** What a finished word should have been, or null. */
-	String correct(String before) {
+	/** A finished word before more text, before the end of its sentence, and before what cuts the sentence. */
+	static final String OPEN = null,
+		END = ergopti.dictionary.Context.START,
+		CUT = ergopti.dictionary.Context.BREAK;
+
+	/** What a finished word should have been, or null; `next` is what the sign after it tells: OPEN, END or CUT. */
+	String correct(String before, String next) {
 		if (engine == null) return null;
 		String w = word(before);
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
 		ergopti.dictionary.Context at = context(before);
-		WordEngine.Correction k = engine.correct(at, strength(), fell(at.typed));
+		WordEngine.Correction k = engine.correct(at, next, strength(), fell(at.typed));
 		if (k == null) return null;
 		// A word left before its end is not a longer way to write a shorter one.
 		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
@@ -285,14 +368,28 @@ final class Predictor {
 	 * What the word that ends this text should have been, now that the word after it is known; or null.
 	 *
 	 * @param typed What the keys wrote there, which a correction may have changed since.
+	 * @param next That word, or END or CUT.
 	 */
 	String correctBefore(String before, String typed, String next) {
-		String lower = ligated(typed) ? null : letters.toLower(apart(next));
-		if (lower == null || !engine.knows(lower)) return null;
+		boolean sign = END.equals(next) || CUT.equals(next);
+		String lower = sign ? next : letters.toLower(apart(next));
+		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
 		String text = before.substring(0, before.length() - word(before).length()) + typed;
 		ergopti.dictionary.Context at = context(text);
 		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
 		return k == null ? null : mark(k.text, text);
+	}
+
+	/**
+	 * The one word that a space cut in two at the end of this text, with the capital of its first part; or null.
+	 *
+	 * @param before The text, both parts as the keys wrote them.
+	 * @param first The first of them.
+	 */
+	String joined(String before, String first, String next) {
+		if (engine == null || ligated(before)) return null;
+		WordEngine.Correction k = engine.join(fresh(before), next, strength());
+		return k == null ? null : mark(letters.write(k.text, letters.shape(first)), before);
 	}
 
 	/** Where the fingers fell for the last words, which the next one may still correct. */

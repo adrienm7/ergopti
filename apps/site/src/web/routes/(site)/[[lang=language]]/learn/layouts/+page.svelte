@@ -27,8 +27,9 @@
 	>
 		<Stories pages={layouts} />
 		{#if index === data.groups.length - 1}
-			<p class="next-page">
+			<p class="next-page actions">
 				<a class="more" {...link(ROUTES.compare)}>{t('learn.layouts.compare')}</a>
+				<a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a>
 			</p>
 		{/if}
 	</Section>

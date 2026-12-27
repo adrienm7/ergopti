@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 
 global HSE_Buffer := "", HSE_PrivateAncestry := "", HSE_FinalNoOpPending := false
-global HSE_StartIsWordBoundary := true, HSE_StartIsLineStart := true
+global HSE_StartIsWordBoundary := true, HSE_StartIsLineStart := true, HSE_Suppressed := 0
 global HSE_LongerRecord := "", HSE_LongerWin := "", HSE_LongerWaiting := ""
 global _PrefixBuffer := ""
 

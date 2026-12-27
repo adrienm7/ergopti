@@ -18,6 +18,13 @@
 						"id": "caps",
 						"label": "Majuscule en début de phrase",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "shiftCase",
+						"label": "Majuscule change la casse du mot",
+						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
+						"default": true
 					}
 				]
 			},
@@ -39,6 +46,13 @@
 						"id": "swipe",
 						"label": "Glisser sur une touche",
 						"help": "Vers le haut : majuscule. Vers le bas : AltGr",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "glideWords",
+						"label": "Écrire un mot en le traçant",
+						"help": "Un doigt glisse de lettre en lettre sans se lever. Passe avant les autres glissés sur une touche. Effacer juste après retire le mot",
 						"default": false
 					},
 					{
@@ -123,13 +137,50 @@
 				]
 			},
 			{
+				"title": "Batterie",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "lowBattery",
+						"label": "Alléger quand la batterie est faible",
+						"help": "Sous 15 % hors charge, ou avec l’économiseur d’Android : ni lueur, ni fond animé, ni mots devinés. Correction et hotstrings restent.",
+						"default": false
+					}
+				]
+			},
+			{
 				"title": "Clavier Bluetooth ou USB",
 				"rows": [
 					{
 						"type": "switch",
 						"id": "physical",
 						"label": "Même disposition sur ses touches",
-						"default": true
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "physicalBar",
+						"label": "Barre de suggestions seule",
+						"help": "Les touches de l’écran laissent la place dès la première touche du clavier ; un bouton de la barre les ramène.",
+						"default": true,
+						"redraws": true,
+						"when": {
+							"id": "physical",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "physicalPick",
+						"label": "Choisir une suggestion avec",
+						"help": "Chaque suggestion porte son numéro.",
+						"choices": "choices.physicalPick",
+						"default": "alt",
+						"when": {
+							"id": "physicalBar",
+							"in": [true]
+						}
 					}
 				]
 			}
@@ -509,6 +560,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "sums",
+						"label": "Résultat d’un calcul",
+						"help": "Après « = » : 12,5 × 4 = propose 50",
+						"default": true
+					},
+					{
+						"type": "switch",
 						"id": "emojiTips",
 						"label": "Emojis du mot",
 						"help": "« chat » propose aussi 🐱",
@@ -518,6 +576,13 @@
 						"type": "switch",
 						"id": "tipSpace",
 						"label": "Espace après une suggestion",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "starSpace",
+						"label": "Espace après la touche ★",
+						"help": "bjr★ écrit bonjour et une espace, que la ponctuation reprend",
 						"default": true
 					},
 					{
@@ -604,6 +669,23 @@
 				]
 			},
 			{
+				"title": "Correcteur d’Android",
+				"help": "Il souligne les fautes dans les autres applications, même avec un autre clavier, une fois choisi dans les réglages d’Android.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "speller",
+						"label": "Souligner les fautes",
+						"help": "Dans les langues choisies plus haut, avec les mots appris et les noms connus",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "speller"
+					}
+				]
+			},
+			{
 				"title": "Ce que je tape souvent",
 				"help": "Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes.",
 				"rows": [
@@ -659,6 +741,23 @@
 					{
 						"type": "slot",
 						"slot": "forget"
+					}
+				]
+			},
+			{
+				"title": "Noms connus",
+				"help": "Proposés dès leurs premières lettres, jamais corrigés. Ils restent dans la mémoire du clavier tant que l’option est activée, et ne sont écrits nulle part.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "contacts"
+					},
+					{
+						"type": "switch",
+						"id": "nameApps",
+						"label": "Noms des applications",
+						"help": "Celles installées sur ce téléphone",
+						"default": false
 					}
 				]
 			},
@@ -862,6 +961,157 @@
 						"slot": "stand"
 					}
 				]
+			},
+			{
+				"title": "Écran couché",
+				"help": "Des tailles à part quand le téléphone est tourné sur le côté. Chacune suit celle de l’écran debout tant qu’elle n’est pas changée ; tourner le téléphone montre l’effet.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "sizesApart",
+						"label": "Tailles à part, écran couché",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "height_flat",
+						"label": "Hauteur des touches",
+						"default": 54,
+						"min": 34,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "height",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "width_flat",
+						"label": "Largeur du clavier",
+						"unit": " %",
+						"default": 100,
+						"min": 55,
+						"max": 100,
+						"step": 1,
+						"perMode": true,
+						"follows": "width",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "betweenFlat",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "side_flat",
+						"label": "Marge sur les côtés",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "side",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "below_flat",
+						"label": "Marge sous le clavier",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "below",
+						"followsMode": true,
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "text_flat",
+						"label": "Taille des lettres",
+						"unit": " %",
+						"default": 100,
+						"min": 70,
+						"max": 140,
+						"step": 1,
+						"follows": "text",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "space_flat",
+						"label": "Espace entre les touches",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1,
+						"follows": "space",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "lines_flat",
+						"label": "Espace entre les lignes",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1,
+						"follows": "lines",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "barHeight_flat",
+						"label": "Hauteur de la barre",
+						"default": 48,
+						"min": 36,
+						"max": 64,
+						"step": 1,
+						"follows": "barHeight",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "resetFlat",
+						"when": {
+							"id": "sizesApart",
+							"in": [true]
+						}
+					}
+				]
 			}
 		],
 		"theme": [
@@ -1022,7 +1272,7 @@
 		"gifs": [
 			{
 				"title": "GIF et mèmes",
-				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi quand tu lances la recherche. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",
+				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi au lancement de la recherche, avec la clé de ce site, la langue du téléphone et, pour Klipy, son pays. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",
 				"rows": [
 					{
 						"type": "switch",

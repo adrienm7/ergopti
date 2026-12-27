@@ -98,6 +98,23 @@ global _DriverDir := _AppDir . "\windows"
 #Include ../../core/text/engine/utils.ahk
 #Include ../../hotstrings/engine/matcher/engine.ahk
 #Include ../../hotstrings/engine/matcher/engine_main.ahk
+; The dispatcher asks it for the space after the magic key, off by default.
+#Include ../../hotstrings/engine/expander/magic_key_space.ahk
+; The prefix watcher, the metrics and the field detector stay out of this
+; harness: these are the parts of them every expansion calls.
+global _PrefixInputContextGeneration := 0, _PrefixDeferredGeneration := 0, _PrefixContentGeneration := 0
+global _PrefixFocusedControlToken := 0, _PrefixPrivateResidue := false
+PrefixWatcherSuppress(Muted) => HSE_Suppress(Muted)
+HotstringPrefixWatcherClaimVisibleDecision(Args*) => 0
+HotstringPrefixWatcherInvalidateRegistryProjection() => 0
+HotstringPrefixWatcherRefreshRegistryProjection() => 0
+_PrefixCommitPostFireEffect(Effect) => 0
+TypographyLayer_Hold(Text) => 0
+_ResetPrefixBuffer(Args*) => 0
+_HSE_QueueFireLog(Args*) => 0
+_ResolveFireHType(Spec) => "star"
+CapsWordAutoOffObserveOutput(Text) => 0
+SFD_WithholdsExpansion(Args*) => false
 ; Project the same shipped terminator catalogue that production boot loads.
 ; The bare engine's parser defaults omit the configurable magic terminator.
 #Include ../../_generated/terminators.ahk

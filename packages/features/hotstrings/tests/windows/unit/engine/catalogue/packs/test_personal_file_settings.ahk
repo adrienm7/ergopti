@@ -22,24 +22,26 @@
 ; ================================
 
 _PFS_Reads() {
-	Source := '[[One]]`n"x" = "1"`n[_meta]`ndelay = 0.5`ncolor = "#112233"`npriority = 4`nshow_tooltip = false`nglyph = "G"`nglyph_name_key = "my.name"`n'
+	Source := '[[One]]`n"x" = "1"`n[_meta]`ndelay = 0.5`ncolor = "#112233"`npriority = 4`nshow_tooltip = false`nglyph = "G"`nglyph_name_key = "my.name"`nnote = "kept"`n'
 		. '[_meta.sections.One]`ndelay = 0`ncolor = "#445566"`npriority = 9`nshow_tooltip = true`nglyph = "S"`n'
 		. '[_meta.sections."Two.b"]`ndelay = 2`n[_meta.sections.bad]`ndelay = -1`npriority = "high"`nshow_tooltip = 1`ncolor = 5`n'
 		. '[_meta.other.one]`ndelay = 7`n[_meta.sections]`ndelay = 8`n[_meta.sections.one.deep]`ndelay = 6`n[other]`ndelay = 5`n'
+		. '[other.sections.four]`ndelay = 4`n[_meta.sections.split]`ndelay = 3`n[_meta.sections.SPLIT]`npriority = 8`n'
 	_PFI_Owned(Source, "", Body)
 	Body(Owner, _) {
-		Text(Section := "") {
+		Text(Section) {
 			Found := Owner.Resolve(Section)
 			return Found.Delay . " " . Found.Color . " " . Found.Priority . " " . Found.ShowTooltip . " " . Found.HasOverride
 				. " " . Found.Glyph . " " . Found.GlyphNameKey
 		}
 		File := "0.5 #112233 4 0 0 G my.name"
-		AssertEqual(File, Text())
+		AssertEqual(File, Text(""))
 		AssertEqual("0 #445566 9 1 0 G my.name", Text("one"), "a section's own values, zero and « yes » included")
 		AssertEqual("2 #112233 4 0 0 G my.name", Text("two.b"), "a section's missing values are the file's")
 		AssertEqual(File, Text("bad"), "a value of another kind is not read")
 		AssertEqual(File, Text("none"))
-		AssertEqual(3, Owner.config.Sections.Count, "only the settings of a section are read as such")
+		AssertEqual("3 #112233 8 0 0 G my.name", Text("split"), "one section written under two spellings keeps both values")
+		AssertEqual(4, Owner.config.Sections.Count, "only the settings of a section are read as such")
 	}
 	_PFI_Owned('[[one]]`n"x" = "1"`n', "", Bare)
 	Bare(Owner, _) {

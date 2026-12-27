@@ -1028,6 +1028,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
 #Include unit/settings/engine/persistence/test_typed_transactions.ahk
 #Include unit/settings/engine/persistence/test_unused_keys.ahk
+#Include unit/settings/engine/persistence/test_unused_extension_choices.ahk
 #Include unit/settings/engine/persistence/test_volume.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_entries.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_root.ahk
@@ -1066,6 +1067,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_numeric_strings.ahk
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
+#Include unit/core/text/toml/read_write_rules/test_integer_range.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk
 #Include unit/core/text/toml/test_section_filter.ahk
@@ -2466,6 +2468,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_uri_and_send_escaping.ahk
 #Include unit/core/text/toml/read_write_rules/test_batch_write_admission.ahk
 #Include unit/core/text/toml/read_write_rules/test_category_registration.ahk
+#Include unit/core/text/toml/read_write_rules/test_long_and_broken_entries.ahk
+#Include unit/core/text/toml/read_write_rules/test_long_names.ahk
+#Include unit/core/text/toml/read_write_rules/test_priority_of_damaged_lines.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_document_edits.ahk
 #Include unit/core/text/toml/read_write_rules/test_rewritten_line_comments.ahk
 #Include unit/core/text/toml/read_write_rules/test_config_value_rules.ahk

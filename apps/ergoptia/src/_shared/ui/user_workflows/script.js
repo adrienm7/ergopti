@@ -26,7 +26,13 @@
  * ==============================================================================
  */
 
-const _post = makeHostBridge('hsWorkflows');
+const _bridge = makeHostBridge('hsWorkflows');
+/**
+ * Posts a message as JSON text on every host: WKWebView and WebKitGTK convert an
+ * object to a Lua table, where an empty array and an empty object are one.
+ * @param {object} message
+ */
+const _post = (message) => _bridge(JSON.stringify(message));
 const Model = window.ErgoptiWorkflowModel;
 const StepValue = window.ErgoptiStepValue;
 

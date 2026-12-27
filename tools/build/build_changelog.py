@@ -106,6 +106,8 @@ TOOL_ATTRIBUTION_RE = re.compile(
 
 # The tag form of a fast prerelease (the fast prerelease plan, fast-prerelease-plan.sh).
 FAST_TAG_GLOB = "v*-dev.*.fast.*"
+# The tags of the releases; the remap runtime and the seeds of the tests have others.
+RELEASE_TAG_GLOB = "v*"
 
 
 def run_git(*args: str) -> str:
@@ -123,9 +125,10 @@ def run_git(*args: str) -> str:
 def previous_tag(event: str, current_tag: str) -> str | None:
     """Resolve the previous release tag based on the workflow event.
 
-    - ``push`` (dev pushes): most recent tag of any kind reachable from
-            the parent of HEAD — so a dev release covers every commit since
-            the last dev OR main release, whichever was newer.
+    - ``push`` (dev pushes): most recent release tag, dev or main, reachable
+            from the parent of HEAD — so a dev release covers every commit since
+            the last dev OR main release, whichever was newer. A build of the
+            remap runtime or a seed of the tests has a tag too, and no release.
     - otherwise (release / workflow_dispatch on a vX.Y.Z): most recent
             ``vX.Y.Z`` tag excluding the current one.
 
@@ -136,7 +139,12 @@ def previous_tag(event: str, current_tag: str) -> str | None:
         # no release of a channel: the next dev or main release still lists
         # every commit since the previous channel release.
         tag = run_git(
-            "describe", "--tags", "--abbrev=0", f"--exclude={FAST_TAG_GLOB}", "HEAD^"
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            f"--match={RELEASE_TAG_GLOB}",
+            f"--exclude={FAST_TAG_GLOB}",
+            "HEAD^",
         ).strip()
         return tag or None
 
@@ -158,7 +166,14 @@ def highlights_base(event: str, current_tag: str) -> str | None:
     if "-" in current_tag:
         return previous_tag(event, current_tag)
     return (
-        run_git("describe", "--tags", "--abbrev=0", "--match=v*", "--exclude=*-*", "HEAD^").strip()
+        run_git(
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            f"--match={RELEASE_TAG_GLOB}",
+            "--exclude=*-*",
+            "HEAD^",
+        ).strip()
         or None
     )
 

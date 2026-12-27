@@ -176,11 +176,12 @@ Its main limits:
 
 ### Other Windows tools
 
-Commercial editors such as KbdEdit go further than MSKLC. Ergopti's Windows installer is currently
-built with KbdEdit, as its [installation page](page:ergopti-installation) says. The Ergopti
-repository also has its own compiler: it reads a KLC file and writes the layout DLL for 32-bit,
-64-bit, ARM64 and the 32-bit copy that 64-bit Windows keeps, without MSKLC, the Windows Driver Kit
-or KbdEdit. It then reads every image back to check it against the layout.
+Commercial editors such as KbdEdit go further than MSKLC. [Ergopti's Windows
+installer](page:ergopti-installation) is currently built with KbdEdit. The Ergopti
+repository also has its own compiler: it reads a KLC file and writes the layout DLL for
+32-bit, 64-bit, ARM64 and the 32-bit copy that 64-bit Windows keeps, without MSKLC, the
+Windows Driver Kit or KbdEdit. It then reads every image back to check it against the
+layout.
 
 After installing, add the layout in **Settings > Time & language > Language & region**, under your
 language's options.

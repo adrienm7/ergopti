@@ -44,7 +44,7 @@ _MRL_Refusal(Field, Value) {
 _MRL_Files() {
 	Data := _MRL_Data(), Rules := MagicKeyRules(Data)
 	AssertEqual("★ / ★ ({char}) / 1 / 1", Rules["marker"] . " / " . Rules["display_format"] . " / " . Rules["literal"].Count
-		. " / " . Rules["literal"]["help.star"])
+		. " / " . Rules["literal"].Has("help.star"))
 	AssertTrue(Rules["layout_families"] == Data["layout_families"])
 	AssertEqual(4, Rules.Count)
 	AssertEqual("TypeError: Magic key rules: the marker is missing.", _EXP_Answer(MagicKeyRules.Bind(0)))
@@ -96,9 +96,9 @@ Test("magic key rules: the layout that types gives the magic key (magic-key-rule
 
 _MRL_Display() {
 	Data := _MRL_Data()
-	Data["display_format"] := "★ ({char}) {char} {CHAR}"
+	Data["display_format"] := "★ {CHAR} ({char}) {char}"
 	Rules := MagicKeyRules(Data)
-	AssertEqual("★ (ù) {char} {CHAR}", MagicKeyDisplay(Rules, "ù"), "one placeholder, in its exact spelling")
+	AssertExact("★ {CHAR} (ù) {char}", MagicKeyDisplay(Rules, "ù"), "one placeholder, in its exact spelling")
 	AssertEqual("★", MagicKeyDisplay(Rules, "★"))
 	for Missing in ["", 5]
 		AssertEqual("TypeError: Magic key rules: the configured character is missing.", _EXP_Answer(MagicKeyDisplay.Bind(Rules, Missing)))
@@ -107,6 +107,8 @@ _MRL_Display() {
 	AssertEqual("a ★ (j)", MagicKeyDisplayText(Rules, "a ★", "j", "help.other"))
 	AssertEqual("a ★", MagicKeyDisplayText(Rules, "a ★", "j", "help.star"), "a text about the marker itself keeps it")
 	AssertEqual("a ★", MagicKeyDisplayText(Rules, "a ★", "★"))
+	Rules["marker"] := "m"
+	AssertExact("M ★ (j)", MagicKeyDisplayText(Rules, "M m", "j"), "a capital is not the marker")
 }
 Test("magic key rules: every text shows the marker with the configured key (magic-key-rules)", _MRL_Display)
 

@@ -26,6 +26,7 @@ LoggerWarn(Args*) {
 	_OSPC.Logs.Push(Args)
 }
 ActivateHotstrings(*) => 0
+CapsWordAutoOffObserveOutput(Text) => 0
 UpdateLastSentCharacter(Text) {
 	global _OSPC
 	_OSPC.Rings.Push(Text)
