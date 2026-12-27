@@ -91,6 +91,7 @@ helpers.describe("metrics writer: a store it may no longer touch", function()
 				end)
 				helpers.assert_eq(writer.ensure_token_encoding(), false)
 				helpers.assert_eq(writer.ensure_awake_definition(DEVICE, DAY), false)
+				helpers.assert_eq(writer.close_db(), false, "the lost batch is not forgotten by a close")
 			end)
 		end)
 	end
@@ -198,6 +199,15 @@ helpers.describe("metrics writer: a call with nothing to start", function()
 				end
 			end, function() helpers.assert_eq(writer.upsert_scancodes(DEVICE, DAY, "a", {}), true) end)
 			helpers.assert_eq(started, 0)
+		end)
+	end)
+
+	helpers.it("takes one id for one event", function()
+		Store.with({}, function(writer, db)
+			for expected = 2, 3 do
+				helpers.assert_eq(writer.insert_media_events(DEVICE, { media_press() }, 200), true)
+				helpers.assert_eq(next_id(db), tostring(expected))
+			end
 		end)
 	end)
 

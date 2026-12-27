@@ -96,7 +96,7 @@ helpers.describe("metrics writer: an answer it cannot decode", function()
 
 	helpers.it("is no day of the machine", function()
 		Store.with({}, function(writer)
-			for _, text in ipairs({ "5\n", '"day"\n', "true\n", "null\n", "[]\n" }) do
+			for _, text in ipairs({ "5\n", '"day"\n', "true\n", "null\n", "[]\n", '{"date":"2020-01-01"}\n' }) do
 				with_answer("FROM agg_system_day", text, function()
 					local row, accepted = writer.read_system_day(DEVICE, DAY)
 					helpers.assert_eq({ row = row, accepted = accepted }, { accepted = false })
