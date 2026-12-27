@@ -169,7 +169,7 @@ _UCS_ExampleAndEditor() {
 		AssertEqual("loaded", Repair(), "the new example loads at once")
 		AssertEqual("INFO Example programmable source created.", _UCS_Told(Bench))
 		Text := FSReadUtf8Exact(Bench.path)
-		AssertEqual(Chr(0xFEFF), SubStr(Text, 1, 1))
+		AssertExact(Chr(0xFEFF) . "; Personal programmable hotstrings. Existing files are never overwritten.", StrSplit(Text, "`n")[1])
 		AssertContains(Text, '`treturn [Map("id", "clock", "suffix", "@clock", "preview", "Current time",`n')
 		AssertEqual(1, Open())
 		AssertEqual(Bench.path, _JoinParts(Opened))
@@ -264,6 +264,8 @@ _UCS_Switches() {
 		AssertEqual("0 enabled=0", Turn(1) . " " . _UCS_Told(Owner), "a run that will not end keeps it off")
 		Ended := true, Owner.switches := false
 		AssertEqual("0 enabled=0", Turn(1) . " " . _UCS_Told(Owner))
+		Owner.DefineProp("SetEnabled", { Call: (This, Value) => !Value })
+		AssertEqual(0, Turn(1), "it would not start")
 		AssertEqual(0, Reloads)
 		_UserHotstringsOwner := 0
 		AssertEqual(0, Turn(1))
@@ -320,9 +322,12 @@ _UCS_Loads() {
 		global _UserHotstringsLoader, _UserHotstringsLoadEpoch, _UserHotstringsProblem
 		AssertEqual("0 invalidate reload, refused source-missing missing 0", _UCS_Load(Bench) . " " . _UCS_Told(Owner) . " "
 			. UserHotstringsProblem() . " " . Owner.ready)
+		Shown() => Bench.timers.Length // 2 . (Bench.timers := [], "")
+		AssertExact("3", Shown(), "the menu follows the load, its refusal and its problem")
 		_UCS_WriteDamaged(Bench)
 		AssertEqual("0 invalidate reload, refused source-unreadable failed", _UCS_Load(Bench) . " " . _UCS_Told(Owner) . " "
 			. UserHotstringsProblem())
+		AssertExact("3", Shown())
 		AssertEqual(0, Bench.workers.Length, "no program runs for a file that cannot be read")
 		_UCS_Write(Bench, "code")
 		Answer := "ERGOPTI_USER_HOTSTRINGS_V1`n" . UserCodeEncode("clock") . "`t" . UserCodeEncode("@c") . "`t" . UserCodeEncode("P") . "`nEND"
@@ -345,8 +350,9 @@ _UCS_Loads() {
 		AssertEqual("reload 1 code failed", _UCS_Told(Owner) . " " . UserHotstringsProblem(), "refused rules turn nothing on")
 		Failed(Code, Text, Change := "code") {
 			Late := Load()
-			_UCS_Write(Bench, Change), _UserHotstringsProblem := ""
+			_UCS_Write(Bench, Change), _UserHotstringsProblem := "", Shown()
 			AssertEqual(0, Late.done.Call(Code, Text, ""))
+			AssertExact("2", Shown())
 			AssertEqual("refused source-load-failed failed", _UCS_Told(Owner) . " " . UserHotstringsProblem())
 			_UCS_Write(Bench, "code")
 		}

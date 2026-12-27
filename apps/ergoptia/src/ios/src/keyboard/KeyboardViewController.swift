@@ -7,8 +7,6 @@ import UIKit
 /// The keyboard as iOS starts it: gives the model the text of the app, and the screen what the model says.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
 	private static let mostClips = 50
-	/// From this width a screen counts as open: an iPad, or a phone on its side.
-	private static let wide: CGFloat = 580
 
 	/// The field of the app, as the model writes in it.
 	/// iOS calls a keyboard on its main thread alone, which the shared code cannot know.
@@ -19,6 +17,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 		var before: String { MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
 		var after: String { MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
+		var selected: String? { MainActor.assumeIsolated { proxy().selectedText } }
 		func insert(_ text: String) { MainActor.assumeIsolated { proxy().insertText(text) } }
 		func move(_ characters: Int) {
 			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
@@ -80,9 +79,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		if model.settings.flag("emojiTips") {
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
+		if model.settings.flag("nameContacts") { offerNames() }
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
+	}
+
+	/// Asks iOS for the names of the contacts. It gives the text replacements of its settings with them, which are none.
+	private func offerNames() {
+		requestSupplementaryLexicon { @Sendable [weak self] lexicon in
+			// What it holds is read on the main thread alone, whichever one iOS answers on.
+			Task { @MainActor in
+				let names = lexicon.entries.filter { $0.userInput.lowercased() == $0.documentText.lowercased() }.map { $0.documentText }
+				self?.model?.typist.names = Names(names)
+			}
+		}
 	}
 
 	private func offerEmojis() {
@@ -120,6 +131,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		keys.delegate = self
 		bar = TipsBar(
 			look: look, keepsEmojis: model.settings.flag("emojiStays"), recalls: model.settings.flag("tipInput"))
+		bar.isBelow = model.settings.flag("barBelow")
+		keys.lentWidth = TipsBar.lentWidth
 		bar.onTip = { [weak self] tip in
 			self?.model.take(tip)
 			self?.changed()
@@ -162,12 +175,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
-		let isWide = view.bounds.width >= KeyboardViewController.wide
+		let isWide = view.bounds.width >= KeyboardModel.wide
 		if isWide != wasWide {
 			wasWide = isWide
 			model.setWide(isWide)
 			changed()
 		}
+		fitHeight()
 	}
 
 	private var wasWide = false
@@ -220,17 +234,24 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	/// Draws what a key, the app or the user changed.
 	private func changed() {
 		likely = model.typist.nextLetters()
+		bar.keysHaveEmojis = model.keysHaveEmojis
 		switch model.page {
 		case .letters: bar.show(model.typist.tips())
-		case .signs, .numbers: bar.show([])
+		case .signs: bar.show(model.typist.sum().map { [$0] } ?? [])
+		case .numbers: bar.show([])
 		case .emojis, .clips: bar.showPageButtons()
 		}
 		placeWords()
 		keys.refresh()
 		showPage()
-		keysHeight.constant = keys.idealHeight
-		height.constant = look.barHeight + keys.idealHeight
+		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
+	}
+
+	/// The keys, then the keyboard, as high as the settings and the screen as it is held let them be.
+	private func fitHeight() {
+		keysHeight.constant = keys.idealHeight
+		height.constant = keys.look.barHeight + keys.idealHeight
 	}
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.
@@ -258,6 +279,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			if action == .settings || action == .layouts { return }
 		}
 		changed()
+	}
+
+	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
+		var isWritten = false
+		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
+		changed()
+		if !isWritten { bar.say("Aucun mot reconnu") }
+	}
+
+	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
+		guard model.holdShift() else { return false }
+		changed()
+		return true
 	}
 
 	/// A button of the bar does what its key would.
@@ -323,6 +357,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func showPage() {
 		let isPage = model.page == .emojis || model.page == .clips
 		keys.isHidden = isPage
+		bar.isBesideKeys = !isPage
 		if !isPage || pageView?.tag != model.page.tag {
 			pageView?.removeFromSuperview()
 			pageView = nil

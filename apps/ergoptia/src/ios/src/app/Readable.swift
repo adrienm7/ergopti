@@ -27,30 +27,29 @@ extension Text {
 	func aroundRows() -> some View { foregroundStyle(Color.beside) }
 }
 
-/// Gives the pages an accent that reads well, and the keyboard's preview when the floating button asks for it.
+/// Gives the pages an accent that reads well, and the keyboard's preview when the button of the top bar asks for it.
+/// A button that floated over the page hid the end of its texts and of its values.
 private struct PageFrame: ViewModifier {
 	@EnvironmentObject private var model: AppModel
 	@Environment(\.colorScheme) private var scheme
 	@State private var showsPreview = false
-	@ScaledMetric private var side = 52.0
 
 	func body(content: Content) -> some View {
 		content
 			.tint(Color(UIColor(Palette.pageAccent(isDark: scheme == .dark))))
-			.safeAreaInset(edge: .bottom, spacing: 0) {
-				VStack(alignment: .trailing, spacing: 0) {
+			.toolbar {
+				ToolbarItem(placement: .primaryAction) {
 					Button {
 						showsPreview.toggle()
 					} label: {
-						Image(systemName: showsPreview ? "keyboard.chevron.compact.down" : "keyboard").font(.title2)
-							.frame(width: side, height: side).background(.regularMaterial, in: Circle())
+						Image(systemName: showsPreview ? "keyboard.chevron.compact.down" : "keyboard")
 					}
 					.accessibilityLabel(showsPreview ? "Masquer l’aperçu du clavier" : "Voir le clavier")
 					.accessibilityIdentifier("preview")
-					.padding()
-					if showsPreview { PreviewView(settings: model.settings) }
 				}
-				.frame(maxWidth: .infinity, alignment: .trailing)
+			}
+			.safeAreaInset(edge: .bottom, spacing: 0) {
+				if showsPreview { PreviewView(settings: model.settings) }
 			}
 	}
 }

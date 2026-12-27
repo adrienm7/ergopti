@@ -60,6 +60,13 @@ public final class Vocabulary: Sendable {
 		}
 	}
 
+	/// Where the words that speak for another one stand: three, two and one before it, then one after it.
+	static let positions = 4
+	/// The classes of what is no word of this language: any other word, the marks of Context, and nothing at all.
+	private static let unknownClass = 0
+	private static let startClass = 1
+	private static let breakClass = 2
+	private static let noClass = 3
 	private static let lineFeed: UInt8 = 0x0A
 	private static let tab: UInt8 = 0x09
 	private static let space: UInt8 = 0x20
@@ -87,6 +94,11 @@ public final class Vocabulary: Sendable {
 	private let accents: Lines
 	private let pairs: Lines
 	private let triples: Lines
+	/// The class of each word, by place, and how much each class around a word speaks for each other one
+	/// (word-grammar.cjs).
+	private nonisolated(unsafe) let classes: UnsafeBufferPointer<UInt8>
+	private nonisolated(unsafe) let grammar: UnsafeBufferPointer<UInt8>
+	private let classCount: Int
 
 	/// - Parameter file: What VocabularyImage built.
 	public init(_ file: WordFile) throws {
@@ -126,6 +138,12 @@ public final class Vocabulary: Sendable {
 		accents = Lines(bytes: try text(.accents), starts: try numbers(.accentStarts))
 		pairs = Lines(bytes: try text(.pairs), starts: try numbers(.pairStarts))
 		triples = Lines(bytes: try text(.triples), starts: try numbers(.tripleStarts))
+		classes = try text(.classes)
+		grammar = try text(.grammar)
+		classCount = Int((Double(grammar.count) / Double(Vocabulary.positions)).squareRoot().rounded())
+		guard classCount * classCount * Vocabulary.positions == grammar.count else {
+			throw WordDataError("a grammar of \(grammar.count) scores")
+		}
 	}
 
 	private static func units(_ bytes: UnsafeBufferPointer<UInt8>) -> Units {
@@ -222,6 +240,19 @@ public final class Vocabulary: Sendable {
 		return nil
 	}
 
+	/// The class of a word around another one, or of a mark of Context; empty when there is none.
+	func classOf(_ around: Units) -> Int {
+		if around.isEmpty { return Vocabulary.noClass }
+		if around == Context.start { return Vocabulary.startClass }
+		if around == Context.break { return Vocabulary.breakClass }
+		return place(of: around).map { Int(classes[$0]) } ?? Vocabulary.unknownClass
+	}
+
+	/// How much a class at one position speaks for a word there, in the unit of the scores.
+	func agreement(_ position: Int, _ around: Int, _ place: Int) -> Int {
+		Int(Int8(bitPattern: grammar[(position * classCount + around) * classCount + Int(classes[place])]))
+	}
+
 	func word(_ place: Int) -> Units { Vocabulary.units(words[place]) }
 
 	/// The letter of a word at a position, or nil past its end.
@@ -267,10 +298,25 @@ public final class Vocabulary: Sendable {
 		return !isListed(word)
 	}
 
+	/// Goes through every known word once: those with a score, then those the dictionary only lists. They are read
+	/// where they are, without a list of them all.
+	/// - Parameter visit: Receives a word in lower case and its score without context, 0 for one no text shows.
+	public func each(_ visit: (String, Int) -> Void) {
+		for place in 0..<words.count { visit(String(decoding: words[place], as: UTF8.self), alone(place)) }
+		for start in lexicon.starts {
+			let line = lexicon.bytes[Int(start)...].prefix { $0 != Vocabulary.lineFeed }.drop { $0 != Vocabulary.tab }
+			for listed in line.dropFirst().split(separator: Vocabulary.space) {
+				let text = String(decoding: listed, as: UTF8.self)
+				if place(of: Units(text.utf16)) == nil { visit(text, 0) }
+			}
+		}
+	}
+
 	/// Whether a lower-case word exists.
 	public func knows(_ word: Units) -> Bool { place(of: word) != nil || isListed(word) }
 
-	private func isListed(_ word: Units) -> Bool {
+	/// Whether the dictionary lists a word, as often as it is used or not.
+	func isListed(_ word: Units) -> Bool {
 		guard !word.isEmpty, let line = lexicon.find(Vocabulary.bytes(Units(word.prefix(Vocabulary.lexiconKey)))) else {
 			return false
 		}
@@ -304,10 +350,23 @@ public final class Vocabulary: Sendable {
 		return from..<to
 	}
 
+	/// The position after the last one that starts with a prefix, from the first one that does.
+	func endOfFolds(from first: Int, _ prefix: ArraySlice<UInt8>) -> Int {
+		var from = first
+		var to = folds.count
+		// Most starts are those of a few words: the end is looked for nearby first.
+		var step = 1
+		while from + step < to {
+			if folds[from + step].starts(with: prefix) { from += step } else { to = from + step }
+			step *= 2
+		}
+		return partition(from: from, to: to) { $0.starts(with: prefix) }
+	}
+
 	/// The first position that fails a test the ones before it pass.
-	private func partition(from: Int = 0, _ passes: (UnsafeBufferPointer<UInt8>) -> Bool) -> Int {
+	private func partition(from: Int = 0, to: Int? = nil, _ passes: (UnsafeBufferPointer<UInt8>) -> Bool) -> Int {
 		var low = from
-		var high = folds.count
+		var high = to ?? folds.count
 		while low < high {
 			let middle = (low + high) / 2
 			if passes(folds[middle]) { low = middle + 1 } else { high = middle }

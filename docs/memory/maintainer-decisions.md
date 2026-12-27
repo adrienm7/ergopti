@@ -3330,8 +3330,8 @@ existing `ConfigOutdated` notice. Do not rebuild the window, and do not delete t
 delivery owners) without a migration of the saved slots decided by the maintainer.
 Left dead on purpose, to remove in a separate change: the position-capture ports
 (`keyboard_hook.capture_position` on Linux, `KHCapturePosition` on Windows,
-`physical_capture` on macOS) and macOS `platform.remap.capture_configured_navigation_inventory`,
-whose only consumer was the window.
+`physical_capture` on macOS), whose only consumer was the window. The macOS
+navigation inventory of the remap bridge, left the same way, was removed on 2026-12-27.
 
 ## A superseded site deployment stays red (2026-11-11)
 
@@ -5081,8 +5081,10 @@ propose a split again unless a package has contributors or users of its own who 
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
 - Prepared since, and private until the maintainer publishes them: keyboard-web, emulator, optimizer, layout-optimot,
   metrics, updater, ergotype-engine, format, generator, corpus (its open tables), i18n, ai, editor, hotstrings,
-  hotstrings-catalog and touch-keyboard (Unicode emoji data). On PyPI, only the
+  hotstrings-catalog, touch-keyboard (Unicode emoji data) and dictionary (CC BY-SA 4.0 word lists). On PyPI, only the
   Linux converter, `ergopti`; the other Python parts are repository scripts. The modules left are the drivers' own code.
+- The dictionary publishes three addresses, those the authors of AGID wrote in the notice its license imposes. The
+  maintainer allowed them on 2026-12-27, in that file alone. Action: any other address in a package needs their yes.
 - npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
@@ -5223,3 +5225,11 @@ finished and retried at the next start; it never reports success.
 Action: change the rule in `packages/services/metrics/src/common/maintenance.lua` (`ledger_survivors`) and its
 vectors `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is
 regenerated from it, so a line the store does not hold never survives a rewrite.
+
+## A space after the magic key, off on computers and on on phones (2026-12-27)
+
+The maintainer asked for an option that types a space after the magic key ★ expanded a hotstring: very useful on a phone,
+less on a computer, where it is offered too. So `hotstrings.magic_key_space_enabled` starts off on Windows, macOS and Linux
+(`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
+
+Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.

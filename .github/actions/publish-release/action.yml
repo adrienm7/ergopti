@@ -229,7 +229,7 @@ runs:
         # A network error fails the assignment under set -e; it never reads
         # as "tag free". The ^{} pattern lists the commit an annotated tag
         # peels to; a lightweight tag has only its own line.
-        taken=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+        taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
         create_tag=true
         create_release=true
         if [ -n "$taken" ]; then
@@ -280,7 +280,7 @@ runs:
             main) series='refs/tags/v*'; series_re='^v[0-9]+\.[0-9]+\.[0-9]+$' ;;
             *) echo "::error::plan's channel is '$CHANNEL', expected dev or main."; exit 1 ;;
         esac
-        published=$(git ls-remote --tags --refs origin "$series")
+        published=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags --refs origin "$series")
         names=("$TAG")
         while read -r _ ref; do
             if [[ "${ref#refs/tags/}" =~ $series_re ]]; then names+=("${ref#refs/tags/}"); fi
@@ -426,7 +426,7 @@ runs:
         # and a release older than one already tagged replaces no feed.
         # Assignments, not process substitutions, so a failed listing or
         # resolver fails the step instead of publishing to no feed.
-        refs=$(git ls-remote --tags --refs origin 'refs/tags/v*')
+        refs=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags --refs origin 'refs/tags/v*')
         listed=()
         while read -r _ ref; do
             if [ -n "$ref" ]; then listed+=("${ref#refs/tags/}"); fi
@@ -445,7 +445,10 @@ runs:
         # cannot be refreshed for the next channel version. Keep the signed
         # appcasts on a dedicated mutable branch instead; the release assets
         # they reference remain immutable and version-scoped.
-        if git fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"; then
+        # An unreachable host is no missing branch: only an empty answer starts a new one.
+        head=$(bash tools/ci/runner/retry-network.sh git ls-remote origin "refs/heads/${branch}")
+        if [ -n "$head" ]; then
+            bash tools/ci/runner/retry-network.sh git fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
             git worktree add --detach "$worktree" "refs/remotes/origin/${branch}"
         else
             git worktree add --detach "$worktree" "$RELEASE_SHA"
@@ -515,7 +518,7 @@ runs:
         sha=$(node -e 'const value=JSON.parse(process.argv[1]); process.stdout.write(value.sha256)' "$selected")
 
         tap="$RUNNER_TEMP/homebrew-tap"
-        git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" "$tap"
+        bash tools/ci/runner/retry-network.sh git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" "$tap"
         cask=$(node tools/build/homebrew-cask.cjs "$TAG" "$sha" "$tap" "$archive")
         # The tokens a product rename replaced move to the current ones on
         # brew upgrade (cask_renames.json, empty output when there is none).
@@ -546,7 +549,7 @@ runs:
         # Fetch tags so git-describe can resolve the previous release tag.
         # The tag for the current release was just created via the API and
         # is not yet present in the shallow clone.
-        git fetch --tags --quiet
+        bash tools/ci/runner/retry-network.sh git fetch --tags --quiet
         # The body is public: prove attribution and session links are stripped first.
         python3 -m unittest discover -s tools/build -p 'build_changelog_test.py'
         python3 tools/build/build_changelog.py > "$RUNNER_TEMP/changelog.md"

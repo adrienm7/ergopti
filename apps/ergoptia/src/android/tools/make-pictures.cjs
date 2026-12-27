@@ -27,7 +27,7 @@ const sharp = require('sharp');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
-const { CLASSES, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
+const { CLASSES, WORDS, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
 
 const SHOTS = path.join(OUT, 'shots');
 /** The classes of the pictures, apart from those of the tests. */
@@ -66,7 +66,7 @@ async function main() {
 	]);
 	run('java', [
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
-		...['-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
+		...[WORDS, '-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
 		...['org.junit.runner.JUnitCore', 'keyboard.Pictures']
 	]);
 	const names = drawn();

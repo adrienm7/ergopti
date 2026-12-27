@@ -1,16 +1,16 @@
 # .github/workflows/ios-keyboard.yml
 #
-# The iOS keyboard, on its own branch only until it joins the CI. Its decisions
-# are tested on Linux at every push, in minutes. What needs a Mac, building the
-# app and typing with it on a simulator, holds a scarce runner for most of an
-# hour: it runs when the pushed commit says « Run-Simulator: yes », or by hand.
-# Nothing is signed and no secret is read.
+# What the iOS keyboard needs beside the CI, whose job « iOS » runs its tests
+# without a screen for every change that reaches it. Building the app and typing
+# with it holds a scarce Mac for a quarter of an hour: it runs when the pushed
+# commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
+# does not follow, runs both. Nothing is signed and no secret is read.
 
 name: iOS keyboard
 
 on:
   push:
-    branches: ['ios-keyboard']
+    branches: ['dev', 'ios-keyboard']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ concurrency:
 jobs:
   unit:
     name: Test without a screen
+    if: github.event_name == 'push' && github.ref_name == 'ios-keyboard'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -36,18 +37,18 @@ jobs:
       - name: Install the packages
         run: npm ci --ignore-scripts
 
-      - name: Write what the keyboard carries
-        run: npm run build:ios
-
-      - name: Run the tests
+      - name: Test the iOS keyboard
         run: npm run test:ios
+
+      - name: Hold the Swift engine to the Android one
+        run: npm run test:word-context
 
   simulator:
     name: Build and type on a simulator
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Run-Simulator:')
     # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -72,8 +73,7 @@ jobs:
         run: npm run build:ios
 
       - name: Build the app and type with it
-        # The iPad follows once the keyboard shows on the iPhone: each takes a scarce Mac for long.
-        run: npm run test:ios-simulator -- 'iPhone 17'
+        run: npm run test:ios-simulator
 
       - name: Keep the pictures and the logs
         if: always()

@@ -31,6 +31,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, TEST_APK, run } = require('./build-apk.cjs');
+const wordFiles = require('./word-files.cjs');
 const { CLASSES, WORDS, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -162,6 +163,7 @@ function main() {
 			);
 		options[found[1]] = found[2] ?? true;
 	}
+	wordFiles.refuse();
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
 	const rows = [...measure(), ...sizes(path.join(OUT, TEST_APK))];
 	const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));

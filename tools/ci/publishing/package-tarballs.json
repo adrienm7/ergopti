@@ -184,6 +184,75 @@
 			},
 			"max_bytes": 6557000
 		},
+		"@ergopti/dictionary": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"dictionaries": {
+							"NOTICE.txt": true,
+							"en.txt": true,
+							"en_agid_licence.txt": true,
+							"fr.txt": true,
+							"sources.json": true
+						}
+					},
+					"languages": {
+						"context_sources.json": true,
+						"dutch": {
+							"context.txt": true,
+							"never_suggested.txt": true,
+							"words.txt": true
+						},
+						"english": {
+							"context.txt": true,
+							"never_suggested.txt": true
+						},
+						"french": {
+							"context.txt": true,
+							"never_suggested.txt": true
+						},
+						"german": {
+							"context.txt": true,
+							"never_suggested.txt": true,
+							"words.txt": true
+						},
+						"italian": {
+							"context.txt": true,
+							"never_suggested.txt": true,
+							"words.txt": true
+						},
+						"portuguese": {
+							"context.txt": true,
+							"never_suggested.txt": true,
+							"words.txt": true
+						},
+						"spanish": {
+							"context.txt": true,
+							"never_suggested.txt": true,
+							"words.txt": true
+						},
+						"words_sources.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 12600000
+		},
 		"@ergopti/editor": {
 			"files": {
 				"CHANGELOG.md": true,

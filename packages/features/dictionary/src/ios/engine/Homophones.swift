@@ -7,6 +7,10 @@ struct Homophones {
 	/// For each language, sets of whole words, then sets of endings that sound the same.
 	private let words: [String: [[Units]]]
 	private let endings: [String: [[Units]]]
+	/// The endings only who writes can choose: « je suis arrivé », « je suis arrivée ».
+	private let chosen: [String: [[Units]]]
+	/// How a set writes an ending of no letter.
+	private static let none = Units("-".utf16)
 	/// The letters a word keeps when its ending changes.
 	private let stem: Int
 
@@ -14,13 +18,14 @@ struct Homophones {
 		/// « ["a à", "ces ses"] »: one text for each set; a dash is an ending of no letter.
 		func sets(_ name: String) throws -> [String: [[Units]]] {
 			Dictionary(uniqueKeysWithValues: try languages.map { vocabulary in
-				let texts = try rules.texts("languages.\(vocabulary.language).\(name)")
-				return (vocabulary.language, texts.map { $0.split(separator: " ").map { $0 == "-" ? [] : Units($0.utf16) } })
+				let sets = try rules.sets("languages.\(vocabulary.language).\(name)")
+				return (vocabulary.language, sets.map { $0.map { $0 == Homophones.none ? [] : $0 } })
 			})
 		}
 		stem = try rules.number("correction.min_stem")
 		words = try sets("homophones")
 		endings = try sets("silent_endings")
+		chosen = try sets("chosen_endings")
 	}
 
 	/// The words of a vocabulary that the language names as mixed up with this one: « sa » and « ça ».
@@ -30,8 +35,15 @@ struct Homophones {
 
 	/// The words of a vocabulary that sound like this one, but for an ending nobody hears.
 	func endings(_ vocabulary: Vocabulary, _ word: Units) -> Set<Units> {
+		ending(endings, vocabulary, word).subtracting(chosen(vocabulary, word))
+	}
+
+	/// Those that differ by an ending only who writes can choose.
+	func chosen(_ vocabulary: Vocabulary, _ word: Units) -> Set<Units> { ending(chosen, vocabulary, word) }
+
+	private func ending(_ sets: [String: [[Units]]], _ vocabulary: Vocabulary, _ word: Units) -> Set<Units> {
 		var found: Set<Units> = []
-		for set in endings[vocabulary.language]! {
+		for set in sets[vocabulary.language]! {
 			for end in set where word.count - end.count >= stem && word.suffix(end.count).elementsEqual(end) {
 				for other in set { found.insert(word.dropLast(end.count) + other) }
 			}

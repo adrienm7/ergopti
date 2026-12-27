@@ -55,6 +55,21 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "il était la ")
 	}
 
+	func testTheBarOffersTheResultOfASum() throws {
+		let typist = try typist()
+		typist.options.decimalSeparator = ","
+		field.before = "Il reste 12,5*4="
+		let tip = try XCTUnwrap(typist.tips().first)
+		XCTAssertEqual(tip.kind, .sum)
+		typist.take(tip)
+		XCTAssertEqual(field.before, "Il reste 12,5*4=50", "nothing follows a result")
+		field.before = "2*23="
+		XCTAssertEqual(typist.sum()?.label, "46")
+		typist.options.sums = false
+		XCTAssertNil(typist.sum())
+		XCTAssertFalse(typist.tips().contains { $0.kind == .sum })
+	}
+
 	func testTheStarTellsWhenItWouldWrite() throws {
 		let typist = try typist()
 		type("bj", typist)

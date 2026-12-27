@@ -95,6 +95,13 @@ public abstract class Bench {
 			return f;
 		}
 
+		/** The bars of the screen; null for one without any. */
+		android.view.WindowInsets bars;
+
+		android.view.WindowInsets screen() {
+			return bars == null ? super.screen() : bars;
+		}
+
 		public EditorInfo getCurrentInputEditorInfo() {
 			return i;
 		}
@@ -148,10 +155,28 @@ public abstract class Bench {
 
 	private final Web.Net usual = Web.net;
 
+	/** A test may end while words are on their way: the next one would believe they still are, and never ask for them. */
 	@org.junit.After
-	public void noRelease() {
+	public void noRelease() throws Exception {
+		brought();
+		for (String name : new String[] { "running", "waiting" }) ((java.util.Map<?, ?>) kept(name)).clear();
+		java.lang.reflect.Field tries = Languages.class.getDeclaredField("tries");
+		tries.setAccessible(true);
+		tries.setInt(null, 0);
 		Web.net = usual;
 		Languages.list = null;
+	}
+
+	/** What the languages keep from one keyboard to the next. */
+	private static Object kept(String name) throws Exception {
+		java.lang.reflect.Field f = Languages.class.getDeclaredField(name);
+		f.setAccessible(true);
+		return f.get(null);
+	}
+
+	/** Waits for the thread that brings the words to have nothing left. */
+	private static void brought() throws Exception {
+		((java.util.concurrent.ExecutorService) kept("ONE")).submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
 	}
 
 	/** The file a release publishes for a language. */
@@ -281,6 +306,19 @@ public abstract class Bench {
 			Thread.sleep(20);
 			ShadowLooper.idleMainLooper();
 		}
+	}
+
+	/**
+	 * Waits for the words that come: for the thread that brings them to have nothing left, for the main thread to hear of
+	 * it, which may ask for more, then for the readings that follow. Only for a file nothing holds back.
+	 */
+	static void came() throws Exception {
+		do {
+			brought();
+			ShadowLooper.idleMainLooper();
+		} while (!((java.util.Map<?, ?>) kept("running")).isEmpty());
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+		ShadowLooper.idleMainLooper();
 	}
 
 	Object f(Object o, String n) throws Exception {

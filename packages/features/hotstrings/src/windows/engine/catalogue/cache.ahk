@@ -94,8 +94,7 @@ HotstringsBoundTomlPath(Category, Section := "") {
 	Route := _HotstringBoundSources[Key]
 	if (Route["path"] != "")
 		return Route["path"]
-	Wanted := StrLower(Section)
-	return (Wanted != "" && Route["sections"].Has(Wanted)) ? Route["sections"][Wanted] : ""
+	return Route["sections"].Get(StrLower(Section), "")
 }
 
 ; The sections of a bundled category that a layout extension supplies from its
@@ -149,10 +148,9 @@ _HotstringsCloneLanguagePacks(Packs) {
 }
 
 _HotstringsLanguagePacksFrom(Source) {
-	static MemoPath := "", MemoContent := "", Packs := ""
+	static MemoContent, Packs
 	IndexPath := Source.path, Content := Source.content
-	if Packs is Array && StrCompare(MemoPath, IndexPath, true) == 0
-		&& StrCompare(MemoContent, Content, true) == 0
+	if IsSet(Packs) && MemoContent == Content
 		return _HotstringsCloneLanguagePacks(Packs)
 	Order := []
 	ById := Map()
@@ -185,7 +183,7 @@ _HotstringsLanguagePacksFrom(Source) {
 			throw Error("Hotstring index declares language '" . Id . "' without a locale or categories: " . IndexPath)
 		Result.Push(ById[Id])
 	}
-	Packs := Result, MemoPath := IndexPath, MemoContent := Content
+	Packs := Result, MemoContent := Content
 	return _HotstringsCloneLanguagePacks(Packs)
 }
 
@@ -252,18 +250,25 @@ HotstringsBundledCategories() {
 
 ; The language packs as the tray menu and the category gates see them: each
 ; pack's categories carry their v2 group id and the PascalCase gate name the
-; manifest's hotstring_category_keys assigns to it. A language category the
-; manifest does not name has no gate, no config rows and no menu entry, so it is
-; refused at the first read instead of rendering as a dead row.
+; manifest's hotstring_category_keys assigns to it. Built once.
 HotstringsLanguageCategories() {
-	static Cache := ""
-	if (Cache is Array)
-		return Cache
+	static Cache
+	if !IsSet(Cache)
+		Cache := _HotstringsLanguageCategoriesFrom(HotstringsLanguagePacks(), _MG_LoadSubCategories())
+	return Cache
+}
+
+; A language category the manifest does not name has no gate, no config rows and
+; no menu entry, so it is refused here instead of rendering as a dead row.
+; @param Packs The language packs, HotstringsLanguagePacks().
+; @param GroupByGate {Map} Gate name → feature group.
+; @returns {Array}
+_HotstringsLanguageCategoriesFrom(Packs, GroupByGate) {
 	GateByGroup := Map()
-	for GateName, FeatureGroup in _MG_LoadSubCategories()
+	for GateName, FeatureGroup in GroupByGate
 		GateByGroup[FeatureGroup] := GateName
 	Result := []
-	for _, Pack in HotstringsLanguagePacks() {
+	for _, Pack in Packs {
 		Cats := []
 		for _, Stem in Pack["categories"] {
 			Group := HotstringsLanguageGroupId(Pack["id"], Stem)
@@ -273,8 +278,7 @@ HotstringsLanguageCategories() {
 		}
 		Result.Push(Map("id", Pack["id"], "locale", Pack["locale"], "categories", Cats))
 	}
-	Cache := Result
-	return Cache
+	return Result
 }
 
 ; Give declared native and language categories their own gates in ``GateTarget`` (the
@@ -319,12 +323,9 @@ HotstringsLanguageName(Locale) {
 ; id. Underscores and case are ignored when matching so the file-stem, config and
 ; menu spellings of one group resolve to the same file.
 HotstringsBundledTomlPath(Category) {
-	if IsSet(PersonalFileControls) {
-		Adopted := PersonalFileControls.Path(Category)
-		if Adopted != ""
-			return Adopted
-	}
-	global _SharedDir
+	Adopted := PersonalFileControls.Path(Category)
+	if Adopted != ""
+		return Adopted
 	; A category a layout extension binds whole loads from the extension's file.
 	Bound := HotstringsBoundTomlPath(Category)
 	if (Bound != "")
@@ -429,16 +430,10 @@ _HotstringsCacheIsFresh(TsvPath) {
 ; tab escape (\t) is what lets a value safely contain a tab without breaking the
 ; column split. ★ is preserved (the reader substitutes the MagicKey).
 _HsCacheEscape(Value) {
-	Esc := Value
-	if InStr(Esc, "\")
-		Esc := StrReplace(Esc, "\", "\\")
-	if InStr(Esc, "`t")
-		Esc := StrReplace(Esc, "`t", "\t")
-	if InStr(Esc, "`r")
-		Esc := StrReplace(Esc, "`r", "\r")
-	if InStr(Esc, "`n")
-		Esc := StrReplace(Esc, "`n", "\n")
-	return Esc
+	Esc := StrReplace(Value, "\", "\\")
+	Esc := StrReplace(Esc, "`t", "\t")
+	Esc := StrReplace(Esc, "`r", "\r")
+	return StrReplace(Esc, "`n", "\n")
 }
 
 ; Invert _HsCacheEscape in a single left-to-right scan so "\\" never collides with
@@ -516,14 +511,10 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 		if HasSourceReceipt
 			Rows.SourceInventory.Push({category: StrLower(Category), path: TomlPath,
 				present: Present, hash: Present ? CryptoSha256(Content) : "-"})
-		if !Present
-			continue
 		CategoryLower := StrLower(Category)
 		CurrentSection := ""
-		loop parse, Content, "`n`r" {
+		loop parse, TOML_OneLineTexts(Content), "`n`r" {
 			Line := Trim(A_LoopField, " `t")
-			if (Line == "" or SubStr(Line, 1, 1) == "#")
-				continue
 			; Strip the trailing comment before the anchored header match. TOML
 			; allows `[[ct]] # note`, and the raw line cannot match `…\]+$`, so
 			; the header used to fall through to the entry parser, fail that too
@@ -705,8 +696,8 @@ _HotstringsCacheReadTsv(Content) {
 		Fields := StrSplit(Line, "`t")
 		if Fields[1] == "# receipt-v1" {
 			if Fields.Length != 4 || !HasIndex
-				|| StrCompare(Fields[2], String(Rows.SourceInventory.Length), true) != 0
-				|| StrCompare(Fields[3], String(Rows.SourceOrder.Length), true) != 0
+				|| Fields[2] !== String(Rows.SourceInventory.Length)
+				|| Fields[3] !== String(Rows.SourceOrder.Length)
 				|| !RegExMatch(Fields[4], "^[0-9a-f]{64}$") || CryptoSha256(Payload) != Fields[4]
 				throw ValueError("Hotstring cache source receipt is incomplete.")
 			HasFooter := true
@@ -734,7 +725,7 @@ _HotstringsCacheReadTsv(Content) {
 			if Category == "" || Path == "" || RegExMatch(Category . Path, "\x00")
 				|| SeenCategories.Has(Category) || SeenPaths.Has(Key)
 				throw ValueError("Hotstring cache source receipt is duplicated or empty.")
-			SeenCategories[Category] := true, SeenPaths[Key] := true
+			SeenCategories[Category] := Category, SeenPaths[Key] := Key
 			Rows.SourceInventory.Push({category: Category, path: Path, present: Integer(Fields[4]), hash: Fields[5]})
 			continue
 		}
@@ -745,8 +736,7 @@ _HotstringsCacheReadTsv(Content) {
 		if Fields[10] != "" && !RegExMatch(Fields[10], "^[a-z]{2}(,[a-z]{2})*$")
 			throw ValueError("Hotstring cache contains an invalid conflicts tag.")
 		Priority := ""
-		if (Fields[9] != "" and (!RegExMatch(Fields[9], "^\d+$")
-			or !TOML_TryParseInteger(Fields[9], &ParsedPriority)
+		if (Fields[9] != "" and (!TOML_TryParseInteger(Fields[9], &ParsedPriority)
 			or !HotstringsTryPriority(ParsedPriority, &Priority)))
 			throw ValueError("Hotstring cache contains an invalid priority literal.")
 		Key := Fields[1] . "." . Fields[2]
@@ -793,18 +783,19 @@ HotstringsCacheEnsure() {
 	} finally Critical(PreviousCritical)
 	try {
 		TsvPath := _HotstringsCacheTsvPath()
-		Rows := "", Fast := false
+		Rows := ""
 		if FileExist(TsvPath) {
 			try {
 				Candidate := _HotstringsCacheReadTsv(FileRead(TsvPath, "UTF-8"))
-				if _HotstringsCacheInventoryMatches(Candidate)
-					Rows := Candidate, Fast := true
+				; A kept file without one hotstring is made again.
+				if Candidate.Count && _HotstringsCacheInventoryMatches(Candidate)
+					Rows := Candidate
 			} catch as Err {
 				try LoggerWarn("Hotstrings", "Hotstring cache '{1}' unreadable ({2}); rebuilding from TOML.", TsvPath, Err.Message)
 			}
 		}
-		if !(Rows is Map) || Rows.Count == 0 || !Rows.SourceOrderVersion {
-			Rows := ""
+		Fast := Rows is Map
+		if !Fast {
 			; One independent edit may settle on the retry. Persistent movement or
 			; a stale canonical index refuses instead of publishing an old image.
 			MaxBuildAttempts := 2
@@ -820,7 +811,6 @@ HotstringsCacheEnsure() {
 			}
 			if !(Rows is Map)
 				throw Error("Hotstring sources changed or could not be verified during cache initialization; no cache projection was published. Retry once the sources are stable.")
-			Fast := false
 		}
 		; There is no arbitrary callback between the final source witness and
 		; this memory-only publication. Logging below is post-publication.

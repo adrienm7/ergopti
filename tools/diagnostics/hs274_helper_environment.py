@@ -1,5 +1,5 @@
 # tools/diagnostics/hs274_helper_environment.py
-"""Reuse a verified helper to exercise real Hammerspoon child environments."""
+"""Run a freshly built native helper from real Hammerspoon child environments."""
 
 import json
 import os
@@ -13,42 +13,37 @@ from hs274_hammerspoon import native_lifecycle
 from hs274_hammerspoon_registration import register_application
 from macos_native_helper import digest, source_identity
 
-FIXTURE = Path(__file__).with_name("fixtures") / "hs274-native-helper-package.json"
-
-
-def selection():
-    """Load the retained native package rather than rebuilding unchanged Swift."""
-    return json.loads(FIXTURE.read_text(encoding="utf-8"))
-
 
 def authenticate(directory):
-    """Require exact native receipt, archive bytes and current shared source inputs."""
-    expected = selection()["identity"]
+    """Require one fresh helper build whose receipt names these bytes and sources.
+
+    Returns the archive and the identity macos_native_helper.py wrote beside it.
+    """
     directory = Path(directory)
     archives = list(directory.rglob("Ergoptia.app.zip"))
     receipts = list(directory.rglob("native-helper.json"))
     if len(archives) != 1 or len(receipts) != 1:
-        raise ValueError("Expected exactly one retained helper archive and receipt")
+        raise ValueError("Expected exactly one helper archive and receipt")
     archive, receipt = archives[0], receipts[0]
     if archive.is_symlink() or receipt.is_symlink():
         raise ValueError("Redirected native helper artifact")
-    if json.loads(receipt.read_text(encoding="utf-8")) != expected:
-        raise ValueError("Helper artifact differs from the accepted native receipt")
-    if (
-        digest(archive) != expected["archive_sha256"]
-        or archive.stat().st_size != expected["archive_bytes"]
+    identity = json.loads(receipt.read_text(encoding="utf-8"))
+    if identity.get("kind") != "native-helper-package":
+        raise ValueError("Receipt is not a native helper receipt")
+    if digest(archive) != identity["archive_sha256"] or (
+        archive.stat().st_size != identity["archive_bytes"]
     ):
         raise ValueError("Helper archive integrity failed")
-    if source_identity() != expected["sources"]:
-        raise ValueError("Current native sources differ from the retained helper")
-    return archive
+    if source_identity() != identity["sources"]:
+        raise ValueError("Current native sources differ from the built helper")
+    return archive, identity
 
 
 def observe(directory, hammerspoon, output):
     """Run the production task adapter in an isolated real Hammerspoon process."""
     if sys.platform != "darwin" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Native environment acceptance requires a hosted macOS runner")
-    archive = authenticate(directory)
+    archive, identity_receipt = authenticate(directory)
     output = Path(output).absolute()
     output.mkdir()
     native_root = output / "runtime"
@@ -59,7 +54,7 @@ def observe(directory, hammerspoon, output):
     subprocess.run(
         ["/usr/bin/codesign", "--verify", "--strict", "--deep", str(helper_app)], check=True
     )
-    if digest(helper) != selection()["identity"]["executable_sha256"]:
+    if digest(helper) != identity_receipt["executable_sha256"]:
         raise ValueError("Extracted native helper executable changed")
     copied = native_root / "Hammerspoon.app"
     subprocess.run(["/usr/bin/ditto", str(hammerspoon), str(copied)], check=True)
@@ -123,13 +118,8 @@ def observe(directory, hammerspoon, output):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["selection"]:
-        selected = selection()
-        print("run_id=" + str(selected["producer_run"]))
-        print("artifact_name=" + selected["artifact_name"])
-    elif len(sys.argv) == 4:
-        observe(*sys.argv[1:])
-    else:
+    if len(sys.argv) != 4:
         raise SystemExit(
-            "Expected selection, or artifact directory, Hammerspoon app, and new output directory"
+            "Expected helper build directory, Hammerspoon app, and new output directory"
         )
+    observe(*sys.argv[1:])

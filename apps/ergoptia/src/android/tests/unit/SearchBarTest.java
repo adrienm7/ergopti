@@ -68,17 +68,14 @@ public class SearchBarTest extends Bench {
 			{ "aujourd'huii je travaile ", "aujourd'hui je travaille " },
 			{ "c'est vraimnet impotrant ", "c'est vraiment important " },
 			{ "jai mangé avec eux ", "j'ai mangé avec eux " },
+			{ "elle est a eux ", "elle est à eux " },
 		}) {
 			k.f.e.clear();
 			write(x[0]);
 			Assert.assertEquals(x[1], k.f.e.toString().replace('’', '\''));
 		}
 		// What is right stays, and so does what is written short on purpose.
-		for (String x : new String[] {
-			"il a la voiture ou il est la ",
-			"mdr svp viens et tkt je regarde la tv ",
-			"elle est a eux ",
-		}) {
+		for (String x : new String[] { "il a la voiture ou il est la ", "mdr svp viens et tkt je regarde la tv " }) {
 			k.f.e.clear();
 			write(x);
 			eq(x);
@@ -151,7 +148,8 @@ public class SearchBarTest extends Bench {
 		Assert.assertEquals(android.view.View.GONE, drawn.getVisibility());
 		fr.getViewTreeObserver().dispatchOnPreDraw();
 		Assert.assertTrue(v.signs);
-		Assert.assertEquals(144, fr.getPaddingBottom());
+		// Its signs are taken: its band is not waited for, or the keys would come down once it is given back.
+		Assert.assertEquals(60, fr.getPaddingBottom());
 		band(0, 60);
 		Assert.assertTrue(v.signs);
 		Assert.assertEquals(60, fr.getPaddingBottom());
@@ -190,10 +188,9 @@ public class SearchBarTest extends Bench {
 		eq("un livre de 12 bonjour ");
 		k.list();
 		lay();
-		Assert.assertEquals(
-			(int) v.keysTop,
-			((android.widget.FrameLayout.LayoutParams) fr.getChildAt(2).getLayoutParams()).topMargin
-		);
+		android.view.View list = fr.getChildAt(2);
+		Assert.assertEquals("the list has no bar below it", fr.getHeight(), list.getBottom());
+		Assert.assertTrue(list.getTop() == 0 && list.getHeight() > v.high());
 	}
 
 	private float[] middle(String boxes) throws Exception {
@@ -235,6 +232,10 @@ public class SearchBarTest extends Bench {
 			new android.view.WindowInsets.Builder()
 				.setInsets(android.view.WindowInsets.Type.captionBar(), android.graphics.Insets.of(0, 0, 0, height))
 				.setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, line))
+				.setInsetsIgnoringVisibility(
+					android.view.WindowInsets.Type.navigationBars(),
+					android.graphics.Insets.of(0, 0, 0, line)
+				)
 				.build()
 		);
 	}

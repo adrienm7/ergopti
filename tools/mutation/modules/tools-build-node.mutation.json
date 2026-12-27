@@ -35,5 +35,814 @@
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "const MAX_BLOCK_SIZE = 16 * 1024 * 1024;",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The block size must also be a power of two, and every bound from 16 MiB up to just under 32 MiB admits the same powers of two, so no Blocksize text gives another answer."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "const MAX_BLOCK_SIZE = 16 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "The block size must also be a power of two, and every bound from 16 MiB up to just under 32 MiB admits the same powers of two, so no Blocksize text gives another answer."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "const MAX_BLOCK_SIZE = 16 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The block size must also be a power of two, and every bound from 16 MiB up to just under 32 MiB admits the same powers of two, so no Blocksize text gives another answer."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "if (end < 0 || end >= names.offset + names.size)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "indexOf never returns 0 here: it searches from names.offset + name >= 0 and byte 0 of an admitted image is 0x7f (magic checked first), so end is -1 or above 0."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "if (end < 0 || end >= names.offset + names.size)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "indexOf never returns 0 here: it searches from names.offset + name >= 0 and byte 0 of an admitted image is 0x7f (magic checked first), so end is -1 or above 0."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "chunk.length === blocksize",
+			"original": "chunk.length === blocksize",
+			"replacement": "false",
+			"reason": "For a full block Buffer.concat appends Buffer.alloc(0): the block holds the same bytes and gives the same weak and strong sums; only an extra in-memory copy differs."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "const blocksizeText = header.get('Blocksize') ?? '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Both fallbacks fail the digits pattern when the header has no Blocksize, so the same invalid-Blocksize problem is reported and the text is used nowhere else."
+		},
+		{
+			"file": "{tools.build}/check-appimage-update.cjs",
+			"source": "const sha1 = header.get('SHA-1') ?? '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Both fallbacks fail the 40 hex digit pattern when the header has no SHA-1, so the same problem is reported and the value is used nowhere else."
+		},
+		{
+			"file": "{tools.build}/update-asset-signature.cjs",
+			"source": "return validatePolicy(JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "fs.readFileSync with an empty encoding returns a Buffer, which JSON.parse converts with UTF-8: the same text. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/update-asset-signature.cjs",
+			"source": "const signature = crypto.sign('sha256', Buffer.from(record, 'utf8'), {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from reads an empty encoding as UTF-8 (tried with a non-ASCII record)."
+		},
+		{
+			"file": "{tools.build}/update-asset-signature.cjs",
+			"source": "Buffer.from(record, 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from reads an empty encoding as UTF-8 (tried with a non-ASCII record)."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : stderr };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : detail || lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/build-domain.cjs",
+			"source": "return { ok, detail: ok ? undefined : detail || lastLine(stdout + stderr) };",
+			"original": "ok",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mutant only forces the ternary to compute the detail on success too; reportStep prints a detail for a failed step alone, and computing it only reads and filters strings already captured (at most spawnSync maxBuffer), so no output or exit code changes."
+		},
+		{
+			"file": "{tools.build}/gen-hotstrings-web-catalogue.cjs",
+			"source": "vm.runInContext(fs.readFileSync(SHORTCUT_TYPING_PATH, 'utf8'), sandbox, {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a Buffer, which vm.runInContext turns into the same UTF-8 string. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/gen-hotstrings-web-catalogue.cjs",
+			"source": "const vocabulary = JSON.parse(fs.readFileSync(SEND_KEYS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a Buffer, which JSON.parse decodes as the same UTF-8 string. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/gen-hotstrings-web-catalogue.cjs",
+			"source": "bytes: Buffer.byteLength(content, 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.byteLength counts an empty encoding as UTF-8, its default: same number for any text."
+		},
+		{
+			"file": "{tools.build}/gen-hotstrings-web-catalogue.cjs",
+			"source": "total += Buffer.byteLength(content, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.byteLength counts an empty encoding as UTF-8, its default: same number for any text."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "const text = ebook.replace(/\\r\\n/g, '\\n');",
+			"original": "/\\r\\n/g",
+			"replacement": "/(?!)/",
+			"reason": "Lines are cut at LF and every kept line is trimEnd-ed, blank and closing-line tests trim too, and no marker holds CR or LF, so a CR left before LF never reaches the output or changes a decision."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "if (start < 0 || end < start) throw new Error('the ebook has no START and END markers');",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "START and END markers are different strings, so their indexes are never equal once both are found."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "while (lines.length > 0 && lines[0].trim() === '') lines.shift();",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A single remaining blank line is popped by the following trailing-blank loop, with the same result."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "const parse = JSON.parse(fs.readFileSync(file, 'utf8')).parse;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "readFileSync with an empty encoding returns a Buffer, which JSON.parse reads as the same UTF-8 text. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "if (sha256(Buffer.from(text, 'utf8')) !== source.sha256)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.from treats an empty encoding as utf8."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "if (!String(entry.attribution || '').includes(WIKISOURCE_CREDIT))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither the empty string nor the replacement contains the required credit."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "if (!String(entry.note || '').includes(pageCitation(page)))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A page citation holds a slash and a revision in parentheses, so neither fallback can contain it."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "const checked = /^(\\d{4})-\\d{2}-\\d{2}$/.exec(absent?.checked_on || '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither fallback matches the date pattern."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "const sources = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "readFileSync with an empty encoding returns a Buffer, which JSON.parse reads as the same UTF-8 text. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-corpus-texts.cjs",
+			"source": "const register = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8')).files;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "readFileSync with an empty encoding returns a Buffer, which JSON.parse reads as the same UTF-8 text. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-kla-layouts.cjs",
+			"source": "const BOARD_RANK = { european: 0, standard: 1, ergodox: 2 };",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The comparator reads the rank difference sign only: with equal ranks european still sorts before standard by name (e < s), and ergodox stays last with 3; an unknown board gives NaN either way."
+		},
+		{
+			"file": "{tools.build}/import-kla-layouts.cjs",
+			"source": "const BOARD_RANK = { european: 0, standard: 1, ergodox: 2 };",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The comparator reads the rank difference sign only: with equal ranks european still sorts before standard by name (e < s), and ergodox stays last with 3; an unknown board gives NaN either way."
+		},
+		{
+			"file": "{tools.build}/import-kla-layouts.cjs",
+			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "readdirSync names are distinct, and a sort reads only the sign of the comparator, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/import-kla-layouts.cjs",
+			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "readdirSync names are distinct, and a sort reads only the sign of the comparator, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/import-kla-layouts.cjs",
+			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "readdirSync names are distinct, and a sort reads only the sign of the comparator, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/import-keycraft-layouts.cjs",
+			"source": "if (escaped === undefined && Buffer.byteLength(token, 'utf8') !== 1)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.byteLength treats an empty encoding as utf8."
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "const MAX_TRIGGER_LEN = 8;",
+			"original": "8",
+			"replacement": "9",
+			"reason": "the fill loop stops at 3300 triggers during length 6, so length 8 or 9 is never reached"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "triggerBytes: Buffer.byteLength(trigger, 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.byteLength reads an empty encoding as UTF-8 (tried with multi-byte text)"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "outer: for (let len = 2; len <= MAX_TRIGGER_LEN; len++) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the fill loop stops at 3300 triggers during length 6, so length 8 is never reached"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "const bufLen = Buffer.byteLength(fullBuf, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Buffer.byteLength reads an empty encoding as UTF-8 (tried with multi-byte text)"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "if (bufLen < m.triggerBytes) continue;",
+			"original": "bufLen < m.triggerBytes",
+			"replacement": "false",
+			"reason": "a buffer shorter in bytes than the trigger cannot end with it, so endsWith answers false anyway"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "for (let i = 0; i < ITERATION_COUNT; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "One more random input is generated and never scanned (warm-up and timing stop at their own bounds); it is not printed and not observable."
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "const raw = fs.readFileSync(BASELINE_PATH, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding returns a Buffer, which JSON.parse or RegExp.exec turns into the same UTF-8 text (tried with non-ASCII) Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "`Threshold: ${(REGRESSION_THRESHOLD * 100).toFixed(0)}%.`",
+			"original": "100",
+			"replacement": "101",
+			"reason": "toFixed(0) of 0.2 * 101 = 20.2 is still 20; the threshold is a constant"
+		},
+		{
+			"file": "{tools.build}/bench-hotstring.cjs",
+			"source": "`\\nRegression check: p95 +${pctLabel}% vs baseline (limit: ${(REGRESSION_THRESHOLD * 100).toFixed(0)}%)  OK`",
+			"original": "100",
+			"replacement": "101",
+			"reason": "toFixed(0) of 0.2 * 101 = 20.2 is still 20; the threshold is a constant"
+		},
+		{
+			"file": "{tools.build}/compact-bundle-sources.cjs",
+			"source": "const files = JSON.parse(fs.readFileSync(0, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding returns a Buffer, which JSON.parse or RegExp.exec turns into the same UTF-8 text (tried with non-ASCII) Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/compact-lua-payload.cjs",
+			"source": "position = end < 0 ? source.length : end;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the source starts with #, so indexOf of the newline is never 0 (fuzzed)"
+		},
+		{
+			"file": "{tools.build}/compact-lua-payload.cjs",
+			"source": "position = end < 0 ? source.length : end;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the source starts with #, so indexOf of the newline is never 0 (fuzzed)"
+		},
+		{
+			"file": "{tools.build}/compact-lua-payload.cjs",
+			"source": "if (!match || (match[0].length < 2 && UNTERMINATED.test(source))) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "no two-character token starts where a block opener does: an unterminated one only matches the one-character fallback (fuzzed)"
+		},
+		{
+			"file": "{tools.build}/compact-lua-payload.cjs",
+			"source": "if (!match || (match[0].length < 2 && UNTERMINATED.test(source))) {",
+			"original": "2",
+			"replacement": "3",
+			"reason": "no two-character token starts where a block opener does: an unterminated one only matches the one-character fallback (fuzzed)"
+		},
+		{
+			"file": "{tools.build}/gen-tap-hold-web-data.cjs",
+			"source": "const current = fs.existsSync(OUT) ? read(OUT) : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "for an absent output either string differs from the rendered module, which is never empty nor that word"
+		},
+		{
+			"file": "{tools.build}/macos-update-identity.cjs",
+			"source": "const numbers = (text) => (/^\\d+(\\.\\d+)*$/.test(text ?? '') ? text.split('.').map(Number) : null);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an absent text and the replacement both fail the digits pattern"
+		},
+		{
+			"file": "{tools.build}/macos-update-identity.cjs",
+			"source": "if (mine?.[at] > (theirs[at] ?? 0)) return [];",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "at is the first index where the two parts differ, so > and >= agree; no index leaves undefined on the left"
+		},
+		{
+			"file": "{tools.build}/macos-update-identity.cjs",
+			"source": "const signature = SIGNATURE.exec(fs.readFileSync(path.join(directory, file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding returns a Buffer, which JSON.parse or RegExp.exec turns into the same UTF-8 text (tried with non-ASCII) Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/release-minimum-system.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(shared('updater/data/minimum_system.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding returns a Buffer, which JSON.parse or RegExp.exec turns into the same UTF-8 text (tried with non-ASCII) Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/release-minimum-system.cjs",
+			"source": "for (let index = 0; index < Math.max(left.length, right.length); index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra round compares 0 with 0 and the function returns 0 after it"
+		},
+		{
+			"file": "{tools.build}/release-minimum-system.cjs",
+			"source": "const previous = fs.existsSync(published) ? fs.readFileSync(published, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "with no published file either text holds no item, so the merge is the same"
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "if (i > 1 && before !== START && before !== BREAK) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "tokens[0] is always START, so at i = 1 `before !== START` is already false; i >= 1 changes nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "a[0] > b[0]",
+			"replacement": "true",
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "a[0] > b[0]",
+			"replacement": "false",
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "if (normalise(word.replaceAll('’', ''), charset) === null) continue;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the normalizing function returns only null or not, with no length rule; m u t a e d are all in the shared charset.txt, and no letter a token can hold after an apostrophe composes with a preceding one into a charset letter, so the same words give null."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The words of the vocabulary are unique, and the sort only reads the sign of the result, so <= and another magnitude change nothing."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => (a[0] < b[0] ? -1 : 1))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The contexts are unique map keys and the sort only reads the sign of the result."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The contexts are unique map keys and the sort only reads the sign of the result."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": ".sort((a, b) => (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The contexts are unique map keys and the sort only reads the sign of the result."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparator sign differs only for identical strings, which are indistinguishable in the output; value order stays sorted whichever way such a tie answers, and magnitudes are not read."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The comparator sign differs only for identical strings, which are indistinguishable in the output; value order stays sorted whichever way such a tie answers, and magnitudes are not read."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The comparator sign differs only for identical strings, which are indistinguishable in the output; value order stays sorted whichever way such a tie answers, and magnitudes are not read."
+		},
+		{
+			"file": "{tools.build}/build-word-context.cjs",
+			"source": "const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse reads as the same UTF-8 text. Same text and same errors (ENOENT, EISDIR, EIO) on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const prefix = text(at + 257, 6).startsWith('ustar') ? text(at + 345, 155) : '';",
+			"original": "6",
+			"replacement": "7",
+			"reason": "Reading seven bytes of the magic field instead of six cannot change whether the text starts with ustar, which only its first five characters decide."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "for (let byte = 0xa0; byte <= 0xff; byte++) CP1252_BYTE.set(String.fromCharCode(byte), byte);",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Byte 0xff is neither a lead nor a continuation of valid UTF-8, so a run holding it decodes to no repairable character whether it is mapped to 0xff or to 0."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "for (let byte = 0xa0; byte <= 0xff; byte++) CP1252_BYTE.set(String.fromCharCode(byte), byte);",
+			"original": "0xff",
+			"replacement": "256",
+			"reason": "The extra entry maps U+0100 to 256, which a byte array stores as 0 like the unmapped default; a run that decodes a zero byte beside other bytes is never one repairable character."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "Only lead 0xe0 changes, from three bytes to two: its three-byte characters are U+0800-U+0FFF, outside REPAIRABLE, and two bytes give U+FFFD, so both keep the line as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": "0xe0",
+			"replacement": "225",
+			"reason": "Only lead 0xe0 changes, from three bytes to two: its three-byte characters are U+0800-U+0FFF, outside REPAIRABLE, and two bytes give U+FFFD, so both keep the line as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": "lead >= 0xc0",
+			"replacement": "true",
+			"reason": "Every lead below 0xe0, unmapped included, now takes two bytes: the first is then 0, ASCII, a continuation byte or an invalid C0/C1 lead, so the pair never decodes to one repairable character; a lone 0 at line end decodes to NUL, outside REPAIRABLE. The line is kept as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "Only lead 0xc0 changes, from two bytes to none: C0 is never a valid UTF-8 lead, so both keep the line as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": "0xc0",
+			"replacement": "193",
+			"reason": "Only lead 0xc0 changes, from two bytes to none: C0 is never a valid UTF-8 lead, so both keep the line as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const size = lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A non-lead now takes one byte (0 when unmapped, else below 0xc0): one such byte decodes to NUL or U+FFFD, both outside REPAIRABLE, so the line is kept as written."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const bytes = [...line.slice(i, i + size)].map((char) => CP1252_BYTE.get(char) ?? 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands for an unmapped character after a mapped lead; 0 and 1 are both ASCII, which continues no UTF-8 sequence, so the run is never repaired."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "if (!word || /\\s/.test(word) || extra !== undefined || !/^[1-9]\\d*$/.test(count || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The fallback replaces a missing count, and neither the empty string nor the word mutated is a positive integer."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "for (const cell of line.slice(tab + 1).split('\\t')) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Starting two characters earlier only adds a first cell holding the last character of the token, a letter, mark, apostrophe or hyphen, whose year is not a number."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "let streamed = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The hash is assigned by the streaming before any read of it; an attempt that fails assigns nothing and the loop goes on or throws."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "let kept = 0;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The count is assigned by the streaming before any read of it."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two n-grams compared are keys of one object, so they are never equal."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A comparator is read by the sign of its result, which 2 and -2 keep."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A comparator is read by the sign of its result, which 2 and -2 keep."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a Buffer, which vm.runInContext turns into the same text, decoded as UTF-8. Same text and same errors on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const sources = JSON.parse(fs.readFileSync(SOURCES_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a Buffer, which JSON.parse turns into the same text, decoded as UTF-8. Same text and same errors on Node 22; only a file changing size during the read could differ."
+		},
+		{
+			"file": "{tools.build}/import-count-tables.cjs",
+			"source": "const register = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8')).files;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a Buffer, which JSON.parse turns into the same text, decoded as UTF-8. Same text and same errors on Node 22; only a file changing size during the read could differ."
+		}
+	]
 }

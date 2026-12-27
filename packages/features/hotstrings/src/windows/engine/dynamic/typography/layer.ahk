@@ -44,7 +44,7 @@ TypographyLayer_Init() {
 	global _TypographyLayer
 	if IsObject(_TypographyLayer)
 		throw Error("The typography layer is already initialized.")
-	_TypographyLayer := { Data: 0, Engine: 0, IsOwnExcluded: 0, IsEditor: 0,
+	_TypographyLayer := { Data: 0, Engine: 0,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp }
 	LoggerDebug("Typography", "Typography layer initialized.")
 }
@@ -169,7 +169,7 @@ TypographyLayer_Spec(Char) {
 		HSE_Buffer := Correction.Erase
 	; After « and its space a word starts: the matcher forgets them as it does a
 	; final output, and the layer keeps them (_HSE_ForgetFinalOutput).
-	OpensWord := InStr(Layer.Data["no_break"], SubStr(Correction.Insert, -1), true) > 0
+	OpensWord := InStr(Layer.Data["no_break"], SubStr(Correction.Insert, -1)) > 0
 	LoggerDebug("Typography", "Edit ({1}).", Correction.Kind)
 	return {
 		Trigger: Correction.Erase,
@@ -188,6 +188,21 @@ TypographyLayer_Spec(Char) {
 		Category: Layer.Data["category"],
 		Section: Layer.Data["section"]
 	}
+}
+
+/**
+ * What typography makes of a character typed after a given text, for a caller that
+ * makes the edit itself (magic_key_space.ahk).
+ * @param {String} Char The character typed.
+ * @param {String} Before The text it follows.
+ * @returns {Object|String} Typography_Typed's {Kind, Erase, Insert, Undoable}, or "".
+ */
+TypographyLayer_EditOf(Char, Before) {
+	global _TypographyLayer, HSE_StartIsWordBoundary
+	Layer := _TypographyLayer
+	if !IsObject(Layer) || !IsObject(Layer.Engine) || A_IsSuspended || !_TypographyLayer_Admits(Layer)
+		return ""
+	return Typography_Typed(Layer.Engine, Char, Before, HSE_StartIsWordBoundary)
 }
 
 ; Whether the window and the field in front take typography.
@@ -213,7 +228,17 @@ TypographyLayer_Hold(Buffer) {
 }
 
 /**
- * Follows a Backspace the buffer was too short for, or the return of a held one.
+ * Follows a Backspace.
+ * @param {String} Char The character it took from the buffer, "" when that was empty.
+ */
+TypographyLayer_Backspaced(Char) {
+	global _TypographyLayer
+	if IsObject(_TypographyLayer) && IsObject(_TypographyLayer.Engine)
+		Typography_Backspaced(_TypographyLayer.Engine, Char)
+}
+
+/**
+ * Follows the return to the buffer of a text that was kept.
  * @param {Integer} Count How many characters of the kept text are gone from it.
  */
 TypographyLayer_Erased(Count) {

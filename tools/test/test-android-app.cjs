@@ -29,13 +29,15 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
-const { ANDROID_JOB, runParts } = require('../ci/scope/part-plan.cjs');
-const { lotsOf } = require('../ci/scope/common-lots.cjs');
+const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
+const { pushAfter } = require('./lib/phone-push.cjs');
 const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, fallen, measured, raised, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
+const { byClass, ending, fallen, measured, raised, readQueue } = require(
+	path.join(TOOLS, 'run-tests.cjs')
+);
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
@@ -80,67 +82,15 @@ function checkScope() {
 		assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, input)), `${input} exists`);
 }
 
-/**
- * What a dev push decides for the app, against two past runs: the older proved every part, the
- * newer one ended the app's job as told.
- */
-function pushAfter(conclusion, changed) {
-	const dev = 'refs/heads/dev';
-	const heads = ['b', 'a'].map((letter) => letter.repeat(40));
-	const proofs = Object.values(runParts(lotsOf(dev))).map(({ proof }) => proof);
-	const jobs = {
-		2: [{ name: ANDROID_JOB, conclusion }],
-		1: proofs.map((name) => ({ name, conclusion: 'success' }))
-	};
-	const values = {};
-	Impact.main(
-		{
-			...Object.fromEntries(Impact.LANES.map((lane) => [`CI_LANE_${lane.toUpperCase()}`, 'true'])),
-			GITHUB_REPOSITORY: 'owner/name',
-			CI_EVENT: 'push',
-			CI_REF: dev,
-			CI_RELEASE: 'false'
-		},
-		{
-			output: (line) => {
-				const [, name, value] = /^(\w+)=(.*)\n$/.exec(line);
-				values[name] = value;
-			},
-			summary: () => {},
-			log: () => {},
-			readApi: (endpoint) => {
-				const run = /\/runs\/(\d+)\/jobs/.exec(endpoint);
-				if (run) return { total_count: jobs[run[1]].length, jobs: jobs[run[1]] };
-				return {
-					workflow_runs: heads.map((sha, index) => ({
-						id: 2 - index,
-						head_sha: sha,
-						conclusion: 'success',
-						event: 'push'
-					}))
-				};
-			},
-			repo: {
-				changedSince: () => changed,
-				// The real reads: a folder above the app, which every driver names, is none of it.
-				repositoryPorts: (files) => Impact.repositoryPorts(files),
-				unitScope: () => assert.fail('no desktop lane is scoped'),
-				commonChecks: () => new Set()
-			}
-		}
-	);
-	return values;
-}
-
 /** The plan runs the app for its change and for an older red, and never a desktop lane. */
 function checkPlan() {
 	const source = app('src', 'keyboard', 'Act.java');
-	const changed = pushAfter('success', [source]);
+	const changed = pushAfter(ANDROID_JOB, 'success', [source]);
 	assert.equal(changed.android, 'true');
 	for (const lane of Impact.LANES) assert.equal(changed[`lane_${lane}`], 'false', lane);
 	assert.equal(changed.common_site, 'false');
-	assert.equal(pushAfter('success', ['TODO.md']).android, 'false');
-	const carried = pushAfter('failure', ['TODO.md']);
+	assert.equal(pushAfter(ANDROID_JOB, 'success', ['TODO.md']).android, 'false');
+	const carried = pushAfter(ANDROID_JOB, 'failure', ['TODO.md']);
 	assert.equal(carried.android, 'true', 'An older red runs it again');
 	assert.equal(carried.carried_reds, ANDROID_JOB);
 }
@@ -259,6 +209,36 @@ function checkCallers() {
 	}
 }
 
+/** An app built by hand may carry its words; no release, no test and no measure takes that one. */
+function checkCarriedWords() {
+	const words = require(path.join(TOOLS, 'word-files.cjs'));
+	const releases = 'https://example.org/{tag}/{asset}';
+	const carried = { ANDROID_CARRY_WORDS: '1' };
+	const released = { ANDROID_RELEASE_TAG: 'v2.0.0' };
+	assert.equal(words.placeOf(releases, {}), 'none');
+	assert.equal(words.placeOf(releases, released), 'https://example.org/v2.0.0/');
+	assert.equal(words.placeOf(releases, carried), words.CARRIED);
+	assert.throws(() => words.placeOf(releases, { ...carried, ...released }), /a release downloads/);
+	assert.throws(() => words.carries({ ANDROID_CARRY_WORDS: 'yes' }), /is 1, or not set/);
+	assert.ok(!words.carriedName('words-fr.gz').endsWith('.gz'), 'aapt unpacks a .gz');
+	assert.throws(() => words.refuse(carried), /without it/);
+	for (const tool of ['run-tests.cjs', 'bench.cjs'])
+		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /wordFiles\.refuse\(\)/, tool);
+	// The emulated phones type with an app of their own, which no release takes: that workflow publishes nothing.
+	const typed = path.join('workflows', 'android-emulator.yml');
+	const github = repoPaths.abs('github');
+	const phones = YAML.parse(fs.readFileSync(path.join(github, typed), 'utf8'));
+	assert.deepEqual(phones.permissions, { contents: 'read' }, 'It cannot write a release');
+	assert.deepEqual(Object.keys(phones.on), ['workflow_dispatch'], 'Only a person starts it');
+	for (const file of fs.readdirSync(github, { recursive: true }))
+		if (/\.ya?ml$/.test(file) && file !== typed)
+			assert.doesNotMatch(
+				fs.readFileSync(path.join(github, file), 'utf8'),
+				/ANDROID_CARRY_WORDS/,
+				file
+			);
+}
+
 /** An error of the lint is refused, and so is one warning more than a rule has left. */
 function checkLint() {
 	const issue = (id, severity, file) =>
@@ -360,6 +340,9 @@ function checkQueue() {
 			'Red: 2 of 3 failed',
 			'Never did not finish'
 		]);
+		assert.equal(ending('Worker 1', 0, null), '');
+		assert.equal(ending('Worker 1', 1, null), 'Worker 1 failed (1)');
+		assert.match(ending('Worker 3', null, 'SIGKILL'), /^Worker 3 was killed .* no memory left/);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
@@ -373,6 +356,7 @@ checkDownloads();
 checkHost();
 checkAction();
 checkCallers();
+checkCarriedWords();
 checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

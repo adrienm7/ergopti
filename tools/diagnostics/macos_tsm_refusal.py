@@ -255,7 +255,8 @@ def evaluate(transcript, snapshot="", receipts=None):
     case = None
     unanswered = []
     refusals = []
-    for line in transcript.replace("\r\n", "\n").splitlines():
+    lines = transcript.replace("\r\n", "\n").splitlines()
+    for line in lines:
         started = CASE_STARTED.match(line)
         if started:
             case = method(started.group(1))
@@ -274,9 +275,8 @@ def evaluate(transcript, snapshot="", receipts=None):
         state = "no_fixture_refusal"
     elif stale is not None:
         state = STALE_STATES[stale["located"]]
-    elif unanswered and transcript.find(unanswered[0]["line"]) < transcript.find(
-        refusals[0]["line"]
-    ):
+    # Whole lines: a refusal can repeat the start of an earlier, longer line.
+    elif unanswered and lines.index(unanswered[0]["line"]) < lines.index(refusals[0]["line"]):
         state = "tsm_uiserver_unanswered"
     else:
         state = "fixture_refusal_unclassified"

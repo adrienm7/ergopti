@@ -38,6 +38,7 @@ const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
@@ -45,6 +46,8 @@ const DICTIONARY = repoPaths.abs('dictionary.package');
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
+/** Tells a test where the cases of typing are, which the iPhone replays too. */
+const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -58,8 +61,23 @@ const KEYS = ['lines', 'branches'];
 const VARYING = 2;
 /** The packages of the app: the keyboard, and the word engine of the dictionary module. */
 const OURS = 'keyboard.*:ergopti.dictionary.*';
-/** The quick compiler alone, and the files Android's own classes close through a private field of Java. */
-const QUICK = ['-XX:TieredStopAtLevel=1', '--add-opens=java.base/java.io=ALL-UNNAMED'];
+/**
+ * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
+ * and then failed at random. And the files Android's own classes close through a private field of Java.
+ */
+const QUICK = [
+	'-XX:TieredStopAtLevel=1',
+	'-XX:ReservedCodeCacheSize=240m',
+	'--add-opens=java.base/java.io=ALL-UNNAMED'
+];
+/**
+ * The four workers held 10 to 13 GB, and Linux killed one on a machine of 14. The pictures the tests draw are outside
+ * Java's own memory: they are only given back when Java cleans, which it put off as long as it had room, and Linux kept
+ * a pool of them for each thread. With less room, one pool or two, and a cleaning after each suite (Suites.java), the
+ * four hold half of that, in the same time.
+ */
+const LEAN = ['-Xmx1g', '-XX:+UseSerialGC'];
+const POOLS = { MALLOC_ARENA_MAX: '2' };
 /** Installed packages, how Node resolves a module, and the watch itself. */
 const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
 const classpath = (...entries) => entries.flat().join(path.delimiter);
@@ -226,6 +244,20 @@ function judge(csv, raise) {
 }
 
 /**
+ * Why a program that ended failed, or an empty text.
+ * @param {string} name What it is.
+ * @param {number|null} status Its exit code.
+ * @param {string|null} signal What stopped it from outside.
+ * @returns {string}
+ */
+function ending(name, status, signal) {
+	if (status === 0) return '';
+	if (signal === 'SIGKILL')
+		return `${name} was killed by the system, almost always because the machine had no memory left: its suites did not fail, they did not end`;
+	return `${name} failed (${status ?? signal})`;
+}
+
+/**
  * Runs a Java program beside the others and prints what it said once it ends.
  * @param {string} name What it is, for its errors.
  * @param {string[]} args Its arguments.
@@ -233,13 +265,13 @@ function judge(csv, raise) {
  */
 function beside(name, args) {
 	return new Promise((resolve, reject) => {
-		const child = spawn('java', args, { cwd: ANDROID });
+		const child = spawn('java', args, { cwd: ANDROID, env: { ...POOLS, ...process.env } });
 		const said = [];
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
 		child.on('error', reject);
 		child.on('close', (status, signal) => {
 			process.stdout.write(Buffer.concat(said));
-			resolve(status === 0 ? '' : `${name} failed (${status ?? signal})`);
+			resolve(ending(name, status, signal));
 		});
 	});
 }
@@ -302,9 +334,9 @@ async function runSuites(agent, engine, screens) {
 		{ length: Math.min(os.availableParallelism(), names.length) },
 		(_, i) =>
 			beside(`Worker ${i + 1}`, [
-				...[watch(`suites-${i + 1}`), ...QUICK, '-Drobolectric.offline=true'],
+				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, 'keyboard.Suites', queue, ...names]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, TYPING, 'keyboard.Suites', queue, ...names]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
@@ -322,6 +354,7 @@ async function main() {
 	const [option, ...rest] = process.argv.slice(2);
 	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
 		throw new Error('usage: run-tests.cjs [--raise | --classes]');
+	wordFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();
@@ -368,6 +401,7 @@ module.exports = Object.freeze({
 	byClass,
 	classpath,
 	describeApp,
+	ending,
 	fallen,
 	measured,
 	raised,

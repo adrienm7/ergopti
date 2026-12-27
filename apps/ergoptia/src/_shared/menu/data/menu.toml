@@ -3491,6 +3491,14 @@ id = "repeat_key"
 i18n = "menu.hotstrings.repeat_key_toggle"
 checked_when = ["hotstrings_repeat_enabled"]
 
+# The space after a hotstring the magic key expanded
+# (hotstrings.magic_key_space_enabled), off by default on a computer.
+[[menu.hotstrings_params_group]]
+type = "check"
+id = "magic_key_space"
+i18n = "menu.hotstrings.magic_key_space_enabled"
+checked_when = ["hotstrings_magic_key_space_enabled"]
+
 # The Backspace undo (hotstrings.backspace_restore_enabled) and its window
 # (hotstrings.backspace_restore_window_ms): the feature's preset_values plus a
 # free entry each driver answers with its native prompt, as the idle reset.

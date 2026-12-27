@@ -93,6 +93,13 @@ _PLS_SameAsBoot() {
 }
 Test("personal save: right after it, the driver types what it types after a restart (personal-live-same-as-boot)", _PLS_SameAsBoot)
 
+_PLS_AfterAnotherFile() {
+	global HotstringGroupConfig
+	HotstringGroupConfig["personal"] := { Delay: "", Color: "", ShowTooltip: "", Priority: "", Sections: Map() }
+	_PLS_SameAsBoot()
+}
+Test("personal save: the settings of another personal file read before change nothing (personal-live-other-file)", _PLS_AfterAnotherFile)
+
 _PLS_Order() {
 	Row(Text) => _PSV_Line("t", Text, "") . "`n"
 	Typed() {

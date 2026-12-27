@@ -206,7 +206,7 @@
 			"lab": {
 				"kind": "L’atelier",
 				"text": "Modifier une disposition touche par touche, la mesurer sur de vrais textes et l’exporter pour chaque système.",
-				"link": "Ouvrir le {@lab}"
+				"link": "Ouvrir {@lab}"
 			},
 			"trainer": {
 				"kind": "L’entraînement",
@@ -345,7 +345,7 @@
 		"privacy": {
 			"title": "Ce qu’elle ne fait pas.",
 			"lead": "Ce projet n’a pas de serveur : ni les frappes ni aucune donnée personnelle ne nous sont envoyées.",
-			"none": ["Aucun compte", "Aucune télémétrie", "Aucune publicité", "Aucun abonnement"],
+			"none": ["Aucune publicité", "Aucun abonnement", "Aucun compte", "Aucun suivi"],
 			"online_title": "Quand elle utilise Internet",
 			"online": [
 				"Pour chercher une mise à jour, une fois par jour. Cette recherche peut être coupée.",
@@ -1920,7 +1920,7 @@
 	},
 	"plus": {
 		"title": "{@layout_plus} : roulements, touche virgule et symboles de code",
-		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
+		"description": "{@app} complète la disposition {@layout} : roulements pour sk, ck et wh, virgule qui écrit J, U après Q, suffixes courts et flèches de code.",
 		"heading": "{@layout_plus} : un geste facile, le bon mot.",
 		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
 		"board": "Le clavier {@layout}, avec {keys} : les touches sont numérotées dans l’ordre",
@@ -2149,6 +2149,19 @@
 			}
 		}
 	},
+	"pledge": {
+		"label": "Ce que l’application ne demande jamais",
+		"never": "Ni publicité, ni abonnement, ni compte, ni suivi.",
+		"ever": "Et il n’y en aura jamais.",
+		"phone": "Le clavier est gratuit et son code est public. Ce qui est tapé reste sur le téléphone. Une seule exception : une recherche de GIF, désactivée au départ, envoie les mots cherchés.",
+		"app": "L’application est gratuite et son code est public. Ce qui est tapé reste sur l’ordinateur, sauf pour une fonction en ligne choisie exprès, comme une IA en ligne.",
+		"home": "Tout est gratuit et le code est public. Ce qui est tapé reste sur l’appareil, sauf pour une fonction en ligne choisie exprès, comme une IA en ligne ou une recherche de GIF.",
+		"code": "Le code source",
+		"permissions": "Les permissions demandées",
+		"data": "Ce qui est gardé ou envoyé",
+		"online": "L’usage d’Internet",
+		"policy": "La page de confidentialité"
+	},
 	"phone": {
 		"name": "Téléphone",
 		"link": "Le clavier pour Android",
@@ -2208,6 +2221,18 @@
 			"thumbs": {
 				"alt": "Le clavier avec ses lettres en haut, les chiffres sous la barre d’espace et le mot « bonjour » tout en bas.",
 				"caption": "Les lettres remontées vers les pouces"
+			},
+			"sum": {
+				"alt": "Le clavier après la frappe de « 12,5 × 4 = ». Sa barre propose « 50 ».",
+				"caption": "Après « 12,5 × 4 = », la barre propose le résultat."
+			},
+			"physical": {
+				"alt": "Une barre de suggestions seule en bas de l’écran, chaque mot avec son numéro.",
+				"caption": "Avec un clavier Bluetooth, la barre reste seule."
+			},
+			"drawn": {
+				"alt": "Le clavier pendant qu’un doigt trace « merci » : une ligne va de la lettre m à la lettre i, en passant sur chaque lettre du mot.",
+				"caption": "« merci » tracé d’un doigt"
 			}
 		},
 		"layouts": {
@@ -2237,6 +2262,14 @@
 				"qu": {
 					"title": "« qu » en une touche",
 					"text": "Un q seul écrit « qu » devant une voyelle, dans toutes les dispositions : « qe » devient « que ». C’est actif dès le départ, et cela peut être coupé."
+				},
+				"sum": {
+					"title": "Le résultat d’un calcul",
+					"text": "Après « 12,5 × 4 = », la barre propose « 50 »."
+				},
+				"case": {
+					"title": "Des majuscules changées d’un coup",
+					"text": "Un appui long sur Maj, le curseur dans un mot, le fait passer des minuscules à une initiale, puis aux capitales. Sur un texte sélectionné, un simple appui suffit."
 				}
 			},
 			"link": "Tout sur les hotstrings"
@@ -2274,12 +2307,16 @@
 					"text": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider."
 				},
 				"glued": {
-					"title": "Les mots collés",
-					"text": "Deux mots courants tapés sans leur espace sont séparés, comme dans « tout lemonde »."
+					"title": "Les mots collés ou coupés",
+					"text": "« jesuis » devient « je suis », et « bon jour » devient « bonjour »."
 				},
 				"next": {
 					"title": "Les mots d’avant",
 					"text": "Le mot suivant éclaire parfois celui d’avant : « il faut ls prendre » devient « il faut les prendre »."
+				},
+				"end": {
+					"title": "La fin de la phrase",
+					"text": "Un point, une virgule ou un autre signe aide aussi : « j’ai manger. » devient « j’ai mangé. »"
 				},
 				"slips": {
 					"title": "Deux fautes dans un mot",
@@ -2292,6 +2329,14 @@
 				"back": {
 					"title": "Le dernier mot",
 					"text": "Un appui sur Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées."
+				},
+				"underline": {
+					"title": "Dans les autres applications aussi",
+					"text": "L’application est aussi un correcteur pour Android. Une fois choisie dans les réglages d’Android, elle souligne les fautes, même avec un autre clavier."
+				},
+				"names": {
+					"title": "Les noms connus",
+					"text": "Les noms des contacts et ceux des applications peuvent être proposés pendant la frappe, et ne sont alors jamais corrigés. Les deux sont coupés au départ."
 				}
 			}
 		},
@@ -2312,9 +2357,13 @@
 					"title": "Le toucher",
 					"text": "La durée de l’appui long, la taille des touches et l’aide pour les appuis à côté."
 				},
+				"drawn": {
+					"title": "Un mot tracé d’un doigt",
+					"text": "Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit, espaces compris. La barre propose les autres mots possibles, et Retour arrière juste après le retire en entier. Ce réglage est coupé au départ. Le tracé du doigt sert seulement à trouver le mot : il n’est jamais gardé ni envoyé."
+				},
 				"gestures": {
 					"title": "Les gestes",
-					"text": "Deux ou trois doigts peuvent copier, coller, annuler, ou faire autre chose au choix."
+					"text": "Un doigt qui glisse depuis une lettre, ou deux ou trois doigts ensemble, peuvent copier, coller, annuler, ou faire autre chose au choix."
 				},
 				"colors": {
 					"title": "Les couleurs",
@@ -2322,7 +2371,7 @@
 				},
 				"bluetooth": {
 					"title": "Un vrai clavier aussi",
-					"text": "Un clavier Bluetooth ou USB écrit avec la même disposition."
+					"text": "Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune."
 				},
 				"computer": {
 					"title": "Les touches d’un ordinateur",
@@ -2339,6 +2388,14 @@
 				"thumbs": {
 					"title": "Des lettres à hauteur des pouces",
 					"text": "Les suggestions et les chiffres peuvent passer sous les lettres, qui remontent alors vers les pouces. Ce réglage est coupé au départ."
+				},
+				"flat": {
+					"title": "Un téléphone couché",
+					"text": "L’écran couché peut avoir ses propres tailles, sans changer celles de l’écran debout. Ce réglage est coupé au départ."
+				},
+				"battery": {
+					"title": "Une batterie faible",
+					"text": "Le clavier peut alors s’alléger : ni lueur, ni fond animé, ni mot deviné. Les corrections et les abréviations restent. Ce réglage est coupé au départ."
 				}
 			}
 		},
@@ -2353,13 +2410,14 @@
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
 				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé.",
-				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée."
+				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée.",
+				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne."
 			},
 			"gifs": {
 				"title": "Ce qu’envoie la recherche de GIF, une fois activée",
 				"words": "À son ouverture, les derniers mots tapés, quatre au plus, sont inscrits mais pas envoyés. Ils vont à Klipy ou à GIPHY après un appui pour chercher, ou une frappe dans ce champ. Sans mot à inscrire, elle demande les images populaires.",
 				"memes": "Imgflip donne sa liste de mèmes et ne reçoit aucun mot : la recherche se fait sur le téléphone.",
-				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une."
+				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une. Klipy et GIPHY reçoivent aussi la langue du téléphone avec les mots cherchés, et Klipy son pays."
 			},
 			"outside": {
 				"title": "Ce qui passe par une autre application",
@@ -2462,7 +2520,7 @@
 				},
 				"bluetooth": {
 					"question": "Fonctionne-t-il avec un clavier physique ?",
-					"answer": "Oui. Un clavier Bluetooth ou USB écrit avec la disposition choisie dans l’application. Cette option peut être coupée."
+					"answer": "Oui. Un clavier Bluetooth ou USB écrit avec la disposition choisie dans l’application, et les suggestions restent dans une barre en bas de l’écran. Les deux peuvent être coupés."
 				},
 				"wide": {
 					"question": "Convient-il à un téléphone pliable ou à une tablette ?",
@@ -2490,15 +2548,19 @@
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",
-					"answer": "Rien. Il n’a ni version payante, ni compte, ni publicité."
+					"answer": "Rien. Il n’a ni version payante, ni abonnement, ni compte, ni publicité, et n’en aura jamais."
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, et les photos, pour proposer la dernière capture. Les deux peuvent être refusés. Android en accorde deux autres de lui-même : l’accès à Internet, et l’état du réseau, pour attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
+					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde deux autres de lui-même : l’accès à Internet, et l’état du réseau, pour attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
 				},
 				"corrected": {
 					"question": "Quelles langues corrige-t-il ?",
 					"answer": "Le français, l’anglais, l’allemand, l’espagnol, l’italien, le portugais et le néerlandais. Les mots de chaque langue choisie se téléchargent d’eux-mêmes, et une langue désactivée ne prend aucune place sur le téléphone."
+				},
+				"checker": {
+					"question": "Le correcteur envoie-t-il mes textes quelque part ?",
+					"answer": "Non. Il les juge sur le téléphone, avec les mots des langues choisies, et n’en garde aucun. Android ne lui donne les textes des applications que s’il est choisi dans les réglages d’Android."
 				}
 			}
 		}
@@ -2595,7 +2657,7 @@
 			},
 			"price": {
 				"question": "Combien coûte-t-elle ?",
-				"answer": "Rien. Il n’y a ni version payante, ni compte, ni publicité. Le code source est public."
+				"answer": "Rien. Il n’y a ni version payante, ni abonnement, ni compte, ni publicité, et il n’y en aura jamais. Le code source est public."
 			},
 			"rights": {
 				"question": "Faut-il des droits d’administrateur ?",

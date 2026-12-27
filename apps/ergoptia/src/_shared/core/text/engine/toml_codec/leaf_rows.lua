@@ -47,7 +47,7 @@ end
 --- Decodes one exact source, retaining value-kind evidence under this owner.
 --- Ordinary model tables cannot create array receipts by resembling empty arrays.
 function M.decode_source(content)
-	local document, shapes = Codec.decode_with_shapes(content)
+	local document, shapes, refusal = Codec.decode_with_shapes(content)
 	-- A refused source is nil here, which retains nothing and is returned as nil.
 	local function retain(value, path)
 		if type(value) ~= "table" then return end
@@ -61,7 +61,7 @@ function M.decode_source(content)
 		end
 	end
 	retain(document, {})
-	return document, shapes
+	return document, shapes, refusal
 end
 
 --- Returns detached descriptive provenance; it grants no publication authority.

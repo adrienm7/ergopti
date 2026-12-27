@@ -409,10 +409,17 @@ jobs:
             ${{ runner.temp }}/linux-xi2-luajit/lua-native/luajit.stderr
           if-no-files-found: error
 
+      - name: Install prerequisites for Qualify X11 input source activation
+        if: ${{ !cancelled() && matrix.group == 'native' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils
+        timeout-minutes: 20
+
       - name: Qualify X11 input source activation
         if: ${{ !cancelled() && matrix.group == 'native' }}
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils
           python3 apps/ergoptia/src/linux/tests/hardware/run_x11_input_source_switch.py
           python3 apps/ergoptia/src/linux/tests/hardware/layouts/run_xkb_group_name_identity.py
         timeout-minutes: 3
@@ -2741,6 +2748,17 @@ jobs:
           xvfb-run -a luajit tests/hardware/core/run_webview_roundtrip.lua
         timeout-minutes: 5
 
+      # dconf on the probe's own private session bus stands in for the desktop's
+      # settings store: the installer switches through GNOME's input-source setting.
+      - name: Install prerequisites for Install a layout source from the editor in the daemon's WebView
+        if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils \
+            dconf-service dconf-gsettings-backend gsettings-desktop-schemas dbus-daemon dbus-bin libglib2.0-bin
+        timeout-minutes: 20
+
       # The layout editor as the user meets it: the layout manager's real WebKit
       # window, « Editor », a source opened, « Install and use »; the page compiles
       # it and the composer host installs it, then the server's keymap is read back.
@@ -2749,10 +2767,6 @@ jobs:
         working-directory: apps/ergoptia/src/linux
         run: |
           set -euo pipefail
-          # The installer switches through GNOME's input-source setting: dconf on the
-          # probe's own private session bus stands in for the desktop's settings store.
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils \
-            dconf-service dconf-gsettings-backend gsettings-desktop-schemas dbus-daemon dbus-bin libglib2.0-bin
           export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;"
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"

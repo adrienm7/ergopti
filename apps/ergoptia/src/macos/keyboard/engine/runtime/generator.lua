@@ -452,7 +452,7 @@ end
 --- A per-key tap timeout already present on a manipulator remains authoritative.
 --- The simultaneous threshold is one user-visible global for every managed rule;
 --- only personal rules outside this generated graph retain a local threshold.
---- @param rules table Ungated ErgoptiPlus rules.
+--- @param rules table Ungated ErgoptiPlus rules that validate_managed_rule_graph accepted.
 --- @param tap_hold_timeout_ms number Default tap/hold timeout.
 --- @param simultaneous_threshold_ms number Simultaneous chord threshold.
 --- @return table|nil rules The same list after timing injection.
@@ -470,17 +470,7 @@ local function apply_managed_timing_parameters(
 	end
 
 	for rule_index, rule in ipairs(rules) do
-		if type(rule) ~= "table" or not is_dense_array(rule.manipulators) then
-			return nil, string.format("managed rule %d has invalid manipulators", rule_index)
-		end
 		for manipulator_index, manipulator in ipairs(rule.manipulators) do
-			if type(manipulator) ~= "table" then
-				return nil, string.format(
-					"managed rule %d manipulator %d must be a table",
-					rule_index,
-					manipulator_index
-				)
-			end
 			local has_tap = type(manipulator.to_if_alone) == "table"
 			local has_simultaneous = type(manipulator.from) == "table"
 				and type(manipulator.from.simultaneous) == "table"
@@ -549,7 +539,6 @@ end
 --- @param to_events table List of karabiner_to events.
 --- @return boolean
 local function activates_nav_layer(to_events)
-	if type(to_events) ~= "table" then return false end
 	for _, ev in ipairs(to_events) do
 		if is_layer_activation_event(ev) then return true end
 	end
@@ -662,7 +651,7 @@ local function detach_runtime_variable_actions(available_actions)
 				requires_copy = true
 			end
 			return true
-		end, "available_actions[" .. tostring(index) .. "]")
+		end)
 		prepared[index] = requires_copy and deep_copy(action) or action
 	end
 	return prepared
@@ -674,18 +663,15 @@ end
 --- @param value table A deep copy of generated rules.
 local function strip_exit_sentinels(value)
 	if type(value) ~= "table" then return end
-	local count = #value
-	if count > 0 then
-		local kept = {}
-		for index = 1, count do
-			local item = value[index]
-			if not (type(item) == "table" and item.key_code == LAYER_EXIT_SENTINEL_NAME) then
-				kept[#kept + 1] = item
-			end
-			value[index] = nil
+	local kept = {}
+	for index = 1, #value do
+		local item = value[index]
+		if not (type(item) == "table" and item.key_code == LAYER_EXIT_SENTINEL_NAME) then
+			kept[#kept + 1] = item
 		end
-		for index, item in ipairs(kept) do value[index] = item end
+		value[index] = nil
 	end
+	for index, item in ipairs(kept) do value[index] = item end
 	for _, nested in pairs(value) do strip_exit_sentinels(nested) end
 end
 
@@ -892,7 +878,6 @@ local function rewrite_control_output(rules)
 				table.insert(value, index, {
 					key_code = LAYER_NAV_SENTINEL_NAME,
 					modifiers = ControlSignals.modifiers_for(signal),
-					["repeat"] = false,
 				})
 				index = index + 1
 			end
@@ -1005,8 +990,7 @@ end
 --- own, does not need, while a marked hold would lose Ctrl held before it.
 --- @return table event Fresh Karabiner event.
 local function tap_hold_marker()
-	return { key_code = LAYER_NAV_SENTINEL_NAME, modifiers = ControlSignals.modifiers_for("tap_hold_command"),
-		["repeat"] = false }
+	return { key_code = LAYER_NAV_SENTINEL_NAME, modifiers = ControlSignals.modifiers_for("tap_hold_command") }
 end
 
 --- Whether a tap's output is a command rather than a typed key: one of its keys
@@ -1120,7 +1104,7 @@ local function apply_tap_minimum(rule, tap_min_ms)
 		"tap_hold.tap_min_duration_ms must be a positive whole number of milliseconds")
 	for _, manipulator in ipairs(rule.manipulators) do
 		local key_code = type(manipulator.from) == "table" and manipulator.from.key_code
-		if type(manipulator.to_if_alone) == "table" and #manipulator.to_if_alone > 0
+		if type(manipulator.to_if_alone) == "table"
 			and manipulator.to_delayed_action == nil and type(key_code) == "string" then
 			local name = tap_min_var_name(key_code)
 			local to = { set_var_event(name, 0) }
@@ -1139,7 +1123,6 @@ local function apply_tap_minimum(rule, tap_min_ms)
 			manipulator.parameters["basic.to_delayed_action_delay_milliseconds"] = tap_min_ms
 		end
 	end
-	return rule
 end
 
 --- The first key of a held pair, and its second key, of one key-combination
@@ -1147,12 +1130,10 @@ end
 --- @param manipulator table
 --- @return string|nil k1, string|nil k2
 local function pair_keys(manipulator)
-	local from = manipulator.from
-	if type(from) ~= "table" or type(from.key_code) ~= "string" then return nil end
+	-- A held pair's first variable condition is its held first key; a chord has none.
 	for _, condition in ipairs(manipulator.conditions or {}) do
-		if condition.type == "variable_if" and condition.value == 1 and type(condition.name) == "string" then
-			local k1 = condition.name:match("^ke_held_(.+)$")
-			if k1 then return k1, from.key_code end
+		if condition.type == "variable_if" then
+			return condition.name:match("^ke_held_(.+)$"), manipulator.from.key_code
 		end
 	end
 	return nil
@@ -1358,7 +1339,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	local rollover_hold_var
 	local held_shift_one_shot = false
 	-- Where a tap typed at key_down sits in `to`, for the thumb Backspace variants.
-	local tap_in_to_from, tap_in_to_until
+	local tap_in_to_from
 	if dance_press and #hold_to == 0 then
 		local tap = (#tap_to > 0) and tap_to or { native_event(key_def.from) }
 		if dance_press.waits then
@@ -1377,7 +1358,6 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		key_down_action = tap_action
 		tap_in_to_from = #to_events + 1
 		for _, ev in ipairs(marked_tap(tap_to, marked)) do to_events[#to_events + 1] = ev end
-		tap_in_to_until = #to_events
 		if typing_priority ~= false and HELD_SHIFT_ONE_SHOT_TAPS[key_def.id] == tap_action.id then
 			-- lalt.ahk 4.1: the one-shot also holds LShift until the key comes
 			-- up, so a key struck under it is shifted at once. The last entry
@@ -1448,7 +1428,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	-- basic.to_if_alone_timeout_milliseconds at the manipulator level, overriding
 	-- the complex_modifications global. nil/0 inherits the single global value, so
 	-- there is no duplicated per-key literal when the user has not customised it.
-	if tap_timeout_ms and tap_timeout_ms > 0 then
+	if tap_timeout_ms then
 		manipulator.parameters = { ["basic.to_if_alone_timeout_milliseconds"] = tap_timeout_ms }
 	end
 
@@ -1493,7 +1473,6 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 				local to = {}
 				for index = 1, tap_in_to_from - 1 do to[#to + 1] = copy.to[index] end
 				for _, ev in ipairs(tap) do to[#to + 1] = deep_copy(ev) end
-				for index = tap_in_to_until + 1, #copy.to do to[#to + 1] = copy.to[index] end
 				copy.to = to
 			end
 			KEEPS_OWN_FLAGS[copy] = true
@@ -1706,12 +1685,7 @@ local function build_tap_hold_combo_rule(combo_def, tap_to, hold_to, tap_action,
 	-- When k1's hold action holds a modifier (e.g. right_command → right_option),
 	-- that modifier is active when this rule fires. Listing it as mandatory consumes
 	-- it so it does NOT pass through to the output events.
-	local from_modifiers
-	if k1_mandatory and #k1_mandatory > 0 then
-		from_modifiers = { mandatory = k1_mandatory, optional = { "any" } }
-	else
-		from_modifiers = { optional = { "any" } }
-	end
+	local from_modifiers = { mandatory = k1_mandatory, optional = { "any" } }
 
 	local conditions = {
 		{ type = "variable_if", name = held_var_name(k1), value = 1 },
@@ -1734,15 +1708,10 @@ local function build_tap_hold_combo_rule(combo_def, tap_to, hold_to, tap_action,
 		-- Both distinct: split by press duration via tap_hold timeout
 		manip.to          = hold_to
 		manip.to_if_alone = k1_holds_layer and tap_out_of_layer(tap_to) or tap_to
-		if hold_action.karabiner_to_after_key_up then
-			manip.to_after_key_up = hold_action.karabiner_to_after_key_up
-		end
+		manip.to_after_key_up = hold_action.karabiner_to_after_key_up
 	elseif #hold_to > 0 then
 		-- Hold only (or tap == hold): immediate fire on key_down
-		manip.to = hold_to
-		if hold_action.karabiner_to_after_key_up then
-			manip.to_after_key_up = hold_action.karabiner_to_after_key_up
-		end
+		manip.to, manip.to_after_key_up = hold_to, hold_action.karabiner_to_after_key_up
 	elseif k1_holds_layer and type(tap_to[#tap_to]) == "table" and tap_to[#tap_to].key_code ~= nil then
 		-- Tap only, its last key kept down to repeat: the layer stays lifted
 		-- while k2 is held and comes back at its release, if k1 still holds it.
@@ -1760,7 +1729,7 @@ local function build_tap_hold_combo_rule(combo_def, tap_to, hold_to, tap_action,
 	local manipulators = { manip }
 	if has_exact_modifier_action(tap_action, hold_action) then
 		manipulators = exact_modifier_manipulators(manip)
-	elseif k1_mandatory and #k1_mandatory > 0 then
+	elseif k1_mandatory then
 		local unheld = deep_copy(manip)
 		unheld.from.modifiers = { optional = { "any" } }
 		manipulators[#manipulators + 1] = unheld
@@ -1907,11 +1876,7 @@ local function build_chord_manipulator(combo_def, combo_to, combo_action, option
 	end
 	from.modifiers = modifiers
 
-	local manip = { type = "basic", from = from, to = to }
-	if combo_action.karabiner_to_after_key_up then
-		manip.to_after_key_up = combo_action.karabiner_to_after_key_up
-	end
-	return manip
+	return { type = "basic", from = from, to = to, to_after_key_up = combo_action.karabiner_to_after_key_up }
 end
 
 --- Reports whether holding k1 then tapping k2 already types what a chord
@@ -2227,13 +2192,9 @@ local function combination_rules_without_tap_holds(combo_builds, dropped_keys, k
 		local rebuilt = build_combo_rules(build.combo_def, build.tap_action, build.hold_action,
 			build.combo_action, held and held_flag_keys(held), combo_symmetric, held_of)
 		for _, rule in ipairs(rebuilt) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
-		if #build.rules == 0 then
-			-- A combo with no rule has neither a tap/hold slot nor a chord its
-			-- first key's hold could make redundant: native keys add nothing.
-			if #rebuilt > 0 then
-				error("combination '" .. tostring(build.combo_def.id) .. "' has rules only with Tap-Holds off")
-			end
-		else
+		-- A combo with no rule has neither a tap/hold slot nor a chord its first
+		-- key's hold could make redundant: native keys add nothing to it.
+		if #build.rules > 0 then
 			replaced[build.rules[1]] = rebuilt
 			for index = 2, #build.rules do replaced[build.rules[index]] = {} end
 		end
@@ -2330,7 +2291,7 @@ end
 local function own_delay_ms(cfg)
 	local ms = cfg.timeout_ms
 	if type(ms) ~= "number" or ms ~= ms or ms <= 0 or ms > Defaults.tap_hold_max_timeout_ms then return nil end
-	return is_integer(ms) and ms or math.max(1, math.floor(ms + 0.5))
+	return require("keyboard.engine.runtime.key_binding").whole_ms(ms)
 end
 
 --- An action of a key's binding, none when the catalogue has no such id.
@@ -2341,7 +2302,7 @@ local function action_of(ctx, id, role, key_id)
 end
 
 --- Builds the rule of one tap-hold key as it is deployed.
---- @param ctx table { state, action_index, none_action, lone_window_ms, release_partners }.
+--- @param ctx table { state, global_ms, action_index, none_action, lone_window_ms, release_partners }.
 --- @param key_def table Entry from TAP_HOLD_KEYS.
 --- @param cfg table Its binding.
 --- @param own_count string|nil Suffix of its tap-dance variables (tap_dance_builder.lua).
@@ -2362,18 +2323,18 @@ local function build_key_rule(ctx, key_def, cfg, own_count)
 	-- timeout of that manipulator grows. The historical graph keeps the key's
 	-- own delay, which is what older releases deployed.
 	local deployed_ms = per_key_ms
-	if ctx.lone_window_ms > 0 and is_lone_modifier_key(key_def, tap_action, hold_action) then
-		deployed_ms = LoneTap.tap_max_ms(per_key_ms or ctx.state.tap_hold_timeout_ms, true, ctx.lone_window_ms)
-		if deployed_ms == (per_key_ms or ctx.state.tap_hold_timeout_ms) then deployed_ms = per_key_ms end
+	if is_lone_modifier_key(key_def, tap_action, hold_action) then
+		deployed_ms = LoneTap.tap_max_ms(per_key_ms or ctx.global_ms, true, ctx.lone_window_ms)
+		if deployed_ms == (per_key_ms or ctx.global_ms) then deployed_ms = per_key_ms end
 	end
-	local timeout_ms = deployed_ms or ctx.state.tap_hold_timeout_ms
+	local timeout_ms = deployed_ms or ctx.global_ms
 	local one_shot_cfg = ctx.state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
 	local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
 		type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
 	local wait_ms = nil
 	local dance = TapDanceBuilder.of(key_def, cfg, ctx.action_index)
 	if dance then
-		local term_ms = per_key_ms or ctx.state.tap_hold_timeout_ms
+		local term_ms = per_key_ms or ctx.global_ms
 		rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
 			term_ms = term_ms, first_tap_max_ms = timeout_ms, own_count = own_count,
 			one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
@@ -2449,11 +2410,8 @@ function M.build_karabiner_json(
 		state.nav_layer ~= nil and NavLayer.binds_repeat_count(state.nav_layer.bindings))
 	insert_nav_layer_exit_sentinel(available_actions)
 
-	local action_index, prepared_catalogue_err = ActionCatalogue.index_by_id(available_actions)
-	if prepared_catalogue_err then
-		Logger.error(LOG, "Cannot build Karabiner config: %s.", prepared_catalogue_err)
-		return nil, prepared_catalogue_err
-	end
+	-- The same actions under the same ids as the catalogue checked above.
+	local action_index = ActionCatalogue.index_by_id(available_actions)
 	local all_rules    = {}
 	local none_action  = action_index["none"] or { label = "none", karabiner_to = {} }
 	local legacy_static_anchors = {}
@@ -2503,8 +2461,8 @@ function M.build_karabiner_json(
 	local key_held_state = {}
 	for _, key_def in ipairs(tap_hold_keys) do
 		local cfg       = state.tap_hold_config[key_def.id] or {}
-		local hold_act  = action_index[cfg.hold or "none"] or none_action
-		local tap_act   = action_index[cfg.tap or "none"] or none_action
+		local hold_act  = action_index[cfg.hold] or none_action
+		local tap_act   = action_index[cfg.tap] or none_action
 		local held      = held_key_state(key_def.from.key_code, tap_act, hold_act)
 		key_held_state[key_def.from.key_code] = held
 		key_held_modifiers[key_def.from.key_code] = held_flag_keys(held)
@@ -2613,9 +2571,7 @@ function M.build_karabiner_json(
 	for _, fname in ipairs(ALWAYS_ON_RULES) do
 		local rule = load_json_file(shared_dir .. fname)
 		if rule then
-			if fname == "combos.json" then
-				legacy_static_anchors.combos = deep_copy(rule)
-			end
+			legacy_static_anchors.combos = deep_copy(rule)
 			all_rules[#all_rules + 1] = rule
 		else
 			Logger.warn(LOG, "Always-on rule file not found: '%s' — skipped.", fname)
@@ -2637,7 +2593,8 @@ function M.build_karabiner_json(
 	local deployed_tap_timeouts = {}
 	local tap_dance_rules, deployed_tap_waits = {}, {}
 	local key_rule_of, tap_hold_rules = {}, {}
-	local key_ctx = { state = state, action_index = action_index, none_action = none_action,
+	local global_ms = require("keyboard.engine.runtime.key_binding").whole_ms(state.tap_hold_timeout_ms)
+	local key_ctx = { state = state, global_ms = global_ms, action_index = action_index, none_action = none_action,
 		lone_window_ms = lone_window_ms, release_partners = ReleasePartner.partners(state.release_pairs) }
 	for _, key_def in ipairs(tap_hold_keys) do
 		local built = build_key_rule(key_ctx, key_def, state.tap_hold_config[key_def.id] or {})
@@ -2671,15 +2628,14 @@ function M.build_karabiner_json(
 			legacy_rules[#legacy_rules + 1] = deep_copy(legacy_layer_keys)
 		end
 	end
-	if nav_layer_position == 0 and legacy_layer_keys then
-		table.insert(legacy_rules, 1, deep_copy(legacy_layer_keys))
-	end
 	for _, paused_rule in ipairs(build_raw_paused_script_control_rules()) do
 		legacy_rules[#legacy_rules + 1] = deep_copy(paused_rule)
 	end
 	-- The keys some keyboards set apart come after the capture too: no older
 	-- release had them. They follow the Tap-Holds switch.
-	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart or nil
+	-- An AI action one of them names is left out while the AI is off.
+	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart
+		and require("keyboard.engine.runtime.relayed_actions").armed(state.keyboards_apart) or nil
 	local apart_ctx = keyboards_apart and KeyboardRules.context(key_ctx) or nil
 	local apart_keys, apart_combinations = KeyboardRules.build(keyboards_apart,
 		tap_hold_keys, { rules = key_rule_of, held = key_held_state, combinations = combo_builds }, {
@@ -2695,7 +2651,7 @@ function M.build_karabiner_json(
 	for _, key in ipairs(apart_keys) do
 		tap_hold_feature_rules[key.rule] = true
 		-- The copy watch knows a tap-hold key, not its keyboard: it waits for the longest.
-		if deployed_tap_timeouts[key.key_id or ""] then
+		if key.key_id and deployed_tap_timeouts[key.key_id] then
 			deployed_tap_timeouts[key.key_id] = math.max(deployed_tap_timeouts[key.key_id], key.timeout_ms)
 			deployed_tap_waits[key.key_id] = key.wait_ms and math.max(deployed_tap_waits[key.key_id] or 0, key.wait_ms)
 				or deployed_tap_waits[key.key_id]
@@ -2847,7 +2803,7 @@ function M.build_karabiner_json(
 
 	-- A single deployed config contains both pause states. Pause and resume only
 	-- toggle the generation-scoped variable; they never rewrite karabiner.json
-	local timeout_ms = state.tap_hold_timeout_ms
+	local timeout_ms = global_ms
 	local simultaneous_ms = state.simultaneous_threshold_ms
 	local timed_rules, timing_err = apply_managed_timing_parameters(
 		all_rules,
@@ -2858,7 +2814,6 @@ function M.build_karabiner_json(
 		Logger.error(LOG, "Cannot apply managed Karabiner timings: %s.", timing_err)
 		return nil, timing_err
 	end
-	all_rules = timed_rules
 
 	local managed_normal, normal_err = gate_managed_rules(
 		all_rules,
@@ -2869,7 +2824,6 @@ function M.build_karabiner_json(
 		Logger.error(LOG, "Cannot gate normal Karabiner rules: %s.", normal_err)
 		return nil, normal_err
 	end
-	all_rules = managed_normal
 
 	local paused_rules, pause_err = M.build_paused_script_control_rules(lease_token, state.script_chords)
 	if not paused_rules then return nil, pause_err end
@@ -3089,11 +3043,10 @@ end
 --- Fingerprints may remove existing rules by deep equality, so accepting a
 --- managed tag, malformed rule graph, or reserved variable would broaden the
 --- ownership boundary and risk claiming user configuration.
---- @param rules table|nil Exact historical rule fingerprints.
+--- @param rules table Exact historical rule fingerprints.
 --- @return boolean valid Whether the hint list is structurally safe.
 --- @return string|nil error_message Validation failure.
 local function validate_legacy_rule_fingerprints(rules)
-	if rules == nil then return true end
 	if not is_dense_array(rules) then
 		return false, "legacy rule fingerprints must be a dense array"
 	end
@@ -3193,7 +3146,6 @@ end
 --- @param second table Second action.
 --- @return boolean equivalent Whether either id regenerates the same graph.
 local function equivalent_legacy_action_alias(first, second)
-	if type(first) ~= "table" or type(second) ~= "table" then return false end
 	if has_generator_semantic_action_id(first.id) or has_generator_semantic_action_id(second.id) then
 		return false
 	end
@@ -3361,24 +3313,23 @@ end
 --- @param prefix string Exact generator-owned prefix.
 --- @param action_by_label table Validated label-to-candidate buckets.
 --- @return table|nil pair Resolved tap and hold actions.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_action_pair(description, prefix, action_by_label)
 	local suffix = " (hold)"
 	local delimiter = " (tap) / "
 	if not starts_with(description, prefix) or not ends_with(description, suffix) then
-		return nil, "legacy action-pair description has an invalid envelope"
+		return nil
 	end
 	local body = description:sub(#prefix + 1, #description - #suffix)
 	local split_at = body:find(delimiter, 1, true)
 	if not split_at or body:find(delimiter, split_at + #delimiter, true) then
-		return nil, "legacy action-pair description is ambiguous"
+		return nil
 	end
 	local tap_label = body:sub(1, split_at - 1)
 	local hold_label = body:sub(split_at + #delimiter)
 	local tap_action = resolve_legacy_action_label(action_by_label, tap_label)
 	local hold_action = resolve_legacy_action_label(action_by_label, hold_label)
 	if not tap_action or not hold_action then
-		return nil, "legacy action-pair description names an unknown or ambiguous action"
+		return nil
 	end
 	return { tap = tap_action, hold = hold_action }
 end
@@ -3388,30 +3339,31 @@ end
 --- @param key_def table Tap/hold catalogue entry at this fixed position.
 --- @param action_by_label table Validated label-to-candidate buckets.
 --- @return table|nil config Reconstructed tap, hold, and optional timeout.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_tap_hold_rule(rule, key_def, action_by_label)
 	if type(rule) ~= "table" or type(rule.description) ~= "string"
 		or not is_dense_array(rule.manipulators) or #rule.manipulators == 0 then
-		return nil, "legacy tap/hold rule is malformed"
+		return nil
 	end
 	local passthrough = key_def.label .. ": passthrough (variable tracked)"
 	if rule.description == passthrough then
 		return { tap = "none", hold = "none" }
 	end
-	local pair, pair_err = parse_legacy_action_pair(
+	local pair = parse_legacy_action_pair(
 		rule.description,
 		key_def.label .. ": ",
 		action_by_label
 	)
-	if not pair then return nil, pair_err end
+	if not pair then return nil end
 
+	-- The user's file is read as it is: a list may hold anything.
 	local main = rule.manipulators[#rule.manipulators]
+	if type(main) ~= "table" then return nil end
 	local timeout_ms = nil
 	if main.parameters ~= nil then
-		if type(main.parameters) ~= "table" then return nil, "legacy tap/hold parameters are malformed" end
+		if type(main.parameters) ~= "table" then return nil end
 		timeout_ms = main.parameters[LEGACY_PARAMETER_TAP]
 		if type(timeout_ms) ~= "number" or timeout_ms <= 0 then
-			return nil, "legacy per-key timeout is invalid"
+			return nil
 		end
 	end
 	return { tap = pair.tap.id, hold = pair.hold.id, timeout_ms = timeout_ms }
@@ -3423,10 +3375,9 @@ end
 --- @param rule table Historical combo rule candidate.
 --- @param prepared table Validated migration context.
 --- @return table|nil parsed Combo index, id, kind, and action ids.
---- @return string|nil error_message Parse failure.
 local function parse_legacy_combo_rule(rule, prepared)
 	if type(rule) ~= "table" or type(rule.description) ~= "string" then
-		return nil, "legacy combo rule is malformed"
+		return nil
 	end
 	local description = rule.description
 	local matches = {}
@@ -3478,27 +3429,25 @@ local function parse_legacy_combo_rule(rule, prepared)
 			end
 		end
 	end
-	if #matches ~= 1 then return nil, "legacy combo description is unknown or ambiguous" end
+	if #matches ~= 1 then return nil end
 	return matches[1]
 end
 
 --- Reconstructs the old state encoded by one candidate normal-rule block.
 --- @param rules table Candidate rules beginning with the CapsWord anchor.
 --- @param script_index integer Relative index of the first script-control rule.
---- @param parameters table Exact historical timing table.
 --- @param prepared table Validated migration context.
---- @return table|nil state Reconstructed generator state.
---- @return string|nil error_message Parse failure.
-local function reconstruct_legacy_state(rules, script_index, parameters, prepared)
+--- @return table|nil state Settings a release's builder reads, nil when a rule is not the generator's.
+local function reconstruct_legacy_state(rules, script_index, prepared)
 	local tap_hold_config = {}
 	local tap_start = script_index + #prepared.script_control_slots + 2
 	for key_index, key_def in ipairs(prepared.tap_hold_keys) do
-		local config, config_err = parse_legacy_tap_hold_rule(
+		local config = parse_legacy_tap_hold_rule(
 			rules[tap_start + key_index - 1],
 			key_def,
 			prepared.action_by_label
 		)
-		if not config then return nil, config_err end
+		if not config then return nil end
 		tap_hold_config[key_def.id] = config
 	end
 
@@ -3506,12 +3455,12 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 	local last_combo_index = 0
 	local last_kind = nil
 	for rule_index = 2, script_index - 1 do
-		local parsed, parsed_err = parse_legacy_combo_rule(rules[rule_index], prepared)
-		if not parsed then return nil, parsed_err end
+		local parsed = parse_legacy_combo_rule(rules[rule_index], prepared)
+		if not parsed then return nil end
 		if parsed.combo_index < last_combo_index
 			or (parsed.combo_index == last_combo_index
 				and (last_kind ~= "chord" or parsed.kind ~= "tap_hold")) then
-			return nil, "legacy combo rules violate generator order"
+			return nil
 		end
 		local config = mod_combos_config[parsed.combo_id]
 		if not config then
@@ -3519,11 +3468,11 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 			mod_combos_config[parsed.combo_id] = config
 		end
 		if parsed.kind == "chord" then
-			if config.combo ~= "none" then return nil, "legacy combo chord is duplicated" end
+			if config.combo ~= "none" then return nil end
 			config.combo = parsed.combo
 		else
 			if config.tap ~= "none" or config.hold ~= "none" then
-				return nil, "legacy combo tap/hold rule is duplicated"
+				return nil
 			end
 			config.tap = parsed.tap
 			config.hold = parsed.hold
@@ -3532,27 +3481,18 @@ local function reconstruct_legacy_state(rules, script_index, parameters, prepare
 		last_kind = parsed.kind
 	end
 
-	return {
-		enabled = true,
-		tap_hold_config = tap_hold_config,
-		mod_combos_config = mod_combos_config,
-		tap_hold_timeout_ms = parameters[LEGACY_PARAMETER_TAP],
-		sticky_timeout_ms = 1,
-		simultaneous_threshold_ms = parameters[LEGACY_PARAMETER_SIMULTANEOUS],
-		combo_symmetric = false,
-	}
+	return { tap_hold_config = tap_hold_config, mod_combos_config = mod_combos_config }
 end
 
 --- Verifies one candidate normal block against every immutable release schema
 --- and both historical symmetry modes. This never calls the current generator.
 --- @param rules table Candidate block.
 --- @param script_index integer Relative first script-control index.
---- @param parameters table Exact historical timing table.
 --- @param prepared table Validated migration context.
 --- @param release_ids table Release schemas sharing the observed sentinel graph.
 --- @return boolean proven Whether the entire block is a generator output.
-local function proves_legacy_normal_block(rules, script_index, parameters, prepared, release_ids)
-	local state = reconstruct_legacy_state(rules, script_index, parameters, prepared)
+local function proves_legacy_normal_block(rules, script_index, prepared, release_ids)
+	local state = reconstruct_legacy_state(rules, script_index, prepared)
 	if not state then return false end
 	for _, release_id in ipairs(release_ids) do
 		for _, combo_symmetric in ipairs({ false, true }) do
@@ -3618,7 +3558,6 @@ local function find_proven_legacy_block(rules, complex, prepared)
 								if proves_legacy_normal_block(
 									candidate,
 									relative_script_index,
-									complex.parameters,
 									prepared,
 									script_set.release_ids
 								) then
@@ -4319,7 +4258,10 @@ function M.deploy_string(content, dst, expected_source)
 
 	local parent = NativePath.dirname(dst)
 	local conditional = type(expected_source) == "table"
-	local writer = conditional and FileSystem.write_if_unchanged or FileSystem.write
+	-- Never `and … or`: a missing conditional writer would fall through to the plain
+	-- one and overwrite an edit made since the merge read the file.
+	local writer = FileSystem.write
+	if conditional then writer = FileSystem.write_if_unchanged end
 	if type(writer) ~= "function" then
 		local detail = conditional
 			and "conditional filesystem writer is unavailable"

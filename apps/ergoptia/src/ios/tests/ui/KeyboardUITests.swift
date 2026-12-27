@@ -78,13 +78,19 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyT", "KeyE")
 		XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
 		picture("suggestions")
+		let offers = app.buttons.matching(identifier: "tip")
+		for i in 0..<min(3, offers.count) { XCTAssertTrue(offers.element(boundBy: i).isHittable, "offer \(i) is out of sight") }
+		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden beside the offers")
 		press("alt")
 		picture("altgr")
 		press("alt", "alt")
 		// The offers are still there: they must leave a way to the emojis.
-		app.buttons["bar-emoji"].tap()
+		let (inBar, inKeys) = (app.buttons["bar-emoji"], key("emoji"))
+		XCTAssertNotEqual(inBar.exists, inKeys.exists, "one way to the emojis, in the bar or among the keys")
+		(inBar.exists ? inBar : inKeys).tap()
 		XCTAssertTrue(app.collectionViews["emojis"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("emojis")
+		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden from a page")
 		app.buttons["bar-clips"].tap()
 		picture("clipboard")
 	}

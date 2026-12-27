@@ -31,7 +31,8 @@ import java.util.zip.GZIPInputStream;
  * The words of the languages the user writes. The app carries none: each is a file published beside it, in the same
  * release, that comes by itself once its language is chosen, and goes when it no longer is. The app knows the size and
  * the SHA-256 of each file, so nothing else is ever kept, whatever answered. The words of an earlier version serve until
- * those of this one are there: the engine refuses a format it does not know.
+ * those of this one are there: the engine refuses a format it does not know. An app built by hand has no release to ask
+ * and carries the same files: they take the same way, without the network.
  */
 final class Languages {
 
@@ -78,6 +79,10 @@ final class Languages {
 
 	/** The list of the app: where the files are, then one line for each. A test gives its own. */
 	static String list;
+	/** How the address of a file the app carries begins. */
+	private static final String CARRIED = "asset:";
+	/** Reads a file the app carries; a test gives its own. */
+	static Web.Net carried;
 	private static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 	private static final Handler MAIN = new Handler(Looper.getMainLooper());
 	/** How far each download is, in percent, and what the others wait for. Read and written on the main thread. */
@@ -100,7 +105,7 @@ final class Languages {
 			throw new IllegalStateException("downloads", e);
 		}
 		String[] lines = text.trim().split("\n");
-		if (!lines[0].startsWith("https://")) return Collections.emptyList();
+		if (!lines[0].startsWith("https://") && !lines[0].startsWith(CARRIED)) return Collections.emptyList();
 		List<Offer> r = new ArrayList<Offer>();
 		for (int i = 1; i < lines.length; i++) r.add(new Offer(lines[0], lines[i]));
 		return r;
@@ -192,10 +197,23 @@ final class Languages {
 			}
 		for (Offer o : offers(c)) {
 			if (running.containsKey(o.code) || !Predictor.uses(c, o.code) || file(c, o).isFile()) continue;
-			if (saving(c)) waiting.put(o.code, o.size() + " : en attente du Wi-Fi, car l’économiseur de données est activé");
+			if (!inside(o) && saving(c)) waiting.put(
+				o.code,
+				o.size() + " : en attente du Wi-Fi, car l’économiseur de données est activé"
+			);
 			else get(c, o);
 		}
 		tell();
+	}
+
+	private static boolean inside(Offer o) {
+		return o.address.startsWith(CARRIED);
+	}
+
+	private static byte[] fetch(Context c, Offer o) throws IOException {
+		if (!inside(o)) return Web.net.read(o.address, o.bytes, follow(o));
+		String name = o.address.substring(CARRIED.length());
+		return carried == null ? Store.bytes(c, name) : carried.read(name, o.bytes);
 	}
 
 	/** Whether the user asked Android to spare a network paid by what goes through it. */
@@ -236,7 +254,7 @@ final class Languages {
 				public void run() {
 					String said = "";
 					try {
-						byte[] b = Web.net.read(o.address, o.bytes, follow(o));
+						byte[] b = fetch(c, o);
 						said = hex(b).equals(o.digest) ? keep(c, o, b) : "Mots reçus abîmés : nouvel essai bientôt";
 					} catch (Web.Refused e) {
 						said = blocked(e);

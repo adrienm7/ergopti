@@ -39,7 +39,7 @@ const PHASES: Array<{ os: Os; name: string; feature: string; app: string; steps:
 		steps: [
 			{ type: 'Proof: ' },
 			{ hotstring: '(for all)★', end: ' x, A ' },
-			{ hotstring: '< = >★', end: ' B' }
+			{ hotstring: '<=>★', end: ' B' }
 		]
 	}
 ];

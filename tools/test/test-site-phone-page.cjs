@@ -35,6 +35,7 @@ const source = (name) => android('src', 'keyboard', `${name}.java`);
 const PERMISSIONS = Object.freeze([
 	'android.permission.ACCESS_NETWORK_STATE',
 	'android.permission.INTERNET',
+	'android.permission.READ_CONTACTS',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
 	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
@@ -73,8 +74,8 @@ const texts = Object.fromEntries(
 
 const manifest = android('AndroidManifest.xml');
 assert.deepEqual(untold(manifest), [], 'a permission the page does not tell');
-const planted = '<uses-permission android:name="android.permission.READ_CONTACTS"/>';
-assert.deepEqual(untold(manifest + planted), ['android.permission.READ_CONTACTS']);
+const planted = '<uses-permission android:name="android.permission.CAMERA"/>';
+assert.deepEqual(untold(manifest + planted), ['android.permission.CAMERA']);
 
 /** Whether a Java source opens a connection. */
 const connects = (java) => /\bopenConnection\b|\bopenStream\b|\bWebView\b|Socket\b/.test(java);
@@ -102,6 +103,30 @@ assert.match(
 );
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
+
+// No ads, no subscription, no account, no tracking: nobody else's code is in the app, and it reads no name of the phone.
+/** What an app that shows ads, sells, signs in or follows would name. */
+const TAKES =
+	/\bcom\.(?:google|facebook|appsflyer|adjust)\.|\bBillingClient\b|\bAccountManager\b|\bANDROID_ID\b|\bAdvertisingId/;
+assert.match('import com.google.android.gms.ads.AdView;', TAKES);
+assert.match('Settings.Secure.getString(r, Settings.Secure.ANDROID_ID)', TAKES);
+for (const file of classes)
+	assert.doesNotMatch(source(path.basename(file, '.java')), TAKES, `${file} keeps the promise`);
+/** The sites a source names. */
+const sitesIn = (java) => [...java.matchAll(/"https?:\/\/([\w.-]+)/g)].map(([, site]) => site);
+assert.deepEqual(
+	[...new Set(classes.flatMap((file) => sitesIn(source(path.basename(file, '.java')))))].sort(),
+	[
+		...['api.giphy.com', 'api.imgflip.com', 'api.klipy.com', 'developers.giphy.com'],
+		...['giphy.com', 'imgflip.com', 'klipy.com', 'partner.klipy.com']
+	],
+	'the app names no other site than those of the GIFs'
+);
+
+// The language and the country go with a search too: Web.java writes both in the address.
+assert.match(web, /&lang=" \+ l\.getLanguage\(\)/);
+assert.match(web, /&locale=" \+ l\.getLanguage\(\) \+ "_" \+ l\.getCountry\(\)/);
+const SENT = { en: ['language', 'country'], fr: ['langue', 'pays'] };
 
 /** A text that promises an app without the Internet, in either language. */
 const PROMISE =
@@ -133,6 +158,20 @@ assert.equal(named(settings, 'aims').default, true, 'the areas are learned at fi
 for (const id of ['barBelow', 'digitsBelow'])
 	assert.equal(named(settings, id).default, false, 'the letters move up once it is asked');
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
+for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
+	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
+for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller'])
+	assert.equal(named(settings, id).default, true, `${id} is on at first`);
+assert.match(source('Names'), /getBoolean\(CONTACTS, false\)/, 'no contact is read at first');
+assert.deepEqual(
+	classes.filter((file) => /\bContactsContract\b/.test(source(path.basename(file, '.java')))),
+	['Names.java'],
+	'one class alone reads the contacts'
+);
+const WRITES = /\bOutputStream\b|\bFileWriter\b|\.edit\(\)/;
+assert.match(source('Aims'), WRITES, 'a class that writes is seen as one');
+for (const name of ['Glide', 'Drawn'])
+	assert.doesNotMatch(source(name), WRITES, `${name} keeps nothing of what a finger drew`);
 assert.equal(
 	named(hotstrings, 'distances_reduction.qu').on,
 	true,
@@ -158,11 +197,23 @@ assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
 const EXAMPLES = [
 	['il faut ls prendre', 'il faut les prendre'],
 	['derierre', 'derrière'],
-	['elles on dit', 'elles ont dit']
+	['elles on dit', 'elles ont dit'],
+	['j’ai manger.', 'j’ai mangé.'],
+	['bon jour', 'bonjour']
 ];
-const typed = android('tests', 'unit', 'SearchBarTest.java');
+const typed = ['SearchBarTest', 'SentenceTest']
+	.map((name) => android('tests', 'unit', `${name}.java`))
+	.join('\n');
 for (const [before, after] of EXAMPLES)
 	assert.ok(typed.includes(before) && typed.includes(after), `no test corrects « ${before} »`);
+
+// The pictures start the keyboard as its tests do, which find its words by this property.
+if (android('tests', 'unit', 'Bench.java').includes('getProperty("ergopti.words")'))
+	assert.match(
+		android('tools', 'make-pictures.cjs'),
+		/\[WORDS, '-cp'/,
+		'the pictures have no words'
+	);
 
 const folder = repoPaths.abs('site_img', 'phone');
 const scenes = Object.keys(texts.en.phone.pictures).sort();
@@ -176,6 +227,7 @@ for (const [code, words] of Object.entries(texts)) {
 	const { phone, download } = words;
 	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
 	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
+	for (const sent of SENT[code]) assert.ok(privacy.includes(sent), `${code}: ${sent} is told`);
 	const uses = JSON.stringify(words).split('{internet}').length - 1;
 	assert.equal(uses, 5, `${code}: what the Internet serves is written once, for five texts`);
 	const about = [phone, download.systems.android, download.problems.items.warning_android];

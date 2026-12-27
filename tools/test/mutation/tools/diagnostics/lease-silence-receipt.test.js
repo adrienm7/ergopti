@@ -15,21 +15,24 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { rel } = require('#paths');
 const { MODULE } = require('./lib/harness.cjs');
 const h = require('./lib/harness.cjs');
 const r = require('./lib/repo.cjs');
+const {
+	METHOD,
+	REPO,
+	TEST_FILE,
+	WORKER_FILE,
+	SOURCE,
+	WORKER,
+	EXTRA,
+	checkout
+} = require('./lib/lease-checkout.cjs');
 const lease = h.fresh('lease_silence_xctest_evidence.cjs');
 
-const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';
 const PASSING = () => h.run({ KarabinerLeaseWorkerTests: [METHOD] }, { seconds: '17.752' });
 
 const LAUNCHER = r.LAUNCHER;
-const REPO = path.resolve(h.TOOLS, '..');
-const TEST_FILE = `${r.TESTS}/RemapLeaseWorkerTests.swift`;
-const WORKER_FILE = `${LAUNCHER}/Sources/${MODULE}/RemapLeaseWorker.swift`;
-const SOURCE = fs.readFileSync(path.join(REPO, TEST_FILE), 'utf8');
-const WORKER = fs.readFileSync(path.join(REPO, WORKER_FILE), 'utf8');
 
 test('the frozen native method and test role are admitted, any change is not', () => {
 	assert.doesNotThrow(() => lease.validateNativeSources(SOURCE, WORKER));
@@ -64,35 +67,7 @@ test('the frozen native method and test role are admitted, any change is not', (
 	lease.validateNativeSources(SOURCE, `// lead\n\tcase x\n${WORKER}`);
 });
 
-const EXTRA = [
-	rel('github.workflows', 'ci-macos.yml'),
-	rel('tools', 'diagnostics', 'lease_silence_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'run_lease_silence_native.sh'),
-	rel('tools', 'diagnostics', 'lease_silence_swift_child.sh'),
-	rel('tools.test', 'test-lease-silence-xctest-evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
-	rel('tools.lib', 'closed-json.cjs')
-];
 const EPOCH = { candidate: r.CANDIDATE, run_id: '7', run_attempt: '2', architecture: 'arm64' };
-
-/** A clean checkout holding the launcher and every extra input. */
-function checkout(t, architecture = 'arm64') {
-	const files = { [TEST_FILE]: SOURCE, [WORKER_FILE]: WORKER, 'outside.txt': 'no\n' };
-	for (const extra of EXTRA) files[extra] = extra + '\n';
-	const repository = r.repository(t, files);
-	h.patch(t, process, { platform: 'darwin', arch: architecture === 'arm64' ? 'arm64' : 'x64' });
-	h.patch(t, process.env, {
-		RUNNER_ARCH: architecture === 'arm64' ? 'ARM64' : 'X64',
-		GITHUB_ACTIONS: 'true',
-		GITHUB_EVENT_NAME: 'workflow_dispatch',
-		ERGOPTI_DEV_RELEASE_RELEASE: 'false',
-		GITHUB_SHA: r.CANDIDATE,
-		GITHUB_RUN_ID: '7',
-		GITHUB_RUN_ATTEMPT: '2'
-	});
-	return repository;
-}
 
 test('the source receipt binds the launcher and runner inputs', (t) => {
 	const { root, calls } = checkout(t);

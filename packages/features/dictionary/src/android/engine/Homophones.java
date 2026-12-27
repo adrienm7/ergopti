@@ -16,9 +16,22 @@ import java.util.Set;
  * so the words around tell them apart with less proof than two unlike ones.
  */
 final class Homophones {
+	/** The groups of words that allow some endings alone, as context.toml names them. */
+	static final String BOUND = "bound";
+	static final String AGREED = "agreed";
+
 	/** For each language, sets of whole words, then sets of endings that sound the same. */
 	private final Map<String, List<List<String>>> words = new HashMap<String, List<List<String>>>();
 	private final Map<String, List<List<String>>> endings = new HashMap<String, List<List<String>>>();
+	/** The endings only who writes can choose: « je suis arrivé », « je suis arrivée ». */
+	private final Map<String, List<List<String>>> chosen = new HashMap<String, List<List<String>>>();
+	/** For each group and language, the endings that alone may follow some words, « é » after « avez »; then those words. */
+	private final Map<String, List<List<String>>> allowed = new HashMap<String, List<List<String>>>();
+	private final Map<String, List<List<String>>> binding = new HashMap<String, List<List<String>>>();
+	/** What may stand between such a word and the one it binds. */
+	private final Map<String, List<String>> between = new HashMap<String, List<String>>();
+	/** The subjects that a question puts after such a word: « as-tu mangé ». */
+	private final Map<String, List<String>> subjects = new HashMap<String, List<String>>();
 	/** The letters a word keeps when its ending changes. */
 	private final int stem;
 
@@ -27,6 +40,15 @@ final class Homophones {
 		for (Vocabulary vocabulary : languages) {
 			words.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".homophones"));
 			endings.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".silent_endings"));
+			chosen.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".chosen_endings"));
+			for (String group : new String[] { BOUND, AGREED }) {
+				String named = "languages." + vocabulary.language + "." + group;
+				allowed.put(named, sets(rules, named + "_endings"));
+				binding.put(named, sets(rules, named + "_by"));
+				if (allowed.get(named).size() != binding.get(named).size()) throw new IllegalArgumentException(named + ": as many endings as words");
+			}
+			between.put(vocabulary.language, Arrays.asList(rules.texts("languages." + vocabulary.language + ".between")));
+			subjects.put(vocabulary.language, Arrays.asList(rules.texts("languages." + vocabulary.language + ".subjects")));
 		}
 	}
 
@@ -46,8 +68,54 @@ final class Homophones {
 
 	/** The words of a vocabulary that sound like this one, but for an ending nobody hears. */
 	Set<String> endings(Vocabulary vocabulary, String word) {
+		Set<String> found = ending(endings, vocabulary, word);
+		found.removeAll(chosen(vocabulary, word));
+		return found;
+	}
+
+	/** Those that differ by an ending only who writes can choose. */
+	Set<String> chosen(Vocabulary vocabulary, String word) {
+		return ending(chosen, vocabulary, word);
+	}
+
+	/**
+	 * The words that sound like this one with the only ending the word before allows: « vous avez manger » is « mangé ».
+	 *
+	 * @param group BOUND for the verbs that help another one, AGREED for « tu », « ils », « des ».
+	 */
+	Set<String> after(Context context, String group, Vocabulary vocabulary, String word) {
 		Set<String> found = new LinkedHashSet<String>();
-		for (List<String> set : endings.get(vocabulary.language)) {
+		List<String> small = between.get(vocabulary.language);
+		// « on les dé… »: a word that stands between them is not the bound one.
+		if (small.contains(word)) return found;
+		String binder = small.contains(context.second) ? context.first : context.second;
+		if (subjects.get(vocabulary.language).contains(context.second) && binds(context.first, vocabulary)) {
+			if (group.equals(AGREED)) return found;
+			binder = context.first;
+		}
+		String named = "languages." + vocabulary.language + "." + group;
+		for (int i = 0; i < binding.get(named).size(); i++) {
+			List<String> endings = allowed.get(named).get(i);
+			if (!binding.get(named).get(i).contains(binder) || endsWithAny(word, endings)) continue;
+			for (String other : endings(vocabulary, word)) if (endsWithAny(other, endings)) found.add(other);
+		}
+		return found;
+	}
+
+	/** Whether a word is a verb that helps another one. */
+	private boolean binds(String word, Vocabulary vocabulary) {
+		for (List<String> set : binding.get("languages." + vocabulary.language + "." + BOUND)) if (set.contains(word)) return true;
+		return false;
+	}
+
+	private static boolean endsWithAny(String word, List<String> endings) {
+		for (String ending : endings) if (word.endsWith(ending)) return true;
+		return false;
+	}
+
+	private Set<String> ending(Map<String, List<List<String>>> sets, Vocabulary vocabulary, String word) {
+		Set<String> found = new LinkedHashSet<String>();
+		for (List<String> set : sets.get(vocabulary.language)) {
 			for (String ending : set) {
 				String end = ending.equals("-") ? "" : ending;
 				if (!word.endsWith(end) || word.length() - end.length() < stem) continue;

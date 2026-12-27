@@ -112,6 +112,7 @@ public final class Reglages
 		COLUMN_DP = 680;
 	private static final int GROUND = 1,
 		PHOTOS = 2,
+		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
 		SAVE = 5,
@@ -626,6 +627,17 @@ public final class Reglages
 				}
 			}
 		);
+		Big big = Store.layout(this).big;
+		if (big != null && big.teaches()) ui.link(
+			"Apprendre les gestes",
+			"Une minute pour découvrir les appuis, les glissés et les majuscules",
+			"",
+			new Act() {
+				void run() {
+					Practice.open(Reglages.this);
+				}
+			}
+		);
 		ui.link(
 			"Importer une disposition",
 			"Un fichier .keylayout, ou .json de cette application",
@@ -1040,7 +1052,7 @@ public final class Reglages
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);
-		final List<Bottom.Cell> cells = Bottom.keys(now);
+		final List<Bottom.Cell> cells = Bottom.keys(now.equals(Bottom.SIDE) ? Bottom.SIDE_CLIPS : now);
 		ask.lines(
 			l,
 			cells,
@@ -1495,6 +1507,12 @@ public final class Reglages
 		ui.note(
 			"Les doigts se posent ensemble sur les touches, puis glissent ou se lèvent. Rien n’est écrit quand un geste est reconnu."
 		);
+		ui.card(
+			"Un doigt, sur une lettre",
+			"Une action choisie ici passe avant « Glisser sur une touche », dans la page Frappe."
+		);
+		// A tap writes the letter.
+		for (int m = 1; m < Gestes.MOVES.length; m++) gesture(Gestes.ALONE, m);
 		String[] fingers = { "Deux doigts", "Trois doigts" };
 		for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) {
 			ui.card(fingers[n - Gestes.FEWEST]);
@@ -1507,7 +1525,7 @@ public final class Reglages
 			new Act() {
 				void run() {
 					SharedPreferences.Editor e = prefs.edit();
-					for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
+					for (int n = Gestes.ALONE; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
 					e.apply();
 					show(page);
 				}
@@ -1787,8 +1805,21 @@ public final class Reglages
 		else if (slot.equals("microphone")) microphone();
 		else if (slot.equals("readers")) readers();
 		else if (slot.equals("autofill")) autofill();
+		else if (slot.equals("speller")) speller();
+		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
-		else if (slot.equals("between")) between();
+		else if (slot.equals("between")) between("", prefs);
+		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true));
+		else if (slot.equals("resetFlat")) ui.button(
+			"Comme écran debout",
+			false,
+			new Act() {
+				void run() {
+					Lying.forget(prefs, mode);
+					show(page);
+				}
+			}
+		);
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
@@ -1894,6 +1925,43 @@ public final class Reglages
 		);
 	}
 
+	private void speller() {
+		String chosen = "";
+		if (android.os.Build.VERSION.SDK_INT >= 31) {
+			android.view.textservice.TextServicesManager all =
+				(android.view.textservice.TextServicesManager) getSystemService(TEXT_SERVICES_MANAGER_SERVICE);
+			// Some phones have no such service.
+			if (all != null) chosen = Speller.chosen(all.getCurrentSpellCheckerInfo(), getPackageName());
+		}
+		ui.link(
+			"Le choisir dans Android",
+			"Dans « Correcteur orthographique »",
+			chosen,
+			new Act() {
+				void run() {
+					Speller.choose(Reglages.this);
+				}
+			}
+		);
+	}
+
+	private void contacts() {
+		ui.toggle(
+			"Noms des contacts",
+			"Android demande l’accès aux contacts. Seuls leurs noms sont lus, et aucun n’est enregistré par le clavier",
+			Names.CONTACTS,
+			false,
+			new Act() {
+				void run() {
+					if (prefs.getBoolean(Names.CONTACTS, false) && !Names.contacts(Reglages.this)) requestPermissions(
+						new String[] { Names.PERMISSION },
+						CONTACTS
+					);
+				}
+			}
+		);
+	}
+
 	private void microphone() {
 		boolean micro = checkSelfPermission(Dictee.PERMISSION) == PackageManager.PERMISSION_GRANTED;
 		ui.link(
@@ -1929,18 +1997,27 @@ public final class Reglages
 		ui.choice("Moteur", "", "voiceEngine", who, say, "", null);
 	}
 
-	private void between() {
-		String e = mode.key;
+	/** What separates the two halves, for the names that end like this. */
+	private void between(String end, SharedPreferences from) {
+		String e = end + mode.key;
 		if (!mode.center(prefs).isEmpty()) ui.slider(
 			"Marges des touches du milieu",
 			"",
 			"apart" + e,
-			mode.apart(prefs),
-			prefs.getInt("space", KeyboardView.SPACE),
+			mode.apart(from),
+			from.getInt("space", KeyboardView.SPACE),
 			150,
 			1
 		);
-		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
+		else if (mode != Mode.WHOLE) ui.slider(
+			"Écart entre les deux moitiés",
+			" %",
+			"gap" + e,
+			from.getInt("gap" + mode.key, mode.gap),
+			0,
+			35,
+			1
+		);
 	}
 
 	private void resetSize() {
@@ -2085,7 +2162,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce que tu écris. La recherche de GIF, désactivée tant que tu ne l’actives pas, envoie les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2211,6 +2288,13 @@ public final class Reglages
 			);
 		}
 		if (q == PHOTOS) show(page);
+		if (q == CONTACTS) {
+			if (!ok) ui.say("Sans l’accès aux contacts, leurs noms restent inconnus du clavier");
+			// Written again when it is granted: the keyboard then reads them.
+			prefs.edit().remove(Names.CONTACTS).apply();
+			prefs.edit().putBoolean(Names.CONTACTS, ok).apply();
+			show(page);
+		}
 		if (q == MICRO) {
 			ui.say(ok ? "Micro autorisé" : "Micro refusé : la dictée ne marchera pas");
 			show(page);

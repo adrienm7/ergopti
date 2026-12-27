@@ -12,6 +12,7 @@ const QUESTIONS = [
 	['gifs', `${ROUTES.phone}#privacy`, 'phone.privacy.kicker'],
 	['warning', null],
 	['permissions', null],
+	['checker', null],
 	['passwords', null],
 	['learned', null],
 	['voice', null],

@@ -79,6 +79,11 @@ final class Known {
 				return true;
 			}
 		},
+		TURNED = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && Turns.reads((String) v);
+			}
+		},
 		KEYS = new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && keys((String) v);
@@ -165,7 +170,17 @@ final class Known {
 			among(Shared.Settings.COUNTS_VALUES[i]),
 			Shared.Settings.COUNTS_ID[i]
 		);
-		put(YES, "whole", "captures", Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
+		put(
+			YES,
+			Practice.OFFERED,
+			"whole",
+			"captures",
+			Names.CONTACTS,
+			Layers.LOCKED,
+			Lessons.ON,
+			Autofills.ON,
+			Reglages.PREVIEW
+		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
@@ -178,7 +193,7 @@ final class Known {
 		put(one(Dress.STYLES), "style");
 		put(one(KeyboardView.THIRDS), "third");
 		put(one(KeyboardView.WORD_SIGNS), "wordSign");
-		put(number(0, 3), "pickFilter");
+		put(number(0, 4), "pickFilter");
 		put(number(0, 1 + Scores.NAMES.length), "pickOrder");
 		put(number(Modifiers.HEIGHT_LEAST, Modifiers.HEIGHT_MOST), Modifiers.HEIGHT);
 		for (String screen : new String[] { Stand.NARROW, Stand.WIDE }) {
@@ -192,13 +207,16 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
-		put(number(0, 35), "gap*");
-		put(number(0, 150), "apart*");
+		put(number(0, 35), "gap*", "gap" + Lying.END + "*");
+		put(number(0, 150), "apart*", "apart" + Lying.END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
+		BEGINNINGS.put(Turns.KEY, TURNED);
 		BEGINNINGS.put("own_", KEYS);
+		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));
+		BEGINNINGS.put(Practice.BEST, number(0, Integer.MAX_VALUE));
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
 		BEGINNINGS.put("gif_", YES);

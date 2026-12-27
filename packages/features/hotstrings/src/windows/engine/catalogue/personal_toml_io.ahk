@@ -191,13 +191,13 @@ _PersonalTomlCanonicalSectionOrder(Data, &Detail) {
 		}
 		if Seen.Has(CanonicalName)
 			continue
-		Seen[CanonicalName] := true
+		Seen[CanonicalName] := CanonicalName
 		Order.Push(SectionKeys[CanonicalName])
 	}
 	for CanonicalName, SectionKey in SectionKeys {
 		if Seen.Has(CanonicalName)
 			continue
-		Seen[CanonicalName] := true
+		Seen[CanonicalName] := CanonicalName
 		Order.Push(SectionKey)
 	}
 	return Order
@@ -348,9 +348,11 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	}
 
 	Q := Chr(34)
+	; Possessive: a repetition that can be tried again keeps one level of memory for
+	; each character, and a long text then raises « PCRE execution error ».
 	EntryPattern :=
-		'i)^' . Q . '([^' . Q . '\\]*(?:\\.[^' . Q . '\\]*)*)' . Q
-		. '\s*=\s*\{\s*output\s*=\s*' . Q . '([^' . Q . '\\]*(?:\\.[^' . Q . '\\]*)*)' . Q
+		'i)^' . Q . '([^' . Q . '\\]*+(?:\\.[^' . Q . '\\]*+)*+)' . Q
+		. '\s*=\s*\{\s*output\s*=\s*' . Q . '([^' . Q . '\\]*+(?:\\.[^' . Q . '\\]*+)*+)' . Q
 		. '\s*,\s*is_word\s*=\s*(true|false)\s*,\s*auto_expand\s*=\s*(true|false)'
 		. '\s*,\s*is_case_sensitive\s*=\s*(true|false)\s*,\s*final_result\s*=\s*(true|false)'
 		. '(?:\s*,\s*is_case_sensitive_strict\s*=\s*(true|false))?'
@@ -420,9 +422,10 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	if RegExMatch(FileContent, "m)^\[_meta\.sections\]\n((?:(?!\[).+\n?)*)", &MS) {
 		DescBlock := MS[1]
 		Pos := 1
-		KPat := "m)^([A-Za-z0-9_]+)\s*=\s*" . Q . "((?:[^" . Q . "\\]|\\.)*)" . Q
+		KPat := "m)^([A-Za-z0-9_]+)\s*=\s*" . Q . "((?:[^" . Q . "\\]++|\\.)*+)" . Q
 		while RegExMatch(DescBlock, KPat, &KM, Pos) {
-			MetaDescriptions[StrLower(KM[1])] := UnescapeTomlString(KM[2])
+			; A description TOML refuses keeps the section's name, and the hotstrings.
+			try MetaDescriptions[StrLower(KM[1])] := UnescapeTomlString(KM[2])
 			Pos := KM.Pos + KM.Len
 		}
 	}
@@ -431,7 +434,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	; quoted keys. Reading only the legacy flat block would display a fallback
 	; and overwrite the untouched description on the next editor save.
 	try {
-		TypedDocument := TOML_ParseDocument(FileContent)
+		TypedDocument := TOML_ParseHotstringDocument(FileContent)
 		TypedMeta := TypedDocument.Get("_meta", 0)
 		if TypedMeta is Map {
 			TypedOrder := TypedMeta.Get("sections_order", 0)
@@ -463,7 +466,8 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	LineIndex := 0
 	FileSectionOrder := []
 
-	loop parse, FileContent, "`n" {
+	; One form of text per line; the lines keep their numbers, which address the rows.
+	loop parse, TOML_OneLineTexts(FileContent), "`n" {
 		LineIndex++
 		Line := Trim(A_LoopField, " `t")
 		if (Line == "" or SubStr(Line, 1, 1) == "#") {
@@ -492,15 +496,15 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 		if (CurrentSection == "") {
 			continue
 		}
-		if !RegExMatch(Line, EntryPattern, &EM) {
+		if !RegExMatch(Line, EntryPattern, &EM) || !HS_DecodeEntryTexts(EM[1], EM[2], &Trigger, &Output) {
 			TypedEntry := _PersonalTomlTypedEntry(Line, LineIndex)
 			if TypedEntry is Map
 				Result["sections"][CurrentSection]["entries"].Push(TypedEntry)
 			continue
 		}
 		Entry := Map(
-			"trigger", UnescapeTomlString(EM[1]),
-			"output", UnescapeTomlString(EM[2]),
+			"trigger", Trigger,
+			"output", Output,
 			"is_word", (EM[3] == "true"),
 			"auto_expand", (EM[4] == "true"),
 			"is_case_sensitive", (EM[5] == "true"),
@@ -518,13 +522,13 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	for _, SecName in MetaOrder {
 		if Result["sections"].Has(SecName) and !Seen.Has(SecName) {
 			Result["sections_order"].Push(SecName)
-			Seen[SecName] := true
+			Seen[SecName] := SecName
 		}
 	}
 	for _, SecName in FileSectionOrder {
 		if !Seen.Has(SecName) {
 			Result["sections_order"].Push(SecName)
-			Seen[SecName] := true
+			Seen[SecName] := SecName
 		}
 	}
 	if !IsSet(ExactContent) {
@@ -1247,10 +1251,8 @@ _PersonalInfoProjectDocument(Content, OpeningInformation) {
 			throw ValueError("The personal-information document contains an uninterpreted record")
 	}
 	RawFields := Map()
-	RawFields.CaseSense := "On"
 	for Name in ["info", "letters"] {
 		RawFields[Name] := Map()
-		RawFields[Name].CaseSense := "On"
 	}
 	; Reuse the canonical inline-table owner for literal spellings; this is
 	; metadata from the same document, not another parser or another file read.

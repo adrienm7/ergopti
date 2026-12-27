@@ -130,5 +130,2668 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "static State := Map(\"slots\", Map(), \"ready\", false, \"menu\", 0)",
+			"original": "\"slots\"",
+			"replacement": "\"\"",
+			"reason": "State[\"slots\"] is only read once \"ready\" is true, and the publication that sets \"ready\" assigns \"slots\" first. Tried: every reader of State[\"slots\"] in the driver, each behind \"ready\"."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "GestureSystemRetireDismissals(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "GestureSystemRetireDismissals(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "GestureSystemReadSnapshot(Read := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "GestureSystemRefresh(Read := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only asked with Has(); the stored value is never read. Tried: every use of the local map: Has() only."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "SetTimer(_GestureSystemRefreshAndRebuild, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn. Tried: both periods name one run on a later turn; no order of timers in the driver depends on the millisecond, so no test can fail on it deterministically."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "_GestureSystemRefreshAndRebuild(Read := 0, Rebuild := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "_GestureSystemRefreshAndRebuild(Read := 0, Rebuild := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "Before := State[\"ready\"] ? State[\"slots\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "if State[\"menu\"] && !_GestureSystemSameSnapshot(Before, State[\"ready\"] ? State[\"slots\"] : 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "_GestureSystemCheckPopup(Handle, Read := 0, Cancel := 0, Schedule := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "_GestureSystemCheckPopup(Handle, Read := 0, Cancel := 0, Schedule := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "_GestureSystemCheckPopup(Handle, Read := 0, Cancel := 0, Schedule := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "Fresh := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "if _GestureSystemSameSnapshot(State[\"ready\"] ? State[\"slots\"] : 0, Fresh)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
+			"source": "SetTimer(RebuildTrayMenu, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn. Tried: both periods name one run on a later turn; no order of timers in the driver depends on the millisecond, so no test can fail on it deterministically."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "Built := MenuRenderer_Build(\"gestures_menu\", \"Gestures\", Map(), \"\", ListProviders, Commands, Getters)",
+			"original": "\"Gestures\"",
+			"replacement": "\"\"",
+			"reason": "The category name is only read for feature, group, action or letter rows; gestures_menu declares none on Windows. Tried: every row type of gestures_menu for this platform (toggle, command, list, separator): the renderer reads neither argument for them."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "Built := MenuRenderer_Build(\"gestures_menu\", \"Gestures\", Map(), \"\", ListProviders, Commands, Getters)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "GroupBuilders is only read for a group row; gestures_menu declares none on Windows. Tried: every row type of gestures_menu for this platform (toggle, command, list, separator): the renderer reads neither argument for them."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "_GES_ScopeState.Bind(Selected.Get(\"touchpad\", 0)), Selected)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "MenuFollowLiveChange(\"Gestures\", Selected.Get(\"rebuild\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "_GES_SlotRows(ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ReadFn 0 and 1 both fail IsObject, so the real registry reader is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "if Rows.Length > 0 && !_GES_PushStatusRows(Rows, \"finger_group_boundary\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "After the first finger group Rows holds its header and a slot, so > 0 and > 1 agree. Tried: a first group always holds its header and its slots, more than one row."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "CurrentAction := GestureAssignments.Has(Slot) ? GestureAssignments[Slot] : \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The fallback label dialog.action_picker.disabled has the same text as the none action in all 21 locales. Tried: the two keys compared in all 21 locale files, identical in each."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "StepRows.Push(Map(\"label\", Label, \"checked\", Step != \"\" && Step = Value ? 1 : 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With an empty step, Step = Value is false for every choice, so the row stays unchecked either way. Tried: an empty step against every step choice of the menu."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "ToggleGesturesEnabled(TouchpadFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "ToggleGesturesEnabled(TouchpadFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
+			"source": "GestureDesktopNavigateWrap(Direction, ReadState := 0, Press := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does. Tried: HasMethod(1, \"Call\") is false, as for 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
+			"source": "Step := Rows[Steps > 0 ? \"desktop_next\" : \"desktop_prev\"]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A zero step returned a few lines above, so Steps is never 0 here. Tried: every path that reaches the line: a zero step has returned above."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "loop N - 1 {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The bubble sort's extra outer passes have an inner count of zero or less, so no element is compared: the list is the same. Tried: loop -1 run under AutoHotkey: no iteration, as loop 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "if (Result[J] > Result[J + 1]) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Window handles in one listing are distinct, so two neighbors are never equal and >= orders them as > does. Tried: two neighbors equal: they would be swapped onto themselves."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the teardown port still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "CyclableSet[H] := True",
+			"original": "True",
+			"replacement": "false",
+			"reason": "The set is only asked with Has(), which ignores the stored value. Tried: every use of the local map: Has() only."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "if (Result.Length = 0) {",
+			"original": "(Result.Length = 0)",
+			"replacement": "(false)",
+			"reason": "With nothing tracked, the append loop after it pushes every cyclable window in the same order, so the early return changes nothing. Tried: an empty tracker and a filled one: the returned handles and their order are the same."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "TrackedSet[H] := True",
+			"original": "True",
+			"replacement": "false",
+			"reason": "The set is only asked with Has(), which ignores the stored value. Tried: every use of the local map: Has() only."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "if (N <= 0) {",
+			"original": "(N <= 0)",
+			"replacement": "(false)",
+			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list. Tried: 0 windows with a current index of 0 and above 0: an empty list either way."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "if (N <= 0) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list. Tried: 0 windows with a current index of 0 and above 0: an empty list either way."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "_PrevCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "if (!Active) {",
+			"original": "(!Active)",
+			"replacement": "(false)",
+			"reason": "With no foreground window WinGetProcessName(\"ahk_id 0\") throws (tried under AutoHotkey) and the next statement returns, with nothing activated or logged. Tried: WinGetProcessName(\"ahk_id 0\") run under AutoHotkey, with hidden windows off and on: TargetError."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "global _RawTouchpadOwner := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string. Tried: every reader of _RawTouchpadOwner in the driver: IsObject only."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "Parsed := Value + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Value - 0 converts a numeric value exactly as Value + 0 does. Tried: every value IsNumber accepts and the range check admits (integers, decimals, numeric text)."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "Key := Leaf . \".\" . Slot",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "The leaves are \"modes\" and \"sensitivities\": no leaf is a prefix of the other, so the key stays unique without the dot. Tried: every leaf and slot name that reaches the key."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "Reported[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has() reads the map, never the stored value. Tried: every use of the local map: Has() only."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "GestureSetSlotMode(Slot, Mode, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "GestureSetSlotMode(Slot, Mode, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "if !WriteFeatureV2(Features, ConfigKey.GESTURES_MODES . \".\" . Slot, Mode, \"\", WriterFn, NotifyFn)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update. Tried: the walk of both write plans for a plain leaf under [gestures]: Prop is read only on a node holding \"enabled\" at that leaf."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "GestureSetSlotSensitivity(Slot, Value, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "GestureSetSlotSensitivity(Slot, Value, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "if !WriteFeatureV2(Features, ConfigKey.GESTURES_SENSITIVITIES . \".\" . Slot, Step, \"\", WriterFn, NotifyFn)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update. Tried: the walk of both write plans for a plain leaf under [gestures]: Prop is read only on a node holding \"enabled\" at that leaf."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "this._last_frame := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The last-frame time is read only to end a touching device, and a frame has set it before any device touches. Tried: Expire before any frame and after one: it acts only on a touching device, which a frame made."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "if Device.decoder.Touching() {",
+			"original": "Device.decoder.Touching()",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "Feeding an empty frame to an idle decoder and finishing its idle tracker change nothing. Tried: a pause over an idle device that never touched and one that lifted: its decoder and tracker are already clear."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "return GestureSystemSlotAvailable(Slot) ? GestureSlotMode(Slot) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both callers compare the mode with \"incremental\", which \"\" and any other text fail alike. Tried: both readers of the mode: the tracker and the shortcut claim compare it with \"incremental\"."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
+			"source": "_RawTouchpadOwner := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string. Tried: every reader of _RawTouchpadOwner in the driver: IsObject only."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "if (Logical <= 0 || Physical <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 1,
+			"reason": "With a zero logical span the later division gives 0, the value the guard returns. Tried: a zero logical span with a valid unit: the division gives 0 too. The same change on the physical span is killed by the descriptor tests."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "TouchpadHidReadReport(Layout, Reader, Wanted := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The default is only compared with < 0, true for -1 and -2. Tried: the only reader of Wanted: it compares with < 0."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._count := 0, this._peak := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._count := 0, this._peak := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._run_count := 0, this._run_frames := 0, this._run_x := 0, this._run_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._run_count := 0, this._run_frames := 0, this._run_x := 0, this._run_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._run_count := 0, this._run_frames := 0, this._run_x := 0, this._run_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._run_count := 0, this._run_frames := 0, this._run_x := 0, this._run_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._travel_x := 0, this._travel_y := 0",
+			"original": "this._travel_x := 0, this._travel_y := 0",
+			"replacement": "",
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._travel_x := 0, this._travel_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._travel_x := 0, this._travel_y := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: every read of the previous centroid after a reset. The look-alike deletion in the frame path is killed by the lifted-finger test."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "SumX := 0, SumY := 0, Count := 0, Key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A prefix common to every key compares alike. Tried: a constant prefix on every contact set's key: keys are only compared with one another."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "if (this._prev_x != \"\" && this._prev_key = Key) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key of a frame with contacts is never empty, so the other operand already refuses. Tried: the previous centroid and its key are set and cleared together."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._touch_fired := false",
+			"original": "this._touch_fired := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "TouchBegan assigns the flag before any read of it. Tried: every read of the flag: each follows TouchBegan. The look-alike change inside TouchBegan is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._touch_fired := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "TouchBegan assigns the flag before any read of it. Tried: every read of the flag: each follows TouchBegan. The look-alike change inside TouchBegan is killed."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._last_fired := false",
+			"original": "this._last_fired := false",
+			"replacement": "",
+			"reason": "The flag is read only after a touch ended, which assigns it. Tried: a claim before any touch ended and after one: the flag is read only once an end set it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
+			"source": "this._last_fired := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is read only after a touch ended, which assigns it. Tried: a claim before any touch ended and after one: the flag is read only once an end set it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "Loop Reg, Key, \"V\" {",
+			"original": "\"V\"",
+			"replacement": "\"\"",
+			"reason": "Loop Reg lists values only when its mode is empty, as with \"V\". Tried: Loop Reg run under AutoHotkey with \"\" on a key with a value and a subkey: it lists the value only, as with \"V\"."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryEnsureBackup(SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryEnsureBackup(SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryEnsureBackup(SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryEnsureBackup(SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryApply(WriteFn := 0, SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryApply(WriteFn := 0, SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryApply(WriteFn := 0, SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryApply(WriteFn := 0, SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryApply(WriteFn := 0, SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, BackupPath := \"\", ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryRestore(OnDone := 0, Io := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A default of 1 is not a Map, so the Io ports are the real ones as with 0. Tried: the Io default: \"Io is Map\" refuses 1 as it refuses 0. The look-alike OnDone default reaches the restart port and is killed by test_touchpad_restore_completion.ahk."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistryClearToSystem(RestoreFn, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "return TouchpadRegistryClearToSystem(Options[\"touchpad_restore\"], Options.Get(\"touchpad_notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
+			"source": "TouchpadRegistrySkipsDeviceRestart(OnDone := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "if A_IsSuspended {",
+			"original": "A_IsSuspended",
+			"replacement": "(true)",
+			"reason": "both branches release left then right and return; suspended or not, the effect is the same. Tried: a key press with the driver running and paused: the same releases in the same order."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "if A_IsSuspended {",
+			"original": "A_IsSuspended",
+			"replacement": "(false)",
+			"reason": "both branches release left then right and return; suspended or not, the effect is the same. Tried: a key press with the driver running and paused: the same releases in the same order."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/click.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/direction.ahk",
+			"source": "Angle := Adx = 0 ? 90.0 : ATan(Ady / Adx) * 180 / 3.141592653589793",
+			"original": "90.0",
+			"replacement": "91",
+			"reason": "90.0 and 91 are both above 90 - AxisMax, the only comparison they reach. Tried: an exactly vertical displacement: both angles are above the only bound they meet."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental.ahk",
+			"source": "if (Distance < First)",
+			"original": "(Distance < First)",
+			"replacement": "(false)",
+			"reason": "below First (<= step) the count is in [-1, 0), so 1 + Floor(count) is already 0. Tried: a distance of 0, one just below the first step and a step under the first step: 0 actions each."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "this._state := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "_state is only tested with IsObject, so any string reads the same. Tried: every read of _state: IsObject only."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "this._state := {fingers: Fingers, ox: 0, oy: 0, committed: 0, sign: 0, lx: \"\", ly: \"\",",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "this._state := {fingers: Fingers, ox: 0, oy: 0, committed: 0, sign: 0, lx: \"\", ly: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "this._state := {fingers: Fingers, ox: 0, oy: 0, committed: 0, sign: 0, lx: \"\", ly: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "if (Answer.direction != Direction) {",
+			"original": "(Answer.direction != Direction)",
+			"replacement": "(true)",
+			"reason": "when the directions match, the body assigns the same direction and slot again. Tried: a diagonal answered along another direction and a slot answered along its own."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "if (State.sign != 0 && State.lx != \"\") {",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx. Tried: every state the code can reach: a fresh count, after a reversal, after a turn and after a fire."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "if (State.sign != 0 && State.lx != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx. Tried: every state the code can reach: a fresh count, after a reversal, after a turn and after a fire."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0 against the 1 mm reversal floor."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0 against the 1 mm reversal floor."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0, and one between 0 and 1 mm. The look-alike change of the first comparison is killed by the leftward reversal test."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0, and one between 0 and 1 mm. The look-alike change of the first comparison is killed by the leftward reversal test."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.ox := X, State.oy := Y, State.committed := 0, State.sign := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it. Tried: a reversal and a turn followed by further travel. The look-alike change of committed is killed by the tracker tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.lx := \"\", State.ly := \"\", State.slot := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a reversal followed by further travel. The look-alike change of slot is killed by the reversal tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.lx := \"\", State.ly := \"\", State.slot := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a reversal followed by further travel. The look-alike change of slot is killed by the reversal tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.ox := X, State.oy := Y, State.committed := 0, State.sign := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it. Tried: a reversal and a turn followed by further travel. The look-alike change of committed is killed by the tracker tests."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.lx := \"\", State.ly := \"\", State.slot := Slot",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a turn followed by further travel: sign is 0, so neither field is read before the next fire writes it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.lx := \"\", State.ly := \"\", State.slot := Slot",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a turn followed by further travel: sign is 0, so neither field is read before the next fire writes it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "State.sign := Distance > 0 ? 1 : -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Distance is never 0 when actions are earned. Tried: every path to the line: an action is earned only past a positive distance."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
+			"source": "this._state := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "_state is only tested with IsObject, so any string reads the same. Tried: every read of _state: IsObject only."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/init.ahk",
+			"source": "ReleaseCount += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "ReleaseCount is only compared with 0. Tried: every reader of ReleaseCount: one comparison with 0."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/init.ahk",
+			"source": "ReleaseCount += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ReleaseCount is only compared with 0. Tried: every reader of ReleaseCount: one comparison with 0."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/init.ahk",
+			"source": "_GestureWinOrder   := []",
+			"original": "_GestureWinOrder   := []",
+			"replacement": "",
+			"reason": "actions.ahk, included earlier by init.ahk, already assigns the same empty array; the loading test of test_gesture_setup.ahk reads it unchanged. Tried: the include order: actions.ahk assigns both before this line, and no hook is armed in between."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/init.ahk",
+			"source": "_GestureWinHook    := 0",
+			"original": "_GestureWinHook    := 0",
+			"replacement": "",
+			"reason": "actions.ahk, included earlier by init.ahk, already assigns 0; the loading test of test_gesture_setup.ahk reads it unchanged. Tried: the include order: actions.ahk assigns both before this line, and no hook is armed in between."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSaveAssignment(slot, action, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSaveAssignment(slot, action, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "\"gestures\", slot, action, Map(\"has_value\", false), WriterFn, NotifyFn, GestureBindingId(\"gesture\", slot))",
+			"original": "\"has_value\"",
+			"replacement": "\"\"",
+			"reason": "A key other than has_value reads the same false default. Tried: followed the candidate Map to its only reader, _GestureCommitAssignment, which asks Get(\"has_value\", false)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Snapshot.CaseSense := \"On\"",
+			"original": "Snapshot.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map is already case-sensitive. Tried: read CaseSense of a new Map under the pinned AutoHotkey: On."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSetActionParameter(BindingId, ActionName, Value, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSetActionParameter(BindingId, ActionName, Value, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The return of a publish callback is not read. Tried: _ConfigCommitOwned, its only caller, discards the result of PublishFn.Call()."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureValidateActionParameter(ActionName, Value, &ErrorText := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no reference is passed, so nothing can read it. Tried: the validator only returns true or false."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PriorMode := RegExMatch((Existing is String) ? Existing : \"\", \":(on|off|toggle)$\", &Match) ? Match[1] : \"toggle\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A non-text previous value matches no mode suffix either way. Tried: \"mutated\" against the :(on|off|toggle) suffix pattern."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "return (Parent != \"\") ? \"*\" . Parent : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An absolute path always has a parent, so the guard and its empty branch are never taken. Tried: UserActionParsePath admits only drive and UNC roots, and a directory returns before the split."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "return (Parent != \"\") ? \"*\" . Parent : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An absolute path always has a parent, so the guard and its empty branch are never taken. Tried: UserActionParsePath admits only drive and UNC roots, and a directory returns before the split."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "DefaultModel := \"\"",
+			"original": "DefaultModel := \"\"",
+			"replacement": "",
+			"reason": "The picked backend is always one of the listed choices, which assigns DefaultModel. Tried: the pick list returns a listed value or \"\", which leaves before this line."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "DefaultModel := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The picked backend is always one of the listed choices, which assigns DefaultModel. Tried: the pick list returns a listed value or \"\", which leaves before this line."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "W.Add(\"Text\", \"xm\", Label)",
+			"original": "\"xm\"",
+			"replacement": "\"\"",
+			"reason": "The first control of a Gui is placed at the margin with or without xm. Tried: read the position of a first Text with xm and with no options under the pinned AutoHotkey: identical, and Gui_Create adds no control."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"occurrence": 6,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "_GestureCommitAssignment(&AssignmentsTarget, &ParametersTarget, AssignmentSection, Slot, ActionName, ParameterCandidate, WriterFn := 0, NotifyFn := 0, BindingId := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "_GestureCommitAssignment(&AssignmentsTarget, &ParametersTarget, AssignmentSection, Slot, ActionName, ParameterCandidate, WriterFn := 0, NotifyFn := 0, BindingId := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if BindingId != \"\" && GestureBindingWriteOwners.Has(BindingId)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Binding ids are built as scope__slot and are never \"mutated\". Tried: every caller uses GestureBindingId, and a call without an id leaves \"\", whose row is never stored."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ParameterKey := \"\", ParameterValue := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The value is read only when has_value is true, which assigns it first. Tried: _GestureBuildAssignmentPlan reads both only under HasParameter."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "ParameterKey := \"\", ParameterValue := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The value is read only when has_value is true, which assigns it first. Tried: _GestureBuildAssignmentPlan reads both only under HasParameter."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "HoldOwner := PreviousAction != ActionName ? GestureCaptureBindingHold(BindingId, PreviousAction) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 and 0 are both rejected by IsObject. Tried: followed HoldOwner to its only use."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The release section has no interruptible effect. Tried: only the row's owner deletes it and every other thread is refused while it exists, so an interruption between the check and the delete changes nothing; PreviousCritical still holds the state restored."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if BindingId != \"\" && GestureBindingWriteOwners.Has(BindingId)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Binding ids are built as scope__slot and are never \"mutated\". Tried: every caller uses GestureBindingId, and a call without an id leaves \"\", whose row is never stored."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 16,
+			"reason": "The return of a publish callback is not read. Tried: _ConfigCommitOwned, its only caller, discards the result of PublishFn.Call()."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureAssignConfiguredAction(&AssignmentsTarget, Scope, AssignmentSection, Slot, ActionName, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureAssignConfiguredAction(&AssignmentsTarget, Scope, AssignmentSection, Slot, ActionName, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if !(ParameterCandidate is Map)",
+			"original": "!(ParameterCandidate is Map)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "_GestureCommitAssignment refuses a non-Map candidate itself. Tried: a canceled prompt reaches that refusal first, before any claim, log or write."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureEnsureActionParameter(BindingId, ActionName, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureEnsureActionParameter(BindingId, ActionName, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureInvokeAction(ActionName, BindingId := \"\", Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed Sys through the confirm path (replaced unless an object) and the release of an empty target, which never reads it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Target := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is not an object, so it is handled exactly as 0. Tried: followed Target to the release of an action without confirmation and of a failed preflight: both ask IsObject first."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if Target.HasOwnProp(\"ProcessLeaseDeferred\")",
+			"original": "Target.HasOwnProp(\"ProcessLeaseDeferred\")",
+			"replacement": "(true)",
+			"reason": "DeleteProp of an absent property does nothing. Tried: DeleteProp of an absent name under the pinned AutoHotkey returns \"\" without throwing."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "_GestureRunAction(ActionName, BindingId, ConfirmedTarget := 0, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed ConfirmedTarget to its only two uses, both behind IsObject."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "_GestureRunAction(ActionName, BindingId, ConfirmedTarget := 0, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed Sys: it reaches ConfirmedFn only with an object target, and every ConfirmedFn resolves it through _GestureSys (IsObject)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSaveAllAssignments(ActionNameBySlot, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureSaveAllAssignments(ActionNameBySlot, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureConsumeAutoConfigureFlag(Path, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureConsumeAutoConfigureFlag(Path, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureConsumeAutoConfigureFlag(Path, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed TimerFn to its only use, the HasMethod test that chooses SetTimer."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureAutoConfigureRegistry(OnDone := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Default 0 and 1 are both refused as a completion. Tried: followed OnDone to its consumers: the isolated-profile skip asks HasMethod, and the restart job's done value is called only when IsObject."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "_GestureRestartReserve(Candidate, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed TimerFn to its only use, the HasMethod test that chooses SetTimer."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob.Get(\"starting\", false) || _GestureRestartJob[\"pid\"]",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "&& _GestureRestartJob.Get(\"starting\", false)) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Switches := \"\"",
+			"original": "Switches := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to an unset local as to an empty string. Tried: ran the append under the pinned AutoHotkey; the argument list always holds -File, so the string is assigned before it is read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "GestureRestartTouchpadDevice(OnDone := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Default 0 and 1 are both refused as a completion. Tried: followed OnDone to its consumers: the isolated-profile skip asks HasMethod, and the restart job's done value is called only when IsObject."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob.Get(\"starting\", false) {",
+			"original": "_GestureRestartJob.Get(\"starting\", false)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob.Get(\"starting\", false) {",
+			"original": "\"starting\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob.Get(\"starting\", false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob[\"pid\"] {",
+			"original": "_GestureRestartJob[\"pid\"]",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "With no worker (PID 0) the branch finds no process and the poll returns at once. Tried: ProcessExist(0) answers 0 and FileExist(\"\") is empty under the pinned AutoHotkey; the poll returns at its pid guard."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "|| !_GestureRestartJob.Get(\"starting\", false))",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if _GestureRestartJob.Get(\"starting\", false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if IsObject(Done)",
+			"original": "IsObject(Done)",
+			"replacement": "(true)",
+			"reason": "Calling a non-object completion is swallowed by the try. Tried: a restart without OnDone holds 0, whose missing Call is caught with nothing logged."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to an unset local as to an empty string. Tried: ran the append under the pinned AutoHotkey; a shortcut without a modifier throws first, so the loop always assigns."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "tg.Show(\"AutoSize Center\")",
+			"original": "\"AutoSize Center\"",
+			"replacement": "\"\"",
+			"reason": "A Gui shown for the first time is already auto-sized and centered. Tried: showed the tutorial layout with both option strings under the pinned AutoHotkey: same position and size."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "SendMessage(0x00B1, -1, 0, , \"ahk_id \" . hEdit.Hwnd) ; EM_SETSEL",
+			"original": "0",
+			"replacement": "1",
+			"reason": "EM_SETSEL with a start of -1 ignores the end position. Tried: ends 0 and 1 on a multiline read-only Edit leave the same selection; Microsoft documents the start -1 case."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Started := false",
+			"original": "Started := false",
+			"replacement": "",
+			"reason": "Started is assigned by the try, and the catch returns before reading it. Tried: GestureAutoConfigureRegistry returns True or False on every path, and a throw leaves before the read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "Started := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Started is assigned by the try, and the catch returns before reading it. Tried: GestureAutoConfigureRegistry returns True or False on every path, and a throw leaves before the read."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Reader := FSOpenStrict(Path, \"r-wd\", \"UTF-8-RAW\")",
+			"original": "\"UTF-8-RAW\"",
+			"replacement": "\"\"",
+			"reason": "Only the native handle is read, never text, so the encoding is not used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if IsObject(Reader)",
+			"original": "IsObject(Reader)",
+			"replacement": "(false)",
+			"reason": "The local File object is released on return, which closes its handle. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Lease := Job.Get(\"stage_lease\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"cleanup_done\"] := true",
+			"original": "Job[\"cleanup_done\"] := true",
+			"replacement": "",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if Job.Get(\"quiescent\", false) && !Job.Get(\"delivery_active\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 9,
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"on_done\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"cancel_reason\"] := Reason",
+			"original": "Job[\"cancel_reason\"] := Reason",
+			"replacement": "",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"termination_failed\"] := true",
+			"original": "\"termination_failed\"",
+			"replacement": "\"\"",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "RegionEpoch := (_GestureRegionCapture is Map) ? _GestureRegionCapture[\"epoch\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With no region capture, finishing epoch 1 or 0 both answer false. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureCaptureRegion(X, Y, W, H, Mode, Path := \"\", OnComplete := \"\", MaxEdge := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotComplete.Bind(\"Window\", \"clipboard\", \"\"))",
+			"original": "\"clipboard\"",
+			"replacement": "\"\"",
+			"reason": "Any mode other than \"save\" takes the clipboard branch. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "OldClip := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "OldClip is read only after SaveFn assigned it (SnapshotValid). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if OwnerToken {",
+			"original": "OwnerToken",
+			"replacement": "(true)",
+			"reason": "CB_EndOwnedTransaction(0) answers false and releases nothing (tried). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "OwnedSequence := State.Get(\"clipboard_sequence\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "State.Get(\"owner_token\", 0), \"gesture_region_capture_\" . Reason,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "global _GestureRegionCapture := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "true is neither a Map nor an object, so every test of the variable reads it as no capture. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static file_exists_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static clipboard_has_image_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !DirExist(Dir) {",
+			"original": "!DirExist(Dir)",
+			"replacement": "(true)",
+			"reason": "DirCreate on an existing folder does nothing, and it runs inside try. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"cleanup_done\"] := true",
+			"original": "\"cleanup_done\"",
+			"replacement": "\"\"",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "SetTimer(_GestureScreenshotNativeRun.Bind(Task), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The capture still runs on its own timer thread, one millisecond later. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"cancel_reason\"] := Reason",
+			"original": "\"cancel_reason\"",
+			"replacement": "\"\"",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"termination_failed\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotComplete.Bind(\"Window\", \"clipboard\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The path is only read in save mode. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureCaptureRegion(X, Y, W, H, \"clipboard\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The path is only read in save mode. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"save_started_tick\", 0,",
+			"original": "\"save_started_tick\"",
+			"replacement": "\"\"",
+			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "A_IsSuspended ? \"suspended\" : \"save timeout\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "_GestureRegionCapture := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "true is neither a Map nor an object, so every test of the variable reads it as no capture. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if CancelWorker && State.Get(\"worker_id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if State.Get(\"expected_change\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "_GestureRegionNotify(State.Get(\"callback\", 0), Reason == \"saved\", Reason)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "global _GestureRegionCaptureEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only incremented and compared for identity; its starting value changes nothing. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static publish_file_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static clipboard_save_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return IsObject(Reader) ? FSHandleSnapshot(Reader.Handle) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"cleanup_done\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !Job[\"quiescent\"]",
+			"original": "!Job[\"quiescent\"]",
+			"replacement": "(true)",
+			"reason": "An unstarted quiet worker gains nothing from a cancel, and cleanup itself refuses a worker that is not quiet. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if Job[\"quiescent\"]",
+			"original": "Job[\"quiescent\"]",
+			"replacement": "(true)",
+			"reason": "Cleanup itself refuses a worker that is not quiet. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if Request",
+			"original": "Request",
+			"replacement": "(true)",
+			"reason": "It only marks an already quiet worker as told to stop; a quiet worker is never asked again. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
+			"original": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
+			"replacement": "",
+			"reason": "Only a WinGetPos failure reaches it: a window closed between two consecutive statements. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotRegion(Mode, OnComplete := 0, Path := \"\", MaxEdge := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "SnapshotValid := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The restore also needs Mutated, which is set only after SnapshotValid. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"save_started_tick\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !IsObject(State.Get(\"callback\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "global _GestureDirectCaptureEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only incremented and compared for identity; its starting value changes nothing. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static publish_clipboard_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static clipboard_restore_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Reader := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !(Expected is Map) || !Expected.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "|| !(Observed is Map) || !Observed.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"stage_captured\"] := true",
+			"original": "Job[\"stage_captured\"] := true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The absent-stage branch recomputes the same snapshot and flag on the next call. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Lease := Job.Get(\"stage_lease\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !(Snapshot is Map) || !Snapshot.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Task[\"capture\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 releases the capture closure as 0 does, and a started task never calls it again. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"cleanup_claimed\", false)",
+			"original": "\"cleanup_claimed\"",
+			"replacement": "\"\"",
+			"reason": "A missing cleanup_claimed reads false through Get, which is its initial value. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"on_done\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 16,
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Completion := IsObject(OnComplete) ? OnComplete : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "A_IsSuspended ? \"driver suspended\" : \"capture timeout\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotComplete.Bind(\"Fullscreen\", \"clipboard\", \"\"))",
+			"original": "\"clipboard\"",
+			"replacement": "\"\"",
+			"reason": "Any mode other than \"save\" takes the clipboard branch. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"poll_timer\", 0,",
+			"original": "\"poll_timer\"",
+			"replacement": "\"\"",
+			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if ExpectedChange",
+			"original": "ExpectedChange",
+			"replacement": "(true)",
+			"reason": "Canceling expected change 0 does nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "global _GestureScreenshotPathNonce := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only incremented and compared for identity; its starting value changes nothing. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static cleanup_stage_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static native_probe_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !(Snapshot is Map) || !Snapshot.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if IsObject(GestureScreenshotWorkerState.cleanup_stage_fn) || !Job.Get(\"stage_acquired\", false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"stage_captured\"] := true",
+			"original": "\"stage_captured\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The absent-stage branch recomputes the same snapshot and flag on the next call. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if Job.Get(\"quiescent\", false) && !Job.Get(\"cleanup_shutdown\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "_GestureScreenshotScheduleCleanup()",
+			"original": "_GestureScreenshotScheduleCleanup()",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The retry pass only repeats the call each cleanup already makes in its finally block. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "|| Job[\"cancel_requested\"] || Job[\"worker_done\"] || Job.Get(\"stage_acquired\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"handle\", 0,",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "The handle is assigned before the Job is published. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "_GestureScreenshotScheduleCleanup()",
+			"original": "_GestureScreenshotScheduleCleanup()",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "This pass only disarms a retry timer whose next turn would skip a job marked for shutdown, and each cleanup already reschedules in its finally block. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if _GestureDirectCaptures.Has(Epoch)",
+			"original": "_GestureDirectCaptures.Has(Epoch)",
+			"replacement": "(true)",
+			"reason": "An extra poll of a finished capture finds no state and returns. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureCaptureRegion(X, Y, W, H, \"clipboard\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The path is only read in save mode. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotComplete.Bind(\"Fullscreen\", \"clipboard\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The path is only read in save mode. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"poll_timer\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "_GestureScreenshotRegionCapture(Stage, State[\"clipboard_sequence\"], State.Get(\"max_edge\", 0)),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureRegionCaptureFinish(Epoch, \"selection timeout\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureRegionCaptureFinish(Epoch, \"save launch failure\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if State.Get(\"expected_change\", 0)",
+			"original": "State.Get(\"expected_change\", 0)",
+			"replacement": "(true)",
+			"reason": "CB_CancelExpectedChange(0) does nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "global GESTURE_REGION_CAPTURE_POLL_MS := 100",
+			"original": "100",
+			"replacement": "101",
+			"reason": "A poll period one millisecond longer has no observable effect. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only incremented and compared for identity; its starting value changes nothing. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static rollback_file_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !(Observed is Map) || !Observed.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"stage_captured\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The absent-stage branch recomputes the same snapshot and flag on the next call. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if !Lease",
+			"original": "!Lease",
+			"replacement": "(false)",
+			"reason": "FSHandleSnapshot(0) answers not ok, which returns false two lines below, as the guard does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "|| !Job.Get(\"quiescent\", false) || Job.Get(\"delivery_active\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "|| Job.Get(\"cleanup_claimed\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"handle\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The handle is assigned before the Job is published. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 11,
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Job[\"termination_failed\"] := true",
+			"original": "Job[\"termination_failed\"] := true",
+			"replacement": "",
+			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "Snapshot := Job.Get(\"stage_snapshot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map is always built with this key, so the default of Get is never used. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if RegionEpoch",
+			"original": "RegionEpoch",
+			"replacement": "(true)",
+			"reason": "Finishing epoch 0 finds no capture and returns false. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "\"epoch\", Epoch,",
+			"original": "\"epoch\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The direct capture state is never read by its epoch key. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "GestureScreenshotRegion(Mode, OnComplete := 0, Path := \"\", MaxEdge := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "OldClip := \"\"",
+			"original": "OldClip := \"\"",
+			"replacement": "",
+			"reason": "OldClip is read only after SaveFn assigned it (SnapshotValid). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if StatePublished",
+			"original": "StatePublished",
+			"replacement": "(true)",
+			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "if IsObject(_GestureRegionCaptureState(Epoch))",
+			"original": "IsObject(_GestureRegionCaptureState(Epoch))",
+			"replacement": "(true)",
+			"reason": "Writing a sequence into a finished capture state has no reader. Tried: the screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static spawn_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
+			"source": "static clipboard_sequence_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if (Value == \"none\" or GESTURE_ACTIONS.Has(Value)) {",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "\"none\" is a registered action (actions.ahk registers it), so GESTURE_ACTIONS.Has admits the same value. A slot set to \"none\" was read by the boot-state test."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "CandidateParameters.CaseSense := \"On\"",
+			"original": "CandidateParameters.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map is already case-sensitive."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GesturePickedParameter := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader tests `is Map`, so any text means no picked value."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GesturePathPromptPorts := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader tests `is Map`; 1 installs no test ports either."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureVisionPromptPorts := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader tests `is Map`; 1 installs no test ports either."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "\"quit_frontmost_app\"",
+			"replacement": "\"\"",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "\"unblock_file_selection\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has(); its values are never read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"script\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"result\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 2
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"done\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 3
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "\"starting\", false)",
+			"original": "\"starting\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job is only read through Get(\"starting\", false), which answers false for a missing key."
+		}
+	]
 }

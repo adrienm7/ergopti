@@ -522,6 +522,9 @@ async function booksShardCounts(gzipped, source, engine, counts) {
 		failure = error;
 		lines.close();
 	});
+	// pipe() forwards no error of its source: an unreadable shard would crash the
+	// process, past the retries and the scratch folder's removal.
+	gzipped.on('error', (error) => gunzip.destroy(error));
 	let batch = [];
 	let kept = 0;
 	const flush = () => {

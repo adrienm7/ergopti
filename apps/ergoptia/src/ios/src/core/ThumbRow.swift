@@ -24,11 +24,14 @@ struct ThumbRow {
 		/// The text a key of the user's own writes, and what is drawn on it.
 		var text: String?
 		var label: String?
+		/// Two arrows in the height of one key, up over down.
+		var isPair = false
 	}
 
 	/// Put before a row, it gives its keys one width, Space aside.
 	private static let even = "even"
 	private static let cut = "|"
+	private static let pair = "updown"
 
 	/// The parts a split keyboard shares between the hands: one or two.
 	var parts: [[Cell]]
@@ -55,6 +58,7 @@ struct ThumbRow {
 		let sides = item.split(separator: ":", maxSplits: 1)
 		let width = sides.count > 1 ? Float(sides[1]) ?? 1 : 1
 		let names = sides[0].split(separator: "=", omittingEmptySubsequences: false)
+		if names[0] == ThumbRow.pair { return Cell(kind: .up, width: width, isPair: true) }
 		guard let kind = KeyKind(rawValue: String(names[0])), kind != .character else { return nil }
 		guard kind == .text else { return Cell(kind: kind, width: width) }
 		guard names.count > 1, let text = String(names[1]).removingPercentEncoding, !text.isEmpty else { return nil }

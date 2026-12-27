@@ -13,7 +13,8 @@
 ; What nobody owns is simply put back before each test: the files the driver
 ; refuses to write until it restarts, the navigation layer, the submenus waiting
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
-; undo, the keyboard asked for a held modifier, the time of the last key, the
+; undo, the text typed before the caret, the keyboard asked for a held modifier, the
+; time of the last key, the runs of keys the ergonomics count, the translations, the
 ; application in front, the one the metrics time and the counts they have not
 ; written, the log's level and the lines it holds back, the prediction on screen, the
 ; pollers of finished child processes, a warm-up to ask again, the open latency
@@ -80,7 +81,7 @@ ProcessStatePutBack() {
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
-	global _PrefixModifierIsDown
+	global _PrefixModifierIsDown, _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed
 	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -95,6 +96,9 @@ ProcessStatePutBack() {
 	HSE_RegistryClear()
 	HSE_Undoable := ""
 	_PrefixIdleForgotten := 0
+	; A Backspace shortens the text an earlier test typed, and draws its suggestion later.
+	_PrefixBuffer := "", HSE_Buffer := ""
+	_PrefixWatcherSuppressed := 0, HSE_Suppressed := 0
 	; A test answers in place of the keyboard, and the next one read its keys as held.
 	_PrefixModifierIsDown := ModifierIsDown
 	; The key of an earlier test would read as a pause, which starts a new word.
@@ -115,6 +119,12 @@ ProcessStatePutBack() {
 	_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 	KLHook.prev_app := "", KLHook.prev_title := ""
 	KLHook.app_entered_at := 0, KLHook.title_entered_at := 0
+	; Four keys of one finger are a run, whichever tests pressed them: its event was a
+	; row too many for the last one.
+	KLErgo.pinky_run := 0, KLErgo.pinky_vk := 0
+	KLErgo.bs_run := 0, KLErgo.bs_burst_app := ""
+	; Loaded by the first text asked for, whose log lines a test read as its own.
+	_I18nEnsureLoaded()
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
 	KLW_ResetBatch()
 	KLW.ctx := Map()

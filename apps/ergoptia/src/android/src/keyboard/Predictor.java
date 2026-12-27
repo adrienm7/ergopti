@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
+import ergopti.dictionary.KeySearch;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
 import ergopti.dictionary.UserWords;
@@ -53,6 +54,10 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
+	/** The same words by the keys of a board that has several letters on each: a few bytes until one is touched. */
+	private volatile KeySearch search;
+	/** The languages whose words are read: one may be chosen, and still on its way. */
+	private volatile List<String> loaded = Collections.emptyList();
 	/** How many times the words were asked for: only the last reading counts. */
 	private int turns;
 	private Letters letters;
@@ -93,12 +98,14 @@ final class Predictor {
 		Rules r = new Rules(Store.asset(c, "words/context.toml"));
 		UserWords u = new UserWords(l, r);
 		List<Vocabulary> offered = new ArrayList<Vocabulary>();
-		List<String> cut = new ArrayList<String>();
+		List<String> cut = new ArrayList<String>(),
+			codes = new ArrayList<String>();
 		for (String[] g : Languages.ALL) {
 			File words = Languages.stored(c, g[0]);
 			if (words == null || !uses(c, g[0])) continue;
 			try {
 				offered.add(vocabulary(words, l));
+				codes.add(g[0]);
 				Collections.addAll(cut, r.elisions(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
@@ -116,6 +123,9 @@ final class Predictor {
 			read = null;
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, offered, keys, u);
+			search = new KeySearch(l, r, offered, u);
+			loaded = codes;
+			notifyAll();
 		}
 	}
 
@@ -172,6 +182,19 @@ final class Predictor {
 		return engine != null;
 	}
 
+	/** Waits for the dictionaries, this long at most. Never called on the main thread. */
+	synchronized boolean waited(long ms) {
+		long until = android.os.SystemClock.elapsedRealtime() + ms;
+		try {
+			for (long left = ms; engine == null && left > 0; left = until - android.os.SystemClock.elapsedRealtime()) wait(
+				left
+			);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		return engine != null;
+	}
+
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
 		keys = new KeyNeighbours(drawn);
@@ -195,11 +218,12 @@ final class Predictor {
 	private ergopti.dictionary.Context context(String before) {
 		Read last = read;
 		if (last != null && last.text.equals(before)) return last.context;
-		read = last = new Read(
-			before,
-			ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters)
-		);
+		read = last = new Read(before, fresh(before));
 		return last.context;
+	}
+
+	private ergopti.dictionary.Context fresh(String before) {
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
 	}
 
 	private Rules.Strength strength() {
@@ -213,8 +237,11 @@ final class Predictor {
 
 	/** The word being typed at the end of a text, without « l’ » or « qu’ ». */
 	String word(String before) {
-		if (engine == null) return "";
-		int n = context(before).typed.length(),
+		return engine == null ? "" : word(before, context(before));
+	}
+
+	private static String word(String before, ergopti.dictionary.Context at) {
+		int n = at.typed.length(),
 			i = before.length();
 		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
 		return before.substring(i);
@@ -229,6 +256,12 @@ final class Predictor {
 	boolean knows(String word) {
 		String l = engine == null ? null : letters.toLower(word);
 		return l != null && engine.knows(l);
+	}
+
+	/** Whether a language has this word, whatever the user types. */
+	boolean lists(String word) {
+		String l = engine == null ? null : letters.toLower(apart(word));
+		return l != null && engine.isListed(l);
 	}
 
 	/** Whether a word is one of the user's languages without its accents: « regle ». */
@@ -253,6 +286,31 @@ final class Predictor {
 		return r;
 	}
 
+	/** The words by their keys, or null while none is read. */
+	KeySearch search() {
+		return search;
+	}
+
+	/** The words the keys may have meant at the end of this text. */
+	List<KeySearch.Found> meant(String before, int count) {
+		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
+		for (KeySearch.Found f : search.words(context(before), count)) r.add(f.written(mark(f.text, before)));
+		return r;
+	}
+
+	/** The words expected after this text, in small letters, each with its score. */
+	Map<String, Integer> expected(String before, int count) {
+		Map<String, Integer> r = new HashMap<String, Integer>();
+		if (engine != null) for (WordEngine.Suggestion s : engine.suggest(fresh(before), strength(), count))
+			r.put(Hotstrings.lower(s.text), s.score);
+		return r;
+	}
+
+	/** The word as the languages write it, with its own capital: « Paris ». */
+	String written(String word) {
+		return mark(word, "");
+	}
+
 	/** What the word that ends this text could have been. */
 	List<String> alternatives(String before, int count) {
 		List<String> r = new ArrayList<String>();
@@ -264,19 +322,57 @@ final class Predictor {
 		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
 	}
 
+	// ----- The text of an application, for the spell checker: on its own threads, once `waited` said yes, and without
+	// keeping anything of it -----
+
+	/** Whether the words of this language are read. */
+	boolean speaks(String language) {
+		return loaded.contains(language);
+	}
+
+	/** The word that ends this text, without « l’ » or « qu’ ». */
+	String ending(String before) {
+		return word(before, fresh(before));
+	}
+
+	boolean begins(String before) {
+		return fresh(before).startsSentence();
+	}
+
+	/** What the word that ends this text should have been, or null. */
+	String judged(String before) {
+		ergopti.dictionary.Context at = fresh(before);
+		String w = word(before, at);
+		if (ligated(w)) return ligature(w);
+		WordEngine.Correction k = engine.correct(at, strength(), null);
+		return k == null ? null : mark(k.text, before);
+	}
+
+	/** What else it could be. */
+	List<String> others(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		for (String s : engine.alternatives(fresh(before), count)) r.add(mark(s, before));
+		return r;
+	}
+
 	/** The share of each letter to come. */
 	Map<Character, Float> next(String before) {
 		return engine == null ? new HashMap<Character, Float>() : engine.nextLetters(context(before));
 	}
 
-	/** What a finished word should have been, or null. */
-	String correct(String before) {
+	/** A finished word before more text, before the end of its sentence, and before what cuts the sentence. */
+	static final String OPEN = null,
+		END = ergopti.dictionary.Context.START,
+		CUT = ergopti.dictionary.Context.BREAK;
+
+	/** What a finished word should have been, or null; `next` is what the sign after it tells: OPEN, END or CUT. */
+	String correct(String before, String next) {
 		if (engine == null) return null;
 		String w = word(before);
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
 		ergopti.dictionary.Context at = context(before);
-		WordEngine.Correction k = engine.correct(at, strength(), fell(at.typed));
+		WordEngine.Correction k = engine.correct(at, next, strength(), fell(at.typed));
 		if (k == null) return null;
 		// A word left before its end is not a longer way to write a shorter one.
 		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
@@ -288,14 +384,28 @@ final class Predictor {
 	 * What the word that ends this text should have been, now that the word after it is known; or null.
 	 *
 	 * @param typed What the keys wrote there, which a correction may have changed since.
+	 * @param next That word, or END or CUT.
 	 */
 	String correctBefore(String before, String typed, String next) {
-		String lower = ligated(typed) ? null : letters.toLower(apart(next));
-		if (lower == null || !engine.knows(lower)) return null;
+		boolean sign = END.equals(next) || CUT.equals(next);
+		String lower = sign ? next : letters.toLower(apart(next));
+		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
 		String text = before.substring(0, before.length() - word(before).length()) + typed;
 		ergopti.dictionary.Context at = context(text);
 		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
 		return k == null ? null : mark(k.text, text);
+	}
+
+	/**
+	 * The one word that a space cut in two at the end of this text, with the capital of its first part; or null.
+	 *
+	 * @param before The text, both parts as the keys wrote them.
+	 * @param first The first of them.
+	 */
+	String joined(String before, String first, String next) {
+		if (engine == null || ligated(before)) return null;
+		WordEngine.Correction k = engine.join(fresh(before), next, strength());
+		return k == null ? null : mark(letters.write(k.text, letters.shape(first)), before);
 	}
 
 	/** Where the fingers fell for the last words, which the next one may still correct. */

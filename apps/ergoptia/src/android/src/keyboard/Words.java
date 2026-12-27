@@ -87,6 +87,24 @@ final class Words {
 	}
 
 	/** A text in small letters without its accents. */
+	/** The next case of a text: small letters, then a capital to each word, then capitals alone, and small again. */
+	static String recased(String s) {
+		String small = Hotstrings.lower(s),
+			large = Hotstrings.upper(s);
+		StringBuilder b = new StringBuilder();
+		boolean inside = false;
+		for (int i = 0; i < small.length(); ) {
+			int n = Character.charCount(small.codePointAt(i));
+			String x = small.substring(i, i + n);
+			b.append(inside ? x : Hotstrings.upper(x));
+			i += n;
+			// « d’abord » has one capital, « jean-pierre » two.
+			inside = Character.isLetterOrDigit(x.codePointAt(0)) || x.equals("'") || x.equals("’");
+		}
+		String first = b.toString();
+		return s.equals(small) ? first : s.equals(first) && !first.equals(large) ? large : small;
+	}
+
 	static String fold(String s) {
 		boolean plain = true;
 		for (int i = 0; i < s.length(); i++) plain &= s.charAt(i) < 128;

@@ -26,6 +26,8 @@ public class Pictures extends Bench {
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
 		OPEN = 1400;
+	/** The moves of a finger from one key to the next, when it draws a word. */
+	private static final int STEPS = 8;
 
 	@Test
 	@Config(qualifiers = PHONE + LIGHT)
@@ -125,6 +127,69 @@ public class Pictures extends Bench {
 		offers("bonjour");
 		Assert.assertTrue("the bar is below the keys", v.barTop > v.keysTop);
 		draw("thumbs", look);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(KeyboardView.BAR_BELOW, false)
+			.putBoolean(KeyboardView.DIGITS_BELOW, false)
+			.commit();
+		k.onStartInputView(k.i, false);
+		drawn("merci", look);
+		typed("12,5 × 4 =");
+		offers("50");
+		draw("sum", look);
+		physical(look);
+	}
+
+	/** A word drawn over its keys, just before the finger lifts. */
+	private void drawn(String word, String look) throws Exception {
+		Store.prefs(k).edit().putBoolean(Drawn.ON, true).commit();
+		typed("");
+		k.onStartInputView(k.i, false);
+		settle();
+		Assert.assertTrue("the bar keeps no word of the field before", v.tips.isEmpty());
+		float[] from = middle(word.charAt(0));
+		ev(MotionEvent.ACTION_DOWN, from[0], from[1]);
+		for (int i = 1; i < word.length(); i++) {
+			float[] to = middle(word.charAt(i));
+			for (int s = 1; s <= STEPS; s++) ev(
+				MotionEvent.ACTION_MOVE,
+				from[0] + ((to[0] - from[0]) * s) / STEPS,
+				from[1] + ((to[1] - from[1]) * s) / STEPS
+			);
+			from = to;
+		}
+		draw("drawn", look);
+		ev(MotionEvent.ACTION_UP, from[0], from[1]);
+		settle();
+		eq(word);
+		Store.prefs(k).edit().putBoolean(Drawn.ON, false).commit();
+	}
+
+	/** The middle of the key that writes a letter. */
+	private float[] middle(char letter) throws Exception {
+		Layout l = (Layout) g("layout");
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == Board.CHAR && String.valueOf(letter).equals(l.at(q.code, 0))) return at(q.kind, q.code);
+		throw new AssertionError("no key writes " + letter);
+	}
+
+	/** The bar alone, once a letter comes from a Bluetooth keyboard: B, O, N by their places. */
+	private void physical(String look) throws Exception {
+		typed("");
+		java.lang.reflect.Field places = Clavier.class.getDeclaredField("SCAN");
+		places.setAccessible(true);
+		String[] scan = (String[]) places.get(null);
+		Layout l = (Layout) g("layout");
+		for (String letter : new String[] { "b", "o", "n" })
+			for (int i = 1; i < scan.length; i++) {
+				if (scan[i] == null || !letter.equals(l.at(scan[i], 0))) continue;
+				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
+				break;
+			}
+		settle();
+		Assert.assertTrue("the keys left the screen", v.alone);
+		Assert.assertTrue("suggestions to choose from", v.tips.size() > 1);
+		draw("physical", look);
 	}
 
 	/** The keyboard for the right hand, with the stage that puts it there. */

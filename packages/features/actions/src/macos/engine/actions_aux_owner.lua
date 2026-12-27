@@ -434,7 +434,10 @@ local function terminate_shell(entry)
 end
 
 local function publish_shell_timeout(entry)
-	if not entry_is_current(entry) or entry.terminal_received == true then return false end
+	-- The result came first: this late timer was the last thing it waited for.
+	if not entry_is_current(entry) or entry.terminal_received == true then
+		return maybe_release_shell(entry)
+	end
 	entry.terminal_received = true
 	-- A due timer can settle after pause revoked its parent's business authority.
 	-- Keep the exact process cleanup continuation without publishing stale work.
@@ -448,6 +451,16 @@ local function publish_shell_timeout(entry)
 		tostring(entry.label), entry.deadline)
 	request_shell_termination(entry, "settlement deadline exhausted")
 	return true
+end
+
+--- Revokes a process whose start is refused, and follows it to its end.
+--- @param entry table Process entry holding its handle.
+--- @return boolean started Always false.
+local function abandon_shell_start(entry)
+	entry.discard = true
+	observe_shell(entry)
+	terminate_shell(entry)
+	return false
 end
 
 local function start_shell(method, payload, label, callback, parent, strict, admit, deadline)
@@ -502,21 +515,14 @@ local function start_shell(method, payload, label, callback, parent, strict, adm
 		or type(handle.terminate) ~= "function"
 		or type(handle.isSettled) ~= "function"
 		or type(handle.onSettled) ~= "function" or not authorized(entry) then
-		entry.discard = true
-		if type(handle) == "table" then
-			observe_shell(entry)
-			terminate_shell(entry)
-		else
-			release_shell(entry)
-		end
+		if type(handle) == "table" then return abandon_shell_start(entry) end
+		release_shell(entry)
 		return false
 	end
 	if not shell_task_is_settled(entry)
 		and not arm_shell_timer(entry, "deadline_handle", entry.deadline,
 			function() publish_shell_timeout(entry) end) then
-		entry.discard = true
-		terminate_shell(entry)
-		return false
+		return abandon_shell_start(entry)
 	end
 	entry.committed = true
 	if entry.terminal_args ~= nil and entry.terminal_delivered ~= true and authorized(entry) then

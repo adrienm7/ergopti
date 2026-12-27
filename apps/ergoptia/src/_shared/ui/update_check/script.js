@@ -134,7 +134,7 @@
 	/**
 	 * Shows a one-line status under the answer.
 	 * @param {string} message
-	 * @param {string} kind "ok", "fail" or "info".
+	 * @param {string} [kind] "ok" or "fail"; "info" when left out.
 	 */
 	function setStatus(message, kind) {
 		var status = document.getElementById('status');
@@ -279,9 +279,10 @@
 		var line1 = document.getElementById('line1');
 		var line2 = document.getElementById('line2');
 		var phase = state ? state.state : 'loading';
-		var channel = state ? channelName(text(state.channel)) : '';
-		var current = state ? text(state.current) : '';
-		var latest = state ? text(state.latest) : '';
+		var answer = state || {};
+		var channel = channelName(text(answer.channel));
+		var current = text(answer.current);
+		var latest = text(answer.latest);
 		document.body.className = 'state-' + phase;
 		var withheld = withheldRelease();
 
@@ -339,8 +340,8 @@
 				});
 				break;
 		}
-		if (state) renderHealth(phase);
-		if (checkOnly) setStatus(t('update_check.check_only'), 'info');
+		renderHealth(phase);
+		if (checkOnly) setStatus(t('update_check.check_only'));
 		var listsOthers = phase === 'up_to_date' || phase === 'available' || phase === 'no_release';
 		renderWithheld(listsOthers ? withheld : null);
 		renderOthers(listsOthers ? state.others : []);
@@ -359,7 +360,7 @@
 	 */
 	function onActionResult(message) {
 		if (isTrue(message.missing)) {
-			setStatus(t('healthcheck.status.missing'), 'info');
+			setStatus(t('healthcheck.status.missing'));
 			return;
 		}
 		if (!isTrue(message.ok)) {
@@ -383,7 +384,7 @@
 				return;
 			}
 			state = message;
-			setStatus('', 'info');
+			setStatus('');
 			render();
 		} else if (message.type === 'action') {
 			onActionResult(message);
@@ -393,8 +394,8 @@
 	// Linux answers each request through the bridge response hook
 	window.__hostBridgeResponse = function (bridge, isBase64, payload) {
 		if (bridge !== 'update_check_bridge') return;
-		var message = decodeHostBridgeResponse(isBase64, payload);
-		if (message !== null) window.receiveUpdateCheck(message);
+		// A response that does not decode is null, which the entry point ignores
+		window.receiveUpdateCheck(decodeHostBridgeResponse(isBase64, payload));
 	};
 
 	// ==============================

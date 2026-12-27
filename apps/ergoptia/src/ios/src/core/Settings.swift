@@ -61,6 +61,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let needs: [String]?
 		public let when: Condition?
 
+		/// The values to choose from, each with its name.
+		public var choices: [(value: Value, name: String)] { Array(zip(values ?? [], names ?? [])) }
+
 		/// Whether a value may be stored: a file of another version may hold what this one no longer offers.
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {

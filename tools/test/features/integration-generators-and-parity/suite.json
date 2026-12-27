@@ -95,7 +95,7 @@
 		},
 		{
 			"id": "windows-keyboard-layout-builder",
-			"ordinal": 679,
+			"ordinal": 678,
 			"name": "Windows keyboard layout builder: MSVC stderr stays output under Windows PowerShell 5.1, a failing step still stops the build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
@@ -103,7 +103,7 @@
 		},
 		{
 			"id": "js-module-graph",
-			"ordinal": 882,
+			"ordinal": 881,
 			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
 			"cmd": "node",
 			"args": ["tools/test/test-module-graph.cjs"],
@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "js-0569",
-			"ordinal": 884,
+			"ordinal": 883,
 			"name": "generated files are replaced whole, and only when they change",
 			"cmd": "node",
 			"args": ["tools/test/test-generated-writes.cjs"],
@@ -119,7 +119,7 @@
 		},
 		{
 			"id": "tools-codegen-behaviour",
-			"ordinal": 989,
+			"ordinal": 988,
 			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
@@ -128,11 +128,139 @@
 		},
 		{
 			"id": "generator-package",
-			"ordinal": 990,
+			"ordinal": 989,
 			"name": "@ergopti/generator converts a layout source and a KLC, writes the four keyboard DLL images, their C sources and installers, and reads an image back, each refusal by its code",
 			"cmd": "node",
 			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],
 			"repro": "npm run test:generator"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-descriptor",
+			"ordinal": 1211,
+			"name": "behavior of the kbd dll image descriptor",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-descriptor.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-descriptor.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-edges",
+			"ordinal": 1215,
+			"name": "behavior of the kbd dll image edges",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-edges.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-edges.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-layout",
+			"ordinal": 1220,
+			"name": "behavior of the kbd dll image layout",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-layout.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-layout.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-parse",
+			"ordinal": 1223,
+			"name": "behavior of the kbd dll image parse",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-parse.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-parse.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-tables",
+			"ordinal": 1226,
+			"name": "behavior of the kbd dll image tables",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-tables.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-tables.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-dll-image-writer",
+			"ordinal": 1229,
+			"name": "behavior of the kbd dll image writer",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-dll-image-writer.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-dll-image-writer.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-build",
+			"ordinal": 1232,
+			"name": "behavior of the kbd emit build",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-build.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-build.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-c",
+			"ordinal": 1235,
+			"name": "behavior of the kbd emit c",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-c.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-c.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-emit-installer",
+			"ordinal": 1238,
+			"name": "behavior of the kbd emit installer",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-emit-installer.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-emit-installer.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-caps",
+			"ordinal": 1241,
+			"name": "behavior of the kbd source caps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-caps.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-caps.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-constants",
+			"ordinal": 1244,
+			"name": "behavior of the kbd source constants",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-constants.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-constants.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-dead",
+			"ordinal": 1247,
+			"name": "behavior of the kbd source dead",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-dead.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-dead.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-from",
+			"ordinal": 1250,
+			"name": "behavior of the kbd source from",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-from.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-from.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-ini",
+			"ordinal": 1253,
+			"name": "behavior of the kbd source ini",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-ini.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-ini.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-source-to",
+			"ordinal": 1256,
+			"name": "behavior of the kbd source to",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-source-to.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-source-to.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-s-cleanup",
+			"ordinal": 1298,
+			"name": "behavior of the kbd s cleanup",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-s-cleanup.cjs"
 		}
 	]
 }

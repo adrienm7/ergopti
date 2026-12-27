@@ -62,7 +62,7 @@ _HsTplResultTexts(Output, Alternatives, Limits) {
 	for Item in Texts {
 		if (!(Item is String) || Item == "" || Seen.Has(Item))
 			return ""
-		Seen[Item] := true
+		Seen[Item] := Item
 	}
 	return Texts
 }

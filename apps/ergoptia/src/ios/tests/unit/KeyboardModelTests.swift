@@ -9,14 +9,7 @@ final class KeyboardModelTests: XCTestCase {
 	private let field = Field()
 
 	private func model(_ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
-		var settings = try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)))
-		change(&settings)
-		let typist = Typist(
-			layout: try Fixtures.layout(settings.layout), hotstrings: try Fixtures.hotstrings(["french_magickey"]),
-			words: try Fixtures.words(), target: field)
-		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(Fixtures.text("boards.json").utf8))
-		return KeyboardModel(
-			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+		try Fixtures.model(field, Fixtures.words(), change)
 	}
 
 	private func key(_ model: KeyboardModel, _ letter: String) throws -> Key {
@@ -93,6 +86,39 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertTrue(board.keys.filter { $0.y < 4 }.allSatisfy { $0.width == 1 })
 		let last = board.keys.filter { $0.y == 4 }.sorted { $0.x < $1.x }.map(\.kind)
 		XCTAssertEqual(last, [.alt, .shift, .star, .space, .back, .word, .enter])
+	}
+
+	/// Between the hands stand the keys that erase and move, without those iOS lacks, and none covers another.
+	func testAWideScreenHasKeysBetweenTheHands() throws {
+		let model = try model()
+		model.setWide(true)
+		let board = model.board
+		let center = board.keys.filter { $0.x > board.width * 0.3 && $0.x + $0.width < board.width * 0.7 && ![.space, .text, .character].contains($0.kind) }
+		XCTAssertEqual(
+			center.map(\.kind), [.undo, .left, .up, .down, .right, .wordLeft, .wordRight, .word, .deleteWord, .back, .delete])
+		for (i, a) in board.keys.enumerated() {
+			for b in board.keys.dropFirst(i + 1) {
+				let isApart = a.x + a.width <= b.x + 0.01 || b.x + b.width <= a.x + 0.01 || a.y + a.height <= b.y + 0.01
+					|| b.y + b.height <= a.y + 0.01
+				XCTAssertTrue(isApart, "\(a) covers \(b)")
+			}
+		}
+	}
+
+	/// The way to the emojis is a key on a wide screen, and a button of the bar on a narrow one: never both.
+	func testTheEmojisHaveAKeyOnAWideScreenAlone() throws {
+		let model = try model()
+		XCTAssertFalse(model.keysHaveEmojis)
+		model.setWide(true)
+		XCTAssertEqual(model.board.keys.filter { $0.kind == .emoji }.count, 1)
+		XCTAssertTrue(model.keysHaveEmojis)
+	}
+
+	/// Without the key that erases between them, the last row has it again.
+	func testTheLastRowErasesWhenTheCenterDoesNot() throws {
+		let model = try model { $0["center"] = .text("") }
+		model.setWide(true)
+		XCTAssertEqual(model.board.keys.filter { $0.kind == .back }.count, 1)
 	}
 
 	func testTheDigitsGoUnderTheLettersWhenAsked() throws {

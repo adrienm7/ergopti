@@ -9,7 +9,7 @@
  *
  * USAGE:
  *   node {tools.build}/ios.cjs prepare            writes the resources, and on a Mac the project
- *   node {tools.build}/ios.cjs unit               runs the tests that need no screen
+ *   node {tools.build}/ios.cjs unit               writes the resources, runs the tests that need no screen
  *   node {tools.build}/ios.cjs simulator [type]…  builds the app and types with it (Mac only)
  * ==============================================================================
  */
@@ -36,6 +36,7 @@ if (command === 'prepare' && args.length === 0) {
 	tool('make-resources.mjs');
 	if (process.platform === 'darwin') tool('make-project.mjs');
 } else if (command === 'unit' && args.length === 0) {
+	tool('make-resources.mjs');
 	const scratch = path.join(APP, 'out', 'core');
 	// Optimized: every layout and every hotstring case then take seconds, not minutes.
 	// A read past the end of the data ends the tests, as it ends the keyboard.

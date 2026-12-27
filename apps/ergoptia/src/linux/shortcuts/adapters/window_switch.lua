@@ -23,7 +23,7 @@ function M.available()
 	if Display.kind() ~= Display.X11 then return false, "dialog.action_picker.requires_x11" end
 	if not Runner.supported() or not Native then return false, "platform_reason.program_runner_unavailable" end
 	for _, tool in ipairs(TOOLS) do
-		if Shell.has_command(tool, true) ~= true then return false, "dialog.action_picker.requires_tool", tool end
+		if Shell.has_command(tool) ~= true then return false, "dialog.action_picker.requires_tool", tool end
 	end
 	-- BusyBox timeout exists on Alpine but cannot preserve the owned worker group.
 	-- Capability admission needs only an exit status, never a captured stdout
@@ -135,13 +135,12 @@ function M.new(capture, ports)
 		return ok and accepted == true and closed
 	end
 	local function finish(operation, success)
-		if current ~= operation or operation.acquiring or not cleanup(operation) then return false end
+		if current ~= operation or operation.acquiring or not cleanup(operation) then return end
 		success = success == true and live(operation)
 		current = nil
 		if desired_paused == false then paused = false end
 		if type(operation.done) == "function" then pcall(operation.done, success == true) end
 		notify()
-		return true
 	end
 	local function transport_receipt(operation)
 		local records = { string.format("%.0f:%.0f", operation.directory_dev, operation.directory_ino) }
@@ -168,7 +167,9 @@ function M.new(capture, ports)
 		retry_ms = Timings.ms("gestures", "aux_shell_cleanup_retry_ms"),
 		pulse = function(stage)
 			local operation = stage.operation
-			if stage.name ~= "focus" then return true end
+			-- Once the child's answer is judged, a retried cleanup may already have
+			-- removed the request file: reading it would cancel a switch that happened.
+			if stage.name ~= "focus" or operation.ack_checked then return true end
 			if not live(operation) then write_bytes(operation.files[4], "REVOKED\n"); return false end
 			local request = read_bytes(operation.files[3], 64)
 			if request == "" then return true end

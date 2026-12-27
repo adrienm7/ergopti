@@ -27,6 +27,8 @@ const KEPT = '; note\n#InputLevel 2\n\n  \n';
 const HEAD = 'top\n';
 const FULL = `${HEAD}${PERSONAL}${KEPT}secret\n#InputLevel 3\n${LAYOUT}tail\n`;
 const STRIPPED = `${HEAD}${PERSONAL}${KEPT}${LAYOUT}tail\n`;
+// An empty personal section, for the tests about what stands around it.
+const S = `${PERSONAL}${LAYOUT}`;
 
 /** Runs the removal over the given folder files. */
 function remove(files) {
@@ -39,17 +41,27 @@ function remove(files) {
 		return Object.keys(files);
 	};
 	const console_ = fakeConsole();
-	load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
-		console: console_,
-		fakes: { fs, path }
-	});
-	return { fs, listed, out: console_.out };
+	const code = exitCode(() =>
+		load(tool('dev', 'ahk/remove_ahk_personal_configuration.js'), {
+			console: console_,
+			fakes: { fs, path }
+		})
+	);
+	return { fs, listed, code, out: console_.out };
 }
 
-/** The content the removal leaves in one file, or null when it writes nothing. */
+/** The content the removal writes into one file; a refusal fails the test. */
 function removed(content) {
 	const run = remove({ 'a.ahk': content });
-	return run.fs.log.length ? run.fs.log[0][2] : null;
+	assert.equal(run.code, -1);
+	return run.fs.log[0][2];
+}
+
+/** The removal refuses this file and writes nothing. */
+function refused(content, name) {
+	const run = remove({ 'a.ahk': content });
+	assert.equal(run.code, 1, name);
+	assert.deepEqual(run.fs.log, [], name);
 }
 
 test('the personal section is emptied down to its #InputLevel, in AHK files only', () => {
@@ -73,7 +85,7 @@ test('without an #InputLevel line the whole section body goes', () => {
 });
 
 test('the #InputLevel line is kept whole, with the blank lines that follow', () => {
-	const kept = 'x\ny\n#InputLevel 50 ; why\n\n';
+	const kept = '; x\n; y\n#InputLevel 50 ; why\n\n';
 	assert.equal(removed(`${PERSONAL}${kept}z\n${LAYOUT}`), `${PERSONAL}${kept}${LAYOUT}`);
 });
 
@@ -110,9 +122,8 @@ for (const [title, other] of [
 		for (const [name, variant] of Object.entries(MATCHING))
 			assert.equal(removed(build(variant(title))), expected(variant(title)), name);
 	});
-	test(`a damaged « ${title} » banner leaves the file alone`, () => {
-		for (const [name, variant] of Object.entries(REJECTED))
-			assert.equal(removed(build(variant(title))), null, name);
+	test(`a damaged « ${title} » banner is refused`, () => {
+		for (const [name, variant] of Object.entries(REJECTED)) refused(build(variant(title)), name);
 	});
 }
 
@@ -176,9 +187,10 @@ test('an empty or dangling private path fails', () => {
 });
 
 test('a first sync writes the date, a BOM and LF only', () => {
-	const run = sync({ [LOCAL]: '/p\n', '/p': '\uFEFFa\r\nb\rc\n' });
+	const mine = `\uFEFF${S.replaceAll('\n', '\r\n')}a\r\nb\rc\n`;
+	const run = sync({ [LOCAL]: '/p\n', '/p': mine });
 	assert.equal(run.code, -1);
-	assert.deepEqual(run.fs.log, [['write', PUBLIC, `\uFEFF${DATE}\na\nb\nc\n`, 'utf8']]);
+	assert.deepEqual(run.fs.log, [['write', PUBLIC, `\uFEFF${DATE}\n${S}a\nb\nc\n`, 'utf8']]);
 	assert.deepEqual(run.lines, [SYNCED]);
 });
 
@@ -188,37 +200,38 @@ test('the date line carries the offset sign, hours and minutes', () => {
 		[-210, 'UTC-03:30'],
 		[345, 'UTC+05:45']
 	]) {
-		const run = sync({ [LOCAL]: '/p', '/p': 'a' }, offset);
+		const run = sync({ [LOCAL]: '/p', '/p': `${S}a` }, offset);
 		assert.equal(
 			run.fs.files.get(PUBLIC),
-			`\uFEFF; Last modified on 2026-01-05 at 07:09 (${text})\na`
+			`\uFEFF; Last modified on 2026-01-05 at 07:09 (${text})\n${S}a`
 		);
 	}
 });
 
 test('an existing date line is replaced, a lookalike is kept', () => {
 	for (const old of ['; Created on x', '; Last modified on y']) {
-		const run = sync({ [LOCAL]: '/p', '/p': `${old}\nbody\n` });
-		assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\nbody\n`, old);
+		const run = sync({ [LOCAL]: '/p', '/p': `${old}\n${S}body\n` });
+		assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\n${S}body\n`, old);
 	}
 	for (const first of ['x; Created on x', '; Created at x', '']) {
-		const run = sync({ [LOCAL]: '/p', '/p': `${first}\nbody\n` });
-		assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\n${first}\nbody\n`, first);
+		const run = sync({ [LOCAL]: '/p', '/p': `${first}\n${S}body\n` });
+		assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\n${first}\n${S}body\n`, first);
 	}
 });
 
 test('a changed body replaces the public file', () => {
-	const run = sync({ [LOCAL]: '/p', '/p': 'new\n', [PUBLIC]: '\uFEFF; Created on z\nold\n' });
-	assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\nnew\n`);
+	const theirs = `\uFEFF; Created on z\n${S}old\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': `${S}new\n`, [PUBLIC]: theirs });
+	assert.equal(run.fs.files.get(PUBLIC), `\uFEFF${DATE}\n${S}new\n`);
 	assert.deepEqual(run.lines, [SYNCED]);
 });
 
 test('an unchanged body writes nothing, whatever the dates, spaces and endings', () => {
 	for (const [mine, theirs] of [
-		['; Created on 1\nbody\n', '\uFEFF; Last modified on 2\nbody\n'],
-		['body\n\n', '\uFEFFbody\n'],
-		['  body', '\uFEFFbody'],
-		['; Created on 1\nbody', '\uFEFFbody']
+		[`; Created on 1\n${S}body\n`, `\uFEFF; Last modified on 2\n${S}body\n`],
+		[`${S}body\n\n`, `\uFEFF${S}body\n`],
+		[`\n\n${S}body`, `\uFEFF${S}body`],
+		[`; Created on 1\n${S}body`, `\uFEFF${S}body`]
 	]) {
 		const run = sync({ [LOCAL]: '/p', '/p': mine, [PUBLIC]: theirs });
 		assert.equal(run.code, 0, mine);
@@ -229,9 +242,9 @@ test('an unchanged body writes nothing, whatever the dates, spaces and endings',
 
 test('a date line is ignored only as the first line', () => {
 	for (const [mine, theirs] of [
-		['a\n; Created on 1\nb', 'a\nb'],
-		['x; Created on 1\nb', 'xb'],
-		['; Created at 1\nb', 'b']
+		[`${S}a\n; Created on 1\nb`, `${S}a\nb`],
+		[`${S}x; Created on 1\nb`, `${S}xb`],
+		[`; Created at 1\n${S}b`, `${S}b`]
 	]) {
 		const run = sync({ [LOCAL]: '/p', '/p': mine, [PUBLIC]: theirs });
 		assert.equal(run.code, -1, mine);
@@ -240,10 +253,11 @@ test('a date line is ignored only as the first line', () => {
 });
 
 test('an unchanged public file with CRLF or no BOM is repaired without a new date', () => {
-	for (const theirs of ['; Created on 2\r\nbody\r\n', '; Created on 2\nbody\n']) {
-		const run = sync({ [LOCAL]: '/p', '/p': 'body\n', [PUBLIC]: theirs });
+	const dated = `; Created on 2\n${S}body\n`;
+	for (const theirs of [dated.replaceAll('\n', '\r\n'), dated]) {
+		const run = sync({ [LOCAL]: '/p', '/p': `${S}body\n`, [PUBLIC]: theirs });
 		assert.equal(run.code, 0);
-		assert.deepEqual(run.fs.log, [['write', PUBLIC, '\uFEFF; Created on 2\nbody\n', 'utf8']]);
+		assert.deepEqual(run.fs.log, [['write', PUBLIC, `\uFEFF${dated}`, 'utf8']]);
 		assert.deepEqual(run.lines, [
 			['log', 'Normalized public AHK encoding without changing its date or source.'],
 			SKIPPED
@@ -300,32 +314,33 @@ test('a long date line, trailing blank lines and an inner BOM are handled exactl
 		[PUBLIC]: `\uFEFF${STRIPPED}`
 	});
 	assert.equal(dated.code, 0);
-	const inner = sync({ [LOCAL]: '/p', '/p': 'a\uFEFFb' });
-	assert.equal(inner.fs.files.get(PUBLIC), `\uFEFF${DATE}\na\uFEFFb`);
+	const inner = sync({ [LOCAL]: '/p', '/p': `${S}a\uFEFFb` });
+	assert.equal(inner.fs.files.get(PUBLIC), `\uFEFF${DATE}\n${S}a\uFEFFb`);
 });
 
 test('a banner line that ends a code line delimits no personal section', () => {
 	const half = `x := 1 ${BAR}\n${BAR}\n; === 2/ PERSONAL SHORTCUTS ===\n${BAR}\n${BAR}\n`;
-	const content = (secret) => `${half}${KEPT}${secret}\n${LAYOUT}tail\n`;
-	const run = sync({ [LOCAL]: '/p', '/p': content('mine'), [PUBLIC]: content('theirs') });
-	assert.match(run.fs.files.get(PUBLIC), /mine/);
+	const run = sync({ [LOCAL]: '/p', '/p': `${half}${KEPT}mine\n${LAYOUT}tail\n` });
+	assert.equal(run.code, 1);
+	assert.deepEqual(run.fs.log, []);
 });
 
 test('only the blank lines after #InputLevel stay outside the personal section', () => {
-	const content = (secret) => `${PERSONAL}; note\n#InputLevel 2\n${secret}\n${LAYOUT}tail\n`;
-	const run = sync({ [LOCAL]: '/p', '/p': content('a::b'), [PUBLIC]: content('c::d') });
+	const mine = `${PERSONAL}; note\n#InputLevel 2\na::b\n${LAYOUT}tail\n`;
+	const theirs = `${PERSONAL}; note\n#InputLevel 2\n${LAYOUT}tail\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': mine, [PUBLIC]: theirs });
 	assert.deepEqual(run.lines.at(-1), SKIPPED);
 });
 
 test('a change in the blank lines after #InputLevel is synced', () => {
-	const content = (blank) => `${PERSONAL}; note\n#InputLevel 2\n${blank}mine\n${LAYOUT}tail\n`;
+	const content = (blank) => `${PERSONAL}; note\n#InputLevel 2\n${blank}${LAYOUT}tail\n`;
 	const run = sync({ [LOCAL]: '/p', '/p': content('\n'), [PUBLIC]: content('') });
 	assert.notDeepEqual(run.lines.at(-1), SKIPPED);
 });
 
 test('the layout banner too must open its own line', () => {
 	const half = `x := 1 ${BAR}\n${BAR}\n; === 3/ LAYOUT MODIFICATION ===\n${BAR}\n${BAR}\n`;
-	const content = (secret) => `${PERSONAL}${KEPT}${secret}\n${half}tail\n`;
-	const run = sync({ [LOCAL]: '/p', '/p': content('mine'), [PUBLIC]: content('theirs') });
-	assert.match(run.fs.files.get(PUBLIC), /mine/);
+	const run = sync({ [LOCAL]: '/p', '/p': `${PERSONAL}${KEPT}mine\n${half}tail\n` });
+	assert.equal(run.code, 1);
+	assert.deepEqual(run.fs.log, []);
 });

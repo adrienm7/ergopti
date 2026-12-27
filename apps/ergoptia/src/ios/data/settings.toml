@@ -26,7 +26,8 @@ rows = [
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés" },
-	{ id = "split_row", type = "text", default_of = "arrangements.rows.hands", label = "Rangée du bas, clavier coupé" },
+	{ id = "split_row", type = "text", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
+	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "padOrder" },
 	{ id = "padHeight" },
 ]
@@ -78,8 +79,10 @@ title = "Frappe"
 symbol = "hand.tap"
 rows = [
 	{ id = "caps" },
+	{ id = "shiftCase" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
+	{ id = "glideWords" },
 	{ id = "swipe" },
 	{ id = "glide" },
 	{ id = "hold" },
@@ -99,8 +102,10 @@ rows = [
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
 	{ id = "tipInput" },
+	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "wordsBold" },
+	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
 ]
@@ -112,3 +117,95 @@ symbol = "doc.on.clipboard"
 rows = [
 	{ id = "clips", type = "switch", default = true, needs = ["full_access"], label = "Garder les textes copiés", help = "Demande l’accès complet, dans les réglages d’iOS" },
 ]
+
+# What the shared pages have and these do not, each with its reason. The build
+# stops at a shared row or slot named in neither place, and at a name the shared
+# pages no longer have. A slot, which only code can draw, is « slot:name ».
+
+[skipped.system]
+# iOS keeps a keyboard from doing it, or does it by itself.
+physical = "the keys of a computer keyboard never reach a keyboard extension"
+physicalBar = "see physical"
+physicalPick = "see physical"
+speller = "iOS has its own spell checker, and lets no application add one"
+"slot:speller" = "see speller"
+nameApps = "iOS tells no application which others are installed"
+vibrate = "a keyboard may vibrate only with full access"
+signsBelow = "iOS puts its own globe under the keys"
+"slot:autofill" = "iOS fills passwords itself"
+"slot:captures" = "a keyboard may not read the photos"
+"slot:microphone" = "a keyboard may not record: iOS has its own dictation"
+dictationLanguage = "see microphone"
+plainPaste = "a keyboard only ever inserts plain text"
+gifs = "a keyboard may insert no picture"
+gifSafe = "see gifs"
+"slot:gifSites" = "see gifs"
+
+[skipped.elsewhere]
+# These have it in another form.
+"slot:languages" = "word_fr and word_en"
+"slot:themes" = "theme"
+"slot:contacts" = "nameContacts"
+
+[skipped.later]
+# Possible, and not written yet.
+momentary = "keeping a layer while its key is held"
+aims = "learning where the fingers fall"
+"slot:aims" = "see aims"
+font = "the fonts of iOS have other names"
+bar = "hiding the bar"
+barName = "the name of the layout in the bar"
+barGear = "a keyboard may not open its application: the button would say where the settings are"
+barStay = "buttons beside the offers"
+"slot:tools" = "choosing the buttons"
+pad = "keeping the letters in a field of numbers"
+padShape = "the shapes of the number pad"
+padSides = "the tools beside the number pad"
+padLetters = "the letters under the digits"
+padMixed = "mixing the digits of a secret code"
+padText = "the size of the digits"
+padWidth = "the width of the number pad"
+padPlace = "the place of the number pad"
+tipsFill = "the bar scrolls instead"
+selected = "acting on the selected text"
+tipKey = "the ways to show the key that writes an offer"
+tipPlace = "the place of a single offer"
+tipAsKeys = "corners of the offers apart from those of the keys"
+tipRound = "see tipAsKeys"
+learnNext = "the next word is offered without a switch"
+learnTake = "taking an offer with the star or Space"
+"slot:learned" = "the list of the words learned"
+"slot:forget" = "forgetting them"
+mail = "recognizing an address in any field"
+mailLearn = "offering the addresses typed"
+"slot:addresses" = "see mailLearn"
+"slot:ai" = "a prediction by a model"
+clipDays = "forgetting the copied texts after some days"
+clipStyle = "the ways to show them"
+"slot:readers" = "reading aloud"
+voiceNetwork = "see readers"
+voiceRate = "see readers"
+width = "a keyboard narrower than the screen"
+hand = "see width"
+"slot:between" = "the space between the hands"
+side = "the margin at both sides"
+below = "the margin under the keys"
+"slot:resetSize" = "putting the sizes back"
+"slot:stand" = "typing with one hand"
+"slot:accents" = "choosing the accent"
+"slot:ownColors" = "choosing every color"
+"slot:background" = "a picture behind the keys"
+veil = "see background"
+solid = "see background"
+lowBattery = "doing less in the low power mode of iOS"
+sizesApart = "sizes of their own on a turned screen, where the rows get lower by themselves"
+height_flat = "see sizesApart"
+width_flat = "see sizesApart"
+"slot:betweenFlat" = "see sizesApart"
+side_flat = "see sizesApart"
+below_flat = "see sizesApart"
+text_flat = "see sizesApart"
+space_flat = "see sizesApart"
+lines_flat = "see sizesApart"
+barHeight_flat = "see sizesApart"
+"slot:resetFlat" = "see sizesApart"

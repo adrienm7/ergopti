@@ -73,7 +73,8 @@ fetch() {
 
 install_packages() {
 	local packages=(
-		wine wine64 xvfb unzip
+		# fonts-wine holds Marlett, the marks of a menu, which every Windows has.
+		wine wine64 fonts-wine xvfb unzip
 		lua5.4 luajit lua-luv lua-filesystem lua-posix lua-lgi
 		libsecret-tools sqlite3 libxml2-utils p7zip-full iproute2 python3-venv
 		# The native X11 and network gates of the Linux driver, as ci-linux.yml installs them.
@@ -86,6 +87,8 @@ install_packages() {
 		zstd binutils patchelf pkg-config curl sqlite3 openssl
 		libglib2.0-dev libgirepository1.0-dev gir1.2-glib-2.0 gir1.2-girepository-2.0 gir1.2-freedesktop
 		libayatana-appindicator3-1
+		# What builds and signs the Android keyboard, which test:android tries without a phone.
+		aapt apksigner dalvik-exchange zipalign
 	)
 	say "installing the Ubuntu packages"
 	apt-get update -qq
@@ -173,15 +176,26 @@ create_user() {
 	install -d -m 0700 -o "$GATE_USER" -g "$GATE_USER" "/run/user/$(id -u "$GATE_USER")"
 }
 
+# The environment of this script, then of each program above it, the nearest first.
+callers_environment() {
+	local pid=$$
+	while [ "$pid" -gt 0 ]; do
+		cat "/proc/$pid/environ" 2>/dev/null || true
+		pid="$(awk '$1 == "PPid:" { print $2 }' "/proc/$pid/status" 2>/dev/null)"
+		pid="${pid:-0}"
+	done
+}
+
 # A cloud container points curl, npm, pip and Git at a certificate bundle in
 # root's private home, which the gate user cannot read: each of them then fails
 # its first HTTPS request. Such a bundle is copied to a readable place, and the
 # variables naming it are written, with the copy, to the file the user sources.
+# sudo empties the environment, so those of the programs that called it are read too.
 share_certificates() {
-	local name value copy
+	local LC_ALL=C name value copy written=" "
 	: >"$USER_ENV"
-	while read -r name; do
-		value="${!name}"
+	while IFS='=' read -r -d '' name value; do
+		[[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$written" != *" $name "* ]] || continue
 		[ -f "$value" ] && ! runuser -u "$GATE_USER" -- test -r "$value" || continue
 		grep -q -- '-----BEGIN CERTIFICATE-----' "$value" || continue
 		# Certificates are public; a file that also holds a key is not shared.
@@ -189,7 +203,8 @@ share_certificates() {
 		copy="$TOOLS_DIR/$(basename "$value")"
 		install -m 0644 "$value" "$copy"
 		printf 'export %s=%q\n' "$name" "$copy" >>"$USER_ENV"
-	done < <(compgen -e)
+		written+="$name "
+	done < <(callers_environment)
 	chmod 0644 "$USER_ENV"
 }
 

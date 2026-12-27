@@ -119,7 +119,7 @@ _HICE_Field(Keys, Host := "chrome.exe", ControlClass := "Chrome_WidgetWin_1", Re
 		_PrefixModifierIsDown := (*) => false
 		_PrefixVisibleFireDecisions := []
 		_KLLastShownSuggestion := ""
-		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false } })
+		_HSResolveCache := Map("magickey|replace", { gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		_SendHook := Capture
 		_LLM_NavEventOwnerStarted := true
 		_LLM_NavEventOwnerQuarantined := false, _LLM_NavEventOwnerStarting := false

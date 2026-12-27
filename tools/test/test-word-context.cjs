@@ -15,10 +15,12 @@
  * 3. the Java generated from learned.lua answers the stories of learned words that
  *    the drivers replay (learned_vectors.json);
  * 4. on sentences the data never learned from, the quality stays at least at
- *    the recorded floors (context_quality.json), which only rise.
+ *    the recorded floors (context_quality.json), which only rise: each kind of
+ *    typing mistake has its own, with and without the next word.
  *
- * USAGE: npm run test:word-context [-- --print]
+ * USAGE: npm run test:word-context [-- --print | --raise]
  * --print shows the answers of the engine for each case instead of comparing.
+ * --raise records the figures that are better than their floor, when none is worse.
  * ==============================================================================
  */
 
@@ -33,19 +35,24 @@ const { promisify } = require('node:util');
 
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
+const { drawnLines } = require('./lib/word-questions.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
+const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
 const JAVA_RELEASE = '8';
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
+const RAISE = process.argv.includes('--raise');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
 const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
 const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
-const floors = JSON.parse(read(TESTS, 'integration', 'context_quality.json'));
+const floors = JSON.parse(read(QUALITY));
+const readHeld = (held) => read(expand(held.path));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
 /**
@@ -72,13 +79,24 @@ const start = (command, args) =>
 		({ stdout }) => stdout
 	);
 
+/** A key as ReplayContextCases reads it; the characters that part its fields go by their number. */
+const keyText = (key) =>
+	key
+		.map((field) =>
+			String(field).replace(
+				/[,;]/g,
+				(sign) => `U+${sign.codePointAt(0).toString(16).padStart(4, '0')}`
+			)
+		)
+		.join(',');
+
 /**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @returns {{line: string, expected?: string, where: string}[]} The lines.
  */
 function replayLines() {
 	const lines = Object.entries(vectors.keyboards).map(([name, keys]) => ({
-		line: ['keyboard', name, keys.map((key) => key.join(',')).join(';')].join('\t'),
+		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
 		where: `keyboard ${name}`
 	}));
 	const question = (kind, c) =>
@@ -90,7 +108,10 @@ function replayLines() {
 			c.strength,
 			c.before,
 			c.touches?.join(',') ?? '',
-			c.count ?? ''
+			c.count ?? '',
+			c.next ?? '',
+			c.beyond ?? '',
+			(c.strays ?? []).map((stray) => stray.join(',')).join(';')
 		].join('\t');
 	for (const c of vectors.context) {
 		lines.push({
@@ -99,9 +120,18 @@ function replayLines() {
 			where: `context « ${c.before} »`
 		});
 	}
+	for (const c of vectors.each) {
+		lines.push({
+			line: ['each', c.language, c.words.join(',')].join('\t'),
+			expected: c.answer?.join('|'),
+			where: `each word of ${c.language}`
+		});
+	}
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],
+		['mend', 'mend'],
+		['join', 'join'],
 		['next_letters', 'next-letters']
 	]) {
 		for (const c of vectors[table]) {
@@ -178,28 +208,43 @@ function checkLearned(jvm) {
 }
 
 /**
- * Reads the figures Measure prints for one language.
- * @param {string} text Its output.
- * @returns {Record<string, number>} The figures of the normal strength.
+ * Compares figures with their record, and raises it when asked to.
+ * @param {string} where The language and the kind.
+ * @param {Record<string, number>} measured The figures.
+ * @param {Record<string, number>} recorded The floors or the limits, changed in place by --raise.
+ * @param {(name: string) => boolean} isFloor Whether a figure must be at least its record.
+ * @returns {string[]} What is worse than its record.
  */
-function figures(text) {
-	const line = (start) => text.split('\n').find((l) => l.startsWith(start)) ?? '';
-	const number = (start, label) => {
-		const found = new RegExp(`${label} ([\\d.]+)`).exec(line(start));
-		assert.ok(found, `Measure prints no « ${label} » for ${start}`);
-		return Number(found[1]);
+function compare(where, measured, recorded, isFloor) {
+	const worse = [];
+	for (const [name, bound] of Object.entries(recorded)) {
+		const value = measured[name];
+		const better = isFloor(name) ? value > bound : value < bound;
+		if (better && RAISE) recorded[name] = value;
+		if (value === undefined || (value !== bound && !better)) {
+			worse.push(`${where}: ${name} ${value} ${isFloor(name) ? '<' : '>'} ${bound}`);
+		}
+	}
+	return worse;
+}
+
+/**
+ * Runs jobs, no more at once than there are processors.
+ * @template T
+ * @param {(() => Promise<T>)[]} jobs The jobs.
+ * @returns {Promise<T[]>} Their answers, in order.
+ */
+async function pooled(jobs) {
+	const answers = [];
+	let next = 0;
+	const worker = async () => {
+		while (next < jobs.length) {
+			const at = next++;
+			answers[at] = await jobs[at]();
+		}
 	};
-	return {
-		next_first: number('suggest NORMAL', 'first'),
-		next_in_three: number('suggest NORMAL', 'in three'),
-		keys_saved_one: number('suggest NORMAL', 'keys saved, one'),
-		keys_saved_three: number('suggest NORMAL', 'one [\\d.]+ %, three'),
-		repaired: number('correct NORMAL', 'repaired'),
-		made_another_word: number('correct NORMAL', 'made another word'),
-		next_letter_first: number('next letter', 'likeliest'),
-		wrong_letters_noisy: number('noise 0.24, areas 1.0', 'after correction'),
-		right_words_changed: number('correct NORMAL', 'right words changed')
-	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
+	return answers;
 }
 
 /** Checks the committed data. */
@@ -224,84 +269,6 @@ async function checkData() {
 		const kept = refused.filter((word) => word && !word.startsWith('#') && offered.has(word));
 		assert.deepEqual(kept, [], `${source.language}: words that must never be offered`);
 	}
-}
-
-/** How many positions of each held-out text are asked about, and how the draw starts: always the same questions. */
-const DRAWN = 600;
-const DRAW_SEED = 7;
-/** How many other words a drawn question asks for. */
-const ALTERNATIVES = 6;
-const STRENGTHS = ['quiet', 'normal', 'eager'];
-const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
-/** The mistakes put in a drawn word, the last one being none. */
-const MISTAKES = [
-	(text, at, letter) => text.slice(0, at) + letter + text.slice(at + 1),
-	(text, at) => text.slice(0, at) + text.slice(at + 1),
-	(text) => text.normalize('NFD').replace(/\p{M}/gu, ''),
-	(text) => text.replace(/ (?=\S+$)/, ''),
-	(text) => text
-];
-
-/**
- * Asks everything about one position of a sentence, a mistake put in its word or not.
- * @param {object} what The draw, how to ask, the languages offered and the sentence.
- * @param {(before: string, word: string) => void} learn Has the engines learn a word, now and then.
- */
-function drawQuestions({ draw, ask, languages, sentence }, learn) {
-	const start = sentence.slice(0, 1 + draw(sentence.length));
-	ask('suggest', languages, start);
-	ask('next-letters', languages, start);
-	const word = start + /^[\p{L}'’]*/u.exec(sentence.slice(start.length))[0];
-	const at = word.length - 1 - draw(Math.min(4, word.length));
-	const typed = MISTAKES[draw(MISTAKES.length)](word, at, LETTERS[draw(LETTERS.length)]);
-	ask('correct', languages, typed);
-	const next = /\p{L}[\p{L}'’]*/u.exec(sentence.slice(word.length))?.[0];
-	if (next) ask('correct', languages, typed, '', next.toLowerCase());
-	ask('alternatives', languages, typed, ALTERNATIVES);
-	const last = /\p{L}+$/u.exec(typed)?.[0];
-	if (last && draw(4) === 0) learn(typed.slice(0, -last.length), last);
-}
-
-/**
- * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
- * alike far beyond the recorded cases, with words learned on the way.
- * @returns {{line: string, where: string}[]} The lines, in the form of replayLines.
- */
-function drawnLines() {
-	let state = DRAW_SEED;
-	const draw = (below) => {
-		state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
-		return (state >> 8) % below;
-	};
-	const [keyboard] = Object.keys(vectors.keyboards);
-	const all = sources.map(({ language }) => language);
-	const out = [{ line: 'forget-all', where: 'drawn' }];
-	const ask = (kind, languages, before, count = '', next = '') => {
-		const fields = [kind, languages.join(','), all.join(','), keyboard, STRENGTHS[draw(3)], before];
-		out.push({
-			line: [...fields, '', count, next].join('\t'),
-			where: `drawn ${kind} « ${before} » ${next}`
-		});
-	};
-	for (const source of sources) {
-		const others = all.filter((language) => language !== source.language);
-		const texts = [
-			[source.held_out, [source.language]],
-			...(source.spoken ? [[source.spoken, [source.language, ...others]]] : [])
-		];
-		for (const [held, languages] of texts) {
-			const sentences = read(expand(held.path))
-				.split('\n')
-				.filter((line) => line && !line.startsWith('#'));
-			for (let i = 0; i < DRAWN; i++) {
-				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
-				drawQuestions({ draw, ask, languages, sentence }, (before, word) =>
-					out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
-				);
-			}
-		}
-	}
-	return [...out, { line: 'words', where: 'drawn words learned' }];
 }
 
 /**
@@ -348,27 +315,66 @@ async function checkQuality(jvm) {
 		{ source, held: source.held_out, floor: source.language },
 		...(source.spoken ? [{ source, held: source.spoken, floor: `${source.language}_spoken` }] : [])
 	]);
-	const measures = await Promise.all(
-		texts.map(({ source, held }) =>
-			start('java', [
-				...jvm,
-				'ergopti.dictionary.Measure',
-				CATALOG,
-				source.language,
-				path.basename(path.dirname(source.context.path)),
-				expand(held.path)
-			])
+	const measure = (name, { source, held }, ...more) =>
+		start('java', [
+			...jvm,
+			`ergopti.dictionary.${name}`,
+			CATALOG,
+			source.language,
+			path.basename(path.dirname(source.context.path)),
+			expand(held.path),
+			...more
+		]);
+	const measures = await pooled(
+		texts.flatMap((text) => [
+			() => measure('Measure', text),
+			() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
+		])
+	);
+	const signs = await pooled(
+		sources.map(
+			(source) => () =>
+				measure(
+					'MeasureSigns',
+					{ source, held: source.held_out },
+					path.join(TESTS, 'integration', 'signs.txt')
+				)
 		)
 	);
-	texts.forEach(({ floor: name }, i) => {
-		const measured = figures(measures[i]);
-		for (const [figure, floor] of Object.entries(floors[name].at_least)) {
-			assert.ok(measured[figure] >= floor, `${name}: ${figure} ${measured[figure]} < ${floor}`);
-		}
-		for (const [figure, limit] of Object.entries(floors[name].at_most)) {
-			assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
-		}
+	const worseSigns = sources.flatMap(({ language }, i) => {
+		const measured = signFigures(signs[i]);
+		assert.deepEqual(Object.keys(measured), Object.keys(floors[language].signs), language);
+		return Object.entries(measured).flatMap(([keyboard, found]) =>
+			compare(
+				`${language}, signs on ${keyboard}`,
+				found,
+				floors[language].signs[keyboard],
+				(figure) => figure.startsWith('repaired')
+			)
+		);
 	});
+	assert.deepEqual(worseSigns, [], 'signs worse than their record');
+	const worse = texts.flatMap(({ floor: name }, i) => {
+		const measured = figures(measures[2 * i]);
+		const mistakes = mistakeFigures(measures[2 * i + 1]);
+		const floor = floors[name];
+		assert.deepEqual(
+			Object.keys(floor.mistakes).sort(),
+			Object.keys(mistakes).sort(),
+			`${name}: the kinds of mistakes`
+		);
+		return [
+			...compare(name, measured, floor.at_least, () => true),
+			...compare(name, measured, floor.at_most, () => false),
+			...Object.entries(mistakes).flatMap(([kind, found]) =>
+				compare(`${name}, ${kind}`, found, floor.mistakes[kind], (figure) =>
+					figure.startsWith('repaired')
+				)
+			)
+		];
+	});
+	assert.deepEqual(worse, [], 'figures worse than their record');
+	if (RAISE) fs.writeFileSync(QUALITY, `${JSON.stringify(floors, null, '\t')}\n`);
 }
 
 /** Compiles the engine and checks the cases and the quality. */
@@ -400,7 +406,7 @@ async function main() {
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
 		const recorded = replayLines();
-		const lines = [...recorded, ...drawnLines()];
+		const lines = [...recorded, ...drawnLines({ sources, keyboards: vectors.keyboards, readHeld })];
 		const names = sources.map(
 			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
 		);
