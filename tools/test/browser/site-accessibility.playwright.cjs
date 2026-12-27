@@ -68,6 +68,9 @@ const APP_ROUTE = products.name('app', 'route');
 const FRENCH_ADDRESS = /^\/fr(?:\/|$)/;
 const AUDITED_ROUTES = Object.freeze([
 	...SITE_ROUTES.filter((route) => !FRENCH_ADDRESS.test(route)),
+	`/${APP_ROUTE}/features`,
+	`/${APP_ROUTE}/features/windows`,
+	`/${APP_ROUTE}/features/android`,
 	'/lab/optimiser',
 	'/404',
 	'/download/windows',
