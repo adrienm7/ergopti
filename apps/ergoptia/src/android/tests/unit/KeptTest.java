@@ -392,4 +392,24 @@ public class KeptTest extends Bench {
 		v.dispatchHoverEvent(MotionEvent.obtain(t, t, 10, b[0], b[1], 0));
 		eq(((keyboard.Layout) g("layout")).at("KeyK", 0));
 	}
+
+	/** A keyboard that still reads when its test ends would read in the next one: the bench waits for it. */
+	@Test
+	public void noThreadOutlivesItsTest() throws Exception {
+		start(1170);
+		Thread slow = new Thread("words") {
+			@Override
+			public void run() {
+				try {
+					Thread.sleep(300);
+				} catch (InterruptedException e) {
+					throw new IllegalStateException(e);
+				}
+			}
+		};
+		slow.start();
+		Assert.assertTrue(readers().contains(slow));
+		noRelease();
+		Assert.assertTrue(readers().toString(), readers().isEmpty());
+	}
 }
