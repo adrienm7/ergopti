@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "android-tools-build",
-			"ordinal": 1310,
+			"ordinal": 1311,
 			"name": "the APK is built by exact commands, and a missing tool, key or release ends the build by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "android-tools-hotstrings",
-			"ordinal": 1311,
+			"ordinal": 1313,
 			"name": "each hotstring family of the phone keyboard holds its own entries, and every engine case stands alone",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "android-tools-resources",
-			"ordinal": 1312,
+			"ordinal": 1314,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],

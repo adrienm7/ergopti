@@ -4842,7 +4842,7 @@
 			]
 		},
 		"android-app": {
-			"source": "9364bd74af57a22b",
+			"source": "262fb4f505dde9d7",
 			"scans": [
 				"**/LICENSE",
 				".gitattributes",
@@ -4926,19 +4926,11 @@
 				"{ergoptia.android}/tests/unit/EngineCheck.java",
 				"{ergoptia.android}/tools/bench.cjs",
 				"{ergoptia.android}/tools/build-apk.cjs",
-				"{ergoptia.android}/tools/build-bundle.cjs",
-				"{ergoptia.android}/tools/build-probe.cjs",
 				"{ergoptia.android}/tools/emoji-font-sources.mjs",
-				"{ergoptia.android}/tools/key-places.cjs",
 				"{ergoptia.android}/tools/libraries.cjs",
 				"{ergoptia.android}/tools/lint-app.cjs",
 				"{ergoptia.android}/tools/make-data.cjs",
-				"{ergoptia.android}/tools/phone.cjs",
 				"{ergoptia.android}/tools/run-tests.cjs",
-				"{ergoptia.android}/tools/store-pictures.cjs",
-				"{ergoptia.android}/tools/store-texts.cjs",
-				"{ergoptia.android}/tools/type-from-bundle.cjs",
-				"{ergoptia.android}/tools/type-on-systems.cjs",
 				"{ergoptia.android}/tools/word-files.cjs",
 				"{ergoptia.linux}/*.cjs",
 				"{ergoptia.linux}/*.xml",
@@ -5633,20 +5625,24 @@
 			]
 		},
 		"android-systems": {
-			"source": "2e025c066cd2c4e9",
+			"source": "a0d21e98cad8dade",
 			"scans": [
 				"manifest/paths.json",
 				"manifest/platforms.json",
 				"manifest/products.json",
 				"{ergoptia.android}/AndroidManifest.xml",
-				"{ergoptia.android}/data/*.json",
+				"{ergoptia.android}/data/release.json",
+				"{ergoptia.android}/data/store-pictures.json",
 				"{ergoptia.android}/tools/*.json",
 				"{ergoptia.android}/tools/build-apk.cjs",
 				"{ergoptia.android}/tools/build-bundle.cjs",
+				"{ergoptia.android}/tools/compare-keyboards.cjs",
 				"{ergoptia.android}/tools/key-places.cjs",
 				"{ergoptia.android}/tools/libraries.cjs",
 				"{ergoptia.android}/tools/make-data.cjs",
 				"{ergoptia.android}/tools/phone.cjs",
+				"{ergoptia.android}/tools/store-pictures.cjs",
+				"{ergoptia.android}/tools/type-on-systems.cjs",
 				"{ergoptia.android}/tools/word-files.cjs",
 				"{github.workflows}/android-emulator.yml",
 				"{github}/actions/build-android/*.yml",
@@ -82395,6 +82391,7 @@
 				"{packages}/features/touch-keyboard/catalog/common/braille.json",
 				"{packages}/features/touch-keyboard/catalog/common/chords.json",
 				"{packages}/features/touch-keyboard/catalog/common/emoji/list.txt",
+				"{packages}/features/touch-keyboard/catalog/common/emoji/styles-license.txt",
 				"{packages}/features/touch-keyboard/catalog/common/emoji/words.txt",
 				"{packages}/features/touch-keyboard/catalog/common/morse.json",
 				"{packages}/features/touch-keyboard/catalog/common/pen.json",
@@ -89411,7 +89408,7 @@
 			]
 		},
 		"android-tools-assets": {
-			"source": "cf3f0a3f51fc0a0d",
+			"source": "db0aca4b3d022ff9",
 			"scans": [
 				"manifest/paths.json",
 				"{ergoptia.android}/tools/emoji-font-sources.mjs",
