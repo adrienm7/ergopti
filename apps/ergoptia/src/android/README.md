@@ -16,6 +16,8 @@ has none.
   several fingers; `Spoken`: the keys for a screen reader.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
+- `WordsPage`: the learned words, seen, searched, added, corrected, forgotten, and put in or taken from a file. `UndoBar`
+  takes back the last changes of the words or of the whole settings; `TryField` is the field to try at the bottom of every page.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means

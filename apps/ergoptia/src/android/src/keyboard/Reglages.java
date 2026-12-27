@@ -62,7 +62,8 @@ public final class Reglages
 		PRIVACY = 16,
 		PAD = 17,
 		GIFS = 18,
-		APPS = 19;
+		APPS = 19,
+		WORDS = 20;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -84,6 +85,7 @@ public final class Reglages
 		"Pavé numérique",
 		"GIF et mèmes",
 		"Selon l’application",
+		"Mots appris",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -106,6 +108,7 @@ public final class Reglages
 		Icons.DIALS,
 		Icons.GIF,
 		Icons.CARDS,
+		Icons.BOOK,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -142,6 +145,10 @@ public final class Reglages
 	/** Whether the keyboard is drawn under the settings: hidden until the button at the corner asks for it, then remembered. */
 	static final String PREVIEW = "preview";
 	private FrameLayout peek;
+	/** What the last change of the words or of the whole settings can be taken back with. */
+	private UndoBar undo;
+	private TryField tried;
+	private WordsPage words;
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
@@ -206,9 +213,9 @@ public final class Reglages
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setBackgroundColor(ui.page);
 		root.setFitsSystemWindows(true);
-		// The button floats over the settings, right above the picture when it is shown.
-		FrameLayout over = new FrameLayout(this);
-		over.addView(panes, new FrameLayout.LayoutParams(-1, -1));
+		// The window gives its focus to this, not to the field below, which would open the keyboard over the menu.
+		root.setFocusableInTouchMode(true);
+		root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
 		peek = new FrameLayout(this);
 		peek.addView(
 			new Ui.Picture(this, Icons.KEYS, ui.onHot, ui.px(26)),
@@ -225,16 +232,23 @@ public final class Reglages
 				}
 			}
 		);
-		FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(
-			ui.px(PEEK),
-			ui.px(PEEK),
-			Gravity.BOTTOM | Gravity.END
+		undo = new UndoBar(ui);
+		tried = new TryField(ui);
+		words = new WordsPage(
+			ui,
+			undo,
+			new WordsPage.Host() {
+				public void relearn() {
+					Reglages.this.relearn();
+				}
+
+				public byte[] read(Uri u) throws IOException {
+					return Reglages.this.read(u);
+				}
+			}
 		);
-		corner.setMargins(0, 0, ui.px(16), ui.px(16));
-		over.addView(peek, corner);
-		scroll.setPadding(0, 0, 0, ui.px(PEEK + 24));
-		scroll.setClipToPadding(false);
-		root.addView(over, new LinearLayout.LayoutParams(-1, 0, 1));
+		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
+		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		root.setOnApplyWindowInsetsListener(
 			new View.OnApplyWindowInsetsListener() {
@@ -251,6 +265,25 @@ public final class Reglages
 		setContentView(root);
 		show(page);
 		choose(getIntent());
+	}
+
+	/** What stays at the bottom of every page: what can be taken back, the field to try, and the button of the picture. */
+	private View foot(int width) {
+		LinearLayout l = new LinearLayout(this);
+		l.setOrientation(LinearLayout.VERTICAL);
+		int side = Math.max(ui.px(12), (width - ui.px(COLUMN_DP)) / 2);
+		l.setPadding(side, ui.px(6), side, ui.px(6));
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.bottomMargin = ui.px(6);
+		l.addView(undo, p);
+		LinearLayout line = new LinearLayout(this);
+		line.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+		line.addView(tried, new LinearLayout.LayoutParams(0, -2, 1));
+		p = new LinearLayout.LayoutParams(ui.px(PEEK), ui.px(PEEK));
+		p.leftMargin = ui.px(8);
+		line.addView(peek, p);
+		l.addView(line);
+		return l;
 	}
 
 	/** Asks, from the keyboard, for the list of layouts and its search. */
@@ -365,6 +398,7 @@ public final class Reglages
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
+		if (!same) undo.clear();
 		page = i;
 		takeBack();
 		if (wide || i == MENU) menu();
@@ -433,6 +467,9 @@ public final class Reglages
 			case APPS:
 				apps();
 				break;
+			case WORDS:
+				words.draw();
+				break;
 			case GIFS:
 				gifs();
 				break;
@@ -456,6 +493,7 @@ public final class Reglages
 		boolean shown = prefs.getBoolean(PREVIEW, false);
 		frame.setVisibility(shown && !typing ? View.VISIBLE : View.GONE);
 		peek.setVisibility(typing ? View.GONE : View.VISIBLE);
+		tried.setVisibility(prefs.getBoolean(TryField.ON, true) ? View.VISIBLE : View.GONE);
 		peek.setSelected(shown);
 		peek.setContentDescription(shown ? "Masquer l’aperçu du clavier" : "Afficher l’aperçu du clavier");
 	}
@@ -517,9 +555,8 @@ public final class Reglages
 				}
 			);
 		}
-		if (!wide) tryOut();
 		if (prefs.getBoolean("captures", true) && !Captures.allowed(this)) {
-			ui.menu("À autoriser");
+			ui.card("À autoriser");
 			ui.link(
 				"Proposer les captures d’écran",
 				"Une capture récente s’insère alors d’un appui. Dans la fenêtre d’Android, choisir « Toujours tout autoriser »",
@@ -567,6 +604,7 @@ public final class Reglages
 				: apart + (apart > 1 ? " applications à part" : " application à part")
 		);
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
+		entry(WORDS, "Voir, chercher, ajouter, corriger");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
 		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
@@ -596,16 +634,23 @@ public final class Reglages
 				}
 			}
 		);
-		if (wide) tryOut();
+		own();
 	}
 
-	/** A field to try the keyboard, without leaving the page. */
-	private void tryOut() {
-		ui.card("Essai");
-		ui.field("Écrire ici : bjr★, etait, mel…", true).setInputType(
-			InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+	/** What the application itself shows, whatever the keyboard does. */
+	private void own() {
+		ui.card("Cette application");
+		ui.toggle(
+			"Champ d’essai en bas des pages",
+			"Écrire dedans montre aussitôt l’effet d’un réglage",
+			TryField.ON,
+			true,
+			new Act() {
+				void run() {
+					picture();
+				}
+			}
 		);
-		ui.column().setPadding(ui.px(10), ui.px(2), ui.px(10), ui.px(6));
 	}
 
 	private void entry(int i, String now) {
@@ -1354,46 +1399,6 @@ public final class Reglages
 		show(page);
 	}
 
-	/** The words sent away by a long press; a tap offers one again. */
-	private void banned(final Learned learned) {
-		final List<String> all = learned.banned();
-		new AlertDialog.Builder(this)
-			.setTitle("Un appui propose de nouveau le mot")
-			.setItems(
-				all.toArray(new String[0]),
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int i) {
-						learned.allow(all.get(i));
-						relearn();
-					}
-				}
-			)
-			.setNegativeButton("Fermer", null)
-			.show();
-	}
-
-	/** The learned words; a tap forgets one. */
-	private void learned(final Learned learned) {
-		final List<String> all = learned.known();
-		if (all.isEmpty()) {
-			ui.say("Aucun mot appris pour l’instant");
-			return;
-		}
-		new AlertDialog.Builder(this)
-			.setTitle("Un appui oublie le mot")
-			.setItems(
-				all.toArray(new String[0]),
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int i) {
-						learned.forget(all.get(i));
-						relearn();
-					}
-				}
-			)
-			.setNegativeButton("Fermer", null)
-			.show();
-	}
-
 	// ----- For one application -----
 
 	/** The application whose choices are shown, or null for the list. */
@@ -1833,38 +1838,22 @@ public final class Reglages
 	}
 
 	private void learnedWords() {
-		final Learned learned = new Learned(this);
 		ui.link(
 			"Mots appris",
-			"Voir, oublier",
-			"" + learned.known().size(),
-			new Act() {
-				void run() {
-					learned(learned);
-				}
-			}
-		);
-		if (!learned.banned().isEmpty()) ui.link(
-			"Mots oubliés",
-			"Plus jamais proposés, ni écrits par la correction",
-			"" + learned.banned().size(),
-			new Act() {
-				void run() {
-					banned(learned);
-				}
-			}
+			"Voir, chercher, ajouter, corriger, exporter",
+			"" + new Learned(this).known().size(),
+			go(WORDS)
 		);
 	}
 
 	private void forget() {
 		ui.link(
 			"Tout oublier",
-			"",
+			"Peut être annulé juste après",
 			"",
 			new Act() {
 				void run() {
-					Learned.clear(Reglages.this);
-					relearn();
+					words.forgetAll();
 				}
 			}
 		);
@@ -2234,6 +2223,7 @@ public final class Reglages
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
+			else if (words.chosen(q, d.getData())) return;
 			else if (q == RESTORE) {
 				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
 				ui.say(
