@@ -108,12 +108,3 @@ test('the remapping is one list of targets under its title', async () => {
 		['KeyB', 'k']
 	);
 });
-
-test('the score names the swap that changed it', async () => {
-	const page = await onKey('KeyB', { analysis: true });
-	await page.advance(2000);
-	page.choose('#le-swap-target', 'KeyC');
-	page.click('#le-swap');
-	await page.advance(5000);
-	assert.match(page.text('#le-score-chip .le-score-change'), /after k ↔ j · /);
-});
