@@ -13,7 +13,7 @@
  * 1. The probe (tests/device) answers from inside the keyboard's process, so the
  *    insets and the views are those the keyboard gets, not a guess from outside.
  * 2. The keys are measured again once the sentence is typed and once the keyboard
- *    was closed and opened: a recent Android puts its arrow and its globe back then.
+ *    was closed and opened, then chosen anew: Android makes the window differently each time.
  * 3. Another keyboard stays on, or Android would draw no globe.
  *
  * USAGE:  node {ergoptia.android}/tools/type-on-systems.cjs   (after build-probe.cjs)
@@ -183,10 +183,19 @@ function type(state) {
 	return ask('FIELD', 'text') ?? '';
 }
 
-/** Keeps the picture of the screen and what the probe says; the answer of the probe. */
+/**
+ * Keeps the picture of the screen and what the probe says of that very moment: the probe
+ * is asked on both sides of the picture, again while the keyboard moves or comes.
+ * @param {string} name The name of both files.
+ * @returns {object} The answer of the probe.
+ */
 function keep(name) {
-	fs.writeFileSync(path.join(SYSTEMS, `${name}.png`), adb(['exec-out', 'screencap', '-p']));
-	const state = look();
+	const state = until('A keyboard that stands still', () => {
+		const before = look();
+		const picture = adb(['exec-out', 'screencap', '-p']);
+		fs.writeFileSync(path.join(SYSTEMS, `${name}.png`), picture);
+		return before && JSON.stringify(before) === JSON.stringify(look()) ? before : null;
+	});
 	fs.writeFileSync(path.join(SYSTEMS, `${name}.json`), JSON.stringify(state, null, '\t'));
 	return state;
 }
@@ -212,6 +221,18 @@ function reopen() {
 	until('The closed keyboard', () => !look());
 	openField();
 	until('The keyboard opened again', shown);
+	sleep(SETTLE_MS);
+}
+
+/** Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now. */
+function chooseAgain() {
+	const other = Phone.keyboards().find((id) => /latin/i.test(id));
+	if (!other) throw new Error(`no other keyboard among ${Phone.keyboards()}`);
+	shell('ime', 'set', other);
+	until('The other keyboard', () => !look());
+	shell('ime', 'set', SERVICE);
+	openField();
+	until('The keyboard chosen again', shown);
 	sleep(SETTLE_MS);
 }
 
@@ -255,10 +276,15 @@ function measure(api, mode, turn) {
 		const state = keep(name);
 		row.figures = figures(state);
 		problems.push(...placed(state, ''));
-		reopen();
-		const again = keep(`${name}-reopened`);
-		row.reopened = figures(again);
-		problems.push(...placed(again, ' once opened again'));
+		for (const [way, when, act] of [
+			['reopened', ' once opened again', reopen],
+			['chosen', ' once chosen again', chooseAgain]
+		]) {
+			act();
+			const again = keep(`${name}-${way}`);
+			row[way] = figures(again);
+			problems.push(...placed(again, when));
+		}
 	} catch (error) {
 		problems.push(error.message);
 		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
