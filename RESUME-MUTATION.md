@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:53 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:55 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -109,6 +109,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Batch 2 on `97bbb845ee`: js, hs, linux green; Windows 10,563 passed, 4 UIA worker reds green alone, 1,150 files left by the time budget: after the rebase run `node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`.
 - **`entry-points`: everything on GitHub, `14fd4b27bd`**, checks green, not finished: encryptor_core 96.0 % (26 equivalents to write), Linux tap-hold 96.6 to 100 %, macOS, AHK and demo to measure. Bugs: a file name with a line break could overwrite another file (Linux Encryptor), macOS refusal message, number row without a layout (Windows).
 - **Purge**: macOS `01c50b2870` on GitHub (unreadable history), `e70cb24896` pushing (four purge corrections, all read), Windows `78b0624949` on GitHub then `703e6227be`; 174 metrics Windows files run by hand, 0 failure. macOS measure (28 of 67 files judged) then Windows (about 9,000 mutants never judged) start behind the pushes.
+- For the third batch from `entry-points`: file name with a line break, `3cfd1b0396` then `73dc4a6b3a`, `18db6f9ffb` (Linux only; macOS and Windows read, not concerned).
 
 ## Branches
 
