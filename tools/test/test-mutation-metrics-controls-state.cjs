@@ -233,6 +233,8 @@ function load(window = {}) {
 		`<strong>Effet des toggles${NBSP}:</strong> diminue significativement`
 	])
 		assert.ok(html.includes(sentence), sentence);
+	// One sentence a line, each a title or indented under it: nothing in between.
+	for (const line of html.split('<br>')) assert.match(line, /^(?:$|<strong>|&nbsp;&nbsp;)/, line);
 
 	// The same explanation in the language of the page.
 	strings = catalogue('en');

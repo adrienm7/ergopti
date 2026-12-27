@@ -366,4 +366,15 @@ for (const [label, opener] of [
 	assert.equal(view.run(`appInitial('')`), '', 'a nameless application has no initial');
 }
 
+// An application left out has a box that carries nothing but what it is.
+{
+	const view = open();
+	view.run('app_state.selected_apps = new Set(); render_app_list()');
+	const [box] = view.list.innerHTML.match(/<input [^>]*>/);
+	assert.deepEqual(
+		[...box.matchAll(/ ([a-z]+)(="[^"]*")?/g)].map(([, name]) => name),
+		['type', 'value', 'onchange']
+	);
+}
+
 console.log('test-mutation-metrics-controls-modal: all checks passed.');
