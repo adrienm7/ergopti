@@ -103,6 +103,12 @@ helpers.describe("owned install children", function()
 end)
 
 helpers.describe("owned install child that cannot run", function()
+	helpers.it("(install-owned-late) reads no listing once the admission is gone", function()
+		local h = Owned.start({ current = function(world) return world.asked < 2 end })
+		ended(h, false, "local install admission expired")
+		helpers.assert_eq({ h.fed, h.finished }, { {}, { "retire" } })
+	end)
+
 	helpers.it("(install-owned-unsupported) spawns nothing without a timer or a process runner", function()
 		for _, options in ipairs({ { no_timers = true }, { unsupported = true } }) do
 			local h = Owned.start(options)
