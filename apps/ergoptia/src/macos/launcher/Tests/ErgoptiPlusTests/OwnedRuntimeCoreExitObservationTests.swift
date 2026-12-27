@@ -42,7 +42,7 @@ final class OwnedRuntimeCoreExitObservationTests: XCTestCase {
 	}
 	/// The exit notice is queued by the kernel: it is read within a bounded wait.
 	private func settled(_ observation: Observation) -> Observation.State {
-		for _ in 0..<500 where observation.observe() == .waiting { usleep(10_000) }
+		for _ in 0..<500 where observation.observe() == .waiting { usleep(LauncherTimings.testPoll.microseconds) }
 		return observation.observe()
 	}
 	private func descriptor(_ observation: Observation) throws -> Int32 {
