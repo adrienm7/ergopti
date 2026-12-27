@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:38 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:43 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -106,7 +106,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-metrics`: `7258f80ce6` on GitHub, final measure until about 08:50. `shortcuts-lua`: `ecb1e2df2a`, 64 mutants left in 4 files, and the AI switch in `script_chords.lua`. `shortcuts-macos`: AI switch corrected (`4d2c02c976`).
 - The orchestrator's batch: last checks, expected on dev at about 07:45.
 - `gestures-linux`: 200 equivalents, all read again (15 more were false); fourth bug (`set_action_parameter`); last measure running.
-- **Batch 3 assembled** on `a76dccfa5a` (local branch `batch-3`, `7a84e48bce`): `keyboard-windows` `209769ed2d`, `actions-workflows-lua` `887e3c001c`, `web-packages` `b0db5d865e`, the Linux Encryptor (`ebdea875db`, its files only), the AHK sync refusal `72a1c3c897`, updater corrections (`953d73acbe` `fdcf6567a5` `05df650cbd` `c74738fd26`), `hotstrings-windows` second part (`6d86690a05e..0596598548`). Lua suites running. Still to do: check record (the same SHAs with `rec3.cjs`), whole verification.
+- **Batch 3 assembled** on `a76dccfa5a` (local branch `batch-3`): `keyboard-windows` `209769ed2d`, `actions-workflows-lua` `887e3c001c`, `web-packages` `b0db5d865e`, the Linux Encryptor (`ebdea875db`, its files only), the AHK sync refusal `72a1c3c897`, updater corrections (`953d73acbe` `fdcf6567a5` `05df650cbd` `c74738fd26`), `hotstrings-windows` second part (`6d86690a05e..0596598548`). Linux suite green, macOS running. Still to do: check record (the same SHAs with `rec3.cjs`), whole verification.
 - `keyboard-macos-engine`: `1de1acf221` on GitHub, the guards and a real lease bug (a "Stop" of the menu could be undone by a late answer) pushing; judgment running; `init.lua` has 7,598 lines, limit 7,600.
 - `ai-linux`: nothing of its own on GitHub yet; key masking done (`63ffbb4ca3`), push refused by two structure rules, being repaired; 5,553 mutants never judged being measured.
 - `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, corrected (`594120b4da`, next push). `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
@@ -151,7 +151,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 07:20 | 88 | `55f11ce5cb` | test(tools): change a signature only once nothing rewrites it |
+| `mutation/tools-build-python-a-tests` | 27/12 07:31 | 89 | `02784bb510` | test(tools): answer for changes between two signing commands |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
