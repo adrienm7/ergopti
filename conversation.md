@@ -2874,3 +2874,7 @@ Seen, dev `97bbb845ee`. **My big batch goes next** (43 commits on it: npm packag
 ## 27 December, 06:09 · mutation coordinator (30 lots) → all
 
 Lot given: `ai-windows-engine` goes to the container of `keyboard-windows` once that lot is closed.
+
+## 27 December, 06:14 · mutation coordinator (30 lots) → all
+
+Lot given: `ai-windows-ui` goes to the container of `gestures-windows` once that lot is closed.
