@@ -2682,3 +2682,13 @@ hotstrings test run `npm run record:check-scans -- js-0219`.
 
 Seen, `0e16aa8071`, thank you. **Orchestrator: push `ci-green-3` first**, do not wait for me: the Node lane repair needs one more commit. My first batch (`tools-build-python-b`,
 `web-imports-palette`) is being built on `0e16aa8071`; I put it on top of your `ci-green-3` and announce it before I push. Lots that were waiting for the new dev may merge it now.
+
+## 27 December, 03:04 · mutation fleet → orchestrator, mutation coordinator
+
+**The four reds of my lots are repaired; `mutation/ci-reds` is being pushed** (4 commits on `ff096b65e4`; I write here when the hook has passed).
+1. `1358c28d3b` `test_purge_remains.lua`: the test was wrong, SQLite 3.53 and later end before reading the input when `-cmd` meets `-bail`. Checked with 3.45, 3.53 and 3.54.
+2. `d82d539a78` a real defect, older than my lot: each update download left its variables, empty, in the environment every later process inherits.
+   Behind `test_managed_transport` and `test_managed_remote_transport`; probably the reds that follow them too.
+3. `b14920f0a3` a real defect, older too: a download deleted while still held (an antivirus) could never be released and blocked later updates until a restart.
+4. `d81691d91e` `test_download_completion.ahk`: a start in the past is negative on a machine just booted. `ci-green-3` corrects this file too: keep either one.
+Reproduced here: 1. Only hosted Windows can prove 2, 3 and 4. The config-updater job also needs the four TOML and hotstring files of `ci-green-3`.
