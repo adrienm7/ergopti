@@ -259,6 +259,31 @@ function checkCallers() {
 	}
 }
 
+/** An app built by hand may carry its words; no release, no test and no measure takes that one. */
+function checkCarriedWords() {
+	const words = require(path.join(TOOLS, 'word-files.cjs'));
+	const releases = 'https://example.org/{tag}/{asset}';
+	const carried = { ANDROID_CARRY_WORDS: '1' };
+	const released = { ANDROID_RELEASE_TAG: 'v2.0.0' };
+	assert.equal(words.placeOf(releases, {}), 'none');
+	assert.equal(words.placeOf(releases, released), 'https://example.org/v2.0.0/');
+	assert.equal(words.placeOf(releases, carried), words.CARRIED);
+	assert.throws(() => words.placeOf(releases, { ...carried, ...released }), /a release downloads/);
+	assert.throws(() => words.carries({ ANDROID_CARRY_WORDS: 'yes' }), /is 1, or not set/);
+	assert.ok(!words.carriedName('words-fr.gz').endsWith('.gz'), 'aapt unpacks a .gz');
+	assert.throws(() => words.refuse(carried), /without it/);
+	for (const tool of ['run-tests.cjs', 'bench.cjs'])
+		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /wordFiles\.refuse\(\)/, tool);
+	const github = repoPaths.abs('github');
+	for (const file of fs.readdirSync(github, { recursive: true }))
+		if (/\.ya?ml$/.test(file))
+			assert.doesNotMatch(
+				fs.readFileSync(path.join(github, file), 'utf8'),
+				/ANDROID_CARRY_WORDS/,
+				file
+			);
+}
+
 /** An error of the lint is refused, and so is one warning more than a rule has left. */
 function checkLint() {
 	const issue = (id, severity, file) =>
@@ -373,6 +398,7 @@ checkDownloads();
 checkHost();
 checkAction();
 checkCallers();
+checkCarriedWords();
 checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

@@ -38,6 +38,7 @@ const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
@@ -329,6 +330,7 @@ async function main() {
 	const [option, ...rest] = process.argv.slice(2);
 	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
 		throw new Error('usage: run-tests.cjs [--raise | --classes]');
+	wordFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();

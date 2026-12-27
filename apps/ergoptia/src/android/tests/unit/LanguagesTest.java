@@ -27,6 +27,7 @@ public class LanguagesTest extends Bench {
 	@After
 	public void putBack() {
 		Languages.changed = Languages.arrived = null;
+		Languages.carried = null;
 	}
 
 	/** German as a release publishes it, from the words of the dictionary module. */
@@ -103,6 +104,61 @@ public class LanguagesTest extends Bench {
 	private void later(int minutes) throws Exception {
 		ShadowLooper.idleMainLooper(minutes, java.util.concurrent.TimeUnit.MINUTES);
 		idle();
+	}
+
+	/** An app built by hand carries its words: a first start has French and English, whatever the network and the data saver. */
+	@Test
+	@SuppressWarnings("deprecation")
+	public void carriedWordsNeedNoNetwork() throws Exception {
+		final Map<String, byte[]> all = new HashMap<String, byte[]>();
+		StringBuilder list = new StringBuilder("asset:words/\n");
+		for (String code : new String[] { "fr", "en", "de" }) {
+			for (File f : c.getFilesDir().listFiles()) if (f.getName().startsWith("words-")) f.delete();
+			byte[] b = Files.readAllBytes(published(code).toPath());
+			StringBuilder hex = new StringBuilder();
+			for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) hex.append(String.format("%02x", x));
+			all.put("words/" + code + ".packed", b);
+			list.append(code + "\t" + code + ".packed\t" + b.length + "\t" + hex + "\n");
+		}
+		Languages.list = list.toString();
+		Web.net = (address, most) -> {
+			throw new AssertionError("the network was asked for " + address);
+		};
+		Languages.carried = (name, most) -> {
+			asked.add(name);
+			return all.get(name);
+		};
+		ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+		Shadows.shadowOf(m).setActiveNetworkInfo(null);
+		start(1170);
+		idle();
+		ready();
+		Assert.assertNotNull(Languages.stored(c, "fr"));
+		Assert.assertNotNull(Languages.stored(c, "en"));
+		Assert.assertNull("only what is chosen", Languages.stored(c, "de"));
+		Assert.assertEquals("[words/fr.packed, words/en.packed]", asked.toString());
+		Assert.assertEquals("", Languages.status(c, "fr"));
+		Assert.assertTrue(after("Elle etait "), after("Elle etait ").contains("était"));
+		// Another start finds them there.
+		start(1170);
+		idle();
+		Assert.assertEquals(2, asked.size());
+	}
+
+	/** A carried file is checked like one that came from the network. */
+	@Test
+	public void aDamagedCarriedFileIsNotKept() throws Exception {
+		published();
+		Languages.list = Languages.list.replace(PLACE, "asset:words/");
+		Languages.carried = (name, most) -> new byte[] { 1, 2, 3 };
+		Store.prefs(c)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "de", true)
+			.commit();
+		start(1170);
+		idle();
+		Assert.assertNull(Languages.stored(c, "de"));
+		Assert.assertTrue(Languages.status(c, "de"), Languages.status(c, "de").contains("abîmés"));
 	}
 
 	/** Choosing a language is enough: its words come, serve, and leave with it. */

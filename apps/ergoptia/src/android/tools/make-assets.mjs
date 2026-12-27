@@ -16,6 +16,7 @@ import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
+import wordFiles from './word-files.cjs';
 import products from '#products';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -191,14 +192,15 @@ const LANGUAGES = {
 
 /**
  * The files of the languages, published beside the APK, and the list the app holds of them:
- * where they are, then the name, size and SHA-256 of each. Only a release has a place for them (ANDROID_RELEASE_TAG).
+ * where they are, then the name, size and SHA-256 of each. A release has a place for them (ANDROID_RELEASE_TAG), and an
+ * app built by hand may carry them (word-files.cjs).
  */
 function downloads() {
 	const folder = path.join(OUT, 'languages');
 	fs.rmSync(folder, { recursive: true, force: true });
 	fs.mkdirSync(folder, { recursive: true });
-	const tag = process.env.ANDROID_RELEASE_TAG;
-	const place = tag ? RELEASES.replace('{tag}', tag).replace('{asset}', '') : 'none';
+	const place = wordFiles.placeOf(RELEASES);
+	const carried = wordFiles.carries();
 	const lines = Object.entries(LANGUAGES).map(([language, name]) => {
 		const from = (file) => feature('dictionary/catalog/languages', name, file);
 		// The words the desktops ship too are with their files; the others stay beside their context.
@@ -212,7 +214,9 @@ function downloads() {
 		const file = `${products.name('app', 'asset_stem')}-android-words-${language}.gz`;
 		fs.writeFileSync(path.join(folder, file), packed);
 		const digest = crypto.createHash('sha256').update(packed).digest('hex');
-		return [language, file, packed.length, digest].join('\t');
+		const listed = carried ? wordFiles.carriedName(file) : file;
+		if (carried) fs.writeFileSync(path.join(ASSETS, 'words', listed), packed);
+		return [language, listed, packed.length, digest].join('\t');
 	});
 	fs.writeFileSync(
 		path.join(ASSETS, 'words', 'downloads.tsv'),

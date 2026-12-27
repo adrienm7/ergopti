@@ -17,6 +17,8 @@
  *    Android refuses to update the installed app.
  * 3. --test-key signs with a key made for this build alone, for the checks: the file
  *    is then named out/test.apk, so that it is never taken for the published one.
+ * 4. ANDROID_CARRY_WORDS=1 builds an app that carries its words, for a build by hand that
+ *    no release holds the words of (word-files.cjs).
  *
  * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
@@ -33,6 +35,7 @@ const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
+const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -171,7 +174,8 @@ function testKey() {
 /** The signing key of the published app. */
 function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
-	required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
+	if (!wordFiles.carries())
+		required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
 	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 }
 

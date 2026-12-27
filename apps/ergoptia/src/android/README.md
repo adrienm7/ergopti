@@ -70,4 +70,8 @@ A release carries `Ergoptia-android.apk` when the repository secrets
 without the APK and says so. The version is the one of `data/release.json`, whose `code`
 must grow with each published version.
 
+An app built by hand has no release to download its words from, and would correct nothing. Built with
+`ANDROID_CARRY_WORDS=1` it carries them, and weighs several times more: `ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=…
+ANDROID_CARRY_WORDS=1 node tools/build/android.cjs release <folder>`. A release, the tests and the measures refuse it.
+
 The texts are French only for now.
