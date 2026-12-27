@@ -138,6 +138,13 @@
 			align-content: center;
 			display: inline-block;
 			min-block-size: var(--target);
+			min-inline-size: var(--target);
+			/* In the largest text, a long word breaks instead of leaving the window. */
+			overflow-wrap: anywhere;
+		}
+
+		.chips {
+			text-align: center;
 		}
 
 		.names {
