@@ -89,7 +89,14 @@ function signFigures(text) {
 	for (const [, keyboard, repaired, wrong] of text.matchAll(back)) {
 		const changed = [...text.matchAll(new RegExp(`^${keyboard}: \\d+ .*, changed (\\d+)$`, 'gm'))];
 		assert.equal(changed.length, SIGNED_TEXTS, `MeasureSigns: ${text.slice(-400)}`);
+		const commas = new RegExp(
+			`^${keyboard}: \\d+ commas typed as a letter, repaired ([\\d.]+) %; \\d+ letters brushed after a word, (\\d+) made a comma$`,
+			'm'
+		).exec(text);
+		assert.ok(commas, `MeasureSigns prints no commas for ${keyboard}`);
 		found[keyboard] = {
+			repaired_commas: Number(commas[1]),
+			wrong_commas: Number(commas[2]),
 			repaired: Number(repaired),
 			wrong: Number(wrong),
 			changed: changed.reduce((sum, [, count]) => sum + Number(count), 0)

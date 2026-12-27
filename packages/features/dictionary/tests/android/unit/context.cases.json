@@ -2894,6 +2894,30 @@
 			"next": "à",
 			"strays": [[2, 7.1, 1.6, "n"]],
 			"answer": ["edit", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "demaink",
+			"next": "je",
+			"answer": ["edit", "demain,"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "demaink",
+			"next": "^",
+			"answer": ["edit", "demain"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "alorsk",
+			"next": "je",
+			"answer": ["edit", "alors"]
 		}
 	],
 	"join": [

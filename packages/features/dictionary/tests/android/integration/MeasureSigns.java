@@ -143,6 +143,7 @@ public final class MeasureSigns {
 			}
 			System.out.println(String.format(Locale.ROOT, "%s: %d signs in the place of a letter, repaired %s %%, wrong %s %%; with the next word, repaired %s %%, wrong %s %%",
 				keyboard[0], asked, Measure.percent(alone, asked), Measure.percent(wrongAlone, asked), Measure.percent(repaired, asked), Measure.percent(wrong, asked)));
+			commas(engine, keys, keyboard[0], lines, elisions, letters);
 			int[] kept = new int[2];
 			for (String line : lines) kept(engine, keys, line, elisions, letters, kept, isShown);
 			System.out.println(String.format(Locale.ROOT, "%s: %d right words with signs, changed %d", keyboard[0], kept[0], kept[1]));
@@ -154,6 +155,43 @@ public final class MeasureSigns {
 			for (String line : Measure.read(Paths.get(arguments[4])).split("\n")) if (!line.startsWith("#")) kept(engine, keys, line, elisions, letters, kept, isShown);
 			System.out.println(String.format(Locale.ROOT, "%s: %d codes, prices, smileys, addresses, changed %d", keyboard[0], kept[0], kept[1]));
 		}
+	}
+
+	/** The letters beside a character that a finger may hit for it. */
+	private static List<String> around(List<KeyNeighbours.Key> keys, char meant) {
+		KeyNeighbours.Key key = keyOf(keys, meant);
+		List<String> found = new ArrayList<>();
+		for (KeyNeighbours.Key other : keys) {
+			if (key != null && other != key && key.touches(other) && Character.isLetter(other.letter.charAt(0))) found.add(other.letter);
+		}
+		return found;
+	}
+
+	/** Puts the letter beside « , » in its place after each word, then a letter brushed after each word that has none. */
+	private static void commas(WordEngine engine, List<KeyNeighbours.Key> keys, String keyboard, String[] lines, String[] elisions,
+			Letters letters) {
+		Random random = new Random(SEED);
+		int[] asked = new int[2];
+		int[] given = new int[2];
+		for (String line : lines) {
+			for (int at = 1; at < line.length(); at++) {
+				boolean isComma = line.startsWith(", ", at);
+				if (!isComma && line.charAt(at) != ' ') continue;
+				int start = at;
+				while (start > 0 && Character.isLetter(line.charAt(start - 1))) start--;
+				List<String> hit = at - start < 3 ? Collections.<String>emptyList() : around(keys, isComma ? ',' : line.charAt(at - 1));
+				if (hit.isEmpty() || !Character.isLowerCase(line.charAt(start))) continue;
+				String text = line.substring(0, at) + hit.get(random.nextInt(hit.size()));
+				String next = nextOf(line, isComma ? at + 1 : at, elisions, letters);
+				WordEngine.Correction made = engine.correct(Context.of(text, elisions, letters), null, Rules.Strength.NORMAL, null);
+				if (made == null) made = engine.correct(Context.of(text, elisions, letters), next, Rules.Strength.NORMAL, null);
+				int kind = isComma ? 0 : 1;
+				asked[kind]++;
+				if (made != null && made.text.equals(line.substring(start, at) + ",")) given[kind]++;
+			}
+		}
+		System.out.println(String.format(Locale.ROOT, "%s: %d commas typed as a letter, repaired %s %%; %d letters brushed after a word, %d made a comma",
+			keyboard, asked[0], Measure.percent(given[0], Math.max(1, asked[0])), asked[1], given[1]));
 	}
 
 	private static boolean isWord(String text) {

@@ -256,6 +256,12 @@ public class WordDataTest {
 		// The finger fell on the edge of « j », then in the middle of « , ».
 		Assert.assertEquals("Je", mended(french, "« ;e".substring(2), "suis", new float[] { 4.55f, 1.5f, 2.5f, 0.5f }));
 		Assert.assertThrows(IllegalArgumentException.class, () -> mended(french, ";e", "suis", new float[2]));
+		// « k » is beside « , »: it was typed for one, but at the end of the sentence or beside the last letter.
+		Assert.assertEquals("demain,", corrected(french, "fr", "demaink", "je"));
+		Assert.assertEquals("demain", corrected(french, "fr", "demaink", Context.START));
+		Assert.assertEquals("demain", corrected(french, "fr", "demaink", Context.BREAK));
+		Assert.assertEquals("demain", corrected(french, "fr", "demainr", "je"));
+		Assert.assertEquals("alors", corrected(french, "fr", "alorsk", "je"));
 	}
 
 	/** The words that several letters by key may write, by how likely they are here. */

@@ -1076,7 +1076,20 @@ public final class WordEngine {
 				return isFound || once == null ? null : new Correction(letters.write(once, shape), Kind.EDIT);
 			}
 		}
-		return isCapital(contest.shown, inside) ? new Correction(letters.write(contest.shown, shape), contest.kind) : null;
+		if (!isCapital(contest.shown, inside)) return null;
+		return new Correction(letters.write(contest.shown, shape) + lostComma(typed, contest.word, next), contest.kind);
+	}
+
+	/**
+	 * The comma a finger missed for the last letter: « ouik je » is « oui, je » where « k » is beside « , ». A letter
+	 * beside the one before it was only brushed, and before another sign no comma was meant.
+	 */
+	private String lostComma(String typed, String word, String next) {
+		int last = typed.length() - 1;
+		if (Context.START.equals(next) || Context.BREAK.equals(next) || !typed.substring(0, last).equals(word)) return "";
+		char hit = typed.charAt(last);
+		char before = typed.charAt(last - 1);
+		return hit != before && !neighbours.touching(hit, before) && neighbours.touching(hit, COMMA) ? String.valueOf(COMMA) : "";
 	}
 
 	/**
@@ -1178,6 +1191,7 @@ public final class WordEngine {
 		return new Correction(isCapital ? letters.write(contest.shown, Letters.Shape.TITLE) : contest.shown, Kind.EDIT);
 	}
 
+	private static final char COMMA = ',';
 	/** The signs that end a word, which is then seldom cut short. */
 	private static final String ENDS = ".,;:!?…)»\"";
 

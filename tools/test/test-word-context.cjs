@@ -349,7 +349,7 @@ async function checkQuality(jvm) {
 				`${language}, signs on ${keyboard}`,
 				found,
 				floors[language].signs[keyboard],
-				(figure) => figure === 'repaired'
+				(figure) => figure.startsWith('repaired')
 			)
 		);
 	});
