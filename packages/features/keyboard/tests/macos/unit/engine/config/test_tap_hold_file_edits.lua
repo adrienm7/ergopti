@@ -23,7 +23,7 @@ end
 --- What a save publishes when `change` edits the document decoded from `source`.
 local function publish(File, source, change)
 	local document, shapes = TomlCodec.decode_with_shapes(source)
-	change(document)
+	change(document, shapes)
 	local file = File.read(document, shapes, "u.toml")
 	file.source_text = source
 	return File.encode(file, file.model)
@@ -95,12 +95,17 @@ local function nested_cases()
 	helpers.it("rewrites the file for a list of tables, however deep it is", function()
 		FileLog.with_file(function(File, lines)
 			local source = source_with(File, "[box]\none = 1\n\n[box.inner]\nleaf = 1\n")
-			local rows = { { x = 1 } }
+			-- An array is one by the codec's own record, not by its keys.
+			local function rows(shapes, first)
+				local list = { first or { x = 1 }, { x = 2 } }
+				shapes.arrays[list] = true
+				return list
+			end
 			for index, change in ipairs({
-				function(d) d.box.inner.rows = rows end,
-				function(d) d.box.fresh = { rows = rows } end,
-				function(d) d.box.fresh = { deep = { rows = rows } } end,
-				function(d) d.box.mixed = { 1, { x = 1 } } end,
+				function(d, shapes) d.box.inner.rows = rows(shapes) end,
+				function(d, shapes) d.box.fresh = { rows = rows(shapes) } end,
+				function(d, shapes) d.box.fresh = { deep = { rows = rows(shapes) } } end,
+				function(d, shapes) d.box.mixed = rows(shapes, 1) end,
 			}) do
 				local text = publish(File, source, change)
 				helpers.assert_nil(text:find("# top", 1, true), "change " .. index)
