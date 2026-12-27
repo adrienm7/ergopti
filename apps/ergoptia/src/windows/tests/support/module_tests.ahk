@@ -1574,6 +1574,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_restore_row.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions_custody.ahk"] := true
+		Names["unit/shortcuts/engine/test_selection_refused_inputs_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_send_input_actions.ahk"] := true
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
 		Names["unit/shortcuts/engine/test_speech_selection_outcomes.ahk"] := true
@@ -3295,6 +3296,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_restore_row.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions_custody.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_selection_refused_inputs_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_send_input_actions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_speech_selection_outcomes.ahk
