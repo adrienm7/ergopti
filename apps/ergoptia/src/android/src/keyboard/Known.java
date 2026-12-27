@@ -193,7 +193,7 @@ final class Known {
 		put(one(Dress.STYLES), "style");
 		put(one(KeyboardView.THIRDS), "third");
 		put(one(KeyboardView.WORD_SIGNS), "wordSign");
-		put(number(0, 3), "pickFilter");
+		put(number(0, 4), "pickFilter");
 		put(number(0, 1 + Scores.NAMES.length), "pickOrder");
 		put(number(Modifiers.HEIGHT_LEAST, Modifiers.HEIGHT_MOST), Modifiers.HEIGHT);
 		for (String screen : new String[] { Stand.NARROW, Stand.WIDE }) {

@@ -154,6 +154,33 @@ public class GapsTest extends Bench {
 		return n;
 	}
 
+	/** The boards of big keys have a filter of their own, and a picture that makes no line taller. */
+	@Test
+	public void bigBoardsAreDrawnInTheList() throws Exception {
+		Chooser c = open(SCREENS[1]);
+		int all = c.listed().size(),
+			line = KeptTest.list(c).getChildAt(0).getHeight();
+		ViewGroup first = (ViewGroup) parts(KeptTest.list(c).getChildAt(0)).get(0);
+		Assert.assertEquals("a usual layout has no picture", View.GONE, first.getChildAt(2).getVisibility());
+		named(c, "Filtrer : Toutes").performClick();
+		settled();
+		named(c, "Grandes touches, Peu de touches, bien plus grandes, et d’autres façons d’écrire").performClick();
+		settled();
+		Assert.assertTrue(c.listed().size() > 10 && c.listed().size() < all);
+		for (Store.Item t : c.listed()) Assert.assertTrue(t.id, t.id.startsWith(Big.NAMED));
+		Assert.assertTrue(pictures(c) >= 6);
+		Assert.assertEquals(line, KeptTest.list(c).getChildAt(0).getHeight());
+		shot(fr, "layouts_big");
+	}
+
+	private static int pictures(Chooser c) {
+		ListView list = KeptTest.list(c);
+		int n = 0;
+		for (int i = 0; i < list.getChildCount(); i++) for (View cell : parts(list.getChildAt(i)))
+			if (((ViewGroup) cell).getChildAt(2).getVisibility() == View.VISIBLE) n++;
+		return n;
+	}
+
 	/** Enough layouts are seen at once, on a list higher than the keys that leaves the top of the screen alone. */
 	@Test
 	public void manyLayoutsAreSeen() throws Exception {
