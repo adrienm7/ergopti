@@ -96,6 +96,30 @@ public class SignsTest extends Bench {
 		Assert.assertTrue(fr.getPaddingBottom() >= LINE);
 	}
 
+	private static WindowInsets bars(Insets bar) {
+		return new WindowInsets.Builder().setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(), bar).build();
+	}
+
+	/** Told of no bar although the screen has one, the keys keep its room at once: what comes late may never come. */
+	@Test
+	public void aBarAndroidDoesNotTellOfKeepsItsRoom() {
+		start(1080);
+		k.bars = bars(Insets.of(0, 0, 0, LINE));
+		k.onStartInputView(k.i, false);
+		Assert.assertTrue("nothing told yet", fr.getPaddingBottom() >= LINE);
+		adds();
+		tells();
+		tells(Insets.NONE, 0);
+		Assert.assertEquals("told of none", LINE, fr.getPaddingBottom());
+		// What it tells of counts before what the screen says.
+		k.bars = bars(Insets.of(0, 0, 0, 3 * LINE));
+		tells(Insets.of(0, 0, 0, LINE / 2), 0);
+		Assert.assertEquals(LINE / 2, fr.getPaddingBottom());
+		k.bars = null;
+		tells(Insets.NONE, 0);
+		Assert.assertEquals("a screen without a bar", 0, fr.getPaddingBottom());
+	}
+
 	/** Android 16 told of no bar to a window still upright, then nothing more: the keys ask again, but never while typing. */
 	@Test
 	public void theBarsAreAskedAgainAtEachSizeAndOpening() {

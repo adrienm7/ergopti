@@ -95,6 +95,13 @@ public abstract class Bench {
 			return f;
 		}
 
+		/** The bars of the screen; null for one without any. */
+		android.view.WindowInsets bars;
+
+		android.view.WindowInsets screen() {
+			return bars == null ? super.screen() : bars;
+		}
+
 		public EditorInfo getCurrentInputEditorInfo() {
 			return i;
 		}

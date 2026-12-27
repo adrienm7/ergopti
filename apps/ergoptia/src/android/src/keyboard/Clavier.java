@@ -272,11 +272,7 @@ public class Clavier
 	/** Leaves the keys above what Android draws, and takes its two signs into our bar, which makes the keyboard less high. */
 	@android.annotation.TargetApi(30)
 	private void around(android.view.WindowInsets w) {
-		// While the application comes back Android hides its bar for a moment, but the keys always end up beside it.
-		android.graphics.Insets bar = w.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars());
-		line = bar.bottom;
-		left = bar.left;
-		right = bar.right;
+		bars(w);
 		band = w.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
 		banded |= band > 0;
 		strip();
@@ -295,6 +291,21 @@ public class Clavier
 			right +
 			", " +
 			names(getWindow().getWindow().getDecorView());
+	}
+
+	/** While the application comes back Android hides its bar for a moment, but the keys always end up beside it. */
+	@android.annotation.TargetApi(30)
+	private void bars(android.view.WindowInsets w) {
+		android.graphics.Insets bar = w.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars());
+		line = bar.bottom;
+		left = bar.left;
+		right = bar.right;
+	}
+
+	/** What Android draws on the whole screen, whatever it told our window. */
+	@android.annotation.TargetApi(30)
+	android.view.WindowInsets screen() {
+		return getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getWindowInsets();
 	}
 
 	/**
@@ -367,6 +378,8 @@ public class Clavier
 	 */
 	private void signs() {
 		if (Build.VERSION.SDK_INT < 30) return;
+		// Told of no bar, or of nothing yet: Android 16 may leave it at that, so the screen itself says whether there is one.
+		if (line + left + right == 0) bars(screen());
 		drawn = band(getWindow().getWindow().getDecorView());
 		if (banded || drawn != null || view.signs) takeSigns();
 		place();
