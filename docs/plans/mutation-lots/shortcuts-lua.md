@@ -2,7 +2,7 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
-## State on 27 December, 02:46 UTC
+## State on 27 December, 04:53 UTC
 
 Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
 
@@ -24,8 +24,7 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | the files directly in `common/engine/`                | equivalents only                              |
 | the other `linux/` files                              | checked on the one-in-eight sample only       |
 
-- **Official figures** (full runs of `tools/mutation/run.cjs`, taken before the
-  last tests and equivalents; measure again to close a file):
+- **Official figures** (latest full run of each file):
 
 | File                                       | Mutants | Score    | Survived |
 | ------------------------------------------ | ------: | -------- | -------: |
@@ -65,14 +64,17 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | `common/keep_awake/presets.lua`            |     422 | 100.00 % |        0 |
 | `common/sequences/engine.lua`              |     380 | 96.05 %  |       15 |
 | `linux/scope.lua`                          |     864 | 81.37 %  |      161 |
+| `linux/tap_keys.lua`                       |     581 | 94.84 %  |       30 |
+| `linux/script_chords.lua`                  |     543 | 76.80 %  |      126 |
+| `linux/keyboard_shortcuts.lua`             |    1305 | 95.02 %  |       65 |
 
-- **Since those runs:** every survivor of the files above at 96 % or more, and of
-  `timed_pause_owner`, `keep_awake`, `personal_shortcuts`, `sequences/session`
-  and `slot_roles`, has a test or an entry in the `equivalents` of
-  `tools/mutation/modules/shortcuts-lua.mutation.json` (checked by hand runs).
-  `linux/scope.lua` (161 survivors) is under way. Not reported yet:
-  `auto_click_matcher`, `tap_keys`, `script_chords`, `keyboard_shortcuts`,
-  `manager`.
+- **Since those runs:** survivors of most files have a test or a reasoned entry in
+  the `equivalents` of `tools/mutation/modules/shortcuts-lua.mutation.json`
+  (checked by hand runs; measure again to close a file). Under way:
+  `script_chords`, `keyboard_shortcuts`, `tap_keys`. Not measured with their new
+  tests: `auto_click_matcher`, `manager`.
+- **Faster measuring:** preload `nearest-killers.cjs` of the `coordination`
+  branch: `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs …`.
 - **Fixed here, each with a test seen red:** a lone modifier tap ignored after a
   pause (`55741b5c`, Linux); keep-awake left off after a second pause during the
   cleanup of the first (`5864ad59`, Linux); a sequence scoped to one application
