@@ -84,6 +84,23 @@ _THHI_LoadsTheFile() {
 }
 Test("home row input: a wrong value of the file is told and left out (home-row-off)", _THHI_LoadsTheFile)
 
+; A user who never wrote tap_hold.toml has no home row, and nothing is wrong to tell.
+_THHI_NoFileIsNoFault() {
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try
+		Sections := HomeRowReadFile(A_Temp . "\ergopti_thhi_absent_" . A_ScriptHwnd . ".toml")
+	finally
+		LoggerClearTestSink()
+	AssertEqual(0, Sections.Count, "no file holds no home row table")
+	Told := ""
+	for Line in Lines
+		if InStr(Line, "Cannot read the home row")
+			Told := Line
+	AssertEqual("", Told, "a missing file is no file that cannot be read")
+}
+Test("home row input: a missing file is an empty home row, told as no fault (home-row-off)", _THHI_NoFileIsNoFault)
+
 
 
 
