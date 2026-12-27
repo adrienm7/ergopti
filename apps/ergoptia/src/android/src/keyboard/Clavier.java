@@ -1128,18 +1128,21 @@ public class Clavier
 	/** A longer selection is no word, and may be a whole page. */
 	private static final int CASED_MOST = 2000;
 
-	/** At the end of a word Shift waits for the next sign, often « ? » or « ! »: only a word around the cursor changes. */
+	/**
+	 * A tap only changes what is selected. In a word it is for the next key, « ? » at its end or Backspace that removes
+	 * what follows: Shift is held there.
+	 */
 	@Override
-	public boolean cased() {
+	public boolean cased(boolean held) {
 		if (secret || numbers || typing != null || !Store.prefs(this).getBoolean(CASES, true)) return false;
 		String b = before(),
 			a = following();
 		int left = b.length(),
 			right = 0;
 		if (!marked) {
+			if (!held) return false;
 			while (Words.letterBefore(b, left) < left) left = Words.letterBefore(b, left);
 			while (Words.letterAfter(a, right) > right) right = Words.letterAfter(a, right);
-			if (left == b.length() || right == 0) return false;
 		}
 		InputConnection c = getCurrentInputConnection();
 		android.view.inputmethod.ExtractedText t =
@@ -1147,7 +1150,7 @@ public class Clavier
 		if (t == null || t.text == null || t.selectionStart < 0 || t.selectionEnd < 0) return false;
 		int from = Math.min(t.selectionStart, t.selectionEnd) - (b.length() - left),
 			to = Math.max(t.selectionStart, t.selectionEnd) + right;
-		if (from < 0 || to > t.text.length() || to - from > CASED_MOST) return false;
+		if (from < 0 || from == to || to > t.text.length() || to - from > CASED_MOST) return false;
 		String was = t.text.toString().substring(from, to),
 			now = Words.recased(was);
 		if (now.equals(was)) return false;

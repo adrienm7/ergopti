@@ -23,7 +23,7 @@
 						"type": "switch",
 						"id": "shiftCase",
 						"label": "Majuscule change la casse du mot",
-						"help": "Curseur au milieu d’un mot, ou texte sélectionné : minuscules, initiale, capitales",
+						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
 						"default": true
 					}
 				]

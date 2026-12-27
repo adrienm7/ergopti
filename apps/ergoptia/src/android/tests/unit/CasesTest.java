@@ -5,7 +5,7 @@ import android.text.Selection;
 import org.junit.Assert;
 import org.junit.Test;
 
-/** Shift on a word around the cursor, or on what is selected, changes its case. */
+/** Shift held in a word, or tapped on what is selected, changes its case. */
 public class CasesTest extends Bench {
 
 	private void text(String t, int from, int to) {
@@ -22,18 +22,41 @@ public class CasesTest extends Bench {
 		k.onUpdateSelection(0, 0, Selection.getSelectionStart(k.f.e), Selection.getSelectionEnd(k.f.e), -1, -1);
 	}
 
+	/** Held until the long press. */
+	private void hold() throws Exception {
+		float[] p = at(Board.SHIFT, null);
+		ev(0, p[0], p[1]);
+		org.robolectric.shadows.ShadowLooper.idleMainLooper(
+			KeyboardView.HOLD_MS + 10,
+			java.util.concurrent.TimeUnit.MILLISECONDS
+		);
+		ev(1, p[0], p[1]);
+		lay();
+	}
+
 	@Test
-	public void theWordAroundTheCursorGoesThroughTheCases() throws Exception {
+	public void theWordAtTheCursorGoesThroughTheCases() throws Exception {
 		start(1080);
 		text("un été chaud", 4, 4);
 		for (String word : new String[] { "Été", "ÉTÉ", "été" }) {
-			shift();
+			hold();
 			eq("un " + word + " chaud");
 			Assert.assertEquals("the cursor stays in its word", 4, Selection.getSelectionEnd(k.f.e));
 			Assert.assertEquals("Shift does not wait for a letter too", 0, v.shift);
 		}
 		k.tool(0);
 		eq("un ÉTÉ chaud");
+		text("bonjour", 7, 7);
+		hold();
+		eq("Bonjour");
+		text("un mot", 3, 3);
+		hold();
+		eq("un Mot");
+		// Without a word there, a long press is an ordinary one.
+		text("un  mot", 3, 3);
+		hold();
+		eq("un  mot");
+		Assert.assertEquals(1, v.shift);
 	}
 
 	@Test
@@ -48,11 +71,11 @@ public class CasesTest extends Bench {
 		eq("dire à JEAN-PIERRE D’ABORD, puis");
 	}
 
-	/** At the end of a word, « ? » comes with Shift; before a word, a capital may be about to be written. */
+	/** In a word, a tap is for the next key: « ? » at its end, or Backspace, which then removes what follows. */
 	@Test
-	public void atTheEdgeOfAWordShiftIsShift() throws Exception {
+	public void aTapWaitsForTheNextKey() throws Exception {
 		start(1080);
-		for (int at : new int[] { 0, 2, 3, 6 }) {
+		for (int at : new int[] { 0, 2, 3, 4, 6 }) {
 			text("un mot", at, at);
 			shift();
 			eq("un mot");
@@ -66,22 +89,22 @@ public class CasesTest extends Bench {
 		start(1080);
 		Store.prefs(k).edit().putBoolean(Clavier.CASES, false).commit();
 		text("un mot", 4, 4);
-		shift();
+		hold();
 		eq("un mot");
 		Store.prefs(k).edit().putBoolean(Clavier.CASES, true).commit();
 		// A field that tells nothing of its text.
 		k.f.mute = true;
 		text("un mot", 4, 4);
-		shift();
+		hold();
 		eq("un mot");
 		k.f.mute = false;
 		field(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 		text("secret", 3, 3);
-		shift();
+		hold();
 		eq("secret");
 		field(InputType.TYPE_CLASS_TEXT);
 		text("12 34", 0, 5);
-		Assert.assertFalse("nothing there has a case", k.cased());
+		Assert.assertFalse("nothing there has a case", k.cased(false));
 	}
 
 	@Test

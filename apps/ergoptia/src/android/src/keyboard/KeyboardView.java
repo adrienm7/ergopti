@@ -114,8 +114,8 @@ final class KeyboardView extends View {
 		void clips();
 		void paste(String text);
 		void act(String action);
-		/** Shift was tapped: whether it changed the case of what is at the cursor, instead of waiting for a letter. */
-		boolean cased();
+		/** Shift was tapped, or held: whether it changed the case of a text, instead of waiting for a letter. */
+		boolean cased(boolean held);
 		/** Brings the keys back over a bar left alone. */
 		void raise();
 		/** A key was tapped in the preview. */
@@ -1909,6 +1909,16 @@ final class KeyboardView extends View {
 					}
 				}
 			);
+		} else if (kind == Board.SHIFT) {
+			f.hold = new Runnable() {
+				public void run() {
+					if (!host.cased(true)) return;
+					f.done = true;
+					buzz(HapticFeedbackConstants.LONG_PRESS);
+					invalidate();
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
 		} else if (kind == Board.CHAR || kind == Board.TEXT || kind == Board.GLOBE) {
 			f.hold = new Runnable() {
 				public void run() {
@@ -2165,7 +2175,7 @@ final class KeyboardView extends View {
 				host.value(Hotstrings.MAGIC);
 				break;
 			case Board.SHIFT:
-				if (shift == 0 && host.cased()) break;
+				if (shift == 0 && host.cased(false)) break;
 				shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0;
 				shiftAt = t;
 				byHand = shift > 0;

@@ -2368,7 +2368,7 @@ public final class Reglages
 	public void tool(int i) {}
 
 	@Override
-	public boolean cased() {
+	public boolean cased(boolean held) {
 		return false;
 	}
 
