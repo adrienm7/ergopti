@@ -98,7 +98,6 @@ CS_StripInlineComment(s) {
 }
 
 CS_CoerceValue(raw) {
-		raw := Trim(raw)
 		; Drop any inline comment first so `false # note` coerces to boolean false and
 		; `[ "a" ] # note` is still recognised as an array (the trailing comment would
 		; otherwise break the "]"-suffix check below and fall through to a bare string).
@@ -107,8 +106,6 @@ CS_CoerceValue(raw) {
 				return SubStr(raw, 2, StrLen(raw) - 2)
 		if SubStr(raw, 1, 1) == "{"
 				return TOML_ParseInlineTable(raw, CS_CoerceValue)
-		if (raw = "")
-				return ""
 		; Booleans.
 		if (StrLower(raw) = "true")
 				return true
@@ -121,8 +118,6 @@ CS_CoerceValue(raw) {
 		if (SubStr(raw, 1, 1) = "[" && SubStr(raw, -1) = "]") {
 				body := Trim(SubStr(raw, 2, StrLen(raw) - 2))
 				out := []
-				if (body = "")
-						return out
 				for Token in TOML_SplitArrayElements(body)
 						out.Push(CS_CoerceElement(Token))
 				return out
