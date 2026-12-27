@@ -43,6 +43,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
     branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
     notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
+  - From `shortcuts-lua` (done, 100 %), by reading only: the page script
+    `_shared/ui/shortcut_sequences_engine.js` still blocks a sequence over a longer one of another
+    application, and `auto_click_matcher.ahk` still ignores a target no scale can search without saying why.
   - [ ] **1. Bring the finished lots to `dev`**, a few at a time, the whole Windows suite included
         (`node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`). Shipped changes already read:
         `actions-macos-shortcuts` `4995a4386a` (the joined branch holds `0f1372a558`; 17 more false equivalents have their test
