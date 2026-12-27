@@ -98,30 +98,31 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 
 ## Progress
 
-Updated 27 December, 05:00 (Paris). Every test file is committed and passes under Wine. No file
+Updated 27 December, 06:15 (Paris). Every test file is committed and passes under Wine. No file
 has had the final run (`--check-equivalents`, no budget), so the scores below come from narrowed
-runs, some of them completed by hand. The configuration holds 210 equivalents from those runs; those of `config.ahk`
+runs, some of them completed by hand. The configuration holds 398 equivalents from those runs; those of `config.ahk`
 were read again by a second agent, by reading consumers and probing, without a mutation run.
 
-| File                                                       | State                                                                                  |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `virtual_desktops.ahk`                                     | 214 killed, 1 invalid, 3 equivalent, of 218                                            |
-| `window_cycle.ahk`                                         | 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289                     |
-| `gestures/ui/conflicts.ahk`                                | 176 killed, 21 equivalent                                                              |
-| `gestures/ui/menu/gestures.ahk`                            | 302 killed, 11 equivalent                                                              |
-| `raw_touchpad`, `touchpad_hid`, `_registry`                | 1364 of 1420 killed, the rest equivalent                                               |
-| `constants`, `terminal_chords`                             | all killed                                                                             |
-| `direction`, `incremental`, `incremental_tracker`, `click` | only equivalents left                                                                  |
-| `engine/init.ahk`                                          | done but line 382 (`WINEVENT_SKIPOWNTHREAD`), which Wine cannot observe                |
-| `engine/config.ahk`                                        | 91.2 % of 1749: 1559 killed, 152 survived (77 in the PowerShell worker), 22 not judged |
-| `adapters/screenshots.ahk`                                 | shards 1 and 2 of 6 measured (80 to 82 %, before later tests); 3 to 6 not measured     |
+| File                                                       | State                                                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `virtual_desktops.ahk`                                     | 214 killed, 1 invalid, 3 equivalent, of 218                                                   |
+| `window_cycle.ahk`                                         | 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289                            |
+| `gestures/ui/conflicts.ahk`                                | 176 killed, 21 equivalent                                                                     |
+| `gestures/ui/menu/gestures.ahk`                            | 302 killed, 11 equivalent                                                                     |
+| `raw_touchpad`, `touchpad_hid`, `_registry`                | 1364 of 1420 killed, the rest equivalent                                                      |
+| `constants`, `terminal_chords`                             | all killed                                                                                    |
+| `direction`, `incremental`, `incremental_tracker`, `click` | only equivalents left                                                                         |
+| `engine/init.ahk`                                          | done but line 382 (`WINEVENT_SKIPOWNTHREAD`), which Wine cannot observe                       |
+| `engine/config.ahk`                                        | 91.2 % of 1749: 1559 killed, 152 survived (77 in the PowerShell worker), 22 not judged        |
+| `adapters/screenshots.ahk`                                 | 1564 mutants: 1331 killed, 29 timeout, 13 invalid, 188 equivalent, 2 not judged within budget |
 
 Bug fixed: saving a region capture threw on the first clipboard poll (`ClipWait` mode 2), in
 `adapters/screenshots.ahk`, with a test seen red first.
 
-Still open for `screenshots.ahk`: the default keystroke of the clipboard mode has no test (`InputHook`
-does not see it under Wine). Task 2 asks that a direct path outside the screenshots folder be
-refused: the code has no such check and none was added.
+Still open for `screenshots.ahk`: the `--check-equivalents` run has covered shard 1 of 6 only; 17 of
+its equivalents rest on reading the uses, not on a try. The default keystroke of the clipboard mode has
+no test (`InputHook` does not see it under Wine). Task 2 asks that a direct path outside the
+screenshots folder be refused: the code has no such check and none was added.
 
 In `config.ahk`, the PowerShell restart worker (lines 1262-1307, 77 survivors) is not equivalent: it
 is only observed by running the script. To try on a real Windows: measure those lines there with
@@ -129,9 +130,8 @@ is only observed by running the script. To try on a real Windows: measure those 
 
 Before the final measure, merge `origin/dev` (`a8492b5ee3` or newer).
 
-Known fault of the tool: `included()` in `tools/mutation/ahk-runner.cjs` does not follow
-`#Include %A_ScriptDir%/…`, so a run whose log names tests failing without a mutant can report false
-survivors. Measure again once it is repaired.
+Every measure ran before the repair of the Windows runner (`tools/mutation/ahk-runner.cjs` of
+`9111a20c`): measure again with it.
 
 To resume: check out the branch, run `npm ci`, and measure with a copy of
 `tools/mutation/modules/gestures-windows.mutation.json` kept outside the checkout and narrowed to
