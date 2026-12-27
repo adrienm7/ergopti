@@ -94,7 +94,7 @@ final class Store {
 	static SharedPreferences prefs(Context c) {
 		Context app = c.getApplicationContext();
 		Settings now = settings;
-		if (now == null || app == null || now.app != app) settings = now = new Settings(
+		if (now == null || app == null || now.app.get() != app) settings = now = new Settings(
 			app,
 			c.getSharedPreferences("clavier", Context.MODE_PRIVATE)
 		);
@@ -103,11 +103,12 @@ final class Store {
 
 	private static final class Settings {
 
-		final Context app;
+		/** The application these are the settings of; another one, in a test, has its own. */
+		final java.lang.ref.WeakReference<Context> app;
 		final SharedPreferences file;
 
 		Settings(Context app, SharedPreferences file) {
-			this.app = app;
+			this.app = new java.lang.ref.WeakReference<Context>(app);
 			this.file = file;
 		}
 	}
