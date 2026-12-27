@@ -11,6 +11,8 @@
 local H = require("tests.helpers")
 local logged = require("tests.support.logger_capture")
 
+local Menu = require("tests.support.metrics.menu_world")
+
 local TYPING = "metrics.ui.metrics_typing.bridge"
 
 --- A keystats whose write is under way until `settle` runs.
@@ -176,5 +178,16 @@ H.describe("the statistics menu", function()
 			H.assert_true(ok, tostring(built))
 			H.assert_nil(built)
 		end
+	end)
+end)
+
+H.describe("statistics submenu over a figure without a reason", function()
+	H.it("asks for the reason instead of an empty line (menu-reason)", function()
+		local function unmeasured() return { measured = false } end
+		Menu.with({ keystats = { tap_click_availability = unmeasured } }, function(menu)
+			local ok, failure = pcall(menu.build)
+			H.assert_eq(ok, false)
+			H.assert_contains(tostring(failure), "an unmeasured metric names its reason")
+		end)
 	end)
 end)
