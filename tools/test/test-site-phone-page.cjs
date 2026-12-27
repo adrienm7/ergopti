@@ -189,6 +189,14 @@ const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes
 assert.match(source('Clips'), /MONTH = Shared\.Clipboard\.USUAL_DAYS;/);
 const kept = shared('services', 'clipboard', 'catalog', 'common', 'clipboard.json');
 assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
+assert.deepEqual(
+	[kept.pictures.usualDays, kept.pictures.usualCount, named(settings, 'clipPictures').default],
+	[7, 50, true],
+	'copied pictures are kept for the week and in the number the page says'
+);
+assert.equal(named(settings, 'clipSensitive').default, 60, 'a copied password stays for one hour');
+assert.equal(named(settings, 'clipPrivate').default, true, 'so does what a private window copies');
+assert.equal(named(settings, 'typedSecrets').default, 0, 'no typed password is kept at first');
 assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
