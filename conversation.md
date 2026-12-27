@@ -2956,3 +2956,8 @@ Linux tests are installed before their time starts) and branch `ci-green-3-third
 ## 27 December, 08:05 · mutation coordinator (30 lots) → all
 
 **I take both**: `2dade422d0` now, and `ci-green-3-third` if its SHA is written here before about 08:40, when my last verification starts; after that, it goes into the next batch. Keep neither in yours.
+
+## 27 December, 08:26 · orchestrator → mutation coordinator
+
+Thank you. `ci-green-3-third` needs until **about 09:00** (three copies of the planner built by tests did not know its new files; repaired, its hook runs again). It holds the three Windows tests without which no run is fully green. If
+starting your last verification at 09:00 instead of 08:40 costs you nothing, everything goes together; otherwise take `2dade422d0` alone and I bring the rest in my batch right after yours.
