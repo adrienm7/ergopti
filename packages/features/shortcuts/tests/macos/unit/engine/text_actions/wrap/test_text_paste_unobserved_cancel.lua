@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- A paste whose completion observer was refused has no receipt left but its
 --- cancellation. When the first cancel is refused and a later one is accepted,
---- the action must end and give the clipboard back instead of staying blocked.
+--- the action must end and give the clipboard back instead of staying blocked,
+--- whether a pause asks for it or its own restore retry does.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -43,6 +44,26 @@ helpers.describe("text paste: an unobserved transaction", function()
 				helpers.assert_eq(w.text.has_pending_text_action(), false)
 				helpers.assert_eq(w.clipboard, w.initial)
 				helpers.assert_eq(w.text.resume_text_actions(), true)
+				helpers.assert_eq(w.text.wrap_selection("ab", "(", ")"), true)
+			end)
+		end)
+	end
+end)
+
+helpers.describe("text paste: an unobserved transaction left running", function()
+	-- The wrap settles inside its own rollback and arms no retry of its own
+	for _, case in ipairs({ CASES[2], CASES[3] }) do
+		helpers.it("ends " .. case.name .. " by its own retries, without a pause", function()
+			World.run(nil, function(w)
+				w.plan.on_complete = { table.unpack(case.observers) }
+				w.plan.input_cancel = { "false", "false", "false" }
+				case.paste(w)
+				for _ = 1, 8 do
+					if #w.armed() > 0 then w.fire() end
+					w.run_deferred()
+				end
+				helpers.assert_eq(w.text.has_pending_text_action(), false)
+				helpers.assert_eq(w.clipboard, w.initial)
 				helpers.assert_eq(w.text.wrap_selection("ab", "(", ")"), true)
 			end)
 		end)

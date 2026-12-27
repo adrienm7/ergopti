@@ -325,6 +325,21 @@ local function clipboard_publication(owner, current, cached)
 	}
 end
 
+--- Cancels the owner's pending transaction. Without a completion observer an
+--- accepted cancel is its only terminal receipt; with one, handed-off batches
+--- stay owned until that observer proves the transaction terminal.
+--- @param owner table Text owner.
+--- @return boolean cancel_ok
+--- @return any answer
+local function cancel_synthetic(owner)
+	local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
+	if cancel_ok and cancelled == true and owner.synthetic_completion_registered ~= true then
+		owner.synthetic_pending = false
+		owner.synthetic_token = nil
+	end
+	return cancel_ok, cancelled
+end
+
 --- Restores an exact all-type snapshot. clearContents has no success return in
 --- Hammerspoon; a non-throw is its complete contract.
 --- @param owner table Text owner.
@@ -332,6 +347,11 @@ end
 --- @return any detail
 local function restore_text_clipboard(owner)
 	if owner.clipboard_owned ~= true then return true, nil end
+	-- No observer will report this paste: each restore attempt retries its only receipt
+	if (owner.kind == "transform" or owner.kind == "plain") and owner.synthetic_pending == true
+		and owner.synthetic_completion_registered ~= true then
+		cancel_synthetic(owner)
+	end
 	if (owner.kind == "transform" or owner.kind == "plain") and (owner.synthetic_pending == true
 		or (owner.transform_restore_after or 0) > TimerScheduler.awake_time()) then
 		return false, "native transform paste grace is pending"
@@ -390,21 +410,6 @@ maybe_release_text_owner = function(owner)
 	owner.released = true
 	if type(owner.on_release) == "function" then pcall(owner.on_release, owner) end
 	return true
-end
-
---- Cancels the owner's pending transaction. Without a completion observer an
---- accepted cancel is its only terminal receipt; with one, handed-off batches
---- stay owned until that observer proves the transaction terminal.
---- @param owner table Text owner.
---- @return boolean cancel_ok
---- @return any answer
-local function cancel_synthetic(owner)
-	local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
-	if cancel_ok and cancelled == true and owner.synthetic_completion_registered ~= true then
-		owner.synthetic_pending = false
-		owner.synthetic_token = nil
-	end
-	return cancel_ok, cancelled
 end
 
 --- Settles one fenced owner, retaining every refusal for an exact retry.
