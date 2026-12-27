@@ -26,6 +26,7 @@ global KL_TRANSFER_HEADER := "ergopti-transfer-v1"
 global KL_TRANSFER_EXTENSION := "metrics-transfer"
 global KL_TRANSFER_SALT_MARK := "Salted__"
 global KL_TRANSFER_SLICE_BYTES := 1048576
+global KL_TRANSFER_UNREADABLE_FOLDER := "unreadable-folder"
 global KL_BACKUP_STATE_FILE := "metrics_backup.json"
 global KL_BACKUP_INTERVAL_SECONDS := 86400
 global KL_BACKUP_RETRY_SECONDS := 3600

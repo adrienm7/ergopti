@@ -46,7 +46,7 @@ M.MAX_HEADER_BYTES = require("core.timing.engine.timings").count("limits", "tran
 M.PASSWORD_HEX_LENGTH = Data.password_hex_length
 
 --- Why a copy or a transfer that misses what the disk refused to list is refused.
-M.UNREADABLE_FOLDER = "unreadable-folder"
+M.UNREADABLE_FOLDER = Data.unreadable_folder
 
 --- Whether a folder name is one device's: a UUID, or an id Linux gave before the
 --- ledger existed. Nothing that could leave the folder passes.

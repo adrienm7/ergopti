@@ -49,6 +49,7 @@ const AHK_NAMES = {
 	KL_TRANSFER_EXTENSION: 'transfer.extension',
 	KL_TRANSFER_SALT_MARK: 'transfer.salt_mark',
 	KL_TRANSFER_SLICE_BYTES: 'transfer.slice_bytes',
+	KL_TRANSFER_UNREADABLE_FOLDER: 'transfer.unreadable_folder',
 	KL_BACKUP_STATE_FILE: 'backup.state_file',
 	KL_BACKUP_INTERVAL_SECONDS: 'backup.interval_seconds',
 	KL_BACKUP_RETRY_SECONDS: 'backup.retry_seconds',

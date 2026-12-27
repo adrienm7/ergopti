@@ -18,6 +18,7 @@
 #Requires AutoHotkey v2.0
 
 ; KL_TRANSFER_SLICE_BYTES: bytes read at a time, whole AES blocks.
+; KL_TRANSFER_UNREADABLE_FOLDER: why a listing that Windows refuses stops a copy.
 #Include ../../_generated/metrics_vault.ahk
 
 ; Opens a file to read its bytes.
@@ -126,7 +127,7 @@ _KL_TransferFiles_RequireListed(Folder) {
 	Search := DllCall("FindFirstFileW", "Str", Folder . "\*", "Ptr", Found, "Ptr")
 	if Search == -1 {
 		Refusal := OSError(A_LastError)
-		Refusal.Reason := "unreadable-folder"
+		Refusal.Reason := KL_TRANSFER_UNREADABLE_FOLDER
 		throw Refusal
 	}
 	DllCall("FindClose", "Ptr", Search)
