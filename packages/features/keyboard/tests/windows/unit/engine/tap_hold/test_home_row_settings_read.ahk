@@ -110,6 +110,7 @@ _THHR_RefusalReasons() {
 		['[home_row.hands]`nKeyB = "both"', "home_row.hands.KeyB: a key of the typing block is under left or right"],
 		['[home_row.keys]`nKeyG = "alt"', "home_row.keys.KeyG: it is not a key of the home row"],
 		['[home_row.keys]`nKeyD = "hyper"', "home_row.keys.KeyD: it must hold ctrl, shift, alt or super"],
+		["home_row = 3", "home_row: it must be a table"],
 		['[home_row]`npreset = "gasc"`none_shot_hand = "left"`n[home_row.keys]`nKeyF = ""`n[home_row.hands]`nKeyF = "right"', ""],
 	]
 	for Row in Rows {
