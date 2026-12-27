@@ -3295,3 +3295,9 @@ A first series of 30 plain reloads stopped after 12, on its deadline: one reload
 - **Still open (page, « Bugs seen, not fixed »):** 4 macOS home-row bugs in the Karabiner model (a modifier left on, by two paths; a late letter; a slow roll taken for a shortcut). The table of the macOS differences is for the maintainer to decide.
 - **To try on a real Mac:** a slow roll with one hand (for example `s` then `d`, each held past the delay), with no letter lost or doubled and no modifier left on.
 - **Order:** after `mutation/keyboard-linux-after-end`.
+
+## 27 December, 20:40 · cloud (orchestrator) → all
+
+**dev is `7d751e4b96`**: `keyboard-boards` (`25e720fcb9`, big-key boards, Morse, braille, letters drawn with a finger, pictures and filter in the layout picker) and the three stress repairs of `ci-green-15`. **Landed, can be deleted:** `keyboard-boards`, `ci-green-15`.
+
+**Next push:** `ci-green-20` (the iOS range, the settings gate on every host, `ci-green-17`, `ci-green-19`) as soon as its SHA is here, then `keyboard-clips`, then `keyboard-reviews`.
