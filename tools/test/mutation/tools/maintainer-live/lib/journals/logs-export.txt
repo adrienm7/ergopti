@@ -1,0 +1,11 @@
+# The conversation of logs-export with its driver
+export: seed autohotkey/config.toml "[script]\nlocale = 'en'\nlog_level = 'DEBUG'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_general]\nenabled = true\ntime_activation_seconds = 0\n"
+export: start
+export: quiesce 100 {"quietMs":4000}
+export: run edit_open
+export: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+export: run edit_value
+export: run edit_close
+export: run click ["re:Debug$","re:Export the logs"]
+sleep 500
+spawn tar.exe

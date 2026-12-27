@@ -74,6 +74,8 @@ function exportWorld(o = {}) {
 		spawn: (command, args, options, made) => {
 			if (command !== 'tar.exe') return undefined;
 			world.extracted = { args, options };
+			// tar extracts into a folder that exists.
+			if (!fs.existsSync(args[3])) return { status: 1, stderr: 'no folder' };
 			for (const [name, text] of Object.entries(o.files ?? GOOD)) {
 				const file = path.join(args[3], ...name.split('/'));
 				fs.mkdirSync(path.dirname(file), { recursive: true });
