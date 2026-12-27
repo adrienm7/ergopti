@@ -1836,6 +1836,269 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "A creation that throws leaves the function through the finally, and any other one assigns the variable, so its first value is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "if UserData[\"keys\"].Has(\"left_ctrl\") {",
+			"original": "UserData[\"keys\"].Has(\"left_ctrl\")",
+			"replacement": "(true)",
+			"reason": "Without the key, the arguments of the log line throw, inside its own try: nothing is logged either way (tried: a file without left_ctrl)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "InvalidKeys[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "InvalidKeys is used as a set: the loop below reads its keys only, never its values."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "LiteralKind := \"unknown\"",
+			"original": "\"unknown\"",
+			"replacement": "\"\"",
+			"reason": "The kind is only compared with the kind a known field expects, which is never empty there: a field without one has already been skipped. Neither string is a kind a field expects."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "InvalidKeys[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "InvalidKeys is used as a set: the loop below reads its keys only, never its values."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "if (Key == \"hold_modifier\" and Value != \"\" and _TapHoldHoldModifierIsMacOnly(Value)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The test after it is false for an empty value too: _TapHoldHoldModifierIsMacOnly needs an unknown modifier, and \"\" has none (tried: hold_modifier = \"\")."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "if !(Raw is Map) || !Raw.Has(Parts[Record.Path.Length + A_Index])",
+			"original": "!(Raw is Map) || !Raw.Has(Parts[Record.Path.Length + A_Index])",
+			"replacement": "(false)",
+			"reason": "Without the member, reading Raw[...] throws, and the catch answers false like the guard (tried: a field absent from an inline table)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "if !(Raw is Map) || !Raw.Has(Parts[Record.Path.Length + A_Index])",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without the member, reading Raw[...] throws, and the catch answers false like the guard (tried: a field absent from an inline table)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "if !(Raw is String)",
+			"original": "!(Raw is String)",
+			"replacement": "(false)",
+			"reason": "Trim of a Map throws, and the catch answers false like the guard (tried: a field that is itself an inline table)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "while (InStr(Normalized, \"++\") > 0)",
+			"original": "(InStr(Normalized, \"++\") > 0)",
+			"replacement": "(false)",
+			"reason": "The empty tokens a double + leaves are skipped below (Lower == \"\"): collapsing them changes no part (tried: ctrl++shift and +ctrl+)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "while (InStr(Normalized, \"++\") > 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The empty tokens a double + leaves are skipped below (Lower == \"\"): collapsing them changes no part (tried: ctrl++shift and +ctrl+)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "for _, Token in StrSplit(Trim(Normalized, \"+\"), \"+\") {",
+			"original": "\"+\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Outer + signs only leave empty tokens, which are skipped below (Lower == \"\"): trimming them changes no part (tried: +ctrl+)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Told[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Told is used as a set: only Has is asked, never the value."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Told[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Told is used as a set: only Has is asked, never the value."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Told[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Told is used as a set: only Has is asked, never the value."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Resolved.Push(_TapHoldOwnSideModifier(Part[2] ? \"\" : FieldLabel, Part[1]))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The argument is only looked up in the keys that hold their own side, right_ctrl and right_shift: neither string is one, so the left key answers (tried: lctrl on right_ctrl)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Order := Spec.Has(\"modifiers\") ? Spec[\"modifiers\"].Get(\"order\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The value is only asked whether it is an Array: neither string is one, so the missing order is told and no name is read (tried: no section, and a section without order)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Order := Spec.Has(\"modifiers\") ? Spec[\"modifiers\"].Get(\"order\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The value is only asked whether it is an Array: neither string is one, so the missing order is told and no name is read (tried: no section, and a section without order)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Modifiers := (Picker is Map) ? Picker.Get(\"modifiers\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The value is only asked whether it is an Array: neither string is one, so the missing list is told and no name is read (tried: no section, and a section without modifiers)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Modifiers := (Picker is Map) ? Picker.Get(\"modifiers\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The value is only asked whether it is an Array: neither string is one, so the missing list is told and no name is read (tried: no section, and a section without modifiers)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Offered[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Offered is used as a set: only Has is asked, never the value."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "static MacOnly := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The static is only asked IsObject, which is false for 0 and for 1: the set is read at the first question either way."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Early := Map(), Last := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Last only differs when no count is above 1. The next count then has no action, and \"\" supersedes nothing, so the single tap is never early (tried: a single Copy)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Superseders := TAPHOLD_DANCE[\"superseded_by\"].Get(ActionId, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so an action nothing supersedes is never early (tried: Paste)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Superseded := Superseders.Has(Taps.Get(Later, \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither string is an action of the superseding set, whose members are action ids: a count without an action never supersedes (tried: Copy, nothing, Cut)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Table := (Root is Map) ? Root.Get(\"retired_delays\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is refused with the same message (tried: no tap_hold, tap_hold = 3, no retired_delays)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Table := (Root is Map) ? Root.Get(\"retired_delays\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is refused with the same message (tried: no tap_hold, tap_hold = 3, no retired_delays)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "global TAPHOLD_MAX_ACTIVATION_SECONDS := 10",
+			"original": "10",
+			"replacement": "11",
+			"reason": "TapHoldsLoadTimings overwrites it from the timing registry before anything reads it, in the driver's boot and in run_all.ahk alike: no code runs with the declared value."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "global _TapHoldOneShotCache := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The cache is only asked whether it is a Map: both strings mean that the file has not been read yet."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Table := Picker.Has(Name) ? Picker[Name] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is told and its aliases stay empty (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Positions := Spec.Get(\"thumb_positions\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is told and no position is read (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Section := Sections.Get(\"tap_dance\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is refused by TapDanceDeriveSpec with the same message (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Section[\"superseded_by\"] := Sections.Get(\"tap_dance.superseded_by\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so the missing table is refused by TapDanceDeriveSpec with the same message (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Maximum := Section.Get(\"max_tap_count\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is an Integer: neither string is one, so a missing maximum is refused with the same message (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "KeyIds := Section.Get(Name . \"_keys\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is an Array: neither string is one, so a missing list is refused with the same message (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Superseded := Section.Get(\"superseded_by\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a Map: neither string is one, so a missing table is refused with the same message (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/loader.ahk",
+			"source": "Template := Section.Get(Kind . \"_field\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither string matches the field pattern, which must end in {n}: a missing field is refused with the same message (tried)."
 		}
 	]
 }
