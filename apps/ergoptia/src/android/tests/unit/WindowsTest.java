@@ -51,6 +51,39 @@ public class WindowsTest extends Options {
 		settle(a);
 	}
 
+	/** The list of layouts of the settings closes on the layout touched, which the keyboard then uses. */
+	@Test
+	public void layoutOfTheSettings() throws Exception {
+		open(1170);
+		a = page();
+		a.list();
+		settle(a);
+		android.app.AlertDialog d = dialog();
+		Chooser c = chooser(d.getWindow().getDecorView());
+		EditText search = KeptTest.edit(c);
+		search.setText("bépo");
+		settle(a);
+		Store.Item wanted = c.listed().get(0);
+		c.measure(
+			View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(1500, View.MeasureSpec.EXACTLY)
+		);
+		c.layout(0, 0, 1170, 1500);
+		((ViewGroup) KeptTest.list(c).getChildAt(0)).getChildAt(0).performClick();
+		settle(a);
+		Assert.assertFalse("the list closed", d.isShowing());
+		Assert.assertEquals(wanted.id, p.getString("layout", ""));
+	}
+
+	private static Chooser chooser(View w) {
+		if (w instanceof Chooser) return (Chooser) w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			Chooser c = chooser(((ViewGroup) w).getChildAt(i));
+			if (c != null) return c;
+		}
+		return null;
+	}
+
 	static final int YES = DialogInterface.BUTTON_POSITIVE,
 		NO = DialogInterface.BUTTON_NEGATIVE,
 		OTHER = DialogInterface.BUTTON_NEUTRAL;
