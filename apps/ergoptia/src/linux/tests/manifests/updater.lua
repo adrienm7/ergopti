@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.check.test_review_manager_owners",
+	"tests.unit.updater.engine.check.test_review_manager_ports",
 	"tests.unit.updater.engine.install.test_tar_feeder_reentrancy",
 	"tests.unit.updater.engine.installer.test_install_port_edges",
 	"tests.unit.updater.engine.installer.test_install_owned_signals",
