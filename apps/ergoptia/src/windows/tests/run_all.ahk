@@ -2597,6 +2597,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/tooltip/test_bubble_edges_steps.ahk
 #Include unit/core/ui/tooltip/test_prediction_lines_steps.ahk
 #Include unit/core/ui/tooltip/test_render_answers_at_the_edges.ahk
+#Include unit/core/ui/tooltip/test_request_answers_at_the_edges.ahk
 #Include unit/core/ui/tooltip/test_tooltip_position_steps.ahk
 #Include unit/core/ui/webview/page_hosting/test_page_host_steps.ahk
 #Include unit/core/ui/windows/steps/test_native_dialogs_steps.ahk
