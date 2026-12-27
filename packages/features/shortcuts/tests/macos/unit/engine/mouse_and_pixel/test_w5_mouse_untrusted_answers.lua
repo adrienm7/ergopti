@@ -117,8 +117,11 @@ helpers.describe("spotlight raised values are not answers", function()
 		{ name = "a screen query raising a screen", setup = function(fx)
 			fx.on_current_screen = function() error({ id = function() return 7 end }) end
 		end },
+		-- An opaque identity object reaches the caller unchanged when raised.
 		{ name = "a screen identity raising a known identity", setup = function(fx)
-			fx.current = { id = function() error(7) end }
+			local identity = {}
+			fx.screens[1].id = function() return identity end
+			fx.current = { id = function() error(identity) end }
 		end },
 	}) do
 		helpers.it("crosses every screen after " .. case.name, function()
