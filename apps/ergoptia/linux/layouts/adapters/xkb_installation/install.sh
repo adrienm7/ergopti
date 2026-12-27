@@ -429,6 +429,15 @@ has_legacy_installation() {
     return "$found"
 }
 
+# Tells whether find lists at least one path. Never through `| grep -q .`: grep
+# leaves at the first line, and a find with a second line to write then dies of
+# SIGPIPE, which pipefail reports as « nothing found ». Alpine's C library writes
+# the first line alone, so its users met it.
+# @param $@ The arguments of find, without -print.
+finds_any() {
+    [ -n "$(find "$@" -print 2>/dev/null)" ]
+}
+
 has_clean_installation() {
     local extensions_root="$1"
     local system_root="$2"
@@ -441,15 +450,14 @@ has_clean_installation() {
     fi
     for component in symbols types; do
         if [ -d "$system_root/$component" ] \
-                && find "$system_root/$component" -maxdepth 1 \
-                    \( -type f -o -type l \) -iname '*ergopti*' -print 2>/dev/null \
-                    | grep -q .; then
+                && finds_any "$system_root/$component" -maxdepth 1 \
+                    \( -type f -o -type l \) -iname '*ergopti*'; then
             CLEAN_EVIDENCE="${CLEAN_EVIDENCE}${CLEAN_EVIDENCE:+, }$system_root/$component/*ergopti* (lien hérité)"
             found=0
         fi
     done
     if [ -f "$system_root/rules/evdev" ] \
-            && grep -i 'ergopti' "$system_root/rules/evdev" | grep -q '='; then
+            && grep -qiE 'ergopti.*=|=.*ergopti' "$system_root/rules/evdev"; then
         CLEAN_EVIDENCE="${CLEAN_EVIDENCE}${CLEAN_EVIDENCE:+, }$system_root/rules/evdev (règle héritée)"
         found=0
     fi
@@ -616,7 +624,7 @@ read_paths_env() {
 # @param $1 This script's folder.
 local_layouts_root() {
     local dir="$1"
-    if find "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+    if finds_any "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*'; then
         dirname "$dir"
         return 0
     fi
@@ -624,7 +632,7 @@ local_layouts_root() {
         dir=$(dirname "$dir")
     done
     [ -f "$dir/$PATHS_ENV_REL" ] && read_paths_env "$dir/$PATHS_ENV_REL" || return 0
-    if find "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+    if finds_any "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*'; then
         printf '%s' "$dir/$TARGET_DIR"
     fi
 }
