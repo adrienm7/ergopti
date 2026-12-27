@@ -86,9 +86,6 @@ final class PhysicalPage {
 				)
 			);
 		}
-		ui.note(
-			"Android garde pour lui les raccourcis du système, comme Alt et Tab : une touche maintenue ne les fait pas. Verr. Maj allume encore son voyant."
-		);
 	}
 
 	/** The layer of navigation, whose many keys stand in a window of their own. */
