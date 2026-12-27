@@ -31,7 +31,7 @@ public final class WordService {
 	private let drawing: Drawn?
 	private let letters: Letters
 	private let user: UserWords
-	private let elisions: Set<Units>
+	private let signs: Context.Signs
 	private let strength: Strength
 	private let writesFrench: Bool
 	/// The letters just typed on the keys, and where each finger fell.
@@ -60,7 +60,7 @@ public final class WordService {
 		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
 		try user.load(lines.filter { !$0.hasPrefix(WordService.partedMark) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
-		elisions = try offered.reduce(into: []) { try $0.formUnion(rules.elisions($1)) }
+		signs = try rules.signs(offered)
 		engine = try WordEngine(
 			letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
 			neighbours: KeyNeighbours([]), user: user)
@@ -76,7 +76,7 @@ public final class WordService {
 	public func place(_ keys: [KeyNeighbours.Key]) { engine.neighbours = KeyNeighbours(keys) }
 
 	private func context(_ before: String) -> Context {
-		Context(before: WordService.apart(before), elisions: elisions, letters: letters)
+		Context(before: WordService.apart(before), signs: signs, letters: letters)
 	}
 
 	private static func units(_ text: some StringProtocol) -> Units { Units(text.utf16) }

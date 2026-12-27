@@ -70,7 +70,7 @@ final class Replay {
 			user: user
 		)
 		let first = String(f[1].split(separator: ",")[0])
-		let context = Context(before: f[5], elisions: try rules.elisions(first), letters: letters)
+		let context = Context(before: f[5], signs: try rules.signs([first]), letters: letters)
 		let strength = Strength(rawValue: f[4])!
 		switch f[0] {
 		case "correct", "mend", "join":
@@ -112,7 +112,7 @@ final class Replay {
 		case "keyboard": keyboards[f[1]] = Replay.keyboard(f[2])
 		case "forget-all": user = try UserWords(letters, rules)
 		case "learn":
-			user.learn(Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters), Replay.units(f[3]))
+			user.learn(Context(before: f[2], signs: try rules.signs([f[1]]), letters: letters), Replay.units(f[3]))
 		case "keep": user.keep(Replay.units(f[1]))
 		case "forget": user.forget(Replay.units(f[1]))
 		case "reload":
@@ -121,7 +121,7 @@ final class Replay {
 			try user.load(saved)
 		case "words": return user.all().joined(separator: "|")
 		case "context":
-			let read = Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters)
+			let read = Context(before: f[2], signs: try rules.signs([f[1]]), letters: letters)
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
 		case "each": return visited(languages[f[1]]!, f[2].split(separator: ",").map(String.init))
 		case "min-times": user.setMinTimes(Int(f[1])!)

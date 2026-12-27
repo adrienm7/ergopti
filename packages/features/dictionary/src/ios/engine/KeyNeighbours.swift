@@ -59,8 +59,8 @@ public struct KeyNeighbours: Sendable {
 	private static let slack: Float = 0.25
 	private static let space: UInt16 = 0x20
 
-	/// What the keys beside each one type alone, but for the space bar.
-	private var beside: [UInt16: Set<UInt16>] = [:]
+	/// What the keys beside each one type alone, but for the space bar, in the order they are drawn.
+	private var beside: [UInt16: Units] = [:]
 	/// The character a key types alone, for each one it types with Shift.
 	private var alone: [UInt16: UInt16] = [:]
 	private static let straightApostrophe: UInt16 = 0x27
@@ -73,7 +73,7 @@ public struct KeyNeighbours: Sendable {
 			if a.letter == KeyNeighbours.straightApostrophe { alone[Letters.apostrophe] = a.letter }
 			for other in a.others { alone[other] = a.letter }
 			for (j, b) in drawn.enumerated() where i != j && b.letter != KeyNeighbours.space && a.touches(b) {
-				beside[a.letter, default: []].insert(b.letter)
+				beside[a.letter, default: []].append(b.letter)
 			}
 		}
 	}
@@ -87,7 +87,7 @@ public struct KeyNeighbours: Sendable {
 	func plain(_ typed: UInt16) -> UInt16 { keys[typed] == nil ? alone[typed] ?? typed : typed }
 
 	/// What the keys beside the one of a character type alone.
-	func around(_ typed: UInt16) -> Set<UInt16> { beside[plain(typed)] ?? [] }
+	func around(_ typed: UInt16) -> Units { beside[plain(typed)] ?? [] }
 
 	/// Whether a lower-case letter is on a key beside the space bar.
 	public func besideSpace(_ letter: UInt16) -> Bool {
