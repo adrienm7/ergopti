@@ -680,6 +680,7 @@ public class Clavier
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
 		view.field(FieldKeys.of(a));
+		view.enter(EnterKey.of(a, Store.prefs(this)));
 		numbers = Pad.of(a.inputType) != null;
 		drawable();
 		others = null;

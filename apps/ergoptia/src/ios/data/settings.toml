@@ -161,6 +161,8 @@ gifSafe = "see gifs"
 [skipped.later]
 # Possible, and not written yet.
 starSpace = "the space after what the star wrote"
+enterSign = "iOS names the action on its own key"
+enterHold = "a long press on Enter"
 fieldKeys = "the keys of a site or of an address"
 backSpeed = "the speed of a held Backspace"
 backWords = "Backspace held that goes on by words"

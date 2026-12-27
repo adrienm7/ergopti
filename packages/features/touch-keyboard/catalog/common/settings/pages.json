@@ -149,6 +149,25 @@
 				]
 			},
 			{
+				"title": "Touche Entrée",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "enterSign",
+						"label": "Montrer ce qu’elle fait",
+						"help": "Envoyer, rechercher, champ suivant…",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "enterHold",
+						"label": "Appui long pour aller à la ligne",
+						"help": "Là où Entrée envoie le message",
+						"default": true
+					}
+				]
+			},
+			{
 				"title": "Champs d’adresse",
 				"rows": [
 					{

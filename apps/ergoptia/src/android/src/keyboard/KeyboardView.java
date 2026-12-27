@@ -530,6 +530,17 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		if (k.kind == Board.ENTER && enter.lines) key.more.add(
+			new Spoken.Part(
+				"Aller à la ligne",
+				key.place,
+				new Runnable() {
+					public void run() {
+						host.act("newline");
+					}
+				}
+			)
+		);
 		if (k.kind == Board.SHIFT) key.hold = new Runnable() {
 			public void run() {
 				host.cased(true);
@@ -678,6 +689,7 @@ final class KeyboardView extends View {
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
 		if (other != null) return Gestes.name(other);
+		if (k.kind == Board.ENTER) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		return hidden() ? HIDDEN : named(value(k, level()));
 	}
@@ -829,6 +841,14 @@ final class KeyboardView extends View {
 		lettered = false;
 		order = pad == null ? null : Pad.order(prefs(), pad);
 		stale |= pad != null || padded;
+	}
+
+	/** What Enter does in this field. */
+	private EnterKey enter = EnterKey.LINE;
+
+	void enter(EnterKey key) {
+		stale |= !key.icon.equals(enter.icon);
+		enter = key;
 	}
 
 	/** What the field asks for beside Space, or null. */
@@ -1397,7 +1417,13 @@ final class KeyboardView extends View {
 			text(c, Modifiers.label(k.kind), x, y, Modifiers.size(p, 14 * dp * scale, room), room, ink, false);
 		} else Icons.draw(
 			c,
-			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
+			k.kind == Board.ALT
+				? thirdIcon()
+				: kind < 0
+					? Layers.icon(other)
+					: kind == Board.ENTER && other == null
+						? enter.icon
+						: icon(kind),
 			x,
 			y,
 			Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
@@ -2221,6 +2247,15 @@ final class KeyboardView extends View {
 					f.done = true;
 					buzz(HapticFeedbackConstants.LONG_PRESS);
 					invalidate();
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
+		} else if (kind == Board.ENTER && enter.lines) {
+			f.hold = new Runnable() {
+				public void run() {
+					f.done = true;
+					buzz(HapticFeedbackConstants.LONG_PRESS);
+					host.act("newline");
 				}
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));

@@ -21,6 +21,7 @@ has none.
   carried, and `FeelRows` tries both in the settings.
 - `FieldKeys`: « / », « @ » and « .com » beside Space where the field asks for them, and what a long press on a digit gives;
   `Palm`: what is no finger, from the size of the touch.
+- `EnterKey`: what Enter shows and says by the field, and its long press.
 - `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.
 - `Dictee`: the dictation with an engine of the phone; `Dictated` tells the signs and the orders said aloud (their names are
   `dictation.json` of the touch-keyboard package), `Speech` puts them in the field, `Offline` says what works without the network.
