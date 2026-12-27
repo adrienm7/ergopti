@@ -839,6 +839,256 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Generations are only compared for equality, so the step between two of them cannot matter."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "With one number and one other value, both branches start with left == right, which is false, and answer false. Tried: an array replaced by a number, a number by a table and back, a leaf removed."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The numerator only signs the infinity: this side is read for zeros alone, and 2 / 0.0 and 2 / -0.0 are the same infinities as 1 / 0.0 and 1 / -0.0. Tried: 0.0 changed to -0.0 and back, and a file of zeros saved unchanged."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The numerator only signs the infinity: this side is read for zeros alone, and 2 / 0.0 and 2 / -0.0 are the same infinities as 1 / 0.0 and 1 / -0.0. Tried: 0.0 changed to -0.0 and back, and a file of zeros saved unchanged."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(value) ~= \"table\" then return true end",
+			"original": "type(value) ~= \"table\"",
+			"replacement": "true",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(value) ~= \"table\" then return true end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "type(item) == \"table\"",
+			"replacement": "false",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for key in pairs(left or {}) do keys[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs visits a key whose value is false as one whose value is true; this table is only walked for its keys. Tried: leaves changed, added, removed and nested."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for key in pairs(right or {}) do keys[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs visits a key whose value is false as one whose value is true; this table is only walked for its keys. Tried: leaves changed, added, removed and nested."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil then return false end",
+			"original": "section == nil",
+			"replacement": "false",
+			"reason": "The delete operation then carries no section, plan_operations refuses it as invalid, and the file is rewritten with its warning all the same. Tried: a leaf before any table removed, and changed with another leaf."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil or not settable(n) then return false end",
+			"original": "section == nil or not settable(n)",
+			"replacement": "false",
+			"reason": "plan_operations refuses a set_if_absent with no section, or whose value holds a table, by the same rules; edited_source then returns nil and the file is rewritten with its warning all the same. Tried: a new leaf before any table, a list of tables at three depths, a list mixing a number and a table."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil or not settable(n) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "plan_operations refuses a set_if_absent with no section, or whose value holds a table, by the same rules; edited_source then returns nil and the file is rewritten with its warning all the same. Tried: a new leaf before any table, a list of tables at three depths, a list mixing a number and a table."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if not decoded_ok or type(old) ~= \"table\" then return nil end",
+			"original": "not decoded_ok or type(old) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The codec answers nil for a source it cannot parse and raises for none (4000 nested arrays tried), so old is nil; the planner reads the source with the same codec and refuses it, which gives nil too. Tried: a source that does not parse."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if not decoded_ok or type(old) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The codec answers nil for a source it cannot parse and raises for none (4000 nested arrays tried), so old is nil; the planner reads the source with the same codec and refuses it, which gives nil too. Tried: a source that does not parse."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\"",
+			"replacement": "false",
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "~=",
+			"replacement": "==",
+			"occurrence": 2,
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "\"current\"",
+			"replacement": "\"\"",
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if type(remove_owned) == \"function\" then pcall(remove_owned) end",
+			"original": "type(remove_owned) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of what is no function answers false and raises nothing: tried with a backup handle that comes without its remover.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if type(remove_owned) == \"function\" then pcall(remove_owned) end",
+			"original": "type(remove_owned) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of what is no function answers false and raises nothing: tried with a staging handle that comes without its remover.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and no layer is imported before the writer is started: tried with set_hold before init.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this read: tried with a layer hold over a malformed file.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if guard ~= nil and not current() then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this check; set_hold also gives no guard.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this change: tried with a layer hold over a newer file.",
+			"occurrence": 6
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if prepare and prepare() ~= true then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and this line is reached when the import itself gave none: tried with an import that is refused and one that raises.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return outcome, detail",
+			"original": "outcome, detail",
+			"replacement": "nil",
+			"reason": "The function is local and its three callers read no result: a refusal is raised before this line."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"original": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"replacement": "do end",
+			"reason": "render_scope, the only caller, has refused the same table with the same words before: tried with keys = 3 and keys = [1] in both modes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"original": "\"tap_hold.keys\"",
+			"replacement": "\"\"",
+			"reason": "render_scope, the only caller, has refused the same table with the same words before, so this check never speaks: tried with keys = 3 and keys = [1] in both modes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "for key_id in pairs(Engine.KEY_CODES) do owned[key_id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by pairs alone, which visits a key whether its value is true or false."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "for key_id in pairs(preset) do owned[key_id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by pairs alone, which visits a key whether its value is true or false."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "tap_hold = document.tap_hold",
+			"original": "tap_hold = document.tap_hold",
+			"replacement": "do end",
+			"reason": "The migration edits the table in place; when it removes it from the document it has emptied it first, so both give no key: tried with a file that holds an earlier build's delay alone."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if not _path then return false end",
+			"original": "not _path",
+			"replacement": "false",
+			"reason": "Without a path the read is refused, which answers false as well: tried before init and after the reset."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "_config_path = nil",
+			"original": "_config_path = nil",
+			"replacement": "do end",
+			"reason": "Every read of it comes after the check of _path, which the line above empties, and init sets both."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/loader.lua",
+			"source": "if with_shapes then",
+			"original": "with_shapes",
+			"replacement": "true",
+			"reason": "The receipt is only written while decoding, never read, so both calls give the same document, and the two callers without the flag drop the receipt: tried on the shipped defaults and on a config.toml with lists, numbers and tables."
 		}
 	]
 }

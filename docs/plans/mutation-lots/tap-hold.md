@@ -5,6 +5,34 @@ Lua of `packages/features/tap-hold/src` (`common`, `linux`, `macos`). Lanes
 `linux` and `macos`, configuration
 `tools/mutation/modules/tap-hold.mutation.json`.
 
+## The work of 27 December
+
+Branch `mutation/tap-hold-end`, 07:05 (Paris). It replaces the numbers below for the files it names. They come from quick
+loops that ran each mutant against the few tests aimed at the file; **the official run has not confirmed them yet**.
+
+| File (under `src/`)                                         | Open / mutants | Note                                                        |
+| ----------------------------------------------------------- | -------------: | ----------------------------------------------------------- |
+| `linux/engine/engine.lua`, lines 1-1099                     |      14 / 1128 | being replayed or written down as equivalent                |
+| `linux/engine/engine.lua`, the rest                         |      42 / 1039 | first full loop, replay under way                           |
+| `linux/engine/manager.lua`, lines 1-699                     |      under way | 13 open of the first 364 of 789; 41 older ones to replay    |
+| `linux/engine/manager.lua`, the rest                        |       21 / 831 | tests of the last ones under way                            |
+| `linux/engine/writer.lua`                                   |       0 / 1102 | 15 listed as equivalents                                    |
+| `linux/engine/loader.lua`                                   |        4 / 471 | tests under way                                             |
+| `linux/engine/dance_keys.lua`, `scope.lua`, `key_table.lua` |       0 / 1057 | the survivors listed before are killed or proven equivalent |
+| `macos/engine/file.lua`                                     |        3 / 417 | 18 listed as equivalents                                    |
+| `macos/engine/home_row_waiting.lua`                         |      under way | 293 mutants, its first measure                              |
+| `macos/engine/home_row_rules.lua`, `home_row_events.lua`    |   not measured | tests committed                                             |
+
+Bugs fixed, each in its own commit with a test seen red first:
+
+- Linux: a tap-hold file spelled inline was stamped as migrated with an earlier build's delay still in it.
+- Linux: a layer key did not repeat when another keyboard held the same key.
+- macOS: two letters of one hand rolled slowly lost the first. Fifteen such rolls joined the shared corpus, green on the
+  three systems; not tried on a real Mac. One case stays different there, with its `macos` answer.
+
+Bug proved, not fixed yet: each reload keeps about 170 KB, the retired pair source and configuration (`manager.lua`). Its
+fix rests on two others of the lot `keyboard-linux` (`2b1fae29df`): apply it once they are on `dev`.
+
 ## Command
 
 ```sh
