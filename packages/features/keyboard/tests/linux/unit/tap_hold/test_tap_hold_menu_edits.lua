@@ -87,7 +87,9 @@ helpers.describe("tap_hold (linux): a key's tap picker", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("tap_hold (linux): a tap picker that may not write", function()
 	helpers.it("writes nothing once the menu it belongs to is stale", function()
 		local stale = {
 			["the engine moved"] = function(world) world.manager.live = false end,
