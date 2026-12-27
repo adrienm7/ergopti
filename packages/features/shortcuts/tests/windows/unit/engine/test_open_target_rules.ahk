@@ -198,6 +198,18 @@ _OTRL_Variables() {
 }
 Test("copy_selected_path: a known variable is expanded and an unknown one stays written", _OTRL_Variables)
 
+; The lookup is the caller's: a selection with nothing to strip asks it once.
+_OTRL_OneReading() {
+	Asked := []
+	Lookup(Name) {
+		Asked.Push(Name)
+		return "value" . Asked.Length
+	}
+	AssertEqual("value1\x", OpenTarget_Classify("%A%\x", Lookup)["target"])
+	AssertEqual(1, Asked.Length)
+}
+Test("copy_selected_path: an unpunctuated selection is read once", _OTRL_OneReading)
+
 _OTRL_Drives() {
 	_OTRL_Check([
 		["C:", "path", "C:\"], ["c:\", "path", "c:\"], ["C:/", "path", "C:\"],

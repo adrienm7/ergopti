@@ -164,6 +164,12 @@ _OTRA_OwnAnswers() {
 }
 Test("copy_selected_path: each reading answers for itself", _OTRA_OwnAnswers)
 
+; A pattern's end also matches before a last line break: the address must not.
+_OTRA_LineBreak() {
+	_OTRA_NoAddress(["a@ex.org`r`n", "a@ex.org`n", "example.com`r`n", "a@ex.org "])
+}
+Test("copy_selected_path: a text holding a space or a line break is no address", _OTRA_LineBreak)
+
 ; The extensions a user's selection may end with: each names a file, never a site.
 _OTRA_Extensions() {
 	Extensions := "txt pdf doc docx xls xlsx ppt pptx odt ods odp rtf csv tsv md json toml yaml yml xml "
