@@ -41,7 +41,7 @@ final class ClipLimits {
 		if (days < 0) return Long.MIN_VALUE;
 		if (k.pinned) return Long.MAX_VALUE;
 		long end = days > 0 ? k.at + days * DAY : Long.MAX_VALUE;
-		if (k.sensitive) return sensitive == LIKE_OTHERS ? end : after(k, sensitive);
+		if (k.sensitive && sensitive != LIKE_OTHERS) return after(k, sensitive);
 		if (pictures > 0 && ClipPictures.is(k)) end = Math.min(end, k.at + pictures * DAY);
 		if (codes != LIKE_OTHERS && k.text.length() < CODE_LONGEST && k.kind() == ClipKind.CODE) end = Math.min(
 			end,

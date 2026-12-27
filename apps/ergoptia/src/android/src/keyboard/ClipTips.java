@@ -24,7 +24,7 @@ final class ClipTips {
 	static void add(List<Tip> l, SharedPreferences p, final Clips clips, To to) {
 		String copied = clips.fresh();
 		if (copied == null) {
-			picture(l, clips, to);
+			picture(l, p, clips, to);
 			return;
 		}
 		Clips.Clip k = clips.freshest();
@@ -63,11 +63,11 @@ final class ClipTips {
 	}
 
 	/** The picture just copied, where it can be written; elsewhere the paste of the application does as well. */
-	private static void picture(List<Tip> l, final Clips clips, final To to) {
+	private static void picture(List<Tip> l, SharedPreferences p, final Clips clips, final To to) {
 		final Clips.Clip k = clips.freshPicture();
-		if (k == null || !to.takes(k.mime)) return;
+		if (k == null || !to.takes(k.mime) || (k.sensitive && !p.getBoolean(SECRETS, true))) return;
 		l.add(
-			new Tip("", "Insérer l’image", clips.look()) {
+			new Tip("", "Insérer l’image", Clips.masked(p, k) ? null : clips.look()) {
 				public void run() {
 					clips.used();
 					to.picture(k);

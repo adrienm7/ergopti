@@ -1017,7 +1017,7 @@
 						"type": "switch",
 						"id": "clipPictures",
 						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone seulement, sauf celles signalées comme sensibles. Un appui les redonne à un champ qui prend les images",
+						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
 						"default": true,
 						"redraws": true
 					},
@@ -1101,8 +1101,8 @@
 						"type": "switch",
 						"id": "clipPrivate",
 						"label": "Garder aussi les fenêtres privées",
-						"help": "Ce qui est copié dans une fenêtre de navigation privée devient une copie sensible",
-						"default": false
+						"help": "Ce qui y est copié devient une copie sensible, chiffrée et gardée aussi longtemps",
+						"default": true
 					},
 					{
 						"type": "slot",

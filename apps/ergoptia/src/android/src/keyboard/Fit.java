@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -66,7 +67,8 @@ final class Fit {
 	}
 
 	private static File turned(Context c, File from, String mime) throws IOException {
-		Bitmap b = ClipPictures.small(from, SIDE);
+		boolean sealed = Sealed.is(from);
+		Bitmap b = sealed ? Sealed.small(Sealed.read(from), SIDE) : ClipPictures.small(from, SIDE);
 		if (b == null) throw new IOException("no picture");
 		boolean jpeg = mime.equals(JPEG);
 		if (jpeg && b.hasAlpha()) {
@@ -77,10 +79,19 @@ final class Fit {
 			on.drawBitmap(b, 0, 0, null);
 			b = full;
 		}
-		File to = Partage.fresh(c, jpeg ? "jpg" : "png");
+		String end = jpeg ? "jpg" : "png";
+		Bitmap.CompressFormat how = jpeg ? Bitmap.CompressFormat.JPEG : Bitmap.CompressFormat.PNG;
+		if (sealed) {
+			ByteArrayOutputStream clear = new ByteArrayOutputStream();
+			b.compress(how, QUALITY, clear);
+			File to = Partage.fresh(c, Sealed.GIVEN, end);
+			Sealed.write(to, clear.toByteArray());
+			return to;
+		}
+		File to = Partage.fresh(c, end);
 		OutputStream out = new FileOutputStream(to);
 		try {
-			b.compress(jpeg ? Bitmap.CompressFormat.JPEG : Bitmap.CompressFormat.PNG, QUALITY, out);
+			b.compress(how, QUALITY, out);
 		} finally {
 			out.close();
 		}

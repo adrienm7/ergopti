@@ -389,7 +389,6 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	/** What the copy holds, and its other form when it has trackers: each line shows what it pastes. */
 	private void parts(ClipMenu m, final Clips.Clip k, final View near) {
-		if (!k.picture.isEmpty()) return;
 		if (Clips.masked(Store.prefs(getContext()), k)) {
 			m.add(
 				Icons.SEARCH,
@@ -404,6 +403,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			);
 			return;
 		}
+		if (!k.picture.isEmpty()) return;
 		String clean = ClipLinks.clean(k.text);
 		boolean cleans = !given(k).equals(k.text);
 		if (!clean.equals(k.text)) m.line(
@@ -481,7 +481,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			}
 		);
-		if (!k.picture.isEmpty()) m.add(
+		// Those of « Mes images » are not encrypted.
+		if (!k.picture.isEmpty() && !k.sensitive) m.add(
 			Icons.PICTURE,
 			"Garder dans mes images",
 			false,

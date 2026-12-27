@@ -195,16 +195,17 @@ final class ClipCell extends LinearLayout {
 		ClipKind of = k.kind();
 		kind.show(k.sensitive ? Icons.LOCK : of.icon, !k.sensitive && of == ClipKind.COLOR ? ClipKind.color(k.text) : 0);
 		pin.show(k.pinned ? Icons.PIN : null, 0);
-		boolean seen = !k.picture.isEmpty();
+		boolean masked = Clips.masked(prefs, k),
+			seen = !k.picture.isEmpty() && !masked;
 		picture.setVisibility(seen ? VISIBLE : GONE);
-		picture.setImageBitmap(seen ? apps.picture(clips.thumbnail(k)) : null);
+		picture.setImageBitmap(null);
+		if (seen) drawn(k);
 		text.setVisibility(seen && style == CARDS ? GONE : VISIBLE);
 		String s = seen
 			? of.title
 			: k.text.length() > LONG
 				? Clips.brief(k.text)
 				: (clean ? ClipLinks.clean(k.text) : k.text).trim();
-		boolean masked = Clips.masked(prefs, k);
 		if (masked) s = Clips.seen(prefs, k);
 		if (s.length() > PREVIEW) s = s.substring(0, PREVIEW);
 		if (style == LINES) s = s.replaceAll("\\s+", " ");
@@ -225,6 +226,23 @@ final class ClipCell extends LinearLayout {
 				(k.group.isEmpty() ? "" : ", groupe " + k.group) +
 				(k.pinned ? ", épinglé" : "") +
 				(place > 0 ? ", choisi en position " + place : "")
+		);
+	}
+
+	private void drawn(final Clips.Clip k) {
+		java.io.File f = clips.thumbnail(k);
+		if (!Sealed.is(f)) {
+			picture.setImageBitmap(apps.picture(f));
+			return;
+		}
+		apps.picture(
+			f,
+			new ClipApps.Seen() {
+				public void picture(android.graphics.Bitmap b) {
+					// The cell may show another copy by then.
+					if (clip == k) picture.setImageBitmap(b);
+				}
+			}
 		);
 	}
 

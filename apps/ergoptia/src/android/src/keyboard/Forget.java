@@ -61,7 +61,12 @@ public final class Forget extends BroadcastReceiver {
 			new Runnable() {
 				public void run() {
 					Vault v = new Vault(c, vault);
-					v.write(left(c, vault, v.read()));
+					List<Clips.Clip> all = v.read(),
+						left = left(c, vault, all);
+					v.write(left);
+					all.removeAll(left);
+					// With the line of a picture go its files.
+					for (Clips.Clip k : all) if (!k.picture.isEmpty()) Clips.forget(c, k);
 					if (done != null) done.finish();
 				}
 			}

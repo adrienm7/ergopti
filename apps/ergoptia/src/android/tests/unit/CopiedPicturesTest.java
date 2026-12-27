@@ -169,6 +169,8 @@ public class CopiedPicturesTest extends Bench {
 	@Test
 	public void refused() throws Exception {
 		open(true);
+		// The sensitive ones have an encrypted place otherwise (SealedTest).
+		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).commit();
 		copy("a", "image/png", "no picture at all".getBytes());
 		copy("b", "image/png", new byte[0]);
 		copy("c", "application/pdf", png(1, 255));

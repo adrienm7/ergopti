@@ -44,6 +44,8 @@ has none.
 - `ClipLimits`: when each copy leaves. The copies marked as sensitive and those of a password field have a time of their own;
   they are written in a `Vault`, a file encrypted with a key of the Android Keystore, and `Forget` removes them on time
   through an alarm of Android, even when no keyboard opens. After a restart of the phone they go when the keyboard starts.
+- `Sealed`: the files of the pictures marked as sensitive, encrypted with the same key, 16 MB at most each. They are only in clear in
+  memory, and an application reads one through a pipe (`Partage`).
 - `Typed`: the passwords typed, off until asked for, offered again in the same application only; in a `Vault` too.
 - `ClipSafe`: the rows of the settings that tell the room the history takes and empty it.
 - `ClipFile`: the history on the disk. It is read while the keys are already there and written off the thread that draws,
