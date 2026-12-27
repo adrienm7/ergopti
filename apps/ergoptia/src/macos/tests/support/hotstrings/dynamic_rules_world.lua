@@ -33,7 +33,8 @@ local function recording_logger(world)
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
 		world.log[level] = {}
-		logger[level] = function(_, format, ...)
+		logger[level] = function(module, format, ...)
+			world.modules[module] = true
 			local lines = world.log[level]
 			lines[#lines + 1] = string.format(format, ...)
 		end
@@ -168,9 +169,10 @@ end
 --- Builds a world, runs the body with the engine loaded, then stops the engine
 --- and restores every module it replaced.
 --- @param body function (world, engine)
-function M.run(body)
+--- @param missing string[]|nil Optional collaborators whose require must fail.
+function M.run(body, missing)
 	local world = {
-		log = {}, calls = {}, locale = {}, disabled = {},
+		log = {}, calls = {}, locale = {}, disabled = {}, modules = {},
 		group_on = true, within_delay = true, inject_answer = true,
 		disable_answer = true, enable_answer = true, revoke = true,
 		language_runs = true, strokes_answer = true, stroke_answer = true,
@@ -180,7 +182,13 @@ function M.run(body)
 		for _, name in ipairs(OWNED) do package.loaded[name] = nil end
 		install_stubs(world)
 		local previous_hs = rawget(_G, "hs")
-		local engine = helpers.load_with_stubs(M.ENGINE)
+		for _, name in ipairs(missing or {}) do
+			package.loaded[name] = nil
+			package.preload[name] = function() error("absent", 0) end
+		end
+		local loaded, engine = pcall(helpers.load_with_stubs, M.ENGINE)
+		for _, name in ipairs(missing or {}) do package.preload[name] = nil end
+		assert(loaded, engine)
 		world.keymap = fake_keymap(world)
 		world.shared = require("hotstrings.engine.dynamic.core")
 		local ok, err = xpcall(body, debug.traceback, world, engine)
