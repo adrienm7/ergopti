@@ -40,7 +40,6 @@ session that writes the tests measures them too.
 | [web-dialogs](web-dialogs.md)                             | JavaScript                            |    20 |   8,567 |
 | [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
 | [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
-| [tools-build-node](tools-build-node.md)                   | node                                  |    67 |  14,913 |
 | [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
 | [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
@@ -140,8 +139,7 @@ Measure one file while the agents write the tests of another.
 ## Known faults of the tool
 
 - **Node lane: false survivors.** A test that reads a script and runs it with `vm`
-  never receives the mutant. `tools-build-node.md` gives the two lines that correct
-  it. The container of `tools-maintainer-mutation` commits them, with a test, before
+  never receives the mutant. The container of `tools-maintainer-mutation` commits them, with a test, before
   anything else; the coordinator brings that commit to `dev` first, and the other
   JavaScript lots measured with this lane wait for it.
 - Node then macOS lane in one run stops with `EISDIR coverage-<worker>`: run one lane
