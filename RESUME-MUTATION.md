@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 03:17 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:18 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -69,6 +69,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - « Purger »: Windows feature on GitHub (`metrics-windows-end` `324122e6c5`, with the list of trials for a real Windows); macOS push being redone; macOS measure running, Windows measure waits for the repair of `ahk-runner.cjs`.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
+- Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
 
 ## Branches
 
