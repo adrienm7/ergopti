@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Probe Of The Driver's Entry File
 ; DESCRIPTION:
-; Included by a wrapper before Ergoptia.ahk, in a child process of its own. It
+; Included by a wrapper before the entry file, in a child process of its own. It
 ; arms the hooks the startup smoke offers, records what the real boot left, and
 ; answers the calls that would end or relaunch the process. The environment says
 ; which boot is played and where the facts are written.

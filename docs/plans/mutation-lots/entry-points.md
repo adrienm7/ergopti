@@ -18,7 +18,7 @@ Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wi
 - In `menu_tap_holds.lua` of macOS the guardian, legacy rules, close-other-Karabiner and owned runtime rows have no
   new test.
 - `Ergoptia.ahk`: the compiled-only branches (about 88 mutants) and the code after the smoke exit (about 100) are out
-  of reach of a source run. Measure it alone against `tests/unit/core/lifecycle/engine/test_entry_boot*.ahk`, with
+  of reach of a source run. Measure it alone against `tests/unit/core/lifecycle/entry_boot/*.ahk`, with
   `--quick --mutant-budget=90`, in shards.
 - **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a launcher
   that is not running as « unknown »; the number row policy of Windows threw on a capture with no layout instead of
