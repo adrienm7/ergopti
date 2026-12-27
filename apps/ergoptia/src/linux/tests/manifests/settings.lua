@@ -134,4 +134,7 @@ return {
 	"tests.unit.settings.scope.test_script_scope_retry_mutation",
 	"tests.unit.settings.ui.test_log_tags_mutation",
 	"tests.unit.settings.ui.test_paths_bridge_stale_probe_mutation",
+	"tests.unit.settings.test_keys_spelling_mutation",
+	"tests.unit.settings.migration.test_legacy_folder_rows_mutation",
+	"tests.unit.settings.migration.test_outdated_scan_mutation",
 }
