@@ -840,6 +840,1002 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "the text only says that no list was found: any text is no Array, so the same refusal is raised and logged"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "for Name, Source in Map(\"taps\", Taps, \"holds\", Holds) {",
+			"original": "\"holds\"",
+			"replacement": "\"\"",
+			"reason": "The name is only compared with \"taps\": any other text files the action among the holds."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "At rest these fields are not read: Down writes Count, AtMs, DownAt and Alone before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "At rest these fields are not read: Down writes Count, AtMs, DownAt and Alone before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "At rest these fields are not read: Down writes Count, AtMs, DownAt and Alone before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "At rest these fields are not read: Down writes Count, AtMs, DownAt and Alone before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Counter := MultiTapCounter(Max(1, TermMs), MaxCount)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter's window matters only for a run still open, and Down ends the gap one ms after the term, before a wider window could add a tap."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "TapPlan(Count) => (Count > 1 && this.Taps.Has(Count)) ? [Count, 1] : [1, this.AtOnce ? 1 : Count]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For one tap both branches answer the single tap once: [1, 1]."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if this.Taps.Has(Later) || this.Holds.Has(Later)",
+			"original": "this.Taps.Has(Later) || this.Holds.Has(Later)",
+			"replacement": "(true)",
+			"reason": "Last is the highest count with an action, so every count below it has a later one: the loop always ends by finding it."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "At rest Count and AtMs are not read: Down writes both before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"idle\", this.Count := 0, this.AtMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "At rest Count and AtMs are not read: Down writes both before any other method uses them."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"spent\", this.AtMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AtMs is read by Deadline only while down or in a gap, and both write it on entry."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"holding\", this.AtMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AtMs is read by Deadline only while down or in a gap, and both write it on entry."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "this.Stage := \"fired\", this.AtMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AtMs is read by Deadline only while down or in a gap, and both write it on entry."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static State := Map(\"dances\", Map(), \"active\", \"\", \"timer\", 0, \"queue\", [], \"running\", false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Any value that is no timer handle means none: TimerCancel accepts a number and does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Modifiers := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Modifiers := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Modifiers := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Modifiers := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "\"left_alt\", true, \"win\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "\"left_alt\", true, \"win\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Keys := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Keys := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Keys := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "static Keys := Map(\"left_shift\", true, \"right_shift\", true, \"left_ctrl\", true, \"right_ctrl\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The map is a set: only Has is asked, the value of a key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": ". \"|\" . TapMinDurationMs() . \"|\" . TapHoldTapAction(TapHold, KeyId)",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The shortest tap is a whole number and no action id starts with a digit, so the two never read as another pair."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Sorted := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every modifier hold's identity gets the same text in front, and identities are only compared with each other."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Sorted .= (Sorted == \"\" ? \"\" : \"`n\") . Key",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The text only decides whether the first key follows a line break; every modifier hold has the same one, and Sort still orders the keys."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "return Map(\"mods\", Keys, \"id\", \"mods:\" . Sort(Sorted))",
+			"original": "\"mods:\"",
+			"replacement": "\"\"",
+			"reason": "An identity is only compared with others: layer: and action: identities keep their prefix, and no key name holds one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "return _TapDanceIsModifierKey(KeyId) ? _TapDanceModifierSpec([TapDanceNativeKeyName(KeyId)]) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The one caller asks IsObject of the answer, which is false for any text."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Taps := Map(1, true), Holds := Map(), TapSlots := Map(), HoldSlots := _TapDanceHoldSlots(TapHold, KeyId)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The machine never asks whether the single tap has an action: TapPlan asks from two taps, _MoreAfter from the second count."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "TapDanceIsAtOnce(KeyId), HeldAsModifier ? Round(TapHoldTapMaxMs(KeyId, Duration)) : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The shortest delay the settings accept is 1 ms, so a hold starts at 2 ms at the earliest and a window of 1 ms is always past."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "\"eager_down\", false, \"held\", \"\", \"touched\", false, \"lent\", 0)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A dance at rest judges a key used before its press as nothing, and that judgment, made before the press itself is read, clears the mark."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical with an empty argument is Critical(\"On\"), AutoHotkey's documented default."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical with an empty argument is Critical(\"On\"), AutoHotkey's documented default."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if (Decisions.Length == 0)",
+			"original": "(Decisions.Length == 0)",
+			"replacement": "(true)",
+			"reason": "With a decision, either a tap lets go of the modifier itself, first, or a hold already cleared eager_down: a second release does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Held := Map(\"mods\", \"\", \"layer\", false, \"owner\", TapHoldNewOwner())",
+			"original": "false",
+			"replacement": "true",
+			"reason": "DisableLayer refuses an owner that is not the layer's own, so a modifier hold marked as a layer releases nothing more."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "} else if Spec.Has(\"layer\") {",
+			"original": "Spec.Has(\"layer\")",
+			"replacement": "(true)",
+			"reason": "A hold is a modifier, a layer or an action, and actions never reach this function: what is no modifier is a layer."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if Held[\"layer\"]",
+			"original": "Held[\"layer\"]",
+			"replacement": "(true)",
+			"reason": "DisableLayer refuses an owner that is not the layer's own, so asking it after a modifier hold changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if !Dance[\"eager_down\"]",
+			"original": "!Dance[\"eager_down\"]",
+			"replacement": "(false)",
+			"reason": "A tap decision never comes while a hold is held without eager_down, so there is nothing left to release."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if (Dance != \"\" && !Dance[\"machine\"].Busy())",
+			"original": "(Dance != \"\" && !Dance[\"machine\"].Busy())",
+			"replacement": "(false)",
+			"reason": "A dance at rest left active answers every reader as none does: no deadline, not busy, and its events decide nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "State[\"active\"] := Dance := \"\"",
+			"original": "\"active\"",
+			"replacement": "\"\"",
+			"reason": "A dance at rest left active answers every reader as none does: no deadline, not busy, and its events decide nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if State[\"timer\"]",
+			"original": "State[\"timer\"]",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "TimerCancel accepts 0 and does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "State[\"timer\"] := 0",
+			"original": "State[\"timer\"] := 0",
+			"replacement": "",
+			"reason": "The timer has fired: arming the next one replaces the handle, and canceling a fired handle or a number does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "State[\"timer\"] := 0",
+			"original": "\"timer\"",
+			"replacement": "\"\"",
+			"reason": "The timer has fired: arming the next one replaces the handle, and canceling a fired handle or a number does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "State[\"timer\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The timer has fired: arming the next one replaces the handle, and canceling a fired handle or a number does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Held := Dances.Has(KeyId) ? Dances[KeyId][\"held\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next line asks whether it is a Map, which no text is."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "TapDanceOnActivity(KeyId := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with the key id of the dance, and no key is named so."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "TapDanceOnActivity(\"alt_gr\")",
+			"original": "\"alt_gr\"",
+			"replacement": "\"\"",
+			"reason": "The name is only compared with left_ctrl, the key of the dance: any other text is another key."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Dance[\"eager_down\"] := false, Dance[\"held\"] := \"\", Dance[\"touched\"] := false, Dance[\"lent\"] := 0",
+			"original": "\"touched\"",
+			"replacement": "\"\"",
+			"reason": "A dance at rest judges a key used before its press as nothing, and that judgment, made before the press itself is read, clears the mark."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "Dance[\"eager_down\"] := false, Dance[\"held\"] := \"\", Dance[\"touched\"] := false, Dance[\"lent\"] := 0",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A dance at rest judges a key used before its press as nothing, and that judgment, made before the press itself is read, clears the mark."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/tap_dance.ahk",
+			"source": "if State[\"timer\"]",
+			"original": "State[\"timer\"]",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "TimerCancel accepts 0 and does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Head := Document.Get(\"registry\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line only asks whether Head is a Map: 0 and 1 are both refused with the same message (tried: a registry without [registry])."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "if !(Head is Map) || !_TapHoldMigrationIsVersion(Head.Get(\"current_version\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent current_version gives a String either way, and _TapHoldMigrationIsVersion refuses every String (tried: the key left out)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "|| !_TapHoldMigrationIsVersion(Head.Get(\"unstamped_version\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent unstamped_version gives a String either way, and _TapHoldMigrationIsVersion refuses every String (tried: the key left out)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "if !(Step is Map) || !_TapHoldMigrationIsVersion(Step.Get(\"from\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent from gives a String either way, and _TapHoldMigrationIsVersion refuses every String (tried: the key left out)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "|| Step.Get(\"to\", \"\") != Step[\"from\"] + 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "from is a number there, so from + 1 differs from \"\" and from \"mutated\" alike: a step without to is refused either way (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Ops := Step.Get(\"ops\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next line only asks whether Ops is an Array: both strings are refused with the same message (tried: a step without ops)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "if !(Op is Map) || !(Op.Get(\"op\", \"\") == \"drop_retired_values\" || Op.Get(\"op\", \"\") == \"delete\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An absent op is compared with the two known names only: neither string is one of them, so the op is refused either way (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "if !(Op is Map) || !(Op.Get(\"op\", \"\") == \"drop_retired_values\" || Op.Get(\"op\", \"\") == \"delete\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An absent op is compared with the two known names only: neither string is one of them, so the op is refused either way (tried)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Node := Parent.Get(Name, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line only asks whether Node is a Map: 0 and 1 both end the walk, nothing else reads Node."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Entry := Section.Get(KeyId, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line only asks whether Entry is a Map: 0 and 1 both skip a key the file does not name (tried: retired keys absent from the file)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Drops.CaseSense := \"On\"",
+			"original": "Drops.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "An AutoHotkey v2 Map compares its keys with case by default: the line states the default of a Map created just above."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Drops[Topmost] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Drops is used as a set: only its keys are enumerated below, its values are never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "TapHoldMigrateFile(Path, Defaults, Stamp := \"\", BackupFn := 0, PublishFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: a migration without ports)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "TapHoldMigrateFile(Path, Defaults, Stamp := \"\", BackupFn := 0, PublishFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The port is only asked HasMethod(port, \"Call\"), which is false for 0 and for 1: the driver's own function runs either way (tried: a migration without ports)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "Result := Map(\"status\", \"failed\", \"from\", \"\", \"to\", \"\", \"backup\", \"\", \"detail\", \"\")",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Every path that returns Result assigns its status first (Refuse, absent, current, migrated), and an exception does not return it."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "static Registry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The cache is only asked whether it is a Map: 0 and 1 both mean that the registry has not been read yet."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/migration.ahk",
+			"source": "if (Version > Registry[\"current\"] || Version == Registry[\"current\"]) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The other half of the condition already accepts an equal version, so > and >= admit the same versions (tried: older, equal, newer)."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Keys := Catalog.Has(\"keys\") ? Catalog[\"keys\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is an Array, so a catalogue without keys takes the same refusal and logs the same line."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !InSection or (Line == \"\") or (SubStr(Line, 1, 1) == \"#\") {",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "No line that begins with the field name is blank or a comment, and the anchored pattern refuses those lines by itself, so this test changes no result."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !InSection or (Line == \"\") or (SubStr(Line, 1, 1) == \"#\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No line that begins with the field name is blank or a comment, and the anchored pattern refuses those lines by itself, so this test changes no result."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !InSection or (Line == \"\") or (SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "No line that begins with the field name is blank or a comment, and the anchored pattern refuses those lines by itself, so this test changes no result."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !InSection or (Line == \"\") or (SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "No line that begins with the field name is blank or a comment, and the anchored pattern refuses those lines by itself, so this test changes no result."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !InSection or (Line == \"\") or (SubStr(Line, 1, 1) == \"#\") {",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "No line that begins with the field name is blank or a comment, and the anchored pattern refuses those lines by itself, so this test changes no result."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (Opt[\"kind\"] == \"modifier\" and Opt[\"id\"] == HoldMod) {",
+			"original": "(Opt[\"kind\"] == \"modifier\" and Opt[\"id\"] == HoldMod)",
+			"replacement": "(false)",
+			"reason": "A modifier the loop does not return is named after it by the same call, _TH_HoldOptionLabel(HoldMod), so the label is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (Opt[\"kind\"] == \"modifier\" and Opt[\"id\"] == HoldMod) {",
+			"original": "\"modifier\"",
+			"replacement": "\"\"",
+			"reason": "A modifier the loop does not return is named after it by the same call, _TH_HoldOptionLabel(HoldMod), so the label is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (ActionId == \"\") {",
+			"original": "(ActionId == \"\")",
+			"replacement": "(false)",
+			"reason": "With an empty ActionId the last line compares the current action with that same empty text, which is the branch's own answer."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Seen := Map(\"none\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only a set: its reader asks Has(key) and never the value, so any value marks the key as seen."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only a set: its reader asks Has(key) and never the value, so any value marks the key as seen."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (IsHold && Value != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an empty value the choice it computes is never read, since the next test asks for a non-empty one; the text mutated names no hold, so it stays refused."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (Value != \"\" && !IsHoldChoice && !GestureActionIsAssignable(Value, true)) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This argument only admits the empty action, and the test is reached with a non-empty value alone."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "|| !Desired.Has(\"keys\") || !(Desired[\"keys\"] is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "When the first test is true, reading the missing part throws inside this try, whose catch answers false as the guard does."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Entry := Desired[\"keys\"].Get(Source[\"key\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is read only through « is Map », which 0 and 1 both fail, and not at all when the captured key had no entry."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Kinds.Get(Field, \"\") == \"boolean\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !(Source is Map) || !Source.Has(\"key\") || !(Source[\"key\"] == KeyId)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "When the first test is true, reading the missing part throws inside this try, whose catch answers false as the guard does."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "|| !Source.Has(\"published_context\") || !(Source[\"published_context\"] is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A receipt that is no Map is refused by the source check that follows, and a missing one throws inside this try; both answer false."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "AuthorizeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An Integer without a Call method is no adapter for HasMethod, so 0 and 1 both select the real operation."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "_TH_CleanupTapHoldStage(StagePath, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An Integer without a Call method is no adapter for HasMethod, so 0 and 1 both select the real operation."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Released := false",
+			"original": "Released := false",
+			"replacement": "",
+			"reason": "A release that throws leaves the function through the same finally, and any other one assigns the variable, so its first value is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Released := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A release that throws leaves the function through the same finally, and any other one assigns the variable, so its first value is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Result := false",
+			"original": "Result := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Typed := TapHoldFieldKinds().Get(Key, \"\") == \"boolean\" || Key == \"inherit_defaults\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Fields := Entries.Get(KeyId, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Dropped[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only a set: its reader asks Has(key) and never the value, so any value marks the key as seen."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Image := _TH_BuildSemanticImage(Path, Source[\"source_content\"], 1, Rows, Defaults, Drops)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The branch runs only for a present file, and this argument is read as a truth value: the answer that would carry the number is not used by this caller."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: a blank argument turns Critical on, so no thread can tell them apart."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: a blank argument turns Critical on, so no thread can tell them apart."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: a blank argument turns Critical on, so no thread can tell them apart."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: a blank argument turns Critical on, so no thread can tell them apart."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "static WriteSequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter only has to differ from one stage to the next, and it is raised before each use; its first number is not promised to anyone."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Written := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Authorized := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Replaced := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Deleted := false",
+			"original": "Deleted := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Deleted := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The value is always set again before it is read: the try assigns it, and its catch assigns false, so no failure leaves the first one."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Deleted := false",
+			"original": "Deleted := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The variable already holds false here: the assignment that threw never completed, so setting false again changes nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "DesiredTapHold := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The state owner asks only whether the desired map is a Map, so 0 and 1 both mean that the tap-holds stay as they are."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if this.mode == \"recommended\" {",
+			"original": "this.mode == \"recommended\"",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "For any other operation the preset's keys stay an empty map, so the loop this test guards has nothing to go through."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (Left is TOML_Bool) || (Right is TOML_Bool)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "With one Boolean alone the last line compares the two types, which differ, and answers false as this branch does."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_modifier\") && Keys[KeyId].Has(\"hold_layer\")",
+			"original": "Fields.Has(\"hold_modifier\") && Keys[KeyId].Has(\"hold_layer\")",
+			"replacement": "(false)",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_modifier\") && Keys[KeyId].Has(\"hold_layer\")",
+			"original": "\"hold_modifier\"",
+			"replacement": "\"\"",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_modifier\") && Keys[KeyId].Has(\"hold_layer\")",
+			"original": "\"hold_layer\"",
+			"replacement": "\"\"",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Keys[KeyId].Delete(\"hold_layer\")",
+			"original": "Keys[KeyId].Delete(\"hold_layer\")",
+			"replacement": "",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_layer\") && Keys[KeyId].Has(\"hold_modifier\")",
+			"original": "Fields.Has(\"hold_layer\") && Keys[KeyId].Has(\"hold_modifier\")",
+			"replacement": "(false)",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_layer\") && Keys[KeyId].Has(\"hold_modifier\")",
+			"original": "\"hold_layer\"",
+			"replacement": "\"\"",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if Fields.Has(\"hold_layer\") && Keys[KeyId].Has(\"hold_modifier\")",
+			"original": "\"hold_modifier\"",
+			"replacement": "\"\"",
+			"reason": "The preset never holds both kinds of hold: once the user's file adds the other kind, the key differs from the preset with or without the eviction, so the report is the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "if (Report.Get(KeyId, \"\") == \"customised\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with another word or type, and neither it nor its replacement passes, so an absent field answers the same."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Imported[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only a set: its reader asks Has(key) and never the value, so any value marks the key as seen."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "LayerIds[Found[1]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only a set: its reader asks Has(key) and never the value, so any value marks the key as seen."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Created := false",
+			"original": "Created := false",
+			"replacement": "",
+			"reason": "A creation that throws leaves the function through the finally, and any other one assigns the variable, so its first value is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/writer.ahk",
+			"source": "Created := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A creation that throws leaves the function through the finally, and any other one assigns the variable, so its first value is never read."
 		}
 	]
 }
