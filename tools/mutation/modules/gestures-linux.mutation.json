@@ -1384,49 +1384,10 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if not called then return false end",
-			"original": "not called",
-			"replacement": "false",
-			"reason": "a raising read leaves status nil, which differs from the source status, so false is returned either way"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
 			"source": "if retire_clicks then pcall(retire_clicks) end",
 			"original": "retire_clicks",
 			"replacement": "true",
 			"reason": "pcall of a nil retire_clicks fails silently"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
-			"original": "_gesture_click_fence == owner",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
-			"original": "_gesture_click_fence == owner",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
-			"original": "_gesture_click_fence == owner",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if _gesture_click_fence == owner then _gesture_click_fence = nil end",
-			"original": "_gesture_click_fence == owner",
-			"replacement": "true",
-			"occurrence": 4,
-			"reason": "the fence is always the owner's here: every other fence taker refuses while it is held"
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
