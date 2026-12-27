@@ -200,3 +200,18 @@ helpers.describe("keystats stops with a true account of its last write", functio
 		helpers.assert_eq(w.texts(), { "a" })
 	end)
 end)
+
+helpers.describe("keystats shows what it holds while its store is closed", function()
+	World.it("even beside a category file it cannot read", function(w)
+		w.type(APP, "ab")
+		with("metrics.engine.apps.category_file", { load = function() return nil, "damaged" end }, function()
+			local payload, reason = w.kl.get_dashboard_payload({ include_prefetch = false })
+			helpers.assert_eq({ payload, reason }, { nil, "app category file unavailable" })
+			require("metrics.engine.journal.sqlite_writer").is_available = function() return false end
+			payload = assert(w.kl.get_dashboard_payload({ include_prefetch = false }))
+			helpers.assert_eq(payload.metrics_manifest["2026-03-10"][APP].chars, 2)
+			helpers.assert_eq(payload.metrics_manifest_incomplete, true)
+			helpers.assert_eq(payload.user_categories, {})
+		end)
+	end)
+end)

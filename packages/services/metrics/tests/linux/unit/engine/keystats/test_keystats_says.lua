@@ -76,6 +76,12 @@ helpers.describe("keystats says how its start went", function()
 		end)
 	end
 
+	World.it("naming its folder once it runs", function(w)
+		local lines = restarted(w)
+		helpers.assert_eq(said(lines, "success", "Keystats initial"), 1)
+		helpers.assert_eq(said(lines, "success", Home.path("logs")), 1)
+	end)
+
 	World.it("when there is no SQLite at all", function(w)
 		require(WRITER).open_db = function() return false, "sqlite_unavailable" end
 		local lines = restarted(w)
@@ -152,19 +158,59 @@ helpers.describe("keystats says each change of what it may record once", functio
 		local ok, failure = pcall(caller)
 		helpers.assert_eq(ok, false)
 		helpers.assert_true(failure:find("test_keystats_says.lua", 1, true) ~= nil, failure)
+		helpers.assert_true(failure:find("needs a boolean pause state", 1, true) ~= nil, failure)
+	end)
+
+	World.it("names what a part of the driver reported wrongly", function(w)
+		for message, report in pairs({
+			["not an events_network kind: teleport"] = function() w.kl.record_network_event("teleport") end,
+			["not a window-topology or capture-presence kind: teleport"] = function()
+				w.kl.record_topology_event("teleport")
+			end,
+			["a clipboard chord needs its time"] = function() w.kl.record_clipboard_chord(APP, "copy") end,
+			["a pointer withdrawal is a function"] = function() w.kl.withdraw_for_pointer("no") end,
+		}) do
+			local ok, failure = pcall(report)
+			helpers.assert_eq(ok, false, message)
+			helpers.assert_true(failure:find(message, 1, true) ~= nil, failure)
+		end
+	end)
+
+	World.it("names what a category edit lacks", function(w)
+		for message, edit in pairs({
+			["an application name is required"] = { "", "Work" },
+			["a category is required for 'editor'"] = { APP, "" },
+		}) do
+			for _, missing in ipairs({ false, true }) do
+				local app, category = edit[1], edit[2]
+				if missing then app, category = app ~= "" and app or nil, category ~= "" and category or nil end
+				local answer
+				local lines = logged(function() answer = w.kl.set_app_category(app, category) end)
+				helpers.assert_eq(answer, false)
+				helpers.assert_eq(said(lines, "error", message), 1, message)
+			end
+		end
 	end)
 end)
 
 helpers.describe("keystats says which keys it cannot count", function()
-	World.it("when the media catalogue is unreadable", function(w)
-		with("core.fs.adapters.file_system", "read_with_status", function() return nil, "error", "EIO" end, function()
-			local loaded
-			local lines = logged(function() loaded = w.kl.load_media_policy() end)
-			helpers.assert_eq(loaded, false)
-			helpers.assert_eq(said(lines, "error", "The media key catalogue was refused"), 1)
-			helpers.assert_eq(said(lines, "error", "unreadable"), 1)
+	for label, answer in pairs({ ["unreadable"] = { nil, "error" }, ["read only in part"] = { "{}", "error" } }) do
+		World.it("when the media catalogue is " .. label, function(w)
+			with("core.fs.adapters.file_system", "read_with_status", function() return answer[1], answer[2] end, function()
+				local loaded
+				local lines = logged(function() loaded = w.kl.load_media_policy() end)
+				helpers.assert_eq(loaded, false)
+				helpers.assert_eq(said(lines, "error", "The media key catalogue was refused"), 1)
+				helpers.assert_eq(said(lines, "error", "unreadable"), 1)
+			end)
 		end)
-		helpers.assert_eq(said(logged(function() w.kl.load_media_policy() end), "error", "catalogue"), 0)
+	end
+
+	World.it("but not when the media catalogue is sound", function(w)
+		local loaded
+		local lines = logged(function() loaded = w.kl.load_media_policy() end)
+		helpers.assert_eq(loaded, true)
+		helpers.assert_eq(lines, {})
 	end)
 
 	World.it("when the media store is not open, once there is a key to keep", function(w)
