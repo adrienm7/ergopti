@@ -15,6 +15,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { onKey } = require('../lib/mutation-layout-editor-keys.cjs');
+const { layer, openSource } = require('../lib/mutation-layout-editor-tools.cjs');
 const { outline } = require('../lib/mutation-l3800-outline.cjs');
 
 const HINT =
@@ -97,12 +98,59 @@ test('without a clipboard the copy goes through a field hidden from readers', as
 	await page.settle();
 	const copy = page.document.execCommand;
 	let through = null;
+	let attached = false;
 	page.document.execCommand = (command) => {
 		through = outline(page.active);
+		// A browser copies only the selection of a field that is in the page.
+		attached = page.active.parentNode === page.document.body;
 		return copy(command);
 	};
 	page.click('#le-magnifier-copy');
 	await page.settle();
 	assert.deepEqual(through, ['textarea class=le-copy-buffer aria-hidden=true']);
+	assert.equal(attached, true);
 	assert.equal(page.env.clipboard, 'a');
+});
+
+test('with a clipboard no hidden field is used', async () => {
+	const page = await onKey('KeyB');
+	hover(page, 'KeyA');
+	await page.settle();
+	const commands = [];
+	page.document.execCommand = (command) => commands.push(command) > 0;
+	page.click('#le-magnifier-copy');
+	await page.settle();
+	assert.deepEqual(commands, []);
+	assert.equal(page.env.clipboard, 'a');
+});
+
+const KEYS =
+	'KeyA = { text = "a" }, KeyS = { text = " " }, KeyD = { dead_key = "acute" }, ' +
+	'KeyF = { disabled = true }';
+const DEAD = '[[dead_keys]]\nid = "acute"\nterminator = "\\u0301"\nrules = []\n';
+
+test('a space is shown by its symbol, a dead key by its spacing accent', async () => {
+	const page = await openSource(layer('base', [], KEYS) + DEAD);
+	hover(page, 'KeyS');
+	await page.settle();
+	assert.equal(page.text('#le-magnifier-glyph'), '␣');
+	hover(page, 'KeyD');
+	assert.equal(page.text('#le-magnifier-glyph'), '´');
+});
+
+test('a key that types nothing shows the hint at once, names loaded or not', async () => {
+	const page = await openSource(layer('base', [], KEYS) + DEAD);
+	hover(page, 'KeyA');
+	page.editor.render();
+	assert.equal(page.text('#le-magnifier-glyph'), 'a');
+	hover(page, 'KeyF');
+	assert.deepEqual(magnifier(page), EMPTY);
+});
+
+test('once the names failed to load, the next key is shown at once', async () => {
+	const page = await onKey('KeyB', { failScripts: ['unicode_names.js'] });
+	hover(page, 'KeyA');
+	await page.settle();
+	hover(page, 'KeyB');
+	assert.equal(page.text('#le-magnifier-glyph'), 'k');
 });
