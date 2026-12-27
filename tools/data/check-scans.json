@@ -4935,6 +4935,7 @@
 				"{ergoptia.android}/tools/make-data.cjs",
 				"{ergoptia.android}/tools/phone.cjs",
 				"{ergoptia.android}/tools/run-tests.cjs",
+				"{ergoptia.android}/tools/store-pictures.cjs",
 				"{ergoptia.android}/tools/store-texts.cjs",
 				"{ergoptia.android}/tools/type-from-bundle.cjs",
 				"{ergoptia.android}/tools/type-on-systems.cjs",
@@ -5612,14 +5613,20 @@
 			]
 		},
 		"android-store": {
-			"source": "ca9be32d46b8a0f5",
+			"source": "452ead85b0a1ee1a",
 			"scans": [
 				"manifest/paths.json",
 				"manifest/products.json",
 				"{docs}/howto/publish-on-google-play.md",
 				"{ergoptia.android}/*.txt",
 				"{ergoptia.android}/AndroidManifest.xml",
+				"{ergoptia.android}/data/store-pictures.json",
+				"{ergoptia.android}/tools/store-pictures.cjs",
 				"{ergoptia.android}/tools/store-texts.cjs",
+				"{ergoptia.shared}/*.ttf",
+				"{packages}/features/touch-keyboard/catalog/common/look.json",
+				"{site_img}/logo/logo_simple_square.svg",
+				"{site_img}/phone/star-dark.png",
 				"{tools.lib}/product/products.cjs",
 				"{tools.lib}/repo-paths.cjs",
 				"{tools.test}/test-android-store.cjs"
