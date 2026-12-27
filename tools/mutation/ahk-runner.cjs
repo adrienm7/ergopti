@@ -9,7 +9,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. A dropped test file hands over the production files it includes, at its
- *    own place: some are reached through a test file only.
+ *    own place: some are reached through a test file only, be it one run_all.ahk
+ *    names or one a module keeps (support/module_tests.ahk).
  * 2. Kept with the wanted files: those defining a name they or the production
  *    code use, and those setting shared state while the script loads. All test
  *    files share one namespace, and a missing helper is no load error.
@@ -22,11 +23,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { readIncludes } = require('./ahk-includes.cjs');
 const { isDefinition, isMember, isTest, killStates } = require('./ahk-kill-state.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const RUNNER = 'run_all.ahk';
-const INCLUDE = /^#Include (?:\*i )?([^\s;"]+\.ahk).*$/gim;
 // Test files run_all.ahk does not list yet are included before this comment.
 const END_OF_TESTS = '; Watchdog: kill the process if RunTests()';
 // Where a test finds the child scripts and the data it names.
@@ -36,18 +37,6 @@ const FRAMEWORK = /^(?:test|assert\w*)$/;
 // The list of the tests the modules keep, and the function that names them.
 const MODULE_TESTS = 'support/module_tests.ahk';
 const NAMES_MODULE_TESTS = 'IsModuleTest(*) => true';
-
-/**
- * The path below tests/ an #Include names, from the file holding it. A_ScriptDir
- * is the folder of the runner, tests/ itself, whatever file includes.
- */
-function included(from, target) {
-	const written = target.replace(/\\/g, '/');
-	const fromRunner = /^%A_ScriptDir%\//i;
-	if (fromRunner.test(written)) return path.posix.normalize(written.replace(fromRunner, ''));
-	const relative = written.replace(/^%A_LineFile%\/\.\.\//i, '');
-	return path.posix.join(path.posix.dirname(from), relative);
-}
 
 /** What a file defines and does at column 0, and every name it uses. */
 function readNames(source) {
@@ -83,10 +72,11 @@ function readNames(source) {
 function readTree(tests, extra) {
 	const files = new Map();
 	const visit = (file) => {
-		const at = path.join(tests, file);
-		if (files.has(file) || !fs.existsSync(at)) return;
-		const source = fs.readFileSync(at, 'utf8');
-		const includes = [...source.matchAll(INCLUDE)].map(([, target]) => included(file, target));
+		if (files.has(file)) return;
+		const source = fs.readFileSync(path.join(tests, file), 'utf8');
+		const includes = readIncludes(source, file, tests)
+			.map((directive) => directive.file)
+			.filter(Boolean);
 		files.set(file, { includes, ...readNames(source) });
 		includes.forEach(visit);
 	};
@@ -165,12 +155,19 @@ function openRunner(tests, extra = []) {
 			return files.get(file).includes.flatMap((other) => handOver(other, seen));
 		};
 		const lines = (list) => list.map((file) => `#Include ${file}`).join('\n');
-		const text = source.replace(INCLUDE, (line, target) => {
-			const file = included(RUNNER, target);
-			if (file === MODULE_TESTS)
-				return `${lines(files.get(file).includes.filter((test) => wanted.has(test)))}\n${NAMES_MODULE_TESTS}`;
-			return isTest(file) ? lines(handOver(file, new Set())) : line;
-		});
+		const replaced = (file) => {
+			if (file === MODULE_TESTS) {
+				const seen = new Set();
+				const kept = files.get(file).includes.flatMap((test) => handOver(test, seen));
+				return `${lines(kept)}\n${NAMES_MODULE_TESTS}`;
+			}
+			return file && isTest(file) ? lines(handOver(file, new Set())) : null;
+		};
+		// From the last one up, so that the earlier offsets still hold.
+		const text = readIncludes(source, RUNNER, tests).reduceRight((made, { start, end, file }) => {
+			const written = replaced(file);
+			return written === null ? made : made.slice(0, start) + written + made.slice(end);
+		}, source);
 		const parts = text.split(END_OF_TESTS);
 		if (parts.length !== 2) throw new Error(`${RUNNER}: the end of its tests is not marked`);
 		const unlisted = selected.filter((file) => !listed.has(file));
