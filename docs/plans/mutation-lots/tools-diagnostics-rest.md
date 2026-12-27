@@ -2,23 +2,25 @@
 
 Same first step as the Python probes. Branch `mutation/tools-diagnostics-rest`. Tests: node + lua + per file. Rules: [README.md](README.md).
 
-## Progress (27 December, 04:45 UTC)
+## Progress (27 December, 06:30 UTC)
 
 Branch `mutation/tools-diagnostics-rest-tests`.
 
-- **Node files: done.** 100 % of 5,225 mutants, 130 equivalents read a second time
-  and listed in the configuration.
-- **Lua fixtures with the context and driver files: done** by applying each mutant
-  by hand (the tool covers no file outside a driver); 36 equivalents read a second
-  time and listed.
-- **Pool observers and fixtures:** tested by hand; their survivors are being read a
-  second time.
-- **Under way:** `global-switcher.lua` (83 alive) and the action picker observer
-  (19 alive).
+- **Node files: done.** 100 % of 5,225 mutants, 130 equivalents read a second
+  time and listed in the configuration; judged again in full on a fresh install.
+- **Lua files: done by hand**, as the tool covers no file outside a driver. Every
+  mutant was applied to a private copy and the survivors read a second time:
+  36 equivalents (context and driver fixtures), 110 (pool observers, probes and
+  fixtures), 32 (`global-switcher.lua`), none open in the action picker observer.
+- **Not listable:** the equivalents of the files the `macos` lane does not name
+  stay out of the configuration, since no run could match them.
+- **Left for the tool:** a Lua lane that records lines of files outside a driver;
+  until then these scores cannot be replayed by `run.cjs`.
 - **Unused scripts:** connected by a note in
   `docs/memory/workflow-and-verification.md`; none is deleted.
 - **Bugs fixed:** `run-windows-group7-send.ps1` named a native folder that had
-  moved and stopped before any run.
+  moved and stopped before any run; `global-switcher.lua` renamed a refused
+  fixture activation to `observation_deadline`.
 - **Resume:** measure the Node files alone (`--file="tools/diagnostics/**/*.{cjs,js}"`,
   Node then Lua lane in one run stops with `EISDIR`), with the lane files of
   `b2d562b1ef` in an uncommitted copy until they reach `dev`.

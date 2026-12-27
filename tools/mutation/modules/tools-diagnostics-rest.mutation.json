@@ -1206,6 +1206,377 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "applied was produced by views(), which already refused locale ~= locale_backend, so both comparisons always agree."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
+			"source": "assert(info.source == source, \"native dispatcher frame source differs\")",
+			"original": "assert(info.source == source, \"native dispatcher frame source differs\")",
+			"replacement": "do end",
+			"reason": "The frame is selected by rawequal(info.func, dispatch), and dispatch's source was already required to equal the same value: this second check cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
+			"source": "assert(info.source == source, \"native dispatcher frame source differs\")",
+			"original": "\"native dispatcher frame source differs\"",
+			"replacement": "\"\"",
+			"reason": "The frame is selected by rawequal(info.func, dispatch), and dispatch's source was already required to equal the same value: this second check cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(not text:find(pattern, 1, true), \"native console reported \" .. pattern)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The three console patterns hold no Lua magic character, so plain and pattern find answer the same."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "probe.timers[timer] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "probe.views[view] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "on_close = function() guarded(function() if closed then closed() end end) end,",
+			"original": "closed",
+			"replacement": "true",
+			"reason": "Every view_for call passes a close function, so the guard is always taken."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "probe.controllers[controller] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "local callback = function() return sentinel end",
+			"original": "sentinel",
+			"replacement": "nil",
+			"reason": "The sentinel is only the callback's upvalue; Lua 5.4 makes a fresh collectable closure with or without it, and the weak table observes the closure."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "local rebound_seen, post_a_gc_requested = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "rebound_seen is set true by the successor callback before any 'seen' entry it is awaited with."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "seen[\"initial-a\"] = { source_exact = true, admitted = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The source_exact field of the initial-a and stale-a entries is never read."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
+			"original": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
+			"replacement": "do end",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
+			"original": "\"healthy native A message refused\"",
+			"replacement": "\"\"",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "seen[\"stale-a\"] = { source_exact = true, admitted = false }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The source_exact field of the initial-a and stale-a entries is never read."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
+			"original": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
+			"replacement": "do end",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
+			"original": "\"previous view message adopted successor authority\"",
+			"replacement": "\"\"",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
+			"original": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
+			"replacement": "do end",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
+			"original": "\"healthy native B message refused\"",
+			"replacement": "\"\"",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(rebound_seen, \"successor native callback never ran\")",
+			"original": "assert(rebound_seen, \"successor native callback never ran\")",
+			"replacement": "do end",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "assert(rebound_seen, \"successor native callback never ran\")",
+			"original": "\"successor native callback never ran\"",
+			"replacement": "\"\"",
+			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"source": "probe.timers[assert(timeout)] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local logger = setmetatable({}, { __index = function() return function() logs = logs + 1 end end })",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The log counter is only compared to 0; counting down or by two is still non-zero after one call."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local logger = setmetatable({}, { __index = function() return function() logs = logs + 1 end end })",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The log counter is only compared to 0; counting down or by two is still non-zero after one call."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "if active_case then check_ordinal = check_ordinal + 1 end",
+			"original": "active_case",
+			"replacement": "true",
+			"reason": "No check runs before the first case; outside a case the counters are reset by the next case and no longer read."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "if active_case then check_failure = check_ordinal end",
+			"original": "active_case",
+			"replacement": "true",
+			"reason": "No check runs before the first case; outside a case the counters are reset by the next case and no longer read."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "active_case = nil",
+			"original": "active_case = nil",
+			"replacement": "do end",
+			"reason": "Only the counters depend on active_case, and the next case resets them."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local result = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "name ~= \".\" and name ~= \"..\"",
+			"replacement": "true",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "for name in native_fs.dir(\"/dev/fd\") do if name ~= \".\" and name ~= \"..\" then result = result + 1 end end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "fd_count is only compared with itself: '.', '..' and the start value add the same constant to both sides, and counting down or by two keeps inequality."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local input = open(pin.path, \"rb\"); if not input then return false end",
+			"original": "not input",
+			"replacement": "false",
+			"reason": "A nil file makes input:read raise inside verify's pcall, which answers false as the guard does."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local raw = input:read(1024 * 1024 + 1); local closed = input:close()",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "A larger read limit still yields more than 1 MiB for an oversized file, which the size check refuses."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local raw = input:read(1024 * 1024 + 1); local closed = input:close()",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger read limit still yields more than 1 MiB for an oversized file, which the size check refuses."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "or info.lastlinedefined ~= 151 or info.nups ~= 3 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong line bound or upvalue count that passes this guard is refused by the stripped bytecode comparison, which includes both line bounds and the upvalues."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local golden = assert(load(GOLDEN, \"@\" .. pins.script.path, \"t\", up[1]))(fs, false, up[3])",
+			"original": "\"@\"",
+			"replacement": "\"\"",
+			"reason": "The golden chunk is only dumped stripped: chunk name, host and third argument do not reach the dump, and load's environment is not accessed while building the closure."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local golden = assert(load(GOLDEN, \"@\" .. pins.script.path, \"t\", up[1]))(fs, false, up[3])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The golden chunk is only dumped stripped: chunk name, host and third argument do not reach the dump, and load's environment is not accessed while building the closure."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local golden = assert(load(GOLDEN, \"@\" .. pins.script.path, \"t\", up[1]))(fs, false, up[3])",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The golden chunk is only dumped stripped: chunk name, host and third argument do not reach the dump, and load's environment is not accessed while building the closure."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local golden = assert(load(GOLDEN, \"@\" .. pins.script.path, \"t\", up[1]))(fs, false, up[3])",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The golden chunk is only dumped stripped: chunk name, host and third argument do not reach the dump, and load's environment is not accessed while building the closure."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "if not context or context:append(raw) ~= context or context:finish() ~= context then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A failed or non-hex digest is compared with a fixed hex digest either way, so verify still answers false."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "return type(digest) == \"string\" and digest:match(\"^[0-9a-fA-F]+$\") and #digest == 64 and digest:lower() or \"\"",
+			"original": "\"^[0-9a-fA-F]+$\"",
+			"replacement": "\"\"",
+			"reason": "A failed or non-hex digest is compared with a fixed hex digest either way, so verify still answers false."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "return type(digest) == \"string\" and digest:match(\"^[0-9a-fA-F]+$\") and #digest == 64 and digest:lower() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A failed or non-hex digest is compared with a fixed hex digest either way, so verify still answers false."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"script-link.sh\"] == nil and values[\"no-read.sh\"] == nil)",
+			"original": "check(values[\"script-link.sh\"] == nil and values[\"no-read.sh\"] == nil)",
+			"replacement": "do end",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"script-link.sh\"] == nil and values[\"no-read.sh\"] == nil)",
+			"original": "\"script-link.sh\"",
+			"replacement": "\"\"",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"script-link.sh\"] == nil and values[\"no-read.sh\"] == nil)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"script-link.sh\"] == nil and values[\"no-read.sh\"] == nil)",
+			"original": "\"no-read.sh\"",
+			"replacement": "\"\"",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"pipe.sh\"] == nil and values[\"folder\"] == nil)",
+			"original": "check(values[\"pipe.sh\"] == nil and values[\"folder\"] == nil)",
+			"replacement": "do end",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"pipe.sh\"] == nil and values[\"folder\"] == nil)",
+			"original": "\"pipe.sh\"",
+			"replacement": "\"\"",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"pipe.sh\"] == nil and values[\"folder\"] == nil)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(values[\"pipe.sh\"] == nil and values[\"folder\"] == nil)",
+			"original": "\"folder\"",
+			"replacement": "\"\"",
+			"reason": "Redundant: the four checks above require four distinct expected labels in exactly four choices, so no other label can be present."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(os.rename(input.diagnostic_facts .. \".partial\", input.diagnostic_facts) == true)",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Last statement of a pcall whose outcome is ignored; the comparison only feeds a check inside it."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "check(os.rename(input.diagnostic_facts .. \".partial\", input.diagnostic_facts) == true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Last statement of a pcall whose outcome is ignored; the comparison only feeds a check inside it."
 		}
 	]
 }
