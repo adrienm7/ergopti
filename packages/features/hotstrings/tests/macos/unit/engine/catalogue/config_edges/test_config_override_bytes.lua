@@ -106,6 +106,20 @@ helpers.describe("hotstrings config: a failed write whose release is still owed"
 			eq(w.config.has_pending_publication(), true)
 			eq(w.writes, 1)
 			eq(w.bytes(), published)
+			eq(w.config.scope_snapshot(), nil)
+		end)
+	end)
+end)
+
+helpers.describe("hotstrings config: a new base expansion delay", function()
+	helpers.it("is answered at once, with nothing to migrate", function()
+		World.with(nil, function(w)
+			local base = 0.5
+			eq(w.init({ base_delay = function() return base end }), true)
+			eq(w.config.resolve("rolls", "zz").delay, 0.5)
+			base = 0.9
+			eq(w.config.refresh_delays(), true)
+			eq(w.config.resolve("rolls", "zz").delay, 0.9)
 		end)
 	end)
 end)
