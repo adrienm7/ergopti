@@ -246,9 +246,14 @@ function chooseAgain() {
 	if (!other) throw new Error(`no other keyboard among ${Phone.keyboards()}`);
 	shell('ime', 'set', other);
 	until('The other keyboard', () => !look());
-	shell('ime', 'set', SERVICE);
+	// Android forgets the choice of a keyboard while it is still starting the one before
+	sleep(SETTLE_MS);
 	openField();
-	until('The keyboard chosen again', shown);
+	until('The keyboard chosen again', () => {
+		const state = shown();
+		if (!state) shell('ime', 'set', SERVICE);
+		return state;
+	});
 	sleep(SETTLE_MS);
 }
 
