@@ -128,6 +128,13 @@ Case_UnreadPurge() {
 	Cleaned("unread")
 }
 
+Failures() {
+	Count := 0
+	for Line in Child.logs
+		Count += SubStr(Line, 1, 6) == "error "
+	return Count
+}
+
 ; The history file is held while the purge is asked for: it is taken up again in this run.
 Case_HeldWhileOff() {
 	Folder := Off()
@@ -137,8 +144,12 @@ Case_HeldWhileOff() {
 	try {
 		try Same(false, KL_LedgerPurge_WithJournal(Folder, Ask), "its row cannot be stored")
 		finally {
-			; Still held at the first try
-			Sleep(100)
+			; Still held at the first try, which says that it failed
+			Told := Failures()
+			loop 100
+				if Failures() == Told
+					Sleep(20) ; host-bound: the driver's own timer does the work
+			Same(1, Failures() > Told, "it was tried while the file was held")
 			Held.Close()
 		}
 		loop 100

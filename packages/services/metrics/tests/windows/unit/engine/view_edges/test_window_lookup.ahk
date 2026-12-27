@@ -21,7 +21,7 @@ _VWL_Closing(Home) {
 		KLWV.windows := Watched
 		try Failure := "", KLWV_IsCurrent("apps", Epoch)
 		catch Error as Err
-			Failure := Err.Message
+			Failure := Type(Err) . ": " . Err.Message
 		AssertEqual("", Failure, "epoch " . Epoch)
 		KLWV.windows := Map()
 		AssertFalse(KLWV_IsCurrent("apps", Epoch), "it is closed")
