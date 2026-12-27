@@ -167,5 +167,6 @@ _GCS_HostKinds() {
 	for Exe in HSE_TERMINAL_INPUT_EXES
 		AssertTrue(TerminalChordHost(_GCS_Host(Exe)), Exe . " is paced as a terminal")
 	AssertTrue(TerminalChordHost(_GCS_Host("alacritty.exe")), "one the chords name")
+	AssertTrue(TerminalChordHost(_GCS_Host("putty.exe")), "one only the chords name")
 }
 Test("gesture keys: which windows are terminals", _GCS_HostKinds)
