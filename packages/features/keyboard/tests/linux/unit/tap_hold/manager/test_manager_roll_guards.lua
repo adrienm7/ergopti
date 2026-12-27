@@ -86,6 +86,11 @@ local function runtime_cases()
 			each(changes, proof.current)
 			each({
 				{ "a key added", function() return replace(loaded.keys, "invented", {}) end },
+				{ "an action that is a table", function() return replace(loaded.keys.caps_lock, "tap_action", {}) end },
+				{ "keys that answer for themselves", function()
+					setmetatable(loaded.keys, {})
+					return function() setmetatable(loaded.keys, nil) end
+				end },
 				{ "a typing key added", function() return replace(loaded.roll_keys, #loaded.roll_keys + 1, "x") end },
 				{ "a key renamed", function() return replace(loaded.catalog[1], "id", "other") end },
 				{ "no hold", function() return replace(loaded.hold_picker, "modifiers", {}) end },
