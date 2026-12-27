@@ -1387,6 +1387,16 @@ public class Clavier
 		return true;
 	}
 
+	private android.content.SharedPreferences settings;
+
+	/** Asked some thirty times at each key and each drawing, and Android makes objects to find the same one again. */
+	@Override
+	public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+		if (!name.equals(Store.SETTINGS)) return super.getSharedPreferences(name, mode);
+		if (settings == null) settings = super.getSharedPreferences(name, mode);
+		return settings;
+	}
+
 	private void done() {
 		token = "";
 		view.used();

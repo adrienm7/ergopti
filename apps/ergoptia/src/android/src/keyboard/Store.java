@@ -82,8 +82,11 @@ final class Store {
 		}
 	}
 
+	/** The file of the settings. */
+	static final String SETTINGS = "clavier";
+
 	static SharedPreferences prefs(Context c) {
-		return c.getSharedPreferences("clavier", Context.MODE_PRIVATE);
+		return c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
 	}
 
 	/** Whether a hotstring family is on: the user's choice, or that of the shared data. */

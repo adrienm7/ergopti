@@ -304,6 +304,13 @@ final class KeyboardView extends View {
 	/** The picture of a suggestion, a captured screen most often, for its height. */
 	private static final float PICTURE_WIDE = 1.5f;
 	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	/** The names of their settings, made once: the bar asks for all of them at each drawing. */
+	private static final String[] TOOL_SETTINGS = new String[TOOLS.length];
+
+	static {
+		for (int i = 0; i < TOOL_SETTINGS.length; i++) TOOL_SETTINGS[i] = "tool" + i;
+	}
+
 	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
 		4,
 		6,
@@ -316,7 +323,8 @@ final class KeyboardView extends View {
 	);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
-	private final List<Integer> tools = new ArrayList<Integer>();
+	private final List<Integer> tools = new ArrayList<Integer>(),
+		buttons = new ArrayList<Integer>();
 	private final RectF nameBox = new RectF(),
 		gearBox = new RectF(),
 		worldBox = new RectF(),
@@ -1589,7 +1597,8 @@ final class KeyboardView extends View {
 	private final List<RectF> pills = new ArrayList<RectF>();
 	/** The rectangles of both, made once and used again at each key. */
 	private final List<RectF> pillsMade = new ArrayList<RectF>(),
-		boxesMade = new ArrayList<RectF>();
+		boxesMade = new ArrayList<RectF>(),
+		toolsMade = new ArrayList<RectF>();
 	/** The height of what is written there, measured with the font. */
 	private float tipTall;
 
@@ -1830,14 +1839,15 @@ final class KeyboardView extends View {
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
-				prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) &&
+				prefs().getBoolean(TOOL_SETTINGS[i], TOOLS_ON.contains(i)) &&
 				(wide || i != HANDS_TOOL)
 			) tools.add(i);
 		int ends = (world ? 1 : 0) + (geared ? 1 : 0);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
 		while (!tools.isEmpty() && parted(limit - x, tools.size() + ends) < (TOOL_LEAST - ICON) * dp)
 			tools.remove(tools.size() > 1 && tools.get(0) == EMOJI_TOOL ? 1 : 0);
-		List<Integer> buttons = new ArrayList<Integer>(tools);
+		buttons.clear();
+		buttons.addAll(tools);
 		if (world) buttons.add(first ? 0 : buttons.size(), KEYBOARDS_TOOL);
 		if (geared) buttons.add(first ? 0 : buttons.size(), GEAR);
 		// The same room between two of them and at both ends, whichever are there.
@@ -1845,7 +1855,7 @@ final class KeyboardView extends View {
 			at = x + room;
 		int ink = look.equals("bare") || look.equals("outline") ? around : colors.ink;
 		for (int t : buttons) {
-			RectF r = t == GEAR ? gearBox : t == KEYBOARDS_TOOL ? worldBox : new RectF();
+			RectF r = t == GEAR ? gearBox : t == KEYBOARDS_TOOL ? worldBox : made(toolsMade, toolBoxes.size());
 			r.set(at - room / 2, top, at + ICON * dp + room / 2, bottom);
 			icon(c, t == GEAR ? Icons.SETTINGS : TOOLS[t], r, ink);
 			if (r != gearBox && r != worldBox) toolBoxes.add(r);
