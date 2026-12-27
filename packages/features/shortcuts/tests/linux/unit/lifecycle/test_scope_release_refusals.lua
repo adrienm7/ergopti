@@ -434,3 +434,28 @@ helpers.describe("shortcut scope: an undo of the runtime that is refused (Linux)
 		end)
 	end
 end)
+
+helpers.describe("shortcut scope: pairs that cannot be taken back after a written file (Linux)", function()
+	helpers.it("(mutation-scope) the retry finishes without a lease the scope never got back", function()
+		local refusals, blocked = 0, false
+		request(false, function(owners, world)
+			patch(owners.gestures, "capture_parameter_source_guard", function(real, ...)
+				if world.armed and refusals < 2 then
+					refusals = refusals + 1
+					blocked = refusals == 2
+					return nil
+				end
+				return real(...)
+			end)
+			patch(owners.combinations, "acquire_configuration", function(real, token)
+				if blocked then return false end
+				return real(token)
+			end)
+		end, function(scope, world, _, path, source)
+			helpers.assert_eq(scope.apply("clear"), false)
+			helpers.assert_eq(scope.pending(), true)
+			helpers.assert_eq(world.held.combinations, false, "the native side refused to lease the pairs again")
+			settles(scope, world, path, source)
+		end)
+	end)
+end)
