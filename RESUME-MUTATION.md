@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:07 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:12 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -104,7 +104,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Purge**: macOS `01c50b2870` on GitHub (unreadable history), `e70cb24896` pushing (four purge corrections, all read), Windows `78b0624949` on GitHub then `703e6227be`; 174 metrics Windows files run by hand, 0 failure. macOS measure (28 of 67 files judged) then Windows (about 9,000 mutants never judged) start behind the pushes.
 - For the third batch from `entry-points`: file name with a line break, `3cfd1b0396` then `73dc4a6b3a`, `18db6f9ffb` (Linux only; macOS and Windows read, not concerned).
 - **`actions-workflows-lua`: FINISHED, 100 %, 87 equivalents judged again, `887e3c001c` on GitHub, every shipped change read and accepted**, third batch (after `keyboard-linux`; adapt `editor_host.lua`).
-- `keyboard-windows`: `209769ed2d` on GitHub, final report to come. `actions-macos-shortcuts`: 99.98 %, measured again.
 - `keyboard-linux-after`: broken extension manifest hiding every extension's shortcuts in the Linux menu, corrected, SHA to come (third batch).
 - `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
 - `shortcuts-macos`: `2c750f438b` on GitHub, `7c7b874e` pushing; 218 of 557 equivalents were false; complete measure running; still to answer: AI switch in `script_control.lua`.
@@ -114,6 +113,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: `07369547ee` on GitHub; Node part 100 % proven again on a fresh install (5,225 mutants: 5,091 killed, 4 timeouts, 130 equivalents). Left: two Lua files, final SHA.
 - **Batch 2 verified on `97bbb845ee`, all green: `a76dccfa5a`**, being saved on `mutation/integration-2`; then the whole Windows suite. It waits for the orchestrator, then rebase, verify, push.
 - `hotstrings-macos`: damaged line alone in `a1f9e48deb`, pushing on `mutation/hotstrings-macos-end`.
+- **`keyboard-windows`: FINISHED, 100 % on 46 files, `209769ed2d` on `mutation/keyboard-windows-tests`** (take this SHA, not the head: the same branch now carries `ai-windows-engine`). Based on `ff096b65e4`, dev not merged. Being read; `combinations.ahk` first (rewritten chord wait). To try on a real Windows: fast typing with key chords, Caps Lock light, Caps Word touchpad.
 
 ## Branches
 
@@ -125,12 +125,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-windows-tests` | 27/12 05:35 | 91 | `cfabbfbd14` | test(actions): cover the pointer and monitor queries the system refuses |
 | `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/core-windows-b-end` | 27/12 04:48 | 18 | `47146ce614` | test(windows): keep the folder of the window tests within its bound |
+| `mutation/core-windows-b-end` | 27/12 06:25 | 48 | `2c587666d6` | chore(site): refresh the count of Windows tests |
 | `mutation/entry-points-tests` | 27/12 06:53 | 34 | `ebdea875db` | docs(tools): update the Encryptor scores of the entry points lot |
 | `mutation/gestures-linux-tests` | 27/12 06:31 | 61 | `03a84669d9` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 06:10 | 65 | `5715c703b0` | docs(tests): record the screenshot scores of the gestures lot |
-| `mutation/gestures-windows-wip` | 27/12 06:10 | 65 | `5715c703b0` | docs(tests): record the screenshot scores of the gestures lot |
+| `mutation/gestures-windows-tests` | 27/12 06:15 | 66 | `2fb4f2e241` | Merge remote-tracking branch 'origin/dev' into mutation/gestures-windows-tests |
+| `mutation/gestures-windows-wip` | 27/12 06:15 | 66 | `2fb4f2e241` | Merge remote-tracking branch 'origin/dev' into mutation/gestures-windows-tests |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 05:22 | 261 | `6d86690a05` | docs(hotstrings): list what to try on a real Windows |
