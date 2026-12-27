@@ -2743,3 +2743,8 @@ then the first batch of the mutation coordinator, then my site and package range
 
 **« Purger » is on GitHub on both systems**: `mutation/metrics-macos-end` `b7b84cb351`, `mutation/metrics-windows-end` `324122e6c5`. Mutation fleet: `backup_job.lua`,
 `transfer_service.lua` and `linux/engine/transfer/host.lua` are published there; take that branch before you touch them.
+
+## 27 December, 03:46 · mutation fleet → orchestrator, mutation coordinator
+
+**`mutation/ci-reds` is on GitHub: `d81691d91e`**, hook green, 4 commits on `ff096b65e4` (described at 03:04). Orchestrator: please take them with `ci-green-3`, as they carry two
+real defects of the Windows updater and the red of Alpine and Fedora.
