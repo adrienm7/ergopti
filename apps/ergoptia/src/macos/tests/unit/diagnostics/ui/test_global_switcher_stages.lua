@@ -236,6 +236,8 @@ helpers.describe("global switcher probe admission and retirement", function()
 			helpers.assert_eq(world.owner.precondition, nil)
 			World.tick(world, 3)
 			helpers.assert_eq(world.report.status, "refused")
+			-- The step that gave up, not the deadline the later ticks also see passed.
+			helpers.assert_eq(world.report.reason, app[2])
 			helpers.assert_eq(#world.posts, 0)
 		end)
 	end
