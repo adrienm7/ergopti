@@ -251,6 +251,22 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 		try FileManager.default.removeItem(at: journal)
 	}
 
+	/// The install may begin while the child's signature is being read: that look then fails for the runtime's sake.
+	func testAnInstallThatBeginsDuringTheLookAtTheChildDoesNotBlameIt() throws {
+		let journal = fixture.locks.appendingPathComponent(".runtime-install-journal")
+		let guest = fixture.installation.guest
+		var installing = false
+		fixture.installation.guest = { [unowned self] child in
+			if locked({ installing }) { try? Data().write(to: journal) }
+			return guest(child)
+		}
+		let console = try running()
+		locked { installing = true }
+		until("ended") { console.retired() }
+		XCTAssertNil(console.failure())
+		try FileManager.default.removeItem(at: journal)
+	}
+
 	func testTheFirstFailureIsTheOneReported() throws {
 		let console = try running()
 		locked { hooks["console"] = {

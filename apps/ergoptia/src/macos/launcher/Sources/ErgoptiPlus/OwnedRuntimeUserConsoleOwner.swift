@@ -110,6 +110,9 @@ final class OwnedRuntimeUserConsoleOwner {
 	}
 	/// Everything a Console may run on is still what was pinned.
 	private func holds() -> Bool { peer.current() && image.current() && configurationCurrent() }
+	/// A look at the child also fails once the runtime it runs on is lost, an install beginning
+	/// during that very look included: the child is blamed only while everything else still holds.
+	private func blameGuest() { if holds() { refuse(.guest) } }
 	private func acquireConfiguration() -> Bool {
 		lock.lock(); defer { lock.unlock() }
 		guard let token = configurationAccess.acquire() else { return false }
@@ -251,7 +254,7 @@ final class OwnedRuntimeUserConsoleOwner {
 	/// Lets the suspended child go once it is the installed Console, at the right person's screen.
 	private func activate(_ child: OpaquePointer, _ original: ergopti_owned_program_observation) -> Bool {
 		guard !stopping(), holds() else { return false }
-		guard atConsole(), image.guestCurrent(original) else { refuse(.guest); return false }
+		guard atConsole(), image.guestCurrent(original) else { blameGuest(); return false }
 		guard !stopping(), configurationCurrent() else { return false }
 		let activated = program.activate(child)
 		guard activated.active, !activated.cancelled, activated.error_code == 0 else { refuse(.process); return false }
@@ -266,7 +269,7 @@ final class OwnedRuntimeUserConsoleOwner {
 		var cancelled = refused, cancellationSent = false, outputEOF = false, errorEOF = false
 		while true {
 			if stopping() || !atConsole() || !holds() { cancelled = true }
-			if !cancelled && !image.guestCurrent(original) { cancelled = true; refuse(.guest) }
+			if !cancelled && !image.guestCurrent(original) { cancelled = true; blameGuest() }
 			if !Self.drain(output, eof: &outputEOF) { cancelled = true; refuse(.stream) }
 			if !Self.drain(errors, eof: &errorEOF) { cancelled = true; refuse(.stream) }
 			if cancelled && !cancellationSent { program.cancel(child); cancellationSent = true }
