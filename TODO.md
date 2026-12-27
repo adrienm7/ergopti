@@ -27,10 +27,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
       `site-phone-2`, `ci-green-3`.
-- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
-      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
-      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
-      installed (15 and 16); the cause is not known.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): a public
+      privacy policy for the store page. An emulated phone sometimes freezes while the App Bundle is installed (15 and 16) or while it corrects its last sentence (8); the cause is not known.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
