@@ -522,7 +522,8 @@
 			"source": "let best = new Map([[0, { cost: 0, lost: null }]]);",
 			"original": "0",
 			"replacement": "1",
-			"reason": "One starting cost shifts every pairing by the same amount."
+			"reason": "One starting cost shifts every pairing by the same amount.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
@@ -613,14 +614,16 @@
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The extra column or row is empty and compared with nothing."
+			"reason": "The extra column or row is empty and compared with nothing.",
+			"occurrence": 1
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The extra column or row is empty and compared with nothing."
+			"reason": "The extra column or row is empty and compared with nothing.",
+			"occurrence": 1
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
@@ -648,7 +651,8 @@
 			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A header row is refused by the number test that follows."
+			"reason": "A header row is refused by the number test that follows.",
+			"occurrence": 1
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
