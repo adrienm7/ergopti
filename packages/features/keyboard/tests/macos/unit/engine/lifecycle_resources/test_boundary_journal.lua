@@ -75,9 +75,9 @@ end)
 helpers.describe("the journal of a boot", function()
 	helpers.it("names the runtime it chose, or that the integration is off", function()
 		local cases = {
-			{ {}, 0, 0 },
-			{ { runtime = "owned" }, 1, 0 },
-			{ { enabled = false }, 0, 1 },
+			{ {}, 0, 0, 1 },
+			{ { runtime = "owned" }, 1, 0, 1 },
+			{ { enabled = false }, 0, 1, 0 },
 		}
 		for index, case in ipairs(cases) do
 			fixture.with_running(function(world)
@@ -85,6 +85,7 @@ helpers.describe("the journal of a boot", function()
 			end, function(_, world)
 				helpers.assert_eq(world.logged("info", "own Karabiner runtime is selected"), case[2], index)
 				helpers.assert_eq(world.logged("info", "does not use Karabiner"), case[3], index)
+				helpers.assert_eq(world.logged("info", "Integration enabled"), case[4], index)
 			end)
 		end
 	end)
