@@ -1,0 +1,233 @@
+// apps/ergoptia/src/android/tools/type-with-keyboard.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Keyboard With A Real Keyboard
+ * DESCRIPTION:
+ * On a running Android, types with a hardware keyboard: the letters, the levels, a
+ * dead key, a hotstring and a correction, the shortcuts of the application, then
+ * the keys with two roles and the layer. Red when the field holds something else,
+ * when the keys of the screen stay, or when the keyboard crashed.
+ *
+ * FEATURES & RATIONALE:
+ * 1. The events enter Android by its kernel, with their scan codes and their time, so
+ *    they cross all that a Bluetooth keyboard crosses. « input keyevent » does not: it
+ *    gives no scan code, by which the keyboard knows the place of a key.
+ * 2. Since Android 12 the shell plugs a keyboard of its own (uinput): it has a name,
+ *    which the keyboard must remember. Before, the emulated phone's own one is used.
+ * 3. The places are those of the layout, read from the library the application is built from.
+ *
+ * USAGE:  node {ergoptia.android}/tools/type-with-keyboard.cjs   (after build-probe.cjs)
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('#paths');
+const systemLayouts = require('./make-system-layouts.cjs');
+const Phone = require('./phone.cjs');
+const { ask, look, start } = require('./type-on-systems.cjs');
+const { OUT, adb, shell, sleep, until } = Phone;
+
+const FOLDER = path.join(OUT, 'keyboard');
+const LAYOUT = 'ergopti';
+const REGISTRY = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs(...['ergoptia.shared', 'layouts', 'data', 'keycodes', 'physical_keys.json']),
+		'utf8'
+	)
+).keys;
+/** Android has the command that plugs a keyboard since its version 12. */
+const PLUGGED_SINCE = 31;
+const NAME = 'Test keyboard';
+/** The numbers of linux/uinput.h and linux/input.h. */
+const UINPUT = { eventBit: 100, keyBit: 101, key: 1, sync: 0 };
+/** How long a finger stays, how long a hold lasts before its key, and what a hand waits between two keys. */
+const PRESS_MS = 80;
+const HOLD_MS = 350;
+const BETWEEN_MS = 60;
+/** What Android takes to see a keyboard just plugged. */
+const PLUG_MS = 2000;
+/** How many answers in a row must be the same before a text is taken for the last one. */
+const STILL = 5;
+/** The levels of the layout, with the keys that open them. */
+const LEVELS = [[], ['ShiftLeft'], ['AltRight'], ['ShiftLeft', 'AltRight']];
+const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
+
+const layout = systemLayouts.library().layouts.find(({ id }) => id === LAYOUT);
+
+/** The key and the modifiers that write a sign. */
+function placeOf(sign) {
+	if (sign === ' ') return { code: 'Space', held: [] };
+	for (const [level, held] of LEVELS.entries())
+		for (const [code, values] of Object.entries(layout.rows))
+			if (values[level] === sign) return { code, held };
+	throw new Error(`no key writes « ${sign} » on ${LAYOUT}`);
+}
+
+/** One key struck with others held: what goes down and up, with its time. */
+const chord = (code, held = [], before = BETWEEN_MS) => [
+	...held.map((key) => ({ key, down: true, wait: BETWEEN_MS })),
+	{ key: code, down: true, wait: held.length ? before : BETWEEN_MS },
+	{ key: code, down: false, wait: PRESS_MS },
+	...held.toReversed().map((key) => ({ key, down: false, wait: BETWEEN_MS }))
+];
+const written = (text) =>
+	[...text].flatMap((sign) => chord(placeOf(sign).code, placeOf(sign).held));
+
+/** The commands of « uinput » for some strokes: a keyboard plugged, its keys, and the time they take. */
+function uinput(strokes) {
+	const codes = Object.values(REGISTRY)
+		.filter(({ kind, evdev }) => kind === 'key' && Number.isInteger(evdev))
+		.map(({ evdev }) => evdev);
+	const one = (command, more) => ({ id: 1, command, ...more });
+	return [
+		one('register', {
+			...{ name: NAME, vid: 0x1209, pid: 0x0001, bus: 'bluetooth' },
+			configuration: [
+				{ type: UINPUT.eventBit, data: [UINPUT.key] },
+				{ type: UINPUT.keyBit, data: codes }
+			]
+		}),
+		one('delay', { duration: PLUG_MS }),
+		...strokes.flatMap(({ key, down, wait }) => [
+			one('delay', { duration: wait }),
+			one('inject', {
+				events: [UINPUT.key, REGISTRY[key].evdev, down ? 1 : 0, UINPUT.sync, 0, 0]
+			})
+		]),
+		one('delay', { duration: PLUG_MS })
+	];
+}
+
+/** Strikes the keys. */
+function strike(api, strokes) {
+	if (api >= PLUGGED_SINCE) {
+		const input = uinput(strokes)
+			.map((command) => JSON.stringify(command))
+			.join('\n');
+		adb(['shell', 'uinput', '-'], { input });
+	} else
+		for (const { key, down, wait } of strokes) {
+			sleep(wait);
+			adb(['emu', 'event', 'send', `1:${REGISTRY[key].evdev}:${down ? 1 : 0}`, '0:0:0']);
+		}
+}
+
+/** The text of the field, once it is the one wanted or has stopped changing: a slow phone writes late. */
+function settled(wanted) {
+	let text = null;
+	for (let same = 0; same < STILL; ) {
+		sleep(Phone.WAIT_MS);
+		const now = ask('FIELD', 'text') ?? '';
+		if (now === wanted) return now;
+		same = now === text ? same + 1 : 0;
+		text = now;
+	}
+	return text;
+}
+
+/** What is typed, in order, and what the field must hold then; the field is emptied before each. */
+const TYPED = [
+	{ name: 'letters', strokes: written('le chat et la souris'), wanted: 'le chat et la souris' },
+	{ name: 'levels', strokes: written('Ab{}(1)'), wanted: 'Ab{}(1)' },
+	{
+		name: 'dead key',
+		strokes: [...chord('Backslash'), ...chord(placeOf('a').code)],
+		wanted: 'â'
+	},
+	{ name: 'hotstring', strokes: written('bjr★'), wanted: 'bonjour ' },
+	{ name: 'correction', strokes: written('il etait '), wanted: 'il était ', words: true },
+	{
+		// Ctrl and the key of A for Android: all is selected, and the next letter takes its place.
+		name: 'shortcut',
+		strokes: [...written('le chat'), ...chord('KeyA', ['ControlLeft']), ...written('b')],
+		wanted: 'b'
+	}
+];
+/** The same once the keys have two roles, as the computers advise them. */
+const ROLES = [
+	{
+		name: 'Caps Lock tapped, then held',
+		strokes: [
+			...[...written('le'), ...chord('CapsLock'), ...written('la')],
+			...[...chord('KeyA', ['CapsLock'], HOLD_MS), ...written('b')]
+		],
+		wanted: 'b'
+	},
+	{ name: 'Caps Lock is Enter', strokes: [...written('le'), ...chord('CapsLock')], wanted: 'le\n' },
+	{
+		name: 'one capital',
+		strokes: [...chord('ControlRight'), ...written('le')],
+		wanted: 'Le'
+	},
+	{
+		// The left Alt holds the layer, where the key of K goes left.
+		name: 'layer',
+		strokes: [...written('ab'), ...chord('KeyK', ['AltLeft'], HOLD_MS), ...written('c')],
+		wanted: 'acb'
+	},
+	{
+		name: 'thumb Backspace',
+		strokes: [...written('ab'), ...chord('AltLeft')],
+		wanted: 'a'
+	}
+];
+
+/** Types one line and says what is wrong. */
+function play(api, { name, strokes, wanted }) {
+	ask('FIELD', 'clear');
+	strike(api, strokes);
+	const text = settled(wanted);
+	const file = name.replaceAll(/\W+/g, '-');
+	fs.writeFileSync(path.join(FOLDER, `${api}-${file}.png`), adb(['exec-out', 'screencap', '-p']));
+	return {
+		name,
+		ok: text === wanted,
+		why: text === wanted ? '' : `« ${text} », not « ${wanted} »`
+	};
+}
+
+/** The keys of the screen give their place to the bar, and a keyboard with a name is remembered. */
+function around(api) {
+	const { keys } = until('The bar alone', look);
+	const letters = keys.filter(({ says }) => /^\p{L}$/u.test(says));
+	const known = api < PLUGGED_SINCE || ask('KEYBOARD', 'keyboards').includes(NAME);
+	return [
+		{
+			name: 'the bar alone',
+			ok: letters.length === 0,
+			why: `${letters.length} letters on the screen`
+		},
+		{ name: 'the keyboard remembered', ok: known, why: `not among ${ask('KEYBOARD', 'keyboards')}` }
+	];
+}
+
+function main() {
+	fs.rmSync(FOLDER, { recursive: true, force: true });
+	fs.mkdirSync(FOLDER, { recursive: true });
+	const logged = Phone.listen();
+	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	start(() => Phone.install('test.apk'), FOLDER);
+	ask('KEYBOARD', 'write-french');
+	// The capital of a sentence is not what is measured here
+	ask('KEYBOARD', 'turn-off:caps');
+	const lines = TYPED.filter(({ words }) => CARRIES_WORDS || !words);
+	const results = lines.map((line) => play(api, line));
+	results.push(...around(api));
+	ask('KEYBOARD', 'turn-on:roles');
+	results.push(...ROLES.map((line) => play(api, line)));
+	for (const { name, ok, why } of results)
+		console.log(`${ok ? 'ok ' : 'RED'}  ${name}${ok ? '' : `  ${why}`}`);
+	const log = logged();
+	fs.writeFileSync(path.join(FOLDER, 'logcat.txt'), log);
+	const crashes = Phone.crashes(log);
+	if (crashes.length > 0) console.log(`RED  ${crashes.length} crash(es): ${crashes.join('\n')}`);
+	if (crashes.length > 0 || results.some(({ ok }) => !ok)) process.exitCode = 1;
+}
+
+if (require.main === module) main();
+
+module.exports = Object.freeze({ ROLES, TYPED, chord, uinput });
