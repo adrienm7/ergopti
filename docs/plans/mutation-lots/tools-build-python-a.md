@@ -7,18 +7,11 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 On branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
 `--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
 
-| File (`tools/build/`)                                                                       | State   |
-| ------------------------------------------------------------------------------------------- | ------- |
-| `macos_background_bundles.py`, `owned_runtime_helper_compile_check.py`                      | 100 %   |
-| `stage-macos-managed-ollama-inputs.py`, `stage-macos-managed-ollama-catalogue.py`           | 100 %   |
-| `remap_runtime_publish.py`, `remap_runtime_producer.py`, `remap_runtime_artifact.py`        | 100 %   |
-| `remap_runtime_vhd_transport.py`, `remap_runtime_macho.py`, `remap_runtime_patch.py`        | 100 %   |
-| `remap_runtime_auth_transport.py`, `remap_runtime_source.py`                                | 100 %   |
-| `stage-linux-network-runtime.py`, `owned_runtime_product_build.py`                          | running |
-| `remap_runtime_build.py` (33.31 % at the start, 89.33 % before the signing lines were done) | to run  |
+Fourteen files are at 100 % (`--check-equivalents`, no budget, 27 December, about 11:15, Paris). Left:
+`remap_runtime_build.py` (33.31 % at the start, 89.33 % before its signing lines were judged), under way.
+It has a mutant of the signed-copy write loop that fills the temporary folder until its deadline: keep
+`TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
 
-- **Left**: the three runs above. `remap_runtime_build.py` has a mutant of the signed-copy write loop that
-  fills the temporary folder until its deadline: keep `TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
 - **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
   and a command whose main thread had exited outlived its deadline.
 - **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
