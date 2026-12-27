@@ -106,6 +106,12 @@ function keep(name) {
 	}
 }
 
+/** What the application tells the keyboard beside its field, such as how recent its emojis are. */
+function told() {
+	const said = shell('dumpsys', 'input_method');
+	return [...new Set([...said.matchAll(/^\s*extras=(.*)$/gm)].map(([, extras]) => extras.trim()))];
+}
+
 /** Types in one field and reads it. */
 function tryField({ name, start }) {
 	const began = Date.now();
@@ -127,7 +133,7 @@ function tryField({ name, start }) {
 		sleep(WAIT_MS);
 		const { text } = fieldOf(views());
 		if (!text.toLowerCase().includes(WANTED)) throw new Error(`the field holds « ${text} »`);
-		return { name, ok: true, seconds: (Date.now() - began) / 1000 };
+		return { name, ok: true, seconds: (Date.now() - began) / 1000, told: told() };
 	} catch (error) {
 		return { name, ok: false, seconds: (Date.now() - began) / 1000, why: error.message };
 	} finally {
@@ -146,6 +152,7 @@ function main() {
 	fs.writeFileSync(path.join(SHOTS, 'logcat.txt'), log);
 	for (const { name, ok, seconds, why } of results)
 		console.log(`${ok ? 'ok' : 'RED'}  ${name}  ${seconds.toFixed(0)} s${why ? `  ${why}` : ''}`);
+	for (const { name, told: extras } of results) console.log(`${name} tells ${extras ?? 'nothing'}`);
 	const crash = log.split('\n').filter((line) => line.includes('FATAL EXCEPTION'));
 	if (crash.length > 0) console.log(`${crash.length} crash(es), see logcat.txt`);
 	if (crash.length > 0 || results.some(({ ok }) => !ok)) process.exitCode = 1;

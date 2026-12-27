@@ -120,6 +120,7 @@ public class Clavier
 		Languages.arrived = null;
 		Speller.ends(this);
 		hand.removeCallbacks(again);
+		hand.removeCallbacks(unwanted);
 		captures.close();
 		clips.stop();
 		dictee.stop();
@@ -2719,16 +2720,26 @@ public class Clavier
 
 	@Override
 	public boolean onShowInputRequested(int flags, boolean configured) {
-		if (configured && !awaited()) return false;
+		hand.removeCallbacks(unwanted);
+		if (configured && !awaited()) hand.postDelayed(unwanted, TURNED_MS);
 		// Android opens nothing by itself beside a physical keyboard.
 		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
 	}
 
+	/** The time an application takes to make its page anew once the screen has turned. */
+	private static final int TURNED_MS = 1000;
 	/**
-	 * Whether a field still waits for the keys. The Home key turns the screen upright before Android tells us to close: it
-	 * then opened the keyboard again by itself, for the new screen, and left it over the home screen. A field that is made
-	 * anew with the screen asks for its keys itself.
+	 * Closes what nobody waits for. When the screen turns, Android opens the keyboard again by itself: the page that is
+	 * made anew then finds its keys, and asks for none. But the Home key turns the screen upright too, before Android tells
+	 * us to close, and the keyboard stayed over the home screen. Only the field that comes, or not, tells them apart.
 	 */
+	private final Runnable unwanted = new Runnable() {
+		public void run() {
+			if (!awaited()) requestHideSelf(0);
+		}
+	};
+
+	/** Whether a field waits for the keys. */
 	private boolean awaited() {
 		InputConnection c = field();
 		EditorInfo a = getCurrentInputEditorInfo();
