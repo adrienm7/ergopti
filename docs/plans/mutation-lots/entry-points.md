@@ -2,16 +2,18 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
-## State (27 December, 01:15)
+## State (27 December, 02:15)
 
 Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`).
 
-| Files                                                                                          | Score                                                               | Left                                 |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------ |
-| `{apps.package}/src/linux/encryptor.lua`                                                       | 95.1 % (137 of 144)                                                 | lines 75 and 86                      |
-| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                                                 | 92.1 % (803 of 872), measured before the last test commit           | measure again, then the window ports |
-| `encryptor_core.lua`, `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua` | being measured                                                      |                                      |
-| `{ergoptia.macos}/init.lua`, `Ergoptia.ahk`, the shared `.ahk` files, both demo menus          | tests written (not `caps_word_auto_off_policy.ahk`), never measured | measure                              |
+| Files                                                                                  | Score                                                               | Left                                     |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `{apps.package}/src/linux/encryptor.lua`                                               | 95.1 % (137 of 144), before its last tests                          | measure again                            |
+| `encryptor_core.lua`                                                                   | 325 killed and 22 survived of 347 judged, before its last tests     | measure to the end                       |
+| `{ergoptia.linux}/tap_hold/ui/{delay_prompts,home_row,remap_capability,user_file}.lua` | 100 %, against the tap-hold tests only                              | confirm with the lot configuration       |
+| `dance_rows.lua`, `keyboards_editor.lua`, `menu_tap_holds.lua` (Linux)                 | 99.2 %, 98.6 %, 96.6 %                                              | 18 equivalents to list (below)           |
+| `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua`               | no verdict after two hours with the lot configuration               | measuring against their own test folders |
+| `{ergoptia.macos}/init.lua`, `Ergoptia.ahk`, the shared `.ahk` files, both demo menus  | tests written (not `caps_word_auto_off_policy.ahk`), never measured | measure                                  |
 
 - In `menu_tap_holds.lua` of macOS the guardian, legacy rules, close-other-Karabiner and owned runtime rows have no
   new test.
@@ -32,6 +34,21 @@ Resume (as a normal user, one measurement at a time; `--quick --mutant-budget=60
 ```bash
 node tools/mutation/run.cjs tools/mutation/modules/entry-points.mutation.json --file=<path> --report=/tmp/<name>.json
 ```
+
+Equivalents to confirm with `--check-equivalents` and list in the configuration:
+
+- Linux `dance_rows.lua` 84 `"none"` → `""`: the branch only runs for a non-empty value.
+- Linux `menu_tap_holds.lua` 57 and 60 (the `""` and `"none"` of the « none » option): `options[1]` gives the same
+  result. 106 (both), 200, 221: the call fails inside a `pcall` with the same answer. 112: the last
+  `ports_current()` still refuses. 125, 137: the returned value is discarded. 173, 249: the fallback is never
+  reached. 280: the added rows are hidden on Linux. 375, 396: no row uses a command or getter of the context.
+  418: a category name used in debug logs only.
+- `encryptor_core.lua`: `close()` at 59, 159, 169, 180; `""` at 168, 179, 212; `8` → `9` at 196; `os.remove` at
+  229 and 230; the `0` arguments of `read_bytes` at 283, 288, 299.
+- `Ergoptia.ahk` 451 `A_MaxHotkeysPerInterval := 150`: `nav_layer.ahk` overwrites it during the same load.
+
+Before removing this page and its TSV, run `npm run -s test:code-quality-ratchet` on the whole tree: the TSV
+quotes names that the dead-export count reads.
 
 ## Work to do
 
