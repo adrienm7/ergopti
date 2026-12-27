@@ -14,6 +14,7 @@
 
 const assert = require('node:assert/strict');
 const { openPage, entry, payload } = require('./lib/mutation-editor-page.cjs');
+const { types } = require('./lib/mutation-template-engine-harness.cjs');
 
 const sections = () => [
 	{ name: 'a', description: 'Alpha', entries: [entry('abc', 'first output')], _exp: true },
@@ -238,5 +239,9 @@ const shown = (p, id) => p.byId(id).classList.contains('on');
 	proposal.click(1);
 	assert.equal(p.focused().id, 'e-trig');
 }
+
+// Only -1 to an infinite power answers 1: its odd powers stay -1, as the C pow
+// of the drivers computes them.
+types('{calc:(-1)^3}', '-1');
 
 console.log('hotstring editor dialogs, list and new form stay right');

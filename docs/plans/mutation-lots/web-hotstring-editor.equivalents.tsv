@@ -97,9 +97,9 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	1827	statement	checkPh()	void 0	setEditorContent, called just before, already ran checkPh and nothing changes the field in between.
 {lab.ui}/hotstring_editor/script.js	1872	condition	pe	true	#e-prio is part of index.html, so the element always exists.
 {lab.ui}/hotstring_editor/script.js	1943	condition	disabled	true	_t returns null for the missing key reason.null, and textContent = null empties the hidden note like an empty string.
-{lab.ui}/hotstring_editor/script.js	2016	statement	updateCbDescs()	void 0	Only desc-template depends on the template box, and refreshTemplateState writes it right after.
-{lab.ui}/hotstring_editor/script.js	2135	condition	entry.reason	true	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
-{lab.ui}/hotstring_editor/script.js	2135	string	''	'mutated'	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
+{lab.ui}/hotstring_editor/script.js	2017	statement	updateCbDescs()	void 0	Only desc-template depends on the template box, and refreshTemplateState writes it right after.
+{lab.ui}/hotstring_editor/script.js	2136	condition	entry.reason	true	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
+{lab.ui}/hotstring_editor/script.js	2136	string	''	'mutated'	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
 {lab.ui}/hotstring_editor/script.js	2237	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true	While e-trig holds the focus no other element can fire focusout; otherwise the flag is already false and setting false is a no-op.
 {lab.ui}/hotstring_editor/script.js	2237	logic	&&	||	While e-trig holds the focus no other element can fire focusout; otherwise the flag is already false and setting false is a no-op.
 {lab.ui}/hotstring_editor/script.js	2371	string	'Enter'	''	Any Enter in the section id is already prevented by the dialog handler, which also saves; preventing twice changes nothing.
@@ -163,48 +163,48 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_template.js	534	string	''	'mutated'	the fallback is only compared with single operator characters; neither value matches any
 {lab.ui}/hotstring_template.js	624	condition	text === ''	false	an empty or "mutated" text parses to null anyway; tried {calc: } and {calc:mutated}
 {lab.ui}/hotstring_template.js	624	string	''	'mutated'	an empty or "mutated" text parses to null anyway; tried {calc: } and {calc:mutated}
-{lab.ui}/hotstring_template.js	649	comparison	<	<=	values[length] is undefined, which is neither below nor above any number
-{lab.ui}/hotstring_template.js	682	comparison	<	<=	at 2^52 decimals is 0 and floor(2^52 + 0.5) is 2^52 again, the value itself
-{lab.ui}/hotstring_template.js	683	condition	rounded === 0	false	zero goes on to fixed(0) or to stripped zeros, both "0"; tried 0 and -0
-{lab.ui}/hotstring_template.js	684	condition	rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax	false	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
-{lab.ui}/hotstring_template.js	684	comparison	<	<=	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
-{lab.ui}/hotstring_template.js	684	comparison	<	>=	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
-{lab.ui}/hotstring_template.js	765	number	1	2	-2 is read as -1: every caller tests weekday >= 0
-{lab.ui}/hotstring_template.js	800	comparison	>=	>	startsOffset makes text[0] a sign, so a comma is never at index 0
-{lab.ui}/hotstring_template.js	800	number	0	1	startsOffset makes text[0] a sign, so a comma is never at index 0
-{lab.ui}/hotstring_template.js	848	string	'/'	''	a leading slash still gives an empty first segment, refused with the same reason and position
-{lab.ui}/hotstring_template.js	887	condition	options.length < 1	false	split returns at least one piece, the branch is unreachable
-{lab.ui}/hotstring_template.js	887	statement	fail('bad_argument', pos)	void 0	split returns at least one piece, the branch is unreachable
-{lab.ui}/hotstring_template.js	896	comparison	>=	>	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
-{lab.ui}/hotstring_template.js	896	number	0	1	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
-{lab.ui}/hotstring_template.js	932	condition	kind === 'name'	true	name is the only filter argument kind left after the other branches (all registry kinds listed)
-{lab.ui}/hotstring_template.js	946	condition	limit >= 0	true	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	946	comparison	>=	>	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	946	number	0	1	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	947	condition	limit >= 0	true	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	947	comparison	>=	>	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	947	number	0	1	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
-{lab.ui}/hotstring_template.js	971	string	'none'	''	a kind-none variable with an argument is refused just above, so argument is undefined here
-{lab.ui}/hotstring_template.js	987	number	2147483647	2147483648	integer() refuses any text over 9 digits first, so both bounds are unreachable; tried {random:0-2147483647} and ...648
-{lab.ui}/hotstring_template.js	988	number	2147483647	2147483648	integer() refuses any text over 9 digits first, so both bounds are unreachable
-{lab.ui}/hotstring_template.js	1019	string	'choose'	''	choose takes the whole rest as its argument and requires it, so it never reaches here with a filter; tried {choose:a|upper} and {choose|upper}
-{lab.ui}/hotstring_template.js	1065	string	'root'	''	the root kind is only compared with repeat and if; an empty string differs from both too
-{lab.ui}/hotstring_template.js	1096	number	1	2	closing is only tested with < 0, -2 reads as -1
-{lab.ui}/hotstring_template.js	1097	comparison	<	<=	the extra turn reads undefined and only advances scan
-{lab.ui}/hotstring_template.js	1106	comparison	<	<=	closing is -1 or at least index + 1, never 0
-{lab.ui}/hotstring_template.js	1106	number	0	1	closing is -1 or at least index + 1, never 0
-{lab.ui}/hotstring_template.js	1110	condition	body === ''	false	parseVariable refuses an empty body with the same empty_tag, position and undefined name; tried {}
-{lab.ui}/hotstring_template.js	1110	statement	fail('empty_tag', pos)	void 0	parseVariable refuses an empty body with the same empty_tag, position and undefined name; tried {}
-{lab.ui}/hotstring_template.js	1155	comparison	<	<=	the extra turn moves stop past the end; the slice and the loop exit are unchanged
-{lab.ui}/hotstring_template.js	1196	comparison	<	<=	byte 128 does not match the unreserved pattern either
-{lab.ui}/hotstring_template.js	1196	number	128	129	byte 128 does not match the unreserved pattern either
-{lab.ui}/hotstring_template.js	1206	number	0	1	code 1 is no hex digit, as code 0
-{lab.ui}/hotstring_template.js	1206	number	0	1	code 1 is no hex digit, as code 0
-{lab.ui}/hotstring_template.js	1225	condition	first !== ''	true	indexOf("") is 0, so an empty first mark gives start 0 either way
-{lab.ui}/hotstring_template.js	1274	comparison	>	>=	with missing 0, repeat(0) adds nothing
-{lab.ui}/hotstring_template.js	1374	comparison	>	>=	with one class, classes[0] equals classes.flat() and later indexes are undefined, so flat is used
-{lab.ui}/hotstring_template.js	1527	string	':'	''	no provider name prefixes another provider key with an argument, so keys cannot collide
-{lab.ui}/hotstring_template.js	1527	string	''	'mutated'	no provider name prefixes another provider key with an argument, so keys cannot collide
+{lab.ui}/hotstring_template.js	654	comparison	<	<=	values[length] is undefined, which is neither below nor above any number
+{lab.ui}/hotstring_template.js	687	comparison	<	<=	at 2^52 decimals is 0 and floor(2^52 + 0.5) is 2^52 again, the value itself
+{lab.ui}/hotstring_template.js	688	condition	rounded === 0	false	zero goes on to fixed(0) or to stripped zeros, both "0"; tried 0 and -0
+{lab.ui}/hotstring_template.js	689	condition	rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax	false	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
+{lab.ui}/hotstring_template.js	689	comparison	<	<=	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
+{lab.ui}/hotstring_template.js	689	comparison	<	>=	toFixed of a whole number with its zeros stripped is the same text as toFixed(0)
+{lab.ui}/hotstring_template.js	770	number	1	2	-2 is read as -1: every caller tests weekday >= 0
+{lab.ui}/hotstring_template.js	805	comparison	>=	>	startsOffset makes text[0] a sign, so a comma is never at index 0
+{lab.ui}/hotstring_template.js	805	number	0	1	startsOffset makes text[0] a sign, so a comma is never at index 0
+{lab.ui}/hotstring_template.js	853	string	'/'	''	a leading slash still gives an empty first segment, refused with the same reason and position
+{lab.ui}/hotstring_template.js	892	condition	options.length < 1	false	split returns at least one piece, the branch is unreachable
+{lab.ui}/hotstring_template.js	892	statement	fail('bad_argument', pos)	void 0	split returns at least one piece, the branch is unreachable
+{lab.ui}/hotstring_template.js	901	comparison	>=	>	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
+{lab.ui}/hotstring_template.js	901	number	0	1	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
+{lab.ui}/hotstring_template.js	937	condition	kind === 'name'	true	name is the only filter argument kind left after the other branches (all registry kinds listed)
+{lab.ui}/hotstring_template.js	951	condition	limit >= 0	true	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	951	comparison	>=	>	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	951	number	0	1	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	952	condition	limit >= 0	true	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	952	comparison	>=	>	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	952	number	0	1	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
+{lab.ui}/hotstring_template.js	976	string	'none'	''	a kind-none variable with an argument is refused just above, so argument is undefined here
+{lab.ui}/hotstring_template.js	992	number	2147483647	2147483648	integer() refuses any text over 9 digits first, so both bounds are unreachable; tried {random:0-2147483647} and ...648
+{lab.ui}/hotstring_template.js	993	number	2147483647	2147483648	integer() refuses any text over 9 digits first, so both bounds are unreachable
+{lab.ui}/hotstring_template.js	1024	string	'choose'	''	choose takes the whole rest as its argument and requires it, so it never reaches here with a filter; tried {choose:a|upper} and {choose|upper}
+{lab.ui}/hotstring_template.js	1070	string	'root'	''	the root kind is only compared with repeat and if; an empty string differs from both too
+{lab.ui}/hotstring_template.js	1101	number	1	2	closing is only tested with < 0, -2 reads as -1
+{lab.ui}/hotstring_template.js	1102	comparison	<	<=	the extra turn reads undefined and only advances scan
+{lab.ui}/hotstring_template.js	1111	comparison	<	<=	closing is -1 or at least index + 1, never 0
+{lab.ui}/hotstring_template.js	1111	number	0	1	closing is -1 or at least index + 1, never 0
+{lab.ui}/hotstring_template.js	1115	condition	body === ''	false	parseVariable refuses an empty body with the same empty_tag, position and undefined name; tried {}
+{lab.ui}/hotstring_template.js	1115	statement	fail('empty_tag', pos)	void 0	parseVariable refuses an empty body with the same empty_tag, position and undefined name; tried {}
+{lab.ui}/hotstring_template.js	1160	comparison	<	<=	the extra turn moves stop past the end; the slice and the loop exit are unchanged
+{lab.ui}/hotstring_template.js	1201	comparison	<	<=	byte 128 does not match the unreserved pattern either
+{lab.ui}/hotstring_template.js	1201	number	128	129	byte 128 does not match the unreserved pattern either
+{lab.ui}/hotstring_template.js	1211	number	0	1	code 1 is no hex digit, as code 0
+{lab.ui}/hotstring_template.js	1211	number	0	1	code 1 is no hex digit, as code 0
+{lab.ui}/hotstring_template.js	1230	condition	first !== ''	true	indexOf("") is 0, so an empty first mark gives start 0 either way
+{lab.ui}/hotstring_template.js	1279	comparison	>	>=	with missing 0, repeat(0) adds nothing
+{lab.ui}/hotstring_template.js	1379	comparison	>	>=	with one class, classes[0] equals classes.flat() and later indexes are undefined, so flat is used
+{lab.ui}/hotstring_template.js	1532	string	':'	''	no provider name prefixes another provider key with an argument, so keys cannot collide
+{lab.ui}/hotstring_template.js	1532	string	''	'mutated'	no provider name prefixes another provider key with an argument, so keys cannot collide
 {lab.ui}/hotstring_editor/editor_store.js	133	number	1	2	a sort comparator is read by its sign only, 2 or -2 sorts as 1 or -1; tried tied and distinct timestamps
 {lab.ui}/hotstring_editor/editor_store.js	133	number	1	2	a sort comparator is read by its sign only, 2 or -2 sorts as 1 or -1; tried tied and distinct timestamps
 {lab.ui}/hotstring_editor/editor_store.js	178	number	1	2	a sort comparator is read by its sign only, 2 or -2 sorts as 1 or -1; tried tied and distinct timestamps
@@ -335,4 +335,4 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/clipboard_prefill.js	105	logic	||	&&	every assignment of edEntry is followed by reset(), which clears waiting, so asked is null or edEntry; a null edEntry leaves the modal closed
 {lab.ui}/hotstring_editor/clipboard_prefill.js	110	boolean	false	true	the field is compared with empty only; the spelling flag never turns content into an empty string
 {lab.ui}/hotstring_editor/list_keys.js	95	arithmetic	-	+	focusAt clamps the last row to the list length
-{lab.ui}/hotstring_editor/space_marks.js	72	return	c	undefined	the result of replace() is discarded, only the side effects count
+{lab.ui}/hotstring_editor/space_marks.js	74	return	c	undefined	the result of replace() is discarded, only the side effects count
