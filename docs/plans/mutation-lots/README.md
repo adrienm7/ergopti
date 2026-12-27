@@ -36,7 +36,7 @@ session that writes the tests measures them too.
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
 
-267,309 mutants in all.
+211,537 mutants in all.
 
 ## Lots to finish
 
@@ -140,14 +140,13 @@ Measure one file while the agents write the tests of another.
 
 ## Scripts nothing uses
 
-The maintainer decided on 26 December: connect what is useful, delete the rest. The
-`run-windows-group7-*.ps1`, `notepad-callers.*`, the `hs274*` and native macOS
-helpers, `linux-input-dispatch.lua`, `linux-trigger-recognition.lua`,
+The maintainer decided on 26 December: connect what is useful, delete the rest.
+Connected: `ahk-line-sampler.ahk`, the two `run-windows-group7-*.ps1`,
+`notepad-callers.*`, the `hs274*` and native macOS helpers,
+`linux-input-dispatch.lua`, `linux-trigger-recognition.lua`,
 `linux-metrics-reader.*` (hardware checks, CI step or memory note). Deleted:
-`packages/layout/generator/src/common/utilities/old/`,
-`apple_shortcuts_cold_cli_probe.py`, the two `apple_shortcuts_probe` runners and
-`vhd_daemon_report_xctest_receiver.py` with its tests. Done for the Python diagnostics
-(2026-12-27); the rest has not been done.
+`packages/layout/generator/src/common/utilities/old/`, `apple_shortcuts_cold_cli_probe.py`, the two
+`apple_shortcuts_probe` runners and `vhd_daemon_report_xctest_receiver.py` with its tests.
 
 ## Writing
 
