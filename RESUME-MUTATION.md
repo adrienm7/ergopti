@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:01 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:02 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -72,7 +72,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **SERIOUS, Windows only, being fixed by `hotstrings-windows`:** a personal hotstring or description of about 3,000 characters makes PCRE raise and every personal hotstring is lost. Its lot's files are fixed; it now also repairs `core/text/engine/toml/` (`loader.ahk`, `inline_tables.ahk`, `helpers.ahk`): `core-windows` must start after that commit. 22 of 192 equivalents refuted by the second reading.
 - `gestures-macos` pushed `9fee7f37a5`: **100 %** on its 19 files (6,267 mutants, 6,003 killed, 264 equivalents reviewed). It merges dev and removes its page; the SHA after that one goes to dev.
 - `swift` (`mutation/swift-end`, never to dev): tests of the second pass pushed, one more bug fixed (`ManagedOllamaConnection.line`, a read that cuts CR/LF); complete measure started at about 03:45, about five hours.
-- First batch, second try at 03:56 on `a8492b5ee3` (local branch `batch-1b` of the coordinator). First try: Windows, macOS, Linux green; two incomplete records only, now redone. `fd0d7bcb06` is no longer needed: dev repaired the « Rename drill » itself.
+- First batch, second try at 04:01 on `a8492b5ee3` (local branch `batch-1b` of the coordinator). First try: Windows, macOS, Linux green; two incomplete records only, now redone. `fd0d7bcb06` is no longer needed: dev repaired the « Rename drill » itself.
+- `hotstrings-windows`: engine fix `28ab32d8ab` (local, pushed after the running push): texts up to 200,000 characters load, and a **second bug**, one damaged line (forbidden escape, duplicate key) lost every hotstring; that line alone is now left aside and the file keeps its bytes. It goes on with the same pattern in `ai/engine`, `menu/engine/helpers.ahk`, `toml/config_loader.ahk`, `layout_manager/editor_window.ahk`; `keyboard-windows` checks `layers/loader.ahk`; `hotstrings-macos` checks what macOS and Linux do with a damaged line (the shared decoder refuses the whole file).
+- `tools-build-node` pushed `0e5cbd4ef6`, head `465505dcfb` being pushed: every file done, 110 equivalents read by another agent, bugs fixed in two generators and two importers; final measure to run.
 
 ## Branches
 
@@ -107,7 +109,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-node-tests` | 27/12 03:41 | 22 | `0e5cbd4ef6` | Merge remote-tracking branch 'origin/dev' into mutation/tools-build-node-tests |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-diagnostics-python-tests` | 27/12 03:48 | 38 | `14ac5e999b` | test(tools): record what the checks read after more diagnostics tests |
+| `mutation/tools-diagnostics-python-tests` | 27/12 03:57 | 39 | `a9b4c54eb0` | test(diagnostics): cover more refusals of the diagnostic scripts |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 02:35 | 3 | `f405f906fb` | test(tools): record what the send probe check reads |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
