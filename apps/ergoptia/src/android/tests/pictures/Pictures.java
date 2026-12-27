@@ -109,6 +109,22 @@ public class Pictures extends Bench {
 			.commit();
 		settle();
 		draw("computer", look);
+		thumbs(look);
+	}
+
+	/** The suggestions and the digits under the letters, which stand higher on the screen. */
+	private void thumbs(String look) throws Exception {
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Modifiers.ROW + Mode.NARROW.key, false)
+			.putBoolean(KeyboardView.BAR_BELOW, true)
+			.putBoolean(KeyboardView.DIGITS_BELOW, true)
+			.commit();
+		k.onStartInputView(k.i, false);
+		typed("bonj");
+		offers("bonjour");
+		Assert.assertTrue("the bar is below the keys", v.barTop > v.keysTop);
+		draw("thumbs", look);
 	}
 
 	/** The keyboard for the right hand, with the stage that puts it there. */
