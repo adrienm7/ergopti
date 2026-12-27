@@ -1,4 +1,4 @@
---- tests/unit/settings/preferences/test_preferences_transaction_blame.lua
+--- tests/unit/settings/publication/test_preferences_transaction_blame.lua
 
 --- ==============================================================================
 --- MODULE: Preferences Transaction, Whom a Refusal Blames
