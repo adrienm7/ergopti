@@ -2,44 +2,48 @@
 
 Shortcuts, script control, menus. Branch `mutation/shortcuts-macos-tests`. Tests: macos. Rules: [README.md](README.md).
 
-## State on 27 December, 00:35 (work under way)
+## State on 27 December, 02:00 (two agents on `script_control.lua`)
 
-The figures below replace those of « Work to do » where a file is listed. Each was measured with a
-narrow list of tests, the ones that load the file plus the new ones: a killed mutant is killed, a
-survivor may still fall to another test. A last run with the whole configuration is to be done.
+The figures below replace those of « Work to do ». Each was measured with a narrow list of tests, the
+ones that load the file plus the new ones. A last run with the whole configuration is to be done.
+« Equivalent » means a survivor with a written reason, not yet in the lot's configuration and, except
+for the four files of the second block, not yet judged again with `--check-equivalents`.
 
-| File (engine/, adapters/ and ui/ as in the table below) | Killed / judged | State                |
-| ------------------------------------------------------- | --------------: | -------------------- |
-| `personal_shortcuts.lua`                                |         89 / 89 | done                 |
-| `ui/menu/scope.lua`                                     |       387 / 387 | done                 |
-| `ui/menu/user_workflows.lua`                            |       126 / 130 | 4 to kill or justify |
-| `ui/step_value_prompt.lua`                              |           5 / 5 | done                 |
-| `physical_context_probe.lua`                            |         50 / 50 | done                 |
-| `modifier_flag_masks.lua`                               |         23 / 23 | done                 |
-| `auto_click_native.lua`, `physical_lifecycle_event.lua` |         13 / 13 | done, each           |
-| `sequence_host.lua`                                     |           8 / 8 | done                 |
-| `script_control.lua`                                    |     1912 / 2229 | under way            |
-| `keyboard_shortcuts.lua`                                |      850 / 1429 | under way            |
-| `ui/menu/shortcuts.lua`                                 |      944 / 1007 | under way            |
-| `init.lua`                                              |       377 / 398 | under way            |
-| `tap_keys.lua`                                          |       249 / 259 | under way            |
-| `physical_observation_clock.lua`                        |       172 / 178 | under way            |
-| `refusal_retry.lua`                                     |       129 / 135 | under way            |
-| `input_source_conflict.lua`                             |       128 / 130 | under way            |
-| `layer_wheel.lua`                                       |       115 / 126 | under way            |
+| File                                                                              | Killed / total | Equivalent | Open |
+| --------------------------------------------------------------------------------- | -------------: | ---------: | ---: |
+| `script_control.lua`                                                              |    1940 / 2229 |         20 |  269 |
+| `keyboard_shortcuts.lua`                                                          |    1353 / 1430 |         77 |    0 |
+| `refusal_retry.lua`                                                               |      129 / 135 |          6 |    0 |
+| `input_source_conflict.lua` (one invalid change)                                  |      128 / 131 |          2 |    0 |
+| `personal_shortcuts.lua`                                                          |        89 / 89 |          0 |    0 |
+| `bindings.lua` (two more killed by hand, not measured again)                      |     906 / 1014 |        106 |    0 |
+| `init.lua`                                                                        |      377 / 398 |         21 |    0 |
+| `layer_wheel.lua`                                                                 |      115 / 126 |         11 |    0 |
+| `tap_keys.lua`                                                                    |      249 / 259 |         10 |    0 |
+| `physical_history_context.lua`, `timed_pause_owner.lua`, the other small adapters |            all |          0 |    0 |
+| `physical_observation_clock.lua`                                                  |      172 / 178 |          6 |    0 |
+| `physical_shortcut_hook.lua`                                                      |      469 / 497 |         28 |    0 |
+| `star_slot.lua`                                                                   |      438 / 465 |         27 |    0 |
+| `sequences.lua`                                                                   |      323 / 334 |         11 |    0 |
+| `ui/menu/scope.lua`                                                               |      387 / 387 |          0 |    0 |
+| `ui/menu/user_workflows.lua`                                                      |      127 / 130 |          3 |    0 |
+| `ui/menu/shortcuts.lua`                                                           |     944 / 1007 |         63 |    0 |
+| `ui/menu/utils.lua`                                                               |      805 / 815 |         10 |    0 |
+| `ui/action_picker/init.lua`                                                       |      551 / 597 |         46 |    0 |
+| `ui/script_action_picker.lua`, `sequences_editor.lua`, `step_value_prompt.lua`    |            all |          0 |    0 |
 
-Under way, no figure yet: `bindings.lua`, `physical_history_context.lua`, `physical_shortcut_hook.lua`,
-`star_slot.lua`, `sequences.lua`, `ui/menu/utils.lua`, `ui/action_picker/init.lua`,
-`ui/script_action_picker.lua`, `ui/sequences_editor.lua`, `timed_pause_owner.lua`.
-
-Left: kill or justify the survivors, add the equivalents to the lot's configuration (none is written
-yet), add the new test folders to its `tests` list, one run with `--check-equivalents`, `verify-change`.
+Left: the open changes of `script_control.lua`; add the equivalents to the lot's configuration and the
+new test folders to its `tests` list; one run with `--check-equivalents` and no budget; `verify-change`.
 
 Bugs fixed on this branch, each with its test:
 
-- `55b8b4b1`: a modifier let go during a pause stayed held, so the next lone tap was ignored (macOS;
-  Linux and Windows are handled by `shortcuts-lua` and `shortcuts-windows`).
-- `f0761872`: a script-control watchdog that could not be armed said nothing.
+- a modifier let go during a pause stayed held, so the next lone tap was ignored (macOS);
+- a script-control watchdog that was refused logged a table address instead of the answer;
+- a shortcut macOS had refused could not be set to « None ».
+
+Seen and not fixed: `windows/engine/sequences/runtime.ahk` returns early while suspended, so a modifier
+let go then stays held (read, not run; lot `shortcuts-windows`). `ui/menu/shortcuts.lua` builds a menu
+item for every listed shortcut and shows only the wrap one.
 
 To resume: measure one file with a narrow list, from a checkout run by a normal user,
 
