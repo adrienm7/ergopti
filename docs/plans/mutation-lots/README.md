@@ -71,6 +71,7 @@ Most of their mutants are killed; the page lists what is left.
 | [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
 | [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
+| [shortcuts-macos](shortcuts-macos.md)         | macos              | the confirmation with the whole list of tests, 15 files                                     | **its branch** |
 | [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                 | **its branch** |
 | [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
 | [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                       | **its branch** |

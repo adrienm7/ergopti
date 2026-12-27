@@ -33,6 +33,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `shortcuts-macos` (branch `mutation/shortcuts-macos-tests`): 100 % on 28 files with narrow test lists;
+    confirmed with the whole list on `script_control` only, 15 files left, no known survivor. Bugs seen and not
+    fixed, and how to resume: [its page](docs/plans/mutation-lots/shortcuts-macos.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
