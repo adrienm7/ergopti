@@ -16,13 +16,15 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import hostBash from '../../../../lib/host/git-bash.cjs';
 import { openShellLane } from '../../../../mutation/shell-lane.cjs';
 import { write } from './lib/repository.js';
 import { RUNS, SCRIPT, skip, withLane } from './lib/shell-lane.js';
 
+const { bashExecutable } = hostBash;
 const CHECK = 'checks/test-run.sh';
 const where = (name) =>
-	spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8' }).stdout.trim();
+	spawnSync(bashExecutable(), ['-c', `command -v ${name}`], { encoding: 'utf8' }).stdout.trim();
 
 /** A lane that is refused before it reads anything. */
 const refused = () => openShellLane({ files: [], roots: [os.tmpdir()] });
