@@ -220,7 +220,21 @@ test('a file one byte past a piece is read to its last character', () => {
 		fs.rmSync(file);
 		openCache(folder, 'x').set('k', 'x'.repeat(missing));
 		assert.equal(fs.statSync(file).size, (1 << 20) + 1);
-		openCache(folder, 'x');
+		// The case means something only if a piece is one megabyte: a larger one
+		// would read the file at once and never meet the boundary it is named for.
+		const reads = [];
+		const readSync = fs.readSync;
+		fs.readSync = (...args) => {
+			const read = readSync(...args);
+			reads.push(read);
+			return read;
+		};
+		try {
+			openCache(folder, 'x');
+		} finally {
+			fs.readSync = readSync;
+		}
+		assert.deepEqual(reads, [1 << 20, 1, 0]);
 		assert.equal(fs.statSync(file).size, (1 << 20) + 1, 'no line was taken for unfinished');
 	});
 });
