@@ -10,7 +10,7 @@ final class TypistTests: XCTestCase {
 	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }
@@ -18,11 +18,11 @@ final class TypistTests: XCTestCase {
 	func testAHotstringIsWrittenAndTakenBack() throws {
 		let typist = try typist()
 		type("bjr★", typist)
-		XCTAssertEqual(field.before, "bonjour")
-		typist.back()
-		XCTAssertEqual(field.before, "bjr")
-		typist.back()
-		XCTAssertEqual(field.before, "bj", "the second one only erases")
+		XCTAssertEqual(field.before, "bonjour ")
+		for left in ["bonjour", "bjr", "bj"] {
+			typist.back()
+			XCTAssertEqual(field.before, left, "the space, then the hotstring, then one character")
+		}
 	}
 
 	func testAWordIsCorrectedThenKeptOnceTakenBack() throws {

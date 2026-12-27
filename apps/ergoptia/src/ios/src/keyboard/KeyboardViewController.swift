@@ -69,7 +69,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 			settingsDate = Store.settingsDate
 			words = try Store.words(settings)
 			let typist = Typist(
-				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), words: words, target: target)
+				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
+				words: words, target: target)
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
