@@ -1,0 +1,257 @@
+{
+	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-wheel",
+	"name": "Roue",
+	"hint": "Huit secteurs autour du pouce, tous à la même distance",
+	"languages": ["fr", "en"],
+	"columns": 4,
+	"rows": 4,
+	"row": 64,
+	"most": 88,
+	"keys": [
+		{
+			"x": 0.95,
+			"y": 0.95,
+			"w": 1.1,
+			"h": 1.1,
+			"shape": "disc",
+			"tap": "a",
+			"slides": {
+				"n": "f",
+				"ne": "c",
+				"e": "j",
+				"se": "y",
+				"s": "m",
+				"sw": "l",
+				"w": "p",
+				"nw": "b"
+			},
+			"numbers": {
+				"tap": "5",
+				"w": "<",
+				"e": ">",
+				"n": "+",
+				"s": "-"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 0,
+			"inner": 0.55,
+			"tap": "o",
+			"slides": {
+				"s": "'",
+				"w": "ô"
+			},
+			"numbers": {
+				"tap": "2",
+				"w": "[",
+				"e": "]",
+				"n": "^",
+				"s": "|"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 1,
+			"inner": 0.55,
+			"tap": "i",
+			"slides": {
+				"n": "î",
+				"s": "k",
+				"w": "-"
+			},
+			"numbers": {
+				"tap": "3",
+				"w": "{",
+				"e": "}",
+				"n": "`",
+				"s": "\\"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 2,
+			"inner": 0.55,
+			"tap": "n",
+			"slides": {
+				"n": "ç",
+				"e": "!",
+				"s": "z",
+				"w": "g"
+			},
+			"numbers": {
+				"tap": "6",
+				"w": "…",
+				"e": ":",
+				"n": "@",
+				"s": ";"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 3,
+			"inner": 0.55,
+			"tap": "t",
+			"slides": {
+				"n": "h",
+				"e": "à",
+				"s": "?",
+				"w": "w"
+			},
+			"numbers": {
+				"tap": "9",
+				"w": "%",
+				"e": "&",
+				"n": "$",
+				"s": "£"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 4,
+			"inner": 0.55,
+			"tap": "e",
+			"slides": {
+				"n": "d",
+				"e": "ê",
+				"s": "é",
+				"w": "."
+			},
+			"numbers": {
+				"tap": "8",
+				"w": "×",
+				"e": "÷",
+				"n": "=",
+				"s": "0"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 5,
+			"inner": 0.55,
+			"tap": "s",
+			"slides": {
+				"n": "v",
+				"e": "x",
+				"s": ",",
+				"w": "q"
+			},
+			"numbers": {
+				"tap": "7",
+				"w": "/",
+				"e": "*",
+				"n": "_",
+				"s": "€"
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 6,
+			"inner": 0.55,
+			"tap": "r",
+			"slides": {
+				"w": "è"
+			},
+			"numbers": {
+				"tap": "4",
+				"w": "«",
+				"e": "»",
+				"n": "#",
+				"s": "\""
+			}
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"w": 3,
+			"h": 3,
+			"shape": "sector",
+			"turn": 7,
+			"inner": 0.55,
+			"tap": "u",
+			"slides": {
+				"n": "â",
+				"e": "ù",
+				"w": "û"
+			},
+			"numbers": {
+				"tap": "1",
+				"w": "(",
+				"e": ")",
+				"n": "°",
+				"s": "~"
+			}
+		},
+		{
+			"does": "back",
+			"x": 3,
+			"y": 0,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "alt",
+			"x": 3,
+			"y": 1,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "shift",
+			"x": 3,
+			"y": 2,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 0,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 1,
+			"y": 3,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 3,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		}
+	]
+}

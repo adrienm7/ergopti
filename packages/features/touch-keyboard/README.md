@@ -65,6 +65,8 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
+- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
+  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
