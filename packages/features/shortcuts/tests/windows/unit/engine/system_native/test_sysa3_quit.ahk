@@ -87,7 +87,7 @@ _SysA3_ForceRefusalTexts() {
 		{ Active: { Hwnd: 1, Pid: 900, Class: "Notepad" }, App: 1,
 			Why: "its process also runs the desktop and the taskbar" },
 		{ Active: Frame, App: 0, Why: "the packaged app behind its frame could not be found" },
-		{ Active: Frame, App: 4000, Why: "it is Ergoptia itself (use its Quit command)" },
+		{ Active: Frame, App: 4000, Why: "it is " . Identifiers.ProductNames.ByName["app"] . " itself (use its Quit command)" },
 		{ Active: Frame, App: 900, Why: "its process also runs the desktop and the taskbar" }] {
 		Rig.Fake.FramedApp := Row.App
 		Target := GestureSysForceQuitTarget(Row.Active, Rig.Fake)
