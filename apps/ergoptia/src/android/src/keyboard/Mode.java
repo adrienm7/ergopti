@@ -101,24 +101,8 @@ enum Mode {
 		return read(p, "zero", ZEROS[1]);
 	}
 
-	static final String[] ZEROS = {
-			"",
-			Board.OF_LAYOUT + "Minus",
-			Board.OF_LAYOUT + "Backquote",
-			"selectword",
-			"undo,redo",
-			"clips,paste",
-			"emoji,voice",
-		},
-		ZERO_NAMES = {
-			"Rien, les chiffres s’élargissent",
-			"La touche de la disposition à droite du 0, colonnes alignées",
-			"La touche de la disposition à gauche du 1",
-			"Sélectionner le mot, puis la phrase",
-			"Annuler",
-			"Presse-papiers",
-			"Emojis",
-		};
+	static final String[] ZEROS = Shared.Arrangements.ZERO_KEYS,
+		ZERO_NAMES = Shared.Arrangements.ZERO_NAME;
 
 	String shape(SharedPreferences p) {
 		return read(p, "shape", shape);

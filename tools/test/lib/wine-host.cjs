@@ -23,6 +23,9 @@
  *    pinned official build, so the tests of the driver's transfers run for real.
  *    It also receives the official node.exe of the repository's own version,
  *    which the Windows CI has and several tests start as a child.
+ * 5. A hosted Windows names its temporary folder below C:\Users\RUNNER~1, a short
+ *    form that Windows sometimes spells in full: about a hundred tests passed here
+ *    and failed there (2026-12-26). Each desktop has such a folder too.
  *
  * USAGE:  node wine-host.cjs --install | --status
  * ==============================================================================
@@ -60,6 +63,8 @@ const REGISTRY = [
 		'1'
 	]
 ];
+// Longer than eight letters, so that it has a short form as « runneradmin » has.
+const LONG_PROFILE = 'runneradministrator';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 60000;
 const DISPLAY_POLL_MS = 50;
@@ -248,6 +253,30 @@ function addRegistryValue({ env }, value) {
 }
 
 /**
+ * Gives a desktop the temporary folder of a hosted Windows, spelled in its short form.
+ * It is set as the desktop opens: in the cached prefix, it would ask every host to
+ * install Wine again.
+ * @param {{env: NodeJS.ProcessEnv}} desktop The desktop.
+ * @returns {string} The folder, as Windows programs read it.
+ */
+function shortenTemp({ env }) {
+	fs.mkdirSync(path.join(env.WINEPREFIX, 'drive_c', 'users', LONG_PROFILE, 'Temp'), {
+		recursive: true
+	});
+	const set = (name) => `reg add HKCU\\Environment /v ${name} /d %~sI /f >nul`;
+	const command = `for %I in (C:\\users\\${LONG_PROFILE}\\Temp) do @${set('TEMP')} && ${set('TMP')} && echo %~sI`;
+	const result = spawnSync('wine', ['cmd', '/c', command], {
+		env,
+		encoding: 'utf8',
+		timeout: WINEBOOT_TIMEOUT_MS
+	});
+	const folder = (result.stdout || '').trim();
+	if (result.status !== 0 || !/~[^\\]*\\Temp$/.test(folder))
+		throw new Error(`the short temporary folder was not set: ${folder || result.stderr}`);
+	return folder;
+}
+
+/**
  * Downloads a pinned archive into the cache unless it is there; a file whose
  * digest differs is never kept.
  * @param {{asset: string, url: string, sha256: string}} pin The pin.
@@ -339,7 +368,7 @@ function removeDeadSessions(sessions) {
 /**
  * Opens disposable Wine desktops.
  * @param {number} count How many.
- * @returns {{root: string, ahk: string, desktops: {env: NodeJS.ProcessEnv}[],
+ * @returns {{root: string, ahk: string, desktops: {env: NodeJS.ProcessEnv, temp: string}[],
  *   stop: (desktop: object) => void, dispose: () => void}} The session. stop()
  *   ends every process of one desktop, which stays usable.
  */
@@ -375,6 +404,7 @@ function openSession(count) {
 			const { display, child } = startDisplay();
 			servers.push(child);
 			desktops.push({ index, env: desktopEnv(prefix, display) });
+			desktops[index].temp = shortenTemp(desktops[index]);
 		}
 	} catch (error) {
 		dispose();

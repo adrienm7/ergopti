@@ -1,0 +1,72 @@
+// tools/test/test-format-java.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Java Formatter
+ * DESCRIPTION:
+ * Java is formatted by a Prettier of its own, in the folders that opted in: each
+ * command of format.cjs reads, writes or refuses their files and leaves the others.
+ *
+ * ROOT CAUSE ENCODED:
+ * The Android sources were formatted by hand, with a Prettier newer than the
+ * repository's. Its Java plugin crashes on two of them with the older one, so a
+ * shared Prettier could not check them.
+ * ==============================================================================
+ */
+
+'use strict';
+
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const format = require('../lint/format.cjs');
+
+const MESSY = 'class A {\n    int  x = 1;\n}\n';
+const CLEAN = 'class A {\n\n\tint x = 1;\n}\n';
+const OPTIONS = '{ "useTabs": true, "printWidth": 120 }\n';
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'format-java-'));
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+const at = (file) => path.join(root, file);
+const read = (file) => fs.readFileSync(at(file), 'utf8');
+function write(file, text) {
+	fs.mkdirSync(path.dirname(at(file)), { recursive: true });
+	fs.writeFileSync(at(file), text);
+}
+/** Checks the named files as the pre-push gate does. */
+function checkChanged(...files) {
+	const scope = path.join(root, '.git', 'scope');
+	fs.writeFileSync(scope, files.map((file) => `${file}\0`).join(''));
+	return format.main(['--check-changed'], { root, env: { VERIFY_CHANGE_SCOPE: scope } });
+}
+
+try {
+	git('init', '-q');
+	git('config', 'user.email', 'test@example.invalid');
+	git('config', 'user.name', 'test');
+	write('app/.java-format.json', OPTIONS);
+	write('app/src/A.java', MESSY);
+	write('other/A.java', MESSY);
+	git('add', '-A');
+
+	assert.equal(checkChanged('app/src/A.java'), 1, 'A messy file of an opted-in folder is refused');
+	assert.equal(checkChanged('other/A.java'), 0, 'A folder that did not opt in is left alone');
+
+	assert.equal(format.main(['--staged'], { root }), 0);
+	assert.equal(read('app/src/A.java'), CLEAN, 'The options of the folder above hold');
+	assert.equal(git('show', ':app/src/A.java'), CLEAN, 'The index holds the formatted file');
+	assert.equal(read('other/A.java'), MESSY);
+	assert.equal(checkChanged('app/src/A.java', 'other/A.java'), 0);
+
+	write('app/src/A.java', MESSY);
+	assert.equal(format.main(['--staged'], { root }), 1, 'A partly staged Java file is refused');
+	assert.equal(read('app/src/A.java'), MESSY, 'and is not rewritten');
+} finally {
+	fs.rmSync(root, { recursive: true, force: true });
+}
+console.log('Java formatter: opted-in folders alone, checked and staged OK');
