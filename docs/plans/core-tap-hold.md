@@ -142,12 +142,13 @@ and measured then.
 
 ## 7. Where the Rust work stands
 
-Written and tested on 27 December 2026, kept outside the shared branches
-until the crate's skeleton (`rust-core`) is on origin, because the module
-structure gate does not yet admit `packages/core`:
+Written and tested on 27 December 2026, kept as a prototype crate in
+`tools/prototypes/shared-core/core-tap-hold/` until the crate's skeleton
+(`rust-core`) is on origin, as the other engines' prototypes are
+(`cargo test` there runs everything below):
 
 - `src/keys/`: the tap dance, home row, tap-hold and ordered pair machines,
-  the generated tap-hold data (`tools/build/gen-tap-hold-core-data.cjs`) and
+  the generated tap-hold data (the crate's `tools/gen-data.cjs`, checked by its tests) and
   their C interface. They replay every shared corpus named above; the
   tap-hold engine answers 20,000 random sequences as the browser engine does.
 - Two LuaJIT adapters with the shared Lua machines' API replay the drivers'
@@ -155,7 +156,7 @@ structure gate does not yet admit `packages/core`:
 
 ## 8. Next, for TODO.md
 
-- Land the key machines of the Rust core (tap dance, home row, tap-hold, ordered pairs, their C interface and LuaJIT adapters) on the `rust-core` skeleton once it is on origin: the work of 27 December 2026 waits as local commit aa76da5a67f2cf80ed0af9902fcda3d5d90816f2 of the core-tap-hold session (its archive tag was refused by the module structure gate, which does not admit `packages/core` yet).
+- Land the key machines of the Rust core (tap dance, home row, tap-hold, ordered pairs, their C interface and LuaJIT adapters) on the `rust-core` skeleton once it is on origin: the work of 27 December 2026 waits in `tools/prototypes/shared-core/core-tap-hold/`, to move into packages/core/ergopti-core and leave the prototypes folder.
 - After 2.0, replace each copy of the key machines by a thin adapter over the core, one system at a time with its whole suite green, and delete the copy in the same branch: Linux (LuaJIT FFI), Windows (the one DLL, hook path within its budget), the site (WebAssembly), Android (JNI, with the keyboard-hardware session).
 - macOS: generate the Karabiner tap-hold, home row and tap-dance rules from the core's description where possible, and replay every shared corpus through the Karabiner simulator against the core in CI, red on any difference.
 - Add a Karabiner simulator replay of the tap-dance corpus: macOS checks its dance rules only one by one today.

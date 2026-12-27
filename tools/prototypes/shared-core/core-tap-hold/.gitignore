@@ -1,0 +1,4 @@
+# tools/prototypes/shared-core/core-tap-hold/.gitignore
+#
+# Cargo builds here.
+/target/
