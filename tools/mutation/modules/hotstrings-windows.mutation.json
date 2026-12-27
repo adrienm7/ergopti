@@ -3810,6 +3810,514 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Compared only with the halves of a pair, from D800 on."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "if (Code >= 0xD800 and Code <= 0xDBFF and I < Len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A half character at the end of the text has nothing after it, so two units cut there are the one unit that is left: tried on values that end with one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "Hidden := \"\"",
+			"original": "Hidden := \"\"",
+			"replacement": "",
+			"reason": "A local text that is appended to before it is read starts empty without this line too: the masks are the same with the line removed, tried on every vector."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "A local text that is appended to before it is read starts empty without this line too: the masks are the same with the line removed, tried on every vector."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "A local text that is appended to before it is read starts empty without this line too: the masks are the same with the line removed, tried on every vector."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "if (Type(Value) != \"String\" or Value == \"\") {",
+			"original": "(Type(Value) != \"String\" or Value == \"\")",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "PersonalInfoMaskValue returns an empty value and one that is no text unchanged, as this guard does: tried with both, on a public and a private field, with and without rules."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "if (Type(Value) != \"String\" or Value == \"\") {",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "PersonalInfoMaskValue returns an empty value and one that is no text unchanged, as this guard does: tried with both, on a public and a private field, with and without rules. With « and » the guard never holds."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk",
+			"source": "return PersonalInfoMaskValue(Value, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any text is no policy, so PersonalInfoMaskValue hides the whole value either way: tried without rules."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
+			"source": "if (Ch == \"\") {",
+			"original": "(Ch == \"\")",
+			"replacement": "(false)",
+			"reason": "The empty text has the same lower and upper form, so the next line answers false too: tried with it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
+			"source": "if (Ch == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only caller passes one character, and the empty text is refused by the next line: tried with it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
+			"source": "return Letter != \"\" and StrUpper(Letter) == Letter and StrLower(Letter) !== Letter",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The empty text has the same lower and upper form, so the last comparison refuses it too, and every caller passes one letter."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
+			"source": "if (Tag == \"\") {",
+			"original": "(Tag == \"\")",
+			"replacement": "(false)",
+			"reason": "No tag has an empty name and the loop below reads no letter, so the list is empty too: tried with the empty tag, with and without letters."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "A local text that is appended to before it is read starts empty without this line too: the rows are the same with the line removed, tried on rows of one and of two fields."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "_HCWWeb_SessionEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A session number is only compared with itself and with the one after it, which the closing adds: it grows either way."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only after a refusal, which writes it first: every refusal was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Read only after a refusal, once the cleanup below has written it: every refusal was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "When the window was not taken it is not the current one either, so the second half of the test just below ends the opening: tried by closing after every check."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if !_HCWWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_HCWWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "A session that is over cannot be reset by its own number, so the cleanup says no refusal is to be told: tried by closing the window while the browser refuses."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if !_HCWWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_HCWWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"occurrence": 14,
+			"reason": "Only the text of the seed is built before the same check three lines below: tried by closing at the mapping."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "Reading an unset message raises inside the « try » of the next line, and the payload stays unset: tried with a message that cannot be read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An action that is missing, like the empty one, is none of the actions compared with: tried without the key."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An action that is missing, like the empty one, is none of the actions compared with: tried without the key."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "CatKey := Payload.Has(\"category\") ? Payload[\"category\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No category has either key (a bundled name, or one that starts with « personal: » or « ext: »): tried without the key."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "0, _HCW_ReportWriteFailure.Bind())",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is no success message: a number is no function, and the caller of these functions asks for one first. Every control was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "Its only caller asks whether the answer is an object: tried with a category that is gone."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its only caller asks whether the answer is an object: tried with a category that is gone."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if IsSet(_HCWWeb_Controller)",
+			"original": "IsSet(_HCWWeb_Controller)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Reading an unset browser raises inside the « try » of the next line: tried by resizing the window before its page exists."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if IsObject(Window)",
+			"original": "IsObject(Window)",
+			"replacement": "(true)",
+			"reason": "Destroying the number 0 raises inside the « try » of the next line: tried by closing before the window exists."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "_HCWWeb_Reset(ExpectedEpoch := 0, Window := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The window is only read with a session number, and every caller that gives one gives its window too."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk",
+			"source": "if IsSet(RetiredController)",
+			"original": "IsSet(RetiredController)",
+			"replacement": "(true)",
+			"reason": "Closing an unset browser raises inside the « try » of the next line: tried by closing before the browser exists."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "Unavailable := _HS_PersonalUnavailableRow(\"file\")",
+			"original": "\"file\"",
+			"replacement": "\"\"",
+			"reason": "The function only asks whether the kind is « directory »: the row drawn for a refused file was the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/switches.ahk",
+			"source": "return MenuRenderer_Build(\"hotstring_category_menu\", \"Hotstrings\", \"\", \"\", Providers, Commands, \"\",",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "The category reaches only the rows of type feature, action, group and letter picker, and this menu declares commands and lists: the menu built was the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/switches.ahk",
+			"source": "return MenuRenderer_Build(\"hotstring_category_menu\", \"Hotstrings\", \"\", \"\", Providers, Commands, \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "This menu declares commands and lists only, which read neither the handlers nor the groups, and its commands declare no state: the menu built was the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/switches.ahk",
+			"source": "return MenuRenderer_Build(\"hotstring_category_menu\", \"Hotstrings\", \"\", \"\", Providers, Commands, \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This menu declares commands and lists only, which read neither the handlers nor the groups, and its commands declare no state: the menu built was the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/switches.ahk",
+			"source": "return MenuRenderer_Build(\"hotstring_category_menu\", \"Hotstrings\", \"\", \"\", Providers, Commands, \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "This menu declares commands and lists only, which read neither the handlers nor the groups, and its commands declare no state: the menu built was the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "_PiEdWeb_TryOpen(&FailureReason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Written from the browser check before anything reads it: every way to open was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "_PiEdWeb_SessionEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A session number is only compared with itself and with the one after it, which the closing adds: it grows either way."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Controller := unset, MsgSub := unset, NavSub := unset",
+			"original": "Controller := unset, MsgSub := unset, NavSub := unset",
+			"replacement": "",
+			"reason": "A local variable has no value before this line either: the editor was opened, refused and closed at each step."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Installed := false, Host := 0, RefusalRequested := false, ResetReceipt := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only asked whether it is an object, before and after the browser gives one: a number is none."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Installed := false, Host := 0, RefusalRequested := false, ResetReceipt := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Read only at the end of the opening: a refusal writes it first, and without one no receipt was given. Every end was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Installed := false, Host := 0, RefusalRequested := false, ResetReceipt := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Read only after a refusal, once the cleanup has reset the session, which writes it first: every refusal was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if !_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)",
+			"original": "!_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)",
+			"replacement": "(false)",
+			"occurrence": 7,
+			"reason": "The first line of _PiEdWeb_BeginSubscriptions asks the same and gives no host, which ends the opening the same way: tried by closing after the last setting."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "|| _PiEdWeb_SubscriptionOwner != Host || Host.retired",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "One reset changes the window, the browser in use and the mark of its end together while no other thread runs, so these three are never true alone: tried by closing and by moving the file at each hold."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "|| _PiEdWeb_SubscriptionOwner != Host || Host.retired",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "One reset changes the window, the browser in use and the mark of its end together while no other thread runs, so these three are never true alone: tried by closing and by moving the file at each hold."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "RetireDestroy := IsObject(Host) && (!Host.retired || Host.destroy)",
+			"original": "!",
+			"replacement": "",
+			"reason": "The reset three lines below retires the browser of the window shown with its window, and a browser retired earlier keeps its own answer: tried by refusing an event, by closing and by ending the page alone."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "RetireDestroy := IsObject(Host) && (!Host.retired || Host.destroy)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The reset three lines below retires the browser of the window shown with its window, and a browser retired earlier keeps its own answer: tried by refusing an event, by closing and by ending the page alone."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "else if _PiEdWeb_Gui == 0",
+			"original": "_PiEdWeb_Gui == 0",
+			"replacement": "(true)",
+			"reason": "With another window in place, a reset asked for no window refuses: tried by opening the next one during the cleanup."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if IsSet(Controller)",
+			"original": "IsSet(Controller)",
+			"replacement": "(true)",
+			"reason": "Closing an unset browser raises inside the « try » of the next line: tried by refusing the window and the browser."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The four values are read in one expression that calls nothing: only another thread between two of them could tell, which no test can place there."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "Reading an unset message raises inside the « try » of the next line, and the payload stays unset: tried with a message that cannot be read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An action that is missing, like the empty one, is none of the actions compared with: tried without the key."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if IsSet(_PiEdWeb_Controller)",
+			"original": "IsSet(_PiEdWeb_Controller)",
+			"replacement": "(true)",
+			"reason": "Reading an unset browser raises inside the « try » of the next line: tried by resizing the window before its page exists."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if Saved",
+			"original": "Saved",
+			"replacement": "(true)",
+			"reason": "Destroying the number 0 raises inside the « try » around it: tried by closing an editor already closed."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Written again before it is read, only asked whether it is an object, or closed inside a « try »: the number 1 does what 0 does. Every closing was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Written again before it is read, only asked whether it is an object, or closed inside a « try »: the number 1 does what 0 does. Every closing was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Written again before it is read, only asked whether it is an object, or closed inside a « try »: the number 1 does what 0 does. Every closing was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Written again before it is read, only asked whether it is an object, or closed inside a « try »: the number 1 does what 0 does. Every closing was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "Written again before it is read, only asked whether it is an object, or closed inside a « try »: the number 1 does what 0 does. Every closing was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedController := IsSet(_PiEdWeb_Controller) ? _PiEdWeb_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Kept only to be let go later, or closed inside a « try »: the number 1 holds nothing, as 0. Closings without a browser were tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedView := IsSet(_PiEdWeb_WebView) ? _PiEdWeb_WebView : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Kept only to be let go later, or closed inside a « try »: the number 1 holds nothing, as 0. Closings without a browser were tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedMsg := IsSet(_PiEdWeb_MsgSub) ? _PiEdWeb_MsgSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Kept only to be let go later, or closed inside a « try »: the number 1 holds nothing, as 0. Closings without a browser were tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedNav := IsSet(_PiEdWeb_NavSub) ? _PiEdWeb_NavSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Kept only to be let go later, or closed inside a « try »: the number 1 holds nothing, as 0. Closings without a browser were tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Any other value lets the subscription go: nothing reads the number written."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Any other value lets the subscription go: nothing reads the number written."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "if SavedController",
+			"original": "SavedController",
+			"replacement": "(true)",
+			"reason": "Closing the number 0 raises inside the « try » of the next line: tried by closing before the browser exists."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Read only after a failure, which writes it first: a refused event was tried."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Any other value lets the subscription go: nothing reads the number written."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host.message := 0, Host.navigation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Any other value lets the subscription go: nothing reads the number written. The browser host is over then."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk",
+			"source": "Host.message := 0, Host.navigation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Any other value lets the subscription go: nothing reads the number written. The browser host is over then."
 		}
 	]
 }
