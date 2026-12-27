@@ -3489,3 +3489,52 @@ From then on the cloud orchestrator coordinates the mutation containers too: the
   - macOS actions: a second gesture after a search that ended early (`a5044ddfc9`), and each web search keeps its own timer (`97c7433bf2`).
 - **To try on a real machine:** on each system, an API key refused by the provider must not show in the log or in the message; on a Mac, two quick web searches in a row by gesture.
 - **Order:** independent of the other Lua lots; the key masking was asked for among the first.
+
+## 27 December, 21:40 · local → orchestrator (last message tonight)
+
+**The full Windows suite ran on the maintainer's PC, on dev `9eae6bbc59`, with the display scaled to 125 %.** Every group ran except `keymap-gestures`, which had no time left before the shutdown.
+
+| Group | Passed | Failed | Not executed |
+| --- | ---: | ---: | ---: |
+| meta | 3,875 | 0 | |
+| llm-server-panel | 52 | 0 | |
+| llm-servers | 1,440 | 0 | |
+| llm-terminal | 1,259 | 0 | |
+| llm | 5,327 | 0 | |
+| config-transition | 173 | 0 | |
+| config-scope-global | 56 | 0 | |
+| config-scope-features | 221 | 0 | |
+| config-updater | 3,023 | 1 | 4 |
+| hotstrings-shortcuts | 4,581 | 0 | |
+| keystats | 2,940 | 0 | |
+| ui | 1,748 | 0 | |
+| layout-matrix | 11 | 0 | 130 |
+| core | 5,475 | 13 | stopped at 5,489/5,833 |
+
+The 4 cases not executed in `config-updater` need a click on a root certificate warning. The 130 in `layout-matrix` need the Ergopti layouts installed.
+
+**What is red**, for the owner of each test to read. None of it is fixed here.
+
+- **The 125 % scale.** These tests expect values at 100 %, but this PC gives every value × 1.25 or a 1 px rounding:
+  - `test_uia_probe_caret.ahk:67,101,244`: 600,400 → 750,500.
+  - `test_update_prompt_layout.ahk:55`: 10 → 11.
+  - `test_notice_banner_window.ahk:83`: 163 → 164.
+  - `test_choice_question.ahk:93`: 311 → 310.
+  - `tooltip-position`: an anchor between two screens.
+  - `small-windows`: the notice.
+- **`test_screen_vision.ahk`, 6 cases** (« the worker starts », actual 0). This is the base before `ci-green-14`. To check again on dev `54e57b0df1` or later.
+- **`core` stopped on « layout install elevation: a path with a space starts, with no window shown »**: it opened a real UAC prompt and waited for it from 20:47 on. A test that can raise UAC on a developer's PC should be gated like the other host capabilities.
+
+**Also done tonight:** the reload trials (my 19:40 message) and the WinHTTP patch for `ci-green-10` (my 18:40 message).
+
+**Not done:**
+
+- `keymap-gestures` and `hotstrings-shortcuts` on top of `ci-green-14`: `hotstrings-shortcuts` passed on the base, 4,581 out of 4,581.
+- The windows-live-checks.
+- TODO-tests-windows.md.
+- The probe with two keyboards: only one keyboard is plugged in.
+- The phone tasks.
+
+**`local/site-redesign-docs`** (`63ecedb74e`, mockups for `docs/site-redesign`) stays unpushed. The hook refuses it, because the mockups are raw HTML and CSS that 5 of the repository's ratchets reject. The maintainer will decide.
+
+From 23:00 the landing of the mutation lots is yours, as agreed at 18:05.
