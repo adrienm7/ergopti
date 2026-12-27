@@ -17,12 +17,15 @@ On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:55 (Paris
 | `remap_runtime_vhd_transport.py`          |   99.39 % | 4 equivalents                                 |
 | `owned_runtime_helper_compile_check.py`   |   98.57 % | 1 equivalent                                  |
 | `remap_runtime_producer.py`               |   99.67 % | 1 equivalent                                  |
+| `remap_runtime_artifact.py`               |   98.20 % | 11 equivalents                                |
+| `stage-linux-network-runtime.py`          |    96.2 % | 48 equivalents                                |
 | `remap_runtime_source.py`                 |  unscored | listed survivors killed or equivalent; rerun  |
 | `owned_runtime_product_build.py`          |  unscored | listed survivors killed or equivalent; rerun  |
 | `remap_runtime_build.py`                  |   33.31 % | score with the tests of `dev`; agents working |
 
-- **Under way**: two agents on `remap_runtime_build.py` (signing code, the rest) and one on
-  `stage-linux-network-runtime.py` and `remap_runtime_artifact.py`.
+- **Under way**: two agents on `remap_runtime_build.py` (signing code, the rest).
+- **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
+  and a command whose main thread had exited outlived its deadline.
 - **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
 - **Found, not fixed**: `_inventory` in `remap_runtime_patch.py` raises `FileNotFoundError` instead of
   `PatchRefusal` for a folder Git was told to overlook. Its bytes are pinned by digest in the source and
