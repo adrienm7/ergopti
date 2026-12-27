@@ -96,7 +96,9 @@ helpers.describe("update-check window: refused creation", function()
 			helpers.assert_eq(world.sessions[1].retired, 0)
 		end)
 	end)
+end)
 
+helpers.describe("update-check window: deleting a refused candidate", function()
 	helpers.it("opens nothing until the refused candidate is deleted", function()
 		for label, refusal in pairs({ raised = function() error("busy", 0) end,
 			refused = function() return false end }) do
@@ -149,7 +151,9 @@ helpers.describe("update-check window: refused creation", function()
 			helpers.assert_eq(world.views[1].deletes, 1)
 		end)
 	end)
+end)
 
+helpers.describe("update-check window: reentrancy during the cleanup", function()
 	helpers.it("opens nothing while the refused candidate's session retires", function()
 		with_host(function(Host, world)
 			local nested, deletes

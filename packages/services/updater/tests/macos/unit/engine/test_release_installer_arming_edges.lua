@@ -35,7 +35,8 @@ helpers.describe("release arming: the launcher's environment", function()
 			["Applications/Ergoptia.app/Contents/MacOS/Ergoptia"] = false,
 			["/Applications/Ergoptia.app/Contents/MacOS/Other"] = false,
 			["/Applications/Ergoptia/Contents/MacOS/Ergoptia"] = false,
-			["/Applications/Ergoptia.apps/Contents/MacOS/Ergoptia"] = false }) do
+			["/Applications/Ergoptia.apps/Contents/MacOS/Ergoptia"] = false,
+			["/Applications/Ergoptia.app/Contents/MacOS/Ergoptix"] = false }) do
 			with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = value } }, function(Installer)
 				helpers.assert_eq(Installer.app_bundle() or false, expected, value)
 			end)
@@ -131,7 +132,9 @@ helpers.describe("release arming: the detached installer's answer", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("release arming: the arming receipt", function()
 	helpers.it("completes once, on the exact receipt, and logs where the swap writes", function()
 		with_installer({}, function(Installer, _, lines)
 			local admitted, _, calls, answers = arm(Installer)
@@ -195,7 +198,9 @@ helpers.describe("release arming: the detached installer's answer", function()
 			helpers.assert_eq({ answers[1][1], answers[1][2] }, { false, "previous_backup_occupied" })
 		end)
 	end)
+end)
 
+helpers.describe("release arming: a dispatch that could not start", function()
 	for _, case in ipairs({
 		{ label = "refused", run = function() return false end,
 			line = "The app replacement arming request could not start." },
