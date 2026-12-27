@@ -54,4 +54,5 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_shared_presses",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_engine_ports",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_installation",
+	"tests.unit.keyboard.tap_hold.writer.test_writer_migration_inline_keys",
 }
