@@ -43,6 +43,16 @@ local function session_cases(helpers)
 			helpers.assert_eq(world.session.engine:waiting(), false)
 		end)
 
+		helpers.it("(sequence-edges) the next keys of a waiting sequence are listed in order", function()
+			local keys, bindings = { "a", "b", "c", "d", "e", "f" }, {}
+			for index, key in ipairs(keys) do bindings[index] = { trigger = "seq-primary_k-" .. key, action = key } end
+			local world = session(Session, bindings)
+			world.session:press("primary_k")
+			local steps = {}
+			for index, hint in ipairs(world.session.engine:hints()) do steps[index] = hint.step end
+			helpers.assert_eq(steps, keys)
+		end)
+
 		helpers.it("(sequence-edges) a run that can still grow keeps every key a candidate", function()
 			local world = session(Session, { { trigger = "tap3-shift", action = "palette" } })
 			helpers.assert_eq(world.session:is_candidate("v"), false)
