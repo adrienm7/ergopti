@@ -597,6 +597,7 @@
 		"codegen:locale-tables": "node ./tools/codegen/app/codegen-locale-tables.cjs",
 		"codegen:linux-shell-messages": "node ./tools/codegen/app/codegen-linux-shell-messages.cjs",
 		"codegen:second-launch": "node ./tools/codegen/app/codegen-second-launch.cjs",
+		"codegen:sent-secret-limits": "node ./tools/codegen/app/codegen-sent-secret-limits.cjs",
 		"codegen:gesture-emit-actions": "node ./tools/codegen/actions/codegen-gesture-emit-actions.cjs",
 		"codegen:gesture-emit-actions:hs": "node ./tools/codegen/actions/codegen-gesture-emit-actions-hs.cjs",
 		"codegen:hid-key-identity:hs": "node ./tools/codegen/layouts/codegen-hid-key-identity-hs.cjs",

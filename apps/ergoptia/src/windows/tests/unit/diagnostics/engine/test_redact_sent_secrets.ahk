@@ -20,11 +20,12 @@ _RSS_Corpus() {
 _RSS_Limits() {
 	Corpus := _RSS_Corpus()
 	Rules := JsonParse(FileRead(_SharedDir . "\diagnostics\data\redaction.json", "UTF-8"))
-	AssertEqual(Corpus["min_piece"], REDACT_SENT_MIN_PIECE)
-	AssertEqual(Corpus["long_piece"], REDACT_SENT_LONG_PIECE)
-	AssertEqual(Corpus["min_whole"], REDACT_SENT_MIN_WHOLE)
-	AssertEqual(Corpus["max_text"], REDACT_SENT_MAX_TEXT)
-	AssertEqual(Rules["secret_placeholder"], REDACT_SENT_PLACEHOLDER)
+	Limits := SentSecretLimits()
+	for Name in ["min_piece", "long_piece", "min_whole", "max_text"] {
+		AssertEqual(Rules["sent_secrets"][Name], Limits[Name], Name)
+		AssertEqual(Corpus[Name], Limits[Name], "the vectors were written for this " . Name)
+	}
+	AssertEqual(Rules["secret_placeholder"], Limits["placeholder"])
 }
 Test("redact: the sent-secret limits and placeholder are the shared ones", _RSS_Limits)
 
@@ -38,9 +39,9 @@ Test("redact: what is kept of a service that repeats a sent secret", _RSS_Vector
 
 _RSS_LongAnswer() {
 	Key := "FAKEkeyABCDEFGHIJ1234567890", Lead := ""
-	Loop REDACT_SENT_MAX_TEXT - 10
+	Loop SentSecretLimits()["max_text"] - 10
 		Lead .= "x"
-	AssertEqual(Lead . REDACT_SENT_PLACEHOLDER, Redact_MaskSent(Lead . Key, [Key]))
+	AssertEqual(Lead . SentSecretLimits()["placeholder"], Redact_MaskSent(Lead . Key, [Key]))
 }
 Test("redact: only the first part of a very long answer is read", _RSS_LongAnswer)
 
