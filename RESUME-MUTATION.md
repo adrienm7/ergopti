@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:27 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:32 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -83,6 +83,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Purge, macOS bug fixed (still local, next push of `metrics-macos-end`): a `data.sql` that could not be read was taken for an empty file, so a purge asked by another device was recorded as done while this Mac kept the text. One of its two commits is in `apps/ergoptia/src/macos/core/fs/adapters/ledger_rewrite_files.lua`. Measures: macOS 28 of 67 files; Windows more than 9,000 mutants never judged.
 - **macOS and Linux still lose every personal hotstring for one damaged line** (`"a" = "bad \q"`, shared Lua reader refuses the whole file): given to the container of `hotstrings-macos`, on top of `92485773c1`.
 - **`keyboard-linux` finished: `2b1fae29df`, 100 %** (7,928 mutants, 7,644 killed, 281 equivalents, 3 invalid, `--check-equivalents`, exit 0), whole hook green. To dev after `actions-workflows-lua`; then its container adapts the workflow editor contract. Shipped files outside its page to read: `editor_host.lua`, `user_workflows/script.js`, the macOS menu `user_workflows.lua`, `tap_hold/engine/engine.lua`. Workflow editor fix never tried on a real Mac. Its container now runs slices 2 and 3 of `init.lua` and `tap-hold`.
+- **Lua measures about 40 times faster**: `nearest-killers.cjs` at the root of the branch `coordination`, loaded with `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs …`. Real fix in `lua-lane.cjs` given to `tools-maintainer-mutation`.
+- `tools-dev-bench`: `8025af4b97` (Node 100 % of 3,514; Python 98 to 100 %, survivors explained but not recorded; Lua benches not measured): its container finishes it, then takes `menu-windows`. **Privacy point to settle: `npm run sync:ahk` can copy the private AHK file whole into the public tree.**
+- `web-metrics`: `8487cbfba1`, hook green, five bugs in all; new measure running. `web-layout-editor`: `298cea5fe6`, ten small files done, `editor_page.js` about 1,280 of 5,638.
+- `keyboard-macos-engine`: its eleven small files are finished, 100 % (1,621 mutants).
+- Second batch in `wt2`: `hotstrings-windows` squashed (`9f034aac83`), `web-dialogs` next, then `keyboard-linux` (shipped code read and accepted).
 
 ## Branches
 
@@ -111,13 +116,14 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-windows-end` | 27/12 01:50 | 273 | `324122e6c5` | docs(metrics): list what to try on a real Windows computer |
 | `mutation/shortcuts-lua-tests` | 27/12 03:10 | 61 | `8b6e9ef613` | test(shortcuts): list the equivalent mutants of the shared and Linux shortcuts |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
-| `mutation/shortcuts-windows-tests` | 27/12 04:31 | 76 | `8b6aba91cd` | docs(tools): record the scores of the Windows shortcuts mutation lot |
+| `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
+| `mutation/tap-hold-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-dev-bench-tests` | 27/12 05:03 | 36 | `5a4e3c3b61` | docs(repo): note the picker texts the drivers still send unread |
+| `mutation/tools-dev-bench-tests` | 27/12 05:26 | 37 | `8025af4b97` | test(tools): list the equivalent mutants of the dev and bench scripts |
 | `mutation/tools-diagnostics-python-tests` | 27/12 04:48 | 42 | `00b4d239ef` | test(mutation): kill the owner module name rather than list it |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 05:11 | 47 | `9b31f1b787` | chore(site): regenerate the test counts with the diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
