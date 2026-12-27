@@ -381,6 +381,10 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 		for left in openDescriptors().subtracting(files) { close(left) }
 	}
 
+	func testTheSessionAskedAboutIsThisProcesssOwn() {
+		XCTAssertEqual(Console.Session().leader(), getsid(0) == getpid())
+	}
+
 	func testAnOwnerIsKeptUntilItWasRetired() throws {
 		weak var kept: Console?
 		do { kept = try start() }
