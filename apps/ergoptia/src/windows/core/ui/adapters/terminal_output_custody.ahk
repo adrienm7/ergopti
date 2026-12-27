@@ -50,15 +50,9 @@ class TerminalOutputConsumer {
 				this.Attempt := LLM_NavEventOwner_BeginTerminalOutputAttempt(this.Handle)
 				if !(this.Attempt is Map)
 					return false
-				try this.Accepted := this.Emitter.Call(this.Attempt)
-				catch Any as Err {
-					this.Blocked := true
-					throw Err
-				}
-				if !(this.Accepted is Integer) || this.Accepted < 0 || this.Accepted > this.Attempt["unit_count"] {
-					this.Blocked := true
+				this.Accepted := this.Emitter.Call(this.Attempt)
+				if !(this.Accepted is Integer) || this.Accepted < 0 || this.Accepted > this.Attempt["unit_count"]
 					throw ValueError("The emitter did not return an exact accepted prefix.")
-				}
 			}
 			if !LLM_NavEventOwner_AcknowledgeTerminalOutput(this.Handle, this.Attempt, this.Accepted)
 				return false
@@ -70,7 +64,8 @@ class TerminalOutputConsumer {
 			}
 			return false
 		} catch Any as Err {
-			; A malformed post-emission receipt cannot be repaired by mutating it back.
+			; Whatever raised, the sender included: what was typed is unknown, and a
+			; malformed post-emission receipt cannot be repaired by mutating it back.
 			this.Blocked := true
 			throw Err
 		} finally {
@@ -274,7 +269,7 @@ LLM_NavEventOwner_BeginTerminalOutputAttempt(Handle) {
 			: _LLM_TerminalOutputNativeBegin(Record["owner"], Key, Units, Count, Attempt)
 		catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
-			Record["unknown"] := true, Record["pending"] := true
+			Record["pending"] := true
 			Record["attempt_id"] := Attempt.Size >= 8 ? NumGet(Attempt, 0, "UInt64") : 0
 			Record["attempt_count"] := Record["unit_count"] - Record["accepted"]
 			throw Err
@@ -749,9 +744,7 @@ _LLM_TerminalOutputAuthorityCurrent(Authority, Record) {
 }
 
 /** Restores no ownership after an unregistered or foreign registry replacement. */
-_LLM_TerminalOutputRequireRecord(Handle, Record, Authority := 0) {
-	if !(Authority is Map)
-		Authority := _LLM_TerminalOutputCaptureAuthority(Handle, Record)
+_LLM_TerminalOutputRequireRecord(Handle, Record, Authority) {
 	try {
 		Current := _LLM_TerminalOutputRecord(Handle)
 		if !IsObject(Current) || Current != Record || Authority["handle"] != Handle
@@ -765,11 +758,9 @@ _LLM_TerminalOutputRequireRecord(Handle, Record, Authority := 0) {
 }
 
 /** Lost/mutated bindings retain the original private key and holder, never a successor. */
-_LLM_TerminalOutputMarkUnknown(Record, Authority := 0) {
+_LLM_TerminalOutputMarkUnknown(Record, Authority) {
 	global _LLM_TerminalOutputRecords, _LLM_TerminalOutputUnknown
 	Record["unknown"] := true
-	if !(Authority is Map)
-		Authority := _LLM_TerminalOutputCaptureAuthority(Record["handle"], Record)
 	Handle := Authority["handle"]
 	if !_LLM_TerminalOutputRecords.Has(ObjPtr(Handle))
 			|| _LLM_TerminalOutputRecords[ObjPtr(Handle)] != Record
