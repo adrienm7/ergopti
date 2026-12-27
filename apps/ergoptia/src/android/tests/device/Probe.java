@@ -115,7 +115,12 @@ public final class Probe extends Instrumentation {
 		if (w == null) return o;
 		if (Build.VERSION.SDK_INT < 30) return o.put(
 			"systemWindow",
-			sides(w.getSystemWindowInsetLeft(), w.getSystemWindowInsetTop(), w.getSystemWindowInsetRight(), w.getSystemWindowInsetBottom())
+			sides(
+				w.getSystemWindowInsetLeft(),
+				w.getSystemWindowInsetTop(),
+				w.getSystemWindowInsetRight(),
+				w.getSystemWindowInsetBottom()
+			)
 		);
 		put(o, w, "navigationBars", WindowInsets.Type.navigationBars());
 		put(o, w, "captionBar", WindowInsets.Type.captionBar());
@@ -139,7 +144,11 @@ public final class Probe extends Instrumentation {
 	private static JSONArray place(View v) {
 		int[] at = new int[2];
 		v.getLocationOnScreen(at);
-		return new JSONArray().put(at[0]).put(at[1]).put(at[0] + v.getWidth()).put(at[1] + v.getHeight());
+		return new JSONArray()
+			.put(at[0])
+			.put(at[1])
+			.put(at[0] + v.getWidth())
+			.put(at[1] + v.getHeight());
 	}
 
 	/** Every view, with the keys, which are drawn and not views, taken from what a screen reader gets. */
