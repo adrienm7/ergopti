@@ -20,9 +20,10 @@ tells the features and that file the settings.
 | Side columns, the key of the layout left of 1                    | has        | `before`, « La touche à gauche du 1… »                                 |
 | Bottom row and keys between the hands of the user's choice       | has        | the bottom row is typed as a text: no editor by touch yet              |
 | Page of signs, number pad, order of its digits, its size         | has        | telephone fields get Apple's pad ([Apple][interface])                  |
-| Shapes, letters and tools of the number pad                      | missing    |                                                                        |
+| Shapes and letters of the number pad                             | has        |                                                                        |
+| Tools beside the number pad                                      | missing    |                                                                        |
 | Settings of the shape apart for a wide screen                    | missing    | the sizes are apart; the shape is one for all screens, the split aside |
-| Layer kept while its key is held                                 | missing    |                                                                        |
+| Layer kept while its key is held                                 | has        |                                                                        |
 | Backspace that deletes forward on Shift                          | missing    |                                                                        |
 | Changing one key of a layout, importing a layout                 | missing    | a backup of Android brings its imported layouts, which then work       |
 | Row of Ctrl, Alt and Escape                                      | impossible | a keyboard inserts text, it sends no key ([Apple][text])               |
@@ -51,7 +52,7 @@ tells the features and that file the settings.
 | Own colors, ready sets, accents             | has        | a text the user made unreadable moves to the nearest shade that reads |
 | Colors of the wallpaper                     | impossible | iOS tells no application the colors of its wallpaper                  |
 | Styles, edges, relief, corners, star, Enter | has        |                                                                       |
-| Font of the keys                            | missing    |                                                                       |
+| Font of the keys                            | has        | the nearest of iOS for each name                                      |
 | Picture behind the keys                     | missing    | its memory must be measured first                                     |
 
 ## Writing

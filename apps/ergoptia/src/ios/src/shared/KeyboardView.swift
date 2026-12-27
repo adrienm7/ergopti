@@ -55,6 +55,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		static let bubbleText: CGFloat = 30
 		static let bubbleCorner: CGFloat = 12
 		static let trace: CGFloat = 6
+		/// How far a digit makes room for its letters, as a share of its size.
+		static let padLetters: CGFloat = 0.32
 	}
 
 	/// The signs under the key of AltGr, a hash with plus and equal below, in a square of 24: segments from a point to another.
@@ -63,6 +65,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		(7.5, 21.8, 7.5, 26.6), (5.1, 24.2, 9.9, 24.2), (13.9, 22.8, 18.9, 22.8), (13.9, 25.6, 18.9, 25.6)
 	]
 	private static let signsSide: CGFloat = 24
+	/// The letters of a telephone.
+	private static let padLetters = ["2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"]
 	/// The first signs are the hash, drawn in full; the others tell what else the layer holds.
 	private static let hashSigns = 4
 	private static let glowStep = 0.1
@@ -95,6 +99,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		var movedCursor = 0
 		/// The words a slide on Backspace removed, nil while the finger did not slide.
 		var erasedWords: Int?
+		/// Whether its layer is open until the finger leaves.
+		var holdsLayer = false
 		/// Where the finger went when it may draw a word, nil when it may not.
 		var trace: [CGPoint]?
 		/// Whether it left its key: it draws a word.
@@ -228,9 +234,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let isPressed = presses.values.contains { !$0.draws && $0.key.x == key.x && $0.key.y == key.y }
 		let fill = isPressed ? palette.pressed : dress.fill
 		let isStrong = key.kind == .enter || key.kind == .star || isActive || isPressed
-		if !dress.isBare || isPressed { drawShape(frame, fill, isPill: dress.isPill, isStrong: isStrong) }
+		let isDigit = isPad && key.kind == .text
+		let isAlone = isDigit && look.padShape == .bare
+		if isPressed || !(dress.isBare || isAlone) {
+			drawShape(frame, fill, isPill: dress.isPill || (isDigit && look.padShape == .round), isStrong: isStrong)
+		}
 		// Without a key around it, a sign stands on the background.
-		let isLoose = (look.shape == .bare || look.shape == .outline) && !isStrong
+		let isLoose = (look.shape == .bare || look.shape == .outline || isAlone) && !isStrong
 		let ink = isPressed ? palette.ink : isLoose ? palette.inkOnBack : dress.ink
 		let room = frame.width - Size.margin
 		let center = CGPoint(x: frame.midX, y: frame.midY)
@@ -239,7 +249,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if look.hasBumps, key.code == "KeyF" || key.code == "KeyJ" { drawBump(frame) }
 			let size = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
 			let isWaiting = !isPressed && model.isDead(key)
-			drawText(look.isCapital && isLetter ? text.uppercased() : text, center, size, room, isWaiting ? palette.mark : ink)
+			let letters = isDigit && look.hasPadLetters ? KeyboardView.padLetters[text] : nil
+			let raised = letters == nil ? 0 : size * Size.padLetters
+			drawText(
+				look.isCapital && isLetter ? text.uppercased() : text, CGPoint(x: center.x, y: center.y - raised), size, room,
+				isWaiting ? palette.mark : ink)
+			if let letters {
+				drawText(letters, CGPoint(x: center.x, y: center.y + size * 2 * Size.padLetters), size * Size.padLetters * 1.4, room, ink)
+			}
 			drawCorners(key, in: frame, ink: isLoose ? palette.inkOnBack : palette.dim)
 		} else if key.kind == .star, palette.star != .style {
 			drawStar(frame, fill, ink)
@@ -290,7 +307,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func attributed(_ text: String, _ size: CGFloat, _ ink: UIColor) -> NSAttributedString {
-		let font = UIFont.systemFont(ofSize: size, weight: look.isHeavy ? .bold : .regular)
+		let font = look.font(size)
 		return NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: ink])
 	}
 
@@ -494,7 +511,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			guard let key = model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width))
 			else { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
-			for earlier in order { finish(earlier) }
+			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
 			presses[touch] = Press(key: key, start: point)
 			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
 			order.append(touch)
@@ -505,6 +522,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.repeatKey(touch) }
 			} else if key.kind == .character {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.hold(touch) }
+			} else if model.isHeld(key) {
+				model.hold(key.kind)
+				presses[touch]?.holdsLayer = true
+				refresh()
 			} else if key.kind == .shift {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
 			}
@@ -605,10 +626,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { for touch in touches { finish(touch) } }
 
 	override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-		for touch in touches { forget(touch) }
+		for touch in touches {
+			if let press = presses[touch], press.holdsLayer { _ = model.release(press.key.kind) }
+			forget(touch)
+		}
+		refresh()
 	}
 
 	private func finish(_ touch: UITouch) {
+		if let press = presses[touch], press.holdsLayer, model.release(press.key.kind) {
+			presses[touch]?.isSpent = true
+			refresh()
+		}
 		if let press = presses[touch], !press.isSpent {
 			if press.draws, let trace = press.trace {
 				presses[touch]?.isSpent = true

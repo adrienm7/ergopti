@@ -209,7 +209,31 @@ public final class KeyboardModel {
 		return text.count < before.count && ".!?…".contains(last)
 	}
 
+	/// The layer whose key is held now, what it was before, and whether a key was typed on it.
+	private var held: (kind: KeyKind, before: LayerState, isUsed: Bool)?
+
+	/// Whether the layer of a key lasts while that key is held, instead of one letter.
+	public func isHeld(_ key: Key) -> Bool { settings.flag("momentary") && (key.kind == .shift || key.kind == .alt) }
+
+	/// A finger went down on the key of a layer: it is open until the finger leaves.
+	public func hold(_ kind: KeyKind) {
+		held = (kind, kind == .shift ? shift : altgr, false)
+		if kind == .shift { shift = .locked } else { altgr = .locked }
+	}
+
+	/// The finger left the key of a layer.
+	/// - Returns: Whether something was typed meanwhile. If not, the key was only pressed, and does what it does then.
+	public func release(_ kind: KeyKind) -> Bool {
+		guard let held, held.kind == kind else { return false }
+		self.held = nil
+		let state = held.isUsed ? .off : held.before
+		if kind == .shift { shift = state } else { altgr = state }
+		if held.isUsed { capitalize() }
+		return held.isUsed
+	}
+
 	private func used() {
+		held?.isUsed = true
 		if shift == .once { shift = .off }
 		if altgr == .once { altgr = .off }
 		capitalize()

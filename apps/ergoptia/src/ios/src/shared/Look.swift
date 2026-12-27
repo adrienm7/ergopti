@@ -14,7 +14,26 @@ struct Look {
 		case relief, flat, outline, bare
 	}
 
+	/// The fonts both phones offer, by the name that Android gives them.
+	private enum Face: String {
+		case plain = "sans-serif"
+		case narrow = "sans-serif-condensed"
+		case serif, monospace, casual
+	}
+
+	/// How the digits of a field of numbers are drawn.
+	enum PadShape: String {
+		case keys, round, bare
+	}
+
+	/// A font of iOS that looks written by hand.
+	private static let handwritten = (plain: "Noteworthy-Light", bold: "Noteworthy-Bold")
+
 	let palette: Palette
+	let padShape: PadShape
+	private let face: Face
+	/// Whether each digit of the pad shows the letters of a telephone. Telephone fields themselves have the pad of iOS.
+	let hasPadLetters: Bool
 	let shape: Shape
 	let sizes: Sizes
 	var barHeight: CGFloat { sizes.hasBar ? sizes.barHeight : 0 }
@@ -44,6 +63,8 @@ struct Look {
 		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		shape = settings.choice("look")
+		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
+		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
 		(isHeavy, isCapital) = (settings.flag("heavy"), settings.flag("capitals"))
 		(hasBumps, hasBubble) = (settings.flag("bumps"), settings.flag("bubble"))
@@ -52,6 +73,21 @@ struct Look {
 		glowsAlways = settings.text("glowWhen") == "always"
 		glowTurn = Double(settings.number("glowTurn"))
 		glowForce = Double(settings.number("glowForce")) / 100
+	}
+
+	/// The font of what is written on the keys.
+	func font(_ size: CGFloat) -> UIFont {
+		let system = UIFont.systemFont(ofSize: size, weight: isHeavy ? .bold : .regular)
+		func designed(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
+			system.fontDescriptor.withDesign(design).map { UIFont(descriptor: $0, size: size) } ?? system
+		}
+		switch face {
+		case .plain: return system
+		case .narrow: return UIFont.systemFont(ofSize: size, weight: isHeavy ? .bold : .regular, width: .condensed)
+		case .serif: return designed(.serif)
+		case .monospace: return designed(.monospaced)
+		case .casual: return UIFont(name: isHeavy ? Look.handwritten.bold : Look.handwritten.plain, size: size) ?? system
+		}
 	}
 }
 

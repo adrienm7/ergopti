@@ -32,6 +32,8 @@ rows = [
 	{ id = "split_row", type = "text", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "padOrder" },
+	{ id = "padShape" },
+	{ id = "padLetters", help = "ABC, DEF… Un champ de numéro de téléphone garde le clavier d’iOS" },
 	{ id = "padHeight" },
 	{ id = "padText" },
 	{ id = "padWidth" },
@@ -97,6 +99,7 @@ rows = [
 	{ id = "round" },
 	{ id = "edge", help = "Contrastée d’elle-même avec « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 	{ id = "edgeWidth" },
+	{ id = "font" },
 	{ id = "heavy" },
 	{ id = "capitals" },
 	{ id = "bumps" },
@@ -111,6 +114,7 @@ id = "typing"
 title = "Frappe"
 symbol = "hand.tap"
 rows = [
+	{ id = "momentary" },
 	{ id = "caps" },
 	{ id = "shiftCase" },
 	{ id = "point" },
@@ -200,17 +204,13 @@ gifSafe = "see gifs"
 
 [skipped.later]
 # Possible, and not written yet.
-momentary = "keeping a layer while its key is held"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
-font = "the fonts of iOS have other names"
 barGear = "a keyboard may not open its application: the button would say where the settings are"
 barStay = "buttons beside the offers"
 "slot:tools" = "choosing the buttons"
 pad = "keeping the letters in a field of numbers"
-padShape = "the shapes of the number pad"
 padSides = "the tools beside the number pad"
-padLetters = "the letters under the digits"
 padMixed = "mixing the digits of a secret code"
 tipsFill = "the bar scrolls instead"
 selected = "acting on the selected text"
