@@ -89,6 +89,8 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.test_manager_combo",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_magic_key_space",
 	"tests.unit.hotstrings.engine.expander.test_magic_key_space",
+	"tests.unit.hotstrings.engine.expander.test_typed_sum_vectors",
+	"tests.unit.hotstrings.engine.expander.test_daemon_typed_sum",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_capital_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_controls",

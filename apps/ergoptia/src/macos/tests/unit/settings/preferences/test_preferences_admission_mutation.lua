@@ -34,6 +34,8 @@ local SETTINGS = {
 		{ ["0"] = "the click reset is not a boolean" } },
 	{ "hotstrings", "magic_key_space_enabled", "magic_key_space_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the magic key space is not a boolean" } },
+	{ "hotstrings", "typed_sums_enabled", "typed_sums_enabled", { ["false"] = false, ["true"] = true },
+		{ ["0"] = "the typed sums setting is not a boolean" } },
 	{ "hotstrings", "backspace_restore_enabled", "backspace_restore_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the Backspace restore is not a boolean" } },
 	{ "hotstrings", "backspace_restore_window_ms", "backspace_restore_window_ms", { ["50"] = 50, ["10000"] = 10000 },

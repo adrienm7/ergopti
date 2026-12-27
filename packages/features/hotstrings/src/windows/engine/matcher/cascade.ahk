@@ -99,9 +99,11 @@ _HSE_IsCascadeLink(Spec) {
 	; registered hotstring; macOS and Linux do not chain it either.
 	if (Spec.HasOwnProp("IsRepeat") and Spec.IsRepeat)
 		return false
-	; A typographic edit is no hotstring either, nor is a space taken back.
+	; A typographic edit is no hotstring either, nor is a space taken back or the
+	; result of a typed sum.
 	if (Spec.HasOwnProp("TransientKind")
-			and (Spec.TransientKind == "typography" or Spec.TransientKind == MenuCommand.MAGIC_KEY_SPACE))
+			and (Spec.TransientKind == "typography" or Spec.TransientKind == MenuCommand.MAGIC_KEY_SPACE
+				or Spec.TransientKind == MenuCommand.TYPED_SUMS))
 		return false
 	return !Spec.HasOwnProp("OnlyText") or Spec.OnlyText
 }

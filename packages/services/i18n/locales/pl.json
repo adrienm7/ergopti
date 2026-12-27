@@ -3528,6 +3528,7 @@
 	"menu.hotstrings.preview_bubbles": "Bąbelki podglądu",
 	"menu.hotstrings.repeat_key_toggle": "Klawisz ★ powtarza ostatnie naciśnięcie",
 	"menu.hotstrings.magic_key_space_enabled": "Dodaj spację po rozwinięciu klawiszem ★",
+	"menu.hotstrings.typed_sums_enabled": "Wpisz wynik obliczenia po =",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace cofa ostatnie rozwinięcie",
 	"menu.hotstrings.backspace_restore_window": "Czas na cofnięcie klawiszem Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Inna wartość…",

@@ -430,6 +430,12 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "hotstrings-typed-sum",
+			"files": ["{hotstrings.catalog}/common/typed_sum.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

@@ -3499,6 +3499,14 @@ id = "magic_key_space"
 i18n = "menu.hotstrings.magic_key_space_enabled"
 checked_when = ["hotstrings_magic_key_space_enabled"]
 
+# The result of a sum written after « = » (hotstrings.typed_sums_enabled), off by
+# default on a computer.
+[[menu.hotstrings_params_group]]
+type = "check"
+id = "typed_sums"
+i18n = "menu.hotstrings.typed_sums_enabled"
+checked_when = ["hotstrings_typed_sums_enabled"]
+
 # The Backspace undo (hotstrings.backspace_restore_enabled) and its window
 # (hotstrings.backspace_restore_window_ms): the feature's preset_values plus a
 # free entry each driver answers with its native prompt, as the idle reset.

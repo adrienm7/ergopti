@@ -384,6 +384,7 @@ _MI_StageHotstrings() {
 		; The Backspace undo: its checkbox, its window choice (called with the
 		; chosen milliseconds) and the window's free entry.
 		MenuCommand.MAGIC_KEY_SPACE, (*) => ToggleHotstringsMagicKeySpace(),
+		MenuCommand.TYPED_SUMS, (*) => ToggleHotstringsTypedSums(),
 		MenuCommand.BACKSPACE_RESTORE, (*) => ToggleHotstringsBackspaceRestore(),
 		MenuCommand.BACKSPACE_RESTORE_WINDOW, (Milliseconds) => SetHotstringsBackspaceRestoreWindowMs(Milliseconds),
 		"backspace_restore_window_custom", (*) => PromptHotstringsBackspaceRestoreWindowMs(),
@@ -402,6 +403,7 @@ _MI_StageHotstrings() {
 	_HotParamGetters := Map(
 		"hotstrings_repeat_enabled", () => ReadFeatureStateV2(ConfigKey.HOTSTRINGS_REPEAT_KEY_ENABLED).Get("enabled", false),
 		"hotstrings_magic_key_space_enabled", () => HSE_MagicKeySpaceEnabledCurrent(),
+		"hotstrings_typed_sums_enabled", () => HSE_TypedSumsEnabledCurrent(),
 		"hotstrings_backspace_restore_enabled", () => HSE_BackspaceRestoreEnabledCurrent(),
 		ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS, () => HSE_BackspaceRestoreWindowMsCurrent(),
 		ConfigKey.HOTSTRINGS_IDLE_RESET_SECONDS, () => HSE_IdleResetSecondsCurrent(),

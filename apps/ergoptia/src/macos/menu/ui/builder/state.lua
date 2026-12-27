@@ -366,6 +366,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_reminder_mode",               val = state.reminder_mode },
 			{ fn = "set_click_resets_word",           val = state.click_resets_word },
 			{ fn = "set_magic_key_space_enabled",     val = state.magic_key_space_enabled },
+			{ fn = "set_typed_sums_enabled",          val = state.typed_sums_enabled },
 			{ fn = "set_backspace_restore_enabled",   val = state.backspace_restore_enabled },
 			{ fn = "set_backspace_restore_window_ms", val = state.backspace_restore_window_ms },
 			{ fn = "set_arrow_resets_word",           val = state.arrow_resets_word },

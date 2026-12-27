@@ -376,6 +376,10 @@ Hands needed:
       right after gives `Facebook,`; Space right after adds none. 2. Backspace right after removes the space alone, a
       second one at once gives `fb` back. 3. Return right after sends or ends the line without the space, once.
       4. `po★` gives `poo` with no space; nothing in Terminal. 5. Off: `Facebook`, no space.
+- [ ] <!-- field-point: typed_sums --> Result after « = » (hotstrings.typed_sums_enabled, off by default,
+      Hotstrings > Parameters), in TextEdit, a browser field and a chat: 1. `12 + 30 =` gives `12 + 30 = 42`, `10/4=`
+      gives `10/4=2,5` (typography French) or `2.5` (English). 2. Backspace right after gives `12 + 30 =` back.
+      3. `1.2.3 + 1 =` and `f(2)+3 =` give nothing more; nothing in a password field. 4. Off: nothing.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

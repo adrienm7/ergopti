@@ -1897,9 +1897,9 @@ local function main()
 			end
 		end
 
-		-- hotstrings.reminder_mode shows the text: only in a field whose verdict is known.
-		if not (result or waiting) and hotstrings_on and _metrics_admitted then
-			result = require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)
+		-- hotstrings.reminder_mode in a field whose verdict is known, then the result of a sum « = » ends (typed_sums_enabled), never in a field that may hold a password.
+		if not (result or waiting) and hotstrings_on then
+			result = (_metrics_admitted and require("hotstrings.engine.expander.reminder").on_char(ch, _cached_app_id)) or require("hotstrings.engine.expander.typed_sum").result(ch, engine, _metrics_admitted and not secure_focus_guard.blocks_text())
 		end
 
 		-- The dictionary layer when nothing else matched: the word this end

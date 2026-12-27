@@ -3680,6 +3680,14 @@
 		},
 		{
 			"type": "check",
+			"id": "typed_sums",
+			"i18n": "menu.hotstrings.typed_sums_enabled",
+			"checked_when": [
+				"hotstrings_typed_sums_enabled"
+			]
+		},
+		{
+			"type": "check",
 			"id": "backspace_restore",
 			"i18n": "menu.hotstrings.backspace_restore_enabled",
 			"checked_when": [

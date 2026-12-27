@@ -3528,6 +3528,7 @@
 	"menu.hotstrings.preview_bubbles": "Voorbeeldballonnen",
 	"menu.hotstrings.repeat_key_toggle": "★-toets herhaalt de laatste toetsaanslag",
 	"menu.hotstrings.magic_key_space_enabled": "Spatie toevoegen na een uitbreiding met ★",
+	"menu.hotstrings.typed_sums_enabled": "Resultaat van een berekening na = schrijven",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace maakt de laatste uitbreiding ongedaan",
 	"menu.hotstrings.backspace_restore_window": "Termijn voor ongedaan maken met Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Andere waarde…",

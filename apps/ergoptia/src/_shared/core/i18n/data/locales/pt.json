@@ -3528,6 +3528,7 @@
 	"menu.hotstrings.preview_bubbles": "Bolhas de prévia",
 	"menu.hotstrings.repeat_key_toggle": "A tecla ★ repete a última tecla pressionada",
 	"menu.hotstrings.magic_key_space_enabled": "Adicionar um espaço após uma expansão com ★",
+	"menu.hotstrings.typed_sums_enabled": "Escrever o resultado de um cálculo após =",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace desfaz a última expansão",
 	"menu.hotstrings.backspace_restore_window": "Prazo para desfazer com Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Outro valor…",
