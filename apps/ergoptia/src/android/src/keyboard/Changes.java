@@ -15,6 +15,9 @@ final class Changes {
 	/** The settings only code knows, by how their names begin, the longest first where one begins another. */
 	private static final String[][] NAMED = {
 		{ "own_", "Touches changées" },
+		{ Held.KEYS, "Appui long, touche par touche" },
+		{ Held.BY_USE, "Ordre des signes de l’appui long" },
+		{ Tools.ORDER, "Ordre des boutons de la barre" },
 		{ "family_", "Hotstrings fournies" },
 		{ "gesture_", "Gestes" },
 		{ "on_", "Touches selon la couche" },

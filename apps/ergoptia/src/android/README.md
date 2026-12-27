@@ -23,7 +23,9 @@ has none.
   « Plus de réglages » until the user changes it.
 - `BackupPage`: the profiles (`Profiles`), the file of the settings and the way back. `Worn` is a context with other
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.
-- `Lying`: the settings as a screen on its side sees them, with sizes of its own.
+- `Held`: what a long press gives, the user's own signs by key and the order by use; `HeldPage` is its page. `Tools`: the
+  order of the buttons of the bar, put in order in `Sorted`, a list with handles to drag or to press.
+- `Lying`: the settings as a screen on its side, or an unfolded one, sees them, with sizes of its own.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
   per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.

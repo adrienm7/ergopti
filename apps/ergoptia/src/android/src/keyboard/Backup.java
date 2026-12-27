@@ -24,6 +24,7 @@ final class Backup {
 		Mails.KNOWN,
 		Clavier.LEARNED,
 		PerApp.SEEN,
+		Held.USES,
 		// The network is turned on by hand, on each phone.
 		Web.ON,
 		// The pictures are not in the file, so their number is not either.

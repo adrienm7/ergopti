@@ -146,6 +146,7 @@ public class Clavier
 			!PerApp.SEEN.equals(key) &&
 			!EmojiUses.COUNTS.equals(key) &&
 			!EmojiUses.TONES.equals(key) &&
+			!Held.USES.equals(key) &&
 			!"captureSeen".equals(key)
 		) {
 			changed = true;
