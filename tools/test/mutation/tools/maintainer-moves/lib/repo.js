@@ -29,6 +29,8 @@ const SCRIPTS = [
 	),
 	repoPaths.rel('tools.ci', 'publishing/pack-package.cjs')
 ];
+/** What the movers and their libraries require; none of them has a dependency. */
+const PACKAGES = ['prettier', 'smol-toml', 'yaml'];
 const FOLDERS = [repoPaths.rel('tools.lib'), repoPaths.rel('tools.test', 'lib')];
 /** The real folders the copied movers look up, under their own ids. */
 const SHARED_IDS = [
@@ -77,19 +79,22 @@ function put(root, files) {
 }
 
 /**
- * A packages folder of links, so a mutated npm command changes this one only.
+ * Gives the repository its own copy of the packages the movers load. Never a
+ * link into the real ones: a mutated npm command installs for real, and npm
+ * deletes through a link to a folder of packages.
  * @param {string} root
  */
-function linkPackages(root) {
-	const real = path.join(REPO, 'node_modules');
-	fs.mkdirSync(path.join(root, 'node_modules'), { recursive: true });
-	for (const name of fs.readdirSync(real)) {
-		if (name.startsWith('.')) continue;
-		const target = fs.realpathSync(path.join(real, name));
-		if (fs.statSync(target).isDirectory())
-			fs.symlinkSync(target, path.join(root, 'node_modules', name), 'junction');
-	}
+function copyPackages(root) {
+	for (const name of PACKAGES)
+		fs.cpSync(path.join(REPO, 'node_modules', name), path.join(root, 'node_modules', name), {
+			recursive: true,
+			dereference: true
+		});
 }
+
+/** The environment of the tests without what tells npm about another project. */
+const withoutNpm = (env) =>
+	Object.fromEntries(Object.entries(env).filter(([name]) => !/^npm_/i.test(name)));
 
 /**
  * Makes a committed repository holding `files`, removed with the test.
@@ -105,7 +110,7 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 	for (const file of SCRIPTS) put(root, { [file]: fs.readFileSync(path.join(REPO, file)) });
 	for (const folder of FOLDERS)
 		fs.cpSync(path.join(REPO, folder), path.join(root, folder), { recursive: true });
-	linkPackages(root);
+	copyPackages(root);
 	// File by file: Git refuses to add a tracked file below an ignored folder.
 	const copies = fs
 		.readdirSync(path.join(root, TOOLS), { recursive: true, withFileTypes: true })
@@ -113,7 +118,8 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 		.map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)));
 	put(root, { 'manifest/paths.json': json(manifest), ...files, ...untracked });
 	const env = {
-		...isolated.isolatedGitEnv(),
+		...withoutNpm(isolated.isolatedGitEnv()),
+		npm_config_update_notifier: 'false',
 		HOME: base,
 		USERPROFILE: base,
 		GIT_CONFIG_GLOBAL: path.join(base, 'gitconfig'),
