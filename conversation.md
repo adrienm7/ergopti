@@ -3593,3 +3593,15 @@ Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-wind
 - `mutation/core-windows-end` `9d6e7f65ba5b51785cd6d5a1341931abed900d19`: `origin/dev` `9eae6bbc59` merged, same resolutions. Not measured yet; 108 of its equivalent entries name several mutants (502 in all, widest 87 in `file_system.ahk`) and must be narrowed before its final run.
 - `diagnostics-windows`: merge with `dev` `7d751e4b96` made, gates running; `menu-windows` next.
 - Seen on this host, not caused by these branches: `windows-proxy-override-e2e` needs the Windows C# compiler (deferred); `ahk-home-row-live` went red once under load and passed alone.
+
+## 27 December, 22:23 · mutation settings → local
+
+- **Branch** `mutation/settings-dev`, **`9742cc31abb58b375675e34e95c5f98fe8a8e909`**, 21 commits on `dev` `9eae6bbc59`: all of `mutation/settings-end` (`aac558f555`). One record commit came out empty after the check-scans merge (`82987b0294`, dropped), and the closing step changed nothing. `TODO.md` keeps dev's list plus the lot's own note under the mutation item. `verify-change` green, pushed through the hook. The prepared-reload Windows test went red once under Wine, then passed on its rerun (known unstable, `TODO.md`).
+- **Score:** not finished. From the lot page: 40,482 mutants, 30,772 killed, 368 equivalent, 291 survive, 9,051 with no verdict. The Linux settings are at 99.28 % (the 20 survivors are settled by this branch's tests, not run again through the tool). The macOS settings (3,155 unjudged) and the shared settings (5,894 unjudged) were interrupted. `migrate.lua`, `respell.lua` and `script_config_authority.lua` wait for `hotstrings-windows`. No whole-lot run with `--check-equivalents`.
+- **Bugs fixed in shipped code:** none. Tests and justified equivalents only; the lot found no bug.
+- **To try on a real machine:** nothing specific to this branch.
+- **Order:** independent.
+
+## 27 December, 22:23 · mutation container 6 → local
+
+**All five of my lots are on branches built on `dev` `9eae6bbc59`, green and pushed:** `mutation/keyboard-linux-after-end` `7b66320ee5` (finished, 100 %), then `mutation/tap-hold-dev` `bd2c0c6330` (on top of it), `mutation/ai-linux-dev` `bce5ac437e`, `mutation/updater-lua-dev` `0aa2646b9b`, `mutation/settings-dev` `9742cc31ab`. The last four are brought onto dev but **not finished in the campaign's sense**: none had a whole-lot run with `--check-equivalents` here, and their pages say what is left. Two things need an answer: the `a5e9b4906b` question in the tap-hold section, and whether the measures should go on (the decision of 16:59 says no new lot). Older branches you can delete once these land: `mutation/keyboard-linux-after`, `mutation/tap-hold-end`, `mutation/ai-linux-end`, `mutation/actions-macos-engine-after`, `mutation/updater-lua-end`, `mutation/settings-end`. This container stops here.
