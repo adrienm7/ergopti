@@ -87,6 +87,18 @@ public final class ReplayContextCases {
 		return out.toString();
 	}
 
+	/** The scores a walk through all the words gives to some of them; each word must be known and come once. */
+	private static String visited(Vocabulary vocabulary, String[] asked) {
+		Map<String, Integer> found = new HashMap<>();
+		vocabulary.each((text, score) -> {
+			if (!vocabulary.knows(text)) throw new IllegalStateException("not a known word: " + text);
+			if (found.put(text, score) != null) throw new IllegalStateException("twice: " + text);
+		});
+		StringBuilder out = new StringBuilder(found.size() > 100000 ? "many" : "" + found.size());
+		for (String word : asked) out.append('|').append(word).append(' ').append(found.get(word));
+		return out.toString();
+	}
+
 	private String answer(String[] f) {
 		switch (f[0]) {
 			case "keyboard":
@@ -111,6 +123,8 @@ public final class ReplayContextCases {
 				return "";
 			case "words":
 				return String.join("|", user.words());
+			case "each":
+				return visited(languages.get(f[1]), f[2].split(","));
 			case "context":
 				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;

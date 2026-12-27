@@ -106,6 +106,13 @@ function replayLines() {
 			where: `context « ${c.before} »`
 		});
 	}
+	for (const c of vectors.each) {
+		lines.push({
+			line: ['each', c.language, c.words.join(',')].join('\t'),
+			expected: c.answer?.join('|'),
+			where: `each word of ${c.language}`
+		});
+	}
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],

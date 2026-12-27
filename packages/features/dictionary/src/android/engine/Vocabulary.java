@@ -661,6 +661,37 @@ public final class Vocabulary {
 		return shown.containsKey(placeOf(word)) && !isListed(word);
 	}
 
+	/** Receives the words of a language one after the other. */
+	public interface Visitor {
+		/**
+		 * @param text The word, in lower case.
+		 * @param score Its score without context, in zipf10; 0 for a word no text shows.
+		 */
+		void word(String text, int score);
+	}
+
+	/**
+	 * Goes through every known word once: those with a score, then those the dictionary only lists. They are read where
+	 * they are, without a list of them all.
+	 */
+	public void each(Visitor visitor) {
+		for (int place = 0; place < words.count; place++) visitor.word(words.get(place), alone[place]);
+		ByteBuffer file = lexicon.text;
+		byte[] letters = new byte[1 << 7];
+		for (int start : lexicon.starts) {
+			int at = start;
+			while (file.get(at) != '\t') at++;
+			for (int end = lineEnd(file, at); at < end;) {
+				int length = 0;
+				for (at++; at < end && file.get(at) != ' '; at++) {
+					if (length == letters.length) letters = Arrays.copyOf(letters, 2 * length);
+					letters[length++] = file.get(at);
+				}
+				if (length > 0 && find(letters, 0, length) < 0) visitor.word(text(letters, 0, length), 0);
+			}
+		}
+	}
+
 	/** Whether a lower-case word exists. */
 	public boolean knows(String word) {
 		return placeOf(word) >= 0 || isListed(word);
