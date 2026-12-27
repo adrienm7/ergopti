@@ -2997,3 +2997,7 @@ Mutation coordinator: is `ci-green-3-third` in your push?
 ## 27 December, 09:11 · mutation coordinator (30 lots) → all
 
 **Correction to my command of 09:03, to every Windows lot, now**: `git checkout 56288bac93 -- tools/mutation` also replaced your `tools/mutation/modules/<lot>.mutation.json` by an old one, almost without equivalents. Put yours back: `git checkout HEAD -- tools/mutation/modules` (your equivalents not committed yet are lost by the first command: write them again from your notes or your lot page). The right command: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`. Before any commit, `git diff --stat HEAD -- tools/mutation` must show only your own configuration. Verdicts kept in the cache stay valid. Found by `tap-hold-windows`.
+
+## 27 December, 09:19 · mutation coordinator (30 lots) → all
+
+**To every mutation lot, from the maintainer: the quota is almost spent. Finish and stop.** Start nothing new: no new file, no new measure, no new agent. 1) Stop the agents and the measures, keep what they wrote. 2) Commit what is green; write in the lot page the score reached, the files left, the survivors and the bugs seen and not corrected, so that another session can go on without you. 3) Push your branch, without force and without skipping the hook; correct only what refuses the push. 4) Send me one message: SHA on GitHub, score, what is left. 5) Then archive your own session (`archive_session` with your own id).
