@@ -36,10 +36,10 @@ const MISTAKES = [
 
 /**
  * Asks everything about one position of a sentence, a mistake put in its word or not.
- * @param {object} what The draw, how to ask, where a finger falls, the languages offered and the sentence.
+ * @param {object} what The draw, how to ask, where a finger falls and which sign it hits, the languages offered and the sentence.
  * @param {(before: string, word: string) => void} learn Has the engines learn a word, now and then.
  */
-function drawQuestions({ draw, ask, touch, languages, sentence }, learn) {
+function drawQuestions({ draw, ask, touch, signed, languages, sentence }, learn) {
 	const start = sentence.slice(0, 1 + draw(sentence.length));
 	ask('suggest', languages, start);
 	ask('next-letters', languages, start);
@@ -52,15 +52,51 @@ function drawQuestions({ draw, ask, touch, languages, sentence }, learn) {
 	const whole = /(?<![\p{L}'’])\p{L}+$/u.exec(typed)?.[0];
 	if (whole) ask('correct', languages, typed, { touches: touch(whole.toLowerCase()) });
 	ask('correct', languages, typed, { next: MARKS[draw(MARKS.length)] });
-	const next = /\p{L}[\p{L}'’]*/u.exec(sentence.slice(word.length))?.[0];
-	if (next) ask('correct', languages, typed, { next: next.toLowerCase() });
+	const [next, beyond] = (sentence.slice(word.length).match(/\p{L}[\p{L}'’]*/gu) ?? []).map(
+		(after) => after.toLowerCase()
+	);
+	if (next) ask('correct', languages, typed, { next });
+	if (next) ask('correct', languages, typed, { next, beyond: beyond ?? MARKS[draw(MARKS.length)] });
+	const missed = signed(word, draw);
+	if (missed)
+		ask('mend', languages, missed.text, { next: draw(2) ? next : '', keyboard: missed.keyboard });
 	ask('alternatives', languages, typed, { count: ALTERNATIVES });
 	if (last?.length > 1) {
 		const cut = typed.length - 1 - draw(last.length - 1);
 		const apart = `${typed.slice(0, cut)} ${typed.slice(cut)}`;
-		ask('join', languages, apart, { next: next?.toLowerCase() });
+		ask('join', languages, apart, { next });
 	}
 	if (last && draw(4) === 0) learn(typed.slice(0, -last.length), last);
+}
+
+/**
+ * What a finger writes when it misses a letter for the key of a sign beside it.
+ * @param {Record<string, [string, number, number, number, number, string?][]>} keyboards The recorded keyboards.
+ * @returns {(text: string, draw: (below: number) => number) => {text: string, keyboard: string} | null} Puts such a
+ *     sign in the last word of a text, for a keyboard that has one; null when no letter of the word has such a neighbor.
+ */
+function signsOf(keyboards) {
+	const beside = Object.entries(keyboards).flatMap(([keyboard, keys]) => {
+		const signs = keys.filter(([sign]) => !/[\p{L} ]/u.test(sign));
+		return signs.length
+			? [{ keyboard, letters: keys.filter(([letter]) => /\p{L}/u.test(letter)), signs }]
+			: [];
+	});
+	const isNear = ([, x, y], [, left, top]) => Math.abs(x - left) <= 1 && Math.abs(y - top) <= 1;
+	return (text, draw) => {
+		const { keyboard, letters, signs } = beside[draw(beside.length)];
+		const from = text.length - /\p{L}*$/u.exec(text)[0].length;
+		const hits = [...text.slice(from).toLowerCase()].flatMap((letter, i) => {
+			const key = letters.find(([own]) => own === letter);
+			return key
+				? signs.filter((sign) => isNear(key, sign)).map((sign) => ({ at: from + i, sign }))
+				: [];
+		});
+		if (!hits.length) return null;
+		const { at, sign } = hits[draw(hits.length)];
+		const written = sign[5] && draw(2) ? sign[5] : sign[0];
+		return { keyboard, text: text.slice(0, at) + written + text.slice(at + 1) };
+	};
 }
 
 /**
@@ -86,13 +122,15 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			.map(([left, top, width, height]) => `${fell(left, width)},${fell(top, height)}`)
 			.join(',');
 	};
+	const signed = signsOf(keyboards);
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
-	const ask = (kind, languages, before, { touches = '', count = '', next = '' } = {}) => {
-		const fields = [kind, languages.join(','), all.join(','), keyboard, STRENGTHS[draw(3)], before];
+	const ask = (kind, languages, before, how = {}) => {
+		const { touches = '', count = '', next = '', beyond = '', keyboard: keys = keyboard } = how;
+		const fields = [kind, languages.join(','), all.join(','), keys, STRENGTHS[draw(3)], before];
 		out.push({
-			line: [...fields, touches, count, next].join('\t'),
-			where: `drawn ${kind} « ${before} » ${next} ${touches}`
+			line: [...fields, touches, count, next, beyond].join('\t'),
+			where: `drawn ${kind} « ${before} » ${next} ${beyond} ${touches}`
 		});
 	};
 	for (const source of sources) {
@@ -107,7 +145,7 @@ function drawnLines({ sources, keyboards, readHeld }) {
 				.filter((line) => line && !line.startsWith('#'));
 			for (let i = 0; i < DRAWN; i++) {
 				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
-				drawQuestions({ draw, ask, touch, languages, sentence }, (before, word) =>
+				drawQuestions({ draw, ask, touch, signed, languages, sentence }, (before, word) =>
 					out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
 				);
 			}
