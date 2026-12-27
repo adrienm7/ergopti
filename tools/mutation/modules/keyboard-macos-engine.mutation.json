@@ -5165,6 +5165,27 @@
 			"replacement": "and",
 			"occurrence": 1,
 			"reason": "cancel_lease_recovery alone empties the slot and marks that same record canceled, and a new record is only made in an empty slot, so the two conditions always agree."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if reject_stale_layout(\"layout changed before lease-input preparation\") then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "finish() has already answered through the callback on this path, which settles the transaction with a failure; the value returned after it reaches no reader."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if accepted_or_err ~= true and not transaction.settled then",
+			"original": "accepted_or_err ~= true and not transaction.settled",
+			"replacement": "false",
+			"reason": "Every path of activate_lease_generation that does not return true has called finish() first, and finish() settles this transaction, so the condition never holds."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _shutdown_requested or _state == nil",
+			"original": "not _running or _shutdown_requested or _state == nil\n\t\tor _lifecycle_epoch ~= pending.epoch",
+			"replacement": "false",
+			"reason": "schedule_layout_refresh refuses an ended lifecycle by the same terms, no caller reads the answer, and both teardowns clear the pending record themselves before they return."
 		}
 	]
 }
