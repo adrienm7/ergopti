@@ -87,6 +87,33 @@ _UpdCen_OnItsWay(Capture, Entry, ErrorCode, Expected) {
 Test("Download removal: a file is removed by who made it, and no other (updater-capture-end)",
 	() => CaptureFiles_With(_UpdCen_OneFile))
 
+; Answers that this file's name no longer opens.
+_UpdCen_NameGone(Path, ErrorCode, Name, Arguments) {
+	if Name != "CreateFileW" || Arguments[3] != Path
+		return ""
+	A_LastError := ErrorCode
+	return -1
+}
+
+; What NTFS says of a file deleted while it is held: it has no link left, and its
+; name opens no more, refused (5) or gone (2) as the Windows version deletes. Wine
+; counts one link until the last handle closes.
+_UpdCen_Deleted(Folder) {
+	for ErrorCode in [2, 5] {
+		Capture := CaptureFiles_New(Folder)
+		Entry := Capture.Files["artifact.bin"]
+		Held := Entry["handle"]
+		FileDelete(Entry["path"])
+		Capture.Change := (Seen, Handle, Count) => Handle == Held ? (Seen["links"] := 0, Seen["delete_pending"] := true) : 0
+		AssertTrue(NativeRules_With(_UpdCen_NameGone.Bind(Entry["path"], ErrorCode), () => Capture.Retire()),
+			"a download an antivirus deleted holds up no later update: " . ErrorCode)
+		AssertFalse(NativeRules_Open(Held))
+		AssertFalse(DirExist(Capture.Path))
+	}
+}
+Test("Download removal: a file already deleted under it is let go (updater-capture-end)",
+	() => CaptureFiles_With(_UpdCen_Deleted))
+
 
 
 

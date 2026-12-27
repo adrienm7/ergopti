@@ -23,7 +23,7 @@ abstract class Page extends LinearLayout {
 	}
 
 	/** The smallest side of a button, and the height of the top row. */
-	static final int TOUCH = 44,
+	static final int TOUCH = Ui.TARGET,
 		TOP = 52;
 	private static final int WIDE = 52,
 		ROUND = 10;
@@ -67,7 +67,7 @@ abstract class Page extends LinearLayout {
 		t.setContentDescription(description);
 		t.setMinWidth((int) (WIDE * dp));
 		t.setPadding((int) (12 * dp), 0, (int) (12 * dp), 0);
-		t.setOnClickListener(tap);
+		Ui.tap(t, tap);
 		t.setLayoutParams(margins(new LayoutParams(-2, (int) (TOUCH * dp))));
 		return t;
 	}
@@ -87,7 +87,7 @@ abstract class Page extends LinearLayout {
 	/** A button with a drawing, for the top row. */
 	Picture picture(String icon, String name, OnClickListener tap) {
 		Picture p = new Picture(icon, name, colors.special);
-		p.setOnClickListener(tap);
+		Ui.tap(p, tap);
 		p.setLayoutParams(margins(new LayoutParams((int) (WIDE * dp), (int) (TOUCH * dp))));
 		return p;
 	}
@@ -122,7 +122,7 @@ abstract class Page extends LinearLayout {
 		protected void onDraw(Canvas c) {
 			float side = tab ? 4 * dp : 0;
 			boolean on = isSelected();
-			int color = on ? colors.accent : isPressed() ? colors.pressed : behind;
+			int color = on ? colors.chosen(behind) : isPressed() ? colors.pressed : behind;
 			fill.setColor(color);
 			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, ROUND * dp, ROUND * dp, fill);
 			if (colors.edge > 0 && !tab) {
@@ -133,7 +133,7 @@ abstract class Page extends LinearLayout {
 				c.drawRoundRect(in, in, getWidth() - in, getHeight() - in, ROUND * dp - in, ROUND * dp - in, fill);
 				fill.setStyle(Paint.Style.FILL);
 			}
-			int ink = on ? colors.accentInk : Palette.readable(colors.ink, color, Palette.TEXT);
+			int ink = on ? colors.chosenInk(behind) : Palette.readable(colors.ink, color, Palette.TEXT);
 			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, 24 * dp, ink, false);
 		}
 
@@ -148,7 +148,8 @@ abstract class Page extends LinearLayout {
 	final class Field extends TextView {
 
 		private final PageInput input;
-		private final String hint, icon;
+		private final String icon;
+		private String hint;
 		private final Paint line = new Paint();
 		private final int ink = Palette.readable(colors.ink, colors.key, Palette.TEXT);
 		private boolean live;
@@ -173,6 +174,12 @@ abstract class Page extends LinearLayout {
 			}
 			line.setColor(colors.mark);
 			line.setStrokeWidth(2 * dp);
+			show();
+		}
+
+		/** What the field says while it is empty. */
+		void hint(String hint) {
+			this.hint = hint;
 			show();
 		}
 

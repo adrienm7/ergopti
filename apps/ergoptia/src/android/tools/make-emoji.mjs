@@ -5,7 +5,7 @@
  * MODULE: Android Keyboard Emoji Data
  *
  * DESCRIPTION:
- * Writes data/emoji-list.txt and data/emoji-words.txt from the emoji list of Unicode
+ * Writes the emojis of the touch-keyboard package from the emoji list of Unicode
  * and the names and keywords of CLDR. Run by hand when either publishes a new
  * version: the build of the keyboard reads the two committed files and needs no
  * network.
@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import repoPaths from '#paths';
 
 // ====================================
 // ====================================
@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 // ====================================
 // ====================================
 
-const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+const DATA = repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', 'emoji');
 const UNICODE = '18.0.0';
 const CLDR = '49.1.0';
 /** The first language names the emojis for a screen reader. */
@@ -174,8 +174,8 @@ try {
 			search.push(`${[...names].join(';')}|${[...more].join(' ')}`);
 		}
 	}
-	fs.writeFileSync(path.join(DATA, 'emoji-list.txt'), `${lines.join('\n')}\n`);
-	fs.writeFileSync(path.join(DATA, 'emoji-words.txt'), `${search.join('\n')}\n`);
+	fs.writeFileSync(path.join(DATA, 'list.txt'), `${lines.join('\n')}\n`);
+	fs.writeFileSync(path.join(DATA, 'words.txt'), `${search.join('\n')}\n`);
 	console.log(`${search.length} emojis in ${list.length} groups.`);
 } finally {
 	fs.rmSync(folder, { recursive: true, force: true });

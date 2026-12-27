@@ -347,6 +347,9 @@ _SCN_Microphone() {
 		return 0
 	}
 	Enumerator := _SCN_Com(Map(4, [Endpoint, 4]))
+	; A class holds its own Call: deleting the stand-in would take it away, and every
+	; later ComObject() of the process would build a bare ComValue.
+	OwnCall := ComObject.GetOwnPropDesc("Call")
 	ComObject.DefineProp("Call", { Call: (Self, *) => Enumerator.Ptr })
 	try {
 		Native := SystemControl()
@@ -361,10 +364,11 @@ _SCN_Microphone() {
 		AssertEqual("1,0", State.Flow[1], "the capture endpoint of the console role")
 		AssertEqual(0x17, State.Context[1])
 	} finally {
-		ComObject.DeleteProp("Call")
+		ComObject.DefineProp("Call", OwnCall)
 		for _, Fake in [Enumerator, Device, Volumes*]
 			Fake.Free()
 	}
+	AssertEqual("Dictionary", ComObjType(ComObject("Scripting.Dictionary"), "Class"), "later tests still create COM objects")
 }
 Test("system control: a mute toggle writes the microphone it read (system-control-microphone)", _SCN_Microphone)
 

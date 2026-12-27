@@ -46,7 +46,6 @@ Test("diagnostics report: free disk and memory are in bytes (healthcheck-collect
 
 _HCDV_Devices() {
 	Kinds := Map("keyboard", 0, "mouse", 0)
-	Named := 0
 	for Item in _HealthCheck_Peripherals(false)["items"] {
 		Assert(Kinds.Has(Item["kind"]), "only keyboards and mice")
 		Kinds[Item["kind"]] += 1
@@ -54,9 +53,17 @@ _HCDV_Devices() {
 		for Key in ["vendor_id", "product_id"]
 			if Item.Has(Key)
 				Assert(RegExMatch(Item[Key], "^[0-9a-f]{4}$"), Key . " is lower-case hexadecimal")
-		Named += Item.Has("vendor_id") ? 1 : 0
 	}
 	Assert(Kinds["keyboard"] > 0 && Kinds["mouse"] > 0, "the machine's keyboard and mouse are listed")
-	Assert(Named > 0, "their vendor ids are kept")
+	; A virtual machine's devices may have no vendor: each is given a USB name here.
+	_HealthCheck_RawInputName.DefineProp("Call",
+		{Call: (Self, Device) => "\\?\HID#VID_046D&PID_C31C&MI_00#7&1a2b#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"})
+	try Items := _HealthCheck_Peripherals(false)["items"]
+	finally _HealthCheck_RawInputName.DeleteProp("Call")
+	Assert(Items.Length > 0, "the devices are listed")
+	for Item in Items {
+		AssertEqual("046d c31c", Item["vendor_id"] . " " . Item["product_id"], "the ids of its name are kept")
+		AssertFalse(Item.Has("name"), "and nothing else of it")
+	}
 }
 Test("diagnostics report: input devices are anonymous (healthcheck-collectors-devices)", _HCDV_Devices)
