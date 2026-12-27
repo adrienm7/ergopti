@@ -25,6 +25,7 @@ return {
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_editing",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_identity",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_withdrawals",
+	"tests.unit.shortcuts.keyboard.test_script_chords_ai_off",
 	"tests.unit.shortcuts.keyboard.test_star_key_source_custody",
 	"tests.unit.shortcuts.keyboard.test_tap_keys_claims",
 	"tests.unit.shortcuts.keyboard.test_tap_keys_custody",
