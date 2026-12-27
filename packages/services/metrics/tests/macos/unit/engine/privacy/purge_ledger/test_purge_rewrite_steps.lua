@@ -116,11 +116,14 @@ helpers.describe("what is appended while the ledger is rewritten", function()
 	local source = HEADER .. batch(typed(OLD, "gone"), 4) .. batch(typed(LATER, "kept"), 9)
 	local unfinished = "\n-- === ingest batch 2031-01-01 12:00:00.000 (offset 9 -> 20, 1 entry(ies)) ===\nBEGIN TRANSACTION;\n"
 	local old_row = typed(OLD, "a long purged text the writer had not finished")
+	local kept_row = typed(NEWEST, "a later text the writer had not finished")
 	for name, case in pairs({
 		["a later batch"] = { source, batch(typed(NEWEST, "more"), 20) },
 		["a day rollover"] = { source, ROLLOVER },
 		["a purge of what was kept"] = { source, batch(tombstone(NEWEST), 20) },
 		["the end of a purged row"] = { source .. unfinished .. old_row:sub(1, -9), old_row:sub(-8) .. "\nCOMMIT;\n" },
+		["the end of a later row"] = { source .. unfinished .. kept_row:sub(1, -9), kept_row:sub(-8) .. "\nCOMMIT;\n" },
+		["one more row of an open batch"] = { source .. unfinished .. typed(LATER, "first"), "\n" .. kept_row .. "\nCOMMIT;\n" },
 	}) do
 		helpers.it("gives the file of one pass over everything: " .. name, function()
 			local world = open(case[1])

@@ -160,7 +160,8 @@ function Copy:comment(line) self.out[#self.out + 1] = line .. "\n" end
 function Copy:pragma(code) self.out[#self.out + 1] = code .. "\n" end
 
 function Copy:open(header)
-	self.batch = { header = header, stays = self:answer(), count = 0, kept = {} }
+	local stays = self:answer()
+	self.batch = { header = header, index = self.index, stays = stays, count = 0, kept = {} }
 end
 
 --- @return string text What the open batch becomes. Changes nothing.
@@ -249,6 +250,9 @@ local function judge(job)
 		end
 	end
 	job.copy.stays = job.stays
+	-- The batch still open may have more rows than when its copy began
+	local batch = job.copy.batch
+	if batch then batch.stays = job.stays[batch.index] end
 end
 
 --- Writes what the slice copied at the stage's end.
