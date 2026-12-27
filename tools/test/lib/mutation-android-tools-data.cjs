@@ -12,13 +12,14 @@
 
 'use strict';
 
+const products = require('#products');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/common`;
 // The sandbox names its folders by path id.
 const CLIPBOARD = 'clipboard.package/catalog/common/clipboard.json';
 
-const WRAPS = 'ergoptia.shared/keyboard/data/wrap_symbols/wrap_symbols.json';
+const WRAPS = `${products.name('app', 'slug')}.shared/keyboard/data/wrap_symbols/wrap_symbols.json`;
 const WRAPS_DATA = {
 	groups: [
 		{
