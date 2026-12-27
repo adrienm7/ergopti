@@ -74,6 +74,8 @@ public final class Typist {
 			case tap, star, space
 		}
 
+		/// Whether Enter corrects the word before it, which an application then sends.
+		public var correctsBeforeEnter = true
 		public var tips = 3
 		public var taker = Taker.tap
 		/// Whether the bar offers the next word once one is finished.
@@ -365,7 +367,7 @@ public final class Typist {
 			hasOwnSpace = false
 			return put(1, "")
 		}
-		if let change = last, options.undoes, line.hasSuffix(change.insert.split(separator: "\n").last ?? "") {
+		if let change = last, options.undoes, stands(change) {
 			put(change.insert.utf16.count, change.restore)
 			if let mend = change.mend { refuse(mend) }
 		} else {
@@ -375,12 +377,19 @@ public final class Typist {
 		last = nil
 	}
 
+	/// Whether what a replacement wrote still ends the text. After a new line the app may show less, or have sent it all.
+	private func stands(_ change: Change) -> Bool {
+		if change.insert.hasSuffix("\n") { return target?.before.hasSuffix(change.insert) ?? false }
+		return line.hasSuffix(change.insert.split(separator: "\n").last ?? "")
+	}
+
 	/// Takes back the last replacement, whatever stands before the cursor of the next key.
 	/// iOS gives a keyboard no way to the undo of the app.
 	public func undo() {
 		guard last != nil else { return }
 		if hasOwnSpace { back() }
-		back()
+		// The application may have sent the text since: a mere erasing is no undo.
+		if last.map(stands) ?? false { back() }
 	}
 
 	/// Removes the word before the cursor.
@@ -520,7 +529,7 @@ public final class Typist {
 	}
 
 	private func correct(_ line: String, _ key: String) -> Bool {
-		guard Typist.ends.contains(key) else { return false }
+		guard Typist.ends.contains(key), key != "\n" || options.correctsBeforeEnter else { return false }
 		let next: WordService.Following = Typist.closes.contains(key) ? .end : Typist.cuts.contains(key) ? .cut : .open
 		var text = line
 		var gap = ""

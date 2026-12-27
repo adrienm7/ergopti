@@ -98,6 +98,25 @@ final class SentenceTests: XCTestCase {
 		typed("bon jour ", "bonjour ", typist)
 	}
 
+	/// Enter sends what the field holds in many applications: its last word is corrected before.
+	func testEnterCorrectsTheLastWord() throws {
+		let typist = try typist()
+		typed("j’ai manger\n", "j’ai mangé\n", typist)
+		typist.back()
+		XCTAssertEqual(field.before, "j’ai manger\n", "Backspace gives the word back")
+		typed("un regle\n", "un règle\n", typist)
+		// The application sent it: nothing is there to take back.
+		field.before = "x"
+		typist.undo()
+		XCTAssertEqual(field.before, "x")
+		field.before = ""
+		typist.back()
+		XCTAssertEqual(field.before, "")
+		typist.options.correctsBeforeEnter = false
+		typed("une regle\n", "une regle\n", typist)
+		typed("une regle ", "une règle ", typist)
+	}
+
 	func testTurnedOffNothingIsChanged() throws {
 		let typist = try typist()
 		typist.options.correction = .offer
