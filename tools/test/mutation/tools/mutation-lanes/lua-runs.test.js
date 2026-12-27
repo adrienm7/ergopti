@@ -184,6 +184,21 @@ test('many texts are checked, and nothing of the check stays', { skip }, () =>
 	})
 );
 
+// An interpreter that ends in time with status 0 can still have said more than the
+// buffer holds: Node then cuts the answers, and only its error says so.
+test('a load check cut by the size of its answers is refused', { skip }, () =>
+	withRunner(RUNNER, {}, ({ lane, base }) => {
+		const flood = path.join(base, 'flood.sh');
+		fs.writeFileSync(
+			flood,
+			"#!/bin/sh\ntrap '' TERM\n/usr/bin/head -c 70000000 /dev/zero | /usr/bin/tr '\\0' '1'\nexit 0\n"
+		);
+		fs.chmodSync(flood, 0o755);
+		lane.interpreter = flood;
+		assert.throws(() => lane.loads(['x = 1']), /the load check failed: .*ENOBUFS/);
+	})
+);
+
 const needsLua = skip || (spawnSync('lua', ['-v']).error && 'needs lua');
 
 test('many texts are checked by an interpreter that flushes each answer', { skip: needsLua }, () =>
