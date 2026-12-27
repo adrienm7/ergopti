@@ -75,7 +75,9 @@ Test("virtual desktops: an unknown wrap direction is refused without a press", _
 
 ; Runs Body with HKEY_CURRENT_USER pointing at a private key.
 _GVDR_WithPrivateHive(Body) {
-	static HKCU := 0x80000001, ALL_ACCESS := 0xF003F
+	; HKEY_CURRENT_USER is a negative 32-bit number that a 64-bit handle extends.
+	; Opening a key forgives the short form, a redirection answers « invalid handle ».
+	static HKCU := 0x80000001 - 0x100000000, ALL_ACCESS := 0xF003F
 	Root := "Software\ErgoptiTests\DesktopHive_" . A_TickCount
 	RegWrite("1", "REG_SZ", "HKCU\" . Root, "SandboxMarker")
 	Handle := 0
