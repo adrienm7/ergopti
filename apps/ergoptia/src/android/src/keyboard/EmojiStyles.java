@@ -17,7 +17,7 @@ final class EmojiStyles {
 
 	private static final String SAID_PHONE = "Celui du téléphone",
 		SAID_OWN = "Mon fichier de police";
-	/** The emojis of the pictures of the sets, in their order: tools/make-emoji-fonts.mjs draws the same. */
+	/** The emojis of the pictures of the sets, in their order: make-emoji-fonts.mjs draws the same. */
 	static final String[] SHOWN = {
 		"\uD83D\uDE00",
 		"\uD83D\uDE0D",
