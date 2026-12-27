@@ -98,7 +98,7 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 
 ## Progress
 
-Updated 27 December, 00:50 (Paris). New tests are committed on `mutation/gestures-windows-wip`
+Updated 27 December, 01:50 (Paris). New tests are committed on `mutation/gestures-windows-wip`
 (passing, scores not all measured); `-tests` gets them once measured.
 
 | Part                                        | State                                                                        |
@@ -106,11 +106,11 @@ Updated 27 December, 00:50 (Paris). New tests are committed on `mutation/gesture
 | `virtual_desktops.ahk`                      | finished: 214 killed, 1 invalid, 3 equivalent, of 218                        |
 | `window_cycle.ahk`                          | finished: 246 killed, 28 timeout, 3 invalid, 12 left (11 equivalent), of 289 |
 | `gestures/ui/conflicts.ahk`                 | finished: 176 killed, 21 equivalent                                          |
-| `gestures/ui/menu/gestures.ahk`             | tests written, measure under way                                             |
+| `gestures/ui/menu/gestures.ahk`             | finished: 302 killed, 11 equivalent                                          |
 | `engine/config.ahk`                         | tests written, measure under way                                             |
-| the other `engine/` files                   | tests written, measure under way                                             |
+| the other `engine/` files                   | 879 of 1062 killed at the first pass, survivors being killed                 |
 | `adapters/screenshots.ahk`                  | tests written, measure under way                                             |
-| `raw_touchpad`, `touchpad_hid`, `_registry` | tests written, measure under way                                             |
+| `raw_touchpad`, `touchpad_hid`, `_registry` | 1337 of 1420 killed at the first pass, survivors since covered, to confirm   |
 
 Bug fixed: saving a region capture threw on the first clipboard poll (`ClipWait` mode 2), in
 `adapters/screenshots.ahk`, with a test seen red first.
