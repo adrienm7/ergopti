@@ -255,16 +255,30 @@ helpers.describe("raw webview delete probe refusals", function()
 	end
 
 	helpers.it("runs no observation step once an outcome is published", function()
-		local writes, borrowed = 0, 0
-		local world = start({
-			write = function() writes = writes + 1 end,
-			-- The measured delete and then the cleanup each report a foreign window.
-			closing_view = function() borrowed = borrowed + 1; if borrowed <= 2 then return {} end end,
-		})
+		local deletes = 0
+		local world = start({ delete = function(state)
+			deletes = deletes + 1
+			if deletes == 1 then
+				-- The measured delete reports a foreign window and keeps its own.
+				state.callback("closing", {})
+				return true
+			end
+		end })
 		drain(world)
-		helpers.assert_eq(writes, 1)
 		helpers.assert_nil(world.env.ERGOPTI_WEBVIEW_RAW_DELETE_PROBE.consumed)
 		helpers.assert_eq(world.written["/out/result.json"].features.userdata_consumed, false)
+	end)
+
+	helpers.it("publishes one outcome when the cleanup itself reports a second fault", function()
+		local writes = 0
+		local world = start({ write = function() writes = writes + 1 end,
+			closing_view = function(state) state.borrowed = (state.borrowed or 0) + 1
+				if state.borrowed <= 2 then return {} end end,
+			delete = function(state)
+				if not state.borrowed then state.callback("closing", {}); return true end
+			end })
+		drain(world)
+		helpers.assert_eq(writes, 1)
 	end)
 
 	helpers.it("publishes the first outcome only and runs no step after it", function()
