@@ -21,7 +21,9 @@ _PPE_FreshWithoutToken() {
 	World.Target := Map("executable", World.Tool, "token", "0")
 	Key := World.Session.Discover()["choices"][1]["key"]
 	Assert(World.Session.Resolve(Key, []) is String, "SETUP: a token of 0 is an ordinary token")
-	for Answer in [Map("executable", World.Tool), Map("token", "0")] {
+	Defaulted := Map("executable", World.Tool)
+	Defaulted.Default := "0"
+	for Answer in [Map("executable", World.Tool), Map("token", "0"), Defaulted] {
 		World.Step := _PPS_AnswerPort.Bind("interpreter", Answer)
 		AssertEqual(false, World.Session.Resolve(Key, []), "an incomplete fresh receipt, " . A_Index)
 	}
@@ -37,6 +39,10 @@ _PPE_StaleCapture() {
 	AssertEqual(false, Session._Guard(Held.Clone()), "a copy is not the current list")
 	Held["generation"] -= 1
 	AssertEqual(false, Session._Guard(Held), "a capture from another generation")
+	Before := World.Counts["route"] . "/" . World.Counts["identity"]
+	Session._Guard(Held)
+	AssertEqual(Before, World.Counts["route"] . "/" . World.Counts["identity"],
+		"a stale capture is refused without asking any port")
 }
 _PPE_Test("only the current capture of the current generation is admitted", _PPE_StaleCapture)
 
@@ -44,10 +50,10 @@ _PPE_WithdrawnWhileDiscovering() {
 	World := _PPS_World(["b.py"])
 	Assert(World.Session.Discover() is Map)
 	Seen := []
-	World.Step := (Name, Count, Keep) => (Name == "interpreter" ? Seen.Push(IsObject(World.Session.Current)) : 0, "keep")
+	World.Step := (Name, Count, Keep) => (Name == "interpreter" ? Seen.Push(World.Session.Current) : 0, "keep")
 	Assert(World.Session.Discover() is Map)
 	Assert(Seen.Length > 0, "SETUP: a port ran during the discovery")
-	AssertEqual(false, !!Seen[1], "the previous list is withdrawn before any port is asked")
+	AssertEqual(0, Seen[1], "the previous list is withdrawn before any port is asked")
 }
 _PPE_Test("a new discovery withdraws the previous list first", _PPE_WithdrawnWhileDiscovering)
 
