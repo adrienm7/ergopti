@@ -39,7 +39,7 @@ function expressionEnd(tokens, start) {
 		const next = tokens[index + 1];
 		const goesOn = next && (JOINS.test(next.text) || JOINS.test(tokens[index].text));
 		if (!next || [',', ')', ']', '}'].includes(next.text)) return index;
-		if (next.line > tokens[index].line && !goesOn) return index;
+		if (next.line > tokens[index].endLine && !goesOn) return index;
 		index += 1;
 	}
 	return -1;
@@ -50,7 +50,7 @@ function bodyOpening(tokens, index) {
 	const { type, text, line } = tokens[index];
 	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return -1;
 	const before = tokens[index - 1];
-	const starts = !before || before.line < line || /^(?:static|\{)$/i.test(before.text);
+	const starts = !before || before.endLine < line || /^(?:static|\{)$/i.test(before.text);
 	if (!starts) return -1;
 	const next = tokens[index + 1]?.text;
 	if (next === '(' || next === '[') {
@@ -107,7 +107,7 @@ function headEnd(tokens, start) {
 		if (index === -1) return -1;
 		const after = tokens[index + 1];
 		if (!after || after.text === '}') return index;
-		if (after.line > tokens[index].line && expressionEnd(tokens, index) === index) return index;
+		if (after.line > tokens[index].endLine && expressionEnd(tokens, index) === index) return index;
 		index += 1;
 	}
 	return -1;

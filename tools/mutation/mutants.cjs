@@ -226,6 +226,8 @@ function operatorMutants({ tokens, rules, language, add }, index) {
 /** Mutants of a number or a string. */
 function literalMutants({ tokens, kept, add }, index) {
 	const { type, text } = tokens[index];
+	// A continuation section outside a string is no value of its own.
+	if (type === 'section') return;
 	if (type === 'number') {
 		const value = Number(text);
 		if (Number.isFinite(value)) add(index, index, String(value + 1), 'number');
@@ -289,7 +291,7 @@ function opensStatement({ tokens, rules, tables }, index) {
 	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text)) return true;
-	return before.line < tokens[index].line && endsValue(before);
+	return before.endLine < tokens[index].line && endsValue(before);
 }
 
 /** A call made for its effect, removed. */
@@ -323,7 +325,7 @@ function leavesValue({ tokens, language }, start, index) {
 	const { type, text, line } = tokens[index];
 	const before = tokens[index - 1];
 	if (text === ';' || text === '}') return true;
-	const below = line > before.line;
+	const below = line > before.endLine;
 	if (type === 'operator')
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
 	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
@@ -364,7 +366,7 @@ function recorder(source, tokens, raw, mutants) {
 		const [start, end] = [tokens[first].start, tokens[last].end];
 		const original = source.slice(start, end);
 		if (original === replacement || raw.has(tokens[first].line)) return;
-		const [line, endLine] = [tokens[first].line, tokens[last].line];
+		const [line, endLine] = [tokens[first].line, tokens[last].endLine];
 		mutants.push({ start, end, line, endLine, original, replacement, operator, token: true });
 	};
 }
