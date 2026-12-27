@@ -149,15 +149,27 @@ _EXP_Scan() {
 }
 Test("extension packs: the folders give their packs, files and sections (extension-packs)", _EXP_Scan)
 
+; The class of what Work raises, "" when it raises nothing.
+_EXP_ErrorType(Work) {
+	try Work.Call()
+	catch as Err
+		return Type(Err)
+	return ""
+}
+
 _EXP_DamagedPacks() {
 	Binding := '[extension.hotstring_bindings.gone]`ncategory = "rolls"`nfeature_section = "hotstrings.rolls"`nsource = "common"`n'
-	Files := Map("a\alpha\manifest.toml", "", "a\alpha\hotstrings\words.toml", '[[near]]`n"a" = "b"`n', "b\beta\manifest.toml", Binding)
+	Files := Map("a\alpha\manifest.toml", "", "a\alpha\hotstrings\words.toml", '[[near]]`n"a" = "b"`n', "b\beta\manifest.toml", Binding,
+		"c\gamma\manifest.toml", "extension = 5`n", "d\delta\manifest.toml", Binding . Binding)
 	_EXP_WithFiles(Files, Body)
 	Body(Folder) {
 		Unreadable(Name) => _EXP_Answer(() => _EXP_WithPorts(Map(TOML_UnreadableFile,
 			(_This, Path) => InStr(Path, Name) > 0), () => HotstringExtensions_Scan([Folder . "a"])))
 		AssertEqual("Error: Extension manifest read did not commit.", Unreadable("manifest.toml"))
 		AssertEqual("Error: Extension hotstring read did not commit.", Unreadable("words.toml"))
+		AssertEqual("TypeError: Extension metadata must be a table.", _EXP_Answer(() => HotstringExtensions_Scan([Folder . "c"])))
+		AssertEqual("ValueError", _EXP_ErrorType(() => HotstringExtensions_Scan([Folder . "d"])),
+			"a manifest that cannot be decoded refuses its pack, as on macOS and Linux")
 		AssertEqual("Error: Bound extension hotstring file is missing.",
 			_EXP_Answer(() => HotstringExtensions_Scan([Folder . "b"])))
 		Counts := Map("_meta", 4, "_meta.sections", 5, "_metal", 2, "near", 1)
@@ -233,21 +245,18 @@ _EXP_Binding(Changes*) {
 
 _EXP_Bindings() {
 	Sections := ["near", "far_2"]
-	Read(Manifest) => _EXP_Answer(() => HotstringExtensions_Bindings(Manifest))
-	Inline := Read(Map("extension", Map("hotstring_bindings", Map("a", _EXP_Binding())),
-		"extension.hotstring_bindings", Map("b-1_x", _EXP_Binding("category", "rolls")),
-		"extension.hotstring_bindings.c", _EXP_Binding("sections", Sections), "extension.other", Map("d", 1)))
-	AssertEqual("a b-1_x c", _JoinParts([Inline*]), "the three spellings are read")
-	AssertEqual("magic_key hotstrings.magic_key common 3", Inline["a"]["category"] . " " . Inline["a"]["feature_section"]
-		. " " . Inline["a"]["source"] . " " . Inline["a"].Count)
-	AssertEqual("rolls", Inline["b-1_x"]["category"])
-	AssertEqual("near far_2", _JoinParts(Inline["c"]["sections"]))
-	AssertTrue(Inline["c"]["sections"] != Sections, "the answer is its own copy")
-	AssertEqual(0, Read(Map("extension", Map("name", "x"))).Count)
-	AssertEqual("ValueError: An extension hotstring binding is declared twice.",
-		Read(Map("extension", Map("hotstring_bindings", Map("a", _EXP_Binding())), "extension.hotstring_bindings.a", _EXP_Binding())))
-	AssertEqual("ValueError: Invalid extension hotstring bindings.", Read(Map("extension.hotstring_bindings", 5)))
-	One(Stem, Binding) => Read(Map("extension.hotstring_bindings", Map(Stem, Binding)))
+	Read(Extension) => _EXP_Answer(() => HotstringExtensions_Bindings(Extension))
+	Bound := Read(Map("hotstring_bindings", Map("a", _EXP_Binding(), "b-1_x", _EXP_Binding("category", "rolls"),
+		"c", _EXP_Binding("sections", Sections)), "other", Map("d", 1)))
+	AssertEqual("a b-1_x c", _JoinParts([Bound*]), "each file has its binding")
+	AssertEqual("magic_key hotstrings.magic_key common 3", Bound["a"]["category"] . " " . Bound["a"]["feature_section"]
+		. " " . Bound["a"]["source"] . " " . Bound["a"].Count)
+	AssertEqual("rolls", Bound["b-1_x"]["category"])
+	AssertEqual("near far_2", _JoinParts(Bound["c"]["sections"]))
+	AssertTrue(Bound["c"]["sections"] != Sections, "the answer is its own copy")
+	AssertEqual(0, Read(Map("name", "x")).Count)
+	AssertEqual("ValueError: Invalid extension hotstring bindings.", Read(Map("hotstring_bindings", 5)))
+	One(Stem, Binding) => Read(Map("hotstring_bindings", Map(Stem, Binding)))
 	for Stem in ["A", "1a", "", "a.b", 5]
 		AssertEqual("ValueError: Invalid extension hotstring binding.", One(Stem, _EXP_Binding()), "stem " . Stem)
 	AssertEqual("ValueError: Invalid extension hotstring binding.", One("a", 5))

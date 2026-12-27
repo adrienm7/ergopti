@@ -39,7 +39,6 @@ global _HotstringBoundSources := Map()
 ; The only fields a binding may carry: it says where a historical section's
 ; rules live, never whether they are on, so an `enabled` key is refused.
 global HOTSTRING_BINDING_FIELDS := Map("category", true, "feature_section", true, "sections", true, "source", true)
-global HOTSTRING_BINDING_TABLE := "extension.hotstring_bindings"
 ; Identifier shapes shared with the Lua scanner and the layout inventory.
 global HOTSTRING_BINDING_STEM_PATTERN := "^[a-z][a-z0-9_-]*$"
 global HOTSTRING_BINDING_ID_PATTERN := "^[a-z][a-z0-9_]*$"
@@ -258,16 +257,27 @@ _HotstringExtensions_PackDir(Root) {
 	return RTrim(Root.pack, "\/")
 }
 
+; The [extension] table of a pack's manifest, empty when it has none. The manifest
+; is decoded as a document: every spelling of a table is the same table, as in the
+; Lua scanner, and one that cannot be decoded refuses its pack.
+_HotstringExtensions_Metadata(ManifestPath) {
+	Document := TOML_ParseDocument(ReadTomlFile(ManifestPath))
+	if TOML_UnreadableFile(ManifestPath)
+		throw Error("Extension manifest read did not commit.")
+	Extension := Document.Get("extension", Map())
+	if !(Extension is Map)
+		throw TypeError("Extension metadata must be a table.")
+	return Extension
+}
+
 ; Reads one extension folder. With OnError a file that cannot be read costs that
 ; file; the pack is still refused when it was a bound one.
 _HotstringExtensions_ReadPack(PackDir, Id, OnError := unset) {
-	Manifest := ParseTomlFile(PackDir . "\manifest.toml")
-	if TOML_UnreadableFile(PackDir . "\manifest.toml")
-		throw Error("Extension manifest read did not commit.")
-	Name := Manifest.Has("extension") ? Manifest["extension"].Get("name", Id) : Id
+	Extension := _HotstringExtensions_Metadata(PackDir . "\manifest.toml")
+	Name := Extension.Get("name", Id)
 	if !(Name is String)
 		throw TypeError("Extension name must be a string.")
-	Bindings := HotstringExtensions_Bindings(Manifest)
+	Bindings := HotstringExtensions_Bindings(Extension)
 	Files := [], BoundFiles := []
 	for FilePath in FSListDirectoryStrict(PackDir . "\hotstrings") {
 		if !RegExMatch(FilePath, "i)\.toml$")
@@ -373,35 +383,16 @@ HotstringExtensions_Refusal(Failures, Selection, Reason) {
 
 /**
  * Reads and validates the historical source bindings of one manifest.
- * The per-file table headers, one [extension.hotstring_bindings] table of
- * inline tables and an inline hotstring_bindings key of [extension] are the
- * spellings the Lua decoder accepts, so each is read; a stem declared twice is
- * refused rather than resolved by spelling.
- * @param {Map} Manifest - ParseTomlFile result, one Map per section header.
+ * @param {Map} Extension - The manifest's decoded [extension] table.
  * @returns {Map} Validated bindings keyed by hotstring file stem.
  */
-HotstringExtensions_Bindings(Manifest) {
-	global HOTSTRING_BINDING_TABLE
-	Declared := []
-	if Manifest.Has("extension") && Manifest["extension"].Has("hotstring_bindings")
-		Declared.Push(Manifest["extension"]["hotstring_bindings"])
-	if Manifest.Has(HOTSTRING_BINDING_TABLE)
-		Declared.Push(Manifest[HOTSTRING_BINDING_TABLE])
-	Prefix := HOTSTRING_BINDING_TABLE . "."
-	for Header, Values in Manifest {
-		if SubStr(Header, 1, StrLen(Prefix)) == Prefix
-			Declared.Push(Map(SubStr(Header, StrLen(Prefix) + 1), Values))
-	}
+HotstringExtensions_Bindings(Extension) {
+	Declared := Extension.Get("hotstring_bindings", Map())
+	if !(Declared is Map)
+		throw ValueError("Invalid extension hotstring bindings.")
 	Bindings := Map()
-	for Table in Declared {
-		if !(Table is Map)
-			throw ValueError("Invalid extension hotstring bindings.")
-		for Stem, Binding in Table {
-			if Bindings.Has(Stem)
-				throw ValueError("An extension hotstring binding is declared twice.")
-			Bindings[Stem] := _HotstringExtensions_ValidBinding(Stem, Binding)
-		}
-	}
+	for Stem, Binding in Declared
+		Bindings[Stem] := _HotstringExtensions_ValidBinding(Stem, Binding)
 	return Bindings
 }
 
