@@ -1414,6 +1414,7 @@ function M:process(code, value, now_ms, receipt)
 			if next(layer_group) ~= nil then cancel_taps(self, code); return {} end
 			layer_groups[code] = nil
 			return process(self, code, value, now_ms, scoped, receipt)
+		else return process(self, code, value, now_ms, scoped, receipt) -- a repeat, before another source's hold hides it
 		end
 	end
 	local groups = source_holds[self]
