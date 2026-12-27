@@ -18,7 +18,6 @@ session that writes the tests measures them too.
 | Lot                                                       | Tests                                 | Files | Mutants |
 | --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
 | [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
-| [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                 |    26 |  11,546 |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
 | [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |

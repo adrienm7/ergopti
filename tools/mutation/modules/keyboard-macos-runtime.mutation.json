@@ -8,28 +8,10 @@
 				"{ergoptia.macos}/keyboard/ui/**/*.lua"
 			],
 			"tests": [
+				"{keyboard.package}/tests/macos/unit/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/logger/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/text/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/publication/*.lua",
-				"{keyboard.package}/tests/macos/unit/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/config/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/enable_transaction/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/generator/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/generator_managed_lease/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/guardian_recovery/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/karabiner_isolation/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/ke_lifecycle/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/layout/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/lease/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/lease_controller/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/lifecycle/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/onboarding_install/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/rules/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/runtime_artifact_fetch/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/runtime_install/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/runtime_owner/*.lua",
-				"{keyboard.package}/tests/macos/unit/engine/watchers/*.lua",
 				"{ai.package}/tests/macos/unit/engine/mlx/test_warmup_gated_on_disable.lua",
 				"{ai.package}/tests/macos/unit/engine/ollama/test_daemon_pause_ownership.lua",
 				"{ai.package}/tests/macos/unit/engine/warmup/test_parked_during_pause.lua",
@@ -66,6 +48,1595 @@
 				"{shortcuts}/tests/macos/unit/engine/script_control/test_paused_chord_change_waits_for_resume.lua",
 				"{shortcuts}/tests/macos/unit/engine/script_control/test_paused_script_control_dispatch_fence.lua"
 			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _notification_before_baseline = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start_input_source_watcher() sets the flag to false before it subscribes, and only the callbacks it installs then read it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _input_source_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _capsword_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _app_switch_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every stop, and every refusal after the bump (through rollback_input_source_subscription), moves the generation, so the number a start finds was never captured by an earlier watcher."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality with the copy each callback captured, and it still only grows, so no two watchers of a session ever share one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if target then",
+			"original": "target",
+			"replacement": "true",
+			"reason": "Without a target the activation raises inside the protected call, which answers false, the value the function ends with anyway."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/install_step_log.lua",
+			"source": "text = text .. \" — \" .. words.format(\"karabiner.install_progress.log.transfer\", megabytes(line.bytes or 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One byte and none both print as « 0.0 » megabytes, the one format of the line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/install_step_log.lua",
+			"source": "megabytes(line.total), megabytes((line.bytes or 0) / spent))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The time spent is at least a millisecond, so one byte gives at most 0.001 MB/s, printed « 0.0 » like none."
+		},
+		{
+			"file": "{ergoptia.macos}/keyboard/ui/runtime_install_progress.lua",
+			"source": "_deps.window.set_progress(math.floor((event.index - 1) * 100 / event.total))",
+			"original": "100",
+			"replacement": "101",
+			"reason": "install_progress.lua builds every event with its five fixed steps, and 101 times 0 to 4 over 5 has the same whole part as 100 times."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "New since the removals: the number is only compared for equality, and going down one at a time never repeats it either."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if key > maximum then maximum = key end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Each key of a table is visited once, so a key is never equal to the largest one before it; writing it again would change nothing either."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not LeaseContract.is_valid_token(token) then",
+			"original": "not LeaseContract.is_valid_token(token)",
+			"replacement": "false",
+			"reason": "gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return nil, LeaseContract.invalid_token_error(token)",
+			"original": "nil, LeaseContract.invalid_token_error(token)",
+			"replacement": "nil",
+			"reason": "gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if mode ~= MANAGED_MODE_NORMAL and mode ~= MANAGED_MODE_PAUSE then",
+			"original": "mode ~= MANAGED_MODE_NORMAL and mode ~= MANAGED_MODE_PAUSE",
+			"replacement": "false",
+			"reason": "gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return nil, \"managed rule mode must be 'normal' or 'pause'\"",
+			"original": "nil, \"managed rule mode must be 'normal' or 'pause'\"",
+			"replacement": "nil",
+			"reason": "gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return nil, \"managed rule mode must be 'normal' or 'pause'\"",
+			"original": "\"managed rule mode must be 'normal' or 'pause'\"",
+			"replacement": "\"\"",
+			"reason": "gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if type(modifier) == \"string\" and (modifier:find(\"command\", 1, true) or modifier:find(\"control\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if type(modifier) == \"string\" and (modifier:find(\"command\", 1, true) or modifier:find(\"control\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "or modifier:find(\"option\", 1, true)) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return type(name) == \"string\" and (name:find(\"command\", 1, true) or name:find(\"control\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return type(name) == \"string\" and (name:find(\"command\", 1, true) or name:find(\"control\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "or name:find(\"option\", 1, true)) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched word holds no pattern character, so a pattern search and a plain one give the same position for every text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if k1 then firsts[k2] = firsts[k2] or {}; firsts[k2][k1] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set of which only the keys are read, by pairs and sorted_keys."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if a ~= b then rivals[a] = rivals[a] or {}; rivals[a][b] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set of which only the keys are read, by pairs and sorted_keys."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if next(rivals) == nil then return end",
+			"original": "next(rivals) == nil",
+			"replacement": "false",
+			"reason": "Without a rival, no key passes the tests of the loops below, so they change nothing; the early return only saves them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if k1 and rivals[k1] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A first key without a rival is alone in the set of its second key, so the loop that follows adds nothing; and a missing first key reads nil in both forms."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if chord_rule then rules[#rules + 1] = chord_rule end",
+			"original": "chord_rule",
+			"replacement": "true",
+			"reason": "Writing nil past the end of a list leaves the list unchanged."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if th_rule then rules[#rules + 1] = th_rule end",
+			"original": "th_rule",
+			"replacement": "true",
+			"reason": "Writing nil past the end of a list leaves the list unchanged."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "reads_held_variable[build.k1] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set of which only the keys are read, by pairs."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if nav_rule then all_rules[#all_rules + 1] = nav_rule end",
+			"original": "nav_rule",
+			"replacement": "true",
+			"reason": "Writing nil past the end of a list leaves the list unchanged."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if lone_setting == nil then lone_setting = 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A window of 1 ms is never longer than a delay, which is a whole number of milliseconds from 1."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "deployed_tap_waits[key.key_id] = key.wait_ms and math.max(deployed_tap_waits[key.key_id] or 0, key.wait_ms)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The other side of the maximum is a wait of at least 1 ms, so 0 and 1 give the same result."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "or count_variable_condition(manipulator, mode_name,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The loop above has returned for every condition on the mode or revoked variable that is not the one expected, so these counts are 0 on every path. They stay as a second guard of the deployed conditions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "or count_variable_condition(manipulator, revoked_name, 1) ~= 0 then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The loop above has returned for every condition on the mode or revoked variable that is not the one expected, so these counts are 0 on every path. They stay as a second guard of the deployed conditions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if key ~= LEGACY_PARAMETER_TAP and key ~= LEGACY_PARAMETER_SIMULTANEOUS then return false end",
+			"original": "key ~= LEGACY_PARAMETER_TAP and key ~= LEGACY_PARAMETER_SIMULTANEOUS",
+			"replacement": "false",
+			"reason": "The two timings must both be there and the count must be 2, so a third name is refused by the last test in every case."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not starts_with(description, prefix) or not ends_with(description, suffix) then",
+			"original": "not starts_with(description, prefix) or not ends_with(description, suffix)",
+			"replacement": "false",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so a description without this envelope equals none a release wrote; since the last manipulator is checked before it is read, reading further cannot raise either."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not starts_with(description, prefix) or not ends_with(description, suffix) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so a description without this envelope equals none a release wrote; since the last manipulator is checked before it is read, reading further cannot raise either."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return { tap = \"none\", hold = \"none\" }",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The catalogue is refused when an action has an empty id, so both texts give the empty action and the same passthrough rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "return { tap = \"none\", hold = \"none\" }",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The catalogue is refused when an action has an empty id, so both texts give the empty action and the same passthrough rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if type(timeout_ms) ~= \"number\" or timeout_ms <= 0 then",
+			"original": "type(timeout_ms) ~= \"number\" or timeout_ms <= 0",
+			"replacement": "false",
+			"reason": "For a delay that is no number above 0 the release builder writes no parameters or a number, and the block holds something else there, so the final comparison refuses it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if type(timeout_ms) ~= \"number\" or timeout_ms <= 0 then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "For a delay that is no number above 0 the release builder writes no parameters or a number, and the block holds something else there, so the final comparison refuses it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not config then return nil end",
+			"original": "not config",
+			"replacement": "false",
+			"reason": "A missing setting is rebuilt as the passthrough rule, whose description this reader accepts: a rule it refused is therefore not that rule, and the final comparison refuses the block."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if parsed.combo_index < last_combo_index",
+			"original": "parsed.combo_index < last_combo_index\n\t\t\tor (parsed.combo_index == last_combo_index\n\t\t\t\tand (last_kind ~= \"chord\" or parsed.kind ~= \"tap_hold\"))",
+			"replacement": "false",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so rules in another order are refused there."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "or (parsed.combo_index == last_combo_index",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so rules in another order are refused there."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "and (last_kind ~= \"chord\" or parsed.kind ~= \"tap_hold\")) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so rules in another order are refused there."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if config.combo ~= \"none\" then return nil end",
+			"original": "config.combo ~= \"none\"",
+			"replacement": "false",
+			"reason": "The order check just above has already returned for a second rule of the same kind for a pair, so the setting is still empty here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if config.tap ~= \"none\" or config.hold ~= \"none\" then",
+			"original": "config.tap ~= \"none\" or config.hold ~= \"none\"",
+			"replacement": "false",
+			"reason": "The order check just above has already returned for a second rule of the same kind for a pair, so the setting is still empty here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if config.tap ~= \"none\" or config.hold ~= \"none\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The order check just above has already returned for a second rule of the same kind for a pair, so the setting is still empty here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "last_combo_index = parsed.combo_index",
+			"original": "last_combo_index = parsed.combo_index",
+			"replacement": "do end",
+			"reason": "The block is then rebuilt from what was read, in the order of the catalogue, and compared whole, descriptions included, so rules in another order are refused there."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if start_index < 1 or start_index + #expected - 1 > #rules then return false end",
+			"original": "start_index < 1 or start_index + #expected - 1 > #rules",
+			"replacement": "false",
+			"reason": "Both callers start at 1 or more, the sequences are never empty (three slots are required), and a missing rule past the end is nil, which equals no rule, so the comparison refuses the same positions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if start_index < 1 or start_index + #expected - 1 > #rules then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both callers start at 1 or more, the sequences are never empty (three slots are required), and a missing rule past the end is nil, which equals no rule, so the comparison refuses the same positions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if start_index < 1 or start_index + #expected - 1 > #rules then return false end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Both callers start at 1 or more, the sequences are never empty (three slots are required), and a missing rule past the end is nil, which equals no rule, so the comparison refuses the same positions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if start_index < 1 or start_index + #expected - 1 > #rules then return false end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Both callers start at 1 or more, the sequences are never empty (three slots are required), and a missing rule past the end is nil, which equals no rule, so the comparison refuses the same positions."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "local key = tostring(first) .. \":\" .. tostring(last)",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "A normal range is proven from one script position and one start, a paused one from one start and one length, and the sets compared are all different, so no range is ever added twice; and one whose digits would run together lies inside the other, which has a single first rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not candidate_keys[key] then",
+			"original": "not candidate_keys[key]",
+			"replacement": "true",
+			"reason": "A normal range is proven from one script position and one start, a paused one from one start and one length, and the sets compared are all different, so no range is ever added twice; and one whose digits would run together lies inside the other, which has a single first rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "candidate_keys[key] = true",
+			"original": "candidate_keys[key] = true",
+			"replacement": "do end",
+			"reason": "A normal range is proven from one script position and one start, a paused one from one start and one length, and the sets compared are all different, so no range is ever added twice; and one whose digits would run together lies inside the other, which has a single first rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "candidate_keys[key] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A normal range is proven from one script position and one start, a paused one from one start and one length, and the sets compared are all different, so no range is ever added twice; and one whose digits would run together lies inside the other, which has a single first rule."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if exact_rule_sequence_at(rules, script_start, script_rules)",
+			"original": "exact_rule_sequence_at(rules, script_start, script_rules)\n\t\t\t\t\tand deep_equal(rules[script_start + #script_rules], prepared.layer_keys)\n\t\t\t\t\tand deep_equal(rules[script_start + #script_rules + 1], prepared.combos)",
+			"replacement": "true",
+			"reason": "It only decides which blocks are rebuilt: the block is then compared whole with what the release wrote, and these very rules are part of that comparison."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "and deep_equal(rules[script_start + #script_rules], prepared.layer_keys)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "It only decides which blocks are rebuilt: the block is then compared whole with what the release wrote, and these very rules are part of that comparison."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "and deep_equal(rules[script_start + #script_rules + 1], prepared.combos) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "It only decides which blocks are rebuilt: the block is then compared whole with what the release wrote, and these very rules are part of that comparison."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if block_end <= #rules then",
+			"original": "block_end <= #rules",
+			"replacement": "true",
+			"reason": "Past the end the last rules are nil, which the reader of a tap-hold rule refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "for block_start = 1, script_start - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The extra starts are the script-control rule and the one after it, which are not the CapsWord rule a block starts with."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if deep_equal(rules[block_start], prepared.capsword) then",
+			"original": "deep_equal(rules[block_start], prepared.capsword)",
+			"replacement": "true",
+			"reason": "It only decides which blocks are rebuilt: the block is then compared whole with what the release wrote, and these very rules are part of that comparison."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if needs_legacy_reconstruction then break end",
+			"original": "needs_legacy_reconstruction",
+			"replacement": "false",
+			"reason": "The flag never goes back to false: the break only ends the search early."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if existing_rules ~= nil or is_selected then",
+			"original": "existing_rules ~= nil or is_selected",
+			"replacement": "true",
+			"reason": "An inactive profile without rules then gives an empty list for an empty list, which is no change, and no conflict."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/generator.lua",
+			"source": "if not insertion_index then insertion_index = #retained + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "No rule follows the last one kept, so both loops copy the same rules in the same order."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "for bits = 0, 2 ^ #MODIFIERS - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two sets it adds hold no modifier and Control alone, and a digit needs two."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "for bits = 0, 2 ^ #MODIFIERS - 1 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The set it skips holds no modifier, and a digit needs two."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "_handles = nil",
+			"original": "_handles = nil",
+			"replacement": "do end",
+			"reason": "The list is empty there, and M.stop and M.sync answer the same for an empty list as for none."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua",
+			"source": "if #events_of(first_hold) > 0 then hold_ids[1] = \"ordinary\" end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Without an ordinary hold no dance hold can equal it, and its rule then says that nothing runs early, whatever name press 1 has."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua",
+			"source": "if #events_of(first_hold) > 0 then hold_ids[1] = \"ordinary\" end",
+			"original": "#events_of(first_hold) > 0",
+			"replacement": "true",
+			"reason": "Without an ordinary hold no dance hold can equal it, and its rule then says that nothing runs early, whatever name press 1 has."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua",
+			"source": "if type(nested) == \"table\" then",
+			"original": "type(nested) == \"table\"",
+			"replacement": "true",
+			"reason": "M.walk answers true at once for a value that is no table."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if before > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list keeps none of its zero entries, so nothing differs and nothing is replaced."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if before > 0 then",
+			"original": "before > 0",
+			"replacement": "true",
+			"reason": "An empty list keeps none of its zero entries, so nothing differs and nothing is replaced."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if #kept ~= before then",
+			"original": "#kept ~= before",
+			"replacement": "true",
+			"reason": "When every entry was kept, the list put in place holds the same entries in the same order, on this module's own copy."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "M._install_owner = nil",
+			"original": "M._install_owner = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The module table was created empty a few lines above, so the field is already nil; nothing runs in between."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "local _wizard_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Epochs are only compared for equality with copies of themselves, so another first value or another growing step gives the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not Notifications then return end",
+			"original": "not Notifications",
+			"replacement": "false",
+			"reason": "Without the module, indexing it raises inside the pcall of the next line, whose failure is dropped as the early return drops it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or manifest.file_name:find(\"TODO\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so a plain and a pattern search answer the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if line:find(KE_SYSEXT_BUNDLE, 1, true) and line:find(\"activated enabled\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so a plain and a pattern search answer the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(owner) ~= \"table\" then return true end",
+			"original": "type(owner) ~= \"table\"",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "refresh_install_owner is local and is only given the owner table built by install_karabiner_elements, which every caller has already indexed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(owner) ~= \"table\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "refresh_install_owner is local and is only given the owner table built by install_karabiner_elements, which every caller has already indexed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or owner.mount_point ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An owner is released here only once terminal, and a terminal owner that still runs a task has it in cleanup_debt.tasks too: only a refused or unanswered termination ends an install before its task."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or owner.unique_partial ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A terminal owner holds its task, volume and partial both in its own fields and in its cleanup debt: settle_install_artifacts and request_install_task_termination write the debt, and each release clears the two together."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or next(owner.cleanup_debt.tasks) ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A terminal owner holds its task, volume and partial both in its own fields and in its cleanup debt: settle_install_artifacts and request_install_task_termination write the debt, and each release clears the two together."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or owner.cleanup_debt.mount_point ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A terminal owner holds its task, volume and partial both in its own fields and in its cleanup debt: settle_install_artifacts and request_install_task_termination write the debt, and each release clears the two together."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "or owner.cleanup_debt.partial ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A terminal owner holds its task, volume and partial both in its own fields and in its cleanup debt: settle_install_artifacts and request_install_task_termination write the debt, and each release clears the two together."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not task then return end",
+			"original": "not task",
+			"replacement": "false",
+			"reason": "release_install_task is local: start_owned_task returned before it for a missing task, and a completion body runs only after gate.commit, which follows the same check."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.cleanup_debt.termination_decisions[task] = nil",
+			"original": "owner.cleanup_debt.termination_decisions[task] = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "request_install_task_termination itself clears the decision after the signal, on success and on failure, and a completion inside the signal waits for that."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "path = path or owner.unique_partial",
+			"original": "path = path or owner.unique_partial",
+			"replacement": "do end",
+			"reason": "remove_owned_partial is local with one call, in settle_install_artifacts, which passes the owner's partial after testing it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "path = path or owner.unique_partial",
+			"original": "or",
+			"replacement": "and",
+			"reason": "remove_owned_partial is local with one call, in settle_install_artifacts, which passes the owner's partial after testing it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not path then return true end",
+			"original": "not path",
+			"replacement": "false",
+			"reason": "remove_owned_partial is local with one call, in settle_install_artifacts, which passes the owner's partial after testing it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not path then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "remove_owned_partial is local with one call, in settle_install_artifacts, which passes the owner's partial after testing it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "local absent = call_ok and removed_or_err ~= true and error_code == 2",
+			"original": "true",
+			"replacement": "false",
+			"reason": "os.remove gives an error code only with a failure, and a raised call has none, so for every answer it can give the code alone says that the file is absent."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "settle_install_artifacts also answers from the owner's partial and volume, which stay set after a refused cleanup, so the other count of the same fact changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial == path then owner.unique_partial = nil end",
+			"original": "owner.unique_partial == path",
+			"replacement": "true",
+			"reason": "The path is the owner's own partial, passed by the only caller, and the removal in between cannot give the owner another one, since no task runs."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.partial == path then owner.cleanup_debt.partial = nil end",
+			"original": "owner.cleanup_debt.partial == path",
+			"replacement": "true",
+			"reason": "The debt is only ever copied from the owner's own field, the very value just cleaned, so it names that value or nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(mount_point) ~= \"string\" or mount_point == \"\" then return true end",
+			"original": "type(mount_point) ~= \"string\" or mount_point == \"\"",
+			"replacement": "false",
+			"reason": "detach_owned_mount is local with one call, which passes a tested mount point that only a match of /Volumes/ can set."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(mount_point) ~= \"string\" or mount_point == \"\" then return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "detach_owned_mount is local with one call, which passes a tested mount point that only a match of /Volumes/ can set."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(mount_point) ~= \"string\" or mount_point == \"\" then return true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "detach_owned_mount is local with one call, which passes a tested mount point that only a match of /Volumes/ can set."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(mount_point) ~= \"string\" or mount_point == \"\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "detach_owned_mount is local with one call, which passes a tested mount point that only a match of /Volumes/ can set."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.detached_mounts[mount_point] == true then",
+			"original": "owner.cleanup_debt.detached_mounts[mount_point] == true",
+			"replacement": "false",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.detached_mounts[mount_point] == true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.mount_point == mount_point then owner.mount_point = nil end",
+			"original": "owner.mount_point == mount_point",
+			"replacement": "true",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.mount_point == mount_point then owner.mount_point = nil end",
+			"original": "owner.mount_point == mount_point",
+			"replacement": "false",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.mount_point == mount_point then owner.mount_point = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.mount_point == mount_point then owner.mount_point = nil end",
+			"original": "owner.mount_point = nil",
+			"replacement": "do end",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end",
+			"original": "owner.cleanup_debt.mount_point == mount_point",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end",
+			"original": "owner.cleanup_debt.mount_point == mount_point",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end",
+			"original": "owner.cleanup_debt.mount_point = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "settle_install_artifacts also answers from the owner's partial and volume, which stay set after a refused cleanup, so the other count of the same fact changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.cleanup_debt.detached_mounts[mount_point] = true",
+			"original": "owner.cleanup_debt.detached_mounts[mount_point] = true",
+			"replacement": "do end",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.cleanup_debt.detached_mounts[mount_point] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end",
+			"original": "owner.cleanup_debt.mount_point == mount_point",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The debt is only ever copied from the owner's own field, the very value just cleaned, so it names that value or nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.mount_point then",
+			"original": "owner.mount_point",
+			"replacement": "true",
+			"reason": "Without a volume, detach_owned_mount answers true at once for a missing mount point."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settled = detach_owned_mount(owner, owner.mount_point, context) and settled",
+			"original": "and",
+			"replacement": "or",
+			"reason": "settle_install_artifacts also answers from the owner's partial and volume, which stay set after a refused cleanup, so the other count of the same fact changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial then",
+			"original": "owner.unique_partial",
+			"replacement": "true",
+			"reason": "Without a partial, remove_owned_partial answers true at once for a missing path."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settled = remove_owned_partial(owner, owner.unique_partial, context) and settled",
+			"original": "and",
+			"replacement": "or",
+			"reason": "settle_install_artifacts also answers from the owner's partial and volume, which stay set after a refused cleanup, so the other count of the same fact changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "refresh_install_owner(owner)",
+			"original": "refresh_install_owner(owner)",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A task still runs on this path, so the refresh can release nobody; it only updates cleanup_debt.pending, which no code reads."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "and owner.mount_point == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The debt fields are set and cleared together with the owner's, so each pair of terms gives the answer alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "and owner.unique_partial == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The debt fields are set and cleared together with the owner's, so each pair of terms gives the answer alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "and owner.cleanup_debt.mount_point == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The debt fields are set and cleared together with the owner's, so each pair of terms gives the answer alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then",
+			"original": "owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "finish_install_owner returns at once for a terminal owner, and an owner that lost its authority without being terminal was canceled by M.stop, the only other place that moves the install epoch while an owner exists."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "finish_install_owner returns at once for a terminal owner, and an owner that lost its authority without being terminal was canceled by M.stop, the only other place that moves the install epoch while an owner exists."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "retry_owner.committed = false",
+			"original": "retry_owner.committed = false",
+			"replacement": "do end",
+			"reason": "The timer's callback first compares retry_timer_owner with its own identity, which the next lines clear before anything is canceled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "retry_owner.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The timer's callback first compares retry_timer_owner with its own identity, which the next lines clear before anything is canceled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.retry_timer_owner == retry_owner then",
+			"original": "owner.cleanup_debt.retry_timer_owner == retry_owner",
+			"replacement": "true",
+			"reason": "The current retry owner is always in the set this loop goes through, so the field is cleared either way before the function returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if retry_owner.handle == nil then",
+			"original": "retry_owner.handle == nil",
+			"replacement": "false",
+			"reason": "TimerScheduler.cancel answers true for a missing handle by contract, and the other branch then removes the owner in the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settled = false",
+			"original": "settled = false",
+			"replacement": "do end",
+			"reason": "A refused timer stays in the set, so whether the set is empty already gives the answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A refused timer stays in the set, so whether the set is empty already gives the answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "refresh_install_owner(owner)",
+			"original": "refresh_install_owner(owner)",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Each caller refreshes the same owner again before the turn ends, and M.stop asks once more for the continuations after it, so a release a few lines later is seen by the same callers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "return settled and next(retry_owners) == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A refused timer stays in the set, so whether the set is empty already gives the answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then",
+			"original": "owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "finish_install_owner returns at once for a terminal owner, and an owner that lost its authority without being terminal was canceled by M.stop, the only other place that moves the install epoch while an owner exists."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "finish_install_owner returns at once for a terminal owner, and an owner that lost its authority without being terminal was canceled by M.stop, the only other place that moves the install epoch while an owner exists."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if stage == nil then return true end",
+			"original": "stage == nil",
+			"replacement": "false",
+			"reason": "request_install_task_termination is local and its two calls test that the owner still holds the task just before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if stage == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "request_install_task_termination is local and its two calls test that the owner still holds the task just before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "decision.in_progress = false",
+			"original": "decision.in_progress = false",
+			"replacement": "do end",
+			"reason": "The decision leaves its table on the next line, in the same turn, and a completion looks for it in that table before it reads the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "decision.in_progress = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The decision leaves its table on the next line, in the same turn, and a completion looks for it in that table before it reads the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.cleanup_debt.termination_decisions[task] = nil",
+			"original": "owner.cleanup_debt.termination_decisions[task] = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A decision left in the table is marked as no longer in progress by the line above, so the exit that follows is delivered at once either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if M._install_owner ~= owner then return end",
+			"original": "M._install_owner ~= owner",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The retry callback runs only while its identity is the owner's current retry, so the owner is still the running install or was released by the cancellation just before; it is then terminal, clean and without a timer, and the calls below find nothing to do."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "fail_install_cleanup(owner, \"onboarding-task-termination-refused\")",
+			"original": "\"onboarding-task-termination-refused\"",
+			"replacement": "\"\"",
+			"reason": "The text only goes to waiting stop continuations, and none waits here: a task still unsignaled at a retry was refused by M.stop, which answered and emptied the list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if M._install_owner ~= owner then return end",
+			"original": "M._install_owner ~= owner",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Both callers hold cleanup debt when they call, and an owner with debt is never released or replaced."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.cleanup_debt.retry_timer_owners[retry_owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, by next and pairs, never the value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if timer_ok then retry_owner.handle = handle_or_err end",
+			"original": "timer_ok",
+			"replacement": "true",
+			"reason": "TimerScheduler.cancel answers true for anything that is not a handle, so a raised message in its place is dropped the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if start_gate then start_gate.refuse() end",
+			"original": "start_gate",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "start_owned_task is local and its four calls pass the gate latch_install_task_completion always returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if start_gate then start_gate.refuse() end",
+			"original": "start_gate",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "start_owned_task is local and its four calls pass the gate latch_install_task_completion always returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if start_gate then start_gate.task = task end",
+			"original": "start_gate",
+			"replacement": "true",
+			"reason": "start_owned_task is local and its four calls pass the gate latch_install_task_completion always returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if start_gate then start_gate.refuse() end",
+			"original": "start_gate",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "start_owned_task is local and its four calls pass the gate latch_install_task_completion always returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if start_gate then start_gate.commit() end",
+			"original": "start_gate",
+			"replacement": "true",
+			"reason": "start_owned_task is local and its four calls pass the gate latch_install_task_completion always returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if gate.completed then return end",
+			"original": "gate.completed",
+			"replacement": "false",
+			"reason": "Before its commit a gate only holds completions back, and start_owned_task either commits or refuses it, once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "gate.committed = false",
+			"original": "gate.committed = false",
+			"replacement": "do end",
+			"reason": "The completed flag set on the next line drops every later completion before this field is read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "gate.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The completed flag set on the next line drops every later completion before this field is read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if task then M._active_tasks[task] = nil end",
+			"original": "task",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A completion body runs only after gate.commit, which start_owned_task reaches with its task assigned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if task then M._active_tasks[task] = nil end",
+			"original": "task",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A completion body runs only after gate.commit, which start_owned_task reaches with its task assigned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial == nil then owner.unique_partial = dest end",
+			"original": "owner.unique_partial == nil",
+			"replacement": "true",
+			"reason": "The owner names this destination before the download starts, only a cleanup without a running task clears it, and a second fetch is refused while it is held, so it is still the same path here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial == nil then owner.unique_partial = dest end",
+			"original": "owner.unique_partial == nil",
+			"replacement": "false",
+			"reason": "The owner names this destination before the download starts, only a cleanup without a running task clears it, and a second fetch is refused while it is held, so it is still the same path here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial == nil then owner.unique_partial = dest end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The owner names this destination before the download starts, only a cleanup without a running task clears it, and a second fetch is refused while it is held, so it is still the same path here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if owner.unique_partial == nil then owner.unique_partial = dest end",
+			"original": "owner.unique_partial = dest",
+			"replacement": "do end",
+			"reason": "The owner names this destination before the download starts, only a cleanup without a running task clears it, and a second fetch is refused while it is held, so it is still the same path here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if task then M._active_tasks[task] = nil end",
+			"original": "task",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "A completion body runs only after gate.commit, which start_owned_task reaches with its task assigned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if task then M._active_tasks[task] = nil end",
+			"original": "task",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "A completion body runs only after gate.commit, which start_owned_task reaches with its task assigned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not install_owner_is_current(owner) then",
+			"original": "not install_owner_is_current(owner)",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "The checksum completion checks the ownership and calls this function in its next statements, with nothing in between that can stop the install."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settle_stopped_install_owner(owner, \"checksum successor fence\")",
+			"original": "settle_stopped_install_owner(owner, \"checksum successor fence\")",
+			"replacement": "do end",
+			"reason": "The checksum completion checks the ownership and calls this function in its next statements, with nothing in between that can stop the install."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settle_stopped_install_owner(owner, \"checksum successor fence\")",
+			"original": "\"checksum successor fence\"",
+			"replacement": "\"\"",
+			"reason": "The checksum completion checks the ownership and calls this function in its next statements, with nothing in between that can stop the install."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if not install_owner_is_current(owner) then",
+			"original": "not install_owner_is_current(owner)",
+			"replacement": "false",
+			"occurrence": 10,
+			"reason": "The mount completion checks the ownership and calls this function in its next statements, with only a log line in between."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settle_stopped_install_owner(owner, \"mount successor fence\")",
+			"original": "settle_stopped_install_owner(owner, \"mount successor fence\")",
+			"replacement": "do end",
+			"reason": "The mount completion checks the ownership and calls this function in its next statements, with only a log line in between."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "settle_stopped_install_owner(owner, \"mount successor fence\")",
+			"original": "\"mount successor fence\"",
+			"replacement": "\"\"",
+			"reason": "The mount completion checks the ownership and calls this function in its next statements, with only a log line in between."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(owner) ~= \"table\" then return true end",
+			"original": "type(owner) ~= \"table\"",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "cancel_timer_owner is local and each of its calls passes a timer owner table, tested or received from the timer itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(owner) ~= \"table\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "cancel_timer_owner is local and each of its calls passes a timer owner table, tested or received from the timer itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "owner.handle = nil",
+			"original": "owner.handle = nil",
+			"replacement": "do end",
+			"reason": "A later cancellation of the same owner answers true for a settled handle as for a missing one, and both ways then do the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if type(callback) ~= \"function\" then return end",
+			"original": "type(callback) ~= \"function\"",
+			"replacement": "false",
+			"reason": "invoke_wizard_callback is local and is always given a function: both poll_until calls pass their two callbacks."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if epoch ~= _wizard_epoch then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every caller compares the same epoch again before it acts on a refusal, so an ended run does nothing either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if _timer_owner ~= owner then return end",
+			"original": "_timer_owner ~= owner",
+			"replacement": "false",
+			"reason": "A timer owner leaves the slot only through cancel_timer_owner, which clears its committed flag, and the next check stops an uncommitted tick, whose cancellation leaves a slot held by another owner alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if terminal then",
+			"original": "terminal",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A wait becomes terminal only while its timer is being canceled, and the timer drops an uncommitted tick before it calls this function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "cancel_timer_owner(owner, \"poll_until stale tick\")",
+			"original": "cancel_timer_owner(owner, \"poll_until stale tick\")",
+			"replacement": "do end",
+			"reason": "A wait becomes terminal only while its timer is being canceled, and the timer drops an uncommitted tick before it calls this function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "cancel_timer_owner(owner, \"poll_until stale tick\")",
+			"original": "\"poll_until stale tick\"",
+			"replacement": "\"\"",
+			"reason": "A wait becomes terminal only while its timer is being canceled, and the timer drops an uncommitted tick before it calls this function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "_wizard_epoch = _wizard_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Epochs are only compared for equality with copies of themselves, so another first value or another growing step gives the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "_wizard_epoch = _wizard_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Epochs are only compared for equality with copies of themselves, so another first value or another growing step gives the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "complete_stop_waiters(false, _stop_failure_detail)",
+			"original": "complete_stop_waiters(false, _stop_failure_detail)",
+			"replacement": "do end",
+			"reason": "Only a refused termination signal sets this detail, and both callers of request_install_task_termination then call fail_install_cleanup in the same turn, which gives every waiting caller the same answer and clears the detail."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if _timer_owner then",
+			"original": "_timer_owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "New with the removal of the repeated flag: without a timer, cancel_timer_owner answers true at once for a missing owner, as skipping the call does."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/onboarding.lua",
+			"source": "if _timer_owner then",
+			"original": "_timer_owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "New with the removal of the repeated flag: without a timer, cancel_timer_owner answers true at once for a missing owner, as skipping the call does."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/defaults.lua",
+			"source": "local src = debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "shared_defaults_path is local to this file, which is the only one to call it (load_sections and the main chunk, never as a tail call), so level 2 is a function of the same file and gives the same source."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "\"owned remap table conflicts with a scalar or array\")",
+			"original": "\"owned remap table conflicts with a scalar or array\"",
+			"replacement": "\"\"",
+			"reason": "This text is never read. The pcall around the candidate returns it as payload, which save_user_config uses only when ok is true; the refusal logs candidate_refusal, still nil here, or the fixed sentence « the candidate could not be encoded as TOML », and the save answers false alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "assert(type(id) == \"string\" and type(values) == \"table\", \"invalid remap binding candidate\")",
+			"original": "\"invalid remap binding candidate\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "This text is never read. The pcall around the candidate returns it as payload, which save_user_config uses only when ok is true; the refusal logs candidate_refusal, still nil here, or the fixed sentence « the candidate could not be encoded as TOML », and the save answers false alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "assert(type(id) == \"string\" and type(values) == \"table\", \"invalid remap binding candidate\")",
+			"original": "\"invalid remap binding candidate\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "This text is never read. The pcall around the candidate returns it as payload, which save_user_config uses only when ok is true; the refusal logs candidate_refusal, still nil here, or the fixed sentence « the candidate could not be encoded as TOML », and the save answers false alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "assert(type(state.enabled) == \"boolean\", \"the Karabiner integration switch must be a boolean\")",
+			"original": "\"the Karabiner integration switch must be a boolean\"",
+			"replacement": "\"\"",
+			"reason": "This text is never read. The pcall around the candidate returns it as payload, which save_user_config uses only when ok is true; the refusal logs candidate_refusal, still nil here, or the fixed sentence « the candidate could not be encoded as TOML », and the save answers false alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "assert(type(state.close_other_instances) == \"boolean\", \"the close consent must be a boolean\")",
+			"original": "\"the close consent must be a boolean\"",
+			"replacement": "\"\"",
+			"reason": "This text is never read. The pcall around the candidate returns it as payload, which save_user_config uses only when ok is true; the refusal logs candidate_refusal, still nil here, or the fixed sentence « the candidate could not be encoded as TOML », and the save answers false alone."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "error(candidate_refusal, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "The level only decides whether a file and line are put before the error's text, and that text is never read: the pcall around the candidate returns it as payload, used only when ok is true. The refusal logs the variable candidate_refusal, set on the line above, which error() does not change."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(tap_holds.config) == nil then tap_holds.config = nil end",
+			"original": "tap_holds.config = nil",
+			"replacement": "do end",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(tap_holds.config) == nil then tap_holds.config = nil end",
+			"original": "next(tap_holds.config) == nil",
+			"replacement": "false",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(tap_holds) == nil then document.tap_holds = nil end",
+			"original": "document.tap_holds = nil",
+			"replacement": "do end",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(tap_holds) == nil then document.tap_holds = nil end",
+			"original": "next(tap_holds) == nil",
+			"replacement": "false",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(categories) == nil then document[ConfigKeys.KEY.CATEGORY_ENABLED] = nil end",
+			"original": "document[ConfigKeys.KEY.CATEGORY_ENABLED] = nil",
+			"replacement": "do end",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(categories) == nil then document[ConfigKeys.KEY.CATEGORY_ENABLED] = nil end",
+			"original": "next(categories) == nil",
+			"replacement": "false",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(mod_combos.config) == nil then mod_combos.config = nil end",
+			"original": "mod_combos.config = nil",
+			"replacement": "do end",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(mod_combos.config) == nil then mod_combos.config = nil end",
+			"original": "next(mod_combos.config) == nil",
+			"replacement": "false",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(mod_combos) == nil then document.mod_combos = nil end",
+			"original": "document.mod_combos = nil",
+			"replacement": "do end",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if next(mod_combos) == nil then document.mod_combos = nil end",
+			"original": "next(mod_combos) == nil",
+			"replacement": "false",
+			"reason": "Only an empty table is removed here, and an empty one writes what an absent one does: from here on the document is read by TapHoldFile.config_rows and by encode or encode_reset alone, whose config_leaves and flatten (shared_file.lua) list leaves only and find none in it; new_document copies none of these sections as they are."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/config.lua",
+			"source": "if overwrite_corrupt or not document_shapes or not document_shapes.arrays[value] then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "merged_shapes always returns a table, so « not document_shapes » is always false and the mutant only drops the early false of a reset. A reset starts from an empty document that overlay_config does not touch, so the value asked about is nil or a table table_at just made, never a key of arrays: the last operand answers the same false."
 		}
 	]
 }

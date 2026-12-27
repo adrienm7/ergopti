@@ -5072,7 +5072,7 @@ end
 function M.get_tap_timeout(key_id)
 	if not require_state("get_tap_timeout") then return nil end
 	local cfg = _state.tap_hold_config[key_id]
-	return cfg and tonumber(cfg.timeout_ms) or nil
+	return cfg and require("keyboard.engine.runtime.key_binding").whole_ms(tonumber(cfg.timeout_ms)) or nil
 end
 
 --- Sets or clears the per-key tap/hold threshold override and persists it.
@@ -5214,7 +5214,7 @@ end
 --- @return number milliseconds
 function M.get_tap_hold_timeout()
 	if not require_state("get_tap_hold_timeout") then return nil end
-	return _state.tap_hold_timeout_ms
+	return require("keyboard.engine.runtime.key_binding").whole_ms(_state.tap_hold_timeout_ms)
 end
 
 --- Sets the tap / hold timeout and persists it.
@@ -6357,6 +6357,8 @@ function M.regenerate(
 		local Relayed = require("keyboard.engine.runtime.relayed_actions")
 		Relayed.provide(function() return require("gestures.engine.actions") end)
 		Relayed.sync(Relayed.wanted(_state.keyboards_apart, M.AVAILABLE_ACTIONS))
+		-- Flipping the AI switch builds the rules again, once these have settled.
+		context.callbacks[#context.callbacks + 1] = Relayed.follow_ai_switch(_state.keyboards_apart, M.regenerate)
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)

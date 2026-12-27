@@ -710,6 +710,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
       on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
       once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
+- [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005` in `tap_hold.toml`,
+      2026-12-27). To confirm by the maintainer: macOS now rounds the global delay to the nearest whole millisecond (301 ms),
+      like a key's own delay and like Linux and Windows, and leaves the file as written; it used to refuse it and run the
+      default delay. The other option is to refuse such a delay on the three systems.
 
 ## Maintainer's own tasks
 

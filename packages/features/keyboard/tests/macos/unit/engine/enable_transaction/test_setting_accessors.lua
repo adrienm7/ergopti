@@ -223,7 +223,8 @@ helpers.describe("an edit of the tables other windows own", function()
 		helpers.with_stub_scope({ RELAYED }, function() with_settings({}, function(world, remap, calls)
 			-- The keys relayed through Hammerspoon need its own native timers.
 			package.loaded[RELAYED] = { provide = function() end, wanted = function() return false end,
-				sync = function() return true end, stop = function() return true end }
+				sync = function() return true end, stop = function() return true end,
+				follow_ai_switch = function() return function() end end }
 			local document = {}
 			local save = world.config.save_user_config
 			world.config.save_user_config = function(state, ...)
