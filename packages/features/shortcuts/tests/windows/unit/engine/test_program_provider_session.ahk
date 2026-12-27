@@ -351,13 +351,17 @@ _PPS_RefusedRequests() {
 }
 _PPS_Test("an unknown choice or unusable argument resolves nothing", _PPS_RefusedRequests)
 
+_PPS_InterpreterAnswering(Answer) {
+	return (Name, Count, Keep) => Name == "interpreter" ? Answer : "keep"
+}
+
 ; The fresh interpreter answer of a resolution must be the discovered one.
 _PPS_FreshInterpreter() {
 	for Answer in [0, 5, Map(), Map("executable", "C:\t\other.exe", "token", "tool"),
 		Map("executable", "C:\t\python3.exe", "token", "newer")] {
 		World := _PPS_World(["b.py"])
 		Key := World.Session.Discover()["choices"][1]["key"]
-		World.Step := (Name, Count, Keep) => Name == "interpreter" ? Answer : "keep"
+		World.Step := _PPS_InterpreterAnswering(Answer)
 		AssertEqual(false, World.Session.Resolve(Key, []), "fresh interpreter " . A_Index)
 		AssertEqual(false, World.Session.Busy)
 	}
