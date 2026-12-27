@@ -21,7 +21,7 @@
 		},
 		"AimsPicture": {
 			"lines": 98.1,
-			"branches": 94.2
+			"branches": 98.1
 		},
 		"Autofills": {
 			"lines": 83.3,
@@ -53,7 +53,7 @@
 		},
 		"Clavier": {
 			"lines": 98.8,
-			"branches": 91.6
+			"branches": 91.8
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -341,7 +341,7 @@
 		},
 		"Stage": {
 			"lines": 98.3,
-			"branches": 91.5
+			"branches": 92.1
 		},
 		"Stand": {
 			"lines": 100,
