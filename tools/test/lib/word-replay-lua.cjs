@@ -90,9 +90,13 @@ async function replayLua(lines, args, answers) {
 				);
 				return;
 			}
-			const lua = (await startWith(command, [LUA_REPLAY, ...LUA_FOLDERS, ...args], input)).split(
-				'\n'
-			);
+			const lua = (
+				await startWith(
+					command,
+					[LUA_REPLAY, ...LUA_FOLDERS, repoPaths.abs('ergoptia.shared'), ...args],
+					input
+				)
+			).split('\n');
 			lines.forEach(({ where }, i) => assert.equal(lua[i], answers[i], `${engine.name}: ${where}`));
 			console.log(`word context: Java and ${engine.name} answer ${lines.length} lines alike.`);
 		})

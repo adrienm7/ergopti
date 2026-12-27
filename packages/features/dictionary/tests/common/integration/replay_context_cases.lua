@@ -8,23 +8,27 @@
 --- and Swift engines, and fails on the first answer that differs. Runs on Lua
 --- 5.4 and on LuaJIT.
 ---
---- USAGE: lua replay_context_cases.lua <engine> <generated> <catalog> fr=french … < lines
+--- USAGE: lua replay_context_cases.lua <engine> <generated> <shared> <catalog> fr=french … < lines
 --- ==============================================================================
 
 local folders = { assert(arg[1], "the folder of the engine"), assert(arg[2], "the folder of its generated modules") }
-local catalog = assert(arg[3], "the catalog folder")
+local shared = assert(arg[3], "the shared folder of the drivers, for the modules the engine borrows")
+local catalog = assert(arg[4], "the catalog folder")
 
--- The engine's modules come from the package as the drivers' mount places them.
+local function loader(path)
+	local file = io.open(path, "rb")
+	if not file then return nil end
+	file:close()
+	return assert(loadfile(path))
+end
+
+-- The engine's modules come from the package, the others from the drivers' shared tree, as the mounts place them.
 local function searcher(name)
 	local leaf = name:match("^dictionary%.engine%.words%.([%w_]+)$")
-	if not leaf then return nil end
+	if not leaf then return loader(shared .. "/" .. name:gsub("%.", "/") .. ".lua") end
 	for _, folder in ipairs(folders) do
-		local path = folder .. "/" .. leaf .. ".lua"
-		local file = io.open(path, "rb")
-		if file then
-			file:close()
-			return assert(loadfile(path))
-		end
+		local found = loader(folder .. "/" .. leaf .. ".lua")
+		if found then return found end
 	end
 	return nil
 end
@@ -57,7 +61,7 @@ local rules = Rules.new(read(catalog .. "/languages/context.toml"))
 local user = UserWords.new(letters, rules)
 local languages, keyboards, engines = {}, {}, {}
 
-for i = 4, #arg do
+for i = 5, #arg do
 	local code, folder = arg[i]:match("^([^=]+)=(.+)$")
 	local shipped = catalog .. "/common/dictionaries/" .. code .. ".txt"
 	local words = exists(shipped) and shipped or (catalog .. "/languages/" .. folder .. "/words.txt")
