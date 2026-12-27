@@ -32,6 +32,11 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->
+    <receiver android:name="keyboard.SystemLayouts" android:label="{app_label}" android:exported="true">
+      <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS"/></intent-filter>
+      <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS" android:resource="@xml/keyboard_layouts"/>
+    </receiver>
     <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>
