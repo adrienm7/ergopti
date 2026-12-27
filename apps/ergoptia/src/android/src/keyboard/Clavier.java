@@ -2985,7 +2985,11 @@ public class Clavier
 	private final Runnable unseen = new Runnable() {
 		public void run() {
 			// A slow application has a second time to answer.
-			if (answered || !awaited()) requestHideSelf(0);
+			if (!answered && awaited()) return;
+			android.util.Log.i("Clavier", "closed: no field waits for the keys once the screen has turned");
+			requestHideSelf(0);
+			// Android 16 believes the keyboard already hidden, and does nothing: its window has to leave by itself.
+			hideWindow();
 		}
 	};
 

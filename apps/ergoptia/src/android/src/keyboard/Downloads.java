@@ -206,7 +206,10 @@ abstract class Downloads {
 			Log.w("Clavier", o.code + " not kept", e);
 			return "Plus de place pour les " + named + " : nouvel essai bientôt";
 		} catch (Web.Refused e) {
-			return blocked(e);
+			// Not there: no network is to blame.
+			return e.code == java.net.HttpURLConnection.HTTP_NOT_FOUND
+				? name + " pas encore publiés : nouvel essai bientôt"
+				: blocked(e);
 		} catch (javax.net.ssl.SSLException e) {
 			return blocked(e);
 		} catch (IOException e) {
