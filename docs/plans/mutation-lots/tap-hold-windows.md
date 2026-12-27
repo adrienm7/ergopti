@@ -119,7 +119,7 @@ No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHo
 
 ## Progress
 
-Written 27 December, 01:36 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
+Written 27 December, 02:07 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
 `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables above are the measure made before this work.
 
 To resume: `bash tools/dev/install-cloud-host.sh`, `npm ci`, then as the user `runner`, one source file at a time:
@@ -132,14 +132,10 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 
 ### State of each part, as its author left it
 
-#### Agent 1: writer.ahk
+#### Agent 1: writer.ahk (finished)
 
-- Tests committed (10 files, all green under Wine): `test_writer_commands`, `_commit`, `_stage`, `_delay`, `_model`, `_layer`, `_import`, `_catalog`, `_picker`, `_scope`.ahk. Every function of the source has been written for.
-- Measured, all 8 shards (2471 mutants), `--quick --mutant-budget=25`: 2382 killed (timeouts included) / 66 survived / 3 unreached / 9 not judged / 11 invalid. 66 of the 78 left are proposed equivalents; 9 of the other 12 have a test committed since; 3 are `WriteTapHoldBatch`.
-- Under way: one whole run to confirm those 9 (report `writer.json`). 66 equivalents in `equiv-writer.json`.
-- Left: `WriteTapHoldBatch` (lines 1463-1464, 3 mutants): dead, to delete.
-- Bugs: none confirmed. Log wording only: « Building tap-hold change … failed: The tap-hold source cannot be captured.. » ends with two dots.
-- Dead code: `WriteTapHoldBatch`; the hold eviction of `_TH_KeyReportDocument` changes no answer (lines 1750-1753).
+- All 8 shards, `--quick --mutant-budget=25`: 2382 killed (timeouts included) / 66 survived / 3 unreached / 9 not judged / 11 invalid of 2471. The 66 are listed equivalents; the 9 have a test committed since, each seen red by hand; the 3 were in `WriteTapHoldBatch`, deleted since.
+- Bugs: none. Log wording only: two messages end with two dots, and `test_writer_commit` and `test_writer_stage` pin them.
 
 #### Agent 2: engine/tap_dance.ahk
 
@@ -178,25 +174,23 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 - Dead code: `Machine:reconcile` in the shared `home_row.lua` has no caller in the macOS or Linux production code.
 - To know: `HomeRowKeysNeedReload` is not in the suite, so `test_home_row_window_open.ahk` defines a stand-in for it.
 
-#### Agent 5 (branch local/thw-5)
+#### Agent 5: roll, snapshots, roll keys (finished)
 
-- Last commit 581c09d7: no closure in the loop of test_roll_press. 17d302d0 before it: test_home_row_input_modifiers.ahk no longer leaves LShift in the ledger of owed releases (it turned six test_roll_holds tests red).
-- `roll.ahk`: run finished, 88.27 % (519 killed, 69 survived, 0 unreached, 2 not judged; --quick --mutant-budget=60). The 71 left are all in equiv-roll.json with a reason (not run with --check-equivalents).
-- `buffered_data_snapshot_owner.ahk`: tests written (test_buffered_data_snapshot_ports, \_leaves). Its run waits for a slot, no score yet.
-- `roll_keys.ahk`: behavioral test written (test_roll_keys_hotkeys + fixtures/platform_child_roll_keys.ahk). Runs after the snapshot owner, no score yet.
-- `roll.ahk` is not to be measured again (lead). Left: read those two runs, kill what survives, write equiv-buffered_data_snapshot_owner.json.
-- Bugs: none found. Dead code: State["name"] of roll.ahk is written and never read.
-- Red and not ours to hide: test_duration_transaction.ahk:417 fails here even in a run without the other agents' files.
+- `roll.ahk`: 88.27 % before the equivalents (519 killed / 69 survived / 2 not judged; `--quick --mutant-budget=60`). All that is left is a listed equivalent. The unread field "name" of its state was removed after that run.
+- `buffered_data_snapshot_owner.ahk`: 98.05 % (452 killed / 9 survived), same options. The 9 are listed equivalents.
+- `roll_keys.ahk`: 2 killed of 2 with its own test alone (`test_roll_keys_hotkeys.ahk`, which strikes real keys in a child script). With the lot's configuration the tool takes a hotkey body for load-time code and queues every test: judge it without a time budget.
+- To know: « a key held past the bounded wait is waited for again » (`test_roll_holds.ahk`) injects a mouse button. On a real Windows it may answer « not executed ».
+- Bugs: none found.
 
-#### Agent 6: migration, loader, menu_taphold (updated 02:35 Paris)
+#### Agent 6: migration, loader, menu_taphold (updated after the menu run)
 
-- Tests written, green, `testgates` clean, committed (HEAD e539f550): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
+- Tests written, green, `testgates` clean, committed (HEAD f5a427f1): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
 - `migration.ahk`: **97.28 %** (537 killed / 15 survived / 0 unreached / 3 not judged, 1 invalid; `--quick --mutant-budget=60`). 17 of the 18 left are equivalents: equiv-migration.json. Line 108 `!(Registry is Map)` -> `(false)` is real and ran out of time: judge it with a larger budget.
 - `loader.ahk`: **97.33 %** (1054 killed + 3 timeouts / 29 survived / 0 unreached / 12 not judged, 1 invalid; same options). 36 equivalents: equiv-loader.json. Lines 314, 348 and 464 got their test in e539f550, AFTER that run: to confirm. Line 734 (two, load-time) has a test, ran out of time.
-- `menu_taphold.ahk`: run queued (60 s); its score is still the page's, 50.6 % at 5 s (361 survived / 85 unreached / 40 not judged).
-- Left: menu run and equiv-menu_taphold.json, then loader and migration again with a larger budget.
+- `menu_taphold.ahk`: **96.70 %** (876 killed + 33 timeouts / 31 survived / 0 unreached / 0 not judged; same options). 29 equivalents: equiv-menu_taphold.json. The two of line 250 got their test in f5a427f1 after the run, each seen red by hand.
+- Left: nothing to write. The final judgment with --check-equivalents is the lead's.
 - Bugs: none found.
-- Dead code: `_TH_NoneHoldOpt` (no caller); `_TH_DancePickerFnObj.IsHold` (stored, never read); in `_TH_DisableAll` the branch « writer is not loaded » (`IsSet` of a function is always true); the value 10 of `TAPHOLD_MAX_ACTIVATION_SECONDS` is always overwritten.
+- Dead code deleted in 1cf0384a: `_TH_NoneHoldOpt`, the stored `IsHold`, the « writer not loaded » branch of `_TH_DisableAll`. Left: the `IsHold` ARGUMENT of `_TH_MakeDancePickerFn` is read by nothing, but `keyboard/ui/keyboard_map_window.ahk:124` (lot keyboard-windows) passes it.
 
 ## Files and number of mutants
 
