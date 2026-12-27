@@ -112,3 +112,16 @@ test('Windows ends the tree with taskkill and signals nothing', { skip }, () => 
 	assert.deepEqual(sent, []);
 	assert.equal(said, '/T /F /PID 4000\n');
 });
+
+test('a row naming process 0 is never signaled: that is the group of the run', { skip }, () => {
+	const { sent } = stop({ ps: "printf '0 4000\\n4001 4000\\n'" });
+	assert.deepEqual(
+		sent.map(([id]) => id),
+		[-4000, 4001, 4001, -4000]
+	);
+});
+
+test('a list past sixteen mebibytes is refused rather than read cut', { skip }, () => {
+	const over = `/usr/bin/head -c ${16 * 1024 * 1024 + 1} /dev/zero | /usr/bin/tr '\\0' ' '`;
+	assert.throws(() => stop({ ps: over }), { code: 'ENOBUFS' });
+});
