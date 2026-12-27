@@ -10,20 +10,16 @@
 
 local helpers = require("tests.helpers")
 local LoaderProbe = require("tests.support.apps.literal_loader_probe")
+local Overrides = require("tests.support.apps.module_overrides")
+local World = require("tests.support.apps.encryptor_fixture")
 
+--- Runs the body over module overrides and hands it everything written to stderr.
 local function with_modules(modules, body)
-	local previous, stderr, written = {}, io.stderr, {}
-	for name, value in pairs(modules) do
-		previous[name] = package.loaded[name]
-		package.loaded[name] = value
-	end
-	io.stderr = { write = function(_, ...)
-		for index = 1, select("#", ...) do written[#written + 1] = tostring((select(index, ...))) end
-	end }
-	local ok, err = pcall(body, written)
-	io.stderr = stderr
-	for name in pairs(modules) do package.loaded[name] = previous[name] end
-	if not ok then error(err, 0) end
+	local real, lines = io.stderr, {}
+	io.stderr = { write = function(_, ...) lines[#lines + 1] = table.concat({ ... }) end }
+	local ran, failure = pcall(Overrides.with, modules, function() body(lines) end)
+	io.stderr = real
+	if not ran then error(failure, 0) end
 end
 
 --- Runs main with scripted collaborators.
@@ -55,21 +51,19 @@ end
 --- Runs the program file as a script would, with a given arg table.
 --- @return number|nil status The os.exit status, nil when the load returned.
 local function load_as(script_arg, getenv)
-	local path = assert(package.searchpath("apps.encryptor", package.path))
-	local chunk = assert(loadfile(path))
-	local real_arg, real_exit, real_getenv = arg, os.exit, os.getenv
-	local status
+	local chunk = assert(loadfile(assert(package.searchpath("apps.encryptor", package.path))))
+	local saved, status = { arg = arg, exit = os.exit, getenv = os.getenv }, nil
 	rawset(_G, "arg", script_arg)
-	os.exit = function(code) status = code; error("exit-sentinel", 0) end
-	if getenv then os.getenv = getenv end
-	local ok, result = pcall(chunk)
-	rawset(_G, "arg", real_arg)
-	os.exit, os.getenv = real_exit, real_getenv
-	if not ok and result ~= "exit-sentinel" then error(result, 0) end
+	os.getenv = getenv or saved.getenv
+	os.exit = function(code) status = code error("left the program", 0) end
+	local ran, failure = pcall(chunk)
+	os.exit, os.getenv = saved.exit, saved.getenv
+	rawset(_G, "arg", saved.arg)
+	assert(ran or failure == "left the program", failure)
 	return status
 end
 
-helpers.describe("Linux Encryptor program (encryptor-program)", function()
+local function command_line_cases()
 	helpers.it("reads options, files and everything after the separator", function()
 		local parse = helpers.fresh_module("apps.encryptor").parse_arguments
 		helpers.assert_eq(parse({ "a", "--locales-dir", "/l", "--locale", "fr", "-b", "--", "--locale", "c" }),
@@ -109,7 +103,9 @@ helpers.describe("Linux Encryptor program (encryptor-program)", function()
 		helpers.assert_eq(status, 0)
 		helpers.assert_eq(#seen.runs, 1)
 	end)
+end
 
+local function cipher_cases()
 	helpers.it("probes for OpenSSL without running it", function()
 		-- « false » fails when run: only its presence is asked.
 		for _, openssl in ipairs({ helpers.program("false"), "false" }) do
@@ -120,22 +116,13 @@ helpers.describe("Linux Encryptor program (encryptor-program)", function()
 	end)
 
 	helpers.it("prints nothing while it looks for an openssl given by name", function()
-		local script = os.tmpname()
-		local file = assert(io.open(script, "wb"))
-		file:write("package.path = " .. string.format("%q", package.path) .. "\n" .. [[
+		local printed = World.child_output([[
 package.loaded["apps.dialogs"] = { new = function() return {} end }
 package.loaded["apps.strings"] = { load = function() return function(key) return key end end }
 package.loaded["apps.encryptor_core"] = { load_format = function() return {} end, run = function() end }
 package.loaded["settings.engine.preferences.owned_programs"] = { resolve = function() return "sh" end }
 os.exit(require("apps.encryptor").main({ "--locales-dir", "/l" }))
 ]])
-		file:close()
-		local interpreter, index = arg[-1], -1
-		while arg[index - 1] do index = index - 1 interpreter = arg[index] end
-		local pipe = assert(io.popen(helpers.program(interpreter:match("[^/]*$")) .. " " .. script .. "; echo status $?"))
-		local printed = pipe:read("*a")
-		pipe:close()
-		os.remove(script)
 		helpers.assert_eq(printed, "status 0\n")
 	end)
 
@@ -149,14 +136,16 @@ os.exit(require("apps.encryptor").main({ "--locales-dir", "/l" }))
 			helpers.assert_eq(seen.runs, {}, openssl)
 		end
 	end)
+end
 
+local function script_cases()
 	helpers.it("opens the folder of a result in the file manager", function()
 		local _, seen = main_with("/bin/sh")
 		local reveal = seen.runs[1][2].reveal
 		local commands, execute = {}, os.execute
 		local Commands = require("core.process.engine.system_commands")
 		local path = Commands.path
-		Commands.path = function(name) return "/usr/bin/" .. name end
+		Commands.path = function(name) return "/opt/bin/" .. name end
 		os.execute = function(command) commands[#commands + 1] = command return 0 end
 		local ok, err = pcall(function()
 			reveal("/d/it's/a.enc")
@@ -166,9 +155,9 @@ os.exit(require("apps.encryptor").main({ "--locales-dir", "/l" }))
 		os.execute, Commands.path = execute, path
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(commands, {
-			"/usr/bin/xdg-open '/d/it'\\''s' >/dev/null 2>&1 &",
-			"/usr/bin/xdg-open '/' >/dev/null 2>&1 &",
-			"/usr/bin/xdg-open '/' >/dev/null 2>&1 &",
+			"/opt/bin/xdg-open '/d/it'\\''s' >/dev/null 2>&1 &",
+			"/opt/bin/xdg-open '/' >/dev/null 2>&1 &",
+			"/opt/bin/xdg-open '/' >/dev/null 2>&1 &",
 		})
 	end)
 
@@ -189,4 +178,10 @@ os.exit(require("apps.encryptor").main({ "--locales-dir", "/l" }))
 	helpers.it("installs the literal module loader only when a literal root is exported", function()
 		LoaderProbe.assert_installs_only_when_exported(function(getenv) load_as(nil, getenv) end)
 	end)
+end
+
+helpers.describe("Linux Encryptor program (encryptor-program)", function()
+	command_line_cases()
+	cipher_cases()
+	script_cases()
 end)

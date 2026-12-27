@@ -11,33 +11,13 @@
 
 local helpers = require("tests.helpers")
 local Core = require("apps.encryptor_core")
-local Commands = require("core.process.engine.system_commands")
-local quote = require("core.text.engine.utils_core").shell_quote
+local World = require("tests.support.apps.encryptor_fixture")
 
-local FORMAT = {}
-for key, value in pairs(Core.load_format()) do FORMAT[key] = value end
-FORMAT.iterations = 1000
-
-local function write(path, bytes) local f = assert(io.open(path, "wb")); f:write(bytes); f:close() end
-local function read(path) local f = io.open(path, "rb"); if not f then return nil end local b = f:read("*a"); f:close(); return b end
-local function output_of(command)
-	local pipe = assert(io.popen(command))
-	local text = pipe:read("*a")
-	pipe:close()
-	return text
-end
-local REAL = output_of("command -v openssl"):gsub("\n$", "")
-
---- A scratch folder holding « plain », removed afterwards.
-local function scratch(body)
-	local dir = output_of("mktemp -d"):gsub("\n$", "")
-	write(dir .. "/plain", "secret")
-	local ok, err = pcall(body, dir)
-	os.execute("rm -rf " .. quote(dir))
-	if not ok then error(err, 0) end
-end
-
-local function listing(dir) return output_of("ls -A " .. quote(dir)) end
+local quote, write, read = World.quote, World.write, World.read
+local scratch, program, with_programs = World.scratch, World.program, World.with_programs
+local listing = World.listing
+local FORMAT = World.cheap_format()
+local REAL = World.openssl_path()
 
 local DIRNAME, CAT, LS, TR, GREP = helpers.program("dirname"), helpers.program("cat"), helpers.program("ls"),
 	helpers.program("tr"), helpers.program("grep")
@@ -74,22 +54,6 @@ local function assert_clean(dir, expected)
 	if private then helpers.assert_true(gone(private), "the private folder is left: " .. private) end
 end
 
---- Replaces the programs the core runs, by name, around the body.
-local function with_programs(replacements, body)
-	local path = Commands.path
-	Commands.path = function(name) return replacements[name] or path(name) end
-	local ok, err = pcall(body)
-	Commands.path = path
-	if not ok then error(err, 0) end
-end
-
-local function program(dir, name, script)
-	local path = dir .. "/." .. name
-	write(path, "#!/bin/sh\n" .. script .. "\n")
-	os.execute("chmod 755 " .. quote(path))
-	return path
-end
-
 --- Encrypts « plain » to « out » with a faulty openssl and expects a refusal.
 local function assert_seal_refused(before, reason)
 	scratch(function(dir)
@@ -106,10 +70,7 @@ local function sealed(dir)
 	helpers.assert_true((Core.convert(FORMAT, "encrypt", dir .. "/plain", dir .. "/box.enc", "pw", REAL)))
 end
 
-helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
-	local probe = os.execute("command -v openssl >/dev/null 2>&1")
-	if probe ~= true and probe ~= 0 then return end
-
+local function sealing_cases()
 	helpers.it("refuses an OpenSSL that fails or prints no usable key", function()
 		assert_seal_refused("[ $1 = enc ] && exit 1", "command_exited_nonzero")
 		local key, iv = string.rep("a", 64), string.rep("b", 32)
@@ -149,10 +110,12 @@ helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
 			assert_clean(dir, { "back", "box.enc", "plain" })
 		end)
 	end)
+end
 
+local function assembly_cases()
 	helpers.it("refuses a tag input a program could not write whole", function()
 		scratch(function(dir)
-			local head = program(dir, "head", "/usr/bin/head \"$@\"; exit 1")
+			local head = program(dir, "head", helpers.program("head") .. " \"$@\"; exit 1")
 			with_programs({ head = head }, function()
 				local ok, reason = Core.convert(FORMAT, "encrypt", dir .. "/plain", dir .. "/out", "pw", openssl(dir))
 				helpers.assert_eq(ok, false)
@@ -164,7 +127,7 @@ helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
 
 	helpers.it("refuses a container it cannot assemble", function()
 		scratch(function(dir)
-			local cat = program(dir, "cat", "[ $# -eq 2 ] && exit 1; exec /usr/bin/cat \"$@\"")
+			local cat = program(dir, "cat", "[ $# -eq 2 ] && exit 1; exec " .. CAT .. " \"$@\"")
 			with_programs({ cat = cat }, function()
 				local ok, reason = Core.convert(FORMAT, "encrypt", dir .. "/plain", dir .. "/out", "pw", openssl(dir))
 				helpers.assert_eq(ok, false)
@@ -193,7 +156,9 @@ helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
 			assert_clean(dir, { "plain" })
 		end)
 	end)
+end
 
+local function opening_cases()
 	helpers.it("refuses a decryption whose OpenSSL or digest fails, tagged or not", function()
 		scratch(function(dir)
 			sealed(dir)
@@ -253,4 +218,12 @@ helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
 			assert_clean(dir, { "plain" })
 		end)
 	end)
+end
+
+helpers.describe("Linux Encryptor refusals (encryptor-refusals)", function()
+	local probe = os.execute("command -v openssl >/dev/null 2>&1")
+	if probe ~= true and probe ~= 0 then return end
+	sealing_cases()
+	assembly_cases()
+	opening_cases()
 end)
