@@ -13,6 +13,8 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <!-- Without a question too: to wait for Wi-Fi when the data saver is on, and to try again when the network is back. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <!-- Without a question too: the strength and the length the user gives to the vibration of the keys. -->
+  <uses-permission android:name="android.permission.VIBRATE"/>
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>

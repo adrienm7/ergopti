@@ -156,8 +156,8 @@ for (const row of rows) {
 	if (row.type === 'slider')
 		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
 }
-for (const { when } of [...rows, ...Object.values(pages).flat()])
-	if (when)
+for (const it of [...rows, ...Object.values(pages).flat()])
+	for (let { when } = it; when; when = when.and)
 		assert.ok(
 			settings.has(when.id) || when.default !== undefined,
 			`when: no setting « ${when.id} »`

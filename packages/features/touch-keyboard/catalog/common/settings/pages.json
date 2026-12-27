@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
 	"pages": {
 		"typing": [
 			{
@@ -345,6 +345,35 @@
 				]
 			},
 			{
+				"title": "Touche Effacer",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "backSpeed",
+						"label": "Vitesse quand elle reste appuyée",
+						"unit": " %",
+						"default": 100,
+						"min": 50,
+						"max": 200,
+						"step": 10
+					},
+					{
+						"type": "switch",
+						"id": "backWords",
+						"label": "Mots entiers après un moment",
+						"help": "La touche reste appuyée : des lettres, puis des mots",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "backSlide",
+						"label": "Glisser depuis Effacer",
+						"help": "Vers la gauche : un mot de moins à chaque pas. Revenir à droite les rend",
+						"default": true
+					}
+				]
+			},
+			{
 				"title": "Corrections",
 				"rows": [
 					{
@@ -370,19 +399,128 @@
 				]
 			},
 			{
-				"title": "Retour",
+				"title": "Vibration",
 				"rows": [
 					{
 						"type": "switch",
 						"id": "vibrate",
 						"label": "Vibration",
-						"default": true
+						"help": "Si rien ne bouge, voir aussi la vibration tactile dans les réglages d’Android",
+						"default": true,
+						"redraws": true
 					},
+					{
+						"type": "choice",
+						"id": "vibrateKind",
+						"label": "Force",
+						"choices": "choices.vibrateKind",
+						"default": "android",
+						"redraws": true,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "vibrateForce",
+						"label": "Intensité",
+						"unit": " %",
+						"default": 40,
+						"min": 5,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "vibrateKind",
+							"in": ["own"],
+							"and": {
+								"id": "vibrate",
+								"in": [true]
+							}
+						}
+					},
+					{
+						"type": "slider",
+						"id": "vibrateLength",
+						"label": "Durée",
+						"unit": " ms",
+						"default": 16,
+						"min": 4,
+						"max": 60,
+						"step": 2,
+						"when": {
+							"id": "vibrateKind",
+							"in": ["own"],
+							"and": {
+								"id": "vibrate",
+								"in": [true]
+							}
+						}
+					},
+					{
+						"type": "switch",
+						"id": "vibrateApart",
+						"label": "Différente selon la touche",
+						"help": "Espace, Effacer et Entrée se reconnaissent sans regarder",
+						"default": true,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "feel",
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Son des touches",
+				"rows": [
 					{
 						"type": "switch",
 						"id": "sound",
 						"label": "Son des touches",
-						"default": false
+						"help": "Muet quand le téléphone l’est",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "soundSet",
+						"label": "Sons",
+						"choices": "choices.soundSet",
+						"default": "android",
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "soundVolume",
+						"label": "Volume",
+						"unit": " %",
+						"default": 40,
+						"min": 5,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "feel",
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
 					}
 				]
 			},
