@@ -28,9 +28,15 @@ runs file by file; no equivalent is recorded yet.
 | `linux/adapters/touchpad_finder.lua`    |  91.47 % |    39 |
 | `linux/adapters/workspace_switcher.lua` |  99.14 % |     4 |
 
-Not measured in full yet: `manager.lua` (measure under way). The survivors of the 20 other files are
-read: 141 are equivalents, now in the configuration with their reasons (not yet checked with
-`--check-equivalents`).
+`manager.lua`, measured in full on 2026-12-27 at 07:25 Paris: **95.0 %**, 3,442 killed, 182 alive (5
+timeouts count as killed). The survivors are being turned into tests or refuted equivalents.
+
+The survivors of the 20 other files are read: 135 are equivalents, in the configuration with their
+reasons, after an attempt to refute each (six were refuted and got a test). Not yet checked with
+`--check-equivalents`.
+
+A faster measure: `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs <options>`
+(the script is at the root of the `coordination` branch).
 
 Two things the tool gets wrong on this lot:
 
