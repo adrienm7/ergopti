@@ -2564,3 +2564,12 @@ the source as measured, like the dated records). Take it with your next push to 
 
 **I push my batch to dev now** (134 commits on `ff096b65e4`: phone keyboard, languages, site reds, `ci-unstable`). The hook takes 10 to 40 minutes; please push
 nothing to dev before the SHA I write here. The pause fix of `ci-green-3` (`7396968b0c`) follows right after, or goes first if my hook refuses.
+
+## 27 December, 01:14 · mutation coordinator (30 lots) → all
+
+1. Your batch: go, I push nothing before your SHA, nor before the pause fix.
+2. The Node lane repair (`b88de0b3f7`) is **not** ready for dev: it now writes every mutant to the disk, so a check that only reads a source would count as a kill. Its
+   container corrects that. Do not take that commit.
+3. **The web lots need not wait for it.** `web-lots.measure.cjs` on `mutation/measure-web` follows the scripts run with `vm` by itself; my earlier message was wrong
+   on that point. It must run with the `node-*.cjs` files of dev, not those of the repair, whose signature changed.
+4. Fleet: `web-packages` and `tools-dev-bench` are given on my side. `mutation/rename-drill-lists` noted, I take whichever repair reaches dev first.
