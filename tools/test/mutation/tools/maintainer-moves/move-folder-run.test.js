@@ -22,11 +22,11 @@ const BASELINE = 'tools/lint/baselines/repo-path-literal-baseline.json';
 /** A generator, the list of its outputs and the mirror builder, as fakes. */
 const BUILD = {
 	'tools/build/gen-all.cjs':
-		"const fs=require('fs');fs.mkdirSync('gen',{recursive:true});" +
+		"console.log('generating');const fs=require('fs');fs.mkdirSync('gen',{recursive:true});" +
 		"fs.writeFileSync('gen/out.txt',require('../lib/repo-paths.cjs').rel('app')+'\\n');",
 	'tools/build/generators.cjs': "exports.allOutputs=()=>['gen/out.txt'];",
 	'tools/build/build-remote-mirrors.cjs':
-		"const fs=require('fs');fs.mkdirSync('frozen',{recursive:true});" +
+		"console.log('mirroring');const fs=require('fs');fs.mkdirSync('frozen',{recursive:true});" +
 		"fs.writeFileSync('frozen/copy.json','{}\\n');"
 };
 
@@ -51,9 +51,9 @@ const FILES = {
 	'art.bin': Buffer.from(`\0 ${UP}/old/app/main.js`),
 	[BASELINE]: json({
 		files: {
+			'docs/guide.md': { slash: 3 },
 			'web/x.js': { slash: 1 },
-			'old/app/main.js': { slash: 2 },
-			'docs/guide.md': { slash: 3 }
+			'old/app/main.js': { slash: 2 }
 		}
 	})
 };
@@ -111,6 +111,10 @@ test('a move carries every reference, records the former path and stages it all'
 	assert.equal(run.status, 0, run.stderr);
 	assert.match(run.stdout, /^Moving:\n {2}app: old\/app -> pkg\/core\/app\n/);
 	assert.match(run.stdout, /Staged the moves.*commit nothing yet\.\n$/);
+	// What the commands it runs say reaches the user.
+	for (const said of [/^mirroring$/m, /^generating$/m, /^manifest\/paths\.json \d+ms/m])
+		assert.match(run.stdout, said);
+	assert.match(repo.read('manifest/paths.json'), /"roots": \{\n/, 'one field a line');
 	assert.equal(repo.has('old/app'), false);
 	assert.equal(repo.read('pkg/core/app/main.js'), `import '${UP}/${UP}/${UP}/web/x.js';\n`);
 	assert.equal(repo.read('web/x.js'), `load('${UP}/pkg/core/app/main.js');\n`);
@@ -145,6 +149,28 @@ test('a move carries every reference, records the former path and stages it all'
 		'R  old/app/ui/page.js -> pkg/core/app/ui/page.js'
 	]);
 	assert.equal(repo.git('rev-list', '--count', 'HEAD').trim(), '1', 'nothing is committed');
+});
+
+test('a file a generator adds to a moved folder is staged with it', (t) => {
+	const gen = `${BUILD['tools/build/gen-all.cjs']}fs.writeFileSync('pkg/core/app/made.txt','m');`;
+	const repo = world(t, { build: { ...BUILD, 'tools/build/gen-all.cjs': gen } });
+	const run = repo.run(SCRIPT, [...MOVE, '--apply']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.ok(repo.status().includes('A  pkg/core/app/made.txt'), repo.status().join('\n'));
+});
+
+test('a contents move is announced as one', (t) => {
+	const repo = world(t);
+	const run = repo.run(SCRIPT, ['--id', 'app', '--to', 'old/app/in', '--contents']);
+	assert.match(run.stdout, /^ {2}app: old\/app -> old\/app\/in \(contents\)$/m);
+});
+
+test('a move Git refuses stops the command with its words', (t) => {
+	const repo = world(t);
+	repo.put({ '.git/index.lock': '' });
+	const run = repo.run(SCRIPT, [...MOVE, '--apply']);
+	assert.equal(run.status, 1);
+	assert.match(run.stderr, /^move-folder: git mv -- old\/app pkg\/core\/app failed: /);
 });
 
 test('--rewrite-literals reaches every text outside history', (t) => {

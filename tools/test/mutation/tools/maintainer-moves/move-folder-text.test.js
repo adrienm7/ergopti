@@ -138,6 +138,20 @@ test('a chain that lands beside its new file starts with a dot', () => {
 	assert.equal(fixed, `'./r/p.js'`);
 });
 
+test('a bare chain follows a folder the caller knows, slash kept', () => {
+	const known = () => true;
+	const fixed = fixRelative(`'${UP}/'`, 'old/app/d/f.js', 'src/deep/app/d/f.js', moves, known);
+	assert.equal(fixed, `'${UP}/'`);
+	const lifted = fixRelative(`'${UP}/${UP}/'`, 'old/app/d/f.js', 'src/deep/app/d/f.js', [], known);
+	assert.equal(lifted, `'${UP}/${UP}/${UP}/${UP}/old/'`);
+});
+
+test('a chain that lands on the folder of its file is one dot', () => {
+	const near = [{ from: 'web/r', to: 'tools' }];
+	const fixed = fixRelative(`'${UP}/web/r'`, 'tools/t.js', 'tools/t.js', near, exists);
+	assert.equal(fixed, `'.'`);
+});
+
 test('the lines marked as history keep their words', () => {
 	const run = (text) => outsideHistory(text, (part) => part.toUpperCase(), 'f.js');
 	assert.equal(run('a\nb'), 'A\nB');
