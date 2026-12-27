@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.shortcuts.engine.text_actions.wrap.wrap_world")
 
 local CASES = {
-	{ name = "a wrap", line = "Wrap transaction aborted at restore timer: false.",
+	{ name = "a wrap", line = "Wrap transaction aborted at restore timer: operation failed.",
 		run = function(w) return w.text.wrap_selection("ab", "(", ")") end },
 	{ name = "a selection transform", line = "Text transform failsafe timer was refused: false.",
 		run = function(w) return w.text.toggle_uppercase() end },
@@ -19,7 +19,7 @@ local CASES = {
 
 helpers.describe("text timers: a scheduled but uncommitted handle", function()
 	for _, case in ipairs(CASES) do
-		helpers.it("reports the refusal of " .. case.name .. " as false", function()
+		helpers.it("reports the refusal of " .. case.name .. " by its answer", function()
 			World.run(nil, function(w)
 				w.plan.after = { function(timer) return timer.handle end }
 				helpers.assert_eq(case.run(w), false)
