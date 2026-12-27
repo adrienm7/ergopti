@@ -116,10 +116,13 @@ _A4UiPageTable(Records) {
 	AssertEqual("close apps", Trace[Trace.Length])
 	KLWV.windows := Map()
 	Count := Trace.Length
-	_GestureToggleUIPage("metrics_typing").Close.Call()
-	_GestureToggleUIPage("metrics_apps").Close.Call()
+	AssertEqual(0, _GestureToggleUIPage("metrics_typing").Close.Call())
+	AssertEqual(0, _GestureToggleUIPage("metrics_apps").Close.Call())
 	AssertEqual(Count, Trace.Length, "a closed page is not closed")
 	AssertEqual("", _GestureToggleUIPage("unknown"))
+	_LLM_MBW_Gui := unset, _CLW_Gui := unset, _HC_Gui := unset
+	for Page in ["model_browser", "changelog", MenuCommand.HEALTHCHECK]
+		AssertEqual(0, _GestureToggleUIPage(Page).Hwnd.Call(), Page . " was never opened")
 }
 
 _A4UiOpened(Trace, Page, *) {

@@ -234,6 +234,36 @@ _A4RouteScript() {
 }
 Test("gesture routes: script, file and system actions (gesture-routes)", _A4RouteScripts)
 
+; A driver that has no configuration file yet opens nothing.
+_A4RouteNoConfig() {
+	global ConfigurationFile, GESTURE_ACTIONS
+	Held := IsSet(ConfigurationFile), Saved := Held ? ConfigurationFile : ""
+	Calls := []
+	try {
+		ConfigurationFile := unset
+		_A4Stub(GestureOpenIfExists, _A4Record.Bind(Calls, "open"))
+		GESTURE_ACTIONS["open_config"].Fn.Call()
+		AssertEqual("open|", _A4Join(Calls))
+	} finally {
+		_A4Unstub()
+		if Held
+			ConfigurationFile := Saved
+	}
+}
+Test("gesture routes: without a configuration file none is named (gesture-routes)", _A4RouteNoConfig)
+
+_A4RouteSequenceDefault() {
+	Calls := []
+	_A4With(_A4RouteSequence.Bind(Calls))
+	AssertEqual("seq|x", _A4Join(Calls), "a sequence moves no caret unless said to")
+}
+
+_A4RouteSequence(Calls) {
+	_A4Stub(SendFinalResult, _A4Record.Bind(Calls, "seq"))
+	_GestureMakeSeqEmitter("x").Call()
+}
+Test("gesture routes: a sequence is sent as it is by default (gesture-routes)", _A4RouteSequenceDefault)
+
 _A4RouteSystemBody() {
 	Calls := []
 	User32 := DllCall("GetModuleHandle", "Str", "user32", "Ptr")
