@@ -221,4 +221,80 @@ public class WordsPageTest extends Options {
 		row("Champ d’essai en bas des pages");
 		Assert.assertFalse(t.isShown());
 	}
+
+	/** A corrected word keeps what came before and after it, and adds its count to the good spelling known already. */
+	@Test
+	public void correctedInItsPairs() throws Exception {
+		open(1170);
+		Learned l = new Learned(k);
+		for (int i = 0; i < 2; i++) for (String s : new String[] {
+			"le bonjuor",
+			"le bonjuor matin",
+			"un bonjour",
+			"un soir",
+		})
+			l.typed(s);
+		l.rename("inconnu", "autre");
+		l.rename("bonjuor", "bonjuor");
+		Assert.assertTrue("neither changed anything", l.known().contains("bonjuor") && !l.known().contains("autre"));
+		l.rename("bonjuor", "bonjour");
+		l.save();
+		l = new Learned(k);
+		Assert.assertFalse(l.known().contains("bonjuor"));
+		Assert.assertTrue(Learned.text(k), Learned.text(k).contains("\"bonjour\":[4,"));
+		Assert.assertEquals("[bonjour]", l.next("le ", 3).toString());
+		Assert.assertEquals("[matin]", l.next("bonjour ", 3).toString());
+		Assert.assertTrue(l.next("un ", 3).contains("soir"));
+		l.add("bonjour", 2);
+		l.save();
+		Assert.assertTrue("a word added again keeps its count", Learned.text(k).contains("\"bonjour\":[4,"));
+	}
+
+	/** When a word was typed is said as people say it. */
+	@Test
+	public void saidWhen() {
+		String[] said = { "aujourd’hui", "hier", "il y a 5 jours" };
+		int[] days = { 100, 99, 95 };
+		for (int i = 0; i < days.length; i++) Assert.assertEquals(
+			"Écrit 3 fois, " + said[i],
+			WordsPage.used(new ergopti.dictionary.LearnedCore.Entry("mot", "mot", "", 3, days[i]), 2, 100)
+		);
+	}
+
+	/** A file without a word changes nothing, several bad lines are counted, and learning turned off is said. */
+	@Test
+	public void otherFiles() throws Exception {
+		taught("Zorblax", 3);
+		Assert.assertEquals(null, imported("12\n\n--\n"));
+		Assert.assertEquals("Aucun mot à ajouter dans ce fichier", ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals("[Zorblax]", known());
+		Assert.assertEquals("1 mot ajouté, 2 lignes laissées", imported("libellule\tbeaucoup\n12\nun deux\n"));
+		Assert.assertEquals("1 mot ajouté", imported("papillon\n"));
+		press(root(), "Récents");
+		Assert.assertTrue(high("libellule") < high("papillon"));
+		p.edit().putBoolean(Learned.ON, false).commit();
+		a.show(Reglages.WORDS);
+		settle(a);
+		Assert.assertNotNull(
+			says(root(), "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.")
+		);
+	}
+
+	private String imported(String text) throws Exception {
+		Uri u = Uri.parse("content://org.test/" + text.length());
+		Shadows.shadowOf(k.getContentResolver()).registerInputStream(u, new ByteArrayInputStream(text.getBytes("UTF-8")));
+		a.onActivityResult(WordsPage.IMPORT, Activity.RESULT_OK, new Intent().setData(u));
+		settle(a);
+		return FilesTest.undone(root());
+	}
+
+	/** The message about a change leaves when it is closed, and the change stays. */
+	@Test
+	public void closedMessage() throws Exception {
+		taught("Zorblax", 3);
+		described("Oublier « Zorblax »");
+		described("Fermer ce message");
+		Assert.assertNull(FilesTest.undone(root()));
+		Assert.assertEquals("[]", known());
+	}
 }

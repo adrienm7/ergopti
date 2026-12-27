@@ -192,4 +192,30 @@ public class FinderTest extends Options {
 		open("Vibration");
 		Assert.assertNotNull(says(root(), "Son des touches"));
 	}
+
+	/** One slip a word: a letter changed, left out, added, or two that changed places; two slips are too many. */
+	@Test
+	public void slips() {
+		Finder f = new Finder();
+		Finder.Listener l = f.reading(0, "Page");
+		l.line("Vibration", "", "", null);
+		for (String s : new String[] { "vibratoon", "vibation", "vibrration", "virbation", "vibratio", "vibratiom" })
+			Assert.assertEquals(s, 1, f.find(s).size());
+		for (String s : new String[] { "vubratoon", "vib tarte", "vbr", "vibrationnelle" })
+			Assert.assertTrue(s, f.find(s).isEmpty());
+	}
+
+	/** The pages are read as soon as the field is reached, and the cross ends the search. */
+	@Test
+	public void focusedThenCleared() throws Exception {
+		simple();
+		field(root()).requestFocus();
+		settle(a);
+		look("vibration");
+		View cross = named(root(), "Effacer la recherche");
+		cross.performClick();
+		settle(a);
+		Assert.assertEquals("", "" + field(root()).getText());
+		Assert.assertNotNull(says(root(), "Disposition"));
+	}
 }
