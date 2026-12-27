@@ -414,4 +414,72 @@ test('a tab whose rows today omitted asks for them without hiding the rows', () 
 	assert.equal(refresh(), false, 'no application chosen');
 });
 
+test('the loader spans the table with a spinner hidden from screen readers', () => {
+	const page = ready();
+	page.context.request_range_data();
+	const spinner = '<div class="loader-spinner" aria-hidden="true"></div> ';
+	assert.match(table(page), /^<tr><td colspan="8" [^>]*>.*<\/td><\/tr>$/);
+	assert.ok(table(page).includes(`>${spinner}${t(page, 'range_loading')}<`));
+});
+
+test('a replaced or purged read leaves its loading status to what follows', () => {
+	for (const replace of [
+		(page) => {
+			page.period('2026-09-02', '2026-09-02');
+			page.context.request_range_data(false);
+		},
+		(page) => page.context.request_cache_reset()
+	]) {
+		const page = ready();
+		page.element('metrics_table_body').innerHTML = 'last rows';
+		page.context.request_range_data();
+		replace(page);
+		assert.equal(table(page), 'last rows');
+		assert.equal(status(page), t(page, 'range_loading'));
+	}
+});
+
+test('a read ended without a named outcome counts as failed', () => {
+	const page = ready();
+	page.context.request_range_data();
+	page.context.complete_range_request(page.state.active_range_request_id);
+	assert.equal(status(page), t(page, 'range_failed'));
+});
+
+test('a successful read never puts the previous table back', () => {
+	for (const finish of [
+		(page) => page.context.complete_range_request(page.state.active_range_request_id, 'ok'),
+		(page) => page.reply(history('n', 2))
+	]) {
+		const page = ready();
+		page.element('metrics_table_body').innerHTML = 'last rows';
+		page.context.request_range_data();
+		finish(page);
+		assert.notEqual(table(page), 'last rows');
+		assert.equal(status(page), '');
+	}
+});
+
+test('an answered purge leaves no two-minute deadline behind', () => {
+	const page = ready();
+	page.context.request_cache_reset();
+	assert.equal(page.context.complete_cache_reset(1, true), true);
+	assert.equal([...page.timers.values()].filter((timer) => timer.delay === WATCHDOG).length, 0);
+});
+
+test('an answer holding no dictionary keeps the last figures', () => {
+	const page = ready();
+	assert.equal(page.context.receive_range_data({}), true);
+	assert.equal(page.state.data.c.z.count, 3);
+});
+
+test('a kept table never adds an application that had none of it', () => {
+	const page = ready();
+	const send = (today, extra) =>
+		page.context.receive_range_data({ historical: {}, today, today_date: TODAY, ...extra });
+	send({ a: { c: { y: item(1) } } }, {});
+	send({}, { today_partial_types: ['pg'] });
+	assert.deepEqual(Object.keys(page.state.today_live_data), []);
+});
+
 report('typing metrics range reads');

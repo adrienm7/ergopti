@@ -155,3 +155,9 @@ test('an application name that is markup is written as text', () => {
 	const page = drawn({ days: { '2026-09-01': { '<a>': { burst_max_chars: 2 } } } });
 	assert.ok(page.html('records_burst_chars').includes('(&lt;a&gt;)'));
 });
+
+test('a record set on a day without a date shows a dash in its place', () => {
+	const page = drawn({ days: { '': { a: { chars: 4, session_longest_ms: 1000 } } } });
+	assert.equal(page.text('records_session'), '1 s (—)');
+	assert.equal(page.text('records_best_day'), `4 ${label(page, 'col_chars')} (—)`);
+});

@@ -199,6 +199,11 @@ test('without any session every figure is a dash', () => {
 	assert.equal(card(page, 'sessions'), label(page, 'no_data'));
 });
 
+test('active time counted without a session has no average length', () => {
+	const page = sessions({ session_total_active_ms: 5000 });
+	assert.equal(page.text('sessions_avg_time'), '—');
+});
+
 test('a day without session lengths loses none of the other days', () => {
 	const page = sessions(
 		{ session_count_total: 1 },

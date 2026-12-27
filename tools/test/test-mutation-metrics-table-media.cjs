@@ -275,4 +275,15 @@ vm.runInContext(fs.readFileSync(table, 'utf8'), bare);
 vm.runInContext('render_media_keys()', bare);
 assert.deepEqual(section, { innerHTML: '', hidden: true });
 
+// Drawing the dashboard lists the media keys with the heatmap.
+context.metrics_manifest = editor(pressed(2));
+node('date_start').value = '';
+node('date_end').value = '';
+container.innerHTML = '';
+page.show('c');
+assert.deepEqual(
+	lines().map(([id]) => id),
+	[PLAY]
+);
+
 console.log('OK typing metrics media key list');

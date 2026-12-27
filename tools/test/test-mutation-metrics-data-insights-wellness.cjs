@@ -250,3 +250,8 @@ test('a lock or a sleep alone is passive time to the millisecond', () => {
 		assert.equal(page.text('wellness_passive_ms'), '500 ms');
 	}
 });
+
+test('strokes of the thumbs alone leave every finger bar empty', () => {
+	const page = drawn({ kc: { 49: 5 } });
+	assert.ok(fingers(page).every((row) => row.width === 0));
+});

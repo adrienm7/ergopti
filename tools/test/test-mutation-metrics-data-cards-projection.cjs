@@ -67,6 +67,38 @@ test('an empty selection leaves neither history nor today, then the lines return
 	assert.equal(page.text('rep_pct'), '6 redoublements');
 });
 
+test('only the current and the previous selection are kept ready', () => {
+	const page = opened();
+	for (const names of [['a'], ['b'], ['a', 'b'], ['a']]) {
+		page.apps(...names);
+		page.filter();
+	}
+	assert.equal(perf(page).entries, 2);
+});
+
+test('a reset forgets every projection kept', () => {
+	const page = opened();
+	page.context.request_cache_reset();
+	assert.equal(perf(page).entries, 0);
+});
+
+test('counts changed in place are read again when they are received again', () => {
+	const sent = { b: { bg: { qq: item(2) } } };
+	for (const receive of [
+		(page) => page.context.receive_live_update(sent),
+		(page) => page.context.receive_range_data({ historical: {}, today: sent, today_date: TODAY })
+	]) {
+		const page = opened();
+		sent.b.bg.qq.c = 2;
+		receive(page);
+		page.advance(10);
+		sent.b.bg.qq.c = 9;
+		receive(page);
+		page.advance(10);
+		assert.equal(bigrams(page).qq, 9);
+	}
+});
+
 test('today enters only a period that holds today', () => {
 	const page = opened();
 	const read = (start, end) => {

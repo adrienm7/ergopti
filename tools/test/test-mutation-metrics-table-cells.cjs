@@ -53,6 +53,24 @@ for (const tab of ['sc_bg', 'sc_tg', 'sc_qg', 'sc_pg'])
 		`<kbd class="shortcut-seq">${shortcut('cmd+c')}${ARROW}${shortcut('left')}</kbd>`,
 		tab
 	);
+// A control key typed alone shows its symbol in a chip.
+assert.equal(chips('c', '[ESC]'), control('Escape'));
+
+// The sequence column sorts by its text and the counts by their value, both ways.
+draw('w', { w: { beta: entry(10), gamma: entry(9), alpha: entry(1) } });
+const sorted = (column) => {
+	page.sortBy(column);
+	return page.rows().map((row) => row.key);
+};
+assert.deepEqual([sorted('key'), sorted('key')].sort(), [
+	['alpha', 'beta', 'gamma'],
+	['gamma', 'beta', 'alpha']
+]);
+assert.deepEqual([sorted('count'), sorted('count')].sort(), [
+	['alpha', 'gamma', 'beta'],
+	['beta', 'gamma', 'alpha']
+]);
+
 // Runs of words, each in its chip.
 for (const tab of ['w_bg', 'w_tg', 'w_qg', 'w_pg'])
 	assert.equal(
