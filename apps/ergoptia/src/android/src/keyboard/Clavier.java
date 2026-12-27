@@ -1255,6 +1255,7 @@ public class Clavier
 			);
 		}
 		view.likely.clear();
+		if (!secret && typing == null) sum(l);
 		if (numbers && typing == null) {
 			numbers(l);
 			return;
@@ -1402,6 +1403,23 @@ public class Clavier
 	}
 
 	private static final int MOST_NAMES = 2;
+
+	/** The result of the sum that « = » has just ended. */
+	private void sum(List<Tip> l) {
+		String b = before();
+		// Nearly every text stops here. One that fills what was read may have begun before it.
+		if (b.indexOf('=') < 0 || b.length() >= BEFORE - 1 || !Store.prefs(this).getBoolean(Sum.ON, true)) return;
+		final String r = Sum.of(b);
+		if (r != null) l.add(
+			new Tip("", r, null) {
+				public void run() {
+					last = null;
+					put(0, r);
+					done();
+				}
+			}
+		);
+	}
 
 	/** For digits: the code just copied, taken out of its message, and the way back to the digits. */
 	private void numbers(List<Tip> l) {

@@ -541,6 +541,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "sums",
+						"label": "Résultat d’un calcul",
+						"help": "Après « = » : 12,5 × 4 = propose 50",
+						"default": true
+					},
+					{
+						"type": "switch",
 						"id": "emojiTips",
 						"label": "Emojis du mot",
 						"help": "« chat » propose aussi 🐱",
