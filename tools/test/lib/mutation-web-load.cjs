@@ -44,13 +44,13 @@ async function generated(name, file) {
  * @returns {Promise<object>} The module namespace.
  */
 function loadWithData(t, spec) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mutation-web-'));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const sources = path.join(root, 'src', 'web');
-	const data = path.join(root, '_generated', 'web');
+	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'mutation-web-'));
+	t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+	const sources = path.join(scratch, 'src', 'web');
+	const data = path.join(scratch, '_generated', 'web');
 	fs.mkdirSync(sources, { recursive: true });
 	fs.mkdirSync(data, { recursive: true });
-	fs.writeFileSync(path.join(root, 'package.json'), '{"type":"module"}\n');
+	fs.writeFileSync(path.join(scratch, 'package.json'), '{"type":"module"}\n');
 	for (const file of spec.files)
 		fs.copyFileSync(feature(spec.feature, 'src', 'web', file), path.join(sources, file));
 	for (const file of spec.extra || [])
