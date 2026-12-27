@@ -1,0 +1,25 @@
+# tools/prototypes/shared-core/sums/core/Cargo.toml
+#
+# The shared « = » sums core of docs/plans/shared-core.md: one Rust crate, no
+# dependency, built as a C library for every system.
+
+[package]
+name = "ergopti_core"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+# The JNI entry point of the Android library.
+jni = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
