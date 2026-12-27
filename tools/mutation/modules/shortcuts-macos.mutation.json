@@ -352,13 +352,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/refusal_retry.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "arm() refuses here only when cleanup debt remains, but schedule/resume settle the debt in cancel() first and the timer callback ignores the result."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/refusal_retry.lua",
 			"source": "if type(handle) == \"table\" and handle.timer ~= nil then cleanup_debt[handle] = true end",
 			"original": "true",
 			"replacement": "false",
@@ -443,21 +436,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "local decoded, decode_error = JsonCodec.decode(raw or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A missing catalogue is already refused by \"not raw\"; what the decoder is handed then is unread."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not raw or decode_error or type(decoded) ~= \"table\" or type(decoded.keys) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A catalogue that was not read is also refused by the type check of the decoded value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "table.sort(groups, function(a, b) return #a[1] > #b[1] end)",
 			"original": ">",
 			"replacement": ">=",
@@ -501,14 +479,6 @@
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "_configuration_generation = _configuration_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 1,
-			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_configuration_generation = _configuration_generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
@@ -530,63 +500,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if type(receipt) ~= \"table\" or not _started or not _delivery_enabled or _editing or _lifecycle_paused",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "The final conjunction of this function rechecks started and delivery, which never differ."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if type(receipt.parameters) ~= \"function\" then return false end",
-			"original": "type(receipt.parameters) ~= \"function\"",
-			"replacement": "false",
-			"reason": "Without a parameter proof the pcall of it fails, so the answer is the same refusal."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if context.inhibited() ~= false or not physical_receipt_current(receipt) or _star_context ~= context then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "Changing the ★ context also moves the generation, which the neighboring currency check already refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "or _explicit_actions[slot] ~= action then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Changing the ★ context also moves the generation, which the neighboring currency check already refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not called or started ~= true or _lifecycle_paused or epoch ~= _lifecycle_epoch then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "A second guard on the same path refuses the same case with the same cleanup."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_physical_owner.stop()",
-			"original": "_physical_owner.stop()",
-			"replacement": "do end",
-			"reason": "A second guard on the same path refuses the same case with the same cleanup."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "if _star_owner == nil then _star_owner = require(\"shortcuts.engine.star_slot\") end",
 			"original": "_star_owner == nil",
 			"replacement": "true",
 			"reason": "require() returns the cached owner, so assigning it again changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "and (_started and _delivery_enabled or _start_attempt ~= nil)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "_started and _delivery_enabled are always set and cleared together."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
@@ -611,41 +528,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not chord then",
-			"original": "not chord",
-			"replacement": "false",
-			"reason": "Every owned named slot has a prefix and a key, and unowned slots are refused earlier; unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "Logger.error(LOG, \"Slot '%s' has no valid chord mapping.\", slot_id)",
-			"original": "Logger.error(LOG, \"Slot '%s' has no valid chord mapping.\", slot_id)",
-			"replacement": "do end",
-			"reason": "Every owned named slot has a prefix and a key, and unowned slots are refused earlier; unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "return false, \"it has no valid chord mapping\"",
-			"original": "false, \"it has no valid chord mapping\"",
-			"replacement": "nil",
-			"reason": "Every owned named slot has a prefix and a key, and unowned slots are refused earlier; unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "return false, \"it has no valid chord mapping\"",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every owned named slot has a prefix and a key, and unowned slots are refused earlier; unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "return false, \"it has no valid chord mapping\"",
-			"original": "\"it has no valid chord mapping\"",
-			"replacement": "\"\"",
-			"reason": "Every owned named slot has a prefix and a key, and unowned slots are refused earlier; unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
@@ -659,48 +541,6 @@
 			"replacement": "true",
 			"occurrence": 6,
 			"reason": "No caller reads what acquire_slot answers."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not handle then return false end",
-			"original": "not handle",
-			"replacement": "false",
-			"reason": "Every caller has just checked or iterated the handle table, so the missing-handle branch is unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not handle then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every caller has just checked or iterated the handle table, so the missing-handle branch is unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not handle then return true end",
-			"original": "not handle",
-			"replacement": "false",
-			"reason": "Every caller has just checked or iterated the handle table, so the missing-handle branch is unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not handle then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Every caller has just checked or iterated the handle table, so the missing-handle branch is unreachable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if type(slot_id) ~= \"string\" then return nil, nil end",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "A caller cannot tell one returned nil from two: both locals are nil."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "return nil, nil",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "A caller cannot tell one returned nil from two: both locals are nil."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
@@ -735,25 +575,9 @@
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "_configuration_generation = _configuration_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 2,
-			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_configuration_generation = _configuration_generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_configuration_generation = _configuration_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 3,
 			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
 		},
 		{
@@ -763,13 +587,6 @@
 			"replacement": "2",
 			"occurrence": 3,
 			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "return _started and _delivery_enabled",
-			"original": "and",
-			"replacement": "or",
-			"reason": "_started and _delivery_enabled are always set and cleared together."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
@@ -778,77 +595,6 @@
 			"replacement": "2",
 			"occurrence": 4,
 			"reason": "The counter is only compared for equality with the value captured earlier; its start or step is unobservable."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "_delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Delivery is already false whenever this line is reached, or M.stop() clears it right after."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Delivery is already false whenever this line is reached, or M.stop() clears it right after."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = true",
-			"original": "_delivery_enabled = true",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "_started and _delivery_enabled are always set and cleared together."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "_started and _delivery_enabled are always set and cleared together."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "_delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "Delivery is already false whenever this line is reached, or M.stop() clears it right after."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Delivery is already false whenever this line is reached, or M.stop() clears it right after."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if _start_attempt == attempt then _start_attempt = nil end",
-			"original": "_start_attempt == attempt",
-			"replacement": "true",
-			"reason": "Clearing an attempt that is not the current one can only rewrite nil with nil."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "M.stop()",
-			"original": "M.stop()",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Nothing has been acquired yet at this point, so stopping releases nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_pending_slots = {}",
-			"original": "_pending_slots = {}",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "M.stop() already emptied the pending slots before any start that reaches this line."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
@@ -859,62 +605,9 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not start_is_current(attempt) then M.stop(); return false end",
-			"original": "not start_is_current(attempt)",
-			"replacement": "false",
-			"reason": "start_physical already returned false for the same lifecycle change."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not start_is_current(attempt) then M.stop(); return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "start_physical already returned false for the same lifecycle change."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not _started or _lifecycle_paused == true or _start_attempt ~= nil then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "With nothing started the pending set is empty, and a start in progress implies not started."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if not _started or _lifecycle_paused == true or _start_attempt ~= nil then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "With nothing started the pending set is empty, and a start in progress implies not started."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if action == nil or action == \"none\" or _hotkeys[slot] then",
-			"original": "action == nil or action == \"none\" or _hotkeys[slot]",
-			"replacement": "false",
-			"reason": "A None slot is cleared by acquire_slot too, and no pending slot can hold a nil action."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if action == nil or action == \"none\" or _hotkeys[slot] then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A None slot is cleared by acquire_slot too, and no pending slot can hold a nil action."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
 			"source": "if action == nil or action == \"none\" or _hotkeys[slot] then",
 			"original": "\"none\"",
 			"replacement": "\"\"",
-			"reason": "A None slot is cleared by acquire_slot too, and no pending slot can hold a nil action."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if action == nil or action == \"none\" or _hotkeys[slot] then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
 			"reason": "A None slot is cleared by acquire_slot too, and no pending slot can hold a nil action."
 		},
 		{
@@ -923,131 +616,6 @@
 			"original": "next(_pending_slots) == nil",
 			"replacement": "false",
 			"reason": "With no pending slot the loop below runs over nothing and answers the same."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "_delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 4,
-			"reason": "M.stop(), called next, clears the same state and invalidates the lifecycle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 4,
-			"reason": "M.stop(), called next, clears the same state and invalidates the lifecycle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "invalidate_lifecycle()",
-			"original": "invalidate_lifecycle()",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "M.stop(), called next, clears the same state and invalidates the lifecycle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "_start_attempt = nil",
-			"original": "_start_attempt = nil",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "M.stop(), called next, clears the same state and invalidates the lifecycle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if _started ~= true or _delivery_enabled ~= true or _lifecycle_paused == true or _editing then return true end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "_started and _delivery_enabled are always set and cleared together."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
-			"source": "if _started ~= true or _delivery_enabled ~= true or _lifecycle_paused == true or _editing then return true end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "_started and _delivery_enabled are always set and cleared together."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.debug(LOG, \"The navigation layer's wheel released the scroll wheel.\")",
-			"original": "Logger.debug(LOG, \"The navigation layer's wheel released the scroll wheel.\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.debug(LOG, \"The navigation layer's wheel took the scroll wheel.\")",
-			"original": "Logger.debug(LOG, \"The navigation layer's wheel took the scroll wheel.\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.debug(LOG, \"M.start() already active — ignoring duplicate start.\")",
-			"original": "Logger.debug(LOG, \"M.start() already active — ignoring duplicate start.\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.start(LOG, \"Starting the navigation layer's wheel…\")",
-			"original": "Logger.start(LOG, \"Starting the navigation layer's wheel…\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.success(LOG, \"The navigation layer's wheel started behind the script pause.\")",
-			"original": "Logger.success(LOG, \"The navigation layer's wheel started behind the script pause.\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.success(LOG, \"The navigation layer's wheel started (%s).\",",
-			"original": "Logger.success(LOG, \"The navigation layer's wheel started (%s).\",\n\t\towner ~= nil and \"bound\" or \"unbound\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.start(LOG, \"Stopping the navigation layer's wheel…\")",
-			"original": "Logger.start(LOG, \"Stopping the navigation layer's wheel…\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "Logger.success(LOG, \"The navigation layer's wheel stopped.\")",
-			"original": "Logger.success(LOG, \"The navigation layer's wheel stopped.\")",
-			"replacement": "do end",
-			"reason": "Lifecycle trace line (debug/start/success) of a non-refusal path: no module answer, native handle or user-visible state depends on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "owner ~= nil and \"bound\" or \"unbound\")",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "Only picks the word bound or unbound inside the start success log line; nothing else reads it and the ownership itself is asserted by is_bound()."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "owner ~= nil and \"bound\" or \"unbound\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Only picks the word bound or unbound inside the start success log line; nothing else reads it and the ownership itself is asserted by is_bound()."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/layer_wheel.lua",
-			"source": "owner ~= nil and \"bound\" or \"unbound\")",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Only picks the word bound or unbound inside the start success log line; nothing else reads it and the ownership itself is asserted by is_bound()."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
@@ -1072,41 +640,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "Logger.info(LOG, \"Tap keys loaded.\")",
-			"original": "Logger.info(LOG, \"Tap keys loaded.\")",
-			"replacement": "do end",
-			"reason": "Success trace line at info level of a non-refusal path: the module answers and assignments do not depend on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "Logger.info(LOG, \"Tap key '%s' → '%s'.\", id, action_id)",
-			"original": "Logger.info(LOG, \"Tap key '%s' → '%s'.\", id, action_id)",
-			"replacement": "do end",
-			"reason": "Success trace line at info level of a non-refusal path: the module answers and assignments do not depend on it."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "if not id or not _assignments then return nil, nil end",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "Callers assign both results, so returning one nil instead of two is the same value to every caller."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "if action == \"none\" then return nil, nil end",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "Callers assign both results, so returning one nil instead of two is the same value to every caller."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "if require(\"shortcuts.engine.ai_actions\").blocked(action) then return nil, nil end",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "Callers assign both results, so returning one nil instead of two is the same value to every caller."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
 			"source": "local action = _assignments[id] or \"none\"",
 			"original": "\"none\"",
 			"replacement": "\"\"",
@@ -1118,13 +651,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The next condition, char:match(\"^%s*$\"), already matches the empty string, so this comparison never decides alone."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/init.lua",
-			"source": "local REBIND_RECOVERY_CLAIM = \"layout_rebind_recovery\"",
-			"original": "\"layout_rebind_recovery\"",
-			"replacement": "\"\"",
-			"reason": "The claim constant is only compared with itself; any other string (the empty one becomes the default parent, never passed here) keys the same internal claim."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/init.lua",
@@ -1225,13 +751,6 @@
 			"replacement": "true",
 			"occurrence": 5,
 			"reason": "Every step is checked again after its start and StartupTransaction runs nothing between steps, so no pause or stop can arrive between that check and this one."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/init.lua",
-			"source": "if result ~= true then return result end",
-			"original": "result",
-			"replacement": "nil",
-			"reason": "StartupTransaction treats nil and false the same refusal of a step, so the returned non-true value is not observable."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/init.lua",
@@ -1353,14 +872,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "TapKeys.ensure_loaded(require(\"gestures.engine.actions\").is_assignable)",
-			"original": "TapKeys.ensure_loaded(require(\"gestures.engine.actions\").is_assignable)",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The tap-key factory only runs after has_tap_key_assignments() has loaded the assignments (enable and start both ask first), and ensure_loaded loads once."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
 			"source": "or (not exact_result_required and result ~= false))",
 			"original": "~=",
 			"replacement": "==",
@@ -1397,203 +908,6 @@
 			"original": "owner and type(owner.disable) == \"function\"",
 			"replacement": "true",
 			"reason": "A handle without disable() makes the pcall fail and stays unreleased, as when the branch is skipped; release is never called with a nil handle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "elseif owner and type(owner.disable) == \"function\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A handle without disable() makes the pcall fail and stays unreleased, as when the branch is skipped; release is never called with a nil handle."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' unbound.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' unbound.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' bound.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' bound.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"M.start() already active — ignoring duplicate start (boot reconciliation).\")",
-			"original": "Logger.debug(LOG, \"M.start() already active — ignoring duplicate start (boot reconciliation).\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.start(LOG, \"Starting shortcuts bindings…\")",
-			"original": "Logger.start(LOG, \"Starting shortcuts bindings…\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.success(LOG, \"Shortcuts bindings started (%d hotkey(s), %d waiting for a retry).\",",
-			"original": "Logger.success(LOG, \"Shortcuts bindings started (%d hotkey(s), %d waiting for a retry).\",\n\t\tcount, TableUtil.count(pending_refusals))",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"M.stop() called when not started — nothing to do.\")",
-			"original": "Logger.debug(LOG, \"M.stop() called when not started — nothing to do.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.start(LOG, \"Stopping shortcuts bindings…\")",
-			"original": "Logger.start(LOG, \"Stopping shortcuts bindings…\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.success(LOG, \"Shortcuts bindings stopped.\")",
-			"original": "Logger.success(LOG, \"Shortcuts bindings stopped.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"M.rebind() called when not started — nothing to re-arm.\")",
-			"original": "Logger.debug(LOG, \"M.rebind() called when not started — nothing to re-arm.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.trace(LOG, \"Rebinding shortcuts hotkeys…\")",
-			"original": "Logger.trace(LOG, \"Rebinding shortcuts hotkeys…\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.done(LOG, \"Shortcuts hotkeys rebound.\")",
-			"original": "Logger.done(LOG, \"Shortcuts hotkeys rebound.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' enabled while the layer is paused — it binds on resume.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' enabled while the layer is paused — it binds on resume.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' already enabled — skipping.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' already enabled — skipping.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' enabled.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' enabled.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' not active — nothing to disable.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' not active — nothing to disable.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"Hotkey '%s' disabled.\", name)",
-			"original": "Logger.debug(LOG, \"Hotkey '%s' disabled.\", name)",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"wrap_pairs_getter updated.\")",
-			"original": "Logger.debug(LOG, \"wrap_pairs_getter updated.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "Logger.debug(LOG, \"ChatGPT URL updated.\")",
-			"original": "Logger.debug(LOG, \"ChatGPT URL updated.\")",
-			"replacement": "do end",
-			"reason": "Success and debug trace lines of non-refusal paths: no module answer, native handle or preference depends on them."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "child_cleanup_debt[owner.id] = true",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "child_cleanup_debt[owner.id] = true",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "child_cleanup_debt[owner.id] = true",
-			"replacement": "do end",
-			"occurrence": 7,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "child_cleanup_debt[owner.id] = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 7,
-			"reason": "Every caller of call_child_lifecycle, and the startup resume, then recomputes this child's debt from the outcome and the exact state, overwriting this write."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if owner.claim then return fn(owner.claim) end",
-			"original": "owner.claim",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Calling the child with a nil claim or with no argument is the same call for a Lua function reading its parameter."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if owner.claim then return fn(owner.claim) end",
-			"original": "owner.claim",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Calling the child with a nil claim or with no argument is the same call for a Lua function reading its parameter."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
@@ -1636,200 +950,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "Only bind_pending reads this result; with a refused hotkey it then releases nothing, and a layer changed meanwhile releases any later one at once: same end state."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 4,
-			"reason": "Only bind_pending reads this result; with a refused hotkey it then releases nothing, and a layer changed meanwhile releases any later one at once: same end state."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = true",
-			"original": "delivery_enabled = true",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 7,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 7,
-			"reason": "Delivery is only ever true while the layer is started, and every path that sets started false already cleared it, so this write repeats the current value."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
 			"source": "if start_attempt == attempt then start_attempt = nil end",
 			"original": "start_attempt == attempt",
 			"replacement": "true",
 			"reason": "Finishing clears the pending attempt, which is always this one: a second start is refused while it is pending."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "started = false",
-			"original": "started = false",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Every path reaching this point already has started false (a start only runs on a layer that is not started)."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "started = false",
-			"original": "started = false",
-			"replacement": "do end",
-			"occurrence": 5,
-			"reason": "Every path reaching this point already has started false (a start only runs on a layer that is not started)."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = true",
-			"original": "delivery_enabled = true",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "A started layer always holds delivery on: every path that clears it also sets started false."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if preserve_pause_intent ~= true then pause_restore_intent = nil end",
-			"original": "preserve_pause_intent ~= true",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "A started layer holds no pause snapshot, except during a preserving start, so clearing it here changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if preserve_pause_intent ~= true then pause_restore_intent = nil end",
-			"original": "preserve_pause_intent ~= true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "A started layer holds no pause snapshot, except during a preserving start, so clearing it here changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if preserve_pause_intent ~= true then pause_restore_intent = nil end",
-			"original": "~=",
-			"replacement": "==",
-			"occurrence": 1,
-			"reason": "A started layer holds no pause snapshot, except during a preserving start, so clearing it here changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if preserve_pause_intent ~= true then pause_restore_intent = nil end",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "A started layer holds no pause snapshot, except during a preserving start, so clearing it here changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if preserve_pause_intent ~= true then pause_restore_intent = nil end",
-			"original": "pause_restore_intent = nil",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "A started layer holds no pause snapshot, except during a preserving start, so clearing it here changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "pending_refusals = {}",
-			"original": "pending_refusals = {}",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "Every release of the layer (stop, pause, rebind, rejected start) already emptied the refusals before a start can run again."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if not admission_open(attempt) then",
-			"original": "not admission_open(attempt)",
-			"replacement": "false",
-			"occurrence": 4,
-			"reason": "No factory or release runs between the previous admission check and this one, so the final commit is never refused here."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "return reject_start(reopened_children, \"lifecycle changed before final commit\")",
-			"original": "reject_start(reopened_children, \"lifecycle changed before final commit\")",
-			"replacement": "nil",
-			"reason": "No factory or release runs between the previous admission check and this one, so the final commit is never refused here."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "return reject_start(reopened_children, \"lifecycle changed before final commit\")",
-			"original": "\"lifecycle changed before final commit\"",
-			"replacement": "\"\"",
-			"reason": "No factory or release runs between the previous admission check and this one, so the final commit is never refused here."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
@@ -1840,38 +964,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 5,
-			"reason": "pause and pause_hotkeys_only also set lifecycle_paused, which alone closes delivery whatever this flag holds."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 5,
-			"reason": "pause and pause_hotkeys_only also set lifecycle_paused, which alone closes delivery whatever this flag holds."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "delivery_enabled = false",
-			"replacement": "do end",
-			"occurrence": 6,
-			"reason": "pause and pause_hotkeys_only also set lifecycle_paused, which alone closes delivery whatever this flag holds."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "delivery_enabled = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 6,
-			"reason": "pause and pause_hotkeys_only also set lifecycle_paused, which alone closes delivery whatever this flag holds."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
 			"source": "invalidate_lifecycle()",
 			"original": "invalidate_lifecycle()",
 			"replacement": "do end",
@@ -1885,22 +977,6 @@
 			"replacement": "do end",
 			"occurrence": 4,
 			"reason": "A pause also sets lifecycle_paused, which refuses the same acquisitions; reopening admission moves the epoch itself."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "invalidate_lifecycle()",
-			"original": "invalidate_lifecycle()",
-			"replacement": "do end",
-			"occurrence": 5,
-			"reason": "A resume follows a pause that already moved the epoch and dropped the attempt, so no acquisition in flight can tell this second increment apart."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "invalidate_lifecycle()",
-			"original": "invalidate_lifecycle()",
-			"replacement": "do end",
-			"occurrence": 6,
-			"reason": "A resume follows a pause that already moved the epoch and dropped the attempt, so no acquisition in flight can tell this second increment apart."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
@@ -1915,45 +991,6 @@
 			"original": "pause_restore_intent = false",
 			"replacement": "do end",
 			"reason": "The snapshot is only tested for equality with true, so false, nil and an unset value behave alike."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "pause_restore_intent = nil",
-			"original": "pause_restore_intent = nil",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "The snapshot is only tested for equality with true, so false, nil and an unset value behave alike."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if started == true and pause_restore_intent ~= true then",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "The snapshot is true, false or nil: comparing it with false instead of true differs only for a started layer with a false snapshot, which no path builds."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if start_bindings(false, true) ~= true then",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A rebind only runs on a started layer, which holds no pause snapshot, so preserving it or not is the same."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if not started or not admission_open() or start_attempt ~= nil then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A refusal can only be pending while started or inside a start, where the attempt clause already refuses the retry: the and form answers alike."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if not started or not admission_open() or start_attempt ~= nil then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "A refusal can only be pending while started or inside a start, where the attempt clause already refuses the retry: the and form answers alike."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
@@ -2188,48 +1225,11 @@
 			"reason": "The two joined texts are only compared with each other, and the fixed release key ids stay unambiguous without it."
 		},
 		{
-			"file": "{shortcuts}/src/macos/engine/sequences.lua",
-			"source": "if role == nil then return end",
-			"original": "role == nil",
-			"replacement": "false",
-			"reason": "Without a role the session gets a release of no modifier with no clean press behind it, which changes nothing."
-		},
-		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
 			"source": "local _generation = 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "local parsed, detail = JsonCodec.decode(text or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An absent registry fails the assertion either way; only the decoder's detail text differs."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not probe_current() or not _started or _spec ~= spec or attempt.generation ~= _generation",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "Every change that makes this term true also moves the generation or the decision, which another term of the same test refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not probe_current() or not _started or _spec ~= spec or attempt.generation ~= _generation",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "Every change that makes this term true also moves the generation or the decision, which another term of the same test refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "return _attempt == attempt and attempt.fenced ~= true and attempt_matches(attempt)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Every path that fences an attempt also moves the generation or unloads the probe, which attempt_matches refuses."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
@@ -2241,45 +1241,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if _acquisition_depth ~= 0 or not decision or not spec or handle == nil",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "owner_current() checks the handle and the assignment again before any gate answer is used."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "or spec.context.assignment_unavailable then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "owner_current() checks the handle and the assignment again before any gate answer is used."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not probe_current() or not _started or _spec ~= spec or _decision ~= decision or _handle ~= handle",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "Every change that makes this term true also moves the generation or the decision, which another term of the same test refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not probe_current() or not _started or _spec ~= spec or _decision ~= decision or _handle ~= handle",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "Every change that makes this term true also moves the generation or the decision, which another term of the same test refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not probe_current() or not _started or _spec ~= spec or _decision ~= decision or _handle ~= handle",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 4,
-			"reason": "Every change that makes this term true also moves the generation or the decision, which another term of the same test refuses."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
 			"source": "or _generation ~= epoch or _acquisition_depth ~= 0 or _cancel_depth ~= 0",
 			"original": "or",
 			"replacement": "and",
@@ -2293,44 +1254,6 @@
 			"replacement": "and",
 			"occurrence": 2,
 			"reason": "Both depths are back to zero once a callback returns, and a nested retarget also moves the generation and decision that other terms refuse."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "or _generation ~= epoch or _acquisition_depth ~= 0 or _cancel_depth ~= 0",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "Both depths are back to zero once a callback returns, and a nested retarget also moves the generation and decision that other terms refuse."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if not owner_current() then return nil end",
-			"original": "not owner_current()",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "The next observation or the final owner_current() refuses before the executor is reached."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if paused ~= false or inhibited ~= false then return false end",
-			"original": "paused ~= false or inhibited ~= false",
-			"replacement": "false",
-			"reason": "Policy.can_deliver requires paused and inhibited to be false, so the early return changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "if paused ~= false or inhibited ~= false then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Policy.can_deliver requires paused and inhibited to be false, so the early return changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
@@ -2339,20 +1262,6 @@
 			"replacement": "2",
 			"occurrence": 1,
 			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "attempt.operation, attempt.installing = operation, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "installing is only read while the operation is nil, and the operation is assigned on this very line."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "_attempt = nil",
-			"original": "_attempt = nil",
-			"replacement": "do end",
-			"reason": "The settled operation accepts a later cancel, so the next cancel_attempt clears the same attempt."
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
@@ -2373,34 +1282,10 @@
 		{
 			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
 			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 2,
-			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "_generation = _generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
 			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/star_slot.lua",
-			"source": "_decision = nil",
-			"original": "_decision = nil",
-			"replacement": "do end",
-			"occurrence": 4,
-			"reason": "A stopped slot refuses delivery and names its gate before reading the decision, and every start clears it."
 		},
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
@@ -2408,34 +1293,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if not tap or type(tap.isEnabled) ~= \"function\" then return nil end",
-			"original": "not tap or type(tap.isEnabled) ~= \"function\"",
-			"replacement": "false",
-			"reason": "enabled() only runs with a retained tap, and the pcall below already turns a missing method into no answer."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if not tap or type(tap.isEnabled) ~= \"function\" then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "enabled() only runs with a retained tap, and the pcall below already turns a missing method into no answer."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if called and type(value) == \"boolean\" then return value end",
-			"original": "called and type(value) == \"boolean\"",
-			"replacement": "true",
-			"reason": "Every caller compares the answer with true or false, so any other value reads exactly as the missing answer does."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if called and type(value) == \"boolean\" then return value end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Every caller compares the answer with true or false, so any other value reads exactly as the missing answer does."
 		},
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
@@ -2476,22 +1333,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "settled = false",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The record kept in pending already makes stop() answer false through next(pending)."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "The record kept in pending already makes stop() answer false through next(pending)."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
 			"source": "else pending[record] = nil end",
 			"original": "pending[record] = nil",
 			"replacement": "do end",
@@ -2514,33 +1355,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if not called or timer == nil or timer == false then pending[record] = nil; return false end",
-			"original": "pending[record] = nil",
-			"replacement": "do end",
-			"reason": "The timerless record is discarded by the next stop or source change, and the tap alone already keeps ownership pending."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
 			"source": "if not readable or not live(current, epoch) or type(code) ~= \"number\" or code % 1 ~= 0",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "An unreadable or non-integer key code never equals an assigned native code, so the later lookup passes the key through."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if not readable or not live(current, epoch) or type(code) ~= \"number\" or code % 1 ~= 0",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "An unreadable or non-integer key code never equals an assigned native code, so the later lookup passes the key through."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "if not readable or not live(current, epoch) or type(code) ~= \"number\" or code % 1 ~= 0",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
 			"reason": "An unreadable or non-integer key code never equals an assigned native code, so the later lookup passes the key through."
 		},
 		{
@@ -2559,38 +1377,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "settled = false",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The return line also requires a nil tap and no subscription, which already answers false."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "The return line also requires a nil tap and no subscription, which already answers false."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "settled = false",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "The return line also requires a nil tap and no subscription, which already answers false."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "else settled = false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "The return line also requires a nil tap and no subscription, which already answers false."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
 			"source": "generation, installing, spec, native_entries = generation + 1, true, options, entries",
 			"original": "1",
 			"replacement": "2",
@@ -2599,23 +1385,9 @@
 		{
 			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
 			"source": "generation = generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua",
-			"source": "generation = generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The generation is only compared for equality with a captured value, so its start value or step size is never observed."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua",
-			"source": "local ASSETS_DIR = (Paths.shared(\"ui/\" .. APP_ID) or \"\") .. \"/\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Paths.shared is nil only when the shared tree is unreachable, and the module's own requires come from that tree."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua",
@@ -2657,27 +1429,6 @@
 			"source": "if #parts == 0 then return id end",
 			"original": "#parts == 0",
 			"replacement": "true",
-			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if #parts == 0 then return id end",
-			"original": "#parts == 0",
-			"replacement": "false",
-			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if #parts == 0 then return id end",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if #parts == 0 then return id end",
-			"original": "0",
-			"replacement": "1",
 			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
 		},
 		{
@@ -2914,23 +1665,9 @@
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
 			"source": "return (#mods > 0 and table.concat(mods, \" + \") .. \" + \" or \"\") .. key:upper()",
-			"original": "or",
-			"replacement": "and",
-			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "return (#mods > 0 and table.concat(mods, \" + \") .. \" + \" or \"\") .. key:upper()",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "pretty_key's result is shown only for the wrap row, which returns before this code; other rows are built and discarded."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if shortcut_row_debt[id] == debt then shortcut_row_debt[id] = nil end",
-			"original": "shortcut_row_debt[id] == debt",
-			"replacement": "true",
-			"reason": "The row debt can only be replaced by a re-entrant click during the native call; the menu's Lua callbacks do not re-enter."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
@@ -2969,45 +1706,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if type(getter) ~= \"function\" then return false end",
-			"original": "type(getter) ~= \"function\"",
-			"replacement": "false",
-			"reason": "Calling a missing getter inside pcall fails and answers false, as the guard does."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if type(shortcuts.set_wrap_pairs_getter) == \"function\" then",
-			"original": "type(shortcuts.set_wrap_pairs_getter) == \"function\"",
-			"replacement": "true",
-			"reason": "Calling a missing setter inside pcall fails with nothing else changed."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local group_name = (type(group.i18n) == \"string\" and group.i18n ~= \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty group i18n key is refused by RowEntries.mark just after, with either string; the shipped catalogue has none."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
 			"source": "if WrapSymbolInput.accepts(raw_r, false) then right_char = raw_r; break end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "An empty closing symbol has already left the loop on the line above, so allow_empty is never consulted with it."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if shortcut_toggle_debt == debt then shortcut_toggle_debt = nil end",
-			"original": "shortcut_toggle_debt == debt",
-			"replacement": "true",
-			"reason": "The switch debt can only be replaced by a re-entrant click during the native call; the menu's Lua callbacks do not re-enter."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if type(shortcuts.list_shortcuts) == \"function\" then",
-			"original": "type(shortcuts.list_shortcuts) == \"function\"",
-			"replacement": "true",
-			"reason": "pcall of a missing list_shortcuts fails, and the failed result is ignored as the guard would."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
@@ -3038,13 +1740,6 @@
 			"reason": "Appending a nil wrap row to the empty list changes nothing."
 		},
 		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "shortcut_count_present = function() return true end,",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The declared count is shown « always » on this driver, so presence is not read for visibility."
-		},
-		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
 			"source": "if normalized == \"\" then return nil end",
 			"original": "normalized == \"\"",
@@ -3053,24 +1748,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
-			"source": "if normalized == \"\" then return nil end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Empty input is still refused by the part loop; differs only for a key literally named after the tool's placeholder, which no keyboard has."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
 			"source": "if part == \"\" then return nil end",
 			"original": "part == \"\"",
 			"replacement": "false",
 			"reason": "An empty part is refused anyway: as a modifier by the unknown-modifier check, as the key by normalize_shortcut."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
-			"source": "if part == \"\" then return nil end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Empty parts are refused downstream; differs only for a key literally named after the tool's placeholder, which no keyboard has."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
@@ -3085,13 +1766,6 @@
 			"original": "key ~= \"\"",
 			"replacement": "true",
 			"reason": "When key is empty, returning it gives the same empty string as the final return."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
-			"source": "if key ~= \"\" then return key end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty key returns the same empty string either way; differs only for a key named after the tool's placeholder."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/menu/utils.lua",
@@ -3146,27 +1820,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "if _webview == webview then _webview = nil end",
-			"original": "_webview == webview",
-			"replacement": "false",
-			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "if _webview == webview then _webview = nil end",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "if _webview == webview then _webview = nil end",
-			"original": "_webview = nil",
-			"replacement": "do end",
-			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
 			"source": "if _usercontent == bridge then _usercontent = nil end",
 			"original": "_usercontent == bridge",
 			"replacement": "true",
@@ -3190,13 +1843,6 @@
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
 			"source": "if _usercontent == bridge then _usercontent = nil end",
 			"original": "_usercontent = nil",
-			"replacement": "do end",
-			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "_webview = nil",
-			"original": "_webview = nil",
 			"replacement": "do end",
 			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
 		},
@@ -3229,20 +1875,6 @@
 			"original": "_usercontent = session.usercontent",
 			"replacement": "do end",
 			"reason": "_webview and _usercontent are module locals that are only compared in order to reset them; nothing else reads them."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "session.retired = true",
-			"original": "session.retired = true",
-			"replacement": "do end",
-			"reason": "retired is only set once the window handle has been dropped, and every reader also checks that handle."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "session.retired = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "retired is only set once the window handle has been dropped, and every reader also checks that handle."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
@@ -3289,32 +1921,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "or _session_serial ~= replacement_serial) then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A session can only be admitted by raising the serial, so an active session without a new serial cannot exist after the replacement closed."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "or _session_serial ~= replacement_serial) then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A session can only be admitted by raising the serial, so an active session without a new serial cannot exist after the replacement closed."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
 			"source": "providers = { packet = { unavailable = true } },",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The placeholder is replaced by the capture result before any page reads it; closing it ignores the packet."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "if _active_session ~= session or session.retired or session.closing or not session.webview then return end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A stale or retired session has no window handle left, and the last clause of the same test already refuses it."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
@@ -3339,13 +1949,6 @@
 			"replacement": "and",
 			"occurrence": 6,
 			"reason": "A stale or retired session has no window handle left, and the last clause of the same test already refuses it."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "or session.webview ~= target) then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A replaced session loses its window handle at the same time, so both clauses are always true together."
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
@@ -3440,14 +2043,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
-			"source": "if presentation_live then",
-			"original": "presentation_live",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "The check just above proved show_webview is still the captured presentation owner, so both calls are the same function."
-		},
-		{
-			"file": "{ergoptia.macos}/shortcuts/ui/action_picker/init.lua",
 			"source": "if not webview then",
 			"original": "not webview",
 			"replacement": "false",
@@ -3473,27 +2068,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the counter is only compared for equality with a captured copy, so its origin is unobservable"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if not masks or masks.right_option == 0 then return false end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a zero right Option mask fails the final bit test too, and a mask of 1 behaves the same here"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if (type(e) ~= \"userdata\" and type(e) ~= \"table\") or type(e.getFlags) ~= \"function\" then return false end",
-			"original": "(type(e) ~= \"userdata\" and type(e) ~= \"table\") or type(e.getFlags) ~= \"function\"",
-			"replacement": "false",
-			"reason": "indexing getFlags on anything else raises or yields no function, and the pcall below answers false alike"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if (type(e) ~= \"userdata\" and type(e) ~= \"table\") or type(e.getFlags) ~= \"function\" then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "indexing getFlags on anything else raises or yields no function, and the pcall below answers false alike"
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
@@ -3629,13 +2203,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "kl = nil",
-			"original": "kl = nil",
-			"replacement": "do end",
-			"reason": "a require error message has no resync_context, so keeping it skips the refresh the same way"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "if _paused_owner_steps == resumed_ledger then _paused_owner_steps = nil end",
 			"original": "_paused_owner_steps == resumed_ledger",
 			"replacement": "true",
@@ -3643,54 +2210,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_admission_fence == token then _pause_admission_fence = nil end",
-			"original": "_pause_admission_fence == token",
-			"replacement": "true",
-			"reason": "only the current fence token is ever released, so clearing unconditionally is the same"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_transition ~= transaction then return end",
-			"original": "_pause_transition ~= transaction",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "the owned transaction cannot change between the caller's check and this one"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "_pause_admission_fence = transaction.admission_fence",
-			"original": "_pause_admission_fence = transaction.admission_fence",
-			"replacement": "do end",
-			"reason": "the transaction carries the fence already published as _pause_admission_fence"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "local queued_repause_debt = queued == true and _is_paused == true",
-			"original": "and",
-			"replacement": "or",
-			"reason": "when queued equals the settled state the extra request is a no-op; otherwise it is made anyway"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "and _resume_rollback_debt_steps ~= nil",
-			"original": "and",
-			"replacement": "or",
-			"reason": "when queued equals the settled state the extra request is a no-op; otherwise it is made anyway"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "and #_resume_rollback_debt_steps > 0",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "a resume debt list is nil or holds at least one entry, never an empty table"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_transition ~= transaction then return end",
-			"original": "_pause_transition ~= transaction",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "the owned transaction cannot change between the caller's check and this one"
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
@@ -3706,14 +2229,6 @@
 			"original": "_pause_transition ~= transaction",
 			"replacement": "false",
 			"occurrence": 3,
-			"reason": "the owned transaction cannot change between the caller's check and this one"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_transition ~= transaction then return end",
-			"original": "_pause_transition ~= transaction",
-			"replacement": "false",
-			"occurrence": 4,
 			"reason": "the owned transaction cannot change between the caller's check and this one"
 		},
 		{
@@ -3734,38 +2249,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_transition ~= transaction then return end",
-			"original": "_pause_transition ~= transaction",
-			"replacement": "false",
-			"occurrence": 7,
-			"reason": "only the one-shot timer of this transaction calls it, and nothing else completes it before"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if callback_fired then return end",
-			"original": "callback_fired",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "a second answer is stopped by the identity and rollback stage checks of settle"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "callback_fired = true",
-			"original": "callback_fired = true",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "a second answer is stopped by the identity and rollback stage checks of settle"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "callback_fired = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "a second answer is stopped by the identity and rollback stage checks of settle"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "target_paused = target_paused == true",
 			"original": "target_paused = target_paused == true",
 			"replacement": "do end",
@@ -3781,13 +2264,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if target_paused and input_drained ~= true and _pause_admission_fence ~= nil then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "input_drained is true only inside the drain callback, where no fence is published yet"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "admission_fence = _pause_admission_fence",
 			"original": "admission_fence = _pause_admission_fence",
 			"replacement": "do end",
@@ -3800,22 +2276,6 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 2,
-			"reason": "a refused transition leaves the state unchanged, so its record is never complete"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "finish_physical_pause(physical_ticket, false)",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "a refused transition leaves the state unchanged, so its record is never complete"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "finish_physical_pause(physical_ticket, false)",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 4,
 			"reason": "a refused transition leaves the state unchanged, so its record is never complete"
 		},
 		{
@@ -3974,47 +2434,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if _pause_admission_fence ~= nil and _pause_admission_fence ~= admission_fence then",
-			"original": "_pause_admission_fence ~= nil and _pause_admission_fence ~= admission_fence",
-			"replacement": "false",
-			"reason": "unreachable: a second fence cannot be acquired while one is published"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "finish_physical_pause(physical_ticket, false)",
-			"original": "finish_physical_pause(physical_ticket, false)",
-			"replacement": "do end",
-			"occurrence": 6,
-			"reason": "unreachable: a second fence cannot be acquired while one is published"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "finish_physical_pause(physical_ticket, false)",
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 6,
-			"reason": "unreachable: a second fence cannot be acquired while one is published"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "report_pause_transition_failure(true,",
-			"original": "report_pause_transition_failure(true,\n\t\t\t\t\"synthetic input admission fence ownership changed before pause\")",
-			"replacement": "do end",
-			"reason": "unreachable: a second fence cannot be acquired while one is published"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "report_pause_transition_failure(true,",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 4,
-			"reason": "unreachable: a second fence cannot be acquired while one is published"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "\"synthetic input admission fence ownership changed before pause\")",
-			"original": "\"synthetic input admission fence ownership changed before pause\"",
-			"replacement": "\"\"",
 			"reason": "unreachable: a second fence cannot be acquired while one is published"
 		},
 		{
@@ -4055,37 +2478,6 @@
 			"replacement": "true",
 			"occurrence": 9,
 			"reason": "a refused transition leaves the state unchanged, so its record is never complete"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if target_paused then",
-			"original": "target_paused",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "the fence was already published before the commit, and a resume release leaves it nil"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "if target_paused then",
-			"original": "target_paused",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "the fence was already published before the commit, and a resume release leaves it nil"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "_pause_admission_fence = admission_fence",
-			"original": "_pause_admission_fence = admission_fence",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "the fence was already published before the commit, and a resume release leaves it nil"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "admission_fence = target_paused and admission_fence or _pause_admission_fence,",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a drained pause holds the published fence in both operands, and a resume never reads the field"
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
@@ -4233,26 +2625,10 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "_paused_owner_steps = _paused_owner_steps or {}",
-			"original": "_paused_owner_steps = _paused_owner_steps or {}",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "a settled pause always holds its owner ledger table, so the fallback assignment leaves the same value"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "if _dynamic_pause_owners[owner_name] == owner then",
 			"original": "_dynamic_pause_owners[owner_name] == owner",
 			"replacement": "true",
 			"reason": "nothing can replace a registered owner while its pause and inverse run, so the identity check is always true there"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "_paused_owner_steps = _paused_owner_steps or {}",
-			"original": "_paused_owner_steps = _paused_owner_steps or {}",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "a settled pause always holds its owner ledger table, so the fallback assignment leaves the same value"
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
@@ -4295,13 +2671,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/script_control.lua",
-			"source": "return ok == true and handled == true",
-			"original": "and",
-			"replacement": "or",
-			"reason": "the dispatch of the pause toggle answers true unless it raises, so \"and\" and \"or\" of the two results agree on every reachable outcome"
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/script_control.lua",
 			"source": "if ticket == nil then return original_stop() end",
 			"original": "ticket == nil",
 			"replacement": "false",
@@ -4314,6 +2683,70 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "the observer marks a receipt complete only for pause or resume sources, so a stop committed flag is never read"
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_configuration_generation = _configuration_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "Loading replaces the action tables, which every guard compares by identity; this step of the counter is then unread."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_delivery_enabled = false",
+			"original": "_delivery_enabled = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Delivery is already false on this line, or the stop called next clears it before anything runs."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_delivery_enabled = false",
+			"original": "_delivery_enabled = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Delivery is already false on this line, or the stop called next clears it before anything runs."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_delivery_enabled = false",
+			"original": "_delivery_enabled = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Delivery is already false on this line, or the stop called next clears it before anything runs."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_delivery_enabled = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The stop called next on this path clears delivery again before any callback or port can run."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "invalidate_lifecycle()",
+			"original": "invalidate_lifecycle()",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The pause calls stop on the next lines, which invalidates the lifecycle itself before any port runs."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "_start_attempt = nil",
+			"original": "_start_attempt = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The pause calls stop on the next lines, which clears the start attempt before any port runs."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/keyboard_shortcuts.lua",
+			"source": "if not raw or decode_error or type(decoded) ~= \"table\" or type(decoded.keys) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "An unread catalogue is also refused by the decode error the codec answers for an empty text."
 		}
 	]
 }
