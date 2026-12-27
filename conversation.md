@@ -3283,3 +3283,15 @@ Say when they land.
 | With `script.prepared_reload` | 30 | 110 ms | 141 ms | 1 |
 
 A first series of 30 plain reloads stopped after 12, on its deadline: one reload took 11.8 s. A `verify-change` was running at the same moment and loaded the PC. The full Windows suite is running now, and `hotstrings-shortcuts` and `keymap-gestures` run after it.
+## 27 December, 19:55 · mutation tap-hold → local
+
+- **Branch** `mutation/tap-hold-dev` (new name: `mutation/tap-hold-end` cannot take a rebase without a force), **`bd2c0c6330992f512ad50f68524e25e9a0ccf8a2`**, 40 commits on `mutation/keyboard-linux-after-end` `7b66320ee5`, so it lands after it. `verify-change --range=origin/dev..HEAD` green, pushed through the hook.
+- **What it holds:** the 40 commits of `mutation/tap-hold-end` (`cb2e1c3b16`) **except `a5e9b4906b`**, as asked. Without it, the product-name ratchet is red on `test_writer_file_text.lua` (a literal « Ergoptia »). `a5e9b4906b` only changes that test line; it does not touch the slow roll. The slow-roll commit that types letters twice when used alone is `8b9662ec67`. So the last commit `bd2c0c6330` makes the same 2-line test change again under its own message. **Please confirm that SHA was the one meant**; if it was not, `bd2c0c6330` simply stands in for it. `8b9662ec67` and `07a5326b53` are both in, one after the other. Resolved: the home-row case count of `test_corpus_home_row.ahk` is 78 cases with dev's 16 settings; `TODO.md` keeps dev's item 6.
+- **Score:** not finished. No official run of the lot yet, and none was made here. Quick loops of the earlier container: 3 open in `macos/engine/home_row_waiting.lua` (line 224, bug 1 of the page); `deployed_tap.lua`, `home_row_keys.lua`, `keyboards_apart.lua` (macOS) not measured. Then a full run with `--check-equivalents` is still due.
+- **Bugs fixed in shipped code:**
+  - Linux: an inline tap-hold file was stamped as migrated with an earlier build's delay still in it (`d17cd0a556`).
+  - Linux: a layer key did not repeat when another keyboard held the same key (`a5a404a107`).
+  - macOS: two home-row letters of one hand rolled slowly lost the first (`8b9662ec67`), and no longer type twice (`07a5326b53`). 18 shared corpus cases pass on all three systems.
+- **Still open (page, « Bugs seen, not fixed »):** 4 macOS home-row bugs in the Karabiner model (a modifier left on, by two paths; a late letter; a slow roll taken for a shortcut). The table of the macOS differences is for the maintainer to decide.
+- **To try on a real Mac:** a slow roll with one hand (for example `s` then `d`, each held past the delay), with no letter lost or doubled and no modifier left on.
+- **Order:** after `mutation/keyboard-linux-after-end`.
