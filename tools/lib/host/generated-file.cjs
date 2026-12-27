@@ -35,4 +35,13 @@ function writeOrCheck({ output, script, render }) {
 	fs.writeFileSync(file, text);
 }
 
-module.exports = Object.freeze({ writeOrCheck });
+/**
+ * Whether two JSON texts say the same, in the same order: the formatter puts a
+ * short list on one line, a generator puts each item on its own.
+ * @param {string} a A text.
+ * @param {string} b The other.
+ * @returns {boolean} Whether they do.
+ */
+const isSameJson = (a, b) => JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b));
+
+module.exports = Object.freeze({ isSameJson, writeOrCheck });

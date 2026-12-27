@@ -129,11 +129,13 @@ _PXD_Days(Home) {
 Test("Document edges: a read covers the counted days (document-edge-days)", PrefetchHome_Run.Bind(_PXD_Days))
 
 ; Each label is what its key types: asked the other way round, Windows names the key.
-; The number pad types what another key does, and is left out.
+; The number pad types what another key does, and is left out: its star has a code
+; of its own, before the others.
 _PXD_Labels(Home) {
+	static NUMPAD_STAR := 55
 	Layout := KS_ResolveKeyboardLayout(), Told := 0
 	for Code, Label in KLPF_SystemKeycodeLayout() {
-		if Code >= 71 && Code <= 83
+		if Code = NUMPAD_STAR || (Code >= 71 && Code <= 83)
 			continue
 		Key := DllCall("VkKeyScanExW", "UShort", Ord(Label), "Ptr", Layout, "Short")
 		if Key = -1

@@ -326,17 +326,22 @@ global GAME_KEYS_RELEASE_EXCLUDED := Map(0x0E, true, 0x0F, true, 0x1C, true, 0x1
 
 /**
  * The send primitive: SendEvent, or the recorder a test harness installs in
- * _SendHook (as the number row and the hotstring engine use it).
+ * _SendHook (as the number row and the hotstring engine use it). It is timed as
+ * _RemapEmit is: held keys had no segment, and a send that Windows held for 4 s
+ * was reported as a call the profiler does not see (held-send-segment).
  * @param {String} Keys The SendEvent argument.
  */
 _GameKeys_Send(Keys) {
 	global _SendHook
+	Started := IsSet(HotPath_Now) ? HotPath_Now() : 0
 	if IsSet(_SendHook) && _SendHook {
 		Hook := _SendHook
 		Hook.Call("SendEvent", Keys)
-		return
+	} else {
+		SendEvent(Keys)
 	}
-	SendEvent(Keys)
+	if Started
+		HotPath_LogIfSlow("GameKeys.Send", Started)
 }
 
 /**
