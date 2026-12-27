@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-**Last SHA whose tests are all green (pushed, hook passed): `285ffd3e7c24c25186c598f22739f2a8e66bd63e`.** Every later push of the branch passed the same hook.
+**Last pushed SHA the hook accepted: `886384550e8e5528fe1de874c666993867dcc10c`.** One Windows test was red there under Wine, `test_duration_transaction.ahk`; it is red on ff096b65e4 too, and dev corrects it (57f8b571a6). 244 Windows test files were left to the Windows CI.
 
 Corrections of the shipped code, each in its own commit with a test seen red first (`git log --grep='^fix(keyboard)' ff096b65e4..`):
 
@@ -19,16 +19,30 @@ Corrections of the shipped code, each in its own commit with a test seen red fir
 9. end a regeneration whose lease token raises
 10. recover a lease lost while a new layout settles
 
-State on 27 December, 02:52 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 06:28 (Paris). Branch `mutation/keyboard-macos-engine-tests`.
+
+### Official measurement, equivalents judged too, on 886384550e
+
+- The eleven other files: 100.00 %, 1621 mutants, {"killed": 1598, "equivalent": 20, "timeout": 3}.
+- `init.lua`, shard 8 of 8: {"killed": 1006, "equivalent": 71, "survived": 3}.
+- `init.lua`, shard 7 of 8: {"killed": 994, "equivalent": 86}.
+- `init.lua`, shard 6 of 8: {"killed": 998, "equivalent": 79, "survived": 3}.
+- `init.lua`, shard 5 of 8: {"killed": 988, "equivalent": 88, "survived": 3, "invalid": 1}.
+- `init.lua`, shard 4 of 8: not finished.
+- `init.lua`, shard 3 of 8: not finished.
+- `init.lua`, shard 2 of 8: not finished.
+- `init.lua`, shard 1 of 8: not finished.
+
+Survivors so far: lines 981, 1155, 1189 (twice) and 2563 are equivalents, now in the configuration; line 7486 is dead code, to remove in the last edit of `init.lua`; lines 846, 1191 and 1326 are to study. That last edit throws the verdicts away: the eight shards are judged once more after it.
 
 ### How to resume
 
 ```bash
-npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mutation.json \
-  --file='**/engine/init.lua' --budget=3000 --report=/tmp/engine.json
+node -r <path>/nearest-killers.cjs tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json \
+  --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=5 --report=init-<i>.json
 ```
 
-- `init.lua` holds 9,370 mutants: share it by line range, as below. The tool has no such filter; a preload does it without touching the tool (`node -r <file> tools/mutation/run.cjs ...`): it wraps `LISTERS['.lua']` of `tools/mutation/lanes.cjs` and keeps the mutants whose `line` is in the wanted ranges. Verdicts and cache keys stay the tool's own.
+- `nearest-killers.cjs` stands at the root of the branch `coordination`. It only changes the order of the tests: 20 mutants of shard 8 judged again without it gave 20 times the same verdict. A shard takes 10 to 20 minutes with it, days without it.
 - To go fast, give each writer a copy of the configuration outside the checkout, reduced to the test files that reach its lines.
 - An edit of `init.lua` throws away all its verdicts: correct its bugs together, last.
 - Before each commit, `VERIFY_CHANGE_SCOPE=<file of the changed paths, NUL-separated>` with `node tools/test/test-code-quality-ratchet.cjs` and `node tools/test/test-product-name-literals.cjs`: a `describe` body of more than 80 lines and an export no other file names are refused.
