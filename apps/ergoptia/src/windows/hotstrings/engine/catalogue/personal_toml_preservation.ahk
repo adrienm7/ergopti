@@ -463,13 +463,54 @@ _PersonalTomlRetiredHeaderComment(Text) {
 	return SubStr(LTrim(Tail, " `t"), 1, 1) == "#" ? Tail : ""
 }
 
+/**
+ * What keeps the editor from saving a file, whatever the user changed in it: the
+ * writer is asked for the same file back, so only the file itself can be at fault.
+ * The answer never holds the text of the line, which is the user's.
+ * @param {String} Content The text of the file.
+ * @returns {Integer|Object} 0 when the file can be saved, else { Line }, the number
+ *   of the line to correct, 0 when it is not known.
+ */
+PersonalTomlContentFault(Content) {
+	try {
+		Data := ReadPersonalToml(true, 0, Content)
+		Order := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
+		if !(Order is Array)
+			throw ValueError(Detail)
+		_PersonalTomlPreserveModel(Content, Data, Order)
+	} catch
+		return { Line: _PersonalTomlFaultLine(Content) }
+	return 0
+}
+
+; The number of the first line the TOML reader refuses, 0 when it refuses none.
+_PersonalTomlFaultLine(Content) {
+	Source := _PersonalTomlJoinNames(TOML_LoneReturnsAsLineFeeds(Content), &Origins)
+	Physical := [], Refused := false
+	; A refused document still leaves in Physical the records read before the fault.
+	try TOML_ParseDocument(Source, &Records, &Physical)
+	catch
+		Refused := true
+	Line := 1
+	for Row in Physical {
+		if Row.Kind == "opaque" {
+			Refused := true
+			break
+		}
+		StrReplace(Row.Text, "`n", , , &Breaks)
+		Line += Breaks
+	}
+	return Refused ? Origins[Line] : 0
+}
+
 ; The editor writes the name of a section as « words = "Name" » under
 ; [_meta.sections], a setting of the section goes under [_meta.sections.words]:
 ; the two together are no TOML. The name then moves into the table, where every
 ; driver reads it too. A table that has a name keeps its own.
 ; @param {String} Content The text of the file.
+; @param {Array} Origins - Receives, for each line of the answer, its line in Content.
 ; @returns {String} The same text, its names joined.
-_PersonalTomlJoinNames(Content) {
+_PersonalTomlJoinNames(Content, &Origins := 0) {
 	Lines := StrSplit(Content, "`n"), Names := Map(), Tables := Map(), Named := Map()
 	Zone := ""
 	for Index, Line in Lines {
@@ -483,18 +524,24 @@ _PersonalTomlJoinNames(Content) {
 		else if Tables.Has(Zone) && RegExMatch(Line, "^\s*description\s*=")
 			Named[Zone] := Zone
 	}
-	Removed := Map()
+	Removed := Map(), Joined := Map()
 	for Zone, Table in Tables {
 		if !Names.Has(Table.Name)
 			continue
 		Name := Names[Table.Name]
 		Removed[Name.Index] := Name.Index
-		if !Named.Has(Zone)
+		if !Named.Has(Zone) {
 			Lines[Table.Index] .= "`ndescription = " . Name.Text
+			Joined[Table.Index] := Name.Index
+		}
 	}
-	Kept := []
-	for Index, Line in Lines
-		if !Removed.Has(Index)
-			Kept.Push(Line)
+	Kept := [], Origins := []
+	for Index, Line in Lines {
+		if Removed.Has(Index)
+			continue
+		Kept.Push(Line), Origins.Push(Index)
+		if Joined.Has(Index)
+			Origins.Push(Joined[Index])
+	}
 	return ArrayJoin(Kept, "`n")
 }

@@ -450,8 +450,21 @@ _HsEdWeb_Eval(Js) {
 ; {description, entries: [...]}}}. That shape already matches WritePersonalToml's
 ; input (a keyed sections Map + an order Array), so we forward it directly after
 ; attaching the meta description.
-_HsEdWeb_ShowSaveFailure() {
-	_HsEdWeb_Eval(_HsEdWeb_SaveFailureJs(t("editor.hotstrings.err_write")))
+_HsEdWeb_ShowSaveFailure(Message := unset) {
+	_HsEdWeb_Eval(_HsEdWeb_SaveFailureJs(Message ?? _HsEdWeb_SaveFailureText()))
+}
+
+; Why the save failed. A save must find the file as this window read it, so a file
+; that was damaged then can never be saved from here: trying again is useless.
+_HsEdWeb_SaveFailureText() {
+	global _HsEdWeb_OpeningSource
+	Source := _HsEdWeb_OpeningSource
+	Content := Source is Map ? Source.Get("content", "") : ""
+	Fault := Content == "" ? 0 : PersonalTomlContentFault(Content)
+	if !IsObject(Fault)
+		return t("editor.hotstrings.err_write")
+	return Fault.Line ? StrReplace(t("editor.hotstrings.err_file_line"), "{1}", Fault.Line)
+		: t("editor.hotstrings.err_file_invalid")
 }
 
 ; Builds the script replacing the page's optimistic "Saved" toast with Message.
@@ -467,8 +480,9 @@ _HsEdWeb_SaveFailureJs(Message) {
 _HsEdWeb_ReportSaveFailure() {
 	try LoggerError("HsEditor",
 		"Personal-hotstring durable/live publication failed — the save did not complete.")
-	try _HsEdWeb_ShowSaveFailure()
-	try NotifierSend(t("editor.hotstrings.err_write"),
+	Message := _HsEdWeb_SaveFailureText()
+	try _HsEdWeb_ShowSaveFailure(Message)
+	try NotifierSend(Message,
 		Map("title", t("editor.hotstrings.save_error"), "level", "error"))
 }
 
