@@ -745,6 +745,35 @@
 			"reason": "Tried with a refused decision: the journal itself refuses it on the next line, with the same retirement."
 		},
 		{
+			"file": "{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua",
+			"source": "local decoded, shapes = Codec.decode_with_shapes(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Tried with an absent file, read then written: the text is only decoded, and a bare word without a value decodes to the same empty document."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua",
+			"source": "assert(type(decoded) == \"table\" and type(shapes) == \"table\", \"CapsWord configuration is malformed\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Tried with a broken file and with an absent one: the decoder answers both tables or neither."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/caps_word_auto_off.lua",
+			"source": "if _policy == nil then M.settings() end",
+			"original": "_policy == nil",
+			"replacement": "true",
+			"reason": "The policy and the settings are always kept and forgotten together, so with a policy in place this only makes a copy nobody reads."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combination_engine.lua",
+			"source": "policy_ai_off = AiActions.off()",
+			"original": "policy_ai_off = AiActions.off()",
+			"replacement": "do end",
+			"reason": "Tried with a key already held: no pair may start then, and with every key up follow_ai_switch() has just read the same state, so the variable already holds it.",
+			"occurrence": 3
+		},
+		{
 			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
 			"source": "assert(Features.default_for==original_default and Features.find_entry_by_path==original_find,\"chord declaration getter changed\")",
 			"original": "\"chord declaration getter changed\"",
