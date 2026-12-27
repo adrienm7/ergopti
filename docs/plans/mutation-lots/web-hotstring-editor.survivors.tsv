@@ -1,137 +1,146 @@
 file	line	state	operator	original	replacement
-{lab.ui}/hotstring_editor/script.js	38	survived	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	39	survived	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	42	survived	string	'menu'	''
-{lab.ui}/hotstring_editor/script.js	43	survived	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	44	survived	number	0	1
-{lab.ui}/hotstring_editor/script.js	49	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	38	survived-partial	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	39	survived-partial	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	42	survived-partial	string	'menu'	''
+{lab.ui}/hotstring_editor/script.js	43	survived-partial	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	44	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	49	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	60	survived-partial	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	61	survived-partial	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	62	survived-partial	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	66	survived-partial	string	'Right'	''
+{lab.ui}/hotstring_editor/script.js	68	survived-partial	string	'Down'	''
+{lab.ui}/hotstring_editor/script.js	69	survived-partial	string	'Home'	''
+{lab.ui}/hotstring_editor/script.js	70	survived-partial	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	76	survived-partial	string	'Right'	''
+{lab.ui}/hotstring_editor/script.js	78	survived-partial	string	'Down'	''
+{lab.ui}/hotstring_editor/script.js	80	survived-partial	string	'End'	''
+{lab.ui}/hotstring_editor/script.js	81	survived-partial	string	'Tab'	''
+{lab.ui}/hotstring_editor/script.js	82	survived-partial	string	'BackSpace'	''
+{lab.ui}/hotstring_editor/script.js	83	survived-partial	string	'Delete'	''
+{lab.ui}/hotstring_editor/script.js	84	survived-partial	string	'Escape'	''
 {lab.ui}/hotstring_editor/script.js	143	survived	string	'Enter'	''
 {lab.ui}/hotstring_editor/script.js	157	survived	number	0	1
 {lab.ui}/hotstring_editor/script.js	189	survived	condition	!s || TRIGGER_CHAR === STAR	false
 {lab.ui}/hotstring_editor/script.js	189	survived	logic	||	&&
 {lab.ui}/hotstring_editor/script.js	200	survived	condition	!s	false
 {lab.ui}/hotstring_editor/script.js	210	survived	condition	!s || TRIGGER_CHAR === STAR	false
-{lab.ui}/hotstring_editor/script.js	210	survived-partial	logic	||	&&
-{lab.ui}/hotstring_editor/script.js	275	survived-partial	condition	first	true
+{lab.ui}/hotstring_editor/script.js	210	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	275	survived	condition	first	true
 {lab.ui}/hotstring_editor/script.js	364	survived	condition	field	true
 {lab.ui}/hotstring_editor/script.js	365	survived	statement	field.classList.remove('field-error')	void 0
 {lab.ui}/hotstring_editor/script.js	369	survived	condition	err && msg	true
 {lab.ui}/hotstring_editor/script.js	369	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	378	survived-partial	condition	field	true
-{lab.ui}/hotstring_editor/script.js	379	survived-partial	condition	err	true
-{lab.ui}/hotstring_editor/script.js	444	survived-partial	condition	mb	true
-{lab.ui}/hotstring_editor/script.js	449	survived-partial	condition	b	true
-{lab.ui}/hotstring_editor/script.js	500	survived-partial	condition	!text	false
-{lab.ui}/hotstring_editor/script.js	512	survived-partial	condition	n.nodeType === 3	false
-{lab.ui}/hotstring_editor/script.js	512	survived-partial	number	3	4
-{lab.ui}/hotstring_editor/script.js	535	survived	condition	part	true
-{lab.ui}/hotstring_editor/script.js	537	survived	condition	nodes.length > 0	true
-{lab.ui}/hotstring_editor/script.js	537	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	537	survived-partial	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	543	survived	condition	m.index > last	true
+{lab.ui}/hotstring_editor/script.js	378	survived	condition	field	true
+{lab.ui}/hotstring_editor/script.js	379	survived	condition	err	true
+{lab.ui}/hotstring_editor/script.js	449	survived	condition	mb	true
+{lab.ui}/hotstring_editor/script.js	455	survived	condition	b	true
+{lab.ui}/hotstring_editor/script.js	506	survived	condition	!text	false
+{lab.ui}/hotstring_editor/script.js	518	survived	condition	n.nodeType === 3	false
+{lab.ui}/hotstring_editor/script.js	518	survived	number	3	4
+{lab.ui}/hotstring_editor/script.js	541	survived	condition	part	true
+{lab.ui}/hotstring_editor/script.js	543	survived	condition	nodes.length > 0	true
 {lab.ui}/hotstring_editor/script.js	543	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	549	survived-partial	condition	last < text.length	true
-{lab.ui}/hotstring_editor/script.js	549	survived-partial	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	561	survived	string	'token-chip'	''
-{lab.ui}/hotstring_editor/script.js	570	survived-partial	condition	n.nodeType === 3	false
-{lab.ui}/hotstring_editor/script.js	570	survived-partial	number	3	4
-{lab.ui}/hotstring_editor/script.js	642	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	644	survived	condition	sel	true
-{lab.ui}/hotstring_editor/script.js	674	survived	condition	sel	true
-{lab.ui}/hotstring_editor/script.js	708	survived	condition	!br.nextSibling	false
-{lab.ui}/hotstring_editor/script.js	708	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
-{lab.ui}/hotstring_editor/script.js	708	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	714	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	725	survived-partial	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	730	survived	condition	_ejecting	false
-{lab.ui}/hotstring_editor/script.js	737	survived	boolean	true	false
-{lab.ui}/hotstring_editor/script.js	740	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	754	survived-partial	number	0	1
-{lab.ui}/hotstring_editor/script.js	775	survived	condition	!sel || !sel.rangeCount	false
-{lab.ui}/hotstring_editor/script.js	775	survived	logic	||	&&
-{lab.ui}/hotstring_editor/script.js	776	survived	statement	hideAc()	void 0
-{lab.ui}/hotstring_editor/script.js	837	survived	condition	!br.nextSibling	true
-{lab.ui}/hotstring_editor/script.js	837	survived	condition	!br.nextSibling	false
-{lab.ui}/hotstring_editor/script.js	837	survived	negation	!	
-{lab.ui}/hotstring_editor/script.js	837	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
-{lab.ui}/hotstring_editor/script.js	837	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	855	survived-partial	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	901	survived	condition	c	true
-{lab.ui}/hotstring_editor/script.js	930	survived	condition	handle	true
-{lab.ui}/hotstring_editor/script.js	982	survived-partial	string	'</kbd>'	''
-{lab.ui}/hotstring_editor/script.js	991	survived-partial	condition	!s	false
-{lab.ui}/hotstring_editor/script.js	998	survived-partial	condition	!s	false
-{lab.ui}/hotstring_editor/script.js	1019	survived	number	0	1
-{lab.ui}/hotstring_editor/script.js	1020	survived	number	0	1
-{lab.ui}/hotstring_editor/script.js	1092	survived	condition	!searchQuery	false
-{lab.ui}/hotstring_editor/script.js	1109	survived	condition	clr	true
-{lab.ui}/hotstring_editor/script.js	1121	survived	number	0	1
-{lab.ui}/hotstring_editor/script.js	1127	survived	condition	inp	true
-{lab.ui}/hotstring_editor/script.js	1130	survived	condition	clr	true
-{lab.ui}/hotstring_editor/script.js	1145	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	1177	survived-partial	arithmetic	++	--
-{lab.ui}/hotstring_editor/script.js	1180	survived-partial	condition	noRes	true
-{lab.ui}/hotstring_editor/script.js	1208	survived-partial	arithmetic	++	--
-{lab.ui}/hotstring_editor/script.js	1234	survived-partial	condition	searching	true
-{lab.ui}/hotstring_editor/script.js	1247	survived	condition	idx.length > now	true
-{lab.ui}/hotstring_editor/script.js	1247	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	1265	survived	condition	noRes	true
-{lab.ui}/hotstring_editor/script.js	1274	survived-partial	condition	narrowed	false
-{lab.ui}/hotstring_editor/script.js	1278	survived-partial	condition	!handle || !card	false
-{lab.ui}/hotstring_editor/script.js	1278	survived-partial	logic	||	&&
-{lab.ui}/hotstring_editor/script.js	1310	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1325	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1333	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1400	survived-partial	condition	raw == null	false
-{lab.ui}/hotstring_editor/script.js	1400	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1401	survived	condition	s === ''	false
-{lab.ui}/hotstring_editor/script.js	1401	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1466	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1485	survived	condition	value.startsWith('a:')	true
-{lab.ui}/hotstring_editor/script.js	1485	survived	string	'a:'	''
-{lab.ui}/hotstring_editor/script.js	1492	survived-partial	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	1504	survived-partial	statement	updateHints()	void 0
-{lab.ui}/hotstring_editor/script.js	1506	survived-partial	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	1529	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
-{lab.ui}/hotstring_editor/script.js	1606	survived	string	'</option>'	''
-{lab.ui}/hotstring_editor/script.js	1609	survived	string	'</option>'	''
-{lab.ui}/hotstring_editor/script.js	1630	survived	condition	a.si !== b.si	false
-{lab.ui}/hotstring_editor/script.js	1630	survived	arithmetic	-	+
-{lab.ui}/hotstring_editor/script.js	1654	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1732	survived	condition	rowIdentityMode	true
-{lab.ui}/hotstring_editor/script.js	1826	survived	statement	updateHints()	void 0
-{lab.ui}/hotstring_editor/script.js	1827	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	1872	survived-partial	condition	pe	true
-{lab.ui}/hotstring_editor/script.js	1943	survived	condition	disabled	true
-{lab.ui}/hotstring_editor/script.js	2014	survived	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	2017	survived	statement	updateCbDescs()	void 0
-{lab.ui}/hotstring_editor/script.js	2136	survived-partial	condition	entry.reason	true
-{lab.ui}/hotstring_editor/script.js	2136	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	2237	survived-partial	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true
-{lab.ui}/hotstring_editor/script.js	2237	survived-partial	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2371	survived	string	'Enter'	''
-{lab.ui}/hotstring_editor/script.js	2407	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2429	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
-{lab.ui}/hotstring_editor/script.js	2429	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2429	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	2435	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2442	survived	condition	node.nodeType === 1 && offset > 0	true
-{lab.ui}/hotstring_editor/script.js	2442	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2442	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2447	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2471	survived	condition	refNode	true
-{lab.ui}/hotstring_editor/script.js	2504	survived	statement	sel.removeAllRanges()	void 0
-{lab.ui}/hotstring_editor/script.js	2578	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2602	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
-{lab.ui}/hotstring_editor/script.js	2602	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2602	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	2608	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2615	survived	condition	node.nodeType === 1 && offset > 0	true
-{lab.ui}/hotstring_editor/script.js	2615	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2615	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2620	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2667	survived	statement	sel.removeAllRanges()	void 0
-{lab.ui}/hotstring_editor/script.js	2681	survived-partial	condition	!pe	false
+{lab.ui}/hotstring_editor/script.js	543	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	549	survived	condition	m.index > last	true
+{lab.ui}/hotstring_editor/script.js	549	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	555	survived	condition	last < text.length	true
+{lab.ui}/hotstring_editor/script.js	555	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	567	survived	string	'token-chip'	''
+{lab.ui}/hotstring_editor/script.js	576	survived	condition	n.nodeType === 3	false
+{lab.ui}/hotstring_editor/script.js	576	survived	number	3	4
+{lab.ui}/hotstring_editor/script.js	648	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	650	survived	condition	sel	true
+{lab.ui}/hotstring_editor/script.js	680	survived	condition	sel	true
+{lab.ui}/hotstring_editor/script.js	714	survived	condition	!br.nextSibling	false
+{lab.ui}/hotstring_editor/script.js	714	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
+{lab.ui}/hotstring_editor/script.js	714	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	720	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	731	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	736	survived	condition	_ejecting	false
+{lab.ui}/hotstring_editor/script.js	743	survived	boolean	true	false
+{lab.ui}/hotstring_editor/script.js	746	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	760	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	781	survived	condition	!sel || !sel.rangeCount	false
+{lab.ui}/hotstring_editor/script.js	781	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	782	survived	statement	hideAc()	void 0
+{lab.ui}/hotstring_editor/script.js	843	survived	condition	!br.nextSibling	false
+{lab.ui}/hotstring_editor/script.js	843	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
+{lab.ui}/hotstring_editor/script.js	843	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	861	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	907	survived	condition	c	true
+{lab.ui}/hotstring_editor/script.js	936	survived	condition	handle	true
+{lab.ui}/hotstring_editor/script.js	988	survived	string	'</kbd>'	''
+{lab.ui}/hotstring_editor/script.js	997	survived	condition	!s	false
+{lab.ui}/hotstring_editor/script.js	1004	survived-partial	condition	!s	false
+{lab.ui}/hotstring_editor/script.js	1025	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	1026	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	1098	survived-partial	condition	!searchQuery	false
+{lab.ui}/hotstring_editor/script.js	1115	survived	condition	clr	true
+{lab.ui}/hotstring_editor/script.js	1127	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	1133	survived	condition	inp	true
+{lab.ui}/hotstring_editor/script.js	1136	survived	condition	clr	true
+{lab.ui}/hotstring_editor/script.js	1151	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	1183	survived-partial	arithmetic	++	--
+{lab.ui}/hotstring_editor/script.js	1186	survived-partial	condition	noRes	true
+{lab.ui}/hotstring_editor/script.js	1214	survived-partial	arithmetic	++	--
+{lab.ui}/hotstring_editor/script.js	1240	survived-partial	condition	searching	true
+{lab.ui}/hotstring_editor/script.js	1253	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	1271	survived	condition	noRes	true
+{lab.ui}/hotstring_editor/script.js	1280	survived	condition	narrowed	false
+{lab.ui}/hotstring_editor/script.js	1284	survived	condition	!handle || !card	false
+{lab.ui}/hotstring_editor/script.js	1284	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	1316	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1331	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1339	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1406	survived	condition	raw == null	false
+{lab.ui}/hotstring_editor/script.js	1406	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1407	survived	condition	s === ''	false
+{lab.ui}/hotstring_editor/script.js	1407	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1472	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1498	survived-partial	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	1510	survived-partial	statement	updateHints()	void 0
+{lab.ui}/hotstring_editor/script.js	1512	survived-partial	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	1535	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
+{lab.ui}/hotstring_editor/script.js	1612	survived	string	'</option>'	''
+{lab.ui}/hotstring_editor/script.js	1615	survived	string	'</option>'	''
+{lab.ui}/hotstring_editor/script.js	1636	survived	condition	a.si !== b.si	false
+{lab.ui}/hotstring_editor/script.js	1636	survived	arithmetic	-	+
+{lab.ui}/hotstring_editor/script.js	1660	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1832	survived	statement	updateHints()	void 0
+{lab.ui}/hotstring_editor/script.js	1833	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	1878	survived-partial	condition	pe	true
+{lab.ui}/hotstring_editor/script.js	1904	survived-partial	condition	!tplEngineCache	true
+{lab.ui}/hotstring_editor/script.js	1910	survived-partial	condition	!tplModelCache	true
+{lab.ui}/hotstring_editor/script.js	1949	survived-partial	condition	disabled	true
+{lab.ui}/hotstring_editor/script.js	2023	survived	statement	updateCbDescs()	void 0
+{lab.ui}/hotstring_editor/script.js	2142	survived-partial	condition	entry.reason	true
+{lab.ui}/hotstring_editor/script.js	2142	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	2243	survived-partial	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true
+{lab.ui}/hotstring_editor/script.js	2243	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2377	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	2413	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2435	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
+{lab.ui}/hotstring_editor/script.js	2435	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2435	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	2441	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2448	survived	condition	node.nodeType === 1 && offset > 0	true
+{lab.ui}/hotstring_editor/script.js	2448	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2448	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2453	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2477	survived	condition	refNode	true
+{lab.ui}/hotstring_editor/script.js	2510	survived	statement	sel.removeAllRanges()	void 0
+{lab.ui}/hotstring_editor/script.js	2584	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2608	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
+{lab.ui}/hotstring_editor/script.js	2608	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2608	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	2614	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2621	survived	condition	node.nodeType === 1 && offset > 0	true
+{lab.ui}/hotstring_editor/script.js	2621	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2621	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2626	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2673	survived	statement	sel.removeAllRanges()	void 0
+{lab.ui}/hotstring_editor/script.js	2687	survived	condition	!pe	false
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	178	survived	number	1	2
@@ -144,6 +153,86 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_trigger_conflicts.js	59	survived	string	''	'mutated'
 {lab.ui}/hotstring_trigger_conflicts.js	136	survived	condition	!typedText.includes(foldTyped(other.trigger, caseSensitive))	false
 {lab.ui}/hotstring_trigger_conflicts.js	147	survived	comparison	>	>=
+{lab.ui}/hotstring_template.js	48	survived-partial	number	1e21	1e+21
+{lab.ui}/hotstring_template.js	114	survived-partial	boolean	true	false
+{lab.ui}/hotstring_template.js	134	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	135	survived-partial	comparison	>	>=
+{lab.ui}/hotstring_template.js	156	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	160	uncovered	comparison	<	<=
+{lab.ui}/hotstring_template.js	160	uncovered	comparison	<	>=
+{lab.ui}/hotstring_template.js	160	uncovered	arithmetic	-	+
+{lab.ui}/hotstring_template.js	160	uncovered	number	1	2
+{lab.ui}/hotstring_template.js	175	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	181	survived-partial	number	1	2
+{lab.ui}/hotstring_template.js	237	survived	comparison	<	<=
+{lab.ui}/hotstring_template.js	282	survived	condition	list[index + 1] === undefined	false
+{lab.ui}/hotstring_template.js	282	survived	arithmetic	+	-
+{lab.ui}/hotstring_template.js	282	survived	number	1	2
+{lab.ui}/hotstring_template.js	293	survived	number	1	2
+{lab.ui}/hotstring_template.js	296	survived	condition	list[index + 2] === undefined	false
+{lab.ui}/hotstring_template.js	296	survived	arithmetic	+	-
+{lab.ui}/hotstring_template.js	296	survived	number	2	3
+{lab.ui}/hotstring_template.js	296	survived	boolean	true	false
+{lab.ui}/hotstring_template.js	322	survived-partial	condition	list[index] === '?'	false
+{lab.ui}/hotstring_template.js	322	survived-partial	string	'?'	''
+{lab.ui}/hotstring_template.js	340	survived-partial	condition	list[index] === undefined	false
+{lab.ui}/hotstring_template.js	341	survived-partial	condition	!node	false
+{lab.ui}/hotstring_template.js	369	survived-partial	condition	after === '?' || after === '+' || after === '*'	false
+{lab.ui}/hotstring_template.js	369	survived-partial	string	'?'	''
+{lab.ui}/hotstring_template.js	369	survived-partial	logic	||	&&
+{lab.ui}/hotstring_template.js	369	survived-partial	string	'+'	''
+{lab.ui}/hotstring_template.js	369	survived-partial	logic	||	&&
+{lab.ui}/hotstring_template.js	369	survived-partial	string	'*'	''
+{lab.ui}/hotstring_template.js	371	survived-partial	string	'rep'	''
+{lab.ui}/hotstring_template.js	389	survived-partial	condition	failed	false
+{lab.ui}/hotstring_template.js	393	survived	condition	failed	false
+{lab.ui}/hotstring_template.js	400	survived-partial	logic	||	&&
+{lab.ui}/hotstring_template.js	503	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	534	survived-partial	string	''	'mutated'
+{lab.ui}/hotstring_template.js	624	survived-partial	condition	text === ''	false
+{lab.ui}/hotstring_template.js	624	survived-partial	string	''	'mutated'
+{lab.ui}/hotstring_template.js	654	survived	comparison	<	<=
+{lab.ui}/hotstring_template.js	687	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	688	survived-partial	condition	rounded === 0	false
+{lab.ui}/hotstring_template.js	689	survived-partial	condition	rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax	false
+{lab.ui}/hotstring_template.js	689	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	689	survived-partial	comparison	<	>=
+{lab.ui}/hotstring_template.js	770	survived-partial	number	1	2
+{lab.ui}/hotstring_template.js	805	survived-partial	comparison	>=	>
+{lab.ui}/hotstring_template.js	805	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	853	survived	string	'/'	''
+{lab.ui}/hotstring_template.js	892	survived-partial	condition	options.length < 1	false
+{lab.ui}/hotstring_template.js	892	uncovered	statement	fail('bad_argument', pos)	void 0
+{lab.ui}/hotstring_template.js	901	survived-partial	comparison	>=	>
+{lab.ui}/hotstring_template.js	901	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	937	survived-partial	condition	kind === 'name'	true
+{lab.ui}/hotstring_template.js	951	survived-partial	condition	limit >= 0	true
+{lab.ui}/hotstring_template.js	951	survived-partial	comparison	>=	>
+{lab.ui}/hotstring_template.js	951	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	952	survived-partial	condition	limit >= 0	true
+{lab.ui}/hotstring_template.js	952	survived-partial	comparison	>=	>
+{lab.ui}/hotstring_template.js	952	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	976	survived-partial	string	'none'	''
+{lab.ui}/hotstring_template.js	992	survived-partial	number	2147483647	2147483648
+{lab.ui}/hotstring_template.js	993	survived-partial	number	2147483647	2147483648
+{lab.ui}/hotstring_template.js	1024	survived-partial	string	'choose'	''
+{lab.ui}/hotstring_template.js	1070	survived-partial	string	'root'	''
+{lab.ui}/hotstring_template.js	1101	survived-partial	number	1	2
+{lab.ui}/hotstring_template.js	1102	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	1111	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	1111	survived-partial	number	0	1
+{lab.ui}/hotstring_template.js	1115	survived-partial	condition	body === ''	false
+{lab.ui}/hotstring_template.js	1115	survived	statement	fail('empty_tag', pos)	void 0
+{lab.ui}/hotstring_template.js	1160	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template.js	1201	survived	comparison	<	<=
+{lab.ui}/hotstring_template.js	1201	survived	number	128	129
+{lab.ui}/hotstring_template.js	1211	survived	number	0	1
+{lab.ui}/hotstring_template.js	1211	survived	number	0	1
+{lab.ui}/hotstring_template.js	1230	survived	condition	first !== ''	true
+{lab.ui}/hotstring_template.js	1279	survived	comparison	>	>=
+{lab.ui}/hotstring_template.js	1379	survived	comparison	>	>=
+{lab.ui}/hotstring_template.js	1532	survived	string	':'	''
+{lab.ui}/hotstring_template.js	1532	survived	string	''	'mutated'
 {lab.ui}/hotstring_template_text.js	59	survived	condition	isUpper(character)	true
 {lab.ui}/hotstring_template_text.js	113	survived	boolean	false	true
 {lab.ui}/hotstring_template_text.js	188	survived	number	1	2
@@ -158,8 +247,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_template_text.js	316	survived	comparison	<	<=
 {lab.ui}/hotstring_template_text.js	316	survived	number	0	1
 {lab.ui}/hotstring_template_text.js	317	survived	number	1	2
-{lab.ui}/hotstring_template_text.js	389	survived	comparison	<	<=
-{lab.ui}/hotstring_template_text.js	392	survived	comparison	<	<=
+{lab.ui}/hotstring_template_text.js	389	survived-partial	comparison	<	<=
+{lab.ui}/hotstring_template_text.js	392	survived-partial	comparison	<	<=
 {lab.ui}/hotstring_template_text.js	429	survived	comparison	>	>=
 {lab.ui}/hotstring_template_text.js	441	survived	comparison	<	<=
 {lab.ui}/hotstring_template_text.js	450	survived	string	''	'mutated'
@@ -207,7 +296,7 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_template_dates.js	30	survived	number	31	32
 {lab.ui}/hotstring_template_dates.js	30	survived	number	31	32
 {lab.ui}/hotstring_template_dates.js	30	survived	number	31	32
-{lab.ui}/hotstring_template_dates.js	30	survived-partial	number	31	32
+{lab.ui}/hotstring_template_dates.js	30	survived	number	31	32
 {lab.ui}/hotstring_template_dates.js	129	survived	arithmetic	*	/
 {lab.ui}/hotstring_template_dates.js	181	survived	number	1	2
 {lab.ui}/hotstring_template_dates.js	183	survived	comparison	<	<=
@@ -237,89 +326,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_template_transform.js	48	survived	string	'}'	''
 {lab.ui}/hotstring_template_transform.js	52	survived	comparison	<	<=
 {lab.ui}/hotstring_template_transform.js	52	survived	number	0	1
-{lab.ui}/hotstring_template_transform.js	82	survived	condition	filter.select	true
 {lab.ui}/hotstring_template_transform.js	82	survived	number	1	2
 {lab.ui}/hotstring_editor/list_keys.js	95	survived	arithmetic	-	+
 {lab.ui}/hotstring_editor/clipboard_prefill.js	105	survived	logic	||	&&
 {lab.ui}/hotstring_editor/clipboard_prefill.js	110	survived	boolean	false	true
-{lab.ui}/hotstring_template.js	48	survived	number	1e21	1e+21
-{lab.ui}/hotstring_template.js	114	survived	boolean	true	false
-{lab.ui}/hotstring_template.js	134	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	135	survived	comparison	>	>=
-{lab.ui}/hotstring_template.js	156	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	160	uncovered	comparison	<	<=
-{lab.ui}/hotstring_template.js	160	uncovered	comparison	<	>=
-{lab.ui}/hotstring_template.js	160	uncovered	arithmetic	-	+
-{lab.ui}/hotstring_template.js	160	uncovered	number	1	2
-{lab.ui}/hotstring_template.js	175	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	181	survived	number	1	2
-{lab.ui}/hotstring_template.js	237	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	282	survived	condition	list[index + 1] === undefined	false
-{lab.ui}/hotstring_template.js	282	survived	arithmetic	+	-
-{lab.ui}/hotstring_template.js	282	survived	number	1	2
-{lab.ui}/hotstring_template.js	293	survived	number	1	2
-{lab.ui}/hotstring_template.js	296	survived	condition	list[index + 2] === undefined	false
-{lab.ui}/hotstring_template.js	296	survived	arithmetic	+	-
-{lab.ui}/hotstring_template.js	296	survived	number	2	3
-{lab.ui}/hotstring_template.js	296	survived	boolean	true	false
-{lab.ui}/hotstring_template.js	322	survived	condition	list[index] === '?'	false
-{lab.ui}/hotstring_template.js	322	survived	string	'?'	''
-{lab.ui}/hotstring_template.js	340	survived	condition	list[index] === undefined	false
-{lab.ui}/hotstring_template.js	341	survived	condition	!node	false
-{lab.ui}/hotstring_template.js	369	survived	condition	after === '?' || after === '+' || after === '*'	false
-{lab.ui}/hotstring_template.js	369	survived	string	'?'	''
-{lab.ui}/hotstring_template.js	369	survived	logic	||	&&
-{lab.ui}/hotstring_template.js	369	survived	string	'+'	''
-{lab.ui}/hotstring_template.js	369	survived	logic	||	&&
-{lab.ui}/hotstring_template.js	369	survived	string	'*'	''
-{lab.ui}/hotstring_template.js	371	survived	string	'rep'	''
-{lab.ui}/hotstring_template.js	389	survived	condition	failed	false
-{lab.ui}/hotstring_template.js	393	survived	condition	failed	false
-{lab.ui}/hotstring_template.js	400	survived	logic	||	&&
-{lab.ui}/hotstring_template.js	503	survived	number	0	1
-{lab.ui}/hotstring_template.js	534	survived	string	''	'mutated'
-{lab.ui}/hotstring_template.js	624	survived	condition	text === ''	false
-{lab.ui}/hotstring_template.js	624	survived	string	''	'mutated'
-{lab.ui}/hotstring_template.js	654	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	687	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	688	survived	condition	rounded === 0	false
-{lab.ui}/hotstring_template.js	689	survived	condition	rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax	false
-{lab.ui}/hotstring_template.js	689	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	689	survived	comparison	<	>=
-{lab.ui}/hotstring_template.js	770	survived	number	1	2
-{lab.ui}/hotstring_template.js	805	survived	comparison	>=	>
-{lab.ui}/hotstring_template.js	805	survived	number	0	1
-{lab.ui}/hotstring_template.js	853	survived	string	'/'	''
-{lab.ui}/hotstring_template.js	892	survived	condition	options.length < 1	false
-{lab.ui}/hotstring_template.js	892	uncovered	statement	fail('bad_argument', pos)	void 0
-{lab.ui}/hotstring_template.js	901	survived	comparison	>=	>
-{lab.ui}/hotstring_template.js	901	survived	number	0	1
-{lab.ui}/hotstring_template.js	937	survived	condition	kind === 'name'	true
-{lab.ui}/hotstring_template.js	951	survived	condition	limit >= 0	true
-{lab.ui}/hotstring_template.js	951	survived	comparison	>=	>
-{lab.ui}/hotstring_template.js	951	survived	number	0	1
-{lab.ui}/hotstring_template.js	952	survived	condition	limit >= 0	true
-{lab.ui}/hotstring_template.js	952	survived	comparison	>=	>
-{lab.ui}/hotstring_template.js	952	survived	number	0	1
-{lab.ui}/hotstring_template.js	976	survived	string	'none'	''
-{lab.ui}/hotstring_template.js	992	survived	number	2147483647	2147483648
-{lab.ui}/hotstring_template.js	993	survived	number	2147483647	2147483648
-{lab.ui}/hotstring_template.js	1024	survived	string	'choose'	''
-{lab.ui}/hotstring_template.js	1070	survived	string	'root'	''
-{lab.ui}/hotstring_template.js	1101	survived	number	1	2
-{lab.ui}/hotstring_template.js	1102	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	1111	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	1111	survived	number	0	1
-{lab.ui}/hotstring_template.js	1115	survived	condition	body === ''	false
-{lab.ui}/hotstring_template.js	1115	survived	statement	fail('empty_tag', pos)	void 0
-{lab.ui}/hotstring_template.js	1160	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	1201	survived	comparison	<	<=
-{lab.ui}/hotstring_template.js	1201	survived	number	128	129
-{lab.ui}/hotstring_template.js	1211	survived	number	0	1
-{lab.ui}/hotstring_template.js	1211	survived	number	0	1
-{lab.ui}/hotstring_template.js	1230	survived	condition	first !== ''	true
-{lab.ui}/hotstring_template.js	1279	survived	comparison	>	>=
-{lab.ui}/hotstring_template.js	1379	survived	comparison	>	>=
-{lab.ui}/hotstring_template.js	1532	survived	string	':'	''
-{lab.ui}/hotstring_template.js	1532	survived	string	''	'mutated'
 {lab.ui}/hotstring_editor/space_marks.js	74	survived	return	c	undefined

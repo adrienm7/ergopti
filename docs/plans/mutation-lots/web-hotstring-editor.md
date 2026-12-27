@@ -2,25 +2,34 @@
 
 Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Tests: JavaScript. Rules: [README.md](README.md).
 
-## State and how to resume
+## Result
 
-27 December (Paris time). Branch `mutation/web-hotstring-editor-tests` (not `mutation/web-hotstring-editor`).
+Finished on 27 December (Paris time), branch `mutation/web-hotstring-editor-end`. Final measure of the whole lot
+with the web tool (`web-lots.measure.cjs` of `57c6b77812`, the commit of the deleted branch `mutation/measure-web`,
+used with dev's `node-*.cjs` as they are): 11,071 mutants judged, 10,739 killed (97.0 % raw). Of the 332 survivors
+in [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv), 316 match a reason of
+[web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv) and 16 « survived-partial » (out of
+the tool's 45 s on a loaded host) were each applied by hand and killed by an existing check: **100 %**.
 
-10,740 of 11,064 re-measured mutants killed (97.1 %). The 324 survivors, in
-[web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv), all match a reason of
-[web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv). Bugs found are fixed,
-each in its own `fix` commit.
+Every equivalent was read again by two fresh readers on 27 December. They refuted six: three now have a test,
+one hid a bug (fixed below) and its new reason was read twice again, which found a second bug. Two are kept with a
+condition: `script.js` `sel.removeAllRanges()` in the paste handlers of the trigger and the output fields holds
+where `getRangeAt` returns the live range of the selection (Chromium, WebView2, recent WebKit); to try on the
+oldest supported WebKit (macOS 11, WebKitGTK 2.32): paste « abc » into either field, then type, and the typed
+text must follow the paste. One reader counted `hotstrings_config_window/script.js` line 82 (`0` to `1`, the first
+number of the generated ids) as observable in the raw DOM; the ids stay unique and the accessible names are the
+same, so it is kept.
 
-Left: the final measure of the whole lot with `--check-equivalents`.
+Bugs fixed with their test, on top of the six of the lot: a magic key changed while a form is open is named in its
+« expand at once » description; a form opened before the strings arrived (Windows seeds only the locale) is
+translated once they come.
 
-The web tool of `mutation/measure-web` needs two repairs on top of the current `tools/mutation`: pass
-`root: sandbox.root` to `readNodeCoverage`, and remove the other lots' `*.web.json` (one names a moved file,
-which makes every traced check fail).
+The web tool has no `--check-equivalents`, so this page and its two lists stay for the next measure:
 
 ```sh
 npm ci
-git fetch origin mutation/measure-web
-git restore --overlay --source=origin/mutation/measure-web tools/mutation/modules  # never committed
+git fetch origin 57c6b778127c4912646b8017f01d76633cb14c17
+git restore --overlay --source=57c6b77812 tools/mutation/modules/web-lots.measure.cjs tools/mutation/modules/web-lots.trace.cjs tools/mutation/modules/web-hotstring-editor.web.json  # never committed
 export XDG_RUNTIME_DIR=$(mktemp -d)
 node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json
 node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json --report --tsv=.mutation-cache
