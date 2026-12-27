@@ -431,8 +431,6 @@ effort S, M or L).
 
 ### 1. The base
 
-- [ ] **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
-      settings and keys translated by the input method, which also serves imported layouts. (Android; L)
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
       keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
       a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)

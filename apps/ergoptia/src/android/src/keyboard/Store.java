@@ -199,6 +199,19 @@ final class Store {
 		return layout(c, prefs(c).getString("layout", LAYOUT));
 	}
 
+	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
+	static boolean has(Context c, String id) {
+		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
+		try {
+			c.getAssets()
+				.open("layouts/" + id + ".json")
+				.close();
+			return true;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	static Layout layout(Context c, String id) {
 		try {
 			Layout l = Layout.parse(

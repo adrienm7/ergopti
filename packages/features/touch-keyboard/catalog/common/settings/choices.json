@@ -343,5 +343,15 @@
 			"id": "none",
 			"name": "Aucune touche"
 		}
+	],
+	"physicalShortcuts": [
+		{
+			"id": "place",
+			"name": "Touche d’origine"
+		},
+		{
+			"id": "layout",
+			"name": "Selon la disposition"
+		}
 	]
 }

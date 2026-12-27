@@ -38,15 +38,34 @@ final class Dialogues {
 		return l;
 	}
 
+	interface Chosen {
+		/** @param layout Its identity, or null for the button beside the list. */
+		void chosen(String layout);
+	}
+
+	/** The list for the layout of the screen. */
 	void layouts(final Act then) {
+		layouts(
+			ui,
+			null,
+			new Chosen() {
+				public void chosen(String layout) {
+					Store.choose(ui.a, layout);
+					then.run();
+				}
+			}
+		);
+	}
+
+	/** The list, for whoever asks; `none` names the button that chooses no layout, when there is one. */
+	static void layouts(Ui ui, String none, final Chosen then) {
 		final AlertDialog[] d = new AlertDialog[1];
 		Chooser v = new Chooser(
 			ui.a,
 			new Chooser.Host() {
 				public void chosen(String id) {
-					Store.choose(ui.a, id);
 					d[0].dismiss();
-					then.run();
+					then.chosen(id);
 				}
 
 				public void close() {
@@ -59,12 +78,20 @@ final class Dialogues {
 			ui.a.getResources().getDisplayMetrics().widthPixels,
 			false
 		);
-		d[0] = new AlertDialog.Builder(ui.a)
+		AlertDialog.Builder b = new AlertDialog.Builder(ui.a)
 			.setTitle("Dispositions")
 			.setMessage("Mesures du Comparateur : dix doigts sur un clavier d’ordinateur.")
 			.setView(v)
-			.setNegativeButton("Fermer", null)
-			.create();
+			.setNegativeButton("Fermer", null);
+		if (none != null) b.setNeutralButton(
+			none,
+			new DialogInterface.OnClickListener() {
+				public void onClick(DialogInterface x, int w) {
+					then.chosen(null);
+				}
+			}
+		);
+		d[0] = b.create();
 		d[0].show();
 	}
 
