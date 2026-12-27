@@ -227,6 +227,8 @@ final class KeyboardView extends View {
 	static final int KEYBOARDS_TOOL = 11,
 		HIDE_TOOL = 12;
 	boolean signs;
+	/** Whether nothing moves by itself: the star keeps still. */
+	boolean calm;
 	/** The bar without the keys, for who types on a physical keyboard; and the button that brings the keys back. */
 	boolean alone;
 	private final RectF keysBox = new RectF();
@@ -1510,7 +1512,7 @@ final class KeyboardView extends View {
 			}
 			p.clearShadowLayer();
 			if (how.equals("shift_edge")) outline(c, r, color);
-			if ((live || risen < 1) && !glowing && now - touched < GLOW_REST_MS) {
+			if ((live || risen < 1) && !calm && !glowing && now - touched < GLOW_REST_MS) {
 				glowing = true;
 				hand.postDelayed(glow, GLOW_STEP_MS);
 			}

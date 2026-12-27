@@ -474,7 +474,6 @@ its removal, and every correction below except accents between two real words, t
 
 - [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape: done on Android. (HeliBoard,
       Unexpected Keyboard; iOS; S)
-- [ ] **Low.** A mode that turns off effects and prediction when the battery is low. (AnySoftKeyboard; Android; S)
 
 ## CI acceptance
 

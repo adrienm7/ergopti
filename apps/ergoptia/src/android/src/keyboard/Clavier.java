@@ -74,6 +74,9 @@ public class Clavier
 	private Lecture lecture;
 	private Predictor words;
 	private Names.Reader named;
+	private Sparing battery;
+	/** Whether the battery is low, and the user wants less work then. */
+	private boolean sparing;
 	private String notice = "";
 
 	@Override
@@ -95,6 +98,7 @@ public class Clavier
 			}
 		};
 		reread();
+		battery = new Sparing(this);
 		named = new Names.Reader(this);
 		named.refresh(false);
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
@@ -215,6 +219,8 @@ public class Clavier
 	private boolean late;
 
 	private void refresh() {
+		sparing = battery.now();
+		view.calm = sparing;
 		load();
 		hands();
 		view.requestLayout();
@@ -511,7 +517,7 @@ public class Clavier
 		} finally {
 			showing = false;
 		}
-		fond.live(true);
+		fond.live(!sparing);
 		named.refresh(false);
 		captures.start();
 		if (micro > 0 && checkSelfPermission(Dictee.PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -1275,7 +1281,7 @@ public class Clavier
 		if (wrote) token = w;
 		else if (!w.equals(token)) token = "";
 		seen = around();
-		view.likely.putAll(words.next(before()));
+		if (!sparing) view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
 			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
@@ -1300,6 +1306,7 @@ public class Clavier
 			);
 		if (mailField || (mails && w.indexOf('@') > 0)) return;
 		int start = l.size();
+		boolean guesses = !sparing;
 		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
 		List<Tip> later = new ArrayList<Tip>();
 		if (w.length() >= Hotstrings.SHORTEST && usable(hotstrings)) for (Hotstrings.Entry e : hot().suggest(w, most)) {
@@ -1313,7 +1320,7 @@ public class Clavier
 			if (t.starred()) l.add(t);
 			else later.add(t);
 		}
-		if (!w.isEmpty() && usable(learnedWords)) for (final String s : learned().suggest(Learned.last(w), most))
+		if (guesses && !w.isEmpty() && usable(learnedWords)) for (final String s : learned().suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
 				new Word(s) {
 					public void run() {
@@ -1321,7 +1328,7 @@ public class Clavier
 					}
 				}
 			);
-		if (w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(
+		if (guesses && w.isEmpty() && !before().isEmpty() && usable(learnedWords)) for (final String s : learned().next(
 			before(),
 			most
 		))
@@ -1336,7 +1343,7 @@ public class Clavier
 		boolean fills = Store.prefs(this).getBoolean(KeyboardView.FILLS, true);
 		String b = before();
 		boolean next = !b.isEmpty() && Store.prefs(this).getBoolean(Learned.NEXT, true);
-		if (!w.isEmpty() || next) {
+		if (guesses && (!w.isEmpty() || next)) {
 			final int typed = words.word(b).length();
 			int left = fills ? Math.max(most, FULL - l.size()) : most;
 			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
@@ -1348,10 +1355,10 @@ public class Clavier
 					}
 				);
 		}
-		if (!w.isEmpty()) names(l, first);
+		if (guesses && !w.isEmpty()) names(l, first);
 		int behind = Math.min(l.size(), first + AHEAD);
 		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
-		if (emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
+		if (guesses && emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
 			final boolean apart = !w.isEmpty();
 			int at = Math.min(l.size(), first + AHEAD);
 			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, 2))

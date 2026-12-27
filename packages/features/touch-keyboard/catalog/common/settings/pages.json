@@ -130,6 +130,18 @@
 				]
 			},
 			{
+				"title": "Batterie",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "lowBattery",
+						"label": "Alléger quand la batterie est faible",
+						"help": "Sous 15 % hors charge, ou avec l’économiseur d’Android : ni lueur, ni fond animé, ni mots devinés. Correction et hotstrings restent.",
+						"default": false
+					}
+				]
+			},
+			{
 				"title": "Clavier Bluetooth ou USB",
 				"rows": [
 					{
