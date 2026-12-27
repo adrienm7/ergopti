@@ -72,6 +72,16 @@ local function assert_doubles(seen)
 end
 
 helpers.describe("input dispatch bench", function()
+	helpers.it("says so when its scratch home cannot be made", function()
+		-- A LuaJIT built for Lua 5.2 answers nil for a command that failed.
+		local refused = "local run = os.execute\n"
+			.. "os.execute = function(command) if command:find('^mkdir') then return nil end return run(command) end"
+		dispatch({ "10" }, 10, refused, nil, function(result)
+			helpers.assert_eq(result.status, 3)
+			helpers.assert_true(result.err:find("scratch home not created", 1, true) ~= nil, result.err)
+		end)
+	end)
+
 	helpers.it("closes the configuration template it copies", function()
 		dispatch({ "10" }, 10, OpenHandles.setup("config_template"), nil, function(result)
 			helpers.assert_eq(result.status, 0, result.err)

@@ -802,13 +802,6 @@
 		},
 		{
 			"file": "{tools}/bench/linux-input-dispatch.lua",
-			"source": "assert(os.execute(\"mkdir -p '\" .. scratch .. \"'\"), \"scratch home not created\")",
-			"original": "\"scratch home not created\"",
-			"replacement": "\"\"",
-			"reason": "LuaJIT os.execute answers a number, which is always true, so this message is never raised."
-		},
-		{
-			"file": "{tools}/bench/linux-input-dispatch.lua",
 			"source": "counting = false",
 			"original": "counting = false",
 			"replacement": "do end",
