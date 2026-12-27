@@ -92,6 +92,30 @@ helpers.describe("surround: a second closing overtakes the first build", functio
 	end)
 end)
 
+helpers.describe("surround: a retry given up on", function()
+	helpers.it("rebuilds nothing when its timer settles after a later build was kept", function()
+		World.run(nil, function(world)
+			local half
+			world.plan.after = { true, function(timer) half = timer.handle return half end }
+			world.plan.cancel = { "false" }
+			-- The pause types the closing itself, and its partial batch cannot be discarded
+			world.plan.chars = { true, "false" }
+			world.plan.discard = { "false" }
+			local scheduler = require("core.events.timer_scheduler")
+			local observe = scheduler.onSettled
+			scheduler.onSettled = function(handle, observer)
+				scheduler.onSettled = observe
+				world.text.pause_text_actions()
+				return observe(handle, observer)
+			end
+			open(world)
+			assert_logged(world, "partial closing batch remains pending")
+			world.settle(half)
+			helpers.assert_eq(#world.batches, 1)
+		end)
+	end)
+end)
+
 helpers.describe("surround: what the adapter reports late", function()
 	helpers.it("ignores a terminal naming no batch after the closing failed", function()
 		World.run(nil, function(world)
