@@ -289,7 +289,7 @@ Test("configuration snapshot: generic data-file parsing keeps its legacy contrac
 _FMS_IndependentDottedCorpus() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\toml\dotted_keys.json", "UTF-8"))
-	AssertEqual(23, Corpus["documents"].Length, "every independent semantic vector remains registered")
+	AssertEqual(27, Corpus["documents"].Length, "every independent semantic vector remains registered")
 	Caches := Map(
 		"root bare dotted assignment", Map("a", Map("b", 1)),
 		"siblings share one semantic owner", Map("a", Map("b", 1, "c", false)),
@@ -302,7 +302,8 @@ _FMS_IndependentDottedCorpus() {
 		"root quoted escaped path", Map('a."b.c"', Map("d", 2)),
 		"inline dotted values inside array", Map("", Map("items", [Map("a", Map("b", 1, "c", false))])),
 		"dotted namespace child header", Map("a", Map("b", 1), "a.c", Map("v", 2)),
-		"implicit header parent admits new dotted child", Map("a.b.c", Map("x", 1), "a.b", Map("d", 2)))
+		"implicit header parent admits new dotted child", Map("a.b.c", Map("x", 1), "a.b", Map("d", 2)),
+		"quotes beside the closing delimiter belong to a multiline string", Map("", Map("a", "'one''", "b", '"two""', "c", '"""three')))
 	Valid := 0
 	for Row in Corpus["documents"] {
 		if !Row["valid"] {
@@ -315,7 +316,7 @@ _FMS_IndependentDottedCorpus() {
 		_TIT_DottedAssert(Row["expected"], Snapshot.Document)
 		_TIT_DottedAssert(Caches[Row["name"]], Snapshot.Cache)
 	}
-	AssertEqual(12, Valid)
+	AssertEqual(13, Valid)
 }
 Test("configuration snapshot: independent dotted corpus pins complete native projection (config-semantic-snapshot)",
 	_FMS_IndependentDottedCorpus)
