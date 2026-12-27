@@ -126,3 +126,107 @@ The proven score counts only the mutants killed by today's tests, over all but t
 | `core/text/engine/toml/loader.ahk`                      | 1509    | 1240   | 27         | 4                      | 90                      | 148        | 83.94 %      |
 | `core/text/engine/toml/refusals.ahk`                    | 54      | 47     | 0          | 0                      | 0                       | 7          | 87.04 %      |
 | `core/text/engine/utils.ahk`                            | 547     | 511    | 17         | 0                      | 0                       | 19         | 96.42 %      |
+
+## State on 27 December, 08:30 (Paris time)
+
+Branch `mutation/core-windows-end`, from `dev` 3d92237fb0. Only the mutants the list above left open are measured again (a private filter in a measuring copy, never committed), with the Windows tool of 9111a20c, `--quick --mutant-budget=30`.
+
+**Measured:** 27 files, 354 mutants judged, 303 killed (85.6 %), 51 survived then, 42 not judged within 30 s. Tests for survivors are being written.
+
+**Left:** `lifecycle/engine/lifecycle.ahk` (measure under way), the files after `fs/engine/sqlite3.ahk` in the smallest-first order, the four TOML engine files once they are on `dev`, the listed equivalents to confirm, the closing run.
+
+Survivors and mutants not judged of the measured files (some killed since by the new tests):
+
+- `core/fs/adapters/file_publication.ahk` line 10: number
+- `core/fs/adapters/storage.ahk` line 150: number
+- `core/fs/adapters/storage.ahk` line 264: number
+- `core/fs/adapters/storage.ahk` line 297: number
+- `core/fs/adapters/storage.ahk` line 297: number
+- `core/fs/adapters/storage.ahk` line 362: string
+- `core/lifecycle/engine/bundle.ahk` line 535: number
+- `core/lifecycle/engine/bundle.ahk` line 535: number
+- `core/lifecycle/engine/dev_source.ahk` line 88: number
+- `core/lifecycle/engine/dev_source.ahk` line 220: string
+- `core/lifecycle/engine/driver_control.ahk` line 587: string
+- `core/lifecycle/engine/master_gates.ahk` line 48: number
+- `core/lifecycle/engine/master_gates.ahk` line 279: assignment
+- `core/lifecycle/engine/master_gates.ahk` line 285: string
+- `core/lifecycle/engine/reload/deferral.ahk` line 44: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 148: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 149: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 149: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 184: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 213: number
+- `core/lifecycle/engine/reload/suspend_handoff.ahk` line 213: number
+- `core/lifecycle/engine/shutdown/quit_admission.ahk` line 98: number
+- `core/lifecycle/engine/shutdown/quit_admission.ahk` line 152: number
+- `core/lifecycle/engine/shutdown/quit_admission.ahk` line 152: number
+- `core/lifecycle/engine/shutdown/quit_admission.ahk` line 152: number
+- `core/lifecycle/engine/value_check.ahk` line 249: string
+- `core/lifecycle/engine/value_check.ahk` line 393: number
+- `core/text/engine/source_text_codec.ahk` line 17: condition
+- `core/text/engine/source_text_codec.ahk` line 31: comparison
+- `core/text/engine/source_text_codec.ahk` line 31: number
+- `core/text/engine/source_text_codec.ahk` line 35: number
+- `core/text/engine/source_text_codec.ahk` line 36: number
+- `core/text/engine/source_text_codec.ahk` line 39: number
+- `core/text/engine/source_text_codec.ahk` line 39: number
+- `core/text/engine/source_text_codec.ahk` line 39: number
+- `core/text/engine/source_text_codec.ahk` line 40: number
+- `core/text/engine/source_text_codec.ahk` line 45: sign
+- `core/text/engine/toml/refusals.ahk` line 31: string
+- `core/text/engine/toml/refusals.ahk` line 56: comparison
+- `core/text/engine/toml/refusals.ahk` line 56: string
+- `core/text/engine/toml/refusals.ahk` line 58: string
+- `core/text/engine/utils.ahk` line 226: condition
+- `core/text/engine/utils.ahk` line 226: string
+- `core/text/engine/utils.ahk` line 256: comparison
+- `core/text/engine/utils.ahk` line 257: number
+- `core/text/engine/utils.ahk` line 300: condition
+- `core/text/engine/utils.ahk` line 303: comparison
+- `core/text/engine/utils.ahk` line 318: condition
+- `core/text/engine/utils.ahk` line 344: condition
+- `core/text/engine/utils.ahk` line 344: number
+- `core/text/engine/utils.ahk` line 347: condition
+- `core/lifecycle/engine/bundle.ahk` line 69: string
+- `core/lifecycle/engine/bundle.ahk` line 77: string
+- `core/lifecycle/engine/bundle.ahk` line 91: string
+- `core/lifecycle/engine/bundle.ahk` line 101: string
+- `core/lifecycle/engine/bundle_receipt.ahk` line 110: number
+- `core/lifecycle/engine/bundle_receipt.ahk` line 112: number
+- `core/lifecycle/engine/dev_source.ahk` line 52: number
+- `core/lifecycle/engine/dev_source.ahk` line 52: number
+- `core/lifecycle/engine/dev_source.ahk` line 52: number
+- `core/lifecycle/engine/dev_source.ahk` line 59: number
+- `core/lifecycle/engine/master_gates.ahk` line 120: number
+- `core/lifecycle/engine/master_gates.ahk` line 207: condition
+- `core/lifecycle/engine/master_gates.ahk` line 353: number
+- `core/lifecycle/engine/reload/handover.ahk` line 30: number
+- `core/lifecycle/engine/reload/single_instance_gate.ahk` line 14: string
+- `core/lifecycle/engine/reload/take_over.ahk` line 40: number
+- `core/lifecycle/engine/shutdown/quit_confirmation.ahk` line 22: boolean
+- `core/lifecycle/engine/shutdown/quit_confirmation.ahk` line 23: boolean
+- `core/lifecycle/engine/value_check.ahk` line 44: number
+- `core/lifecycle/engine/value_check.ahk` line 52: condition
+- `core/lifecycle/engine/value_check.ahk` line 360: string
+- `core/text/engine/number.ahk` line 31: condition
+- `core/text/engine/number.ahk` line 31: string
+- `core/text/engine/number.ahk` line 32: assignment
+- `core/text/engine/number.ahk` line 32: string
+- `core/text/engine/number.ahk` line 97: boolean
+- `core/text/engine/source_text_codec.ahk` line 59: condition
+- `core/text/engine/source_text_codec.ahk` line 59: condition
+- `core/text/engine/source_text_codec.ahk` line 59: comparison
+- `core/text/engine/source_text_codec.ahk` line 59: comparison
+- `core/text/engine/source_text_codec.ahk` line 59: number
+- `core/text/engine/source_text_codec.ahk` line 59: comparison
+- `core/text/engine/source_text_codec.ahk` line 59: arithmetic
+- `core/text/engine/source_text_codec.ahk` line 59: arithmetic
+- `core/text/engine/source_text_codec.ahk` line 59: number
+- `core/text/engine/source_text_codec.ahk` line 59: comparison
+- `core/text/engine/source_text_codec.ahk` line 59: comparison
+- `core/text/engine/source_text_codec.ahk` line 61: condition
+- `core/text/engine/source_text_codec.ahk` line 70: number
+- `core/text/engine/toml/refusals.ahk` line 56: condition
+- `core/text/engine/utils.ahk` line 267: number
+- `core/text/engine/utils.ahk` line 268: comparison

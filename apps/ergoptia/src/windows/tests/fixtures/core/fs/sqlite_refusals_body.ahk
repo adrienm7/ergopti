@@ -12,6 +12,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include ..\stand_ins\references.ahk
 
 global _VendorDir := "vendor"
 
@@ -49,6 +50,7 @@ LoggerWarn(*) => 0
 Sleep(Ms) => FSQ.Napped += Ms == -1 ? 1 : 100
 
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := FSQ.Exports.Get(Target, RegExReplace(Target, "^.*\\")), Items := []
 	if Name == "GetCurrentProcessId"
 		return ProcessExist()
