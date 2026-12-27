@@ -138,8 +138,8 @@ end
 
 local function now_ms() return Scheduler.now_ns() / 1e6 end
 
--- The cache of this Mac while the metrics are off, or nil.
-local _closed_cache = nil
+-- The cache and the data.sql of this Mac while the metrics are off, or nil.
+local _closed_cache, _closed_ledger = nil, nil
 
 -- The copy in flight: { vault_id, file, rewrite, saved } or nil.
 local _copy = nil
@@ -239,9 +239,10 @@ function module.forget_rewrite()
 	forget_copy()
 end
 
---- Names the cache that answers is_ledger_sealed() while no writer has it open.
+--- Names the files that answer is_ledger_sealed() while no writer has them open.
 --- @param path string db.sqlite of this Mac.
-function module.set_closed_cache(path) _closed_cache = path end
+--- @param ledger string data.sql of this Mac.
+function module.set_closed_cache(path, ledger) _closed_cache, _closed_ledger = path, ledger end
 
 --- The vault data.sql was sealed for, as the cache records it.
 --- @return string|nil
@@ -258,13 +259,18 @@ end
 
 --- Whether no stored row of this Mac is left outside the open vault, in the
 --- cache and in data.sql alike. With the metrics off no row is added: what the
---- closed cache recorded stays true.
+--- closed cache recorded stays true, and data.sql itself answers for a cache that
+--- recorded nothing, is gone or cannot be read.
 --- @return boolean
 function module.is_ledger_sealed()
 	local keyring = require("metrics.engine.privacy.vault").keyring()
 	if not keyring then return false end
 	local _, vault_id = keyring.active()
-	return vault_id ~= nil and ledger_vault() == vault_id
+	if vault_id == nil then return false end
+	local recorded = ledger_vault()
+	if recorded ~= nil or not _closed_ledger or SqliteWriter.get_db() then return recorded == vault_id end
+	return require("metrics.engine.privacy.ledger_seal").is_sealed(_closed_ledger,
+		function() return SqliteWriter.get_db() == nil end)
 end
 
 return module

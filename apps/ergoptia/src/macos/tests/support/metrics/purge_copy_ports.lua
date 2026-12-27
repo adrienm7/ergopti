@@ -83,10 +83,13 @@ function M.first_copy(world)
 	world.outcome.copies = 0
 end
 
---- Puts the folder back and lets the pause before the next try pass.
+--- Lets the pause before the next try pass.
+function M.later() ahead = require("metrics.engine.privacy.vault_data").backup.purge_retry_seconds end
+
+--- Puts the folder back, then lets the pause pass.
 function M.plug(world)
 	assert(os.rename(world.temporary .. "/cloud.away", world.temporary .. "/cloud"))
-	ahead = require("metrics.engine.privacy.vault_data").backup.purge_retry_seconds
+	M.later()
 end
 
 --- Records what is still owed at the end of a run.

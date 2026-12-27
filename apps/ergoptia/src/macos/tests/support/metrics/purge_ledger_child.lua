@@ -173,13 +173,31 @@ local function record_logs()
 	package.loaded["core.logger.engine.logger"] = logger
 end
 
+--- What the open vault of a run told to seal stores: a whole envelope whose
+--- payload still shows the letters of the text, so a case can look for them,
+--- before the whole of it in hexadecimal.
+local function envelope_of(value)
+	local Codec = require("metrics.engine.privacy.vault_codec")
+	local hex = value:gsub(".", function(byte) return string.format("%02x", byte:byte()) end)
+	return table.concat({ Codec.MARKER, ("a"):rep(Codec.KEY_ID_HEX_LENGTH), ("0"):rep(32),
+		value:gsub("%W", "") .. "/" .. hex .. "=", ("0"):rep(64) }, Codec.SEPARATOR)
+end
+
+--- @return string|nil value What envelope_of sealed, nil for anything else.
+local function opened(stored)
+	local _, _, payload = require("metrics.engine.privacy.vault_codec").fields(stored)
+	return payload and (payload:match("/(%x+)="):gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
+end
+
 local function external_ports()
 	local envelope = require("metrics.engine.privacy.text_crypto")
 	package.loaded["metrics.engine.privacy.text_cipher"] = {
-		is_enabled = function() return true end, is_sealing = function() return false end,
+		is_enabled = function() return true end, is_sealing = function() return plan.sealing == true end,
 		is_waiting = function() return false end, readable_keys = function() return "" end,
-		encrypt = function(_, _, value) return value end,
+		encrypt = function(_, _, value) return plan.sealing and value ~= "" and envelope_of(value) or value end,
 		decrypt = function(value)
+			local text = opened(value)
+			if text then return text end
 			if not envelope.is_encrypted(value) then return value end
 			return plan.vault_word or ""
 		end,
@@ -282,6 +300,7 @@ local function run_off(manager)
 			if timers[index].running then timers[index]:fire() end
 		end
 		if round == 20 and plan.plug then copy_ports().plug(copy_world) end
+		if round == 20 and plan.later then copy_ports().later() end
 	end
 	if plan.stop_at_replace then stop_here() end
 	if copy_world then copy_ports().observe(copy_world) end

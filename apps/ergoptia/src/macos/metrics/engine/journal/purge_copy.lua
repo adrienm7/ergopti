@@ -47,9 +47,10 @@ function M.tell(paths)
 	return false
 end
 
---- Names the cache no writer has open, which says whether data.sql is sealed.
---- @param paths table { sqlite_path }
-function M.set_closed_cache(paths) _ports().set_closed_cache(paths.sqlite_path) end
+--- Names the cache no writer has open, which says whether data.sql is sealed, and
+--- the data.sql that answers when it does not.
+--- @param paths table { sqlite_path, data_sql_path }
+function M.set_closed_cache(paths) _ports().set_closed_cache(paths.sqlite_path, paths.data_sql_path) end
 
 --- Ends the tries: the engine's own maintenance makes them again.
 function M.stop()
