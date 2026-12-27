@@ -1,7 +1,7 @@
 # Mutation lot updater-lua: handover
 
-Branch `mutation/updater-lua`, based on `dev`. Do not take it for finished: the
-goal (every mutant killed, removed with useless code, or justified) is not met.
+Do not take it for finished: the goal (every mutant killed, removed with useless
+code, or justified) is not met.
 
 ## Scope, lane, configuration
 
@@ -10,8 +10,6 @@ goal (every mutant killed, removed with useless code, or justified) is not met.
   mount of the package. About 25,000 mutants.
 - Lanes `linux`, `macos` and `node` of
   `tools/mutation/modules/updater-lua.mutation.json`.
-- The tool is not committed here: restore `tools/mutation/*.cjs` and `*.lua`
-  from `origin/mutation/tool-ahk` (b8ef502285), uncommitted.
 
 ## Command
 
