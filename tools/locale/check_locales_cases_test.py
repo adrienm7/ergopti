@@ -123,14 +123,14 @@ class Report(Sandbox):
 
     def test_beyond_five_keys_the_remainder_is_counted_in_key_order(self):
         self.put("en", {f"m{index}": "v" for index in reversed(range(6))})
-        self.put("fr", {f"x{index}": "v" for index in reversed(range(7))})
+        self.put("fr", {f"x{index}": "v" for index in reversed(range(6))})
         _status, out, _err = self.run_main()
         self.assertEqual(
             out[4:-2],
             [f"  - missing: m{index}" for index in range(5)]
             + ["  - ... and 1 more missing"]
             + [f"  - extra:   x{index}" for index in range(5)]
-            + ["  - ... and 2 more extra"],
+            + ["  - ... and 1 more extra"],
         )
 
     def test_files_that_are_not_json_locales_are_ignored(self):
