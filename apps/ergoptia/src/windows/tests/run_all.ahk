@@ -1240,6 +1240,7 @@ global _AhkSubDir := ""
 #Include unit/core/fs/sqlite/test_clone_page_size.ahk
 #Include meta/metrics/engine/metrics/test_committed_ingest_signal.ahk
 #Include unit/core/fs/sqlite/test_query_failure.ahk
+#Include unit/core/fs/sqlite/test_missing_connection.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk
@@ -2407,6 +2408,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/sqlite/test_wrapper_refusals.ahk
 #Include unit/core/fs/test_file_content_operations.ahk
 #Include unit/core/fs/test_owned_publication.ahk
+#Include unit/core/fs/test_refusal_receipts.ahk
 #Include unit/core/fs/test_storage_envelopes_and_private_store.ahk
 #Include unit/core/i18n/test_locale_loading_rules.ahk
 #Include unit/core/i18n/test_locale_selection_rules.ahk
@@ -2428,6 +2430,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_dev_source_bounds.ahk
 #Include unit/core/lifecycle/engine/test_driver_control_refusals.ahk
 #Include unit/core/lifecycle/engine/steps/test_first_calls.ahk
+#Include unit/core/lifecycle/test_non_text_requests.ahk
 #Include unit/core/lifecycle/engine/test_legacy_exe_rename_steps.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_gates.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_retries.ahk
@@ -2458,6 +2461,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_json_member_selection.ahk
 #Include unit/core/text/test_json_refusals.ahk
 #Include unit/core/text/test_number_domains.ahk
+#Include unit/core/text/test_decoding_edges.ahk
 #Include unit/core/text/test_source_text_decoding.ahk
 #Include unit/core/text/test_uri_and_send_escaping.ahk
 #Include unit/core/text/toml/read_write_rules/test_batch_write_admission.ahk
