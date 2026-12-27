@@ -298,30 +298,30 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/adapters/kc_bridge.lua	41	survived	string	"keystats.kc_bridge"	""
 {metrics}/src/macos/adapters/kc_bridge.lua	54	survived	number	200	201
 {metrics}/src/macos/adapters/kc_bridge.lua	77	survived	number	0	1
-{metrics}/src/macos/adapters/kc_bridge.lua	80	survived	number	0	1
+{metrics}/src/macos/adapters/kc_bridge.lua	80	killed-by-later-test	number	0	1
 {metrics}/src/macos/adapters/kc_bridge.lua	81	survived	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	140	survived	condition	type(kc_name) ~= "string"	false
 {metrics}/src/macos/adapters/kc_bridge.lua	145	survived	condition	type(num) == "number"	true
-{metrics}/src/macos/adapters/kc_bridge.lua	155	survived	condition	type(ev) == "table" and type(ev.key_code) == "string"	true
-{metrics}/src/macos/adapters/kc_bridge.lua	155	survived	logic	and	or
+{metrics}/src/macos/adapters/kc_bridge.lua	155	killed-by-later-test	condition	type(ev) == "table" and type(ev.key_code) == "string"	true
+{metrics}/src/macos/adapters/kc_bridge.lua	155	killed-by-later-test	logic	and	or
 {metrics}/src/macos/adapters/kc_bridge.lua	188	survived	statement	Logger.info(LOG, "Managed output kc set rebuilt: %d unique kc(s) claimed.", count)	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	227	survived	condition	type(_may_persist) ~= "function"	false
 {metrics}/src/macos/adapters/kc_bridge.lua	228	survived	statement	Logger.error(LOG, "Persistence gate is unavailable — physical event discarded.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	229	survived	boolean	false	true
-{metrics}/src/macos/adapters/kc_bridge.lua	232	survived	condition	not ok	false
+{metrics}/src/macos/adapters/kc_bridge.lua	232	killed-by-later-test	condition	not ok	false
 {metrics}/src/macos/adapters/kc_bridge.lua	233	survived	statement	Logger.error(LOG, "Persistence gate raised — physical event discarded: %s.",\n\t\t\ttostring(allowed_or_err))	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	244	survived	condition	not fh	false
+{metrics}/src/macos/adapters/kc_bridge.lua	244	killed-by-later-test	condition	not fh	false
 {metrics}/src/macos/adapters/kc_bridge.lua	245	survived	statement	Logger.trace(LOG, "KC log not yet created — nothing to drain.")	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	246	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	246	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	259	survived	statement	Logger.error(LOG, "KC log EOF probe failed — drain deferred at byte %d: %s.",\n\t\t\t_file_offset, tostring(seek_ok and seek_error or file_size))	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	260	survived	logic	and	or
-{metrics}/src/macos/adapters/kc_bridge.lua	260	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	261	survived	condition	not close_ok or close_result ~= true	false
-{metrics}/src/macos/adapters/kc_bridge.lua	261	survived	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	260	killed-by-later-test	logic	and	or
+{metrics}/src/macos/adapters/kc_bridge.lua	260	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	261	killed-by-later-test	condition	not close_ok or close_result ~= true	false
+{metrics}/src/macos/adapters/kc_bridge.lua	261	killed-by-later-test	logic	or	and
 {metrics}/src/macos/adapters/kc_bridge.lua	262	survived	statement	Logger.error(LOG, "KC log close after EOF probe failure did not commit: %s.",\n\t\t\t\ttostring(close_ok and close_error or close_result))	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	263	survived	logic	and	or
-{metrics}/src/macos/adapters/kc_bridge.lua	263	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	265	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	263	killed-by-later-test	logic	and	or
+{metrics}/src/macos/adapters/kc_bridge.lua	263	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	265	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	269	survived	statement	Logger.info(LOG, "KC log rotated or truncated (was %d bytes, now %d) — resetting offset.", _file_offset, file_size)	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	275	survived	number	1	2
 {metrics}/src/macos/adapters/kc_bridge.lua	295	survived	condition	raw ~= ""	true
@@ -329,7 +329,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/adapters/kc_bridge.lua	318	survived	number	1000000	1000001
 {metrics}/src/macos/adapters/kc_bridge.lua	325	survived	statement	Logger.warn(LOG, "Unknown KE key_code name '%s' — skipped.", kc_name)	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	328	survived	comparison	>=	>
-{metrics}/src/macos/adapters/kc_bridge.lua	333	survived	statement	fh:close()	do end
+{metrics}/src/macos/adapters/kc_bridge.lua	333	killed-by-later-test	statement	fh:close()	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	335	survived	condition	drained > 0	true
 {metrics}/src/macos/adapters/kc_bridge.lua	335	survived	comparison	>	>=
 {metrics}/src/macos/adapters/kc_bridge.lua	337	survived	statement	Logger.debug(LOG, "Drained %d physical kc event(s) (total since start: %d).",\n\t\t\tdrained, _drained_total)	do end
@@ -340,49 +340,49 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/adapters/kc_bridge.lua	421	survived	string	"path watcher has no stop method"	""
 {metrics}/src/macos/adapters/kc_bridge.lua	426	survived	statement	Logger.error(LOG, "Path watcher cleanup failed; exact handle retained: %s.",\n\t\t\ttostring(stopped))	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	430	survived	condition	_watcher == watcher	true
-{metrics}/src/macos/adapters/kc_bridge.lua	430	survived	condition	_watcher == watcher	false
-{metrics}/src/macos/adapters/kc_bridge.lua	430	survived	comparison	==	~=
-{metrics}/src/macos/adapters/kc_bridge.lua	430	survived	assignment	_watcher = nil	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	442	survived	condition	not ok or settled ~= true	false
-{metrics}/src/macos/adapters/kc_bridge.lua	442	survived	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	430	killed-by-later-test	condition	_watcher == watcher	false
+{metrics}/src/macos/adapters/kc_bridge.lua	430	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/adapters/kc_bridge.lua	430	killed-by-later-test	assignment	_watcher = nil	do end
+{metrics}/src/macos/adapters/kc_bridge.lua	442	killed-by-later-test	condition	not ok or settled ~= true	false
+{metrics}/src/macos/adapters/kc_bridge.lua	442	killed-by-later-test	logic	or	and
 {metrics}/src/macos/adapters/kc_bridge.lua	443	survived	statement	Logger.error(LOG, "Drain continuation cleanup failed; exact handle retained: %s.",\n\t\t\ttostring(ok and settled or settled))	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	444	survived	logic	and	or
-{metrics}/src/macos/adapters/kc_bridge.lua	444	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	445	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	444	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	445	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	447	survived	condition	_continuation_timer == handle	true
-{metrics}/src/macos/adapters/kc_bridge.lua	447	survived	condition	_continuation_timer == handle	false
-{metrics}/src/macos/adapters/kc_bridge.lua	447	survived	comparison	==	~=
-{metrics}/src/macos/adapters/kc_bridge.lua	447	survived	assignment	_continuation_timer = nil	do end
+{metrics}/src/macos/adapters/kc_bridge.lua	447	killed-by-later-test	condition	_continuation_timer == handle	false
+{metrics}/src/macos/adapters/kc_bridge.lua	447	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/adapters/kc_bridge.lua	447	killed-by-later-test	assignment	_continuation_timer = nil	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	467	survived	assignment	_cursor_trusted = false	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	471	survived	condition	not open_ok or not handle_or_err	false
-{metrics}/src/macos/adapters/kc_bridge.lua	471	survived	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	471	killed-by-later-test	condition	not open_ok or not handle_or_err	false
+{metrics}/src/macos/adapters/kc_bridge.lua	471	killed-by-later-test	logic	or	and
 {metrics}/src/macos/adapters/kc_bridge.lua	472	survived	return	false, "open failed: " .. tostring(open_ok and open_err or handle_or_err)	nil
 {metrics}/src/macos/adapters/kc_bridge.lua	472	survived	string	"open failed: "	""
-{metrics}/src/macos/adapters/kc_bridge.lua	472	survived	logic	and	or
-{metrics}/src/macos/adapters/kc_bridge.lua	472	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	482	survived	condition	not seek_ok or type(eof_or_err) ~= "number"	false
-{metrics}/src/macos/adapters/kc_bridge.lua	482	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	483	survived	return	false, "seek failed: " .. tostring(eof_or_err)	nil
-{metrics}/src/macos/adapters/kc_bridge.lua	483	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	472	killed-by-later-test	logic	and	or
+{metrics}/src/macos/adapters/kc_bridge.lua	472	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	482	killed-by-later-test	condition	not seek_ok or type(eof_or_err) ~= "number"	false
+{metrics}/src/macos/adapters/kc_bridge.lua	482	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	483	killed-by-later-test	return	false, "seek failed: " .. tostring(eof_or_err)	nil
+{metrics}/src/macos/adapters/kc_bridge.lua	483	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	483	survived	string	"seek failed: "	""
-{metrics}/src/macos/adapters/kc_bridge.lua	485	survived	condition	not close_ok or closed_or_err ~= true	false
-{metrics}/src/macos/adapters/kc_bridge.lua	485	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	486	survived	return	false, "close failed: " .. tostring(closed_or_err)	nil
-{metrics}/src/macos/adapters/kc_bridge.lua	486	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	485	killed-by-later-test	condition	not close_ok or closed_or_err ~= true	false
+{metrics}/src/macos/adapters/kc_bridge.lua	485	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	486	killed-by-later-test	return	false, "close failed: " .. tostring(closed_or_err)	nil
+{metrics}/src/macos/adapters/kc_bridge.lua	486	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	486	survived	string	"close failed: "	""
-{metrics}/src/macos/adapters/kc_bridge.lua	509	survived	condition	not called	false
-{metrics}/src/macos/adapters/kc_bridge.lua	509	survived	assignment	folder_ready, folder_err = false, folder_ready	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	509	survived	boolean	false	true
-{metrics}/src/macos/adapters/kc_bridge.lua	514	survived	condition	not handle	false
+{metrics}/src/macos/adapters/kc_bridge.lua	509	killed-by-later-test	condition	not called	false
+{metrics}/src/macos/adapters/kc_bridge.lua	509	killed-by-later-test	assignment	folder_ready, folder_err = false, folder_ready	do end
+{metrics}/src/macos/adapters/kc_bridge.lua	509	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	514	killed-by-later-test	condition	not handle	false
 {metrics}/src/macos/adapters/kc_bridge.lua	514	survived	return	false, string.format("cannot create '%s': %s", KC_LOG_PATH, tostring(open_err))	nil
-{metrics}/src/macos/adapters/kc_bridge.lua	514	survived	boolean	false	true
-{metrics}/src/macos/adapters/kc_bridge.lua	514	survived	string	"cannot create '%s': %s"	""
-{metrics}/src/macos/adapters/kc_bridge.lua	515	survived	statement	handle:close()	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	535	survived	number	0	1
+{metrics}/src/macos/adapters/kc_bridge.lua	514	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	514	killed-by-later-test	string	"cannot create '%s': %s"	""
+{metrics}/src/macos/adapters/kc_bridge.lua	515	killed-by-later-test	statement	handle:close()	do end
+{metrics}/src/macos/adapters/kc_bridge.lua	535	killed-by-later-test	number	0	1
 {metrics}/src/macos/adapters/kc_bridge.lua	537	survived	string	"continuation"	""
-{metrics}/src/macos/adapters/kc_bridge.lua	539	survived	condition	committed ~= true	false
+{metrics}/src/macos/adapters/kc_bridge.lua	539	killed-by-later-test	condition	committed ~= true	false
 {metrics}/src/macos/adapters/kc_bridge.lua	540	survived	statement	Logger.error(LOG, "Drain continuation refused; the remainder waits for the next append.")	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	544	survived	condition	handle.fired ~= true	true
+{metrics}/src/macos/adapters/kc_bridge.lua	544	killed-by-later-test	condition	handle.fired ~= true	true
 {metrics}/src/macos/adapters/kc_bridge.lua	552	survived	condition	not require_state("_arm_watchers")	false
 {metrics}/src/macos/adapters/kc_bridge.lua	552	survived	string	"_arm_watchers"	""
 {metrics}/src/macos/adapters/kc_bridge.lua	552	survived	boolean	false	true
@@ -393,47 +393,47 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/adapters/kc_bridge.lua	556	survived	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	558	survived	assignment	_watcher_generation = _watcher_generation + 1	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	558	survived	number	1	2
-{metrics}/src/macos/adapters/kc_bridge.lua	564	survived	condition	not log_ready	false
+{metrics}/src/macos/adapters/kc_bridge.lua	564	killed-by-later-test	condition	not log_ready	false
 {metrics}/src/macos/adapters/kc_bridge.lua	565	survived	statement	Logger.warn(LOG, "Karabiner hand-off log unavailable — bridge may not receive KE events: %s.", log_failure)	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	573	survived	condition	not watcher_ok or watcher_candidate == nil or watcher_candidate == false	false
-{metrics}/src/macos/adapters/kc_bridge.lua	573	survived	logic	or	and
-{metrics}/src/macos/adapters/kc_bridge.lua	573	survived	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	573	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	573	killed-by-later-test	logic	or	and
 {metrics}/src/macos/adapters/kc_bridge.lua	573	survived	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	574	survived	statement	Logger.error(LOG, "Path watcher construction failed: %s.", tostring(watcher_candidate))	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	579	survived	condition	type(watcher_candidate.start) ~= "function"	false
 {metrics}/src/macos/adapters/kc_bridge.lua	579	survived	statement	error("path watcher has no start method")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	579	survived	string	"path watcher has no start method"	""
 {metrics}/src/macos/adapters/kc_bridge.lua	583	survived	assignment	_watcher_generation = _watcher_generation + 1	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	583	survived	arithmetic	+	-
+{metrics}/src/macos/adapters/kc_bridge.lua	583	killed-by-later-test	arithmetic	+	-
 {metrics}/src/macos/adapters/kc_bridge.lua	583	survived	number	1	2
-{metrics}/src/macos/adapters/kc_bridge.lua	586	survived	logic	or	and
+{metrics}/src/macos/adapters/kc_bridge.lua	586	killed-by-later-test	logic	or	and
 {metrics}/src/macos/adapters/kc_bridge.lua	591	survived	statement	Logger.trace(LOG, "Path watcher armed.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	603	survived	statement	Logger.start(LOG, "Initializing KE physical-kc bridge…")	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	605	survived	condition	type(core_state) ~= "table"	false
+{metrics}/src/macos/adapters/kc_bridge.lua	605	killed-by-later-test	condition	type(core_state) ~= "table"	false
 {metrics}/src/macos/adapters/kc_bridge.lua	606	survived	statement	Logger.error(LOG, "M.init(): core_state must be a table — bridge non-functional.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	610	survived	statement	Logger.error(LOG, "M.init(): may_persist_fn must be a function — bridge non-functional.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	620	survived	statement	Logger.warn(LOG, "M.init() called more than once with the same dependencies — reusing the committed bridge.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	623	survived	statement	Logger.error(LOG, "M.init() called again with different dependencies or an uncommitted lifecycle.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	636	survived	statement	Logger.debug(LOG, "Tap/hold configuration is deferred; suppression set starts empty.")	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	642	survived	condition	not log_ready	false
+{metrics}/src/macos/adapters/kc_bridge.lua	642	killed-by-later-test	condition	not log_ready	false
 {metrics}/src/macos/adapters/kc_bridge.lua	643	survived	statement	Logger.warn(LOG, "Karabiner hand-off log unavailable at cold start: %s.", log_failure)	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	649	survived	condition	cursor_ready	true
+{metrics}/src/macos/adapters/kc_bridge.lua	649	killed-by-later-test	condition	cursor_ready	true
 {metrics}/src/macos/adapters/kc_bridge.lua	650	survived	statement	Logger.debug(LOG, "KC log opened (%d bytes) — draining only future writes.", eof_or_err)	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	652	survived	statement	Logger.warn(LOG,\n\t\t\t"KC log EOF is untrusted at cold start — persistence stays denied until retry: %s.",\n\t\t\ttostring(eof_or_err))	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	658	survived	statement	Logger.error(LOG, "M.init(): watcher transaction failed — bridge non-functional.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	662	survived	statement	Logger.success(LOG, "KE physical-kc bridge initialized (watching '%s').", KC_LOG_PATH)	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	672	survived	condition	not require_state("start")	false
+{metrics}/src/macos/adapters/kc_bridge.lua	672	killed-by-later-test	condition	not require_state("start")	false
 {metrics}/src/macos/adapters/kc_bridge.lua	672	survived	string	"start"	""
-{metrics}/src/macos/adapters/kc_bridge.lua	681	survived	condition	eof_or_err > previous_offset	true
-{metrics}/src/macos/adapters/kc_bridge.lua	681	survived	condition	eof_or_err > previous_offset	false
-{metrics}/src/macos/adapters/kc_bridge.lua	681	survived	comparison	>	>=
-{metrics}/src/macos/adapters/kc_bridge.lua	681	survived	comparison	>	<=
+{metrics}/src/macos/adapters/kc_bridge.lua	681	killed-by-later-test	condition	eof_or_err > previous_offset	true
+{metrics}/src/macos/adapters/kc_bridge.lua	681	killed-by-later-test	condition	eof_or_err > previous_offset	false
+{metrics}/src/macos/adapters/kc_bridge.lua	681	killed-by-later-test	comparison	>	>=
+{metrics}/src/macos/adapters/kc_bridge.lua	681	killed-by-later-test	comparison	>	<=
 {metrics}/src/macos/adapters/kc_bridge.lua	682	survived	statement	Logger.info(LOG, "Skipping %d byte(s) written outside a trusted session.",\n\t\t\t\teof_or_err - previous_offset)	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	683	survived	arithmetic	-	+
-{metrics}/src/macos/adapters/kc_bridge.lua	686	survived	condition	_watchers_active	false
+{metrics}/src/macos/adapters/kc_bridge.lua	683	killed-by-later-test	arithmetic	-	+
+{metrics}/src/macos/adapters/kc_bridge.lua	686	killed-by-later-test	condition	_watchers_active	false
 {metrics}/src/macos/adapters/kc_bridge.lua	687	survived	condition	not stop_watchers()	false
 {metrics}/src/macos/adapters/kc_bridge.lua	688	survived	statement	Logger.error(LOG, "KE bridge start refused: prior producer cleanup remains pending.")	do end
-{metrics}/src/macos/adapters/kc_bridge.lua	692	survived	boolean	false	true
+{metrics}/src/macos/adapters/kc_bridge.lua	692	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/adapters/kc_bridge.lua	693	survived	statement	Logger.done(LOG, "KE bridge watchers ensured.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	702	survived	statement	Logger.debug(LOG, "LogManager injected into KcBridge.")	do end
 {metrics}/src/macos/adapters/kc_bridge.lua	723	survived	assignment	_watcher_generation = _watcher_generation + 1	do end
@@ -453,51 +453,51 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/adapters/topology_watcher.lua	90	equivalent-recorded	string	""	"mutated"
 {metrics}/src/macos/adapters/topology_watcher.lua	121	equivalent-recorded	string	""	"mutated"
 {metrics}/src/macos/adapters/topology_watcher.lua	126	equivalent-recorded	string	""	"mutated"
-{metrics}/src/macos/adapters/transfer_host.lua	35	survived	string	"metrics.transfer"	""
-{metrics}/src/macos/adapters/transfer_host.lua	53	survived	condition	type(path) ~= "string" or path:sub(1, 1) ~= "/"	false
-{metrics}/src/macos/adapters/transfer_host.lua	53	survived	logic	or	and
-{metrics}/src/macos/adapters/transfer_host.lua	53	survived	statement	error("the statistics transfer needs an absolute HOME")	do end
-{metrics}/src/macos/adapters/transfer_host.lua	53	survived	string	"the statistics transfer needs an absolute HOME"	""
-{metrics}/src/macos/adapters/transfer_host.lua	57	survived	string	"/"	""
-{metrics}/src/macos/adapters/transfer_host.lua	82	survived	string	"not a transfer work folder"	""
-{metrics}/src/macos/adapters/transfer_host.lua	106	survived	string	"the metrics engine attached nothing to the statistics transfer"	""
-{metrics}/src/macos/adapters/transfer_host.lua	120	survived	string	"dialog.metrics.vault_title"	""
-{metrics}/src/macos/adapters/transfer_host.lua	120	survived	string	"dialog.metrics.vault_reminder"	""
-{metrics}/src/macos/adapters/transfer_host.lua	124	survived	string	"common.cancel"	""
-{metrics}/src/macos/adapters/transfer_host.lua	127	survived	string	"common.close"	""
-{metrics}/src/macos/adapters/transfer_host.lua	137	survived	string	""	"mutated"
-{metrics}/src/macos/adapters/transfer_host.lua	137	survived	string	"common.cancel"	""
-{metrics}/src/macos/adapters/transfer_host.lua	140	survived	string	"common.ok"	""
-{metrics}/src/macos/adapters/transfer_host.lua	140	survived	string	"informational"	""
-{metrics}/src/macos/adapters/transfer_host.lua	141	survived	string	"common.ok"	""
-{metrics}/src/macos/adapters/transfer_host.lua	141	survived	string	"warning"	""
-{metrics}/src/macos/adapters/transfer_host.lua	143	survived	string	"statistics"	""
-{metrics}/src/macos/adapters/transfer_host.lua	155	survived	string	"unknown program "	""
-{metrics}/src/macos/adapters/transfer_host.lua	171	survived	return	require("metrics.engine.privacy.vault").read_mark()	nil
-{metrics}/src/macos/adapters/transfer_host.lua	173	survived	arithmetic	/	*
-{metrics}/src/macos/adapters/transfer_host.lua	173	survived	number	1e6	1000001
-{metrics}/src/macos/adapters/transfer_host.lua	176	survived	return	require("metrics.engine.privacy.text_cipher").is_sealing()	nil
-{metrics}/src/macos/adapters/transfer_host.lua	177	survived	string	"%Y-%m-%d"	""
+{metrics}/src/macos/adapters/transfer_host.lua	35	killed-by-later-test	string	"metrics.transfer"	""
+{metrics}/src/macos/adapters/transfer_host.lua	53	killed-by-later-test	condition	type(path) ~= "string" or path:sub(1, 1) ~= "/"	false
+{metrics}/src/macos/adapters/transfer_host.lua	53	killed-by-later-test	logic	or	and
+{metrics}/src/macos/adapters/transfer_host.lua	53	killed-by-later-test	statement	error("the statistics transfer needs an absolute HOME")	do end
+{metrics}/src/macos/adapters/transfer_host.lua	53	killed-by-later-test	string	"the statistics transfer needs an absolute HOME"	""
+{metrics}/src/macos/adapters/transfer_host.lua	57	killed-by-later-test	string	"/"	""
+{metrics}/src/macos/adapters/transfer_host.lua	82	killed-by-later-test	string	"not a transfer work folder"	""
+{metrics}/src/macos/adapters/transfer_host.lua	106	killed-by-later-test	string	"the metrics engine attached nothing to the statistics transfer"	""
+{metrics}/src/macos/adapters/transfer_host.lua	120	killed-by-later-test	string	"dialog.metrics.vault_title"	""
+{metrics}/src/macos/adapters/transfer_host.lua	120	killed-by-later-test	string	"dialog.metrics.vault_reminder"	""
+{metrics}/src/macos/adapters/transfer_host.lua	124	killed-by-later-test	string	"common.cancel"	""
+{metrics}/src/macos/adapters/transfer_host.lua	127	killed-by-later-test	string	"common.close"	""
+{metrics}/src/macos/adapters/transfer_host.lua	137	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/adapters/transfer_host.lua	137	killed-by-later-test	string	"common.cancel"	""
+{metrics}/src/macos/adapters/transfer_host.lua	140	killed-by-later-test	string	"common.ok"	""
+{metrics}/src/macos/adapters/transfer_host.lua	140	killed-by-later-test	string	"informational"	""
+{metrics}/src/macos/adapters/transfer_host.lua	141	killed-by-later-test	string	"common.ok"	""
+{metrics}/src/macos/adapters/transfer_host.lua	141	killed-by-later-test	string	"warning"	""
+{metrics}/src/macos/adapters/transfer_host.lua	143	killed-by-later-test	string	"statistics"	""
+{metrics}/src/macos/adapters/transfer_host.lua	155	killed-by-later-test	string	"unknown program "	""
+{metrics}/src/macos/adapters/transfer_host.lua	171	killed-by-later-test	return	require("metrics.engine.privacy.vault").read_mark()	nil
+{metrics}/src/macos/adapters/transfer_host.lua	173	killed-by-later-test	arithmetic	/	*
+{metrics}/src/macos/adapters/transfer_host.lua	173	killed-by-later-test	number	1e6	1000001
+{metrics}/src/macos/adapters/transfer_host.lua	176	killed-by-later-test	return	require("metrics.engine.privacy.text_cipher").is_sealing()	nil
+{metrics}/src/macos/adapters/transfer_host.lua	177	killed-by-later-test	string	"%Y-%m-%d"	""
 {metrics}/src/macos/adapters/transfer_host.lua	192	survived	condition	FileSystem.directory_status(folder) ~= "present"	false
 {metrics}/src/macos/engine/aggregator/aggregator.lua	27	survived	string	"keystats.aggregator"	""
 {metrics}/src/macos/engine/aggregator/aggregator.lua	73	survived	statement	Logger.start(LOG, "Initializing…")	do end
 {metrics}/src/macos/engine/aggregator/aggregator.lua	75	survived	statement	Logger.error(LOG, "M.init(): invalid deps — aggregator non-functional.")	do end
 {metrics}/src/macos/engine/aggregator/aggregator.lua	79	survived	statement	Logger.warn(LOG, "M.init() called more than once — ignoring duplicate call.")	do end
 {metrics}/src/macos/engine/aggregator/aggregator.lua	85	survived	statement	Logger.success(LOG, "Initialized.")	do end
-{metrics}/src/macos/engine/aggregator/core.lua	25	survived	string	"keystats.aggregator"	""
-{metrics}/src/macos/engine/aggregator/core.lua	33	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/core.lua	33	survived	string	"Media catalogue preparation or cleanup remains pending"	""
-{metrics}/src/macos/engine/aggregator/core.lua	34	survived	assignment	media_policy_loading = true	do end
-{metrics}/src/macos/engine/aggregator/core.lua	34	survived	boolean	true	false
-{metrics}/src/macos/engine/aggregator/core.lua	36	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/core.lua	37	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/core.lua	41	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/core.lua	43	survived	statement	assert(read and type(content) == "string", "Media catalogue read failed")	do end
-{metrics}/src/macos/engine/aggregator/core.lua	43	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/core.lua	43	survived	string	"Media catalogue read failed"	""
-{metrics}/src/macos/engine/aggregator/core.lua	45	survived	statement	assert(not decode_error and type(catalogue) == "table", "Media catalogue is invalid")	do end
-{metrics}/src/macos/engine/aggregator/core.lua	45	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/core.lua	45	survived	string	"Media catalogue is invalid"	""
+{metrics}/src/macos/engine/aggregator/core.lua	25	killed-by-later-test	string	"keystats.aggregator"	""
+{metrics}/src/macos/engine/aggregator/core.lua	33	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/core.lua	33	killed-by-later-test	string	"Media catalogue preparation or cleanup remains pending"	""
+{metrics}/src/macos/engine/aggregator/core.lua	34	killed-by-later-test	assignment	media_policy_loading = true	do end
+{metrics}/src/macos/engine/aggregator/core.lua	34	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/aggregator/core.lua	36	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/core.lua	37	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/core.lua	41	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/core.lua	43	killed-by-later-test	statement	assert(read and type(content) == "string", "Media catalogue read failed")	do end
+{metrics}/src/macos/engine/aggregator/core.lua	43	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/core.lua	43	killed-by-later-test	string	"Media catalogue read failed"	""
+{metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	statement	assert(not decode_error and type(catalogue) == "table", "Media catalogue is invalid")	do end
+{metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/core.lua	45	killed-by-later-test	string	"Media catalogue is invalid"	""
 {metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	1000	1001
 {metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	2000	2001
 {metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	3000	3001
@@ -507,8 +507,8 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	30000	30001
 {metrics}/src/macos/engine/aggregator/core.lua	71	survived	number	60000	60001
 {metrics}/src/macos/engine/aggregator/core.lua	74	survived	number	50	51
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	5	6
+{metrics}/src/macos/engine/aggregator/core.lua	86	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/core.lua	86	killed-by-later-test	number	5	6
 {metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	10	11
 {metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	20	21
 {metrics}/src/macos/engine/aggregator/core.lua	86	survived	number	50	51
@@ -573,55 +573,55 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/aggregator/physical.lua	35	survived	number	0	1
 {metrics}/src/macos/engine/aggregator/physical.lua	79	survived	statement	require_attribution(entry)	do end
 {metrics}/src/macos/engine/aggregator/physical.lua	84	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	22	survived	string	"keystats.aggregator"	""
+{metrics}/src/macos/engine/aggregator/sql.lua	22	killed-by-later-test	string	"keystats.aggregator"	""
 {metrics}/src/macos/engine/aggregator/sql.lua	66	equivalent-recorded	condition	not db	false
 {metrics}/src/macos/engine/aggregator/sql.lua	66	equivalent-recorded	boolean	false	true
 {metrics}/src/macos/engine/aggregator/sql.lua	71	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/aggregator/sql.lua	73	equivalent-recorded	string	"?"	""
-{metrics}/src/macos/engine/aggregator/sql.lua	74	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/sql.lua	84	survived	condition	type(value) ~= "table"	true
-{metrics}/src/macos/engine/aggregator/sql.lua	84	survived	condition	type(value) ~= "table"	false
-{metrics}/src/macos/engine/aggregator/sql.lua	84	survived	comparison	~=	==
-{metrics}/src/macos/engine/aggregator/sql.lua	84	survived	string	"table"	""
-{metrics}/src/macos/engine/aggregator/sql.lua	84	survived	string	"{}"	""
-{metrics}/src/macos/engine/aggregator/sql.lua	86	survived	condition	not ok or type(encoded) ~= "string" or encoded == ""	false
-{metrics}/src/macos/engine/aggregator/sql.lua	86	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/sql.lua	86	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/sql.lua	86	survived	string	""	"mutated"
-{metrics}/src/macos/engine/aggregator/sql.lua	87	survived	statement	error("Cannot encode aggregate distribution", 0)	do end
-{metrics}/src/macos/engine/aggregator/sql.lua	87	survived	string	"Cannot encode aggregate distribution"	""
-{metrics}/src/macos/engine/aggregator/sql.lua	87	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	93	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	122	survived	string	"flush"	""
-{metrics}/src/macos/engine/aggregator/sql.lua	137	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	146	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	147	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	147	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	147	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	147	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	148	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	148	survived	number	0	1
-{metrics}/src/macos/engine/aggregator/sql.lua	166	survived	condition	item.identity	false
-{metrics}/src/macos/engine/aggregator/sql.lua	167	survived	assignment	date_str, app, token = item.identity.date, item.identity.app, item.identity.token	do end
-{metrics}/src/macos/engine/aggregator/sql.lua	170	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/sql.lua	170	survived	arithmetic	-	+
-{metrics}/src/macos/engine/aggregator/sql.lua	170	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/sql.lua	171	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/sql.lua	173	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/sql.lua	173	survived	arithmetic	-	+
-{metrics}/src/macos/engine/aggregator/sql.lua	173	survived	number	1	2
-{metrics}/src/macos/engine/aggregator/sql.lua	181	survived	condition	ok	true
-{metrics}/src/macos/engine/aggregator/sql.lua	202	survived	condition	ok	true
-{metrics}/src/macos/engine/aggregator/sql.lua	271	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/sql.lua	271	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/sql.lua	272	survived	logic	and	or
-{metrics}/src/macos/engine/aggregator/sql.lua	272	survived	logic	or	and
-{metrics}/src/macos/engine/aggregator/sql.lua	301	survived	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	74	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/sql.lua	84	killed-by-later-test	condition	type(value) ~= "table"	true
+{metrics}/src/macos/engine/aggregator/sql.lua	84	killed-by-later-test	condition	type(value) ~= "table"	false
+{metrics}/src/macos/engine/aggregator/sql.lua	84	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/aggregator/sql.lua	84	killed-by-later-test	string	"table"	""
+{metrics}/src/macos/engine/aggregator/sql.lua	84	killed-by-later-test	string	"{}"	""
+{metrics}/src/macos/engine/aggregator/sql.lua	86	killed-by-later-test	condition	not ok or type(encoded) ~= "string" or encoded == ""	false
+{metrics}/src/macos/engine/aggregator/sql.lua	86	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/sql.lua	86	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/sql.lua	86	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/aggregator/sql.lua	87	killed-by-later-test	statement	error("Cannot encode aggregate distribution", 0)	do end
+{metrics}/src/macos/engine/aggregator/sql.lua	87	killed-by-later-test	string	"Cannot encode aggregate distribution"	""
+{metrics}/src/macos/engine/aggregator/sql.lua	87	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	93	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	122	killed-by-later-test	string	"flush"	""
+{metrics}/src/macos/engine/aggregator/sql.lua	137	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	146	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	147	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	147	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	147	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	147	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	148	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	148	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/aggregator/sql.lua	166	killed-by-later-test	condition	item.identity	false
+{metrics}/src/macos/engine/aggregator/sql.lua	167	killed-by-later-test	assignment	date_str, app, token = item.identity.date, item.identity.app, item.identity.token	do end
+{metrics}/src/macos/engine/aggregator/sql.lua	170	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/sql.lua	170	killed-by-later-test	arithmetic	-	+
+{metrics}/src/macos/engine/aggregator/sql.lua	170	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/sql.lua	171	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/sql.lua	173	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/sql.lua	173	killed-by-later-test	arithmetic	-	+
+{metrics}/src/macos/engine/aggregator/sql.lua	173	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/aggregator/sql.lua	181	killed-by-later-test	condition	ok	true
+{metrics}/src/macos/engine/aggregator/sql.lua	202	killed-by-later-test	condition	ok	true
+{metrics}/src/macos/engine/aggregator/sql.lua	271	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/sql.lua	271	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/sql.lua	272	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/aggregator/sql.lua	272	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/aggregator/sql.lua	301	killed-by-later-test	number	0	1
 {metrics}/src/macos/engine/capture/host_signature.lua	48	equivalent-recorded	number	0	1
 {metrics}/src/macos/engine/capture/host_signature.lua	68	equivalent-recorded	boolean	true	false
 {metrics}/src/macos/engine/capture/host_signature.lua	76	equivalent-recorded	string	"\n"	""
@@ -635,37 +635,37 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/capture/host_signature.lua	174	equivalent-recorded	number	1	2
 {metrics}/src/macos/engine/capture/host_signature.lua	182	equivalent-recorded	assignment	_generation = _generation + 1	do end
 {metrics}/src/macos/engine/capture/host_signature.lua	182	equivalent-recorded	number	1	2
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	39	survived	string	"keystats.physical_accounting"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	39	killed-by-later-test	string	"keystats.physical_accounting"	""
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	71	equivalent-recorded	number	0	1
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	75	survived	string	"physical accounting: source transition is pending"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	75	survived	number	3	4
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	75	killed-by-later-test	string	"physical accounting: source transition is pending"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	75	killed-by-later-test	number	3	4
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	88	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	88	equivalent-recorded	logic	or	and
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	89	equivalent-recorded	assignment	_generation = generation + 1	do end
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	89	equivalent-recorded	arithmetic	+	-
 {metrics}/src/macos/engine/capture/physical_accounting_mode.lua	89	equivalent-recorded	number	1	2
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	108	survived	string	"physical accounting: "	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	108	survived	number	3	4
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	118	survived	string	"physical accounting: "	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	118	survived	number	3	4
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	121	survived	string	"physical accounting: "	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	121	survived	string	" by '"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	122	survived	number	3	4
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	178	survived	string	"'"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	178	survived	number	2	3
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	182	survived	statement	Logger.info(LOG, "Physical accounting source: legacy → gap (stream selected by '%s').", owner)	do end
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	194	survived	statement	require_idle()	do end
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	195	survived	string	"admit"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	198	survived	string	"physical accounting: capture '"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	198	survived	number	2	3
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	207	survived	statement	Logger.info(LOG, "Physical accounting source: gap → stream (capture '%s' admitted).", capture)	do end
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	217	survived	statement	require_idle()	do end
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	218	survived	string	"interrupt"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	221	survived	string	"physical accounting: capture '"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	221	survived	number	2	3
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	235	survived	statement	require_idle()	do end
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	236	survived	string	"release"	""
-{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	240	survived	statement	Logger.info(LOG, "Physical accounting source: %s → legacy (released by '%s').", previous, owner)	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	108	killed-by-later-test	string	"physical accounting: "	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	108	killed-by-later-test	number	3	4
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	118	killed-by-later-test	string	"physical accounting: "	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	118	killed-by-later-test	number	3	4
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	121	killed-by-later-test	string	"physical accounting: "	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	121	killed-by-later-test	string	" by '"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	122	killed-by-later-test	number	3	4
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	178	killed-by-later-test	string	"'"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	178	killed-by-later-test	number	2	3
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	182	killed-by-later-test	statement	Logger.info(LOG, "Physical accounting source: legacy → gap (stream selected by '%s').", owner)	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	194	killed-by-later-test	statement	require_idle()	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	195	killed-by-later-test	string	"admit"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	198	killed-by-later-test	string	"physical accounting: capture '"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	198	killed-by-later-test	number	2	3
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	207	killed-by-later-test	statement	Logger.info(LOG, "Physical accounting source: gap → stream (capture '%s' admitted).", capture)	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	217	killed-by-later-test	statement	require_idle()	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	218	killed-by-later-test	string	"interrupt"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	221	killed-by-later-test	string	"physical accounting: capture '"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	221	killed-by-later-test	number	2	3
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	235	killed-by-later-test	statement	require_idle()	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	236	killed-by-later-test	string	"release"	""
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	240	killed-by-later-test	statement	Logger.info(LOG, "Physical accounting source: %s → legacy (released by '%s').", previous, owner)	do end
 {metrics}/src/macos/engine/capture/physical_capture.lua	120	survived-at-sample	logic	or	and
 {metrics}/src/macos/engine/capture/physical_capture.lua	196	survived-at-sample	logic	or	and
 {metrics}/src/macos/engine/capture/physical_capture.lua	434	survived-at-sample	logic	and	or
@@ -1857,42 +1857,42 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/journal/log_manager.lua	3382	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/journal/log_manager.lua	3384	killed-by-later-test	condition	type(on_done) == "function"	true
 {metrics}/src/macos/engine/journal/log_manager.lua	3390	killed-by-later-test	condition	type(on_done) == "function"	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	21	survived	string	"keystats.purge_copy"	""
-{metrics}/src/macos/engine/journal/purge_copy.lua	46	survived	statement	Logger.error(LOG, "The refresh a purge owes the safety copy could not be recorded.")	do end
-{metrics}/src/macos/engine/journal/purge_copy.lua	56	survived	condition	_timer	false
-{metrics}/src/macos/engine/journal/purge_copy.lua	56	survived	statement	Scheduler.cancel(_timer)	do end
-{metrics}/src/macos/engine/journal/purge_copy.lua	57	survived	assignment	_timer = nil	do end
-{metrics}/src/macos/engine/journal/purge_copy.lua	63	survived	statement	M.stop()	do end
-{metrics}/src/macos/engine/journal/purge_copy.lua	66	survived	condition	not ports.owes_refresh()	false
-{metrics}/src/macos/engine/journal/purge_copy.lua	66	survived	boolean	false	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	68	survived	condition	not paths	false
-{metrics}/src/macos/engine/journal/purge_copy.lua	68	survived	boolean	false	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	73	survived	condition	not called	false
-{metrics}/src/macos/engine/journal/purge_copy.lua	74	survived	statement	Logger.error(LOG, "The safety copy's refresh could not be tried; the next start retries.")	do end
-{metrics}/src/macos/engine/journal/purge_copy.lua	75	survived	condition	owed	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	77	survived	condition	committed == true	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	77	survived	assignment	_timer = handle	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	21	killed-by-later-test	string	"keystats.purge_copy"	""
+{metrics}/src/macos/engine/journal/purge_copy.lua	46	killed-by-later-test	statement	Logger.error(LOG, "The refresh a purge owes the safety copy could not be recorded.")	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	56	killed-by-later-test	condition	_timer	false
+{metrics}/src/macos/engine/journal/purge_copy.lua	56	killed-by-later-test	statement	Scheduler.cancel(_timer)	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	57	killed-by-later-test	assignment	_timer = nil	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	63	killed-by-later-test	statement	M.stop()	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	66	killed-by-later-test	condition	not ports.owes_refresh()	false
+{metrics}/src/macos/engine/journal/purge_copy.lua	66	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/purge_copy.lua	68	killed-by-later-test	condition	not paths	false
+{metrics}/src/macos/engine/journal/purge_copy.lua	68	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/purge_copy.lua	73	killed-by-later-test	condition	not called	false
+{metrics}/src/macos/engine/journal/purge_copy.lua	74	killed-by-later-test	statement	Logger.error(LOG, "The safety copy's refresh could not be tried; the next start retries.")	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	75	killed-by-later-test	condition	owed	true
+{metrics}/src/macos/engine/journal/purge_copy.lua	77	killed-by-later-test	condition	committed == true	true
+{metrics}/src/macos/engine/journal/purge_copy.lua	77	killed-by-later-test	assignment	_timer = handle	do end
 {metrics}/src/macos/engine/journal/purge_copy.lua	78	equivalent-recorded	condition	handle ~= nil	true
-{metrics}/src/macos/engine/journal/purge_copy.lua	78	survived	condition	handle ~= nil	false
-{metrics}/src/macos/engine/journal/purge_copy.lua	78	survived	comparison	~=	==
-{metrics}/src/macos/engine/journal/purge_copy.lua	78	survived	statement	Scheduler.cancel(handle)	do end
+{metrics}/src/macos/engine/journal/purge_copy.lua	78	killed-by-later-test	condition	handle ~= nil	false
+{metrics}/src/macos/engine/journal/purge_copy.lua	78	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/journal/purge_copy.lua	78	killed-by-later-test	statement	Scheduler.cancel(handle)	do end
 {metrics}/src/macos/engine/journal/purge_entries.lua	36	equivalent-recorded	string	"NULL"	""
-{metrics}/src/macos/engine/journal/purge_entries.lua	39	survived	condition	type(ts) ~= "string"	false
-{metrics}/src/macos/engine/journal/purge_entries.lua	39	survived	return	UNPARSABLE	nil
-{metrics}/src/macos/engine/journal/purge_entries.lua	40	survived	logic	or	and
-{metrics}/src/macos/engine/journal/purge_entries.lua	44	survived	condition	not meta or type(meta.utc) ~= "string"	false
-{metrics}/src/macos/engine/journal/purge_entries.lua	44	survived	logic	or	and
-{metrics}/src/macos/engine/journal/purge_entries.lua	44	survived	return	UNPARSABLE	nil
-{metrics}/src/macos/engine/journal/purge_entries.lua	57	survived	return	UNPARSABLE	nil
-{metrics}/src/macos/engine/journal/purge_entries.lua	59	survived	condition	not ok or type(ts) ~= "string"	false
-{metrics}/src/macos/engine/journal/purge_entries.lua	59	survived	logic	or	and
-{metrics}/src/macos/engine/journal/purge_entries.lua	59	survived	return	UNPARSABLE	nil
-{metrics}/src/macos/engine/journal/purge_entries.lua	60	survived	condition	row.action == Maintenance.TOMBSTONE_ACTION and type(row.utc) == "string"	false
-{metrics}/src/macos/engine/journal/purge_entries.lua	60	survived	comparison	==	~=
-{metrics}/src/macos/engine/journal/purge_entries.lua	60	survived	logic	and	or
-{metrics}/src/macos/engine/journal/purge_entries.lua	60	survived	comparison	==	~=
-{metrics}/src/macos/engine/journal/purge_entries.lua	60	survived	string	"string"	""
-{metrics}/src/macos/engine/journal/purge_entries.lua	62	survived	return	{ tombstone = purge }, purge	nil
+{metrics}/src/macos/engine/journal/purge_entries.lua	39	killed-by-later-test	condition	type(ts) ~= "string"	false
+{metrics}/src/macos/engine/journal/purge_entries.lua	39	killed-by-later-test	return	UNPARSABLE	nil
+{metrics}/src/macos/engine/journal/purge_entries.lua	40	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/purge_entries.lua	44	killed-by-later-test	condition	not meta or type(meta.utc) ~= "string"	false
+{metrics}/src/macos/engine/journal/purge_entries.lua	44	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/purge_entries.lua	44	killed-by-later-test	return	UNPARSABLE	nil
+{metrics}/src/macos/engine/journal/purge_entries.lua	57	killed-by-later-test	return	UNPARSABLE	nil
+{metrics}/src/macos/engine/journal/purge_entries.lua	59	killed-by-later-test	condition	not ok or type(ts) ~= "string"	false
+{metrics}/src/macos/engine/journal/purge_entries.lua	59	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/purge_entries.lua	59	killed-by-later-test	return	UNPARSABLE	nil
+{metrics}/src/macos/engine/journal/purge_entries.lua	60	killed-by-later-test	condition	row.action == Maintenance.TOMBSTONE_ACTION and type(row.utc) == "string"	false
+{metrics}/src/macos/engine/journal/purge_entries.lua	60	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/purge_entries.lua	60	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/purge_entries.lua	60	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/purge_entries.lua	60	killed-by-later-test	string	"string"	""
+{metrics}/src/macos/engine/journal/purge_entries.lua	62	killed-by-later-test	return	{ tombstone = purge }, purge	nil
 {metrics}/src/macos/engine/journal/purge_ledger.lua	88	survived	string	"the cache refused a change"	""
 {metrics}/src/macos/engine/journal/purge_ledger.lua	88	survived	number	0	1
 {metrics}/src/macos/engine/journal/purge_ledger.lua	170	equivalent-recorded	condition	handle ~= nil	true
@@ -1931,33 +1931,33 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/journal/purge_rewrite.lua	350	equivalent-recorded	number	1	2
 {metrics}/src/macos/engine/journal/purge_rewrite.lua	350	equivalent-recorded	boolean	true	false
 {metrics}/src/macos/engine/journal/purge_rewrite.lua	352	equivalent-recorded	condition	purge	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	24	survived	string	".sealed"	""
-{metrics}/src/macos/engine/journal/purge_sources.lua	33	survived	condition	status ~= "ok" or type(content) ~= "string"	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	33	survived	logic	or	and
-{metrics}/src/macos/engine/journal/purge_sources.lua	36	survived	condition	text:find("%S")	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	36	survived	string	"%S"	""
+{metrics}/src/macos/engine/journal/purge_sources.lua	24	killed-by-later-test	string	".sealed"	""
+{metrics}/src/macos/engine/journal/purge_sources.lua	33	killed-by-later-test	condition	status ~= "ok" or type(content) ~= "string"	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	33	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/purge_sources.lua	36	killed-by-later-test	condition	text:find("%S")	true
+{metrics}/src/macos/engine/journal/purge_sources.lua	36	killed-by-later-test	string	"%S"	""
 {metrics}/src/macos/engine/journal/purge_sources.lua	41	equivalent-recorded	boolean	false	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	49	survived	condition	not lines	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	49	survived	boolean	false	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	60	survived	condition	not lines	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	60	survived	boolean	false	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	condition	line.stays	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	condition	line.stays	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	assignment	kept[#kept + 1] = line.text .. "\n"	do end
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	arithmetic	+	-
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	number	1	2
-{metrics}/src/macos/engine/journal/purge_sources.lua	63	survived	string	"\n"	""
-{metrics}/src/macos/engine/journal/purge_sources.lua	65	survived	condition	#kept == #lines	true
-{metrics}/src/macos/engine/journal/purge_sources.lua	66	survived	return	FileSystem.write(path, table.concat(kept)) == true	nil
-{metrics}/src/macos/engine/journal/purge_sources.lua	66	survived	comparison	==	~=
-{metrics}/src/macos/engine/journal/purge_sources.lua	66	survived	boolean	true	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	75	survived	assignment	cleaned = clean_set_aside(paths.today_log_path .. SEALED_SUFFIX, purges, zone) and cleaned	do end
-{metrics}/src/macos/engine/journal/purge_sources.lua	75	survived	logic	and	or
-{metrics}/src/macos/engine/journal/purge_sources.lua	76	survived	condition	LedgerScrub.exists(paths.data_sql_path .. LedgerScrub.JOURNAL_SUFFIX)	false
-{metrics}/src/macos/engine/journal/purge_sources.lua	77	survived	assignment	cleaned = LedgerAppend.retire(paths.data_sql_path) and cleaned	do end
-{metrics}/src/macos/engine/journal/purge_sources.lua	77	survived	logic	and	or
-{metrics}/src/macos/engine/journal/purge_sources.lua	80	survived	assignment	cleaned = LedgerScrub.remove(paths.data_sql_path .. suffix) and cleaned	do end
-{metrics}/src/macos/engine/journal/purge_sources.lua	80	survived	logic	and	or
+{metrics}/src/macos/engine/journal/purge_sources.lua	49	killed-by-later-test	condition	not lines	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	49	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/purge_sources.lua	60	killed-by-later-test	condition	not lines	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	60	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	condition	line.stays	true
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	condition	line.stays	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	assignment	kept[#kept + 1] = line.text .. "\n"	do end
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	arithmetic	+	-
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/purge_sources.lua	63	killed-by-later-test	string	"\n"	""
+{metrics}/src/macos/engine/journal/purge_sources.lua	65	killed-by-later-test	condition	#kept == #lines	true
+{metrics}/src/macos/engine/journal/purge_sources.lua	66	killed-by-later-test	return	FileSystem.write(path, table.concat(kept)) == true	nil
+{metrics}/src/macos/engine/journal/purge_sources.lua	66	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/purge_sources.lua	66	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	75	killed-by-later-test	assignment	cleaned = clean_set_aside(paths.today_log_path .. SEALED_SUFFIX, purges, zone) and cleaned	do end
+{metrics}/src/macos/engine/journal/purge_sources.lua	75	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/purge_sources.lua	76	killed-by-later-test	condition	LedgerScrub.exists(paths.data_sql_path .. LedgerScrub.JOURNAL_SUFFIX)	false
+{metrics}/src/macos/engine/journal/purge_sources.lua	77	killed-by-later-test	assignment	cleaned = LedgerAppend.retire(paths.data_sql_path) and cleaned	do end
+{metrics}/src/macos/engine/journal/purge_sources.lua	77	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/purge_sources.lua	80	killed-by-later-test	assignment	cleaned = LedgerScrub.remove(paths.data_sql_path .. suffix) and cleaned	do end
+{metrics}/src/macos/engine/journal/purge_sources.lua	80	killed-by-later-test	logic	and	or
 {metrics}/src/macos/engine/journal/sqlite_writer.lua	209	equivalent-recorded	boolean	false	true
 {metrics}/src/macos/engine/journal/sqlite_writer.lua	225	equivalent-recorded	logic	and	or
 {metrics}/src/macos/engine/journal/sqlite_writer.lua	305	equivalent-recorded	number	0	1
@@ -2028,14 +2028,14 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/privacy/text_migration.lua	272	killed-by-later-test	return	require("metrics.engine.privacy.ledger_seal").is_sealed(_closed_ledger,\n\t\tfunction() return SqliteWriter.get_db() == nil end)	nil
 {metrics}/src/macos/engine/privacy/text_migration.lua	273	killed-by-later-test	return	SqliteWriter.get_db() == nil	nil
 {metrics}/src/macos/engine/privacy/text_migration.lua	273	killed-by-later-test	comparison	==	~=
-{metrics}/src/macos/engine/privacy/vault.lua	47	survived	string	"metrics.engine.privacy.vault"	""
-{metrics}/src/macos/engine/privacy/vault.lua	89	survived	condition	status == "ok"	true
-{metrics}/src/macos/engine/privacy/vault.lua	90	survived	condition	status == "absent"	true
-{metrics}/src/macos/engine/privacy/vault.lua	93	survived	condition	FileSystem.directory_status(path:match("^(.*)/")) == "absent"	true
-{metrics}/src/macos/engine/privacy/vault.lua	94	survived	return	false, tostring(detail)	nil
-{metrics}/src/macos/engine/privacy/vault.lua	94	survived	boolean	false	true
-{metrics}/src/macos/engine/privacy/vault.lua	100	survived	condition	written ~= true	false
-{metrics}/src/macos/engine/privacy/vault.lua	100	survived	return	nil, tostring(reason)	nil
+{metrics}/src/macos/engine/privacy/vault.lua	47	killed-by-later-test	string	"metrics.engine.privacy.vault"	""
+{metrics}/src/macos/engine/privacy/vault.lua	89	killed-by-later-test	condition	status == "ok"	true
+{metrics}/src/macos/engine/privacy/vault.lua	90	killed-by-later-test	condition	status == "absent"	true
+{metrics}/src/macos/engine/privacy/vault.lua	93	killed-by-later-test	condition	FileSystem.directory_status(path:match("^(.*)/")) == "absent"	true
+{metrics}/src/macos/engine/privacy/vault.lua	94	killed-by-later-test	return	false, tostring(detail)	nil
+{metrics}/src/macos/engine/privacy/vault.lua	94	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/privacy/vault.lua	100	killed-by-later-test	condition	written ~= true	false
+{metrics}/src/macos/engine/privacy/vault.lua	100	killed-by-later-test	return	nil, tostring(reason)	nil
 {metrics}/src/macos/engine/privacy/vault.lua	113	survived	string	"the metrics vault needs an absolute HOME"	""
 {metrics}/src/macos/engine/privacy/vault.lua	114	survived	string	"/"	""
 {metrics}/src/macos/engine/privacy/vault.lua	121	survived	condition	_device_key == false	false
@@ -2048,7 +2048,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/privacy/vault.lua	154	survived	logic	or	and
 {metrics}/src/macos/engine/privacy/vault.lua	176	survived	string	"the metrics vault is already open"	""
 {metrics}/src/macos/engine/privacy/vault.lua	177	survived	string	"the metrics vault needs its folder"	""
-{metrics}/src/macos/engine/privacy/vault.lua	188	survived	return	read_text(own_path(COPY_FILE))	nil
+{metrics}/src/macos/engine/privacy/vault.lua	188	killed-by-later-test	return	read_text(own_path(COPY_FILE))	nil
 {metrics}/src/macos/engine/privacy/vault.lua	192	survived	statement	Logger.start(LOG, "Opening the metrics vault…")	do end
 {metrics}/src/macos/engine/privacy/vault.lua	196	survived	statement	Logger.success(LOG, "Metrics vault absent.")	do end
 {metrics}/src/macos/engine/privacy/vault.lua	199	survived	boolean	false	true
@@ -2096,106 +2096,106 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/reader/ledger_replay.lua	207	equivalent-recorded	number	0	1
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	8	survived	number	128	129
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	27	survived	number	1	2
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	33	survived	logic	or	and
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	52	survived	logic	or	and
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	52	survived	logic	or	and
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	55	survived	string	""	"mutated"
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	survived	condition	not stage	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	survived	return	nil, "cannot open private snapshot"	nil
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	survived	string	"cannot open private snapshot"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	57	survived	boolean	false	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	59	survived	condition	not leased	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	62	survived	assignment	leased = false	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	62	survived	boolean	false	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	66	survived	condition	terminal_backup_debt and terminal_backup_debt.stage == stage	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	66	survived	comparison	==	~=
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	survived	condition	closed	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	survived	return	not terminal_close_failure and not terminal_owner_failure	nil
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	survived	negation	not	
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	survived	negation	not	
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	68	survived	assignment	closed = true	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	68	survived	boolean	true	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	33	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	52	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	52	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	55	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	killed-by-later-test	condition	not stage	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	killed-by-later-test	return	nil, "cannot open private snapshot"	nil
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	56	killed-by-later-test	string	"cannot open private snapshot"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	57	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	59	killed-by-later-test	condition	not leased	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	62	killed-by-later-test	assignment	leased = false	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	62	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	66	killed-by-later-test	condition	terminal_backup_debt and terminal_backup_debt.stage == stage	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	66	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	killed-by-later-test	condition	closed	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	killed-by-later-test	return	not terminal_close_failure and not terminal_owner_failure	nil
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	67	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	68	killed-by-later-test	assignment	closed = true	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	68	killed-by-later-test	boolean	true	false
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	70	survived	assignment	backup = nil	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	73	survived	condition	not called	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	74	survived	assignment	terminal_backup_debt = { backup = pending, stage = stage, owner = owner }	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	76	survived	boolean	false	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	82	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	82	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	86	survived	string	"cannot observe source revision"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	survived	statement	assert(type(lease) == "table" and lease.acquire(owner), "cannot lease source handle")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	survived	string	"cannot lease source handle"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	survived	string	"main"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	survived	string	"main"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	survived	string	"cannot start source snapshot"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	94	survived	condition	pace	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	94	survived	statement	pace()	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	survived	statement	assert(current() == owner and same(captured, witness(owner)), "source changed during snapshot")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	survived	string	"source changed during snapshot"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	98	survived	assignment	backup = nil	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	101	survived	assignment	terminal_backup_debt = { backup = completed, stage = stage, owner = owner }	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	102	survived	assignment	terminal_close_failure = true	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	102	survived	boolean	true	false
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	103	survived	statement	error("source snapshot finish uncertain", 0)	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	103	survived	string	"source snapshot finish uncertain"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	73	killed-by-later-test	condition	not called	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	74	killed-by-later-test	assignment	terminal_backup_debt = { backup = pending, stage = stage, owner = owner }	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	76	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	82	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	82	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	86	killed-by-later-test	string	"cannot observe source revision"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	killed-by-later-test	statement	assert(type(lease) == "table" and lease.acquire(owner), "cannot lease source handle")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	87	killed-by-later-test	string	"cannot lease source handle"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	killed-by-later-test	string	"main"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	killed-by-later-test	string	"main"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	89	killed-by-later-test	string	"cannot start source snapshot"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	94	killed-by-later-test	condition	pace	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	94	killed-by-later-test	statement	pace()	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	killed-by-later-test	statement	assert(current() == owner and same(captured, witness(owner)), "source changed during snapshot")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	95	killed-by-later-test	string	"source changed during snapshot"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	98	killed-by-later-test	assignment	backup = nil	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	101	killed-by-later-test	assignment	terminal_backup_debt = { backup = completed, stage = stage, owner = owner }	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	102	killed-by-later-test	assignment	terminal_close_failure = true	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	102	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	103	killed-by-later-test	statement	error("source snapshot finish uncertain", 0)	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	103	killed-by-later-test	string	"source snapshot finish uncertain"	""
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	103	survived	number	0	1
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	105	survived	string	"cannot release source lease"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	106	survived	statement	assert(finish_rc == sqlite.OK, "source snapshot finish refused")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	106	survived	string	"source snapshot finish refused"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	survived	statement	assert(current() == owner and same(captured, witness(owner)), "source changed after snapshot")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	survived	string	"source changed after snapshot"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	110	survived	string	"cannot configure staging constraints"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	111	survived	statement	assert(scalar(stage, "PRAGMA foreign_keys;", "foreign_keys") == 0, "staging constraints remain enabled")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	111	survived	string	"staging constraints remain enabled"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	survived	statement	assert(name:match("^[%w_]+$"), "invalid derived table")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	survived	string	"^[%w_]+$"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	survived	string	"invalid derived table"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	115	survived	string	"';"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	119	survived	string	"^CREATE TABLE "	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	119	survived	string	"CREATE TEMP TABLE "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	105	killed-by-later-test	string	"cannot release source lease"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	106	killed-by-later-test	statement	assert(finish_rc == sqlite.OK, "source snapshot finish refused")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	106	killed-by-later-test	string	"source snapshot finish refused"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	killed-by-later-test	statement	assert(current() == owner and same(captured, witness(owner)), "source changed after snapshot")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	107	killed-by-later-test	string	"source changed after snapshot"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	110	killed-by-later-test	string	"cannot configure staging constraints"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	111	killed-by-later-test	statement	assert(scalar(stage, "PRAGMA foreign_keys;", "foreign_keys") == 0, "staging constraints remain enabled")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	111	killed-by-later-test	string	"staging constraints remain enabled"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	killed-by-later-test	statement	assert(name:match("^[%w_]+$"), "invalid derived table")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	killed-by-later-test	string	"^[%w_]+$"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	killed-by-later-test	string	"invalid derived table"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	115	killed-by-later-test	string	"';"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	119	killed-by-later-test	string	"^CREATE TABLE "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	119	killed-by-later-test	string	"CREATE TEMP TABLE "	""
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	119	survived	number	1	2
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	survived	statement	assert(replaced == 1 and stage:exec(ddl) == sqlite.OK, "cannot create isolated derived table")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	survived	string	"cannot create isolated derived table"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	124	survived	boolean	false	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	survived	statement	assert(type(row.name) == "string" and row.name:match("^[%w_]+$"), "invalid derived column")	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	survived	logic	and	or
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	survived	string	"^[%w_]+$"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	survived	string	"invalid derived column"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	survived	assignment	list[#list + 1] = row.name	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	survived	arithmetic	+	-
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	survived	number	1	2
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	128	survived	comparison	==	~=
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	133	survived	string	"derived table "	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	134	survived	assignment	columns[name] = list	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	139	survived	string	"snapshot refused: "	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	162	survived	string	" WHERE device_id="	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	162	survived	string	""	"mutated"
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	killed-by-later-test	statement	assert(replaced == 1 and stage:exec(ddl) == sqlite.OK, "cannot create isolated derived table")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	killed-by-later-test	string	"cannot create isolated derived table"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	124	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	killed-by-later-test	statement	assert(type(row.name) == "string" and row.name:match("^[%w_]+$"), "invalid derived column")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	killed-by-later-test	string	"^[%w_]+$"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	126	killed-by-later-test	string	"invalid derived column"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	killed-by-later-test	assignment	list[#list + 1] = row.name	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	killed-by-later-test	arithmetic	+	-
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	127	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	128	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	133	killed-by-later-test	string	"derived table "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	134	killed-by-later-test	assignment	columns[name] = list	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	139	killed-by-later-test	string	"snapshot refused: "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	162	killed-by-later-test	string	" WHERE device_id="	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	162	killed-by-later-test	string	""	"mutated"
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	164	survived	string	"temp."	""
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	164	survived	string	"main."	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	167	survived	string	"SELECT MIN(date) AS day FROM "	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	survived	string	"SELECT MIN(day) AS day FROM ("	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	survived	string	" UNION ALL "	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	survived	string	");"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	173	survived	condition	found == nil or day < found	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	167	killed-by-later-test	string	"SELECT MIN(date) AS day FROM "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	killed-by-later-test	string	"SELECT MIN(day) AS day FROM ("	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	killed-by-later-test	string	" UNION ALL "	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	killed-by-later-test	string	");"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	173	killed-by-later-test	condition	found == nil or day < found	true
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	173	survived	comparison	<	<=
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	173	survived	comparison	<	>=
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	173	killed-by-later-test	comparison	<	>=
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	198	survived	string	"start"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	199	survived	number	0	1
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	208	survived	string	"published source witness unavailable"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	211	survived	assignment	snapshot.captured = next_witness	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	216	survived	assignment	step = "find the next day"	do end
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	216	survived	string	"find the next day"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	225	survived	string	"SELECT * FROM temp."	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	225	survived	string	" WHERE device_id="	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	199	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	208	killed-by-later-test	string	"published source witness unavailable"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	211	killed-by-later-test	assignment	snapshot.captured = next_witness	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	216	killed-by-later-test	assignment	step = "find the next day"	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	216	killed-by-later-test	string	"find the next day"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	225	killed-by-later-test	string	"SELECT * FROM temp."	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	225	killed-by-later-test	string	" WHERE device_id="	""
 {metrics}/src/macos/engine/reader/rebuild_snapshot.lua	226	survived	string	";"	""
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	231	survived	number	0	1
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	239	survived	condition	snapshot.pace	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	241	survived	condition	cursor_sql	true
-{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	242	survived	string	"publish the cursor"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	231	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	239	killed-by-later-test	condition	snapshot.pace	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	241	killed-by-later-test	condition	cursor_sql	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	242	killed-by-later-test	string	"publish the cursor"	""
 {metrics}/src/macos/engine/reader/sqlite_reader.lua	67	survived-at-sample	string	"PRAGMA query_only = 1;"	""
 {metrics}/src/macos/engine/reader/sqlite_reader.lua	118	survived-at-sample	comparison	==	~=
 {metrics}/src/macos/engine/reader/sqlite_reader.lua	150	survived-at-sample	number	30	31

@@ -27,9 +27,15 @@ The 100 % goal is not reached. The lot stopped on 27 December for lack of quota.
 - Nothing ran on a real Mac.
 - `test_text_migration_owner.lua` kills 24 of the 29 survivors of `text_migration.lua`,
   each applied by hand. Left there: lines 77, 160 (three) and 228.
-- The survivors listed for `purge_copy.lua` and `purge_entries.lua` predate
-  `test_purge_copy_retry.lua` and `test_purge_entries.lua`: run both files again before
-  writing anything. Next by risk: `transfer_host.lua`, `vault.lua`, `rebuild_snapshot.lua`.
+- On 27 December the listed survivors were applied again to the newer tests: 861 are left
+  open. Nothing is left in `purge_copy.lua`, `purge_entries.lua`, `purge_sources.lua`,
+  `sql.lua` and `physical_accounting_mode.lua`, and one row in `transfer_host.lua`. The
+  scores and counts of the table below are older: trust the TSV.
+- Lines have shifted since the list was made, and some tests load a module only through a
+  support fixture. A mutant that looks alive or gone must be looked for near its line and
+  played against all the tests of its folder.
+- The 10 rows left in `rebuild_snapshot.lua` and about half of those of `kc_bridge.lua`
+  look equivalent or only change a log: none is entered in the configuration yet.
 - To run one test file, list it by its driver path
   (`tests/unit/metrics/engine/…`) and pass `--files=<list>` to `tests/run.lua`, from
   `apps/ergoptia/src/macos`, with `lua5.4`, `lua-luv` and `lua-filesystem` installed.
