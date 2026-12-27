@@ -127,7 +127,9 @@ helpers.describe("download window offered actions", function()
 			end, setup)
 		end
 	end)
+end)
 
+helpers.describe("download window offered actions, part 2", function()
 	helpers.it("offers nothing when the operation changes while it is checked", function()
 		local changes = {
 			function(world) world.paused = true end,
@@ -200,7 +202,9 @@ helpers.describe("download window failure actions", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("download window failure actions, part 2", function()
 	helpers.it("refuses when the operation or the report changes during the check", function()
 		for _, change in ipairs({ function(world) world.allow.current = false end,
 			function(world) world.bridge.retire(1) end }) do
@@ -359,7 +363,9 @@ helpers.describe("download window page messages", function()
 			helpers.assert_true(world.ready(fresh).pushed)
 		end)
 	end)
+end)
 
+helpers.describe("download window page messages, part 2", function()
 	helpers.it("answers the other messages of the current page only", function()
 		World.with(function(world)
 			world.open()

@@ -154,7 +154,9 @@ helpers.describe("download window closing and focus", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("download window closing and focus, part 2", function()
 	helpers.it("focuses nothing for another session, host or a host without show", function()
 		ready_session(function(world)
 			helpers.assert_eq(world.bridge.focus(2), false)

@@ -117,7 +117,9 @@ helpers.describe("download window producer consultation", function()
 			helpers.assert_eq(probes, 0, "no cancel callback")
 		end)
 	end)
+end)
 
+helpers.describe("download window producer consultation, part 2", function()
 	helpers.it("probes no more once the page left during the cancel callback", function()
 		World.with(function(world)
 			local probes = 0
@@ -232,7 +234,9 @@ helpers.describe("download window stale failures", function()
 			helpers.assert_eq(report.actions[1].id, "retry")
 		end)
 	end)
+end)
 
+helpers.describe("download window stale failures, part 2", function()
 	helpers.it("a replay overtaken while it classifies draws nothing", function()
 		local overtaken = {
 			function(world, epoch) world.send(action("retry", epoch)) end,
