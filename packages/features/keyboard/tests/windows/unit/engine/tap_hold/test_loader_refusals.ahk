@@ -173,6 +173,8 @@ _THLO_ReplacedHoldsKeepTheTap() {
 		AssertEqual("", Entry.Get("hold_modifier", ""), Row[1] . ": holds nothing")
 		AssertEqual("", Entry.Get("hold_layer", ""), Row[1])
 		AssertEqual(2, Entry.Count, Row[1] . ": its tap and one empty hold")
+		AssertTrue(Entry.Has(InStr(Row[1], "layer = " . '"n') ? "hold_modifier" : StrSplit(Row[1], " ")[1]),
+			Row[1] . ": the empty hold is the picker's « none », which replaces a shipped one")
 	}
 }
 _THLO_LoadInto(Seen, Text) {

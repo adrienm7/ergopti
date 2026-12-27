@@ -157,6 +157,17 @@ _THLO_RiskyNoticeIsGivenOnce() {
 }
 Test("tap-hold loader: a risky dance is told once per key", _THLO_RiskyNoticeIsGivenOnce)
 
+; A field no earlier run read: the notice of a file is given while it loads.
+_THLO_LoadTellsTheDanceLimit() {
+	static Sequence := 0
+	Sequence += 1
+	Field := "tap_action_" . (1000 + Sequence)
+	Told := _THLO_Told(_THLO_Load.Bind("[tap_hold.keys.tab]`n" . Field . ' = "enter"' . "`n"))
+	AssertEqual(1, Told.Length, "a dance that counts too far is told to the user, not to the log alone")
+	AssertEqual(Format(t("notify.tap_dance_too_many_taps"), KeyNameLabel("tab"), Field, TapDanceMaxCount()), Told[1])
+}
+Test("tap-hold loader: a file with too long a dance is told to the user", _THLO_LoadTellsTheDanceLimit)
+
 _THLO_ThrowNoDesktop(*) {
 	throw Error("no desktop")
 }
@@ -208,6 +219,9 @@ _THLO_KnownActions() {
 	for Row in [[Map(), 1], [Map("tap_action", 3), 1], [Map("tap_action", "caps_lock"), 1],
 			[Map("tap_action", "copy"), 1], [Map("tap_action", "no_such_action"), 0]]
 		AssertEqual(Row[2], TapHoldEntryHasKnownAction(Row[1], "caps_lock") ? 1 : 0, _DescribeValue(Row[1]))
+	AssertFalse(GESTURE_ACTIONS.Has("thlo_key"), "the control id is no action")
+	AssertEqual(1, TapHoldEntryHasKnownAction(Map("tap_action", "thlo_key"), "thlo_key") ? 1 : 0,
+		"a key that types itself needs no action of its name")
 	Kept := GESTURE_ACTIONS
 	try {
 		GESTURE_ACTIONS := unset
