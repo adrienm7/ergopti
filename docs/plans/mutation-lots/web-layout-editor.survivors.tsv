@@ -1,504 +1,387 @@
 file	line	state	operator	original	replacement
-{lab.ui}/layout_editor/editor_page.js	322	survived	condition	dead && dead.terminator	true
-{lab.ui}/layout_editor/editor_page.js	1026	survived	string	'#le-autosave'	''
-{lab.ui}/layout_editor/editor_page.js	1598	survived	logic	&&	||
-{lab.ui}/layout_editor/editor_page.js	2127	survived	comparison	===	!==
-{lab.ui}/layout_editor/editor_page.js	2592	survived	number	1	2
-{lab.ui}/layout_editor/editor_page.js	3085	survived	logic	||	&&
-{lab.ui}/layout_editor/editor_page.js	3564	survived	string	''	'mutated'
-{lab.ui}/layout_editor/editor_page.js	4076	survived	condition	block	true
-{lab.ui}/layout_editor/editor_page.js	4587	survived	return	el( 'section', { class: 'le-inspector' }, el('p', { class: 'le-note', text: tl('inspector.pick') }) )	undefined
-{lab.ui}/layout_editor/editor_page.js	5114	survived	statement	apply( (d) => LayoutEditorModel.setDeadKey(d, newId, '', terminator.value), step('edit_history.step.dead_key', { name: n	void 0
-{lab.ui}/layout_editor/editor_page.js	5635	survived	string	'error'	''
-{lab.ui}/layout_editor/editor_page.js	6140	survived	string	' · '	''
-{lab.ui}/home_row/script.js	30	uncovered	string	'keepawake.library.saved'	''
-{lab.ui}/home_row/script.js	38	uncovered	string	'hold_ms'	''
-{lab.ui}/home_row/script.js	42	uncovered	number	6	7
-{lab.ui}/home_row/script.js	49	uncovered	return	document.getElementById(id)	undefined
-{lab.ui}/home_row/script.js	72	uncovered	return	t('common.label_value', { 1: label, 2: value })	undefined
-{lab.ui}/home_row/script.js	75	uncovered	logic	||	&&
-{lab.ui}/home_row/script.js	80	uncovered	condition	order === state.board.default_preset[state.platform]	true
-{lab.ui}/home_row/script.js	80	uncovered	string	''	'mutated'
-{lab.ui}/home_row/script.js	86	uncovered	string	`${say.keyName(code)}, ${handWord(code)}${holds}`	``
-{lab.ui}/home_row/script.js	104	uncovered	condition	ARROW.test(code)	false
-{lab.ui}/home_row/script.js	107	uncovered	string	'hr-chosen'	''
-{lab.ui}/home_row/script.js	117	uncovered	negation	!	
-{lab.ui}/home_row/script.js	123	uncovered	condition	modifier	false
-{lab.ui}/home_row/script.js	135	uncovered	boolean	false	true
-{lab.ui}/home_row/script.js	139	uncovered	arithmetic	+	-
-{lab.ui}/home_row/script.js	148	uncovered	comparison	===	!==
-{lab.ui}/home_row/script.js	152	uncovered	condition	home	false
-{lab.ui}/home_row/script.js	157	uncovered	string	'common.none'	''
-{lab.ui}/home_row/script.js	165	uncovered	string	'left'	''
-{lab.ui}/home_row/script.js	174	uncovered	comparison	===	!==
-{lab.ui}/home_row/script.js	175	uncovered	logic	||	&&
-{lab.ui}/home_row/script.js	183	uncovered	condition	!$(name)	true
-{lab.ui}/home_row/script.js	188	uncovered	string	'input'	''
-{lab.ui}/home_row/script.js	192	uncovered	statement	input.addEventListener('change', () => keepTime(name, input))	void 0
-{lab.ui}/home_row/script.js	195	uncovered	string	'note'	''
-{lab.ui}/home_row/script.js	200	uncovered	string	`${name}-note`	``
-{lab.ui}/home_row/script.js	208	uncovered	logic	||	&&
-{lab.ui}/home_row/script.js	215	uncovered	string	'enabled'	''
-{lab.ui}/home_row/script.js	220	uncovered	string	'layer-hand'	''
-{lab.ui}/home_row/script.js	225	uncovered	condition	state.reason	false
-{lab.ui}/home_row/script.js	228	uncovered	statement	drawChosen()	void 0
-{lab.ui}/home_row/script.js	232	uncovered	logic	&&	||
-{lab.ui}/home_row/script.js	238	uncovered	statement	$('chosen').focus()	void 0
-{lab.ui}/home_row/script.js	246	uncovered	string	'modifier'	''
-{lab.ui}/home_row/script.js	253	uncovered	string	`${TEXT}why.${why}`	``
-{lab.ui}/home_row/script.js	256	uncovered	comparison	>	>=
-{lab.ui}/home_row/script.js	261	uncovered	condition	!event.code || event.repeat	false
-{lab.ui}/home_row/script.js	268	uncovered	condition	deadline === false	true
-{lab.ui}/home_row/script.js	271	uncovered	number	0	1
-{lab.ui}/home_row/script.js	279	uncovered	condition	state && next.session !== state.session	false
-{lab.ui}/home_row/script.js	280	uncovered	logic	&&	||
-{lab.ui}/home_row/script.js	284	uncovered	statement	draw()	void 0
-{lab.ui}/home_row/script.js	289	uncovered	string	'change'	''
-{lab.ui}/home_row/script.js	291	uncovered	statement	ask('opposite', 'opposite_hand', (box) => box.checked)	void 0
-{lab.ui}/home_row/script.js	292	uncovered	string	'layer_one_shots'	''
-{lab.ui}/home_row/script.js	293	uncovered	return	select.value	undefined
-{lab.ui}/home_row/script.js	295	uncovered	string	'order'	''
-{lab.ui}/home_row/script.js	298	uncovered	string	'change'	''
-{lab.ui}/home_row/script.js	300	uncovered	return	change({ hands: { ...state.settings.hands, [chosen]: value } })	undefined
-{lab.ui}/home_row/script.js	304	uncovered	string	'fingering'	''
-{lab.ui}/home_row/script.js	310	uncovered	statement	change({ ...board.defaults, enabled, layer_one_shots, hands: HomeRowModel.boardHands(board), keys: HomeRowModel.keysOf(b	void 0
-{lab.ui}/home_row/script.js	318	uncovered	string	'restart'	''
-{lab.ui}/home_row/script.js	320	uncovered	boolean	true	false
-{lab.ui}/home_row/script.js	321	uncovered	boolean	false	true
-{lab.ui}/home_row/script.js	325	uncovered	condition	event.ctrlKey || event.metaKey || event.altKey	true
-{lab.ui}/home_row/script.js	327	uncovered	string	'test'	''
-{lab.ui}/home_row/script.js	329	uncovered	condition	state	false
-{lab.ui}/home_row/script.js	331	uncovered	statement	document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !event.defaultPrevented) close(); })	void 0
-{lab.ui}/home_row/script.js	332	uncovered	logic	&&	||
-{lab.ui}/home_row/script.js	334	uncovered	logic	&&	||
-{lab.ui}/keyboard_map/script.js	30	survived	string	'apple_ansi'	''
-{lab.ui}/keyboard_map/script.js	35	survived	string	'ergodox'	''
-{lab.ui}/keyboard_map/script.js	41	survived	string	/^(?:Escape|F(?:[1-9]|1[0-2]))$/	/(?!)/
-{lab.ui}/keyboard_map/script.js	50	survived	string	'all'	''
-{lab.ui}/keyboard_map/script.js	65	survived	condition	FORMS.includes(form)	true
-{lab.ui}/keyboard_map/script.js	68	survived	boolean	false	true
-{lab.ui}/keyboard_map/script.js	90	survived	string	`${name}-${value}`	``
-{lab.ui}/keyboard_map/script.js	93	survived	string	'label'	''
-{lab.ui}/keyboard_map/script.js	105	survived	condition	!layers.includes(state.layer)	false
-{lab.ui}/keyboard_map/script.js	106	survived	condition	!sets.includes(state.modifiers)	true
-{lab.ui}/keyboard_map/script.js	106	survived	condition	sets.length	false
-{lab.ui}/keyboard_map/script.js	108	survived	string	'shortcuts'	''
-{lab.ui}/keyboard_map/script.js	110	survived	statement	fill( box, 'layer', t('keyviz.layer_selector'), layers.map((id) => [id, say.layerName(id)]) )	void 0
-{lab.ui}/keyboard_map/script.js	116	survived	condition	state.view === 'shortcuts'	false
-{lab.ui}/keyboard_map/script.js	120	survived	string	'keyboard_map.with'	''
-{lab.ui}/keyboard_map/script.js	129	survived	string	'button'	''
-{lab.ui}/keyboard_map/script.js	134	survived	comparison	===	!==
-{lab.ui}/keyboard_map/script.js	135	survived	comparison	===	!==
-{lab.ui}/keyboard_map/script.js	143	survived	comparison	!==	===
-{lab.ui}/keyboard_map/script.js	147	survived	condition	count	true
-{lab.ui}/keyboard_map/script.js	154	survived	comparison	!==	===
-{lab.ui}/keyboard_map/script.js	155	survived	condition	LEVEL_NAMES[state.layer]	false
-{lab.ui}/keyboard_map/script.js	157	survived	condition	key	true
-{lab.ui}/keyboard_map/script.js	162	survived	return	entry.codes.filter(Boolean)	undefined
-{lab.ui}/keyboard_map/script.js	165	survived	negation	!	
-{lab.ui}/keyboard_map/script.js	166	survived	string	''	'mutated'
-{lab.ui}/keyboard_map/script.js	168	survived	string	', '	''
-{lab.ui}/keyboard_map/script.js	183	survived	logic	&&	||
-{lab.ui}/keyboard_map/script.js	188	survived	condition	map.paused	false
-{lab.ui}/keyboard_map/script.js	191	survived	string	'note'	''
-{lab.ui}/keyboard_map/script.js	195	survived	string	'edit'	''
-{lab.ui}/keyboard_map/script.js	201	survived	string	'entries'	''
-{lab.ui}/keyboard_map/script.js	203	survived	string	`[data-kind="${kind}"]`	``
-{lab.ui}/keyboard_map/script.js	208	survived	return	KeyboardMapBoard.link(shown, $('board'), formShown(), pointed)	undefined
-{lab.ui}/keyboard_map/script.js	213	survived	statement	area.addEventListener(event, at)	void 0
-{lab.ui}/keyboard_map/script.js	220	survived	string	'board'	''
-{lab.ui}/keyboard_map/script.js	225	survived	statement	Object.assign(state, changes)	void 0
-{lab.ui}/keyboard_map/script.js	232	survived	statement	set({ key: state.key === code ? null : code, entry: null, query: '' })	void 0
-{lab.ui}/keyboard_map/script.js	233	survived	condition	code === null	true
-{lab.ui}/keyboard_map/script.js	238	survived	comparison	===	!==
-{lab.ui}/keyboard_map/script.js	241	survived	boolean	true	false
-{lab.ui}/keyboard_map/script.js	245	survived	string	'layers'	''
-{lab.ui}/keyboard_map/script.js	255	survived	statement	console.error(error)	void 0
-{lab.ui}/keyboard_map/script.js	258	survived	string	'keyboard_map.refused'	''
-{lab.ui}/keyboard_map/script.js	272	survived	return	[id, t(`keyboard_map.view.${id}`)]	undefined
-{lab.ui}/keyboard_map/script.js	273	survived	string	'keyboard_map.view.label'	''
-{lab.ui}/keyboard_map/script.js	278	survived	string	'form'	''
-{lab.ui}/keyboard_map/script.js	282	survived	string	'function-row'	''
-{lab.ui}/keyboard_map/script.js	286	survived	string	'board'	''
-{lab.ui}/keyboard_map/script.js	290	survived	string	'entries'	''
-{lab.ui}/keyboard_map/script.js	292	survived	string	'[data-entry]'	''
-{lab.ui}/keyboard_map/script.js	295	survived	statement	$('off').addEventListener('change', ({ target }) => set({ off: target.checked }))	void 0
-{lab.ui}/keyboard_map/script.js	296	survived	string	'views'	''
-{lab.ui}/keyboard_map/script.js	300	survived	statement	$('search').addEventListener('input', ({ target }) => set({ query: target.value }))	void 0
-{lab.ui}/keyboard_map/script.js	302	survived	string	'focus'	''
-{lab.ui}/keyboard_map/script.js	303	survived	string	'i18n:applied'	''
-{lab.ui}/keyboard_map/script.js	305	survived	comparison	!==	===
-{lab.ui}/keyboard_map/script.js	306	survived	logic	&&	||
-{lab.ui}/keyboard_map/script.js	312	survived	statement	$('form').append(el('option', { value: id }, KEYVIZ.getGeometry(id).name))	void 0
-{lab.ui}/keyboard_map/script.js	315	survived	statement	listen()	void 0
-{lab.ui}/layout_try/try_page.js	52	survived	string	'iso'	''
-{lab.ui}/layout_try/try_page.js	60	survived	string	'ControlRight'	''
-{lab.ui}/layout_try/try_page.js	64	survived	string	'MetaRight'	''
-{lab.ui}/layout_try/try_page.js	71	survived	logic	&&	||
-{lab.ui}/layout_try/try_page.js	104	survived	condition	!root || root.dataset.mounted	false
-{lab.ui}/layout_try/try_page.js	106	survived	return	window.LAYOUT_ANALYSIS_INFO.t(key, values)	undefined
-{lab.ui}/layout_try/try_page.js	110	survived	return	[layout.id, layout]	undefined
-{lab.ui}/layout_try/try_page.js	112	survived	statement	throw new Error(`layout try: the library has no ${DEFAULT_LAYOUT} layout`);	{}
-{lab.ui}/layout_try/try_page.js	118	survived	condition	asked && !byId.has(asked)	true
-{lab.ui}/layout_try/try_page.js	123	survived	boolean	false	true
-{lab.ui}/layout_try/try_page.js	131	survived	string	'lt-layout'	''
-{lab.ui}/layout_try/try_page.js	138	survived	statement	sayRefused()	void 0
-{lab.ui}/layout_try/try_page.js	148	survived	condition	origin === 'library'	false
-{lab.ui}/layout_try/try_page.js	150	survived	string	`layout_analysis.filter.origin_${origin}`	``
-{lab.ui}/layout_try/try_page.js	158	survived	statement	group.append(option)	void 0
-{lab.ui}/layout_try/try_page.js	163	survived	condition	unknown	true
-{lab.ui}/layout_try/try_page.js	170	survived	string	'lt-layout-error'	''
-{lab.ui}/layout_try/try_page.js	172	survived	condition	state.unavailable	true
-{lab.ui}/layout_try/try_page.js	178	survived	string	`${PREFIX}unknown_layout`	``
-{lab.ui}/layout_try/try_page.js	188	survived	string	`${PREFIX}level.${level}`	``
-{lab.ui}/layout_try/try_page.js	191	survived	return	entry.level === level	undefined
-{lab.ui}/layout_try/try_page.js	192	survived	negation	!	
-{lab.ui}/layout_try/try_page.js	194	survived	logic	&&	||
-{lab.ui}/layout_try/try_page.js	205	survived	comparison	!==	===
-{lab.ui}/layout_try/try_page.js	211	survived	condition	waiting === null	true
-{lab.ui}/layout_try/try_page.js	211	survived	logic	||	&&
-{lab.ui}/layout_try/try_page.js	221	survived	negation	!	
-{lab.ui}/layout_try/try_page.js	225	survived	negation	!	
-{lab.ui}/layout_try/try_page.js	232	survived	condition	state.asked !== id	true
-{lab.ui}/layout_try/try_page.js	240	survived	condition	state.asked !== id	true
-{lab.ui}/layout_try/try_page.js	250	survived	statement	drawBoard()	void 0
-{lab.ui}/layout_try/try_page.js	254	survived	statement	window.parent.postMessage({ type: LAYOUT_MESSAGE, layout: id }, location.origin)	void 0
-{lab.ui}/layout_try/try_page.js	261	survived	string	'AltGraph'	''
-{lab.ui}/layout_try/try_page.js	270	survived	statement	drawBoard()	void 0
-{lab.ui}/layout_try/try_page.js	274	survived	condition	event.isComposing	false
-{lab.ui}/layout_try/try_page.js	275	survived	boolean	true	false
-{lab.ui}/layout_try/try_page.js	278	survived	condition	event.code === 'AltRight' || event.code === 'AltLeft'	false
-{lab.ui}/layout_try/try_page.js	278	survived	comparison	===	!==
-{lab.ui}/layout_try/try_page.js	283	survived	condition	event.code === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey	false
-{lab.ui}/layout_try/try_page.js	283	survived	negation	!	
-{lab.ui}/layout_try/try_page.js	284	survived	condition	(event.ctrlKey && !event.altKey) || event.metaKey	true
-{lab.ui}/layout_try/try_page.js	284	survived	logic	||	&&
-{lab.ui}/layout_try/try_page.js	288	survived	condition	event.code === 'Backspace' && state.typist.pending() !== null	false
-{lab.ui}/layout_try/try_page.js	288	survived	comparison	!==	===
-{lab.ui}/layout_try/try_page.js	296	survived	condition	result.text	true
-{lab.ui}/layout_try/try_page.js	300	survived	statement	drawBoard()	void 0
-{lab.ui}/layout_try/try_page.js	304	survived	condition	event.code === 'AltRight'	false
-{lab.ui}/layout_try/try_page.js	305	survived	condition	MODIFIER_KEYS.has(event.code)	true
-{lab.ui}/layout_try/try_page.js	308	survived	boolean	false	true
-{lab.ui}/layout_try/try_page.js	310	survived	statement	drawBoard()	void 0
-{lab.ui}/layout_try/try_page.js	317	survived	string	'focus'	''
-{lab.ui}/layout_try/try_page.js	319	survived	string	''	'mutated'
-{lab.ui}/layout_try/try_page.js	326	survived	statement	applyStrings()	void 0
-{lab.ui}/layout_try/try_page.js	331	survived	string	'aria-busy'	''
-{lab.ui}/layout_try/try_page.js	334	survived	condition	location.hash === '#input-text'	false
-{lab.ui}/layout_try/try_page.js	336	survived	condition	state.asked === state.layout	false
-{lab.ui}/layout_try/try_page.js	338	survived	return	{ choose }	undefined
-{lab.ui}/layout_try/try_page.js	342	survived	statement	document.addEventListener('DOMContentLoaded', () => mount(document.getElementById('layout-try')) )	void 0
-{lab.ui}/layout_try/try_page.js	345	survived	statement	mount(document.getElementById('layout-try'))	void 0
-{lab.ui}/keyboard_map/marks.js	26	uncovered	number	12	13
-{lab.ui}/keyboard_map/marks.js	32	uncovered	string	'M1 6a1.8 1.8 0 1 0 3.6 0A1.8 1.8 0 1 0 1 6M7.4 6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0'	''
-{lab.ui}/keyboard_map/marks.js	38	uncovered	number	0.2	1.2
-{lab.ui}/keyboard_map/marks.js	40	uncovered	number	0.02	1.02
-{lab.ui}/keyboard_map/marks.js	40	uncovered	number	0.2	1.2
-{lab.ui}/keyboard_map/marks.js	41	uncovered	number	0.19	1.19
-{lab.ui}/keyboard_map/marks.js	48	uncovered	statement	node.append(...(children || []))	void 0
-{lab.ui}/keyboard_map/marks.js	55	uncovered	string	'svg'	''
-{lab.ui}/keyboard_map/marks.js	56	uncovered	string	'aria-hidden'	''
-{lab.ui}/keyboard_map/marks.js	62	uncovered	return	svg('g', { class: `km-over ${name}`, 'aria-hidden': 'true' }, children)	undefined
-{lab.ui}/keyboard_map/marks.js	62	uncovered	string	'true'	''
-{lab.ui}/keyboard_map/marks.js	66	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	66	uncovered	number	1	2
-{lab.ui}/keyboard_map/marks.js	66	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	67	uncovered	return	over( 'km-marks', kinds.map((kind, index) => svg('path', { class: `km-${kind}`, d: SHAPES[kind], transform: `translate($	undefined
-{lab.ui}/keyboard_map/marks.js	70	uncovered	string	'path'	''
-{lab.ui}/keyboard_map/marks.js	73	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	73	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	81	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	84	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	85	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	88	uncovered	string	'!'	''
-{lab.ui}/keyboard_map/marks.js	91	uncovered	string	'path'	''
-{lab.ui}/keyboard_map/marks.js	91	uncovered	sign	-	
-{lab.ui}/keyboard_map/marks.js	98	uncovered	string	`M${points.map(({ x, y }) => `${x} ${y}`).join('L')}`	``
-{lab.ui}/keyboard_map/marks.js	99	uncovered	sign	-	
-{lab.ui}/keyboard_map/marks.js	100	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	102	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	102	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	103	uncovered	return	svg('g', {}, [ svg('path', { class: 'km-halo', d: way }), svg('path', { class: 'km-line', d: way }), ordered ? svg('path	undefined
-{lab.ui}/keyboard_map/marks.js	104	uncovered	string	'km-halo'	''
-{lab.ui}/keyboard_map/marks.js	106	uncovered	condition	ordered	false
-{lab.ui}/keyboard_map/marks.js	107	uncovered	string	`M${end.x} ${end.y}${wing(-0.5)}${wing(0.5)}z`	``
-{lab.ui}/keyboard_map/marks.js	108	uncovered	string	'path'	''
-{lab.ui}/keyboard_map/marks.js	114	uncovered	arithmetic	/	*
-{lab.ui}/keyboard_map/marks.js	115	uncovered	comparison	>	>=
-{lab.ui}/keyboard_map/marks.js	115	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	116	uncovered	number	2	3
-{lab.ui}/keyboard_map/marks.js	116	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	116	uncovered	arithmetic	/	*
-{lab.ui}/keyboard_map/marks.js	120	uncovered	arithmetic	+	-
-{lab.ui}/keyboard_map/marks.js	120	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	124	uncovered	string	'text-anchor'	''
-{lab.ui}/keyboard_map/marks.js	125	uncovered	string	'central'	''
-{lab.ui}/keyboard_map/marks.js	135	uncovered	return	!each.r	undefined
-{lab.ui}/keyboard_map/marks.js	140	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	141	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	141	uncovered	arithmetic	-	+
-{lab.ui}/keyboard_map/marks.js	142	uncovered	arithmetic	+	-
-{lab.ui}/keyboard_map/marks.js	142	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	156	uncovered	condition	key	true
-{lab.ui}/keyboard_map/marks.js	158	uncovered	string	`[data-key-id="${id}"]`	``
-{lab.ui}/keyboard_map/marks.js	159	uncovered	arithmetic	*	/
-{lab.ui}/keyboard_map/marks.js	164	uncovered	condition	kinds.length	true
-{lab.ui}/keyboard_map/marks.js	164	uncovered	return	keyMarks(kinds, width, unit)	undefined
-{lab.ui}/keyboard_map/marks.js	171	uncovered	string	'transform'	''
-{lab.ui}/keyboard_map/marks.js	175	uncovered	statement	add(id, warning)	void 0
-{lab.ui}/keyboard_map/marks.js	191	uncovered	return	points ? [line({ points: points.map(place), ordered }, unit)] : []	undefined
-{lab.ui}/keyboard_map/marks.js	193	uncovered	condition	drawn.length	true
-{lab.ui}/keyboard_map/marks.js	193	uncovered	string	'.km-numbers'	''
-{lab.ui}/keyboard_map/words.js	27	survived	string	'keyviz.layer.shift'	''
-{lab.ui}/keyboard_map/words.js	31	survived	string	'nav'	''
-{lab.ui}/keyboard_map/words.js	37	survived	string	'left_shift'	''
-{lab.ui}/keyboard_map/words.js	40	survived	string	'right_ctrl'	''
-{lab.ui}/keyboard_map/words.js	45	survived	string	'win'	''
-{lab.ui}/keyboard_map/words.js	47	survived	string	'super'	''
+{lab.ui}/layout_editor/editor_page.js	56	survived-partial	string	'none'	''
+{lab.ui}/layout_editor/editor_page.js	56	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	56	survived-partial	string	'dead_key'	''
+{lab.ui}/layout_editor/editor_page.js	56	survived-partial	string	'action'	''
+{lab.ui}/layout_editor/editor_page.js	56	survived-partial	string	'disabled'	''
+{lab.ui}/layout_editor/editor_page.js	59	survived-partial	string	'repeat'	''
+{lab.ui}/layout_editor/editor_page.js	59	survived-partial	string	'magic'	''
+{lab.ui}/layout_editor/editor_page.js	63	survived-partial	string	'magic'	''
+{lab.ui}/layout_editor/editor_page.js	67	survived-partial	string	'latin1'	''
+{lab.ui}/layout_editor/editor_page.js	67	survived-partial	number	0x00a1	162
+{lab.ui}/layout_editor/editor_page.js	67	survived-partial	number	0x00ff	256
+{lab.ui}/layout_editor/editor_page.js	68	survived-partial	string	'latin_extended_a'	''
+{lab.ui}/layout_editor/editor_page.js	68	survived-partial	number	0x0100	257
+{lab.ui}/layout_editor/editor_page.js	68	survived-partial	number	0x017f	384
+{lab.ui}/layout_editor/editor_page.js	69	survived-partial	string	'combining'	''
+{lab.ui}/layout_editor/editor_page.js	69	survived-partial	number	0x0300	769
+{lab.ui}/layout_editor/editor_page.js	69	survived-partial	number	0x036f	880
+{lab.ui}/layout_editor/editor_page.js	70	survived-partial	string	'greek'	''
+{lab.ui}/layout_editor/editor_page.js	70	survived-partial	number	0x0391	914
+{lab.ui}/layout_editor/editor_page.js	70	survived-partial	number	0x03c9	970
+{lab.ui}/layout_editor/editor_page.js	71	survived-partial	string	'punctuation'	''
+{lab.ui}/layout_editor/editor_page.js	71	survived-partial	number	0x2010	8209
+{lab.ui}/layout_editor/editor_page.js	71	survived-partial	number	0x205e	8287
+{lab.ui}/layout_editor/editor_page.js	72	survived-partial	string	'currency'	''
+{lab.ui}/layout_editor/editor_page.js	72	survived-partial	number	0x20a0	8353
+{lab.ui}/layout_editor/editor_page.js	72	survived-partial	number	0x20c0	8385
+{lab.ui}/layout_editor/editor_page.js	73	survived-partial	string	'arrows'	''
+{lab.ui}/layout_editor/editor_page.js	73	survived-partial	number	0x2190	8593
+{lab.ui}/layout_editor/editor_page.js	73	survived-partial	number	0x21ff	8704
+{lab.ui}/layout_editor/editor_page.js	74	survived-partial	string	'math'	''
+{lab.ui}/layout_editor/editor_page.js	74	survived-partial	number	0x2200	8705
+{lab.ui}/layout_editor/editor_page.js	74	survived-partial	number	0x22ff	8960
+{lab.ui}/layout_editor/editor_page.js	90	survived-partial	string	'ShiftLeft'	''
+{lab.ui}/layout_editor/editor_page.js	104	survived-partial	number	10	11
+{lab.ui}/layout_editor/editor_page.js	109	survived-partial	string	'macos'	''
+{lab.ui}/layout_editor/editor_page.js	119	survived-partial	string	'details'	''
+{lab.ui}/layout_editor/editor_page.js	120	survived-partial	string	'versions'	''
+{lab.ui}/layout_editor/editor_page.js	125	survived-partial	string	'navigation'	''
+{lab.ui}/layout_editor/editor_page.js	129	survived-partial	string	'help'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'start'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'keys'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'layers'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'undo'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'versions'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'analyse'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'save'	''
+{lab.ui}/layout_editor/editor_page.js	132	survived-partial	string	'export'	''
+{lab.ui}/layout_editor/editor_page.js	134	survived-partial	string	'application/x-ergopti-character'	''
+{lab.ui}/layout_editor/editor_page.js	137	survived-partial	string	'ergopti.studio.export_format'	''
+{lab.ui}/layout_editor/editor_page.js	138	survived-partial	string	'toml'	''
+{lab.ui}/layout_editor/editor_page.js	144	survived-partial	return	`.${ext}`	undefined
+{lab.ui}/layout_editor/editor_page.js	144	survived-partial	string	`.${ext}`	``
+{lab.ui}/layout_editor/editor_page.js	145	survived-partial	string	'.zip'	''
+{lab.ui}/layout_editor/editor_page.js	155	survived-partial	string	'primary'	''
+{lab.ui}/layout_editor/editor_page.js	155	survived-partial	string	'KeyZ'	''
+{lab.ui}/layout_editor/editor_page.js	160	survived-partial	string	'primary'	''
+{lab.ui}/layout_editor/editor_page.js	160	survived-partial	string	'KeyY'	''
+{lab.ui}/layout_editor/editor_page.js	161	survived-partial	string	'primary'	''
+{lab.ui}/layout_editor/editor_page.js	161	survived-partial	string	'shift'	''
+{lab.ui}/layout_editor/editor_page.js	161	survived-partial	string	'KeyZ'	''
+{lab.ui}/layout_editor/editor_page.js	168	survived-partial	string	'windows'	''
+{lab.ui}/layout_editor/editor_page.js	168	survived-partial	string	'macos'	''
+{lab.ui}/layout_editor/editor_page.js	217	survived-partial	condition	name === 'value'	false
+{lab.ui}/layout_editor/editor_page.js	217	survived-partial	string	'value'	''
+{lab.ui}/layout_editor/editor_page.js	218	survived-partial	condition	name === 'checked'	false
+{lab.ui}/layout_editor/editor_page.js	218	survived-partial	string	'checked'	''
+{lab.ui}/layout_editor/editor_page.js	219	survived-partial	condition	value === true	false
+{lab.ui}/layout_editor/editor_page.js	219	survived-partial	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	219	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	222	survived-partial	condition	child !== null && child !== undefined && child !== false	true
+{lab.ui}/layout_editor/editor_page.js	222	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	222	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	222	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	223	survived-partial	condition	typeof child === 'string'	false
+{lab.ui}/layout_editor/editor_page.js	223	survived-partial	string	'string'	''
+{lab.ui}/layout_editor/editor_page.js	228	survived-partial	number	58	59
+{lab.ui}/layout_editor/editor_page.js	229	survived-partial	string	'http://www.w3.org/2000/svg'	''
+{lab.ui}/layout_editor/editor_page.js	235	survived-partial	string	'M6 2.5h6.5a1 1 0 0 1 1 1V10M3.5 5.5h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z'	''
+{lab.ui}/layout_editor/editor_page.js	236	survived-partial	string	'M4.5 4.5l7 7M11.5 4.5l-7 7'	''
+{lab.ui}/layout_editor/editor_page.js	237	survived-partial	string	'M8 3v10M3 8h10'	''
+{lab.ui}/layout_editor/editor_page.js	247	survived-partial	statement	svg.setAttribute('class', 'le-tab-icon')	void 0
+{lab.ui}/layout_editor/editor_page.js	247	survived-partial	string	'class'	''
+{lab.ui}/layout_editor/editor_page.js	247	survived-partial	string	'le-tab-icon'	''
+{lab.ui}/layout_editor/editor_page.js	248	survived-partial	statement	svg.setAttribute('viewBox', '0 0 16 16')	void 0
+{lab.ui}/layout_editor/editor_page.js	248	survived-partial	string	'viewBox'	''
+{lab.ui}/layout_editor/editor_page.js	248	survived-partial	string	'0 0 16 16'	''
+{lab.ui}/layout_editor/editor_page.js	249	survived-partial	statement	svg.setAttribute('aria-hidden', 'true')	void 0
+{lab.ui}/layout_editor/editor_page.js	249	survived-partial	string	'aria-hidden'	''
+{lab.ui}/layout_editor/editor_page.js	249	survived-partial	string	'true'	''
+{lab.ui}/layout_editor/editor_page.js	250	survived-partial	statement	svg.setAttribute('focusable', 'false')	void 0
+{lab.ui}/layout_editor/editor_page.js	250	survived-partial	string	'focusable'	''
+{lab.ui}/layout_editor/editor_page.js	250	survived-partial	string	'false'	''
+{lab.ui}/layout_editor/editor_page.js	252	survived-partial	statement	path.setAttribute('d', TAB_ICONS[name])	void 0
+{lab.ui}/layout_editor/editor_page.js	252	survived-partial	string	'd'	''
+{lab.ui}/layout_editor/editor_page.js	253	survived-partial	statement	svg.append(path)	void 0
+{lab.ui}/layout_editor/editor_page.js	254	survived-partial	return	svg	undefined
+{lab.ui}/layout_editor/editor_page.js	264	survived-partial	return	window.localStorage.getItem(EXPORT_FORMAT_KEY) || DEFAULT_EXPORT_FORMAT	undefined
+{lab.ui}/layout_editor/editor_page.js	264	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	266	survived	return	DEFAULT_EXPORT_FORMAT	undefined
+{lab.ui}/layout_editor/editor_page.js	290	survived-partial	string	'le-check'	''
+{lab.ui}/layout_editor/editor_page.js	303	survived	string	'le-context-field'	''
+{lab.ui}/layout_editor/editor_page.js	311	survived-partial	return	Boolean(mapping) && LayoutEditorModel.kindOf(mapping) === 'dead_key'	undefined
+{lab.ui}/layout_editor/editor_page.js	311	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	311	survived-partial	string	'dead_key'	''
+{lab.ui}/layout_editor/editor_page.js	316	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	319	survived-partial	condition	kind === 'dead_key'	true
+{lab.ui}/layout_editor/editor_page.js	322	survived-partial	condition	dead && dead.terminator	true
+{lab.ui}/layout_editor/editor_page.js	322	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	323	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	337	survived-partial	condition	data	true
+{lab.ui}/layout_editor/editor_page.js	346	survived-partial	condition	keyView	true
+{lab.ui}/layout_editor/editor_page.js	352	survived-partial	condition	!code	false
+{lab.ui}/layout_editor/editor_page.js	352	survived-partial	return	mod	undefined
+{lab.ui}/layout_editor/editor_page.js	359	survived-partial	condition	names.length	true
+{lab.ui}/layout_editor/editor_page.js	376	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	389	survived-partial	condition	LayoutEditorModel.PLATFORMS.includes(hostPlatform)	true
+{lab.ui}/layout_editor/editor_page.js	389	survived-partial	condition	LayoutEditorModel.PLATFORMS.includes(hostPlatform)	false
+{lab.ui}/layout_editor/editor_page.js	401	survived-partial	condition	values	true
+{lab.ui}/layout_editor/editor_page.js	406	survived-partial	condition	error && error.code	true
+{lab.ui}/layout_editor/editor_page.js	406	survived-partial	condition	error && error.code	false
+{lab.ui}/layout_editor/editor_page.js	406	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	406	survived	string	'unexpected'	''
+{lab.ui}/layout_editor/editor_page.js	407	survived-partial	string	`error.${code}`	``
+{lab.ui}/layout_editor/editor_page.js	407	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	408	survived-partial	condition	message === PREFIX + `error.${code}`	true
+{lab.ui}/layout_editor/editor_page.js	408	survived-partial	condition	message === PREFIX + `error.${code}`	false
+{lab.ui}/layout_editor/editor_page.js	408	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	408	survived-partial	arithmetic	+	-
+{lab.ui}/layout_editor/editor_page.js	408	survived-partial	string	`error.${code}`	``
+{lab.ui}/layout_editor/editor_page.js	408	survived	string	'error.generic'	''
+{lab.ui}/layout_editor/editor_page.js	409	survived-partial	condition	error && error.path	true
+{lab.ui}/layout_editor/editor_page.js	409	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	455	survived-partial	string	'default_name'	''
+{lab.ui}/layout_editor/editor_page.js	464	survived-partial	condition	LAYOUT_ANALYSIS.keyboardFormats().some( (f) => f.id === window.LAYOUT_ANALYSIS_FILES.savedFormat() )	false
+{lab.ui}/layout_editor/editor_page.js	465	survived-partial	return	f.id === window.LAYOUT_ANALYSIS_FILES.savedFormat()	undefined
+{lab.ui}/layout_editor/editor_page.js	472	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	474	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	478	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	478	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	480	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	484	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	495	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	511	survived-partial	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	512	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	518	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	525	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	543	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	549	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	554	survived-partial	condition	host.workspace	true
+{lab.ui}/layout_editor/editor_page.js	554	survived-partial	condition	host.workspace	false
+{lab.ui}/layout_editor/editor_page.js	554	survived-partial	string	'loading'	''
+{lab.ui}/layout_editor/editor_page.js	554	survived-partial	string	'none'	''
+{lab.ui}/layout_editor/editor_page.js	554	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	562	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	565	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	569	survived-partial	condition	typeof window.LAYOUT_ANALYSIS_PANEL === 'object'	true
+{lab.ui}/layout_editor/editor_page.js	569	survived-partial	condition	typeof window.LAYOUT_ANALYSIS_PANEL === 'object'	false
+{lab.ui}/layout_editor/editor_page.js	569	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	569	survived-partial	string	'object'	''
+{lab.ui}/layout_editor/editor_page.js	572	survived-partial	condition	typeof host.compare === 'function'	true
+{lab.ui}/layout_editor/editor_page.js	572	survived-partial	condition	typeof host.compare === 'function'	false
+{lab.ui}/layout_editor/editor_page.js	572	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	572	survived-partial	string	'function'	''
+{lab.ui}/layout_editor/editor_page.js	574	survived-partial	condition	typeof host.optimize === 'function'	true
+{lab.ui}/layout_editor/editor_page.js	574	survived-partial	condition	typeof host.optimize === 'function'	false
+{lab.ui}/layout_editor/editor_page.js	574	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	574	survived-partial	string	'function'	''
+{lab.ui}/layout_editor/editor_page.js	575	survived	return	state.format	undefined
+{lab.ui}/layout_editor/editor_page.js	593	survived-partial	condition	name	false
+{lab.ui}/layout_editor/editor_page.js	594	survived-partial	condition	typeof label === 'function'	false
+{lab.ui}/layout_editor/editor_page.js	594	survived-partial	string	'function'	''
+{lab.ui}/layout_editor/editor_page.js	597	survived-partial	condition	text	true
+{lab.ui}/layout_editor/editor_page.js	597	survived-partial	condition	text	false
+{lab.ui}/layout_editor/editor_page.js	618	survived	condition	codes.length !== 2 && codes.length !== 3	false
+{lab.ui}/layout_editor/editor_page.js	618	survived	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	618	survived	number	3	4
+{lab.ui}/layout_editor/editor_page.js	619	survived	statement	throw new Error(`layout editor: a best move has 2 or 3 keys, not ${codes.length}`);	{}
+{lab.ui}/layout_editor/editor_page.js	620	survived	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	625	survived	number	1	2
+{lab.ui}/layout_editor/editor_page.js	629	survived	number	0	1
+{lab.ui}/layout_editor/editor_page.js	632	survived	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	634	survived	condition	partner	false
+{lab.ui}/layout_editor/editor_page.js	638	survived	number	0	1
+{lab.ui}/layout_editor/editor_page.js	641	survived	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	646	survived	string	'base'	''
+{lab.ui}/layout_editor/editor_page.js	646	survived	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	647	survived	string	'base'	''
+{lab.ui}/layout_editor/editor_page.js	656	survived-partial	condition	layer	true
+{lab.ui}/layout_editor/editor_page.js	656	survived-partial	condition	layer	false
+{lab.ui}/layout_editor/editor_page.js	657	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	659	survived-partial	condition	found	false
+{lab.ui}/layout_editor/editor_page.js	659	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	660	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	671	survived-partial	condition	codes.length === 2 && !copy	true
+{lab.ui}/layout_editor/editor_page.js	671	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	671	survived	string	' → '	''
+{lab.ui}/layout_editor/editor_page.js	700	survived-partial	condition	focused && focused !== root && root.contains(focused) && typeof focused.blur === 'function'	true
+{lab.ui}/layout_editor/editor_page.js	700	survived-partial	condition	focused && focused !== root && root.contains(focused) && typeof focused.blur === 'function'	false
+{lab.ui}/layout_editor/editor_page.js	700	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	701	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	701	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	702	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	703	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	703	survived-partial	string	'function'	''
+{lab.ui}/layout_editor/editor_page.js	705	survived-partial	statement	focused.blur()	void 0
+{lab.ui}/layout_editor/editor_page.js	710	survived-partial	condition	(next.layers || []).some((l) => l.id === 'base')	true
+{lab.ui}/layout_editor/editor_page.js	710	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	713	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	715	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	724	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	729	survived-partial	number	0	1
+{lab.ui}/layout_editor/editor_page.js	731	survived-partial	condition	!lineages.has(state.history)	true
+{lab.ui}/layout_editor/editor_page.js	731	survived-partial	arithmetic	++	--
+{lab.ui}/layout_editor/editor_page.js	742	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	743	survived-partial	arithmetic	+=	-=
+{lab.ui}/layout_editor/editor_page.js	743	survived-partial	number	1	2
+{lab.ui}/layout_editor/editor_page.js	744	survived-partial	condition	opening	true
+{lab.ui}/layout_editor/editor_page.js	747	survived-partial	statement	lineages.set(state.history, ++lineageCount)	void 0
+{lab.ui}/layout_editor/editor_page.js	747	survived-partial	arithmetic	++	--
+{lab.ui}/layout_editor/editor_page.js	748	survived-partial	statement	resetView(next, lost)	void 0
+{lab.ui}/layout_editor/editor_page.js	759	survived-partial	condition	!sourceTexts.has(document)	true
+{lab.ui}/layout_editor/editor_page.js	765	survived-partial	condition	index === state.active	true
+{lab.ui}/layout_editor/editor_page.js	781	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	785	survived-partial	statement	resetView(doc(), null)	void 0
+{lab.ui}/layout_editor/editor_page.js	790	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	805	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	816	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	820	survived-partial	statement	field.focus()	void 0
+{lab.ui}/layout_editor/editor_page.js	821	survived-partial	statement	field.select()	void 0
+{lab.ui}/layout_editor/editor_page.js	832	survived-partial	condition	done	false
+{lab.ui}/layout_editor/editor_page.js	833	survived-partial	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	835	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	836	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	837	survived-partial	condition	index !== state.active	true
+{lab.ui}/layout_editor/editor_page.js	838	survived	statement	keepActive()	void 0
+{lab.ui}/layout_editor/editor_page.js	847	survived-partial	condition	tab	true
+{lab.ui}/layout_editor/editor_page.js	850	survived-partial	string	'text'	''
+{lab.ui}/layout_editor/editor_page.js	852	survived-partial	string	'le-layout-tab-rename'	''
+{lab.ui}/layout_editor/editor_page.js	858	survived	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	874	survived-partial	condition	!done && field.isConnected && state.tabRenaming === index	true
+{lab.ui}/layout_editor/editor_page.js	874	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	874	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	874	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	882	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	887	survived-partial	string	'layout'	''
+{lab.ui}/layout_editor/editor_page.js	896	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	902	survived-partial	statement	loadStartSources()	void 0
+{lab.ui}/layout_editor/editor_page.js	903	survived-partial	statement	render()	void 0
+{lab.ui}/layout_editor/editor_page.js	908	survived	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	909	survived	statement	keepActive()	void 0
+{lab.ui}/layout_editor/editor_page.js	912	survived	condition	index < state.active	false
+{lab.ui}/layout_editor/editor_page.js	912	survived	arithmetic	-	+
+{lab.ui}/layout_editor/editor_page.js	924	survived-partial	statement	keepActive()	void 0
+{lab.ui}/layout_editor/editor_page.js	934	survived	statement	notify('error', problemText(error))	void 0
+{lab.ui}/layout_editor/editor_page.js	934	survived	string	'error'	''
+{lab.ui}/layout_editor/editor_page.js	984	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	985	survived-partial	statement	keepActive()	void 0
+{lab.ui}/layout_editor/editor_page.js	1011	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	1015	survived-partial	condition	workspace.status === 'none'	false
+{lab.ui}/layout_editor/editor_page.js	1015	survived-partial	string	'none'	''
+{lab.ui}/layout_editor/editor_page.js	1015	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	1016	survived-partial	condition	workspace.status === 'failed'	false
+{lab.ui}/layout_editor/editor_page.js	1016	survived-partial	string	'failed'	''
+{lab.ui}/layout_editor/editor_page.js	1018	survived-partial	condition	workspace.status === 'loading'	false
+{lab.ui}/layout_editor/editor_page.js	1018	survived-partial	string	'loading'	''
+{lab.ui}/layout_editor/editor_page.js	1018	survived-partial	return	tl('tabs.autosave.loading')	undefined
+{lab.ui}/layout_editor/editor_page.js	1018	survived-partial	string	'tabs.autosave.loading'	''
+{lab.ui}/layout_editor/editor_page.js	1020	survived-partial	condition	workspace.status === 'saving'	false
+{lab.ui}/layout_editor/editor_page.js	1020	survived-partial	string	'saving'	''
+{lab.ui}/layout_editor/editor_page.js	1020	survived-partial	string	'tabs.autosave.saving'	''
+{lab.ui}/layout_editor/editor_page.js	1022	survived-partial	condition	state.persisted === false	false
+{lab.ui}/layout_editor/editor_page.js	1028	survived-partial	condition	!node	false
+{lab.ui}/layout_editor/editor_page.js	1030	survived-partial	string	`le-autosave ${state.workspace.status}`	``
+{lab.ui}/layout_editor/editor_page.js	1036	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	1036	survived-partial	string	'loading'	''
+{lab.ui}/layout_editor/editor_page.js	1036	survived-partial	logic	&&	||
+{lab.ui}/layout_editor/editor_page.js	1046	survived-partial	return	[tab.history.current(), tab.dirty, tab.versions]	undefined
+{lab.ui}/layout_editor/editor_page.js	1053	survived-partial	return	a !== null && b !== null && a.length === b.length && a.every((part, i) => part === b[i])	undefined
+{lab.ui}/layout_editor/editor_page.js	1053	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	1053	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	1053	survived-partial	return	part === b[i]	undefined
+{lab.ui}/layout_editor/editor_page.js	1053	survived-partial	comparison	===	!==
+{lab.ui}/layout_editor/editor_page.js	1059	survived-partial	condition	!autosaves() || sameShape(workspaceShape(), storedShape)	false
+{lab.ui}/layout_editor/editor_page.js	1059	survived-partial	negation	!	
+{lab.ui}/layout_editor/editor_page.js	1059	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	1060	survived-partial	statement	clearTimeout(autosaveTimer)	void 0
+{lab.ui}/layout_editor/editor_page.js	1062	survived-partial	condition	state.workspace.status !== 'failed'	true
+{lab.ui}/layout_editor/editor_page.js	1062	survived-partial	condition	state.workspace.status !== 'failed'	false
+{lab.ui}/layout_editor/editor_page.js	1062	survived-partial	comparison	!==	===
+{lab.ui}/layout_editor/editor_page.js	1062	survived-partial	string	'failed'	''
+{lab.ui}/layout_editor/editor_page.js	1063	survived-partial	string	'saving'	''
+{lab.ui}/layout_editor/editor_page.js	1064	survived-partial	statement	showAutosave()	void 0
+{lab.ui}/layout_editor/editor_page.js	1070	survived-partial	statement	clearTimeout(autosaveTimer)	void 0
+{lab.ui}/layout_editor/editor_page.js	1074	survived-partial	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	1092	survived	string	'failed'	''
+{lab.ui}/layout_editor/editor_page.js	1094	survived	statement	showAutosave()	void 0
+{lab.ui}/layout_editor/editor_page.js	1104	survived-partial	string	'saving'	''
+{lab.ui}/layout_editor/editor_page.js	1105	survived-partial	statement	showAutosave()	void 0
+{lab.ui}/layout_editor/editor_page.js	1113	survived-partial	logic	||	&&
+{lab.ui}/layout_editor/editor_page.js	1113	survived-partial	negation	!	
+{lab.ui}/layout_editor/editor_page.js	1114	survived-partial	condition	saveAgain	false
+{lab.ui}/layout_editor/editor_page.js	1114	survived-partial	string	'saving'	''
+{lab.ui}/layout_editor/editor_page.js	1125	survived-partial	boolean	false	true
+{lab.ui}/layout_editor/editor_page.js	1149	survived-partial	string	'saved'	''
+{lab.ui}/layout_editor/editor_page.js	1166	survived-partial	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	1171	survived-partial	string	'saved'	''
+{lab.ui}/layout_editor/editor_page.js	1172	survived-partial	condition	edited.length	true
+{lab.ui}/layout_editor/editor_page.js	1173	survived-partial	condition	edited.length	true
+{lab.ui}/layout_editor/editor_page.js	1183	survived-partial	string	`le-layout-tab-item${active ? ' active' : ''}`	``
+{lab.ui}/layout_editor/editor_page.js	1183	survived-partial	condition	active	true
+{lab.ui}/layout_editor/editor_page.js	1183	survived-partial	condition	active	false
+{lab.ui}/layout_editor/editor_page.js	1183	survived-partial	string	' active'	''
+{lab.ui}/layout_editor/editor_page.js	1183	survived-partial	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	1187	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1190	survived-partial	string	'false'	''
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	string	`${tl(tab.dirty ? 'toolbar.unsaved' : 'toolbar.saved')} ${tl('tabs.rename_hint')}`	``
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	condition	tab.dirty	true
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	condition	tab.dirty	false
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	string	'toolbar.unsaved'	''
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	string	'toolbar.saved'	''
+{lab.ui}/layout_editor/editor_page.js	1192	survived-partial	string	'tabs.rename_hint'	''
+{lab.ui}/layout_editor/editor_page.js	1198	survived-partial	condition	event.key === 'F2'	true
+{lab.ui}/layout_editor/editor_page.js	1207	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1208	survived-partial	string	'le-tab-icon-button le-layout-tab-duplicate'	''
+{lab.ui}/layout_editor/editor_page.js	1214	survived-partial	string	'duplicate'	''
+{lab.ui}/layout_editor/editor_page.js	1219	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1220	survived-partial	string	'le-tab-icon-button le-layout-tab-close'	''
+{lab.ui}/layout_editor/editor_page.js	1226	survived-partial	string	'close'	''
+{lab.ui}/layout_editor/editor_page.js	1231	survived-partial	string	'file'	''
+{lab.ui}/layout_editor/editor_page.js	1238	survived-partial	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	1241	survived-partial	string	'le-layout-tabs'	''
+{lab.ui}/layout_editor/editor_page.js	1241	survived-partial	string	'le-layout-tabs'	''
+{lab.ui}/layout_editor/editor_page.js	1242	survived-partial	string	'le-layout-tab-list'	''
+{lab.ui}/layout_editor/editor_page.js	1252	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1254	survived-partial	string	'le-layout-tab-add'	''
+{lab.ui}/layout_editor/editor_page.js	1256	survived-partial	string	'tabs.add'	''
+{lab.ui}/layout_editor/editor_page.js	1259	survived-partial	string	'add'	''
+{lab.ui}/layout_editor/editor_page.js	1265	survived-partial	string	'status'	''
+{lab.ui}/layout_editor/editor_page.js	1270	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1272	survived-partial	string	'tabs.export_all'	''
+{lab.ui}/layout_editor/editor_page.js	1277	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1279	survived-partial	string	'tabs.import'	''
+{lab.ui}/layout_editor/editor_page.js	1283	survived-partial	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1284	survived-partial	string	'le-tabs-paste'	''
+{lab.ui}/layout_editor/editor_page.js	1285	survived-partial	string	'aria-haspopup'	''
+{lab.ui}/layout_editor/editor_page.js	1285	survived-partial	string	'dialog'	''
+{lab.ui}/layout_editor/editor_page.js	1286	survived-partial	string	'tabs.paste'	''
+{lab.ui}/layout_editor/editor_page.js	1306	survived	string	'le-paste-text'	''
+{lab.ui}/layout_editor/editor_page.js	1313	survived	string	'le-paste-detected'	''
+{lab.ui}/layout_editor/editor_page.js	1317	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1319	survived	string	'le-primary'	''
+{lab.ui}/layout_editor/editor_page.js	1327	survived	string	'le-paste-refusal'	''
+{lab.ui}/layout_editor/editor_page.js	1329	survived	boolean	true	false
+{lab.ui}/layout_editor/editor_page.js	1334	survived	string	'le-paste-dialog'	''
+{lab.ui}/layout_editor/editor_page.js	1339	survived	string	'le-paste-help'	''
+{lab.ui}/layout_editor/editor_page.js	1342	survived	string	'le-paste-text'	''
+{lab.ui}/layout_editor/editor_page.js	1346	survived	string	'le-paste-actions'	''
+{lab.ui}/layout_editor/editor_page.js	1348	survived	string	'button'	''
+{lab.ui}/layout_editor/editor_page.js	1379	survived	condition	text.trim() === ''	false
+{lab.ui}/layout_editor/editor_page.js	1379	survived	string	''	'mutated'
+{lab.ui}/layout_editor/editor_page.js	1413	survived	statement	commitFocused()	void 0
+{lab.ui}/layout_editor/editor_page.js	1414	survived	statement	keepActive()	void 0
+{lab.ui}/layout_editor/editor_page.js	1449	survived	number	0	1
+{lab.ui}/layout_editor/editor_page.js	1455	survived	condition	text	true
+{lab.ui}/home_row/script.js	225	survived	condition	state.reason	true
+{lab.ui}/home_row/script.js	283	uncovered	return	[]	undefined
+{lab.ui}/home_row/script.js	302	survived	condition	value === NOTHING	false
+{lab.ui}/keyboard_map/script.js	105	survived	condition	layers.length	true
+{lab.ui}/keyboard_map/script.js	106	survived	condition	sets.length	true
+{lab.ui}/keyboard_map/script.js	204	survived	condition	kind	true
+{lab.ui}/keyboard_map/script.js	205	survived	condition	entry	true
+{lab.ui}/keyboard_map/script.js	284	survived	statement	set({ functionRow: target.checked })	void 0
+{lab.ui}/keyboard_map/script.js	285	survived	statement	remember()	void 0
+{lab.ui}/keyboard_map/script.js	293	survived	string	'[data-entry]'	''
+{lab.ui}/keyboard_map/script.js	295	survived	string	'resize'	''
+{lab.ui}/keyboard_map/script.js	295	survived	return	map && sayWhole()	undefined
+{lab.ui}/keyboard_map/script.js	295	survived	logic	&&	||
+{lab.ui}/keyboard_map/script.js	317	survived	statement	post('ready')	void 0
+{lab.ui}/keyboard_map/script.js	317	survived	string	'ready'	''
 {lab.ui}/keyboard_map/words.js	61	survived	condition	values.length === 1 && typeof values[0] === 'object'	false
-{lab.ui}/keyboard_map/words.js	61	survived	logic	&&	||
+{lab.ui}/keyboard_map/words.js	61	survived	comparison	===	!==
+{lab.ui}/keyboard_map/words.js	61	survived	number	1	2
 {lab.ui}/keyboard_map/words.js	61	survived	number	0	1
-{lab.ui}/keyboard_map/words.js	93	survived	string	'shift'	''
-{lab.ui}/keyboard_map/words.js	94	survived	condition	CAPITAL.test(shifted)	false
-{lab.ui}/keyboard_map/words.js	100	survived	string	/(?!^)([A-Z])/g	/(?!)/
-{lab.ui}/keyboard_map/words.js	121	survived	condition	/^[A-Z]/.test(id)	false
-{lab.ui}/keyboard_map/words.js	124	survived	condition	LEVEL_NAMES[id]	true
-{lab.ui}/keyboard_map/words.js	126	survived	condition	id === NAV_LAYER	false
-{lab.ui}/keyboard_map/words.js	130	survived	condition	entry.opens	true
-{lab.ui}/keyboard_map/words.js	130	survived	string	'keyboard_map.opens'	''
-{lab.ui}/keyboard_map/words.js	131	survived	comparison	===	!==
-{lab.ui}/keyboard_map/words.js	138	survived	string	'keyboard_map.trigger.then'	''
-{lab.ui}/keyboard_map/words.js	143	survived	condition	key	false
-{lab.ui}/keyboard_map/words.js	144	survived	return	names.join(' + ') || t('shortcut_sequences.leader_unset')	undefined
-{lab.ui}/keyboard_map/words.js	144	survived	string	'shortcut_sequences.leader_unset'	''
-{lab.ui}/keyboard_map/words.js	149	survived	string	`shortcut_sequences.editor.scope.${entry.scope}`	``
-{lab.ui}/keyboard_map/words.js	153	survived	condition	entry.taps > 1	false
-{lab.ui}/keyboard_map/words.js	153	survived	number	1	2
-{lab.ui}/keyboard_map/words.js	157	survived	condition	entry.where	false
-{lab.ui}/keyboard_map/words.js	158	survived	condition	entry.steps	false
-{lab.ui}/keyboard_map/words.js	160	survived	condition	code	true
-{lab.ui}/keyboard_map/words.js	163	survived	condition	entry.family === 'release'	true
-{lab.ui}/keyboard_map/words.js	163	survived	string	'release'	''
-{lab.ui}/keyboard_map/words.js	164	survived	condition	entry.family === 'chord' || entry.family === 'script'	false
-{lab.ui}/keyboard_map/words.js	164	survived	logic	||	&&
-{lab.ui}/keyboard_map/words.js	164	survived	return	together	undefined
-{lab.ui}/keyboard_map/words.js	165	survived	string	'layer'	''
-{lab.ui}/keyboard_map/words.js	167	survived	condition	holder	false
-{lab.ui}/keyboard_map/words.js	169	survived	number	0	1
-{lab.ui}/keyboard_map/words.js	171	survived	condition	entry.hold	true
-{lab.ui}/keyboard_map/words.js	176	survived	condition	entry.opens	true
-{lab.ui}/keyboard_map/words.js	178	survived	condition	entry.opens === NAV_LAYER	false
-{lab.ui}/keyboard_map/words.js	181	survived	condition	entry.binding === undefined	true
-{lab.ui}/keyboard_map/words.js	182	survived	condition	LAYER_EDITOR_DATA.actions[action]	true
-{lab.ui}/keyboard_map/words.js	186	survived	condition	entry.binding === undefined	true
-{lab.ui}/keyboard_map/words.js	189	survived	string	/\s+/g	/(?!)/
-{lab.ui}/layout_editor/board_keys.js	28	survived	string	/\u00AD/g	/(?!)/
-{lab.ui}/layout_editor/board_keys.js	33	survived	return	`F${index + 1}`	undefined
-{lab.ui}/layout_editor/board_keys.js	37	survived	string	'apple_iso'	''
-{lab.ui}/layout_editor/board_keys.js	47	survived	return	[ ...['iso', 'ansi', ...LayoutSource.KEYBOARDS].map((form) => [form, nameOf(form)]), ...SHIPPED_FORMS.map((form) => [for	undefined
-{lab.ui}/layout_editor/board_keys.js	48	survived	return	[form, nameOf(form)]	undefined
-{lab.ui}/layout_editor/board_keys.js	65	survived	return	key.code	undefined
-{lab.ui}/layout_editor/board_keys.js	69	survived	negation	!	
-{lab.ui}/layout_editor/board_keys.js	72	survived	condition	!platform && ownPlatform	false
-{lab.ui}/layout_editor/board_keys.js	80	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	81	survived	logic	&&	||
-{lab.ui}/layout_editor/board_keys.js	83	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	83	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	89	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	91	survived	return	text === code || Array.from(text).length > 1 ? '' : text.toUpperCase()	undefined
-{lab.ui}/layout_editor/board_keys.js	91	survived	comparison	===	!==
-{lab.ui}/layout_editor/board_keys.js	91	survived	comparison	>	<=
-{lab.ui}/layout_editor/board_keys.js	96	survived	condition	LayoutEditorModel.kindOf(found) === 'action'	false
-{lab.ui}/layout_editor/board_keys.js	97	survived	return	LayerModel.actionCaption(found.action, data, t)	undefined
-{lab.ui}/layout_editor/board_keys.js	98	survived	comparison	>	<=
-{lab.ui}/layout_editor/board_keys.js	99	survived	condition	chord	true
-{lab.ui}/layout_editor/board_keys.js	107	survived	condition	!found || !['action', 'key'].includes(LayoutEditorModel.kindOf(found))	true
-{lab.ui}/layout_editor/board_keys.js	107	survived	negation	!	
-{lab.ui}/layout_editor/board_keys.js	110	survived	return	Object.fromEntries(Object.entries(texts).filter(([, text]) => text))	undefined
-{lab.ui}/layout_editor/board_keys.js	121	survived	return	kind === 'key' && geometry && !hidden.has(code) && (small.has(code) || (!drawn.has(code) && (held.has(code) || mapping(c	undefined
-{lab.ui}/layout_editor/board_keys.js	121	survived	logic	&&	||
-{lab.ui}/layout_editor/board_keys.js	124	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	124	survived	logic	||	&&
-{lab.ui}/layout_editor/board_keys.js	130	survived	condition	asked === null	false
-{lab.ui}/layout_editor/board_keys.js	132	survived	return	{ mapping, holding, action, offBoard, showsFunctionRow }	undefined
-{lab.ui}/layout_editor/board_keys.js	138	survived	condition	kind === 'text'	false
-{lab.ui}/layout_editor/board_keys.js	139	survived	condition	kind !== 'dead_key'	true
-{lab.ui}/layout_editor/board_keys.js	139	survived	string	'dead_key'	''
-{lab.ui}/layout_editor/board_keys.js	140	survived	return	entry.id === found.dead_key	undefined
-{lab.ui}/layout_editor/board_keys.js	141	survived	logic	&&	||
-{lab.ui}/layout_editor/board_keys.js	146	survived	return	row	undefined
-{lab.ui}/layout_editor/board_keys.js	149	survived	return	[...places] .filter(([, place]) => place.row === row) .sort(([, a], [, b]) => a.col - b.col) .map(([code], c) => [code, 	undefined
-{lab.ui}/layout_editor/board_keys.js	151	survived	return	a.col - b.col	undefined
-{lab.ui}/layout_editor/board_keys.js	152	survived	arithmetic	+	-
-{lab.ui}/layout_editor/board_keys.js	152	survived	number	1	2
-{lab.ui}/layout_editor/board_keys.js	173	survived	return	key.kind === 'key' && key.geometry && key.geometry[form] && !hidden.has(key.code) && (functionRow || !FUNCTION_ROW.inclu	undefined
-{lab.ui}/layout_editor/board_keys.js	173	survived	logic	&&	||
-{lab.ui}/layout_editor/board_keys.js	176	survived	negation	!	
-{lab.ui}/layout_editor/board_keys.js	177	survived	negation	!	
-{lab.ui}/layout_editor/board_keys.js	180	survived	string	'_'	''
-{lab.ui}/layout_editor/board_keys.js	185	survived	condition	typeof g.bottom_col === 'number'	false
-{lab.ui}/layout_editor/board_keys.js	186	survived	return	place	undefined
-{lab.ui}/layout_editor/board_keys.js	210	survived	condition	shipped	true
-{lab.ui}/layout_editor/board_keys.js	213	survived	comparison	===	!==
-{lab.ui}/layout_editor/board_keys.js	219	survived	return	{ keys: codes.filter((code) => byCode.has(code)).map((code) => byCode.get(code)), small: new Set(geometry.keys.filter((k	undefined
-{lab.ui}/layout_editor/board_keys.js	221	survived	return	key.h < 1	undefined
-{lab.ui}/layout_editor/board_keys.js	221	survived	number	1	2
-{lab.ui}/layout_editor/board_keys.js	224	survived	negation	!	
-{lab.ui}/layout_editor/board_keys.js	229	survived	return	key.x + (key.w || 1)	undefined
-{lab.ui}/layout_editor/board_keys.js	243	survived	return	el( 'button', { type: 'button', class: `le-chip${code === selected ? ' selected' : ''}`, 'data-code': code, onclick: () 	undefined
-{lab.ui}/layout_editor/board_keys.js	247	survived	string	`le-chip${code === selected ? ' selected' : ''}`	``
-{lab.ui}/layout_editor/board_keys.js	247	survived	comparison	===	!==
-{lab.ui}/layout_editor/board_keys.js	248	survived	string	'data-code'	''
-{lab.ui}/layout_editor/board_keys.js	251	survived	string	'aria-hidden'	''
-{lab.ui}/layout_editor/board_keys.js	253	survived	string	'p'	''
-{lab.ui}/layout_editor/board_keys.js	257	survived	string	''	'mutated'
-{lab.ui}/keyboard_map/list.js	20	uncovered	string	'tap_hold'	''
-{lab.ui}/keyboard_map/list.js	23	uncovered	string	'chord'	''
-{lab.ui}/keyboard_map/list.js	25	uncovered	string	'sequence'	''
-{lab.ui}/keyboard_map/list.js	28	uncovered	string	'layer'	''
-{lab.ui}/keyboard_map/list.js	35	uncovered	string	'shortcut_sequences.editor.kind.sequence'	''
-{lab.ui}/keyboard_map/list.js	40	uncovered	condition	HEADINGS[family]	true
-{lab.ui}/keyboard_map/list.js	45	uncovered	logic	||	&&
-{lab.ui}/keyboard_map/list.js	46	uncovered	comparison	===	!==
-{lab.ui}/keyboard_map/list.js	46	uncovered	string	'click'	''
-{lab.ui}/keyboard_map/list.js	47	uncovered	condition	value !== null	false
-{lab.ui}/keyboard_map/list.js	48	uncovered	condition	children === undefined	true
-{lab.ui}/keyboard_map/list.js	49	uncovered	statement	node.append(...list.filter((child) => child !== null))	void 0
-{lab.ui}/keyboard_map/list.js	49	uncovered	comparison	!==	===
-{lab.ui}/keyboard_map/list.js	54	uncovered	string	'NFD'	''
-{lab.ui}/keyboard_map/list.js	59	uncovered	condition	entry.on	true
-{lab.ui}/keyboard_map/list.js	64	uncovered	condition	entry.refused	true
-{lab.ui}/keyboard_map/list.js	64	uncovered	string	'shortcut_sequences.editor.refused'	''
-{lab.ui}/keyboard_map/list.js	69	uncovered	string	'button'	''
-{lab.ui}/keyboard_map/list.js	71	uncovered	string	'data-entry'	''
-{lab.ui}/keyboard_map/list.js	75	uncovered	condition	number	true
-{lab.ui}/keyboard_map/list.js	75	uncovered	condition	kind	true
-{lab.ui}/keyboard_map/list.js	78	uncovered	string	'kbd'	''
-{lab.ui}/keyboard_map/list.js	79	uncovered	string	'small'	''
-{lab.ui}/keyboard_map/list.js	84	uncovered	condition	entry.ref === null	true
-{lab.ui}/keyboard_map/list.js	87	uncovered	string	'button'	''
-{lab.ui}/keyboard_map/list.js	88	uncovered	return	shown.acts.edit(entry)	undefined
-{lab.ui}/keyboard_map/list.js	91	uncovered	return	el('li', {}, [row, change])	undefined
-{lab.ui}/keyboard_map/list.js	96	uncovered	condition	shown.state.view === 'combinations'	false
-{lab.ui}/keyboard_map/list.js	97	uncovered	return	FAMILIES.flatMap((family) => { const mine = entries.filter((entry) => entry.family === family); if (!mine.length) return	undefined
-{lab.ui}/keyboard_map/list.js	99	uncovered	condition	!mine.length	true
-{lab.ui}/keyboard_map/list.js	99	uncovered	negation	!	
-{lab.ui}/keyboard_map/list.js	101	uncovered	return	[el('h3', {}, heading(family)), el('ul', {}, lines)]	undefined
-{lab.ui}/keyboard_map/list.js	107	uncovered	return	shown.say.effect(shown.map.entries.find((entry) => entry.id === id))	undefined
-{lab.ui}/keyboard_map/list.js	108	uncovered	string	'keyboard_map.conflict.text'	''
-{lab.ui}/keyboard_map/list.js	111	uncovered	string	', '	''
-{lab.ui}/keyboard_map/list.js	113	uncovered	string	'km-conflict'	''
-{lab.ui}/keyboard_map/list.js	115	uncovered	string	` ${text}`	``
-{lab.ui}/keyboard_map/list.js	123	uncovered	condition	!cell	true
-{lab.ui}/keyboard_map/list.js	123	uncovered	return	[]	undefined
-{lab.ui}/keyboard_map/list.js	125	uncovered	comparison	===	!==
-{lab.ui}/keyboard_map/list.js	125	uncovered	string	'keyviz.dead_key'	''
-{lab.ui}/keyboard_map/list.js	126	uncovered	string	'dt'	''
-{lab.ui}/keyboard_map/list.js	126	uncovered	string	'key_name.space'	''
-{lab.ui}/keyboard_map/list.js	128	uncovered	condition	rows.length	false
-{lab.ui}/keyboard_map/list.js	132	uncovered	return	[ el('button', { type: 'button', id: 'back', onclick: shown.acts.back }, t('keyboard_map.back')), typed(shown, code), ..	undefined
-{lab.ui}/keyboard_map/list.js	133	uncovered	string	'back'	''
-{lab.ui}/keyboard_map/list.js	137	uncovered	return	conflict(shown, found)	undefined
-{lab.ui}/keyboard_map/list.js	144	uncovered	string	`${shown.say.effect(entry)} ${shown.say.trigger(entry)} ${entry.apps.join(' ')}`	``
-{lab.ui}/keyboard_map/list.js	157	uncovered	condition	needle	true
-{lab.ui}/keyboard_map/list.js	159	uncovered	condition	entries.length	false
-{lab.ui}/keyboard_map/list.js	162	uncovered	return	{ title: t('keyboard_map.list'), count: t('keyboard_map.search.count', { count: entries.length }), nodes }	undefined
-{lab.ui}/keyboard_map/list.js	164	uncovered	string	'keyboard_map.search.count'	''
-{lab.ui}/keyboard_map/list.js	170	uncovered	condition	code	true
-{lab.ui}/keyboard_map/list.js	172	uncovered	condition	shown.state.view === 'all'	false
-{lab.ui}/keyboard_map/list.js	173	uncovered	return	conflict(shown, found)	undefined
-{lab.ui}/keyboard_map/list.js	175	uncovered	condition	code	true
-{lab.ui}/keyboard_map/list.js	175	uncovered	string	'keyboard_map.empty'	''
-{lab.ui}/keyboard_map/list.js	177	uncovered	condition	code	false
-{lab.ui}/keyboard_map/list.js	179	uncovered	string	'keyboard_map.list'	''
-{lab.ui}/keyboard_map/list.js	181	uncovered	condition	entries.length	false
-{lab.ui}/keyboard_map/routes.js	27	survived	return	key.x + (key.w || 1) / 2	undefined
-{lab.ui}/keyboard_map/routes.js	27	survived	logic	||	&&
-{lab.ui}/keyboard_map/routes.js	27	survived	number	1	2
-{lab.ui}/keyboard_map/routes.js	27	survived	number	2	3
-{lab.ui}/keyboard_map/routes.js	28	survived	return	key.y + (key.h || 1)	undefined
-{lab.ui}/keyboard_map/routes.js	28	survived	logic	||	&&
-{lab.ui}/keyboard_map/routes.js	31	survived	return	(index % 2 ? 1 : -1) * Math.ceil(index / 2) * LANE	undefined
-{lab.ui}/keyboard_map/routes.js	31	survived	condition	index % 2	true
-{lab.ui}/keyboard_map/routes.js	31	survived	arithmetic	%	*
-{lab.ui}/keyboard_map/routes.js	31	survived	number	2	3
-{lab.ui}/keyboard_map/routes.js	31	survived	sign	-	
-{lab.ui}/keyboard_map/routes.js	37	survived	return	[key.x, key.x + (key.w || 1)]	undefined
-{lab.ui}/keyboard_map/routes.js	38	survived	return	Math.abs(edge - x) < Math.abs(best - x) ? edge : best	undefined
-{lab.ui}/keyboard_map/routes.js	38	survived	condition	Math.abs(edge - x) < Math.abs(best - x)	true
-{lab.ui}/keyboard_map/routes.js	38	survived	arithmetic	-	+
-{lab.ui}/keyboard_map/routes.js	38	survived	comparison	<	>=
-{lab.ui}/keyboard_map/routes.js	38	survived	arithmetic	-	+
-{lab.ui}/keyboard_map/routes.js	45	survived	return	points.push({ x, y })	undefined
-{lab.ui}/keyboard_map/routes.js	48	survived	comparison	<	<=
-{lab.ui}/keyboard_map/routes.js	49	survived	return	a - b	undefined
-{lab.ui}/keyboard_map/routes.js	49	survived	arithmetic	-	+
-{lab.ui}/keyboard_map/routes.js	51	survived	arithmetic	-	+
-{lab.ui}/keyboard_map/routes.js	51	survived	number	2	3
-{lab.ui}/keyboard_map/routes.js	53	survived	arithmetic	+	-
-{lab.ui}/keyboard_map/routes.js	56	survived	arithmetic	+	-
-{lab.ui}/keyboard_map/routes.js	57	survived	arithmetic	+	-
-{lab.ui}/keyboard_map/routes.js	58	survived	statement	go(target, lower.y + ENTER)	void 0
-{lab.ui}/keyboard_map/routes.js	64	survived	arithmetic	+	-
-{lab.ui}/keyboard_map/routes.js	66	survived	arithmetic	-	+
-{lab.ui}/keyboard_map/routes.js	87	survived	logic	||	&&
-{lab.ui}/keyboard_map/routes.js	88	survived	return	{ x: middleOf(key), y: bottomOf(key) - ENTER }	undefined
-{lab.ui}/keyboard_map/routes.js	88	survived	arithmetic	-	+
+{lab.ui}/keyboard_map/words.js	61	survived	string	'object'	''
+{lab.ui}/keyboard_map/words.js	61	survived	number	0	1
 {lab.ui}/keyboard_map/routes.js	90	survived	comparison	<	<=
-{lab.ui}/layout_editor/standalone.js	31	survived	condition	typeof content === 'string'	false
-{lab.ui}/layout_editor/standalone.js	31	survived	comparison	===	!==
-{lab.ui}/layout_editor/standalone.js	31	survived	string	`${mime};charset=utf-8`	``
-{lab.ui}/layout_editor/standalone.js	36	survived	statement	document.body.append(link)	void 0
-{lab.ui}/layout_editor/standalone.js	37	survived	statement	link.click()	void 0
-{lab.ui}/layout_editor/standalone.js	39	survived	statement	setTimeout(() => URL.revokeObjectURL(url), 0)	void 0
-{lab.ui}/layout_editor/standalone.js	39	survived	return	URL.revokeObjectURL(url)	undefined
-{lab.ui}/layout_editor/standalone.js	49	survived	string	'index.json'	''
-{lab.ui}/layout_editor/standalone.js	50	survived	condition	!response.ok	false
-{lab.ui}/layout_editor/standalone.js	50	survived	statement	throw { code: 'registry_unavailable', path: String(response.status) };	{}
-{lab.ui}/layout_editor/standalone.js	50	survived	string	'registry_unavailable'	''
-{lab.ui}/layout_editor/standalone.js	55	survived	condition	!layout.ok	true
-{lab.ui}/layout_editor/standalone.js	55	survived	condition	!layout.ok	false
-{lab.ui}/layout_editor/standalone.js	55	survived	statement	throw { code: 'registry_unavailable', path: entry.file };	{}
-{lab.ui}/layout_editor/standalone.js	55	survived	string	'registry_unavailable'	''
-{lab.ui}/layout_editor/standalone.js	67	survived	string	'…/…/'	''
-{lab.ui}/layout_editor/standalone.js	68	survived	string	'…/…/…/…/ergopti/linux/xkb_generation/data/'	''
-{lab.ui}/layout_editor/standalone.js	70	survived	string	'_generated/klc_generator.js'	''
-{lab.ui}/layout_editor/standalone.js	76	survived	string	'script'	''
-{lab.ui}/layout_editor/standalone.js	79	survived	return	reject({ code: 'export_assets_unavailable', path: src })	undefined
-{lab.ui}/layout_editor/standalone.js	80	survived	statement	document.head.append(script)	void 0
-{lab.ui}/layout_editor/standalone.js	87	survived	condition	!response.ok	true
-{lab.ui}/layout_editor/standalone.js	87	survived	negation	!	
-{lab.ui}/layout_editor/standalone.js	87	survived	statement	throw { code: 'export_assets_unavailable', path: url.pathname };	{}
-{lab.ui}/layout_editor/standalone.js	88	survived	return	response.text()	undefined
-{lab.ui}/layout_editor/standalone.js	99	survived	statement	await loadScript(src)	void 0
-{lab.ui}/layout_editor/standalone.js	104	survived	string	'key_sym.json'	''
-{lab.ui}/layout_editor/standalone.js	104	survived	string	'xkb_types.txt'	''
-{lab.ui}/layout_editor/standalone.js	105	survived	return	fetchText(new URL(file, XKB_DATA))	undefined
-{lab.ui}/layout_editor/standalone.js	116	survived	statement	throw error;	{}
-{lab.ui}/layout_editor/standalone.js	118	survived	return	exportAssets	undefined
-{lab.ui}/layout_editor/standalone.js	135	survived	string	'kbd_setup_stub_unavailable'	''
-{lab.ui}/layout_editor/standalone.js	137	survived	condition	!response.ok	false
-{lab.ui}/layout_editor/standalone.js	137	survived	negation	!	
-{lab.ui}/layout_editor/standalone.js	137	survived	string	'kbd_setup_stub_unavailable'	''
-{lab.ui}/layout_editor/standalone.js	138	survived	return	new Uint8Array(await response.arrayBuffer())	undefined
-{lab.ui}/layout_editor/standalone.js	143	survived	condition	lang && /^[a-z]{2}$/.test(lang)	true
-{lab.ui}/layout_editor/standalone.js	143	survived	condition	lang && /^[a-z]{2}$/.test(lang)	false
-{lab.ui}/layout_editor/standalone.js	143	survived	string	/^[a-z]{2}$/	/(?!)/
-{lab.ui}/layout_editor/standalone.js	151	survived	return	Promise.reject(error)	undefined
-{lab.ui}/layout_editor/standalone.js	154	survived	string	'layout-editor'	''
-{lab.ui}/layout_editor/standalone.js	166	survived	condition	window.parent !== window	true
-{lab.ui}/layout_editor/standalone.js	166	survived	condition	window.parent !== window	false
-{lab.ui}/layout_editor/standalone.js	168	survived	statement	window.LAYOUT_ANALYSIS_FILES.handOff(layout)	void 0
-{lab.ui}/layout_editor/standalone.js	169	survived	statement	window.parent.postMessage( { type: window.LAYOUT_ANALYSIS_FILES.OPEN_COMPARER_MESSAGE }, location.origin )	void 0
-{lab.ui}/layout_editor/standalone.js	178	survived	condition	window.parent !== window	false
-{lab.ui}/layout_editor/standalone.js	178	survived	comparison	!==	===
-{lab.ui}/layout_editor/standalone.js	181	survived	statement	window.parent.postMessage( { type: window.LAYOUT_ANALYSIS_FILES.OPEN_OPTIMIZER_MESSAGE }, location.origin )	void 0
-{lab.ui}/layout_editor/standalone.js	196	survived	string	'ergopti-layout-editor:height'	''
-{lab.ui}/layout_editor/standalone.js	197	survived	condition	window.parent !== window	true
-{lab.ui}/layout_editor/standalone.js	197	survived	comparison	!==	===
-{lab.ui}/layout_editor/standalone.js	199	survived	return	window.parent.postMessage( { type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight }, '*' )	undefined
-{lab.ui}/layout_editor/standalone.js	203	survived	statement	post()	void 0
-{lab.ui}/layout_editor/standalone.js	204	survived	condition	typeof ResizeObserver === 'function'	false
-{lab.ui}/layout_editor/standalone.js	204	survived	comparison	===	!==
-{lab.ui}/layout_editor/standalone.js	204	survived	statement	new ResizeObserver(post).observe(document.body)	void 0

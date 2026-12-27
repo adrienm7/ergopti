@@ -118,19 +118,19 @@ None established by the measure; it only runs the existing checks.
 
 The web measure tool does not depend on the node lane repair: measured on 2026-12-27 from 01:47.
 
-| File                           | Mutants |     Score |                                                                       Alive at 03:25 |
-| ------------------------------ | ------: | --------: | -----------------------------------------------------------------------------------: |
-| `layout_editor/board_keys.js`  |     193 |     100 % |                                                                                    0 |
-| `layout_editor/standalone.js`  |      94 |     100 % |                                                                                    0 |
-| `layout_try/try_page.js`       |     268 |     100 % |                                                                                    0 |
-| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                                                    1 |
-| `keyboard_map/marks.js`        |     208 |     100 % |                                                                                    0 |
-| `home_row/script.js`           |     340 |    99.1 % |                                                                                    3 |
-| `keyboard_map/script.js`       |     294 |    95.9 % |                                                                                   12 |
-| `keyboard_map/words.js`        |     199 |    97.0 % |                                                                                    6 |
-| `keyboard_map/list.js`         |     163 |     100 % |                                                                                    0 |
-| `layout_editor/editor_view.js` |      56 |     100 % |                                                                                    0 |
-| `layout_editor/editor_page.js` |    5638 | under way | at 05:30: 890 judged (to line 1264), 338 alive before the newest tests are re-judged |
+| File                           | Mutants |     Score |                                                 Alive at 03:25 |
+| ------------------------------ | ------: | --------: | -------------------------------------------------------------: |
+| `layout_editor/board_keys.js`  |     193 |     100 % |                                                              0 |
+| `layout_editor/standalone.js`  |      94 |     100 % |                                                              0 |
+| `layout_try/try_page.js`       |     268 |     100 % |                                                              0 |
+| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                              1 |
+| `keyboard_map/marks.js`        |     208 |     100 % |                                                              0 |
+| `home_row/script.js`           |     340 |    99.1 % |                                                              3 |
+| `keyboard_map/script.js`       |     294 |    95.9 % |                                                             12 |
+| `keyboard_map/words.js`        |     199 |    97.0 % |                                                              6 |
+| `keyboard_map/list.js`         |     163 |     100 % |                                                              0 |
+| `layout_editor/editor_view.js` |      56 |     100 % |                                                              0 |
+| `layout_editor/editor_page.js` |    5638 | under way | at 06:05: 1085 judged, 66.5 %, 364 alive (316 of them partial) |
 
 A second round of tests was measured at 03:25; of what stays alive, these look equivalent (one since
 fixed) and wait for a second reader: `home_row/script.js` 225 (`state.reason` to true: the reason is text or
@@ -148,6 +148,9 @@ length limit of `editor_page.js`: it is new code, not a split of existing behavi
 
 `editor_page.js` measures at about five mutants a minute on 4 cores (about 18 hours in full); verdicts are kept
 in `.mutation-cache/web/`, so a rerun resumes, but a new container starts from nothing.
+The survivors file beside this page holds the judged mutants only. A faster local copy of the measure tool (not
+committed) tries the checks that killed the nearest lines first and judges new mutants before old survivors: about
+nine a minute. « survived-partial » means the 45 s budget ran out, so some were killed by no check yet tried.
 
 Tests live in `tools/test/web-layout-editor-mutation/` (about 600 `node:test` cases), behind the one check
 `tools/test/test-web-layout-editor-mutation.cjs`; shared harnesses are `tools/test/lib/mutation-*` and
