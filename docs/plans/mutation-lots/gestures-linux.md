@@ -4,29 +4,39 @@ Touchpad and mouse gestures. Branch `mutation/gestures-linux`. Tests: linux. Rul
 
 ## Progress (branch `mutation/gestures-linux-tests`)
 
-Updated on 2026-12-27 at 02:22 Paris. All tests are written, committed and pushed. The first full
-measurement runs file by file, smallest first. Measured before any equivalent is recorded:
+Updated on 2026-12-27 at 04:05 Paris. All tests are written, committed and pushed. The measurement
+runs file by file; no equivalent is recorded yet.
 
-| File                                   |    Score | Alive |
-| -------------------------------------- | -------: | ----: |
-| `linux/engine/absolute_motion.lua`     |  88.89 % |     3 |
-| `linux/engine/program_owner.lua`       |  93.10 % |     2 |
-| `linux/adapters/pointer_actions.lua`   | 100.00 % |     0 |
-| `linux/engine/terminal_chords.lua`     | 100.00 % |     0 |
-| `linux/engine/neutral_modifiers.lua`   | 100.00 % |     0 |
-| `linux/engine/binding_source.lua`      | 100.00 % |     0 |
-| `linux/engine/slot_report.lua`         | 100.00 % |     0 |
-| `linux/engine/scope.lua`               |  97.66 % |     3 |
-| `linux/engine/incremental_tracker.lua` |  94.44 % |     9 |
-| `linux/engine/pointer_spotlight.lua`   |  99.07 % |     1 |
-| `linux/adapters/pointer_warp.lua`      |  98.21 % |     2 |
-| `linux/adapters/window_placement.lua`  |  96.08 % |     8 |
-| `linux/gestures/ui/conflicts.lua`      |  95.51 % |     8 |
-| `linux/gestures/ui/menu/gestures.lua`  |  96.67 % |    10 |
+| File                                    |    Score | Alive |
+| --------------------------------------- | -------: | ----: |
+| `linux/engine/absolute_motion.lua`      |  88.89 % |     3 |
+| `linux/engine/program_owner.lua`        |  93.10 % |     2 |
+| `linux/adapters/pointer_actions.lua`    | 100.00 % |     0 |
+| `linux/engine/terminal_chords.lua`      | 100.00 % |     0 |
+| `linux/engine/neutral_modifiers.lua`    | 100.00 % |     0 |
+| `linux/engine/binding_source.lua`       | 100.00 % |     0 |
+| `linux/engine/slot_report.lua`          | 100.00 % |     0 |
+| `linux/engine/scope.lua`                |  97.66 % |     3 |
+| `linux/engine/incremental_tracker.lua`  |  94.44 % |     9 |
+| `linux/engine/pointer_spotlight.lua`    |  99.07 % |     1 |
+| `linux/adapters/pointer_warp.lua`       |  98.21 % |     2 |
+| `linux/adapters/window_placement.lua`   |  96.08 % |     8 |
+| `linux/gestures/ui/conflicts.lua`       |  95.51 % |     8 |
+| `linux/gestures/ui/menu/gestures.lua`   |  96.67 % |    10 |
+| `linux/engine/click_hold.lua`           |  95.90 % |    13 |
+| `linux/engine/tap_detector.lua`         |  98.11 % |     6 |
+| `linux/adapters/touchpad_finder.lua`    |  91.47 % |    39 |
+| `linux/adapters/workspace_switcher.lua` |  99.14 % |     4 |
 
-`absolute_motion.lua` got one more test after its measure. The files not listed are still to
-measure; `manager.lua` is last. The survivors of the measured files are on the lines the writers
-judged equivalent (to be read once more, then recorded in the configuration with their reasons).
+Not measured yet: `combo_emitter.lua`, `mt_decoder.lua`, `manager.lua`. `absolute_motion.lua` got one
+more test after its measure. The survivors of the measured files are on the lines the writers judged
+equivalent: read them once more, then record them in the configuration with their reasons.
+
+To resume, file by file (verdicts stay in `.mutation-cache`):
+
+```bash
+node tools/mutation/run.cjs tools/mutation/modules/gestures-linux.mutation.json --file=<path>
+```
 
 Bugs found and fixed, each with a test:
 
