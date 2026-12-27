@@ -621,7 +621,7 @@
 		},
 		{
 			"id": "ai-catalog-validators",
-			"ordinal": 1203,
+			"ordinal": 1202,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-catalog-validators.cjs"],
