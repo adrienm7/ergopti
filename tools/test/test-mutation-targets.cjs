@@ -2179,6 +2179,8 @@ suite('14/ Update Channel Registry', () => {
 				'two_part_core',
 				'double_v',
 				'word',
+				'files_of_the_remap_runtime',
+				'files_of_the_emoji_fonts',
 				'local_build',
 				'empty'
 			]
@@ -2196,6 +2198,8 @@ suite('14/ Update Channel Registry', () => {
 				'dev_lists_stable',
 				'dev_hides_foreign_family',
 				'main_hides_garbage',
+				'main_hides_the_emoji_fonts',
+				'dev_hides_the_emoji_fonts',
 				'unknown_view'
 			]
 		);
@@ -2231,6 +2235,8 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.pick.map((vector) => vector.id),
 			[
+				'main_passes_over_the_emoji_fonts',
+				'dev_passes_over_the_emoji_fonts',
 				'dev_major_stable_over_former_series',
 				'dev_major_dev_over_former_series',
 				'dev_major_dev_over_a_later_hotfix',
@@ -2251,6 +2257,7 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.newer_elsewhere.map((vector) => vector.id),
 			[
+				'emoji_fonts_are_no_newer_version',
 				'dev_newer_than_installed_main',
 				'dev_older_than_installed_main',
 				'more_stable_channel_is_in_the_checked_view',
