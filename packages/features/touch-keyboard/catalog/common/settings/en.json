@@ -1,0 +1,419 @@
+{
+	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features.",
+	"rows": {
+		"momentary": {
+			"label": "Layer only while the key is held",
+			"help": "Lifting Shift or AltGr leaves it"
+		},
+		"caps": {
+			"label": "Capital at the start of a sentence"
+		},
+		"shiftCase": {
+			"label": "Shift changes the case of the word",
+			"help": "Long press for the word at the cursor, one tap for selected text: small letters, one capital, all capitals"
+		},
+		"hold": {
+			"label": "Time of a long press"
+		},
+		"swipe": {
+			"label": "Slide on a key",
+			"help": "Up: capital. Down: AltGr"
+		},
+		"glideWords": {
+			"label": "Write a word by drawing it",
+			"help": "One finger slides from letter to letter without lifting. Comes before the other slides on a key. Backspace right after takes the word back"
+		},
+		"glide": {
+			"label": "Slide on Space",
+			"help": "Moves the cursor"
+		},
+		"reach": {
+			"label": "Help with aiming"
+		},
+		"aims": {
+			"label": "Learn where the fingers land"
+		},
+		"point": {
+			"label": "Two spaces make a period"
+		},
+		"undo": {
+			"label": "Backspace undoes a replacement",
+			"help": "Right after a hotstring"
+		},
+		"vibrate": {
+			"label": "Vibration"
+		},
+		"sound": {
+			"label": "Sound of the keys"
+		},
+		"lowBattery": {
+			"label": "Do less when the battery is low",
+			"help": "Under 15% and not charging, or with the battery saver of Android: no glow, no moving background, no guessed words. Correction and hotstrings stay."
+		},
+		"physical": {
+			"label": "Same layout on its keys"
+		},
+		"physicalBar": {
+			"label": "Only the bar of suggestions",
+			"help": "The keys of the screen make room at the first key of the keyboard; a button of the bar brings them back."
+		},
+		"physicalPick": {
+			"label": "Choose a suggestion with",
+			"help": "Each suggestion shows its number."
+		},
+		"look": {
+			"label": "Style"
+		},
+		"round": {
+			"label": "Rounded corners"
+		},
+		"edge": {
+			"label": "Border",
+			"help": "Of the keys, the suggestions and the copied texts. Contrasted by itself with the high-contrast text of Android"
+		},
+		"edgeWidth": {
+			"label": "Width of the border"
+		},
+		"space": {
+			"label": "Space between the keys"
+		},
+		"lines": {
+			"label": "Space between the rows"
+		},
+		"font": {
+			"label": "Font"
+		},
+		"heavy": {
+			"label": "Bold letters"
+		},
+		"capitals": {
+			"label": "Always in capitals",
+			"help": "On the drawing only"
+		},
+		"text": {
+			"label": "Size of the letters"
+		},
+		"bubble": {
+			"label": "Enlarge the key being pressed"
+		},
+		"bumps": {
+			"label": "Marks under the index fingers",
+			"help": "The small line of computer keyboards"
+		},
+		"cornerShift": {
+			"label": "Signs with Shift",
+			"help": "Top left, on the punctuation"
+		},
+		"cornerAlt": {
+			"label": "Signs with AltGr",
+			"help": "Bottom right"
+		},
+		"cornerBoth": {
+			"label": "Signs with Shift and AltGr",
+			"help": "Top right"
+		},
+		"bar": {
+			"label": "Show the bar",
+			"help": "Without it, no more suggestions; the settings open from the icon of the app on the home screen"
+		},
+		"barName": {
+			"label": "Button of the layout"
+		},
+		"barGear": {
+			"label": "Button of the settings"
+		},
+		"barStay": {
+			"label": "Keep the buttons while typing",
+			"help": "Otherwise the whole bar goes to the suggestions; the arrow on the left brings them back"
+		},
+		"emojiStays": {
+			"label": "Emojis always visible",
+			"help": "A button at the end of the bar, beside the suggested words"
+		},
+		"signsBelow": {
+			"label": "Arrow and globe of Android under the keys",
+			"help": "Otherwise “Hide the keyboard” and “Change the keyboard” are in this bar, and the keyboard takes less height"
+		},
+		"barHeight": {
+			"label": "Height of the bar"
+		},
+		"pad": {
+			"label": "Open it for digits"
+		},
+		"padOrder": {
+			"label": "Order of the digits"
+		},
+		"padShape": {
+			"label": "Shape of the keys"
+		},
+		"padSides": {
+			"label": "Columns at the sides",
+			"help": "Tools: letters, clipboard, paste, select all"
+		},
+		"padLetters": {
+			"label": "Letters under the digits",
+			"help": "ABC, DEF…"
+		},
+		"padMixed": {
+			"label": "Mix the digits of a secret code",
+			"help": "Nobody can guess it from where the fingers go; the order changes each time"
+		},
+		"padHeight": {
+			"label": "Height of the keys"
+		},
+		"padText": {
+			"label": "Size of the digits"
+		},
+		"padWidth": {
+			"label": "Width"
+		},
+		"padPlace": {
+			"label": "Place"
+		},
+		"tips": {
+			"label": "Number of suggestions",
+			"help": "Of each kind"
+		},
+		"tipsFill": {
+			"label": "Fill the bar",
+			"help": "As many words as the width allows"
+		},
+		"sums": {
+			"label": "Result of a sum",
+			"help": "After “=”: 12,5 × 4 = offers 50"
+		},
+		"emojiTips": {
+			"label": "Emojis of the word",
+			"help": "“chat” also offers 🐱"
+		},
+		"tipSpace": {
+			"label": "Space after a suggestion"
+		},
+		"selected": {
+			"label": "Act on the selected text",
+			"help": "Capitals, quotation marks, accents, spaces; ★ makes a hotstring of it"
+		},
+		"tipInput": {
+			"label": "Show the abbreviation",
+			"help": "bjr★ → bonjour, instead of bonjour alone"
+		},
+		"tipKey": {
+			"label": "Key that writes it",
+			"help": "★ or Space, before the word"
+		},
+		"tipPlace": {
+			"label": "A lone suggestion"
+		},
+		"tipAsKeys": {
+			"label": "Same corners as the keys"
+		},
+		"tipRound": {
+			"label": "Corners of the suggestions"
+		},
+		"correct": {
+			"label": "Typing mistakes and accents",
+			"help": "Backspace right after gives back what was typed"
+		},
+		"wordsBold": {
+			"label": "Boldness",
+			"help": "For the corrections and the suggested words"
+		},
+		"speller": {
+			"label": "Underline the mistakes",
+			"help": "In the languages chosen above, with the learned words and the known names"
+		},
+		"learn": {
+			"label": "Learn my words"
+		},
+		"learnTimes": {
+			"label": "Offer a word after"
+		},
+		"learnNext": {
+			"label": "Also offer the next word",
+			"help": "From what usually follows"
+		},
+		"learnTake": {
+			"label": "Accept the first suggestion with",
+			"help": "Backspace right after gives back what was typed"
+		},
+		"nameApps": {
+			"label": "Names of the apps",
+			"help": "Those installed on this phone"
+		},
+		"mail": {
+			"label": "Recognize an address",
+			"help": "From the @ on, or in a field made for one: no capital at the start, no space after"
+		},
+		"mailLearn": {
+			"label": "Offer those already typed",
+			"help": "Kept in the app only"
+		},
+		"plainPaste": {
+			"label": "Paste without formatting",
+			"help": "No bold, color or size: only the text"
+		},
+		"clipDays": {
+			"label": "Keep the copied texts",
+			"help": "In the app only, without the passwords marked as such; a code of 4 to 8 digits leaves after ten minutes"
+		},
+		"clipStyle": {
+			"label": "Look of the copies",
+			"help": "Can also be changed from the page of the clipboard"
+		},
+		"dictationLanguage": {
+			"label": "Language",
+			"help": "Also for reading aloud"
+		},
+		"voiceNetwork": {
+			"label": "Voices through the Internet",
+			"help": "Otherwise only the voices of the phone read"
+		},
+		"voiceRate": {
+			"label": "Speed"
+		},
+		"barBelow": {
+			"label": "Suggestions under the letters",
+			"help": "The top bar goes to the very bottom of the keyboard"
+		},
+		"digitsBelow": {
+			"label": "Digits under the letters",
+			"help": "Their row goes under the space bar"
+		},
+		"height": {
+			"label": "Height of the keys"
+		},
+		"width": {
+			"label": "Width of the keyboard"
+		},
+		"hand": {
+			"label": "Position",
+			"help": "When it does not take the whole width"
+		},
+		"side": {
+			"label": "Margin at the sides"
+		},
+		"below": {
+			"label": "Margin under the keyboard"
+		},
+		"sizesApart": {
+			"label": "Sizes of its own for the screen on its side"
+		},
+		"height_flat": {
+			"label": "Height of the keys, screen on its side"
+		},
+		"width_flat": {
+			"label": "Width of the keyboard, screen on its side"
+		},
+		"side_flat": {
+			"label": "Margin at the sides, screen on its side"
+		},
+		"below_flat": {
+			"label": "Margin under the keyboard, screen on its side"
+		},
+		"text_flat": {
+			"label": "Size of the letters, screen on its side"
+		},
+		"space_flat": {
+			"label": "Space between the keys, screen on its side"
+		},
+		"lines_flat": {
+			"label": "Space between the rows, screen on its side"
+		},
+		"barHeight_flat": {
+			"label": "Height of the bar, screen on its side"
+		},
+		"starStyle": {
+			"label": "Star key"
+		},
+		"glowWhen": {
+			"label": "When it glows",
+			"help": "Without an abbreviation, ★ repeats the last letter"
+		},
+		"glowTurn": {
+			"label": "Slowness of the glow"
+		},
+		"glowForce": {
+			"label": "Strength of the glow"
+		},
+		"enterColor": {
+			"label": "Color of Enter",
+			"help": "The accent stays for ★ and the active layers"
+		},
+		"vivid": {
+			"label": "Strength of the color of Enter"
+		},
+		"commands": {
+			"label": "Shade of the command keys"
+		},
+		"veil": {
+			"label": "Darken the background"
+		},
+		"solid": {
+			"label": "Opacity of the keys"
+		},
+		"gifs": {
+			"label": "Turn on the GIFs"
+		},
+		"gifSafe": {
+			"label": "Content for everyone",
+			"help": "Asked of the sites, without a guarantee"
+		},
+		"shape": {
+			"label": "Shape"
+		},
+		"digits": {
+			"label": "Row of digits",
+			"help": "Hidden, the digits stay on the ?123 key"
+		},
+		"zero": {
+			"label": "Beside the 0"
+		},
+		"last": {
+			"label": "Last column on the right",
+			"help": "The right little finger: ^ and ¨ on Ergopti"
+		},
+		"middle": {
+			"label": "Middle key",
+			"help": "Between the two hands, K on Ergopti"
+		},
+		"before": {
+			"label": "Column of the left edge"
+		},
+		"beyond": {
+			"label": "Column of the right edge"
+		},
+		"row": {
+			"label": "Bottom row",
+			"help": "The keys from left to right, with their width"
+		},
+		"split": {
+			"label": "Split the keyboard in two on a wide screen"
+		},
+		"split_gap": {
+			"label": "Gap between the two halves"
+		},
+		"split_row": {
+			"label": "Bottom row, split keyboard"
+		},
+		"center": {
+			"label": "Between the two hands",
+			"help": "On a wide screen, split keyboard"
+		},
+		"theme": {
+			"label": "Theme"
+		},
+		"style": {
+			"label": "Style of the command keys"
+		},
+		"word_fr": {
+			"label": "I write in French"
+		},
+		"word_en": {
+			"label": "I write in English"
+		},
+		"clips": {
+			"label": "Keep the copied texts",
+			"help": "Asks for full access, in the settings of iOS"
+		}
+	}
+}

@@ -19,7 +19,8 @@ import { loadScript } from './lib/load-script.js';
 const LISTS = {
 	'./web-generators.cjs': ['web-generators.cjs', 'WEB_GENERATORS'],
 	'./hotstring-generators.cjs': ['hotstring-generators.cjs', 'HOTSTRING_GENERATORS'],
-	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS']
+	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS'],
+	'./feature-generators.cjs': ['feature-generators.cjs', 'FEATURE_GENERATORS']
 };
 const SCRIPT = /^(?:build|codegen)(?:\/[a-z0-9-]+)+\.(?:cjs|js)$/;
 // A repository path, a folder id in braces allowed first; an output names a file.
@@ -32,7 +33,10 @@ const FILE = /(?:^|\/)(?:[^/]+\.\w+|[A-Z]+)$/;
 /** One spliced list as its own file exports it. */
 function list(specifier) {
 	const [file, name] = LISTS[specifier];
-	return loadScript(file, { modules: {} }).module.exports[name];
+	const modules = {
+		'../lib/features/user-feature-outputs.cjs': { outputPaths: () => ['features/written.json'] }
+	};
+	return loadScript(file, { modules }).module.exports[name];
 }
 
 /**

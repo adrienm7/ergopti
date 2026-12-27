@@ -1,0 +1,81 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "tap-hold-keys",
+			"category": "keys",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": ["tap_holds.lone_modifier_tap_max_ms", "tap_holds.sticky_timeout_ms"],
+				"internal": {
+					"tap_holds.enabled": "The master switch of two systems; each key has its own.",
+					"category_enabled.tap_holds": "The same switch, stored by Windows."
+				},
+				"actions": ["tapholds"]
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				}
+			},
+			"page": "keys",
+			"clip": "tap-holds",
+			"text": {
+				"en": {
+					"name": "One key, two jobs",
+					"summary": "A key does one thing when tapped, and another when held.",
+					"details": "Every key around the letters can be set, with its own delay. A key can also have one more action when it is tapped twice.",
+					"example": "Caps Lock tapped is Enter; held, it is Ctrl.",
+					"keywords": ["tap-hold", "dual-role", "caps lock", "remap"]
+				},
+				"fr": {
+					"name": "Une touche, deux rôles",
+					"summary": "Une touche fait une chose quand elle est tapée, et une autre quand elle est maintenue.",
+					"details": "Chaque touche autour des lettres se règle, avec son propre délai. Une touche peut aussi avoir une action de plus quand elle est tapée deux fois.",
+					"example": "Verr. Maj tapée donne Entrée ; maintenue, elle devient Ctrl.",
+					"keywords": ["double rôle", "tap-hold", "verr. maj", "touches"]
+				}
+			}
+		},
+		{
+			"id": "home-row-modifiers",
+			"category": "keys",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "keys",
+			"text": {
+				"en": {
+					"name": "Ctrl and Shift under the letters",
+					"summary": "The letters of the home row become Ctrl, Shift or another modifier when held.",
+					"details": "A window sets each finger, with rules that keep fast typing safe. It is off until it is turned on.",
+					"keywords": ["home row mods", "modifiers", "ergonomics"]
+				},
+				"fr": {
+					"name": "Ctrl et Maj sous les lettres",
+					"summary": "Les lettres de la rangée de repos deviennent Ctrl, Maj ou une autre touche quand elles sont maintenues.",
+					"details": "Une fenêtre règle chaque doigt, avec des règles qui protègent la frappe rapide. C’est coupé au départ.",
+					"keywords": ["home row mods", "rangée de repos", "ergonomie"]
+				}
+			}
+		}
+	]
+}

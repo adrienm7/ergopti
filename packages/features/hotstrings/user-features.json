@@ -1,0 +1,637 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "text-expansion",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"hotstrings.trigger_char",
+					"hotstrings.expansion_delay",
+					"hotstrings.cascade_max_arrows"
+				],
+				"repeats": [
+					"hotstrings.magic_key.*",
+					"hotstrings.french_magickey.*",
+					"hotstrings.english_magickey.*"
+				],
+				"internal": {
+					"hotstrings.enabled": "The master switch of one system; each family has its own.",
+					"category_enabled.hotstrings": "The same switch, stored by Windows.",
+					"category_enabled.magic_key": "The switch of a family, stored by Windows."
+				},
+				"hotstrings": ["magickey", "french_magickey", "english_magickey"]
+			},
+			"names": {
+				"hotstrings.trigger_char": {
+					"en": "Magic key",
+					"fr": "Touche magique"
+				}
+			},
+			"systems": {
+				"android": {
+					"see": "phone-hotstrings"
+				},
+				"ios": {
+					"see": "phone-hotstrings"
+				}
+			},
+			"page": "expansion",
+			"clip": "personal-hotstrings",
+			"text": {
+				"en": {
+					"name": "Text expansion",
+					"summary": "A few letters and the ★ key write a whole phrase, in any program.",
+					"details": "Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen.",
+					"example": "asap★ writes “as soon as possible”.",
+					"keywords": ["text expander", "snippets", "abbreviations", "hotstrings"]
+				},
+				"fr": {
+					"name": "Abréviations",
+					"summary": "Quelques lettres et la touche ★ écrivent une phrase entière, dans tous les programmes.",
+					"details": "Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit.",
+					"example": "cdt★ écrit « cordialement ».",
+					"keywords": ["abréviations", "raccourcis de texte", "modèles", "hotstrings"]
+				}
+			}
+		},
+		{
+			"id": "personal-hotstrings",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"repeats": ["hotstrings.personal.*"]
+			},
+			"systems": {
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
+				"android": {
+					"see": "phone-hotstrings"
+				},
+				"ios": {
+					"see": "phone-hotstrings"
+				}
+			},
+			"page": "expansion",
+			"clip": "personal-hotstrings",
+			"text": {
+				"en": {
+					"name": "Your own abbreviations",
+					"summary": "Select a text, add it, and a few letters write it from then on.",
+					"details": "They are kept in plain files that can be copied to another computer. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.",
+					"keywords": ["custom snippets", "signature", "import", "espanso", "textexpander"]
+				},
+				"fr": {
+					"name": "Des abréviations personnelles",
+					"summary": "Un texte sélectionné puis ajouté s’écrit ensuite en quelques lettres.",
+					"details": "Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.",
+					"keywords": ["modèles", "signature", "import", "espanso", "textexpander"]
+				}
+			}
+		},
+		{
+			"id": "live-hotstrings",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"hotstrings.dynamic.date",
+					"hotstrings.dynamic.date_fr",
+					"hotstrings.dynamic.date_long_fr",
+					"hotstrings.dynamic.iban_prefixes",
+					"hotstrings.dynamic.phone_prefixes",
+					"hotstrings.dynamic.ssn_prefixes",
+					"hotstrings.dynamic.user_code",
+					"hotstrings.dynamic.text_expansion_personal_information"
+				],
+				"internal": {
+					"hotstrings.dynamic.enabled": "The switch of the group; each of its parts has its own."
+				}
+			},
+			"names": {
+				"hotstrings.dynamic.date": {
+					"en": "Today’s date",
+					"fr": "Date du jour"
+				},
+				"hotstrings.dynamic.date_fr": {
+					"en": "Today’s date in the French form",
+					"fr": "Date du jour à la française"
+				},
+				"hotstrings.dynamic.date_long_fr": {
+					"en": "Today’s date in full in French",
+					"fr": "Date du jour en toutes lettres"
+				},
+				"hotstrings.dynamic.iban_prefixes": "dynamichotstrings.ibanprefixes",
+				"hotstrings.dynamic.phone_prefixes": "dynamichotstrings.phoneprefixes",
+				"hotstrings.dynamic.ssn_prefixes": "dynamichotstrings.ssnprefixes",
+				"hotstrings.dynamic.text_expansion_personal_information": {
+					"en": "Personal details from one letter each",
+					"fr": "Informations personnelles, une lettre pour chacune"
+				}
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "variables",
+			"text": {
+				"en": {
+					"name": "Dates and personal details",
+					"summary": "An abbreviation can hold today’s date, a name, an address or the clipboard.",
+					"details": "The value is worked out when it is typed. Details such as a phone number or an IBAN are written once in a window, stay on the computer, and complete themselves from their first characters.",
+					"example": "td★ writes today’s date.",
+					"keywords": ["date", "form filling", "iban", "address", "variables"]
+				},
+				"fr": {
+					"name": "Dates et informations personnelles",
+					"summary": "Une abréviation peut contenir la date du jour, un nom, une adresse ou le presse-papiers.",
+					"details": "La valeur est calculée au moment de la frappe. Un numéro de téléphone ou un IBAN s’écrit une fois dans une fenêtre, reste sur l’ordinateur, et se complète dès ses premiers caractères.",
+					"example": "dt★ écrit la date du jour.",
+					"keywords": ["date", "formulaire", "iban", "adresse", "variables"]
+				}
+			}
+		},
+		{
+			"id": "hotstring-search",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
+				"android": "planned",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Search the abbreviations",
+					"summary": "A window finds an abbreviation by a word and types it.",
+					"details": "It opens from any program with a key, a gesture or left Ctrl and left Shift released together.",
+					"keywords": ["search", "palette", "find"]
+				},
+				"fr": {
+					"name": "Chercher une abréviation",
+					"summary": "Une fenêtre retrouve une abréviation par un mot, et l’écrit.",
+					"details": "Elle s’ouvre depuis tous les programmes avec une touche, un geste, ou en relâchant ensemble Ctrl et Maj de gauche.",
+					"keywords": ["recherche", "palette", "trouver"]
+				}
+			}
+		},
+		{
+			"id": "expansion-preview",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["hotstrings.preview_star_enabled"],
+			"covers": {
+				"settings": [
+					"hotstrings.preview_star_enabled",
+					"hotstrings.preview_autocorrect_enabled",
+					"hotstrings.preview_ai_enabled",
+					"hotstrings.preview_colored_tooltips",
+					"hotstrings.preview_category_glyphs",
+					"hotstrings.preview_announcements"
+				]
+			},
+			"names": {
+				"hotstrings.preview_star_enabled": "menu.hotstrings.tooltip_magic",
+				"hotstrings.preview_autocorrect_enabled": "menu.hotstrings.tooltip_autocorrect",
+				"hotstrings.preview_ai_enabled": "menu.hotstrings.tooltip_ai",
+				"hotstrings.preview_colored_tooltips": "menu.hotstrings.tooltip_colored",
+				"hotstrings.preview_category_glyphs": "menu.hotstrings.tooltip_glyphs",
+				"hotstrings.preview_announcements": "menu.hotstrings.tooltip_announcements"
+			},
+			"systems": {
+				"android": {
+					"see": "word-suggestions"
+				},
+				"ios": {
+					"see": "word-suggestions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A preview before the text",
+					"summary": "A small bubble shows what will be written before it is.",
+					"details": "It can be turned off for each kind of text, and a screen reader can say it.",
+					"keywords": ["preview", "tooltip", "bubble"]
+				},
+				"fr": {
+					"name": "Un aperçu avant le texte",
+					"summary": "Une petite bulle montre ce qui va s’écrire.",
+					"details": "Elle se coupe pour chaque sorte de texte, et un lecteur d’écran peut la lire.",
+					"keywords": ["aperçu", "bulle", "infobulle"]
+				}
+			}
+		},
+		{
+			"id": "expansion-undo",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"switch": ["hotstrings.backspace_restore_enabled"],
+			"covers": {
+				"settings": [
+					"hotstrings.backspace_restore_enabled",
+					"hotstrings.backspace_restore_window_ms"
+				]
+			},
+			"systems": {
+				"android": {
+					"see": "phone-hotstrings"
+				},
+				"ios": {
+					"see": "phone-hotstrings"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Backspace takes it back",
+					"summary": "Backspace right after an expansion gives back what was typed.",
+					"details": "The time to do it can be set.",
+					"keywords": ["undo", "backspace", "revert"]
+				},
+				"fr": {
+					"name": "Retour arrière annule",
+					"summary": "Retour arrière juste après un remplacement rend ce qui était tapé.",
+					"details": "Le délai pour le faire se règle.",
+					"keywords": ["annuler", "retour arrière"]
+				}
+			}
+		},
+		{
+			"id": "hotstring-reminder",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"switch": ["hotstrings.reminder_mode"],
+			"covers": {
+				"settings": ["hotstrings.reminder_mode"]
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A reminder of a forgotten abbreviation",
+					"summary": "When a text is typed by hand, a message recalls its abbreviation.",
+					"details": "It is off until it is turned on.",
+					"keywords": ["reminder", "learn", "habit"]
+				},
+				"fr": {
+					"name": "Un rappel des abréviations oubliées",
+					"summary": "Quand un texte est tapé en entier, un message rappelle son abréviation.",
+					"details": "Il est coupé au départ.",
+					"keywords": ["rappel", "apprendre", "habitude"]
+				}
+			}
+		},
+		{
+			"id": "repeat-key",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["hotstrings.repeat_key_enabled"],
+			"covers": {
+				"settings": ["hotstrings.repeat_key_enabled"],
+				"hotstrings": ["repeatcorrections"]
+			},
+			"names": {
+				"hotstrings.repeat_key_enabled": "menu.hotstrings.repeat_key_toggle"
+			},
+			"systems": {
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "★ repeats the last letter",
+					"summary": "When it has no abbreviation to write, ★ doubles the letter before.",
+					"details": "The finger that has just typed the letter does not move again.",
+					"example": "el★e writes “elle”.",
+					"keywords": ["repeat", "double letter"]
+				},
+				"fr": {
+					"name": "★ répète la dernière lettre",
+					"summary": "Quand elle n’a pas d’abréviation à écrire, ★ double la lettre d’avant.",
+					"details": "Le doigt qui vient de taper la lettre n’a pas à recommencer.",
+					"example": "el★e écrit « elle ».",
+					"keywords": ["répéter", "lettre double"]
+				}
+			}
+		},
+		{
+			"id": "brand-capitals",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"repeats": ["hotstrings.autocorrection.*"],
+				"internal": {
+					"category_enabled.autocorrection": "The switch of a family, stored by Windows."
+				},
+				"hotstrings": ["autocorrection"]
+			},
+			"systems": {
+				"android": "done",
+				"ios": "done"
+			},
+			"page": "expansion",
+			"text": {
+				"en": {
+					"name": "Capitals of names and acronyms",
+					"summary": "Brands, software and acronyms get their capitals as they are typed.",
+					"details": "Names that are also common words are in a list of their own.",
+					"example": "github becomes “GitHub”.",
+					"keywords": ["capitals", "brands", "acronyms"]
+				},
+				"fr": {
+					"name": "Majuscules des noms et des sigles",
+					"summary": "Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.",
+					"details": "Les noms qui sont aussi des mots courants ont leur propre liste.",
+					"example": "github devient « GitHub ».",
+					"keywords": ["majuscules", "marques", "sigles"]
+				}
+			}
+		},
+		{
+			"id": "french-corrections",
+			"category": "correcting",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"repeats": ["hotstrings.french_autocorrection.*"],
+				"hotstrings": ["french_autocorrection"]
+			},
+			"systems": {
+				"android": "done",
+				"ios": "done"
+			},
+			"page": "expansion",
+			"text": {
+				"en": {
+					"name": "French accents and hyphens",
+					"summary": "Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.",
+					"details": "No key is needed, and each kind of correction has its own switch.",
+					"example": "etait becomes “était”, and coeur becomes “cœur”.",
+					"keywords": ["french", "accents", "autocorrect", "ligature"]
+				},
+				"fr": {
+					"name": "Accents et traits d’union du français",
+					"summary": "Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.",
+					"details": "Aucune touche n’est nécessaire, et chaque sorte de correction a son interrupteur.",
+					"example": "etait devient « était », et coeur devient « cœur ».",
+					"keywords": ["français", "accents", "correction", "ligature"]
+				}
+			}
+		},
+		{
+			"id": "english-corrections",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"computers": "1.1.0"
+			},
+			"covers": {
+				"repeats": ["hotstrings.english_autocorrection.*"],
+				"hotstrings": ["english_autocorrection"]
+			},
+			"systems": {
+				"android": "done",
+				"ios": "done"
+			},
+			"page": "expansion",
+			"text": {
+				"en": {
+					"name": "English spelling mistakes",
+					"summary": "Common English misspellings are fixed as they are typed.",
+					"details": "Contractions also get their curly apostrophe.",
+					"example": "recieve becomes “receive”.",
+					"keywords": ["english", "spelling", "autocorrect"]
+				},
+				"fr": {
+					"name": "Fautes courantes en anglais",
+					"summary": "Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.",
+					"details": "Les contractions prennent aussi leur apostrophe courbe.",
+					"example": "recieve devient « receive ».",
+					"keywords": ["anglais", "orthographe", "correction"]
+				}
+			}
+		},
+		{
+			"id": "typography",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"switch": ["hotstrings.typography.active"],
+			"covers": {
+				"settings": [
+					"hotstrings.typography.active",
+					"hotstrings.typography.apostrophe",
+					"hotstrings.typography.quotes",
+					"hotstrings.typography.spaces",
+					"hotstrings.typography.ellipsis",
+					"hotstrings.typography.dashes",
+					"hotstrings.typography.language"
+				]
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Typography",
+					"summary": "Quotation marks, apostrophes, dashes and no-break spaces are written as in a book.",
+					"details": "The rules follow the language chosen, French or English for example, and each has its own switch.",
+					"example": "Three dots become “…”.",
+					"keywords": ["typography", "quotes", "no-break space", "dash"]
+				},
+				"fr": {
+					"name": "Typographie",
+					"summary": "Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre.",
+					"details": "Les règles suivent la langue choisie, et chacune a son interrupteur.",
+					"example": "Trois points deviennent « … ».",
+					"keywords": ["typographie", "guillemets", "espace insécable", "tiret"]
+				}
+			}
+		},
+		{
+			"id": "ergopti-shortcuts",
+			"category": "layout",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"repeats": [
+					"hotstrings.rolls.*",
+					"hotstrings.sfbs_reduction.*",
+					"hotstrings.distances_reduction.*",
+					"hotstrings.french_distancesreduction.*"
+				],
+				"internal": {
+					"category_enabled.rolls": "The switch of a family, stored by Windows.",
+					"category_enabled.sfbs_reduction": "The switch of a family, stored by Windows.",
+					"category_enabled.distances_reduction": "The switch of a family, stored by Windows."
+				},
+				"hotstrings": ["rolls", "sfbsreduction", "distancesreduction", "suffixes_a"]
+			},
+			"systems": {
+				"android": "done",
+				"ios": "done"
+			},
+			"page": "layoutPlus",
+			"text": {
+				"en": {
+					"name": "Easier sequences on {@layout}",
+					"summary": "On the {@layout} layout, two easy keys write what would take an awkward reach.",
+					"details": "Each sequence has its own switch. One of them writes the u after a q, on every layout.",
+					"example": ",t writes “pt”.",
+					"keywords": ["ergopti", "rolls", "same-finger", "comfort"]
+				},
+				"fr": {
+					"name": "Des enchaînements plus doux sur {@layout}",
+					"summary": "Sur la disposition {@layout}, deux touches faciles écrivent ce qui demanderait un geste pénible.",
+					"details": "Chaque enchaînement a son interrupteur. L’un d’eux écrit le u après un q, dans toutes les dispositions.",
+					"example": ",t écrit « pt ».",
+					"keywords": ["ergopti", "roulements", "confort"]
+				}
+			}
+		},
+		{
+			"id": "typed-languages",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"computers": "1.1.5"
+			},
+			"covers": {
+				"settings": ["hotstrings.typed_languages", "hotstrings.typed_languages_apps"]
+			},
+			"systems": {
+				"android": {
+					"see": "phone-correction"
+				},
+				"ios": {
+					"see": "phone-correction"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Several languages",
+					"summary": "The corrections follow the languages typed, and can differ from one app to the next.",
+					"details": "A word that is right in one of them is left alone.",
+					"keywords": ["languages", "bilingual", "per app"]
+				},
+				"fr": {
+					"name": "Plusieurs langues",
+					"summary": "Les corrections suivent les langues tapées, et peuvent changer d’une application à l’autre.",
+					"details": "Un mot juste dans l’une d’elles est laissé tel quel.",
+					"keywords": ["langues", "bilingue", "par application"]
+				}
+			}
+		},
+		{
+			"id": "hotstring-exceptions",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"computers": "1.1.5"
+			},
+			"covers": {
+				"settings": [
+					"hotstrings.disabled_entries",
+					"hotstrings.disabled_apps",
+					"hotstrings.personal_only_apps"
+				]
+			},
+			"systems": {
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Words and apps left alone",
+					"summary": "A word, or a whole application, can be left out of the corrections.",
+					"details": "An application can also keep the personal abbreviations only.",
+					"keywords": ["exclude", "exceptions", "apps"]
+				},
+				"fr": {
+					"name": "Des mots et des applications laissés tels quels",
+					"summary": "Un mot, ou toute une application, peut échapper aux corrections.",
+					"details": "Une application peut aussi ne garder que les abréviations personnelles.",
+					"keywords": ["exclure", "exceptions", "applications"]
+				}
+			}
+		},
+		{
+			"id": "word-start",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.3"
+			},
+			"covers": {
+				"settings": [
+					"hotstrings.idle_reset_seconds",
+					"hotstrings.click_resets_word",
+					"hotstrings.arrow_resets_word",
+					"hotstrings.shortcut_resets_word",
+					"hotstrings.tap_hold_resets_word"
+				]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "When a new word starts",
+					"summary": "A pause, a click, an arrow or a shortcut starts a new word.",
+					"details": "Each of them can be turned off, so that an abbreviation goes on after it.",
+					"keywords": ["pause", "click", "word"]
+				},
+				"fr": {
+					"name": "Quand commence un nouveau mot",
+					"summary": "Une pause, un clic, une flèche ou un raccourci commence un nouveau mot.",
+					"details": "Chacun peut être coupé, pour qu’une abréviation continue après lui.",
+					"keywords": ["pause", "clic", "mot"]
+				}
+			}
+		}
+	]
+}
