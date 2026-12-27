@@ -344,4 +344,9 @@ test('a capital of two lowercase characters stays one key, typed or typed today'
 	assert.deepEqual(pairs(live), { İe: 3 });
 });
 
+test('a key labeled outside the basic plane counts like any letter', () => {
+	const page = shown({ history: { '\u{1d521}e': item(5) }, layout: { 2: '\u{1d521}', 14: 'e' } });
+	assert.equal(page.text('sfb_val'), '100 %');
+});
+
 report('typing metrics same-finger card');

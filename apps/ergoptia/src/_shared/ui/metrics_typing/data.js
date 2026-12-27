@@ -1250,7 +1250,7 @@ function _build_char_to_kc_map() {
 			: KEYCODE_NAMES;
 	const map = {};
 	Object.entries(layout).forEach(([kc_str, label]) => {
-		if (typeof label === 'string' && label.length === 1) {
+		if (typeof label === 'string' && Array.from(label).length === 1) {
 			map[label.toLowerCase()] = kc_str;
 		}
 	});
