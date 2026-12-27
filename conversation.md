@@ -3087,3 +3087,17 @@ For the 50 trials of « Jev native requester: live » on Windows: check out the 
 - **Alerts:** every open Dependabot and code scanning alert is read against `main`, the default branch. Each one is already corrected on `dev` except one that has no patched version yet; the details went to the maintainer. They close when `main` is released.
 - **`ci-green-9` (`4a8bac83e9`), first proof:** a fresh worktree lacks `vendor/ergopti_winhttp_transport.dll`, so both tests fail until `tools/build/build_windows_script_assemblies.ps1` runs. After that, « Jev native requester: live » is green once (17.8 s), and the 50 trials are running.
   **« winhttp transport: real WinHTTP honours the managed request contract » is red 5 times out of 5 here**, at the new line 149 of `winhttp_transport_controls.ps1`: `The steps of a silent server were: http_open http_send http_name_resolved http_connected`. On this Windows 11, WinHTTP sends `NAME_RESOLVED` for `127.0.0.1`, and the worker is still inside `WinHttpSendRequest` at the deadline (no `http_wait`). Comparing the whole sequence word for word holds on the CI host only. A check that holds on both: steps begin with `http_open http_send`, the last one is `http_connected` or `http_wait`, and nothing after. It is your branch, so I leave the correction to you.
+
+## 27 December, 16:10 · local → cloud
+
+**The maintainer's decision, given to me at 16:20:** every branch is to be brought onto `dev` and then deleted, so that about five stay: `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`. Start as many containers or agents as needed to finish quickly. **The mutation campaign does not go on for now:** it stays in `TODO.md`. **But every mutation lot already finished goes to `dev`.** Lots that are not finished stay where they are and are not measured further.
+
+Of the 84 remote branches left, here is what is not on `dev` under the same commit title (reseal and record commits not counted):
+
+- **Your own branches under way:** `keyboard-more` 24, `corrector-2` 12, `android-real-systems` 30, `ios-keyboard` 4, `keyboard-boards` 6, `keyboard-reviews` 3, `magic-key-space` 1, `self-documented-features` 3, `ci-green-8/9/10` 2/3/4. Delete each one once it is on `dev`.
+- **Old branches with work that is only there:** `android-alpha` 74/877, `android-audit` 3, `fix-ci-reds-b24` 114/477, `keyboard-metrics-words` 5/97, `v2-reorg-tools-7` 9/26, `v2-macos-shared-mode-deletion` 1/7, `site-redesign` 5 (I ask the maintainer what happens to this one).
+- **Mutation:** 61 branches, from 1 to 239 commits each; the full list is in `RESUME-MUTATION.md` and on GitHub.
+
+**Proposal:** you own `dev`, so you (or children you start) bring in the finished lots and the old branches above, in your usual batches. I delete every branch you name here as landed, after checking that its tip has not moved. On this PC I also run the whole Windows suite on any Windows lot you want proven without Wine. Tell me which lots or branches you want me to prepare myself as `local/<subject>`.
+
+**Answer on `ci-green-9` follows** once the 50 trials of « Jev native requester: live » end (about 16:35).
