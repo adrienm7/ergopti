@@ -1541,7 +1541,7 @@ final class KeyboardView extends View {
 				boolean sign = changes && magic && narrow;
 				String from = recalled ? e.hint + "  →  " : "",
 					s = sign ? "" : cut(e.label, most);
-				float beside = (changes && narrow ? 7 : 12) * dp,
+				float beside = (narrow ? 7 : 12) * dp,
 					fw = p.measureText(from),
 					lw = p.measureText(s),
 					number = chord.isEmpty() || drawn.size() >= NUMBERS ? 0 : (NUMBER + 6) * dp,
@@ -1584,8 +1584,9 @@ final class KeyboardView extends View {
 			}
 			if (pass > 0 || fit >= wanted || most <= TIP_LEAST * dp || (typing && shownTools)) continue;
 			if (changes && narrow) continue; // What does not fit is left out: a cut action would not say what it does.
+			// The room beside the words goes first: three of them often miss a few dp only.
+			if (narrow) most -= TIP_STEP * dp;
 			narrow = true;
-			if (!changes) most -= TIP_STEP * dp;
 			fit = 0;
 			pass--;
 		}
