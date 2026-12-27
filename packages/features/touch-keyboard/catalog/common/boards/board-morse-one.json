@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
 	"id": "board-morse-one",
 	"name": "Morse, une touche",
 	"hint": "Un appui court pour le point, long pour le trait",

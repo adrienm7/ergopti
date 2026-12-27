@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
 	"id": "board-twelve",
 	"name": "Douze touches",
 	"hint": "Un appui par lettre, et le mot est trouvé encore plus souvent",

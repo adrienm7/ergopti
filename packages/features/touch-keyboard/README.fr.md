@@ -28,7 +28,7 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
 
 ## Données
 
-<!-- translates: 39b972399d39 -->
+<!-- translates: a0c32917354c -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -41,6 +41,12 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
+- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).
+  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont
+  dans `board-designs.cjs`.
+- `morse.json`, `braille.json` et `chords.json` : ces codes, pour les claviers qui écrivent avec eux
+  ([comment](docs/ways.md)).
+- `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur

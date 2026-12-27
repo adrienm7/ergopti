@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
 	"id": "board-honeycomb",
 	"name": "Nid d’abeille",
 	"hint": "Dix-sept hexagones, les lettres rares en glissant",

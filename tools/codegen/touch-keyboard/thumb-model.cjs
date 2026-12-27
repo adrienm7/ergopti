@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * How long a thumb takes to write a text on a board of the phone keyboard. The
  * figures are published measures, never guesses; what they are used for is in
- * packages/features/touch-keyboard/docs/boards.md.
+ * boards.md, in the module touch-keyboard.
  *
  * FEATURES & RATIONALE:
  * 1. A slide is one more movement of the thumb, so taps and slides are compared
