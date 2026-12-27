@@ -8,6 +8,16 @@ import org.robolectric.annotation.Config;
 @Config(qualifiers = "w390dp-h860dp-night-480dpi")
 public class OpeningTest extends Bench {
 
+	/** The process of the tests has opened other keyboards before. */
+	@org.junit.Before
+	public void newProcess() throws Exception {
+		for (String name : new String[] { "BEGAN", "ENDED" }) {
+			java.lang.reflect.Field f = Opening.class.getDeclaredField(name);
+			f.setAccessible(true);
+			java.util.Arrays.fill((long[]) f.get(null), 0);
+		}
+	}
+
 	@Test
 	public void everyStepIsNoted() throws Exception {
 		start(1170);
