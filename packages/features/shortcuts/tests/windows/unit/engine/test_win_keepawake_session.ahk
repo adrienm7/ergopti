@@ -37,7 +37,7 @@ class _WKA_Hook {
 		this.Rig.Step("start")
 	}
 	Stop() {
-		this.Rig.Events.Push("hook stop critical=" . (A_IsCritical ? 1 : 0))
+		this.Rig.Events.Push("hook stop critical=" . A_IsCritical)
 		this.Rig.Step("stop")
 	}
 }
@@ -286,11 +286,11 @@ _WKA_StartWithStaleHook(Rig) {
 	AssertEqual(false, StartActivitySimulation())
 	AssertEqual(false, ActivitySimulation)
 	AssertTrue(AwakeInputHook == Stale, "the live observer stays owned for a retry")
-	AssertEqual(_WKA_List(["hook stop critical=1", "log error shortcuts", "log error shortcuts"]), Rig.Text())
+	AssertEqual(_WKA_List(["hook stop critical=16", "log error shortcuts", "log error shortcuts"]), Rig.Text())
 	Rig.On := Map()
 	Rig.Events := []
 	AssertEqual(true, StartActivitySimulation())
-	AssertEqual("hook stop critical=1", Rig.Events[1], "the old observer is stopped first")
+	AssertEqual("hook stop critical=16", Rig.Events[1], "the old observer is stopped first")
 	AssertTrue(AwakeInputHook == Rig.Hooks[1])
 }
 Test("keep-awake: a start waits for the previous key observer to stop", _WKA_With.Bind(_WKA_StartWithStaleHook))
@@ -312,7 +312,7 @@ _WKA_Stop(Rig) {
 	AssertEqual(false, ActivitySimulation)
 	AssertEqual("", AwakeInputHook)
 	Expected := _WKA_Disarmed()
-	Expected.Push("hook stop critical=1", "log info shortcuts", "credit 1500", _WKA_EndNotice())
+	Expected.Push("hook stop critical=16", "log info shortcuts", "credit 1500", _WKA_EndNotice())
 	AssertEqual(_WKA_List(Expected), Rig.Text())
 	AssertFalse(A_IsCritical, "the caller's interruptibility is restored")
 	Rig.Events := []

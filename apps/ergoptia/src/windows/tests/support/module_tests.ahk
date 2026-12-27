@@ -1588,6 +1588,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_user_command_report_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_command_start_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_user_command_stop_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_win_keepawake_fresh.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_keepawake_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_keepawake_session_keys.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_path_tools.ahk"] := true
@@ -3315,6 +3316,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_report_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_start_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_stop_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_fresh.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session_keys.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_path_tools.ahk

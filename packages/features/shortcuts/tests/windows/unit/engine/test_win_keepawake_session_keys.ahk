@@ -93,6 +93,20 @@ for _WKA_Index, _WKA_Case in [
 	Test("keep-awake: a key ends the session, a modifier chord does not " . _WKA_Index,
 		_WKA_KeyCase.Bind(_WKA_Case[1], _WKA_Case[2], _WKA_Case[3], _WKA_Case[4]))
 
+; A hook's callback can arrive without the key's codes.
+_WKA_KeyWithoutCodes() {
+	Hook := InputHook("V L0 I")
+	_WKA_With(Body)
+	Body(Rig) {
+		global ActivitySimulation, AwakeInputHook
+		_WKA_Running(Rig)
+		AwakeInputHook := Hook
+		AwakeCancelOnKeypress(Hook)
+		AssertFalse(ActivitySimulation)
+	}
+}
+Test("keep-awake: a key reported without its codes ends the session", _WKA_KeyWithoutCodes)
+
 _WKA_ReplacedWhileReadingKeys() {
 	Hook := InputHook("V L0 I")
 	_WKA_With(Body)
