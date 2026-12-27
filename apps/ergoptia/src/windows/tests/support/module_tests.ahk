@@ -1509,6 +1509,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/desktop/test_pointer_bounds.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_pointer_refused_calls.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_cost_and_escape.ahk"] := true
+		Names["unit/shortcuts/engine/desktop/test_workflow_failed_start.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_method_answers.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_model_false_images.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_model_refusals.ahk"] := true
@@ -3241,6 +3242,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_pointer_bounds.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_pointer_refused_calls.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_cost_and_escape.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_failed_start.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_method_answers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_model_false_images.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_model_refusals.ahk

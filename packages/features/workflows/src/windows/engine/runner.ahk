@@ -443,13 +443,23 @@ class WorkflowOwner {
 	; Runs the workflow a step names, and answers the step once it ended. The
 	; file check refuses a loop, but the file may have changed since.
 	RunNested(Effect, Done, Workflow) {
+		global WORKFLOW_LOG
 		Id := Effect.Get("parameter", "")
 		Reason := WorkflowIsId(Id) ? this.NestingRefusal(Workflow["id"], Id) : "step_failed"
 		if Reason != ""
 			return Done.Call(Map("ok", false, "reason", Reason))
 		this.Parents[Id] := Workflow["id"]
 		this.Children[Effect] := Id
-		if this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
+		try Started := this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
+		catch as Err {
+			; A child that did start, or already answered, keeps its records.
+			if this.Runner.IsRunning(Id) || !this.Children.Has(Effect)
+				throw Err
+			; Raised into the parent's run, it would leave the step waiting for ever.
+			LoggerError(WORKFLOW_LOG, "Workflow {1} could not start from workflow {2}: {3}", Id, Workflow["id"], Err.Message)
+			Started := false
+		}
+		if Started
 			return
 		this.Parents.Delete(Id)
 		this.Children.Delete(Effect)
@@ -503,7 +513,13 @@ class WorkflowOwner {
 	Begin(Workflow, Listener) {
 		if IsObject(Listener)
 			this.Listeners[Workflow["id"]] := Listener
-		Started := this.Runner.Start(Workflow)
+		try Started := this.Runner.Start(Workflow)
+		catch as Err {
+			; A run that never began must not leave its listener to the next one.
+			if !this.Runner.IsRunning(Workflow["id"]) && this.Listeners.Has(Workflow["id"])
+				this.Listeners.Delete(Workflow["id"])
+			throw Err
+		}
 		if !Started && this.Listeners.Has(Workflow["id"])
 			this.Listeners.Delete(Workflow["id"])
 		return Started
