@@ -787,3 +787,10 @@ Every computer feature and setting, bindable action and navigation layer entry o
 | `layers.modifiers.fn`                    | fn                      | ✓ [Board.java](../src/android/src/keyboard/Board.java)                                                 | — A keyboard extension sends no key event to the application.                                            |
 | `layers.parameters.repeat_count`         | repeat_count            | — A parameter of a navigation entry that sends physical keystrokes.                                    | — A parameter of a navigation entry that sends physical keystrokes.                                      |
 | `layers.parameters.keystroke`            | keystroke               | — A parameter of a navigation entry that sends physical keystrokes.                                    | — A parameter of a navigation entry that sends physical keystrokes.                                      |
+
+## Phone features on the computers (0)
+
+What the phones have of their own (`phone_features` in the rules), and whether each computer has it.
+
+| Feature | Title | Android | iOS | Windows | macOS | Linux |
+| ------- | ----- | ------- | --- | ------- | ----- | ----- |

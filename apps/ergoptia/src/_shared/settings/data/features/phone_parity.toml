@@ -17,11 +17,22 @@
 #   cannot  the phone's system gives a keyboard no way to do it, or the idea
 #           exists only on a computer: `reason` says which.
 # `note` is optional and speaks of both phones.
+#
+# [phone_features."<area>.<feature>"] is the other direction: a feature the
+# phones have of their own, with a `title` and a cell for android, ios,
+# windows, macos and linux, under the same statuses and proofs. Once the
+# computers have it as a row of their own, `computer_path` names that row and
+# the gate checks that its phone cells say what the rules of the row say.
 
 [sources]
 android = "{ergoptia.android}/src/keyboard"
 ios = "{ergoptia.ios}/src"
 shared = "{packages}/features/touch-keyboard/catalog/common"
+windows = "{ergoptia.windows}"
+macos = "{ergoptia.macos}"
+linux = "{ergoptia.linux}"
+computers = "{ergoptia.shared}"
+packages = "{packages}"
 
 # ----- The desktop application itself -----
 

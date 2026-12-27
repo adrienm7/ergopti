@@ -115,6 +115,45 @@ assert.ok(
 	badCells.join('\n')
 );
 
+// A phone feature answers every system with proof, and agrees with the rule of its computer row.
+const phoneCell = { status: 'have', evidence: 'android/Clavier.java#class Clavier' };
+const featureRules = (feature) => ({
+	...rules(),
+	phone_features: { 'clipboard.history': feature }
+});
+const fullFeature = {
+	title: 'Clipboard history',
+	android: phoneCell,
+	ios: cannot,
+	windows: cannot,
+	macos: cannot,
+	linux: cannot
+};
+assert.deepStrictEqual(
+	phoneParity.build({ rows: [row('alpha.one')], rules: featureRules(fullFeature) }).errors,
+	[]
+);
+const partialFeature = phoneParity.build({
+	rows: [row('alpha.one')],
+	rules: featureRules({ ...fullFeature, linux: undefined, computer_path: 'alpha.one' })
+}).errors;
+assert.ok(
+	partialFeature.includes('phone feature clipboard.history: says nothing of Linux'),
+	partialFeature.join('\n')
+);
+assert.ok(
+	partialFeature.some((error) => error.includes('Android is have here, cannot in rule alpha')),
+	partialFeature.join('\n')
+);
+const lostPath = phoneParity.build({
+	rows: [row('alpha.one')],
+	rules: featureRules({ ...fullFeature, android: cannot, computer_path: 'omega.gone' })
+}).errors;
+assert.ok(
+	lostPath.some((error) => error.includes('is no row')),
+	lostPath.join('\n')
+);
+
 // The phones' dates (touch-keyboard dates.json) are the computers' date rules.
 // The one Lua file of the hotstrings package that registers the date rules every driver shares.
 const owners = fs
