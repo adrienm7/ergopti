@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.install.test_restarter_flatpak_retry",
 	"tests.unit.updater.engine.vectors.test_registry_admission",
 	"tests.unit.updater.engine.check.test_check_answer_edges",
 	"tests.unit.updater.engine.check.test_check_session_edges",

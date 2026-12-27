@@ -331,9 +331,10 @@ function M.flatpak_relay_command(gate, wrapper, args, cancel_path)
 	-- dispatch that gives up cancels the instance, which would otherwise start
 	-- whenever this daemon later quits.
 	-- --latest-version starts the version a `flatpak update` installed meanwhile.
-	local dispatch = string.format("%s -f %s; (%s --latest-version /bin/sh -c %s) </dev/null >/dev/null 2>&1 & "
+	-- A dispatch that gave up left the marker: the new instance must not obey it.
+	local dispatch = string.format("%s -f %s %s; (%s --latest-version /bin/sh -c %s) </dev/null >/dev/null 2>&1 & "
 		.. "ticks=0; while [ ! -e %s ]; do ticks=$((ticks + 1)); [ \"$ticks\" -gt %d ] && { : > %s; exit 1; }; %s 0.1; done; %s -f %s",
-		rm, spawned, SystemCommands.path("flatpak-spawn"), ShellRunner.quote(script), spawned, M.FLATPAK_SPAWN_TICKS,
+		rm, spawned, marker, SystemCommands.path("flatpak-spawn"), ShellRunner.quote(script), spawned, M.FLATPAK_SPAWN_TICKS,
 		marker, sleep, rm, spawned)
 	return SystemCommands.path("setsid") .. " /bin/sh -c " .. ShellRunner.quote(dispatch) .. " </dev/null >/dev/null 2>&1"
 end
