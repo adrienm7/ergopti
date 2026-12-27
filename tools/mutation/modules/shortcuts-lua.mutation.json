@@ -1516,6 +1516,221 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "reached only after the first loop found every tap key equal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local collision_generation, collision_initialized = 0, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "capture_collision_inventory also needs _persist, false until init, and init rewrites the flag before anything can read it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if ok_win and type(WindowInfo.focused_app_id) == \"function\" then",
+			"original": "ok_win and type(WindowInfo.focused_app_id) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing focused_app_id fails and the app stays \"unknown\"; platform.focus.window_info offers a function or nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if ok_win and type(WindowInfo.focused_app_id) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "pcall of a missing focused_app_id fails and the app stays \"unknown\"; platform.focus.window_info offers a function or nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if path then body, status = require(\"core.text.engine.toml_codec.writer\").read_classified(path) end",
+			"original": "path",
+			"replacement": "true",
+			"reason": "the writer answers a nil path with status \"error\", so the same \"cannot read nil\" is raised"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local _caps_word_idle_chain = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the chain number is only compared with the one a queued check captured; its first value is never seen"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local _caps_word_session = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session number is only compared with one a session captured; its first value is never seen"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"original": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"replacement": "do end",
+			"reason": "every reader of the policy and of the last keystroke first requires an active session, and each start sets both again",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "_caps_word_session = _caps_word_session + 1",
+			"replacement": "do end",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones; an ended session is also refused because no session is active",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "or not _caps_word_policy then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_idle_chain = _caps_word_idle_chain + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the chain number is only compared for equality and each publication still gives a new one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_idle_chain = _caps_word_idle_chain + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the chain number is only compared for equality and each publication still gives a new one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy or kind == nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active then return false end",
+			"original": "not _caps_word_active",
+			"replacement": "false",
+			"reason": "with no session the pure kind lookups run and caps_word_observe_pointer answers false all the same"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "return parsed ~= nil and send_keystroke(\"shortcut\", parsed)",
+			"original": "\"shortcut\"",
+			"replacement": "\"\"",
+			"reason": "send_keystroke only asks whether the kind is \"key\", so any other word presses a shortcut"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"original": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"replacement": "do end",
+			"reason": "end_caps_word just above already cleared both for a running session, and an idle one holds neither",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "_caps_word_session = _caps_word_session + 1",
+			"replacement": "do end",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "elseif status == \"absent\" then",
+			"original": "status == \"absent\"",
+			"replacement": "false",
+			"reason": "the other branch also marks the collision state initialized, and decoding the nil content gives the same empty document as no file"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "elseif status == \"absent\" then",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "the other branch also marks the collision state initialized, and decoding the nil content gives the same empty document as no file"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not collision_initialized or not _persist or _configuration_owner ~= nil or not wrap_source then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the guard only returns early: the runtime() check just below refuses the same states before anything is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not collision_initialized or not _persist or _configuration_owner ~= nil or not wrap_source then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the guard only returns early: the runtime() check just below refuses the same states before anything is read",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local decoded, document = pcall(collision_decode, bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the codec reads \"mutated\" and \"\" as the same empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not decoded or type(document) ~= \"table\" then return nil end",
+			"original": "not decoded or type(document) ~= \"table\"",
+			"replacement": "false",
+			"reason": "the codec never raises: a refused source is nil, and configuration_candidate(nil) raises inside the pcall below, which also answers nil"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not decoded or type(document) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the codec never raises: a refused source is nil, and configuration_candidate(nil) raises inside the pcall below, which also answers nil"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not resolved or type(expected) ~= \"table\" or expected.enabled ~= enabled or expected.wrap ~= wrap then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a candidate that raised leaves a message whose enabled field is nil, never the boolean in force, so the later test refuses it",
+			"occurrence": 1
 		}
 	]
 }

@@ -56,6 +56,7 @@ return {
 	"tests.unit.shortcuts.manager.test_line_actions",
 	"tests.unit.shortcuts.manager.test_manager_fail_closed",
 	"tests.unit.shortcuts.manager.test_manager_reports",
+	"tests.unit.shortcuts.manager.test_manager_stale",
 	"tests.unit.shortcuts.manager.test_master_switches",
 	"tests.unit.shortcuts.manager.test_one_shot_actions",
 	"tests.unit.shortcuts.manager.test_send_actions",
