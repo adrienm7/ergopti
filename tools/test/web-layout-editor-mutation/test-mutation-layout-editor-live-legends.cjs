@@ -205,3 +205,77 @@ test('a refusal is said in words, with its code when it has none, and its path',
 		assert.deepEqual(page.message(), { kind: 'error', text });
 	}
 });
+
+// ====================================
+// ======= 6/ Names in edits ==========
+// ====================================
+
+/** Drags one board key onto another with the pointer, as keyviz reads it. */
+function drag(page, from, to) {
+	const key = (code) => page.get(`#le-board [data-code="${code}"]`);
+	page.document.elementFromPoint = () => key(to);
+	const end = { clientX: 100, clientY: 100 };
+	page.fire(key(from).querySelector('.keyviz-button'), 'pointerdown', {
+		button: 0,
+		clientX: 0,
+		clientY: 0
+	});
+	page.fire(key(to), 'pointermove', end);
+	page.fire(key(to), 'pointerup', end);
+}
+
+test('a move names a dead key that types nothing by its name, else by its id', async () => {
+	for (const [code, name] of [
+		['KeyC', 'Silent key'],
+		['KeyD', 'nameless']
+	]) {
+		const page = await everyKind();
+		drag(page, code, 'KeyB');
+		assert.ok(
+			page.get('#le-undo').getAttribute('aria-label').startsWith(`Undo: move ${name} ↔ ´ (`),
+			page.get('#le-undo').getAttribute('aria-label')
+		);
+	}
+});
+
+test('a chord names its key by the whole word that key types', async () => {
+	const page = await everyKind();
+	const doc = page.doc();
+	doc.layers.find((layer) => layer.id === 'base').keys.KeyL = { text: 'mutated' };
+	page.window.__doc = doc;
+	await page.openFile('word.toml', page.run('LayoutSourceIO.serialize(__doc)'));
+	assert.ok(page.keyText('KeyK').startsWith('KeyK: Ctrl + mutated'), page.keyText('KeyK'));
+});
+
+test('the score names an emptied key after the key itself', async () => {
+	const page = await boot();
+	page.run(`
+		const create = LAYOUT_ANALYSIS_PANEL.create;
+		LAYOUT_ANALYSIS_PANEL.create = (options) => {
+			const panel = create(options);
+			const listen = panel.onResult.bind(panel);
+			panel.onResult = (listener) => { window.__result = listener; listen(listener); };
+			return panel;
+		};
+		const root = document.getElementById('layout-editor');
+		root.replaceChildren();
+		window.__editor = LayoutEditorPage.mount(root, {});
+	`);
+	await page.settle();
+	await page.selectKey('KeyB');
+	page.choose('#le-kind', 'text');
+	page.type('#le-text', 'z');
+	page.click('#le-apply');
+	page.choose('#le-kind', 'none');
+	page.click('#le-apply');
+	page.run('__result({ score: 30, rank: 1, count: 2, change: 1 })');
+	assert.ok(page.text('.le-score-change').includes('z → z '), page.text('.le-score-change'));
+});
+
+test('a refused import file is told what the editor reads', async () => {
+	const page = await boot();
+	page.click('#le-tabs-import');
+	await page.chooseFiles('#le-tabs-import-file', [{ name: 'photo.png', content: 'x' }]);
+	const { text } = page.message();
+	assert.ok(text.includes('photo.png: Import takes the same files as “Open…” (.toml, '), text);
+});
