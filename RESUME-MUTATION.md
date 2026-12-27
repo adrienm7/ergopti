@@ -54,6 +54,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - « Purge »: both merges with dev on GitHub (`metrics-windows-end` `45e3a4dea7`, `metrics-macos-end` `f40df43ed4`). Feature commits next on the same branches: 8 for Windows, 20 for macOS. No measure yet; never tried on a real Mac or Windows.
 - **Question for the maintainer:** when the backup folder was changed before a purge, the copy left in the old folder keeps the erased history (three systems). Nothing is changed until they decide.
 - `gestures-linux` pushed `8553a5fa9d`: two Linux bugs fixed, measure running.
+- `keyboard-macos-engine`: one more commit follows `2604d9ddfc` for a writer that publishes, then raises (`effect_unproven`); `keyboard-macos-runtime` adapts its tests of `save_user_config` to it.
 
 ## Branches
 
