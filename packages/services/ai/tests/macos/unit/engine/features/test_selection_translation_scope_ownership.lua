@@ -38,6 +38,7 @@ require("shortcuts.engine.actions.pointer_actions") -- pure: the pointer actions
 require("shortcuts.engine.workflows.step_value") -- pure: the workflows check the value of a step's action with it
 require("gestures.engine.incremental") -- pure: the gesture geometry steps an incremental swipe with it
 require("gestures.engine.contact_join") -- pure: the gesture geometry judges a third contact with it
+require("gestures.adapters.search_timers") -- pure: the search_web action owns its timers with it
 require("metrics.engine.view.private_window") -- pure: the hotstrings' window mode refuses a private window with it
 local World = require("tests.support.ai.engine.prediction.selection_translation_fixture")
 local Scope = require("tests.support.ai.engine.prediction.selection_translation_scope")
