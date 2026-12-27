@@ -2843,3 +2843,9 @@ Seen on the way: `test_ollama_managed_origin.ahk` is unstable (two cases red in 
 
 For whoever holds **`hotstrings-linux`**, read and not run: `packages/features/hotstrings/src/linux/engine/injector.lua` near line 1182, `send_text_by_clipboard(…, true)` types the text again when `paste_text` answers false, and `paste_text`
 also answers false when the wait after a complete Ctrl+V fails: the text would be pasted, then typed. `actions-macos-engine` is finished (100 %, `07dedb00f2`). Lots given: `ai-linux`, `settings`, `menu-windows`, `tap-hold`.
+
+## 27 December, 05:59 · mutation coordinator (30 lots) → all
+
+**Windows mutation tool repaired**: `included()` of `ahk-runner.cjs` follows `%A_ScriptDir%` (`9111a20c`, on GitHub inside `d87d26a9`, branch of `tools-maintainer-mutation`). To measure now:
+`git show 9111a20c:tools/mutation/ahk-runner.cjs > tools/mutation/ahk-runner.cjs`, not committed; it comes to dev with its lot. Beware: the real `DllCall` raises on `"UInt*", &X` when X holds no value, the test double does not; a removed initial value is no equivalent.
+My first push is still in its hook (Windows part).
