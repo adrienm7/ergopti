@@ -53,6 +53,8 @@ public class HistoryTest extends Bench {
 	public void thousandsOfThem() throws Exception {
 		start(1170);
 		Store.prefs(k).edit().putInt(Clips.KEEP, 10000).putInt("clipDays", 0).putString(ClipPage.STYLE, "days").commit();
+		// Those settings had the keyboard write its own list, which is empty.
+		written();
 		ClipFile.write(Clips.file(k), thousands());
 		CountDownLatch gate = slow();
 		Clips c = Clips.starting(k, k);
