@@ -610,8 +610,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Step 1 (2026-12-18): `tools/ci/scope/change-impact.cjs` runs only the native lanes a dev push or a pull request
           affects, shared with verify-change; reasons in the run summary.
     - [ ] Check the first narrowed dev runs: the summary table and a skipped lane's Release preflight.
-    - [ ] Check the first complete run (2026-12-24, `ci-complete.yml`): its screen readers, rename drill, layout
-          installer and macOS updates in one run, how long it takes, and that `rerun-unstarted.yml` follows it.
+    - [ ] See the update of the published macOS applications in a complete run. Release makes that proof when it
+          publishes, so the first published prerelease shows it. The rest of the complete run is proven (51979527714).
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
