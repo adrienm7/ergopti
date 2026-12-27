@@ -2260,6 +2260,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-quiet-grep-pipes.cjs"],
 			"repro": "npm run test:quiet-grep-pipes"
+		},
+		{
+			"id": "ci-apt-steps",
+			"ordinal": 1264,
+			"name": "no CI step installs Ubuntu packages under the time limit of a test",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-apt-steps.cjs"],
+			"repro": "npm run test:ci-apt-steps"
 		}
 	]
 }

@@ -1572,7 +1572,7 @@
 		},
 		{
 			"id": "mutation-import-readers-markup",
-			"ordinal": 1264,
+			"ordinal": 1265,
 			"name": "Property lists, character references and rich text import as written, and truncated lists are refused.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-markup.cjs"],
@@ -1580,7 +1580,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-circut",
-			"ordinal": 1265,
+			"ordinal": 1266,
 			"name": "Reading a Circut profile keeps each keyword and state, translates each variable and lists what is lost.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-circut.cjs"],
@@ -1588,7 +1588,7 @@
 		},
 		{
 			"id": "mutation-remap-karabiner",
-			"ordinal": 1267,
+			"ordinal": 1268,
 			"name": "A Karabiner-Elements file is read into taps and holds, or says why one cannot be reproduced.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-karabiner.cjs"],
@@ -1596,7 +1596,7 @@
 		},
 		{
 			"id": "mutation-remap-kanata",
-			"ordinal": 1268,
+			"ordinal": 1269,
 			"name": "A Kanata or KMonad configuration is read into its tap-holds, layers, remaps and chords.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-kanata.cjs"],
@@ -1604,7 +1604,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-advice",
-			"ordinal": 1270,
+			"ordinal": 1271,
 			"name": "Each advice of the import dialog is explained and its button changes the preview as it says, writing nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-advice.cjs"],
@@ -1612,7 +1612,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-textexpander",
-			"ordinal": 1271,
+			"ordinal": 1272,
 			"name": "Reading a TextExpander group, page or table translates each percent macro and lists what cannot be typed.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-textexpander.cjs"],
@@ -1620,7 +1620,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-finish",
-			"ordinal": 1272,
+			"ordinal": 1273,
 			"name": "Importing from the dialog writes exactly the chosen rows once, undo takes them back and keeps later edits, and closing writes nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-finish.cjs"],
@@ -1628,7 +1628,7 @@
 		},
 		{
 			"id": "mutation-remap-firmware",
-			"ordinal": 1273,
+			"ordinal": 1274,
 			"name": "A QMK or ZMK keymap is read into its mod-taps, layer keys and combos, comments apart.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-firmware.cjs"],
@@ -1636,7 +1636,7 @@
 		},
 		{
 			"id": "mutation-import-readers-bytes",
-			"ordinal": 1274,
+			"ordinal": 1275,
 			"name": "UTF-8, UTF-16, Windows-1252 and archived exports are read as their tool wrote them.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-bytes.cjs"],
@@ -1644,7 +1644,7 @@
 		},
 		{
 			"id": "mutation-remap-configs",
-			"ordinal": 1275,
+			"ordinal": 1276,
 			"name": "A keyd, PowerToys, xremap or AutoHotkey file is read into its remaps, shortcuts and macros.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-configs.cjs"],
@@ -1652,7 +1652,7 @@
 		},
 		{
 			"id": "mutation-import-readers-table",
-			"ordinal": 1276,
+			"ordinal": 1277,
 			"name": "CSV and TSV tables give one row per entry, whatever their separator, quotes, line endings and header.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-table.cjs"],
@@ -1660,7 +1660,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-names",
-			"ordinal": 1277,
+			"ordinal": 1278,
 			"name": "A macro naming a key or filter that every object answers to is listed as lost and the rest of the file imports.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-names.cjs"],
@@ -1668,7 +1668,7 @@
 		},
 		{
 			"id": "mutation-import-dates-locale",
-			"ordinal": 1279,
+			"ordinal": 1280,
 			"name": "a date written with the locale specifiers, or with no format, imports in the C locale layout instead of being skipped",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-dates-locale.cjs"],
@@ -1676,7 +1676,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-remaps",
-			"ordinal": 1280,
+			"ordinal": 1281,
 			"name": "The import dialog shows each remap with what the app can do or why not, and the settings to copy, changing nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-remaps.cjs"],
@@ -1684,7 +1684,7 @@
 		},
 		{
 			"id": "mutation-import-plan-report-privacy",
-			"ordinal": 1282,
+			"ordinal": 1283,
 			"name": "the report of a file nothing recognizes names only fixed structure words, never a key, element or extension the user chose",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-report-privacy.cjs"],
@@ -1692,7 +1692,7 @@
 		},
 		{
 			"id": "mutation-import-plan-order",
-			"ordinal": 1283,
+			"ordinal": 1284,
 			"name": "An import keeps the file order of a doubled trigger on any sort engine, files each row where it says and reads no punctuated trigger as a common word.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-order.cjs"],
@@ -1700,7 +1700,7 @@
 		},
 		{
 			"id": "mutation-remap-inputs",
-			"ordinal": 1285,
+			"ordinal": 1286,
 			"name": "Unusual or half written remap files are still listed in the report without losing what was read.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-inputs.cjs"],
@@ -1708,7 +1708,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-c-core",
-			"ordinal": 1286,
+			"ordinal": 1287,
 			"name": "Checks that an imported item carries only what its source said and that a page without a library script is told which one.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-c-core.cjs"],
@@ -1716,7 +1716,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-place",
-			"ordinal": 1288,
+			"ordinal": 1289,
 			"name": "A dropped folder names its lines from itself, the focus falls back to an earlier list, a twin row keeps its choice and two folders are listed apart.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-place.cjs"],
@@ -1724,7 +1724,7 @@
 		},
 		{
 			"id": "mutation-palette-edges",
-			"ordinal": 1289,
+			"ordinal": 1290,
 			"name": "The palette keeps its first result active and its list in place when a key or a language change moves nothing, with any sort engine.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-palette-edges.cjs"],
@@ -1732,7 +1732,7 @@
 		},
 		{
 			"id": "site-phone-page",
-			"ordinal": 1291,
+			"ordinal": 1292,
 			"name": "the site says of the Android keyboard what its manifest, its settings and its pictures say",
 			"cmd": "node",
 			"args": ["tools/test/test-site-phone-page.cjs"],
@@ -1740,7 +1740,7 @@
 		},
 		{
 			"id": "web-dialogs-pages",
-			"ordinal": 1292,
+			"ordinal": 1293,
 			"name": "the shared dialog pages answer the user and their host as their tests say",
 			"cmd": "npm",
 			"args": ["run", "test:web-dialogs-pages"],
@@ -1748,7 +1748,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-caret",
-			"ordinal": 1295,
+			"ordinal": 1296,
 			"name": "behavior of the shared data caret",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-caret.cjs"],
@@ -1756,7 +1756,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-pac-network",
-			"ordinal": 1296,
+			"ordinal": 1297,
 			"name": "behavior of the shared data pac network",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-pac-network.cjs"],
@@ -1764,7 +1764,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-pac-time",
-			"ordinal": 1297,
+			"ordinal": 1298,
 			"name": "behavior of the shared data pac time",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-pac-time.cjs"],
@@ -1772,7 +1772,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-profiles",
-			"ordinal": 1298,
+			"ordinal": 1299,
 			"name": "behavior of the shared data profiles",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-profiles.cjs"],
@@ -1780,7 +1780,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-prompt",
-			"ordinal": 1299,
+			"ordinal": 1300,
 			"name": "behavior of the shared data prompt",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-prompt.cjs"],
@@ -1788,7 +1788,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-tint",
-			"ordinal": 1300,
+			"ordinal": 1301,
 			"name": "behavior of the shared data tint",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-tint.cjs"],
@@ -1796,7 +1796,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-s-pac-clock",
-			"ordinal": 1301,
+			"ordinal": 1302,
 			"name": "behavior of the shared data s pac clock",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-s-pac-clock.cjs"],
@@ -1804,7 +1804,7 @@
 		},
 		{
 			"id": "js-mutation-shared-data-s-profile-vectors",
-			"ordinal": 1302,
+			"ordinal": 1303,
 			"name": "behavior of the shared data s profile vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-s-profile-vectors.cjs"],

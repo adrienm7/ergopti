@@ -719,6 +719,12 @@ const STEP_CONDITIONS = [
 	[
 		LINUX_BOX,
 		'integration-linux',
+		'Install prerequisites for Qualify X11 input source activation',
+		'${{ !cancelled() && ' + LINUX_INTEGRATION_NATIVE_ROW + ' }}'
+	],
+	[
+		LINUX_BOX,
+		'integration-linux',
 		'Qualify X11 input source activation',
 		'${{ !cancelled() && ' + LINUX_INTEGRATION_NATIVE_ROW + ' }}'
 	],
