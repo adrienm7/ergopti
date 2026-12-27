@@ -569,6 +569,17 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		if (k.kind == Board.ENTER && enter.lineHeld) key.does.add(
+			new Spoken.Part(
+				"Aller à la ligne",
+				key.place,
+				new Runnable() {
+					public void run() {
+						host.act("newline");
+					}
+				}
+			)
+		);
 		if (k.kind == Board.SHIFT) key.hold = new Runnable() {
 			public void run() {
 				host.cased(true);

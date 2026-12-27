@@ -174,7 +174,8 @@ public abstract class Bench {
 		"emojis",
 		"names",
 		"drawn words",
-		"hotstrings"
+		"hotstrings",
+		"sounds"
 	);
 
 	static java.util.List<Thread> readers() {
