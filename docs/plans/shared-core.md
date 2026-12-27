@@ -10,6 +10,26 @@ have one implementation of each engine, with a prototype of the best one.
 Study written on 27 December 2026, about 19:15 Paris, on branch
 `shared-core-study` from `origin/dev` 54e57b0d.
 
+## Decided (27 December 2026)
+
+The maintainer chose one core in Rust for every engine (19:44 Paris). With the
+coordination, the questions of section 7 are settled as follows:
+
+1. Rust, behind a C interface.
+2. The word engine is the core's next migration after the sums. The Lua and
+   AutoHotkey port of corrector-computers keeps its shared cases and its
+   driver wiring behind an interface; the Rust word engine is written from the
+   Java one against the same cases, then Android, iOS and the computers call it.
+3. One Windows DLL.
+4. The crate `ergopti_core`, in packages/core/ergopti-core.
+5. Where the phones' sums differ, the more useful Swift rule wins (a tab is a
+   space; the result's separator comes from the caller when the sum has none;
+   a number beyond 38 digits gives no result), written into the shared cases.
+6. Each library's size is measured, then held by a ratchet that only goes down.
+
+The rule that forces it is skill `shared-first`, loaded by every agent: a
+system folder holds adapters only.
+
 ## In short
 
 - **What is duplicated.** Nine behaviors exist in two to five languages, about
@@ -295,7 +315,7 @@ reaches; each step replaces ports, never adds one.
 - **Concurrent sessions**: the phones' code changes daily. Each migration is
   one engine, in coordination with the owner session.
 
-## 7. What the maintainer must decide
+## 7. What the maintainer had to decide (decided: see the top)
 
 1. Rust (recommended) or C for the core.
 2. Whether to stop the Lua and AutoHotkey ports of the word engine
