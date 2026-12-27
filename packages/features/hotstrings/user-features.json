@@ -12,7 +12,8 @@
 				"settings": [
 					"hotstrings.trigger_char",
 					"hotstrings.expansion_delay",
-					"hotstrings.cascade_max_arrows"
+					"hotstrings.cascade_max_arrows",
+					"hotstrings.magic_key_space_enabled"
 				],
 				"repeats": [
 					"hotstrings.magic_key.*",
@@ -30,7 +31,8 @@
 				"hotstrings.trigger_char": {
 					"en": "Magic key",
 					"fr": "Touche magique"
-				}
+				},
+				"hotstrings.magic_key_space_enabled": "menu.hotstrings.magic_key_space_enabled"
 			},
 			"systems": {
 				"android": {
@@ -46,14 +48,14 @@
 				"en": {
 					"name": "Text expansion",
 					"summary": "A few letters and the ★ key write a whole phrase, in any program.",
-					"details": "Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen.",
+					"details": "Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen. A space can follow what ★ wrote.",
 					"example": "asap★ writes “as soon as possible”.",
 					"keywords": ["text expander", "snippets", "abbreviations", "hotstrings"]
 				},
 				"fr": {
 					"name": "Abréviations",
 					"summary": "Quelques lettres et la touche ★ écrivent une phrase entière, dans tous les programmes.",
-					"details": "Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit.",
+					"details": "Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit. Une espace peut suivre ce que ★ a écrit.",
 					"example": "cdt★ écrit « cordialement ».",
 					"keywords": ["abréviations", "raccourcis de texte", "modèles", "hotstrings"]
 				}

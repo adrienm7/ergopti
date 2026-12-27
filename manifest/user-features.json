@@ -75,6 +75,11 @@
 			"en": "Only in the phone keyboard for now.",
 			"fr": "Seulement dans le clavier du téléphone pour l’instant."
 		},
+		"android_only": {
+			"state": "absent",
+			"en": "Only in the Android keyboard for now.",
+			"fr": "Seulement dans le clavier pour Android pour l’instant."
+		},
 		"touch_keys": {
 			"state": "absent",
 			"en": "Made for the keys of a computer keyboard.",

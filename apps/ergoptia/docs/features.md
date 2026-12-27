@@ -23,12 +23,18 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Hundreds of layouts](#phone-layouts) | In another form | In another form | In another form | Yes | Yes |
-| [A word drawn with one finger](#swipe-typing) | No | No | No | Yes | Not yet |
+| [A word drawn with one finger](#swipe-typing) | No | No | No | Yes | Yes |
+| [Keyboards of big keys](#big-keys) | No | No | No | Yes | No |
+| [Morse code](#morse-keyboard) | No | No | No | Yes | No |
+| [Braille with six dots](#braille-keyboard) | No | No | No | Yes | No |
+| [Writing with one button](#one-button) | No | No | No | Yes | No |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
 | [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Not yet |
+| [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | No |
+| [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
 | [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Not yet |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
 
@@ -53,6 +59,58 @@ Off until it is turned on.
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
 Settings: Write a word by drawing it
+
+<a id="big-keys"></a>
+
+### Keyboards of big keys
+
+Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one. They are among the layouts, for one thumb, for two, or for a wide screen: big keys, honeycomb, wheel. With nine or twelve keys, each key holds several letters and the dictionaries find the word. How far a slide must go can be set. The order of the letters has to be learned, except on the one that keeps the order of Ergopti.
+
+For example: Choose “Neuf touches” in the layouts: one touch for each letter, and the word is found.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: Length of a slide
+
+<a id="morse-keyboard"></a>
+
+### Morse code
+
+One key or two write in Morse code, and the bar shows the letter as it forms. The bar also shows the shortest letters that begin the same way. The silence that ends a letter, the length of a dash with a single key and the sound can be set. Backspace takes the last signal back.
+
+For example: Dot, dash, then a silence: “a” is written.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: Silence that ends a letter · A press becomes a dash after · Sound of the dot and the dash
+
+<a id="braille-keyboard"></a>
+
+### Braille with six dots
+
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.
+
+For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: Wait for the other dots
+
+<a id="one-button"></a>
+
+### Writing with one button
+
+The rows, then the keys, light up in turn: a single press chooses. The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.
+
+For example: The row lights up: press. The key lights up: press again, and the letter is written.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: Length of each step
 
 <a id="number-pad"></a>
 
@@ -108,6 +166,28 @@ Settings: Slide on a key · Slide on Space
 
 Two or three fingers together can copy, paste, undo or do what you choose. Each gesture has a list of actions.
 
+<a id="finger-writing"></a>
+
+### Letters drawn with a finger
+
+A finger draws one letter at a time, large, and the letter is written. Everything is read on the phone: nothing drawn is kept nor sent. A key switches to digits, and the time that ends a letter can be set. A letter can be misread: Backspace, then the same drawing, gives another one.
+
+For example: Draw an “m” in the area, lift the finger: “m” is written.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: End of a letter
+
+<a id="finger-chords"></a>
+
+### Chords of eight fingers
+
+On an open screen, one or several fingers pressed together write a letter. One finger writes the eight most frequent letters, two or three together write the others. A chord is one letter, never a whole word.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
 <a id="layer-while-held"></a>
 
 ### A layer while the key is held
@@ -152,10 +232,11 @@ Settings: Vibration · Sound of the keys
 | [A reminder of a forgotten abbreviation](#hotstring-reminder) | Yes | Yes | Yes | Not yet | Not yet |
 | [★ repeats the last letter](#repeat-key) | Yes | Yes | Yes | Yes | Yes |
 | [When a new word starts](#word-start) | Yes | Yes | Yes | No | No |
+| [A space after ★](#space-after-star) | In another form | In another form | In another form | Yes | Not yet |
 | [“qu” from one key](#write-qu) | In another form | In another form | In another form | Yes | Yes |
-| [Capitals changed at once](#change-case) | In another form | In another form | In another form | Yes | Not yet |
+| [Capitals changed at once](#change-case) | In another form | In another form | In another form | Yes | Yes |
 | [Capitals and periods](#automatic-capitals) | No | No | No | Yes | Yes |
-| [Names it knows](#known-names) | No | No | No | Yes | Not yet |
+| [Names it knows](#known-names) | No | No | No | Yes | Yes |
 | [E-mail addresses](#email-addresses) | No | No | No | Yes | Not yet |
 | [Reading aloud](#reading-aloud) | In another form | In another form | In another form | Yes | Not yet |
 
@@ -163,13 +244,13 @@ Settings: Vibration · Sound of the keys
 
 ### Text expansion
 
-A few letters and the ★ key write a whole phrase, in any program. Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen.
+A few letters and the ★ key write a whole phrase, in any program. Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen. A space can follow what ★ wrote.
 
 For example: asap★ writes “as soon as possible”.
 
 Off until it is turned on.
 
-Settings: Magic key · Expansion delay · Chained hotstrings (an expansion can trigger the next one)
+Settings: Magic key · Expansion delay · Chained hotstrings (an expansion can trigger the next one) · Add a space after a ★ expansion
 
 <a id="personal-hotstrings"></a>
 
@@ -350,6 +431,16 @@ A pause, a click, an arrow or a shortcut starts a new word. Each of them can be 
 
 Settings: New word after a pause · A mouse click starts a new word · An arrow key starts a new word · A keyboard shortcut starts a new word · A tap or hold of a tap-hold key starts a new word
 
+<a id="space-after-star"></a>
+
+### A space after ★
+
+An abbreviation opened by ★ is followed by its space. Punctuation, Enter or Backspace right after takes the space back. None is added in an address or a password.
+
+For example: bjr★ writes “bonjour” and a space.
+
+Settings: Space after the ★ key
+
 <a id="write-qu"></a>
 
 ### “qu” from one key
@@ -389,8 +480,9 @@ Settings: Capital at the start of a sentence · Two spaces make a period
 The names of your contacts and apps can be offered as you type. They are then never corrected. Both are off until they are turned on, stay in memory, and are written nowhere.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: The contacts only.
 
-Settings: Names of the apps
+Settings: Names of the apps · Names of the contacts
 
 <a id="email-addresses"></a>
 
@@ -1256,6 +1348,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
+- **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)
 - **0.43.0**: [The result of a sum](#phone-sums), [Capitals changed at once](#change-case), [Names it knows](#known-names), [A spell checker for the other apps](#android-spell-checker), [A phone on its side](#screen-on-its-side), [A low battery](#low-battery)
