@@ -41,6 +41,7 @@ helpers.describe("metrics writer: a mistake is named", function()
 				{ { raw = raw({ roi = 5 }), upserts = {} }, "Invalid SQLite flush array" },
 				{ { raw = raw({ typing = { "row" } }), upserts = {} }, "Invalid SQLite flush entry" },
 				{ { raw = raw({ typing = { x = {} } }), upserts = {} }, "Invalid SQLite flush entry" },
+				{ { raw = raw({ typing = { {}, nil, {} } }), upserts = {} }, "Sparse SQLite flush array" },
 				{ { raw = raw(), upserts = { { kind = "nothing", args = {} } } }, "Invalid SQLite flush intent" },
 			}) do
 				local raised = helpers.assert_throws(function() writer.start_flush(DEVICE, case[1]) end)
