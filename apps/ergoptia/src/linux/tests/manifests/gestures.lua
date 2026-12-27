@@ -69,4 +69,8 @@ return {
 	"tests.unit.gestures.engine.engine.test_reading_answers",
 	"tests.unit.gestures.engine.engine.test_reading_lifecycle",
 	"tests.unit.gestures.engine.engine.test_running_fallthrough",
+	"tests.unit.gestures.engine.actions.test_click_hold_zero_clock",
+	"tests.unit.gestures.engine.engine.test_touchpad_finder_repeated_entries",
+	"tests.unit.gestures.test_gesture_scope_scalar_table",
+	"tests.unit.gestures.test_menu_gesture_dependencies",
 }
