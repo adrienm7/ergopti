@@ -39,9 +39,9 @@ Each with a test seen red first.
   configuration yet, but the locale ones: record them after one full Python run.
 - Lua benches (`tools/bench/*.lua`, `tools/lib/*.lua`), `macos-metrics/init.lua`,
   `doctor.cjs` and `measure-issue-url-limits.cjs`: not measured.
-- `prepare_windows_key_combination_cohort_inputs.py` pins a hash its committed
-  input no longer has: it always refuses and its test is red. Maintainer
-  decision.
+- The Windows key-combination cohort frame still expects the test name « … and
+  reload the driver » that the suite renamed to « … and applied live », so its
+  first cohort would be refused. Requalify it on the Windows PC.
 - `npm run sync:ahk` now writes nothing when the personal section cannot be
   delimited for certain, but it publishes the comments above its first
   `#InputLevel` line and everything outside the two banners.
