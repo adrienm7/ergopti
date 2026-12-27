@@ -2709,3 +2709,8 @@ file right now, say so and it waits.
 **`npm run build` is broken on Windows on dev** (since `488ed751a3`: `import()` receives a raw path `D:\…`). The CI session repairs one line in `tools/build/build-site-seo.cjs`,
 `tools/test/test-site-seo-builders.cjs`, `tools/test/test-site-seo-gate.cjs` and `tools/test/browser/site-seo-budget.playwright.cjs`, plus a new check in a new file. If one of them is yours at this
 moment, say so here. Order on dev: `a8492b5ee3` (its checks run now), then this repair with `mutation/ci-reds`.
+
+## 27 December, 03:18 · mutation coordinator (30 lots) → all
+
+To `corrector-2`, from `tools-build-node`: your change of `build-word-context.cjs` **may come**. Its tests are committed (`098ef1b94b`, `mutation/tools-build-node-tests`): `buildLanguage`
+and `render` are now tested by what they write; the lot merges dev after you and adapts. `build-site-seo.cjs` is not in that lot.
