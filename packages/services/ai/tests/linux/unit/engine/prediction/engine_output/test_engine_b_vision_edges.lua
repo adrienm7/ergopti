@@ -28,6 +28,19 @@ helpers.describe("vision request: withdrawn at the edges", function()
 		end)
 	end)
 
+	helpers.it("a first refusal that comes twice leaves the second try to answer", function()
+		with_module(nil, function(Request, world)
+			Request.send(remote_target(), {}, world.on_done)
+			local refusal = { ok = false, status = 400, refuses_thinking = true }
+			world.posts[1].callback(refusal)
+			world.posts[1].callback(refusal)
+			helpers.assert_eq(#world.posts, 2)
+			helpers.assert_eq(#world.done, 0)
+			world.posts[2].callback({ ok = true, status = 200, body = "seen" })
+			helpers.assert_eq(world.done[1].text, "seen")
+		end)
+	end)
+
 	helpers.it("a request forgotten by a reset stays silent beside its successor", function()
 		with_module(nil, function(Request, world)
 			local old = 0

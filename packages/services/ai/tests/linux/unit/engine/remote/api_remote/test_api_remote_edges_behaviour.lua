@@ -57,6 +57,33 @@ helpers.describe("api_remote edges: the shared files", function()
 		end)
 	end)
 
+	helpers.it("proves no saved entry retired by a cloud catalogue that holds no provider", function()
+		local real = require(READER)
+		for _, text in ipairs({ '{"provider_order":[],"providers":{}}', "{" }) do
+			with_fields(READER, { read_classified = function(path)
+				if path:find("api_providers.json", 1, true) then return text, "ok" end
+				return real.read_classified(path)
+			end }, function()
+				World.run(function(remote)
+					local receipt = remote.provider_config_receipt()
+					helpers.assert_eq(receipt.ids.lmstudio, true, "the local servers are known")
+					helpers.assert_eq(receipt.published, false, text)
+				end)
+			end)
+		end
+	end)
+
+	helpers.it("routes System 1 by the default model when an entry leaves its model empty", function()
+		local text = Json.encode({ provider_order = { "bb" }, providers = { bb = { label = "Label",
+			base_url = "https://host.example/v1", default_model = "typesafe/jev-1", format = "backboard" } } })
+		with_fields(READER, { read_classified = function() return text, "ok" end }, function()
+			World.run(function(remote)
+				helpers.assert_eq(remote.is_decision_entry({ provider = "bb", model = "" }), true)
+				helpers.assert_eq(remote.is_decision_entry({ provider = "bb", model = "openai/gpt-4o" }), false)
+			end)
+		end)
+	end)
+
 	helpers.it("reads nothing when the shared folder is unknown", function()
 		local reads = {}
 		with_fields(PATHS, { shared = function() return nil end }, function()

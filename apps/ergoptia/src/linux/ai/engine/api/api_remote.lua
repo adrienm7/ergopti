@@ -955,6 +955,19 @@ local function top_level_keys(root)
 	return #keys > 0 and table.concat(keys, ", ") or "none"
 end
 
+--- Guards the callback of one post: a transport that calls back again with a
+--- reply already handled must not stream, send or fail anything twice.
+--- @param on_result function
+--- @return function guarded
+local function once(on_result)
+	local answered = false
+	return function(result)
+		if answered then return end
+		answered = true
+		on_result(result)
+	end
+end
+
 --- Posts one JSON body within an exchange. on_answer(root) runs with the
 --- decoded answer while the exchange is current; a transport or HTTP failure,
 --- or an answer that is not a JSON object, goes to fail(detail, failure_receipt?).
@@ -972,7 +985,7 @@ local function post_json(scope, epoch, url, headers, payload, fail, on_answer, a
 		fail("request could not be encoded")
 		return
 	end
-	local dispatched = (InferenceClient or HttpClient).post(url, headers, body, function(result)
+	local dispatched = (InferenceClient or HttpClient).post(url, headers, body, once(function(result)
 		if epoch ~= scope.epoch then return end
 		if authorized and not authorized() then return end
 		if type(result) ~= "table" or result.ok ~= true then
@@ -996,7 +1009,7 @@ local function post_json(scope, epoch, url, headers, payload, fail, on_answer, a
 		end
 		if authorized and not authorized() then return end
 		on_answer(root)
-	end, { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
+	end), { owner = scope.owner, timeout_ms = Timings.sec("llm", "request_timeout_ms") * 1000, authorized = authorized,
 		-- fail() names a missing network from the receipt, so curl logs no ERROR for it
 		failure_log_level = "info" })
 	if dispatched ~= true then fail("HTTP transport unavailable") end
@@ -1099,7 +1112,7 @@ local function send_chat(scope, epoch, done, authorized, fail, refuse, deliver, 
 				retried = true
 				local again = Json.encode(request.payload)
 				if type(again) == "string"
-					and (InferenceClient or HttpClient).post(request.url, request.headers, again, on_result, options) == true then
+					and (InferenceClient or HttpClient).post(request.url, request.headers, again, once(on_result), options) == true then
 					return
 				end
 			end
@@ -1109,7 +1122,7 @@ local function send_chat(scope, epoch, done, authorized, fail, refuse, deliver, 
 		local classified = Classifier.classify(request.format, result.body)
 		deliver(classified.text ~= "" and classified.text or nil, priced(classified.usage, request.model))
 	end
-	local dispatched = (InferenceClient or HttpClient).post(request.url, request.headers, request.body, on_result, options)
+	local dispatched = (InferenceClient or HttpClient).post(request.url, request.headers, request.body, once(on_result), options)
 	if dispatched ~= true then
 		done("", "HTTP transport unavailable")
 		return false
