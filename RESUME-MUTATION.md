@@ -100,6 +100,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-damaged-line`; then a message to the user and the personal copies of shipped categories.
 - `entry-points`: refused again at 06:06 (rights on `.git` left by root commands; `ahk-home-row-live` unstable, « uU » for « uUu »); pushed again at 06:08; its 28 and more commits are the only work not on GitHub. If refused again: push in slices.
 - `hotstrings-windows`: every remark of the review handled, local head `1a93a28ddf` being pushed, third batch. Among them **one broken extension, or two for the same section, made Linux start with no hotstring** (`8886162728`). Next there: unused keys of a set-aside extension (Windows), dotted keys of `config.toml`, then its measure.
+- **06:10: the orchestrator pushes first** (43 commits, ready about 06:50). The second batch waits for its SHA, is rebuilt on it (`git rebase --onto`, generated files again, record again), verified, then pushed. The checks running now on `batch-2v` only look for reds.
+- `keyboard-macos-engine`: init.lua slices 8, 7, 6 judged; it takes 5, 4, 1, 2, 3 (10 minutes each); then its single last change and the complete judgment.
+- `shortcuts-lua`: `3d6be060` on GitHub, 13 files to measure again. The Linux extension menu (`shortcuts.lua:77`) went to `keyboard-linux`, branch `mutation/keyboard-linux-after`.
 
 ## Branches
 
