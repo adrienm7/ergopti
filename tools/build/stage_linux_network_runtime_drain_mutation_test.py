@@ -143,7 +143,8 @@ class Imports(unittest.TestCase):
     def test_the_repository_tools_win_over_a_package_of_the_same_name(self):
         with tempfile.TemporaryDirectory() as temporary:
             package = Path(temporary)
-            for part in ("tools", "lib", "host"):
+            # Spelled as the stager imports it, not as a repository path.
+            for part in "tools.lib.host".split("."):
                 package /= part
                 package.mkdir()
                 (package / "__init__.py").write_text("", encoding="utf-8")
