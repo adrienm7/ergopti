@@ -170,6 +170,49 @@ test('a lone Alt or Super hold is masked, a used one is not', async () => {
 	assert.equal(play(shared, '+caps_lock@0 +win@10 -win@900 -caps_lock@910'), '+left_alt -left_alt');
 });
 
+test('a second key pressed makes a hold a chord before anything is released', async () => {
+	const enter = { hold: 'ctrl', tap: 'enter' };
+	const cases = [
+		[{ hold: 'win', tap: 'none' }, '+left_ctrl +win -left_ctrl'],
+		[{ tap: 'escape' }, '+left_ctrl +escape -escape -left_ctrl']
+	];
+	for (const [other, out] of cases) {
+		const engine = await engineOf({ caps_lock: enter, left_alt: other });
+		assert.equal(play(engine, '+caps_lock@0 +left_alt@10 -caps_lock@100'), out);
+	}
+	const native = await engineOf({ caps_lock: enter, tab: { hold: 'alt' } });
+	assert.equal(play(native, '+caps_lock@0 +tab@10 -caps_lock@100'), '+left_ctrl +tab -left_ctrl');
+	const layer = { caps_lock: { hold_layer: 'nav', tap: 'enter' }, tab: { hold: 'alt' } };
+	const under = await engineOf(layer);
+	assert.equal(play(under, '+caps_lock@0 +tab@10 -caps_lock@100'), 'in:nav +tab out:nav');
+});
+
+test('a layer key still down after its layer blocks the one-shot Shift', async () => {
+	for (const key of ['left_shift', 'left_ctrl']) {
+		const engine = await engineOf(
+			{ ...LAYER, left_alt: { tap: 'one_shot_shift' } },
+			{ ...(await layout()), layerMaps: (layer, pressed) => pressed === key }
+		);
+		play(engine, `+caps_lock@0 +${key}@10 -caps_lock@300`);
+		assert.equal(play(engine, '+left_alt@310 -left_alt@320'), '', key);
+	}
+});
+
+test('a native key goes back to its binding once released', async () => {
+	const engine = await engineOf({ tab: { hold: 'alt', tap: 'none' } });
+	play(engine, '+left_shift@0 +tab@10');
+	assert.equal(play(engine, '~tab@20 -tab@30 -left_shift@40'), '~tab -tab -left_shift');
+	assert.equal(play(engine, '+tab@50'), '+left_alt');
+});
+
+test('a released hold can be taken again', async () => {
+	const engine = await engineOf({ caps_lock: { hold: 'ctrl', tap: 'none' } });
+	assert.equal(
+		play(engine, '+caps_lock@0 -caps_lock@900 +caps_lock@910'),
+		'+left_ctrl -left_ctrl +left_ctrl'
+	);
+});
+
 test('keys that are themselves under a held modifier stay native', async () => {
 	const keys = 'escape backspace tab enter space delete context_menu'.split(' ');
 	for (const key of keys) {

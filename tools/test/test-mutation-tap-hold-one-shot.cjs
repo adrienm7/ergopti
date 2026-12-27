@@ -236,5 +236,5 @@ test('LAlt skips while RCtrl waits for its threshold', async () => {
 		{ left_alt: { tap: 'one_shot_shift' }, right_ctrl: { tap: 'one_shot_shift' } },
 		await layout()
 	);
-	assert.equal(play(engine, '+right_ctrl@0 +left_alt@10 -left_alt@20 -right_ctrl@100'), '');
+	assert.equal(play(engine, '+right_ctrl@0 +left_alt@10 -right_ctrl@100 -left_alt@110'), '');
 });

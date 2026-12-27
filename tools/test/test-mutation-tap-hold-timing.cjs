@@ -82,6 +82,13 @@ test('a click or a wheel turn makes the hold a chord', async () => {
 	assert.equal(play(engine, '-caps_lock@100'), '-left_ctrl');
 });
 
+test('a typing key decides by the releases only when its tap is itself', async () => {
+	const other = await engineOf({ tab: { hold: 'ctrl', tap: 'enter' } });
+	assert.equal(play(other, '+tab@0'), '+left_ctrl');
+	const same = await engineOf({ tab: { hold: 'ctrl', tap: 'tab' } });
+	assert.equal(play(same, '+tab@0'), '');
+});
+
 test('a typing key tapped alone is itself, however long it was down', async () => {
 	assert.equal(play(await engineOf(TAB), '+tab@0 -tab@150'), '+tab -tab');
 	assert.equal(play(await engineOf(TAB), '+tab@0 ~tab@100 -tab@900'), '+tab -tab');

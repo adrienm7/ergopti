@@ -128,6 +128,11 @@ test('RCtrl Backspace deletes forward under LShift or the one-shot LAlt', async 
 	const cases = [
 		[{ right_ctrl: erase }, '+left_shift@0', '-left_shift( +delete -delete +left_shift)'],
 		[{ right_ctrl: erase }, '+left_shift@0 -left_shift@0', '+backspace -backspace'],
+		[
+			{ right_ctrl: erase },
+			'+left_shift@0 ~left_shift@1',
+			'-left_shift( +delete -delete +left_shift)'
+		],
 		[{ right_ctrl: erase }, '+KeyA@0', '+backspace -backspace'],
 		[{ right_ctrl: erase }, '+right_shift@0', '+backspace -backspace'],
 		[{ right_ctrl: erase }, '+left_alt@0', '+backspace -backspace'],
@@ -136,11 +141,11 @@ test('RCtrl Backspace deletes forward under LShift or the one-shot LAlt', async 
 	for (const [bindings, before, out] of cases) {
 		const engine = await engineOf(bindings, await layout());
 		play(engine, before);
-		assert.equal(play(engine, '+right_ctrl@1'), out, before);
+		assert.equal(play(engine, '+right_ctrl@2'), out, before);
 	}
 	const engine = await engineOf(oneShotAlt, await layout());
 	play(engine, '+left_alt@0');
-	assert.match(play(engine, '+right_ctrl@1'), /\+ArrowRight -ArrowRight \+backspace -backspace/);
+	assert.match(play(engine, '+right_ctrl@2'), /\+ArrowRight -ArrowRight \+backspace -backspace/);
 });
 
 test('a Ctrl held by a key that sends another modifier is pressed for the chord', async () => {
