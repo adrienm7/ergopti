@@ -213,6 +213,10 @@
 			padding-inline-start: 1.5rem;
 		}
 
+		.guide h3 {
+			text-align: start;
+		}
+
 		.guide p {
 			color: var(--muted);
 			margin-block-start: 0.5rem;
