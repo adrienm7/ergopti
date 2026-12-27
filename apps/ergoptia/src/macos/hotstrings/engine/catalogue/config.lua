@@ -131,19 +131,6 @@ local function log_rejected_glyph(category, resolved)
 	end
 end
 
---- Returns the first non-nil argument. Module-level rather than a closure built
---- inside M.resolve: it captures nothing, and the preview path calls resolve once
---- per candidate on every keystroke while a tooltip is eligible, so a fresh
---- closure per call is an allocation on the HID thread for no benefit.
---- @return any|nil The first argument that is not nil.
-local function first_set(...)
-	for i = 1, select("#", ...) do
-		local v = select(i, ...)
-		if v ~= nil then return v end
-	end
-	return nil
-end
-
 local function require_state(func_name)
 	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
