@@ -520,7 +520,7 @@ public final class Reglages
 		}
 		if (!wide) tryOut();
 		if (prefs.getBoolean("captures", true) && !Captures.allowed(this)) {
-			ui.menu("À autoriser");
+			ui.card("À autoriser");
 			ui.link(
 				"Proposer les captures d’écran",
 				"Une capture récente s’insère alors d’un appui. Dans la fenêtre d’Android, choisir « Toujours tout autoriser »",
