@@ -96,6 +96,13 @@ const DEEDS = {
 		sleep(SETTLE_MS);
 		return open('Field', 'FIELD');
 	},
+	'stays with a page that turns'(api) {
+		turnTo(api, TURNS[0]);
+		if (!open('Field', 'FIELD')) return null;
+		turnTo(api, TURNS[1]);
+		sleep(SETTLED_MS);
+		return seen();
+	},
 	'stays with a page made anew'(api) {
 		turnTo(api, TURNS[0]);
 		if (!open('Remade', 'REMADE')) return null;

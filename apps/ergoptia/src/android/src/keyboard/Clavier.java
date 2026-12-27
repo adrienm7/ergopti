@@ -1152,6 +1152,15 @@ public class Clavier
 		return (spare = Store.layout(this, Store.LAYOUT));
 	}
 
+	/** Where the finger fell that erases now, near the edge of its key; or null. */
+	private float[] edge;
+
+	@Override
+	public void beside(int kind, float x, float y) {
+		if (kind == Board.BACK) edge = new float[] { x, y };
+		else words.slip(new float[] { x, y });
+	}
+
 	/** Whether Ctrl or Alt was waiting for this key, sent with it: a text of the layout, or a key of Board. */
 	private boolean combined(String text, int kind) {
 		// Nearly every key stops here, before the connection is taken, which forgets the text already read.
@@ -1239,21 +1248,24 @@ public class Clavier
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
+		boolean line = multi && (no || act == EditorInfo.IME_ACTION_NONE || act == EditorInfo.IME_ACTION_UNSPECIFIED),
+			fixed = false;
 		if (spaced()) put(1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
-			}
+			} else fixed = sent(before(), line ? "\n" : "");
 		}
-		last = null;
+		if (!fixed) last = null;
 		InputConnection c = getCurrentInputConnection();
 		if (
 			c != null && !no && act != EditorInfo.IME_ACTION_NONE && act != EditorInfo.IME_ACTION_UNSPECIFIED
 		) c.performEditorAction(act);
-		else if (multi) put(0, "\n");
-		else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+		else if (multi) {
+			if (!fixed) put(0, "\n");
+		} else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
@@ -1268,6 +1280,8 @@ public class Clavier
 
 	@Override
 	public void back() {
+		float[] at = edge;
+		edge = null;
 		InputConnection c = hearing ? getCurrentInputConnection() : null;
 		if (c != null) unhear(c);
 		if (combined(null, Board.BACK)) return;
@@ -1295,7 +1309,7 @@ public class Clavier
 		} else {
 			last = null;
 			if (before().endsWith(" ")) ended.clear();
-			words.erase();
+			words.erase(at);
 			view.aims.erase();
 			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
@@ -1692,6 +1706,7 @@ public class Clavier
 			);
 		}
 		view.likely.clear();
+		view.writing = false;
 		if (!secret && typing == null) sum(l);
 		if (password && !locked && typing == null) ClipTips.secrets(
 			l,
@@ -1717,6 +1732,7 @@ public class Clavier
 		);
 		if (waits(l)) return;
 		final String w = current();
+		view.writing = !w.isEmpty();
 		// The keys wrote it, or the cursor went to a word that was already there: whose that one is is not known.
 		if (wrote) token = w;
 		else if (!w.equals(token)) token = "";
@@ -1792,8 +1808,8 @@ public class Clavier
 		boolean next = !b.isEmpty() && Store.prefs(this).getBoolean(Learned.NEXT, true);
 		if (guesses && (!w.isEmpty() || next)) {
 			final int typed = words.word(b).length();
-			int left = fills ? Math.max(most, FULL - l.size()) : most;
-			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
+			int left = fills ? Math.max(most, view.holds() - l.size()) : most;
+			for (final String s : words.suggest(b, fills ? Math.max(most, view.holds()) : most + SPARE))
 				if (allowed(s) && !offered(l, s) && left-- > 0) l.add(
 					new Word(s) {
 						public void run() {
@@ -1807,18 +1823,20 @@ public class Clavier
 		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
 		if (guesses && emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
 			final boolean apart = !w.isEmpty();
-			int at = Math.min(l.size(), first + AHEAD);
-			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, 2))
-				if (!offered(l, e.text)) l.add(
-					at++,
-					new Tip("", e.text, null) {
-						public void run() {
-							last = null;
-							put(0, (apart ? " " : "") + e.text + " ");
-							done();
-						}
+			// One is enough, and a hotstring may offer it already.
+			boolean drawn = false;
+			for (Tip t : l) drawn |= EmojiStyle.is(t.label);
+			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, drawn ? 0 : 1)) {
+				Tip t = new Tip("", e.text, null) {
+					public void run() {
+						last = null;
+						put(0, (apart ? " " : "") + e.text + " ");
+						done();
 					}
-				);
+				};
+				t.behind = true;
+				l.add(t);
+			}
 		}
 		// The word that Space will write comes first.
 		List<Tip> fixed = new ArrayList<Tip>();
@@ -1997,8 +2015,6 @@ public class Clavier
 		return s == null || !learned().offers(s) ? null : s;
 	}
 
-	/** As many suggestions as the widest bar shows. */
-	private static final int FULL = 10;
 	/** Asked for besides, since a word sent away is offered no more. */
 	private static final int SPARE = 3;
 	/** The words that stay before the emojis and the unfinished hotstrings. */
@@ -2131,10 +2147,7 @@ public class Clavier
 	private String spelling(String before, String ch, Hotstrings.Edit e) {
 		if (e == null || !e.insert.endsWith(ch) || !e.trigger.equals(words.word(before))) return null;
 		String s = e.insert.substring(0, e.insert.length() - ch.length());
-		for (int i = 0; i < s.length(); i++) if (
-			!Character.isLetter(s.charAt(i)) && "'’-".indexOf(s.charAt(i)) < 0
-		) return null;
-		return s.isEmpty() ? null : s;
+		return s.isEmpty() || !lettered(s) ? null : s;
 	}
 
 	/** What a sign tells of the word it ends. */
@@ -2147,8 +2160,13 @@ public class Clavier
 		if (!corrects().equals(CORRECTS[0])) return null;
 		String w = doubtful(before),
 			stood = words.word(before);
-		if (stood.isEmpty()) return null;
 		Mend m = new Mend();
+		Part missed = missed(before, 0, next);
+		if (missed != null) {
+			m.parts.add(missed);
+			return again(m, before, next);
+		}
+		if (stood.isEmpty()) return null;
 		Part whole = w.isEmpty() ? null : joined(before, w, next);
 		if (whole != null) {
 			m.parts.add(whole);
@@ -2167,6 +2185,39 @@ public class Clavier
 		m.parts.add(new Part(lead(before, stood), stood, typed, good == null ? stood : good));
 		again(m, before, next);
 		return m.parts.size() > 1 || good != null ? m : null;
+	}
+
+	/**
+	 * What stands since the last space, when a finger missed one of its letters for the sign or the digit beside it: « ;e
+	 * suis » is « Je suis »; or null.
+	 *
+	 * @param at How many words that had ended stand after that sign.
+	 */
+	private Part missed(String before, int at, String next) {
+		int from = before.length();
+		while (from > 0 && !Character.isWhitespace(before.charAt(from - 1))) from--;
+		if (!knownWords || !prose || siteField || from == before.length()) return null;
+		String stood = before.substring(from),
+			// French has a space before some signs, which nobody pressed.
+			typed = SPACES.indexOf(stood.charAt(0)) < 0 ? stood : stood.substring(1);
+		Part x = ended.size() > at ? ended.get(at) : null;
+		// The sign ended a word, corrected at once: what the keys had written tells more.
+		if (
+			x != null &&
+			typed.length() > x.good.length() &&
+			typed.startsWith(x.good) &&
+			!lettered(typed.substring(0, x.good.length() + 1))
+		) typed = x.typed + typed.substring(x.good.length());
+		String good = refused.contains(typed) ? null : words.unsigned(before.substring(0, from), typed, next);
+		return good == null || !learned().offers(good) ? null : new Part("", stood, typed, good);
+	}
+
+	/** Whether a text is made of what a word may hold. */
+	private static boolean lettered(String s) {
+		for (int i = 0; i < s.length(); i++) if (
+			!Character.isLetter(s.charAt(i)) && "'’-".indexOf(s.charAt(i)) < 0
+		) return false;
+		return true;
 	}
 
 	/** How many of the words expected after another one are likely there. */
@@ -2194,20 +2245,41 @@ public class Clavier
 		return at < 1 || text.charAt(at) != ' ' ? null : text.substring(0, at);
 	}
 
-	/** Judges the words that had ended, now that more is known of what follows them: `next` when `m` holds no word yet. */
+	/**
+	 * Judges the words that had ended, now that more is known of what follows them: `next` when `m` holds no word yet. One
+	 * left as it was is judged once more after a second word, and those before it no further.
+	 */
 	private Mend again(Mend m, String before, String next) {
-		String left = before;
-		for (Part x : ended.subList(m.again, ended.size())) {
-			Part after = m.parts.isEmpty() ? null : m.parts.getFirst();
+		String left = before,
+			beyond = null;
+		Part after = m.parts.isEmpty() ? null : m.parts.getFirst(),
+			kept = null;
+		for (int i = m.again; i < ended.size(); i++) {
+			Part x = ended.get(i);
 			if (after != null) left = parted(left, after.lead + after.stood);
-			if (
-				left == null || !words.word(left).equals(x.good) || doubtful(left).isEmpty() || refused.contains(x.typed)
-			) break;
-			String first = after == null ? next : after.lead.isEmpty() ? after.good : after.lead,
-				better = words.correctBefore(left, x.typed, first);
-			if (better == null || better.equals(x.good) || !learned().offers(better)) break;
-			m.parts.addFirst(new Part(lead(left, x.good), x.good, x.typed, better));
-			m.again++;
+			if (left == null || !words.word(left).equals(x.good)) break;
+			String first = after == null ? next : after.lead.isEmpty() ? after.good : after.lead;
+			Part better = missed(left, i + 1, first);
+			if (better == null) {
+				if (doubtful(left).isEmpty() || refused.contains(x.typed)) break;
+				String good = words.correctBefore(left, x.typed, first, x.good.equals(x.typed) ? beyond : null);
+				if (good != null && !good.equals(x.good) && learned().offers(good)) better = new Part(
+					lead(left, x.good),
+					x.good,
+					x.typed,
+					good
+				);
+			}
+			if (better == null) {
+				if (kept != null || after == null || !x.good.equals(x.typed)) break;
+				kept = after = new Part(lead(left, x.good), x.good, x.typed, x.good);
+			} else {
+				if (kept != null) m.parts.addFirst(kept);
+				kept = null;
+				m.parts.addFirst((after = better));
+				m.again = i + 1;
+			}
+			beyond = first;
 		}
 		return m;
 	}
@@ -2238,10 +2310,31 @@ public class Clavier
 			if (!w.isEmpty()) end(new Part("", w, w, w));
 			return false;
 		}
-		String text = spaced ? before.substring(0, n - 1) : before;
+		write(m, spaced ? before.substring(0, n - 1) : before, gap + sign, spaced ? 1 : 0);
+		return true;
+	}
+
+	/** Whether Enter corrects the last word, before a line or a message goes. */
+	static final String CORRECT_SENT = "correctSend";
+
+	/** Corrects the last word as the end of its sentence, before Enter; whether it changed, and then the line is written. */
+	private boolean sent(String before, String line) {
+		if (siteField || !prose || !Store.prefs(this).getBoolean(CORRECT_SENT, true)) return false;
+		int n = before.length();
+		while (n > 0 && SPACES.indexOf(before.charAt(n - 1)) >= 0) n--;
+		String gap = before.substring(n),
+			text = before.substring(0, n);
+		Mend m = gap.isEmpty() ? mend(text, Predictor.END) : late(text, Predictor.END);
+		if (m == null) return false;
+		write(m, text, gap + line, gap.length());
+		return true;
+	}
+
+	/** Writes what the end of a text becomes, then what followed it, of which so many characters stood there already. */
+	private void write(Mend m, String text, String tail, int stood) {
 		Hotstrings.Edit e = new Hotstrings.Edit();
-		e.insert = m.to() + gap + sign;
-		e.restore = m.from() + gap + sign;
+		e.insert = m.to() + tail;
+		e.restore = m.from() + tail;
 		android.text.SpannableString marked = new android.text.SpannableString(e.insert);
 		int at = 0;
 		for (Part p : m.parts) {
@@ -2250,17 +2343,16 @@ public class Clavier
 			at += p.good.length() + 1;
 		}
 		java.util.List<Part> older = new ArrayList<Part>(ended.subList(m.again, ended.size()));
-		put(m.from().length() + (spaced ? 1 : 0), marked);
+		put(m.from().length() + stood, marked);
 		for (int i = older.size() - 1; i >= 0; i--) end(older.get(i));
-		// Joined, its halves are no words any more: nothing judges them again.
-		for (Part p : m.parts) end(p.typed.indexOf(' ') < 0 ? p : new Part(p.lead, p.good, p.good, p.good));
+		// Joined, its halves are no words any more, nor is what holds a sign: nothing judges them again.
+		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
 		Part last = m.parts.getLast();
 		if (last.changes()) view.aims.mended(last.typed, last.good, view.placed(), layout);
 		if (studies()) learn(text.substring(0, text.length() - m.from().length()) + m.to());
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();
-		return true;
 	}
 
 	private void end(Part p) {
@@ -2291,7 +2383,7 @@ public class Clavier
 		for (Part p : m.parts)
 			if (p.changes()) {
 				if (p.typed.indexOf(' ') >= 0) refuse(p.typed);
-				else if (p == m.parts.getLast()) refuse(p.stood);
+				else if (p == m.parts.getLast() && lettered(p.typed)) refuse(p.stood);
 				else refused.add(p.typed);
 			}
 	}
@@ -2309,7 +2401,7 @@ public class Clavier
 	/** Keeps a word as it was typed, and lets it be learned. */
 	private void refuse(String w) {
 		refused.add(w);
-		if (!studies()) return;
+		if (!studies() || !lettered(w.replace(" ", ""))) return;
 		if (w.indexOf(' ') >= 0) {
 			learned().part(w);
 			return;
