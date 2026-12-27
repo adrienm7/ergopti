@@ -52,19 +52,25 @@ for (const code of ['EACCES', 'EPERM'])
 	});
 
 test('any other refusal reaches the caller and nothing is tried again', () => {
+	// Its own folder: a mutant that goes on would open every folder under it.
+	const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-retry-'));
 	let calls = 0;
-	assert.throws(
-		() =>
-			withRemoval(
-				() => {
-					calls += 1;
-					throw refusal('EBUSY');
-				},
-				() => removeTree(os.tmpdir())
-			),
-		{ code: 'EBUSY' }
-	);
-	assert.equal(calls, 1);
+	try {
+		assert.throws(
+			() =>
+				withRemoval(
+					() => {
+						calls += 1;
+						throw refusal('EBUSY');
+					},
+					() => removeTree(tree)
+				),
+			{ code: 'EBUSY' }
+		);
+		assert.equal(calls, 1);
+	} finally {
+		fs.rmSync(tree, { recursive: true, force: true });
+	}
 });
 
 test('a copy still written by a child is retried five times, a second apart', () => {

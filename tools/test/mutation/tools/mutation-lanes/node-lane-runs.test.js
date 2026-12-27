@@ -142,3 +142,19 @@ test('a check that killed before is worth its time divided by one more than its 
 		lane.kills.set('deadly', 1);
 		assert.deepEqual(lane.select([SCRIPT], { reach: 5 }), ['deadly', 'quick']);
 	}));
+
+test('a file is read once for its state: a lane judges the tree it opened', () =>
+	withRepository({ 'a.cjs': LOAD }, async ({ open, source }) => {
+		const lane = await open();
+		const before = lane.fileHash(SCRIPT);
+		write(source, { [SCRIPT]: `${SOURCE}\n` });
+		assert.equal(lane.fileHash(SCRIPT), before);
+	}));
+
+test('a check left out after it was accepted no longer judges', () =>
+	withRepository({ 'a.cjs': LOAD }, async ({ open }) => {
+		const lane = await open();
+		await lane.measure({ name: 'a.cjs', script: 'a.cjs', exclusive: true }, 0);
+		assert.equal(lane.checks.has('a.cjs'), false);
+		assert.deepEqual(lane.select([SCRIPT], subtraction()), []);
+	}));
