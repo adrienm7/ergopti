@@ -1827,7 +1827,9 @@ local function arm_search_timer(slot, delay, label, generation, parent, callback
 			if slot == "capture" then return search_capture_is_current(parent, generation) end
 			return generation == _search_capture_generation
 		end,
-		on_raised = function() _search_recovery_only = true end,
+		on_raised = function()
+			if generation == _search_capture_generation then _search_recovery_only = true end
+		end,
 	})
 end
 
@@ -1893,7 +1895,12 @@ local function start_search_dispatch(generation, parent, callback)
 		_search_capture_authorized = false
 		_search_timers:stop("capture", parent)
 		local restored, restore_error = restore_search_clipboard(generation)
-		if not restored then _search_recovery_only = true; queue_search_restore_retry(generation) end
+		-- A pause inside that stop has already ended this search: the flag would then
+		-- make the next one look failed, and a second gesture would cancel it
+		if not restored and generation == _search_capture_generation then
+			_search_recovery_only = true
+			queue_search_restore_retry(generation)
+		end
 		Logger.error(LOG, "search_web copy transaction failed: %s (restore=%s).", tostring(detail), tostring(restore_error))
 	end
 	local function arm(delay)
@@ -2069,7 +2076,7 @@ sg("search_web", function(binding)
 		local restored, restore_error, restore_outcome = restore_search_clipboard(my_generation)
 		if restore_outcome == "revoked" then return end
 		if not restored then
-			_search_recovery_only = true
+			if my_generation == _search_capture_generation then _search_recovery_only = true end
 			Logger.error(LOG, "search_web clipboard restore refused; ownership retained: %s.",
 				tostring(restore_error))
 			if not search_capture_is_current(parent, my_generation) then return end
