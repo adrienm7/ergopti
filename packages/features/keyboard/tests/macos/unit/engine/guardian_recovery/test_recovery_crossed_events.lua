@@ -116,7 +116,9 @@ helpers.describe("a guardian answer that crosses something else", function()
 			probe.expect("ask:probe", "arm:2.0")
 		end)
 	end)
+end)
 
+helpers.describe("a guardian answer that crosses something else", function()
 	helpers.it("is not even asked for once the switch is off", function()
 		local options = { initial_phase = "idle", guardian_status = "ready" }
 		fixture.with_remap(options, function(remap, calls)
