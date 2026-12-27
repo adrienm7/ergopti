@@ -5913,7 +5913,7 @@
 	"ui_typing.row_count_one": "行数：{count}",
 	"ui_typing.row_count_many": "行数：{count}",
 	"ui_typing.distance_tip_title": "距离的计算方法：",
-	"ui_typing.distance_tip_method": "每次按键时，测量按键中心与按下它的手指的休息位置之间的直线距离（以键位单位计，1 u = 19.05 mm）：食指为 F / J，其他手指为 A S D 和 K L ;，左拇指为空格键，右拇指为右 Command 键。由于手指会回到休息位置，按往返计算（× 2）。",
+	"ui_typing.distance_tip_method": "每次按键时，测量按键中心与按下它的手指的休息位置之间的直线距离（以键位单位计，1 u = 19.05 mm）。食指为 F / J。其他手指为 A S D 和 K L ;。左拇指为空格键，右拇指为右 Command 键。由于手指会回到休息位置，按往返计算（× 2）。",
 	"ui_typing.distance_tip_cases_title": "特殊情况：",
 	"ui_typing.distance_tip_case_home": "如果按下的键就是休息键本身（例如左拇指的空格键），距离为 0。",
 	"ui_typing.distance_tip_case_grid": "不考虑 ISO 键盘各行之间的错位：键盘按正交网格处理，这样计算更简单，并且适用于直列键盘。",
