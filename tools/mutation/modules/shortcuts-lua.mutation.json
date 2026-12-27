@@ -680,6 +680,221 @@
 			"original": "paused_now = paused",
 			"replacement": "do end",
 			"reason": "the generation check already drops every callback once another pause or resume came"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "return path == SCRIPT_CHORD_SECTION",
+			"original": "path == SCRIPT_CHORD_SECTION",
+			"replacement": "nil",
+			"reason": "every path a request selects is a leaf below that section, never the section itself"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local decoded = expected and Codec.decode(expected.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no content, and either text decodes to the same empty table"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if expected and type(decoded) ~= \"table\" then return refuse() end",
+			"original": "expected and type(decoded) ~= \"table\"",
+			"replacement": "false",
+			"reason": "the parameter check that follows refuses anything that is not a table and takes the same refusal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if #held < #claimed then release_claims = claimed end",
+			"original": "#held < #claimed",
+			"replacement": "true",
+			"reason": "refuse() reclaims at once, finds every claimed port still held and clears the claims"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if #held < #claimed then release_claims = claimed end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "refuse() reclaims at once, finds every claimed port still held and clears the claims"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not key then return nil end",
+			"original": "not key",
+			"replacement": "false",
+			"reason": "splitting a nil key answers no action, so the answer is nil either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if action and parameters.get_action_parameter_spec(action) then return domain(binding) end",
+			"original": "action and parameters.get_action_parameter_spec(action)",
+			"replacement": "true",
+			"reason": "the split only names actions that have a parameter specification, and no owner claims a nil binding"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if action and parameters.get_action_parameter_spec(action) then return domain(binding) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the split only names actions that have a parameter specification, and no owner claims a nil binding"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "document = Codec.decode(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no bytes, and either text decodes to the same empty table"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "true",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "false",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "seen[pair] = true",
+			"replacement": "do end",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "true",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "false",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "seen[pair] = true",
+			"replacement": "do end",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if combinations.configuration_domain(\"combination__\" .. pair) == \"combination\" then seen[pair] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if desired.chords and desired.chords[pair] ~= nil and type(row) == \"table\" and row.combo ~= nil then seen[pair] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "operations = Parents.preserve(source.content or \"\", operations, Parents.shortcut_namespaces())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no content, and neither text holds an obsolete parent"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "transaction.release()",
+			"original": "transaction.release()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "the released transaction is replaced on the next line and nothing else holds it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not retiring then release() end",
+			"original": "not retiring",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "release() itself answers false while programs are retiring"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not retiring then release() end",
+			"original": "not retiring",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "release() itself answers false while programs are retiring"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a pending transaction never reports a commit, so this value is only read after release() replaced it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "a pending transaction never reports a commit, so this value is only read after release() replaced it"
 		}
 	]
 }
