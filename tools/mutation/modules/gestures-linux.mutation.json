@@ -102,5 +102,1043 @@
 				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "table.sort(groups, function(a, b) return a.key < b.key end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Group keys are unique, so no two ever compare equal."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"gnome\", 1, true) or desktop:find(\"unity\", 1, true) then return \"gnome-control-center mouse\" end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"gnome\", 1, true) or desktop:find(\"unity\", 1, true) then return \"gnome-control-center mouse\" end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"kde\", 1, true) then return \"systemsettings kcm_touchpad\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"xfce\", 1, true) then return \"xfce4-mouse-settings\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"cinnamon\", 1, true) then return \"cinnamon-settings mouse\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if desktop:find(\"mate\", 1, true) then return \"mate-mouse-properties\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle holds no Lua pattern character, so plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
+			"source": "if type(children) ~= \"table\" then return {} end",
+			"original": "type(children) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The status frame refuses a nil child list anyway."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Either way the module ends up with no usable renderer."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "return receive(ManifestMenu.render_rows(status_rows, \"linux_gestures_absent_rows\"), { gestures_enabled = function() return nil end })",
+			"original": "\"linux_gestures_absent_rows\"",
+			"replacement": "\"\"",
+			"reason": "Second argument of render_rows, only a name for diagnostics."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if committed and action ~= \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "followed() only runs for a parameterized action, never for none."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if group then require(\"gestures.ui.conflicts\").show({ key = group, slot = slot }) end",
+			"original": "group",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every slot that gets a row matches the group pattern."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if position > 1 and not push_status(\"finger_group_boundary\") then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "A provider returning nil draws the same as an empty list."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if not header or not push_status(header) then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "A provider returning nil draws the same as an empty list."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "if ok_finder and type(Finder.slot_is_reachable) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The finder always exposes slot_is_reachable; a failed require leaves a string without it."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "for key, value in pairs(ctx) do gesture_ctx[key] = value end",
+			"original": "gesture_ctx[key] = value",
+			"replacement": "do end",
+			"reason": "No gesture menu row reads another context field or getter."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do gesture_ctx.state_getters[key] = value end",
+			"original": "gesture_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "No gesture menu row reads another context field or getter."
+		},
+		{
+			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
+			"source": "local rendered = ManifestMenu.build(\"gestures_menu\", \"Gestures\", gesture_rows, nil, gesture_ctx, providers)",
+			"original": "\"Gestures\"",
+			"replacement": "\"\"",
+			"reason": "Category name only used in debug logs."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/pointer_warp.lua",
+			"source": "if type(text) ~= \"string\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The caller reads the missing second value as nil either way."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/pointer_warp.lua",
+			"source": "if not index then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The caller reads the missing second value as nil either way."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if #words == 0 then return false end",
+			"original": "#words == 0",
+			"replacement": "false",
+			"reason": "The position check answers false anyway."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "local digit = tonumber(digits:sub(from_end, from_end), 16)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Hexadecimal digits always parse."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not digit then return false end",
+			"original": "not digit",
+			"replacement": "false",
+			"reason": "Hexadecimal digits always parse."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not digit then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Hexadecimal digits always parse."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if kind then",
+			"original": "kind",
+			"replacement": "true",
+			"reason": "A nil kind matches no branch."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not available or type(ffi) ~= \"table\" or ffi.os ~= \"Linux\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every resulting error is caught by pcall, or gives a non-table that is ignored."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not declared and not tostring(detail):find(\"redefin\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The needle holds no Lua pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not bound then return nil end",
+			"original": "not bound",
+			"replacement": "false",
+			"reason": "Every resulting error is caught by pcall, or gives a non-table that is ignored."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not opened or fd == nil or fd < 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every resulting error is caught by pcall, or gives a non-table that is ignored."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if bit_set(keys, entry.bit) and entry.fingers > maximum then maximum = entry.fingers end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The same value is assigned, or an equal one is already excluded."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not called or not closed or acknowledged ~= 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every resulting error is caught by pcall, or gives a non-table that is ignored."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "for word in tostring(device[field] or \"\"):gmatch(\"%x+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "path        = event_node(device.handlers or \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "local slot64 = M.bit_set(device.abs or \"\", ABS_MT_SLOT, 64)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "local slot64 = M.bit_set(device.abs or \"\", ABS_MT_SLOT, 64)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "local slot32 = M.bit_set(device.abs or \"\", ABS_MT_SLOT, 32)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "local slot = wide and slot64 or (slot64 == slot32 and slot64)",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Without a proven 64-bit word the 64-bit slot read is always false."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "out.semi_mt = M.bit_set(device.prop or \"\", INPUT_PROP_SEMI_MT)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if M.bit_set(device.key or \"\", entry.bit, 64) then maximum64 = math.max(maximum64, entry.fingers) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if M.bit_set(device.key or \"\", entry.bit, 32) then maximum32 = math.max(maximum32, entry.fingers) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text reaches no tested bit."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not capabilities and type(probe) == \"function\" then",
+			"original": "not capabilities and type(probe) == \"function\"",
+			"replacement": "false",
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not capabilities and type(probe) == \"function\" then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not capabilities and type(probe) == \"function\" then",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "called and type(result) == \"table\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "called and type(result) == \"table\"",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if called and type(result) == \"table\" then capabilities = result end",
+			"original": "capabilities = result",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if type(maximum) == \"number\" and maximum >= 0 and maximum <= 5 and maximum % 1 == 0 then",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The same value is assigned, or an equal one is already excluded."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if type(maximum) == \"number\" and maximum >= 0 and maximum <= 5 and maximum % 1 == 0 then",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The same value is assigned, or an equal one is already excluded."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if a.max_fingers ~= b.max_fingers then return a.max_fingers > b.max_fingers end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The same value is assigned, or an equal one is already excluded."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if a.path ~= b.path then return (a.path or \"\") < (b.path or \"\") end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if a.path ~= b.path then return (a.path or \"\") < (b.path or \"\") end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if a.path ~= b.path then return (a.path or \"\") < (b.path or \"\") end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "return (a.name or \"\") < (b.name or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "return (a.name or \"\") < (b.name or \"\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "return (a.name or \"\") < (b.name or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
+			"source": "if not declared and not tostring(detail):find(\"redefin\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The needle holds no Lua pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "for value in (list or \"\"):gmatch(\"%d+\") do values[#values + 1] = tonumber(value) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback is only scanned for digits, and it has none."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "if text:find(\"_NET_WM_WINDOW_TYPE_DESKTOP\", 1, true) or text:find(\"_NET_WM_WINDOW_TYPE_DOCK\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "if text:find(\"_NET_WM_WINDOW_TYPE_DESKTOP\", 1, true) or text:find(\"_NET_WM_WINDOW_TYPE_DOCK\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "if text:find(\"_NET_WM_WINDOW_TYPE_DESKTOP\", 1, true) or text:find(\"_NET_WM_WINDOW_TYPE_DOCK\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "if text:find(\"_NET_WM_WINDOW_TYPE_DESKTOP\", 1, true) or text:find(\"_NET_WM_WINDOW_TYPE_DOCK\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)",
+			"original": "x, y, w, h = tonumber(x), tonumber(y), tonumber(w), tonumber(h)",
+			"replacement": "do end",
+			"reason": "The four strings are only used in arithmetic, which converts them."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "return { window = window, maximized = text:find(\"_NET_WM_STATE_MAXIMIZED_\", 1, true) ~= nil, visible = visible, frame = frame, shadow = shadow,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/window_placement.lua",
+			"source": "return { window = window, maximized = text:find(\"_NET_WM_STATE_MAXIMIZED_\", 1, true) ~= nil, visible = visible, frame = frame, shadow = shadow,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text starts with WINDOW= and the markers hold no pattern character."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua",
+			"source": "if Shell.has_command(\"wmctrl\", true) then return BACKENDS.wmctrl, nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "has_command on Linux never reads its second argument."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua",
+			"source": "if Shell.has_command(\"hyprctl\", true) then return BACKENDS.hyprland, nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "has_command on Linux never reads its second argument."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua",
+			"source": "if Shell.has_command(\"swaymsg\", true) then return BACKENDS.sway, nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "has_command on Linux never reads its second argument."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/adapters/workspace_switcher.lua",
+			"source": "if Shell.has_command(binary, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "has_command on Linux never reads its second argument."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "local states, busy, sequence, epoch, retiring = {}, false, 0, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "local states, busy, sequence, epoch, retiring = {}, false, 0, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "sequence = sequence + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "sequence = sequence + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "owner = \"gesture-click-\" .. tostring(owner) .. \"-\" .. button .. \"-\" .. sequence,",
+			"original": "\"gesture-click-\"",
+			"replacement": "\"\"",
+			"reason": "Private owner label; names stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "owner = \"gesture-click-\" .. tostring(owner) .. \"-\" .. button .. \"-\" .. sequence,",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Private owner label; names stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "owner = \"gesture-click-\" .. tostring(owner) .. \"-\" .. button .. \"-\" .. sequence,",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Private owner label; names stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "and now() >= (state.retry_at or 0) then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The monotonic clock is always past one millisecond."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "epoch = epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "epoch = epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Counters only have to change or stay unique."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "if not busy then owner.pump() end",
+			"original": "not busy",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "pump() itself returns at once when busy."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "if not busy then owner.pump() end",
+			"original": "not busy",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "pump() itself returns at once when busy."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
+			"source": "if not busy then owner.pump() end",
+			"original": "not busy",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "pump() itself returns at once when busy."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "if type(hook[accessor]) == \"function\" then",
+			"original": "type(hook[accessor]) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a non-function fails and is ignored."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "for i = #held, 1, -1 do",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Releases are last in, first out, so the match is always the top entry."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "if held[i] == code then table.remove(held, i); break end",
+			"original": "held[i] == code",
+			"replacement": "true",
+			"reason": "Releases are last in, first out, so the match is always the top entry."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "for code in pairs(EvdevCodes.MODIFIER_OF) do candidates[code] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "for code in pairs(already_down) do candidates[code] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
+			"source": "for code in pairs(EvdevCodes.MODIFIER_OF) do codes[code] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "reset()",
+			"original": "reset()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The state is already empty at creation."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "if answering_direction ~= direction then",
+			"original": "answering_direction ~= direction",
+			"replacement": "true",
+			"reason": "Rebuilds the same slot name."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "if state.sign and state.lx then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "sign and lx are always set together."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "local sign = back > 0 and 1 or (back < 0 and -1 or 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A move under the reversal floor never reverses."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "local sign = back > 0 and 1 or (back < 0 and -1 or 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A move under the reversal floor never reverses."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "local sign = back > 0 and 1 or (back < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A move under the reversal floor never reverses."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "local sign = back > 0 and 1 or (back < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A move under the reversal floor never reverses."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "state.sign = distance > 0 and 1 or -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Travel along a named direction is always over the floor under slot_of's contract."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/incremental_tracker.lua",
+			"source": "state.sign = distance > 0 and 1 or -1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Travel along a named direction is always over the floor under slot_of's contract."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "assert(type(scale_x) == \"number\" and scale_x > 0 and type(scale_y) == \"number\" and scale_y > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "Both fallback scales are equal and validated scales are positive."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "assert(type(scale_x) == \"number\" and scale_x > 0 and type(scale_y) == \"number\" and scale_y > 0,",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "Both fallback scales are equal and validated scales are positive."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "assert(type(scale_x) == \"number\" and scale_x > 0 and type(scale_y) == \"number\" and scale_y > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "Both fallback scales are equal and validated scales are positive."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "local _run_count, _run_frames = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "local _travel_x, _travel_y = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "local _travel_x, _travel_y = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_peak_since = nil",
+			"original": "_peak_since = nil",
+			"replacement": "do end",
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_run_count, _run_frames = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_run_x, _run_y = nil, nil",
+			"original": "_run_x, _run_y = nil, nil",
+			"replacement": "do end",
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_travel_x, _travel_y = 0, 0",
+			"original": "_travel_x, _travel_y = 0, 0",
+			"replacement": "do end",
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_travel_x, _travel_y = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_travel_x, _travel_y = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_prev_x, _prev_y = nil, nil",
+			"original": "_prev_x, _prev_y = nil, nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_refused_x, _refused_y = nil, nil",
+			"original": "_refused_x, _refused_y = nil, nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_drop_x, _drop_y = nil, nil",
+			"original": "_drop_x, _drop_y = nil, nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The value is overwritten before it is read."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_origin_x, _origin_y = nil, nil",
+			"original": "_origin_x, _origin_y = nil, nil",
+			"replacement": "do end",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_last_x, _last_y = nil, nil",
+			"original": "_last_x, _last_y = nil, nil",
+			"replacement": "do end",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if n == 0 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "The caller sees the same two nils."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if _touching or _started_at then _last_frame_at = now end",
+			"original": "_touching or _started_at",
+			"replacement": "true",
+			"reason": "An idle frame resets the decoder right afterwards."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if cx and cy then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "cx and cy are nil together."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if not _origin_x then",
+			"original": "not _origin_x",
+			"replacement": "true",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if not _origin_x then",
+			"original": "not _origin_x",
+			"replacement": "false",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if not _origin_x then",
+			"original": "not",
+			"replacement": "",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_origin_x, _origin_y = cx, cy",
+			"original": "_origin_x, _origin_y = cx, cy",
+			"replacement": "do end",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "_last_x, _last_y = cx, cy",
+			"original": "_last_x, _last_y = cx, cy",
+			"replacement": "do end",
+			"reason": "State written but never used."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "if _refused_x and _peak_fingers > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At a peak of zero the travel is overwritten when the peak latches."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "elseif _count == _peak_fingers and _peak_fingers > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At a peak of zero the travel is overwritten when the peak latches."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "local elapsed = (_started_at and now - _started_at) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "That branch is unreachable."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "dominant = direction:find(\"_\", 1, true) and Direction.dominant(dx, dy) or nil }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No direction name starts with an underscore."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
+			"source": "dominant = direction:find(\"_\", 1, true) and Direction.dominant(dx, dy) or nil }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No direction name starts with an underscore."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua",
+			"source": "if active.timeout then scheduler.cancel(active.timeout) end",
+			"original": "active.timeout",
+			"replacement": "true",
+			"reason": "timer_scheduler.after always returns a handle."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/program_owner.lua",
+			"source": "if not loaded then Native = nil end",
+			"original": "not loaded",
+			"replacement": "false",
+			"reason": "Without luv, a string and nil fail the same way."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/program_owner.lua",
+			"source": "if not loaded then Native = nil end",
+			"original": "Native = nil",
+			"replacement": "do end",
+			"reason": "Without luv, a string and nil fail the same way."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/scope.lua",
+			"source": "if not key then return nil end",
+			"original": "not key",
+			"replacement": "false",
+			"reason": "split_action_parameter_key(nil) already answers nil."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/scope.lua",
+			"source": "decoded = Codec.decode(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Decodes to the same empty table."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/scope.lua",
+			"source": "if type(settings) ~= \"table\" then return false end",
+			"original": "type(settings) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The decoded candidate's gestures table is always a table or absent."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "local FINGER_COUNT_CODES = { [0x145] = 1, [0x14d] = 2, [0x14e] = 3, [0x14f] = 4, [0x148] = 5 }",
+			"original": "5",
+			"replacement": "6",
+			"reason": "Any count above three is already dead and no other key matches it."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "if slot.origin_x and slot.x and slot.y then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "origin_x is set exactly when x and y are."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "touch = { peak = 0, down = 0, last_land_ms = at_ms, lifted = false, dead = false }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first frame overwrites or matches these values."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "touch = { peak = 0, down = 0, last_land_ms = at_ms, lifted = false, dead = false }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The first frame overwrites or matches these values."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "if touch.dead then return nil end",
+			"original": "touch.dead",
+			"replacement": "false",
+			"reason": "A dead touch stays dead and answers nil anyway."
+		},
+		{
+			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
+			"source": "if fingers > touch.peak then touch.peak = fingers end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The same value is assigned."
+		}
 	]
 }
