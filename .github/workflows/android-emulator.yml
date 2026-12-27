@@ -54,7 +54,7 @@ jobs:
       # For this branch alone: the keyboard of another branch, judged by the tests of this one
       - uses: actions/checkout@v4
         with:
-          ref: bb2a79b041726cbc7886b9f5706feb6620699f21
+          ref: 74524d4c8f54e2f8eb7a51c775242541df84a979
           path: .other
 
       - name: Build both with one key of their own
