@@ -58,7 +58,7 @@ function M.tree(files)
 	return { root = root, remove = function() os.execute("rm -rf -- " .. quote(root)) end }
 end
 
--- The line hook of tools/mutation, for a run that records coverage.
+-- The line hook of the mutation tool, for a run that records coverage.
 local function coverage_hook()
 	local own = debug.getinfo(1, "S").source:gsub("^@", "")
 	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"

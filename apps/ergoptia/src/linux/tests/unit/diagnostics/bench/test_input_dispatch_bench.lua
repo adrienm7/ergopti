@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Input Dispatch Bench Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/linux-input-dispatch.lua in a child interpreter from a
+--- Runs the bench tool linux-input-dispatch.lua in a child interpreter from a
 --- synthetic driver folder: the doubles the daemon entry gets, the keys typed,
 --- the figures printed and what is left behind.
 --- ==============================================================================
@@ -118,6 +118,9 @@ helpers.describe("input dispatch bench", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("input dispatch bench: edges and refusals", function()
 	helpers.it("prints one key as every percentile", function()
 		dispatch({ "1" }, 1, nil, nil, function(result)
 			helpers.assert_eq(result.status, 0, result.err)

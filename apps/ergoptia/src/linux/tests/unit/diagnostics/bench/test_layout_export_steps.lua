@@ -4,7 +4,7 @@
 --- MODULE: Layout Export Step Scripts Unit Tests
 --- DESCRIPTION:
 --- Runs the two repository scripts that perform one layout export step over the
---- shared tree they are given (tools/lib/layouts), with a synthetic shared tree:
+--- shared tree they are given, with a synthetic shared tree:
 --- what they read, what they write and how they refuse.
 --- ==============================================================================
 

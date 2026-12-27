@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Trigger Recognition Bench Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/linux-trigger-recognition.lua in a child interpreter over a
+--- Runs the bench tool linux-trigger-recognition.lua in a child interpreter over a
 --- test-owned matcher and clock: what it types, the catalogue it builds, the
 --- percentiles it prints and its budget verdict.
 --- ==============================================================================

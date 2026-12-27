@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hot Path Bench Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/linux-hot-path.lua in a child interpreter over a synthetic
+--- Runs the bench tool linux-hot-path.lua in a child interpreter over a synthetic
 --- checkout with test-owned loop, reader, hook, engine, codec and clocks: what
 --- it drives and the figures it prints.
 --- ==============================================================================

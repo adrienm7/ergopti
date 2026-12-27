@@ -50,7 +50,8 @@ end
 function M.use_ffi_backend() return not NO_FFI end
 function M.open(path, device)
 	FIFO = path
-	local is_fifo = os.execute("test -p '" .. path .. "'") == 0
+	local status = os.execute("test -p '" .. path .. "'")
+	local is_fifo = status == 0 or status == true
 	FACT("reader", "open", is_fifo and "fifo" or "other", device)
 	return not NO_OPEN
 end

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Metrics Reader Bench Probe Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/linux-metrics-reader.lua in a child interpreter over a
+--- Runs the bench tool linux-metrics-reader.lua in a child interpreter over a
 --- synthetic checkout holding a test-owned reader and bridge, with a fake
 --- clock: the phases it reports and the data it refuses.
 --- ==============================================================================

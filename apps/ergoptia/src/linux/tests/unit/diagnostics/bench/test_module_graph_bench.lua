@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Module Graph Bench Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/linux-module-graph.lua in child interpreters: its measured
+--- Runs the bench tool linux-module-graph.lua in child interpreters: its measured
 --- child over a synthetic driver with fake clocks, its parent over scripted
 --- samples, and both together on a synthetic checkout.
 --- ==============================================================================
@@ -149,6 +149,9 @@ helpers.describe("module graph bench: the parent", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("module graph bench: the parent's refusals and real sample", function()
 	helpers.it("stops when a sample never ends or its HOME cannot be made", function()
 		sampled({}, "SILENT = true", function(result)
 			helpers.assert_eq(result.status, 3)
@@ -161,7 +164,7 @@ helpers.describe("module graph bench: the parent", function()
 	end)
 
 	helpers.it("stops when the folder it runs from is gone", function()
-		local setup = "local gone = os.tmpname() os.remove(gone) assert(os.execute('mkdir ' .. gone) == 0)\n"
+		local setup = "local gone = os.tmpname() os.remove(gone) local made = os.execute('mkdir ' .. gone) assert(made == 0 or made == true)\n"
 			.. "local ffi = require('ffi') ffi.cdef('int chdir(const char *path);')\n"
 			.. "assert(ffi.C.chdir(gone) == 0) os.execute('rmdir ' .. gone)"
 		local result = Spawned.run({ script = SCRIPT, arg0 = "bench.lua", args = { "unused root", "1" }, setup = setup })
@@ -195,7 +198,8 @@ helpers.describe("module graph bench: the parent", function()
 				handle:close()
 				local home = seen:match("HOME=([^\n]*)")
 				helpers.assert_true(home ~= nil and home ~= os.getenv("HOME"), seen)
-				helpers.assert_eq(os.execute("test -e " .. Spawned.quote(home)) == 0, false, "the HOME is removed")
+				local status = os.execute("test -e " .. Spawned.quote(home))
+				helpers.assert_eq(status == 0 or status == true, false, "the HOME is removed")
 				helpers.assert_eq((seen:gsub("HOME=[^\n]*\n", "", 1)),
 					"USER=" .. (relative and "bench" or os.getenv("USER") or "bench") .. "\nXDG=\nARG=--help\n")
 			end)

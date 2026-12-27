@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: macOS Metrics Reader Bench Unit Tests
 --- DESCRIPTION:
---- Runs tools/bench/macos-metrics/init.lua in a child interpreter with a fake
+--- Runs the macos-metrics bench (init.lua) in a child interpreter with a fake
 --- Hammerspoon and a synthetic checkout holding test-owned writer and reader:
 --- the database it seeds, the samples it publishes and every refusal.
 --- ==============================================================================
