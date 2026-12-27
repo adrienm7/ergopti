@@ -18,8 +18,9 @@
  *    an earlier test ever kills a mutant. The report names the files of those
  *    that fail without one.
  * 4. A mutant that does not compile is discarded; one that raises while the
- *    script loads is killed. A process that ends early without a failed test is
- *    replayed once: Wine itself sometimes ends one.
+ *    script loads is killed. Wine sometimes ends a process by itself, and a test
+ *    can fail once on a loaded host: a kill counts only when the same test fails
+ *    again with the mutant and passes without it (ahk-confirm.cjs).
  * ==============================================================================
  */
 
@@ -31,6 +32,7 @@ const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
+const { confirmKill, passed, readOutcome } = require('./ahk-confirm.cjs');
 const { Coverage, digest } = require('./ahk-coverage.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { openRunner } = require('./ahk-runner.cjs');
@@ -122,10 +124,11 @@ function capStages(stages, budget) {
 }
 
 /** The names of the passed tests of a run. */
-const passed = ({ tests }) =>
-	new Set(tests.filter(({ status }) => status === 'pass').map(({ test }) => test));
 
 class AhkLane {
+	// A kill of this lane says which test made it: see « --rejudge-unnamed ».
+	namesKillers = true;
+
 	/** @param {object} parts session, roots, tree, suite, runner, hashes, sources, coverage and each. */
 	constructor(parts) {
 		Object.assign(this, parts);
@@ -174,10 +177,10 @@ class AhkLane {
 		const beside = ({ mutant }) => this.reaching(mutant)[1].length;
 		return this.batches.settle(
 			jobs,
-			(job, state, left, killer) =>
+			(job, state, left, killer, named) =>
 				state === 'capped'
 					? record(job, 'not judged', left + beside(job))
-					: record(job, state, undefined, killer),
+					: record(job, state, undefined, killer, named),
 			deadline
 		);
 	}
@@ -214,15 +217,11 @@ class AhkLane {
 		return this.baselines.get(key);
 	}
 
-	/** Runs one stage against the mutant in place. */
+	/** Runs one stage against the source in place, and reads how it ended. */
 	async judgeStage(worker, stage, { names, ms }) {
 		const limitMs = ms * PATIENCE + MARGIN_MS;
 		const result = await this.launch(worker, stage, { watched: names, limitMs });
-		if (result.end === 'failure' || result.fatal) return 'killed';
-		if (result.end === 'limit') return 'timeout';
-		if (result.unreadable) return 'invalid';
-		const now = passed(result);
-		return [...names].every((name) => now.has(name)) ? 'survived' : 'lost';
+		return readOutcome(result, names);
 	}
 
 	/**
@@ -252,9 +251,8 @@ class AhkLane {
 	 * fails, or that was left out, makes it « not judged ».
 	 */
 	async judgeMutant(worker, mutant, tests) {
-		const write = (text) => this.tree.write(worker, mutant.paths, text);
 		let state = 'survived';
-		let killers = null;
+		let kill = null;
 		const planned = this.stages(mutant);
 		const paid = capStages(planned.stages, this.budget);
 		let left = planned.left + paid.left;
@@ -273,25 +271,56 @@ class AhkLane {
 				this.tell(failing, expected.why);
 				continue;
 			}
-			write(applyMutant(mutant.source, mutant));
-			try {
-				state = await this.judgeStage(worker, stage, expected);
-				if (state === 'lost') state = await this.judgeStage(worker, stage, expected);
-			} finally {
-				write(mutant.source);
-				this.tree.mend(worker);
-			}
+			const verdict = await this.judgeConfirmed(worker, mutant, stage, expected);
+			state = verdict.state;
 			if (state === 'survived') continue;
-			// One of them killed it, and nobody says which.
-			killers = [...new Set(stage.map(({ file }) => file))].map((file) => [
-				file,
-				this.hashOf(file)
-			]);
-			break;
+			if (state !== 'unstable') {
+				kill = verdict.test === null ? stage : stage.filter(({ test }) => test === verdict.test);
+				kill = this.namedKill(kill, verdict.test);
+				break;
+			}
+			// The others judge without the test that is red by itself.
+			const others = stage.filter(({ test }) => verdict.test !== null && test !== verdict.test);
+			left += stage.length - others.length;
+			if (others.length > 0) waiting.unshift(others);
+			state = 'survived';
 		}
 		if (state === 'survived' && left > 0)
 			return { state: 'not judged', tests, left, capped: paid.left > 0 };
-		return { state: state === 'lost' ? 'killed' : state, tests, killers };
+		return { state, tests, ...kill };
+	}
+
+	/** Judges one stage with the mutant; a kill is confirmed with it and without it. */
+	async judgeConfirmed(worker, mutant, stage, expected) {
+		const run = async (text, names) => {
+			this.tree.write(worker, mutant.paths, text);
+			try {
+				return await this.judgeStage(worker, stage, { ...expected, names });
+			} finally {
+				this.tree.write(worker, mutant.paths, mutant.source);
+				this.tree.mend(worker);
+			}
+		};
+		const changed = applyMutant(mutant.source, mutant);
+		return confirmKill({
+			names: expected.names,
+			withMutant: (names) => run(changed, names),
+			without: (names) => run(mutant.source, names),
+			tell: (test, why) => {
+				const at = `${mutant.file}:${mutant.line}`;
+				console.log(`  windows: ${at}: « ${test} » ${why}: an unstable test, no kill`);
+				this.coverage.noteRed(stage.find((entry) => entry.test === test).file, test);
+			}
+		});
+	}
+
+	/** The judges of a confirmed kill, and the file and test the report names. */
+	namedKill(stage, test) {
+		const files = [...new Set(stage.map(({ file }) => file))];
+		return {
+			killers: files.map((file) => [file, this.hashOf(file)]),
+			killer: { file: files.join(', '), test: test ?? '(the script raises as it loads)' }
+		};
 	}
 
 	/** Names, once, the tests that fail without any mutant, and why: they judge nothing. */

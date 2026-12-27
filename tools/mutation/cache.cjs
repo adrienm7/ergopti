@@ -83,8 +83,9 @@ class Judges {
 		if (value.state && value.tests)
 			return { ...value, tests: value.tests.map((pair) => this.share(pair)) };
 		if (!value.judges) return value;
-		const tests = value.judges.map((id) => this.known.get(id));
-		return tests.includes(undefined) ? null : { state: value.state, tests };
+		const { judges, ...verdict } = value;
+		const tests = judges.map((id) => this.known.get(id));
+		return tests.includes(undefined) ? null : { ...verdict, tests };
 	}
 }
 
@@ -92,7 +93,7 @@ class Judges {
  * Opens the cache of one configuration.
  * @param {string} folder Where the caches are kept.
  * @param {string} name What the cache is for.
- * @returns {{get: (key: string) => any, set: (key: string, value: any) => void, judged: (key: string, state: string, tests: [string, string][]) => void}}
+ * @returns {{get: (key: string) => any, set: (key: string, value: any) => void, judged: (key: string, state: string, tests: [string, string][], killer?: {file: string, test: string}) => void}}
  */
 function openCache(folder, name) {
 	fs.mkdirSync(folder, { recursive: true });
@@ -119,12 +120,13 @@ function openCache(folder, name) {
 			entries.set(key, value);
 			write([{ key, value }]);
 		},
-		judged(key, state, tests) {
+		judged(key, state, tests, killer) {
 			const met = tests.map((pair) => ({ pair, ...judges.identify(pair) }));
 			const ids = met.map(({ id }) => id);
-			entries.set(key, judges.expand({ state, judges: ids }));
+			const value = { state, judges: ids, ...(killer && { killer }) };
+			entries.set(key, judges.expand(value));
 			const fresh = met.filter(({ isNew }) => isNew).map(({ pair }) => ({ judge: pair }));
-			write([...fresh, { key, value: { state, judges: ids } }]);
+			write([...fresh, { key, value }]);
 		}
 	};
 }
