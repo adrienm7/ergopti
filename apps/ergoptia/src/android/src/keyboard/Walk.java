@@ -9,8 +9,8 @@ import android.os.SystemClock;
 
 /**
  * Tells whether the user walks, from the rhythm of the shakes of the phone, to aim wider meanwhile. Off at first: on
- * made-up touches it brought little (docs/research/touch-keyboards.md). The sensor is only read while the keyboard shows,
- * and nothing of it is kept beyond the last steps.
+ * made-up touches it brought little, as the research page on touch keyboards says. The sensor is only read while the
+ * keyboard shows, and nothing of it is kept beyond the last steps.
  */
 final class Walk implements SensorEventListener {
 
