@@ -15,8 +15,8 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 - Aucune publicité.
 - Aucun abonnement.
 - Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-- Android : Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ.
 - iOS : Le clavier n’utilise jamais Internet.
+- Android : Internet ne sert qu’à deux choses : télécharger les mots des langues choisies (GitHub) et chercher des GIF et des mèmes (Klipy, GIPHY et Imgflip), une recherche coupée au départ.
 
 ## Taper
 

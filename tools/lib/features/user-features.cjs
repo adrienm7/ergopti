@@ -29,6 +29,7 @@ const repoPaths = require('../repo-paths.cjs');
 const { fillText } = require('../product/products.cjs');
 const stages = require('../platform-stages.cjs');
 const { APP_DIR } = require('./user-feature-outputs.cjs');
+const { internetFact, phoneNetwork } = require('./phone-network.cjs');
 const { DRIVERS, PHONES, SLOT, SYSTEMS, readSources } = require('./user-feature-sources.cjs');
 
 /** The file of a module's features, beside its module.json. */
@@ -81,12 +82,14 @@ function fillWords(text, language, lists) {
 		return lists[name];
 	};
 	const counted = text.replace(NUMBER, (whole, form, name) => {
-		const count = listOf(name).length;
-		const word = LETTERS[language][count] ?? String(count);
+		const word = inLetters(listOf(name).length, language);
 		return form === 'N' ? word[0].toUpperCase() + word.slice(1) : word;
 	});
 	return fillText(counted.replace(LIST, (whole, name) => languageNames(listOf(name), language)));
 }
+
+/** A small number in letters. */
+const inLetters = (count, language) => LETTERS[language][count] ?? String(count);
 
 /** The names of some languages, as a sentence lists them. */
 function languageNames(codes, language) {
@@ -349,6 +352,13 @@ function systemsOf(registry) {
 	});
 }
 
+/** The facts of the project, the one about the Internet read in the code of the keyboard. */
+function factsOf({ facts, internet }, { network, phone }) {
+	const { uses } = phoneNetwork(internet, network);
+	const text = internetFact(internet, uses, phone, inLetters);
+	return [...facts, { id: 'internet', systems: [internet.system], ...text }];
+}
+
 /** One feature as every page and text reads it. */
 function resolved(feature, dir, sources, registry) {
 	return {
@@ -394,7 +404,7 @@ function loadUserFeatures({ registry, sources, files } = readAll()) {
 		languages: registry.languages,
 		categories: registry.categories,
 		systems: systemsOf(registry),
-		facts: registry.facts,
+		facts: factsOf(registry, sources),
 		features
 	};
 }
