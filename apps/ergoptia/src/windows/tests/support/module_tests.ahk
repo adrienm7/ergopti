@@ -872,6 +872,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/personal/saving/test_quoted_lookalikes.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_reading_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_receipts.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_refusal_of_native_write.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_refused_saves.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_rows_left_alone.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_save_queue.ahk"] := true
@@ -2610,6 +2611,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_quoted_lookalikes.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_reading_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_receipts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refusal_of_native_write.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refused_saves.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_rows_left_alone.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_save_queue.ahk
