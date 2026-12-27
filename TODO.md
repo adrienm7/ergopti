@@ -33,7 +33,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
-  - **Stopped on 2026-12-27.** 13 lots and their corrections are on `dev`; everything else is on the `mutation/*`
+  - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
     branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
     notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
   - [ ] **1. Bring the finished lots to `dev`**, a few at a time, the whole Windows suite included
@@ -43,10 +43,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `e337813cde`, `keyboard-macos-engine` `99d9ca1e2b` then `keyboard-macos-runtime` `7faae9b63a`,
         `shortcuts-windows` `0ab6cbba`, `keyboard-linux-after` `e588455f55` (the joined branch holds `c9e2485841`), `gestures-windows` `6c285e3422`. They are
         joined, in this order, on `mutation/integration-5` if that branch exists; if not, join them again. To read, then bring: `shortcuts-lua`, `gestures-linux`,
-        `tools-dev-bench`, `web-imports-palette`, then the unfinished lots, whose tests and corrections are worth having.
-  - [ ] **2. Repair the measuring tool** (`mutation/tools-maintainer-mutation-tests`) before any new measure: refuse an
-        equivalent that covers several mutants, and a truncated V8 report. Its Windows lane now confirms its kills. Take
-        it with `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`.
+        `tools-dev-bench`, then the unfinished lots, whose tests and corrections are worth having.
+  - [ ] **2. Bring the repaired measuring tool first** (`mutation/tools-maintainer-mutation-tests`, `dc04c85e66`): it
+        confirms the Windows kills, reads a truncated V8 report and refuses an equivalent that covers several mutants. 47
+        configurations must be narrowed before their final run passes. For a branch that waits:
+        `git checkout dc04c85e66 -- tools/mutation ':!tools/mutation/modules'`.
   - [ ] **3. Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` cover 8,010 places
         where a real survivor can hide (`ai-macos-models`, `platform-lua`, `ai-macos-api`, `hotstrings-macos`,
         `diagnostics`, `hotstrings-linux`); 109 in `core-windows`, 111 in `hotstrings-windows`.
