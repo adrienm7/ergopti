@@ -558,7 +558,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 10
+			"occurrence": 9
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -566,7 +566,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 11
+			"occurrence": 10
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -574,7 +574,7 @@
 			"original": "!_KeyCombinationChordIsCurrent(Owner)",
 			"replacement": "(false)",
 			"reason": "the sender of the key asks the same first: tried with a pause at each step",
-			"occurrence": 12
+			"occurrence": 11
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -582,7 +582,15 @@
 			"original": "!_KeyCombinationChordIsCurrent(Owner)",
 			"replacement": "(false)",
 			"reason": "the same is asked again after the next reading, before anything is done",
-			"occurrence": 13
+			"occurrence": 12
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"occurrence": 14
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -591,14 +599,6 @@
 			"replacement": "(false)",
 			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
 			"occurrence": 15
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
-			"original": "!_KeyCombinationChordIsCurrent(Owner)",
-			"replacement": "(false)",
-			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
-			"occurrence": 16
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -682,19 +682,19 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 6
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
 			"source": "if !IsObject(Owner)",
 			"original": "!IsObject(Owner)",
 			"replacement": "(false)",
 			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
 			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 6
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -711,14 +711,6 @@
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
 			"occurrence": 8
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 9
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
