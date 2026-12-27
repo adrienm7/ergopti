@@ -6,6 +6,7 @@ import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
+import ergopti.dictionary.Stray;
 import ergopti.dictionary.UserWords;
 import ergopti.dictionary.Vocabulary;
 import ergopti.dictionary.WordEngine;
@@ -66,6 +67,8 @@ final class Predictor {
 	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
 	private final StringBuilder touched = new StringBuilder();
 	private final List<float[]> touches = new ArrayList<float[]>();
+	/** The touches since the last space that wrote no letter, each after so many of those that did. */
+	private final List<Slip> slips = new ArrayList<Slip>();
 
 	Predictor(Context c) {
 		this.c = c;
@@ -355,11 +358,14 @@ final class Predictor {
 		String w = word(before);
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
-		ergopti.dictionary.Context at = context(before);
-		WordEngine.Correction k = engine.correct(at, next, strength(), fell(at.typed));
+		String typed = context(before).typed;
+		Fell fell = fell(typed);
+		ergopti.dictionary.Context at = context(before.substring(0, before.length() - typed.length()) + fell.meant(typed));
+		WordEngine.Correction k = engine.correct(at, next, null, strength(), fell.places, fell.strays);
 		if (k == null) return null;
-		// A word left before its end is not a longer way to write a shorter one.
-		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
+		// A word left before its end is not a longer way to write a shorter one; the comma given back is no letter of it.
+		int length = k.text.endsWith(",") ? k.text.length() - 1 : k.text.length();
+		if (length < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
 			if (Words.fold(s.text).startsWith(Words.fold(at.typed))) return null;
 		return mark(k.text, before);
 	}
@@ -369,15 +375,42 @@ final class Predictor {
 	 *
 	 * @param typed What the keys wrote there, which a correction may have changed since.
 	 * @param next That word, or END or CUT.
+	 * @param beyond The word after that one, or null while it is not known.
 	 */
-	String correctBefore(String before, String typed, String next) {
+	String correctBefore(String before, String typed, String next, String beyond) {
 		boolean sign = END.equals(next) || CUT.equals(next);
 		String lower = sign ? next : letters.toLower(apart(next));
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
-		String text = before.substring(0, before.length() - word(before).length()) + typed;
-		ergopti.dictionary.Context at = context(text);
-		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
+		String text = before.substring(0, before.length() - word(before).length()) + typed,
+			last = context(text).typed;
+		Fell fell = earlier.containsKey(last) ? earlier.get(last) : Fell.UNKNOWN;
+		ergopti.dictionary.Context at = context(text.substring(0, text.length() - last.length()) + fell.meant(last));
+		WordEngine.Correction k = engine.correct(
+			at,
+			lower,
+			beyond == null ? null : letters.toLower(apart(beyond)),
+			strength(),
+			fell.places,
+			fell.strays
+		);
 		return k == null ? null : mark(k.text, text);
+	}
+
+	/**
+	 * What letters should have been when a finger missed one of them for the sign or the digit beside it, « ;e » for « Je »;
+	 * or null.
+	 *
+	 * @param before The text up to the last space.
+	 * @param typed What the keys wrote since.
+	 * @param next As correct() is told it, or the word after these.
+	 */
+	String unsigned(String before, String typed, String next) {
+		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(apart(next));
+		if (engine == null || ligated(typed)) return null;
+		Fell fell = fell(typed);
+		if (fell.places == null && earlier.containsKey(typed)) fell = earlier.get(typed);
+		WordEngine.Correction k = engine.mend(apart(before) + typed, lower, strength(), fell.places);
+		return k == null ? null : mark(k.text, before + typed);
 	}
 
 	/**
@@ -393,9 +426,9 @@ final class Predictor {
 	}
 
 	/** Where the fingers fell for the last words, which the next one may still correct. */
-	private final Map<String, float[]> earlier = new java.util.LinkedHashMap<String, float[]>() {
+	private final Map<String, Fell> earlier = new java.util.LinkedHashMap<String, Fell>() {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, float[]> oldest) {
+		protected boolean removeEldestEntry(Map.Entry<String, Fell> oldest) {
 			return size() > EARLIER;
 		}
 	};
@@ -428,32 +461,96 @@ final class Predictor {
 	/** A letter was typed by a finger that fell there. */
 	void touch(String letter, float x, float y) {
 		if (touches.size() == LONGEST) lift();
+		erasing = false;
 		touched.append(letter);
 		touches.add(new float[] { x, y });
 	}
 
-	/** The last letter was erased. */
-	void erase() {
-		if (touches.isEmpty()) return;
-		touches.remove(touches.size() - 1);
-		touched.setLength(touches.size());
+	/** Whether the key before was Backspace too. */
+	private boolean erasing;
+
+	/** The last letter was erased, by a finger that fell there near the edge of its key; null when it fell well. */
+	void erase(float[] at) {
+		boolean again = erasing;
+		erasing = true;
+		int n = touches.size() - 1;
+		// Erased twice, it was meant; and what stood after the letters that remain is gone.
+		if (again) slips.clear();
+		for (int i = slips.size() - 1; i >= 0; i--) if (slips.get(i).after > n) slips.remove(i);
+		if (n < 0) return;
+		if (at != null && n > 0 && !again) slips.add(new Slip(n, at, touched.substring(n)));
+		touches.remove(n);
+		touched.setLength(n);
+	}
+
+	/** Shift was tapped inside a word, near the edge of its key. */
+	void slip(float[] at) {
+		int n = touches.size();
+		if (n == 0) return;
+		boolean twice = !slips.isEmpty() && slips.get(slips.size() - 1).after == n;
+		// Tapped again at once, it was meant, or taken back.
+		if (twice) slips.remove(slips.size() - 1);
+		else slips.add(new Slip(n, at, ""));
 	}
 
 	/** The next letters begin another word. */
 	void lift() {
 		if (!touches.isEmpty()) earlier.put(touched.toString(), fell(touched.toString()));
 		touches.clear();
+		slips.clear();
+		erasing = false;
 		touched.setLength(0);
 	}
 
-	/** Where the fingers fell for a word, or null when it was not typed letter by letter on the keys. */
-	private float[] fell(String word) {
+	/** Where the fingers fell for a word, as far as it was typed letter by letter on the keys. */
+	private Fell fell(String word) {
 		int n = word.length(),
 			from = touched.length() - n;
-		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return null;
+		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return Fell.UNKNOWN;
 		float[] r = new float[2 * n];
 		for (int i = 0; i < n; i++) System.arraycopy(touches.get(from + i), 0, r, 2 * i, 2);
-		return r;
+		List<Slip> in = new ArrayList<Slip>();
+		for (Slip s : slips) if (s.after > from) in.add(new Slip(s.after - from, s.at, s.erased));
+		return new Fell(r, in);
+	}
+
+	/** A touch on Shift or Backspace that may have been for the letter beside. */
+	private static final class Slip {
+
+		final int after;
+		final float[] at;
+		final String erased;
+
+		Slip(int after, float[] at, String erased) {
+			this.after = after;
+			this.at = at;
+			this.erased = erased;
+		}
+	}
+
+	/** Where the fingers fell for a word: x then y for each letter, or null; and those that wrote no letter. */
+	private static final class Fell {
+
+		static final Fell UNKNOWN = new Fell(null, Collections.<Slip>emptyList());
+		final float[] places;
+		final List<Stray> strays = new ArrayList<Stray>();
+		private final List<Slip> slips;
+
+		Fell(float[] places, List<Slip> slips) {
+			this.places = places;
+			this.slips = slips;
+			for (Slip s : slips) strays.add(new Stray(s.after, s.at[0], s.at[1], s.erased));
+		}
+
+		/** The word without the capital that a Shift nobody meant gave inside it: « boJour » lacks its « n ». */
+		String meant(String word) {
+			String r = word;
+			for (Slip s : slips) {
+				if (!s.erased.isEmpty() || s.after >= word.length()) continue;
+				r = r.substring(0, s.after) + Hotstrings.lower(r.substring(s.after, s.after + 1)) + r.substring(s.after + 1);
+			}
+			return r;
+		}
 	}
 
 	// ----- What is learned -----

@@ -13,6 +13,8 @@ abstract class Tip implements Runnable {
 	String left;
 	/** Whether it changes what is selected, beside others that do: these are all offered, each shorter when room is missing. */
 	boolean change;
+	/** Whether it stands after the words, which leave it its room: the emoji of the word. */
+	boolean behind;
 	/** What a long press on it does; null when it does nothing. Such a suggestion is written when the finger leaves. */
 	Runnable held;
 

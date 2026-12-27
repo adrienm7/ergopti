@@ -290,7 +290,8 @@ function measure(api, mode, turn) {
 			return state && turn.turned(state.screen);
 		});
 		sleep(SETTLE_MS);
-		const before = look();
+		// Android 15 may give up its own show while the bar changes and the screen turns: it is asked again
+		const before = until('The keyboard once turned', shown);
 		row.text = type(before);
 		const jump = moved(before, look());
 		if (jump) problems.push(`the keys moved while typing: ${jump}`);
