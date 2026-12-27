@@ -685,6 +685,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_file_settings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_files.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_migration.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_readings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_choices.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_files.ahk"] := true
@@ -2389,6 +2390,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_file_settings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_files.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_migration.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_readings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_choices.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_decisions.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_files.ahk
