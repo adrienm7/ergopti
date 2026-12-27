@@ -18,7 +18,8 @@ const path = require('node:path');
 const Phone = require('./phone.cjs');
 const { TEST_APKS, bundletool } = require('./build-bundle.cjs');
 const libraries = require('./libraries.cjs');
-const { WANTED, placed, start, type } = require('./type-on-systems.cjs');
+const { placed } = require('./key-places.cjs');
+const { WANTED, start, type } = require('./type-on-systems.cjs');
 const { APP, OUT, adb, shell } = Phone;
 
 const SHOTS = path.join(OUT, 'from-bundle');

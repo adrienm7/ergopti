@@ -25,9 +25,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
-const { covered, emptyBelow, moved, withControls } = require(
-	path.join(TOOLS, 'type-on-systems.cjs')
-);
+const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
