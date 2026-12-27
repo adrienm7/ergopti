@@ -243,6 +243,26 @@ const MISTAKES = [
 ];
 
 /**
+ * Asks everything about one position of a sentence, a mistake put in its word or not.
+ * @param {object} what The draw, how to ask, the languages offered and the sentence.
+ * @param {(before: string, word: string) => void} learn Has the engines learn a word, now and then.
+ */
+function drawQuestions({ draw, ask, languages, sentence }, learn) {
+	const start = sentence.slice(0, 1 + draw(sentence.length));
+	ask('suggest', languages, start);
+	ask('next-letters', languages, start);
+	const word = start + /^[\p{L}'’]*/u.exec(sentence.slice(start.length))[0];
+	const at = word.length - 1 - draw(Math.min(4, word.length));
+	const typed = MISTAKES[draw(MISTAKES.length)](word, at, LETTERS[draw(LETTERS.length)]);
+	ask('correct', languages, typed);
+	const next = /\p{L}[\p{L}'’]*/u.exec(sentence.slice(word.length))?.[0];
+	if (next) ask('correct', languages, typed, '', next.toLowerCase());
+	ask('alternatives', languages, typed, ALTERNATIVES);
+	const last = /\p{L}+$/u.exec(typed)?.[0];
+	if (last && draw(4) === 0) learn(typed.slice(0, -last.length), last);
+}
+
+/**
  * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
  * alike far beyond the recorded cases, with words learned on the way.
  * @returns {{line: string, where: string}[]} The lines, in the form of replayLines.
@@ -256,9 +276,12 @@ function drawnLines() {
 	const [keyboard] = Object.keys(vectors.keyboards);
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
-	const ask = (kind, languages, before, count = '') => {
+	const ask = (kind, languages, before, count = '', next = '') => {
 		const fields = [kind, languages.join(','), all.join(','), keyboard, STRENGTHS[draw(3)], before];
-		out.push({ line: [...fields, '', count].join('\t'), where: `drawn ${kind} « ${before} »` });
+		out.push({
+			line: [...fields, '', count, next].join('\t'),
+			where: `drawn ${kind} « ${before} » ${next}`
+		});
 	};
 	for (const source of sources) {
 		const others = all.filter((language) => language !== source.language);
@@ -272,19 +295,9 @@ function drawnLines() {
 				.filter((line) => line && !line.startsWith('#'));
 			for (let i = 0; i < DRAWN; i++) {
 				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
-				const start = sentence.slice(0, 1 + draw(sentence.length));
-				ask('suggest', languages, start);
-				ask('next-letters', languages, start);
-				const word = start + /^[\p{L}'’]*/u.exec(sentence.slice(start.length))[0];
-				const at = word.length - 1 - draw(Math.min(4, word.length));
-				const typed = MISTAKES[draw(MISTAKES.length)](word, at, LETTERS[draw(LETTERS.length)]);
-				ask('correct', languages, typed);
-				ask('alternatives', languages, typed, ALTERNATIVES);
-				const last = /\p{L}+$/u.exec(typed)?.[0];
-				if (last && draw(4) === 0) {
-					const line = ['learn', source.language, typed.slice(0, -last.length), last].join('\t');
-					out.push({ line, where: 'drawn' });
-				}
+				drawQuestions({ draw, ask, languages, sentence }, (before, word) =>
+					out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
+				);
 			}
 		}
 	}
@@ -324,6 +337,38 @@ function replaySwift(lines, names, answers) {
 	const swift = run(program, [CATALOG, ...names], input).split('\n');
 	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
 	console.log(`word context: Java and Swift answer ${lines.length} lines alike.`);
+}
+
+/**
+ * Holds the quality on each held-out text to its recorded floors.
+ * @param {string[]} jvm What starts a compiled class.
+ */
+async function checkQuality(jvm) {
+	const texts = sources.flatMap((source) => [
+		{ source, held: source.held_out, floor: source.language },
+		...(source.spoken ? [{ source, held: source.spoken, floor: `${source.language}_spoken` }] : [])
+	]);
+	const measures = await Promise.all(
+		texts.map(({ source, held }) =>
+			start('java', [
+				...jvm,
+				'ergopti.dictionary.Measure',
+				CATALOG,
+				source.language,
+				path.basename(path.dirname(source.context.path)),
+				expand(held.path)
+			])
+		)
+	);
+	texts.forEach(({ floor: name }, i) => {
+		const measured = figures(measures[i]);
+		for (const [figure, floor] of Object.entries(floors[name].at_least)) {
+			assert.ok(measured[figure] >= floor, `${name}: ${figure} ${measured[figure]} < ${floor}`);
+		}
+		for (const [figure, limit] of Object.entries(floors[name].at_most)) {
+			assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
+		}
+	});
 }
 
 /** Compiles the engine and checks the cases and the quality. */
@@ -376,33 +421,7 @@ async function main() {
 
 		checkLearned(jvm);
 
-		const texts = sources.flatMap((source) => [
-			{ source, held: source.held_out, floor: source.language },
-			...(source.spoken
-				? [{ source, held: source.spoken, floor: `${source.language}_spoken` }]
-				: [])
-		]);
-		const measures = await Promise.all(
-			texts.map(({ source, held }) =>
-				start('java', [
-					...jvm,
-					'ergopti.dictionary.Measure',
-					CATALOG,
-					source.language,
-					path.basename(path.dirname(source.context.path)),
-					expand(held.path)
-				])
-			)
-		);
-		texts.forEach(({ floor: name }, i) => {
-			const measured = figures(measures[i]);
-			for (const [figure, floor] of Object.entries(floors[name].at_least)) {
-				assert.ok(measured[figure] >= floor, `${name}: ${figure} ${measured[figure]} < ${floor}`);
-			}
-			for (const [figure, limit] of Object.entries(floors[name].at_most)) {
-				assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
-			}
-		});
+		await checkQuality(jvm);
 		console.log(
 			`word context: data, ${recorded.length} replayed lines and quality are as recorded.`
 		);

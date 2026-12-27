@@ -125,7 +125,9 @@ public final class ReplayContextCases {
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct")) {
-					WordEngine.Correction made = engine.correct(context, strength, touches(f));
+					// The word after it, once it is known.
+					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
+					WordEngine.Correction made = engine.correct(context, next, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
