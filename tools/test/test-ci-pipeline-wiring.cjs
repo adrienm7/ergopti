@@ -580,6 +580,7 @@ const ANDROID_STEP_CONDITIONS = [
 		['Keep the coverage report and the pictures of the screens', 'always()'],
 		['Sign the APK of the release', "inputs.release == 'true'"],
 		['Upload the APK as a release asset', "inputs.release == 'true'"],
+		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
 		[
 			'Say that the release goes on without the APK',
 			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
