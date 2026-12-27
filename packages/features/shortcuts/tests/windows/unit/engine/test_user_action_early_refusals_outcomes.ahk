@@ -20,12 +20,11 @@ _R3RefusalUndecoded() {
 Test("user action values: a value that is not text is never decoded (user-action-values)", _R3RefusalUndecoded)
 
 _R3RefusalLongLine() {
-	static LENGTH := 120000, KEPT := 200, BUDGET_MS := 2000
+	; Cutting costs a few measures of the whole line; once per character removed costs thousands.
+	static LENGTH := 120000, KEPT := 200, MAX_RATIO := 50, ROUNDS := 3
 	Long := StrReplace(Format("{:" . LENGTH . "}", ""), " ", "x")
-	Started := A_TickCount
-	Cut := UserActionFirstLine(Long, KEPT)
-	Elapsed := A_TickCount - Started
-	AssertEqual(SubStr(Long, 1, KEPT) . "…", Cut)
-	AssertTrue(Elapsed < BUDGET_MS, "a long line is cut at once, took " . Elapsed . " ms")
+	AssertEqual(SubStr(Long, 1, KEPT) . "…", UserActionFirstLine(Long, KEPT))
+	Ratio := TestCostRatio(() => UserActionFirstLine(Long, KEPT), () => UserActionFirstLine(Long, LENGTH), ROUNDS)
+	AssertTrue(Ratio < MAX_RATIO, "a long line is cut at once, cost ratio " . Ratio)
 }
 Test("user action values: a very long error line is cut at once (user-action-values)", _R3RefusalLongLine)
