@@ -131,6 +131,41 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Descriptor := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object describes a key; every number means « none »"
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "static Keys := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any number is replaced by the registry at the first call"
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Action := (Payload is Map) ? Payload.Get(\"action\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Ref := (Payload is Map) ? Payload.Get(\"ref\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Scan := RegExMatch(Sc, \"^SC0([0-9A-F]{2})$\", &Found) ? String(Integer(\"0x\" . Found[1])) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+		},
+		{
 			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
 			"source": "CapsWordActivationToggle(Ports := \"\") {",
 			"original": "\"\"",
@@ -157,6 +192,34 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the argument is only asked whether it is a Map of replacements: any string, empty or not, means no replacement"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "Shortcut(Slot, Action, On, Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default is only ever called for a physical slot, where every number fails alike"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "if !(Opts is Map) || !IsObject(Opts.Get(\"label\", 0)) || !IsObject(Opts.Get(\"hold_label\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number is no more a function than another"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "Add(Row, Action, On, Ref := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a reference; any text means « none »"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "AddHold(Row, Hold, On, Ref := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only a Map is a reference; any text means « none »"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/altgr_criteria.ahk",
@@ -192,6 +255,918 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !TapHoldSyntheticKeyDown(\"LCtrl\", Companion)",
+			"original": "!",
+			"replacement": "",
+			"reason": "every path below this line answers true as well",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !Ok",
+			"original": "!Ok",
+			"replacement": "(true)",
+			"reason": "the kind of a failure is read only when the release failed",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
+			"original": "!TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
+			"replacement": "(false)",
+			"reason": "an owner of before a pause has nothing to hand back, and the same question is asked again before LCtrl is pressed: tried with a pause between the two",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if _TapCopyCheckRetire(Pending) && _TapCopyGenerationCurrent(Generation)",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "} else if (FailureKind == \"down transaction\") {",
+			"original": "(FailureKind == \"down transaction\")",
+			"replacement": "(true)",
+			"reason": "there are three kinds of failure, and the two others were just excluded",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "BackSpaceLogic(ExpectedEpoch := unset, IsDownFn := 0, UserLCtrlFn := 0, PressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Context := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the check only asks whether the proof is an object",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "KeyDownFn := 0, KeyUpFn := 0, CancelTapFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PhysicalModifierPassthrough := false, IsSuspendedFn := 0, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldPriorKeyIsSelf(KeyId, PriorKey := unset, KeyNameFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldReleaseUnlessOwned(Name, ReleaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldRetractOwnedModifier(KeyId, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldShutdownReleaseGate(ReleaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldSyntheticKeyDown(Key, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldSyntheticKeyUp(Key, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldUserLCtrlHeld(KeyIsDownFn := 0, RealPressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "WaitReleaseFn := 0, KeyIsDownFn := 0, TickNowFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"down_at\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"last_sc\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"last_seen\", 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"last_vk\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "_TH_ReleaseAltGrLCtrl(KeyId, ExpectedParent := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "_TH_TakeRetractedOwner(KeyId, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "_TapHoldReleaseOwnedModifier(ModKey, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the caller only asks whether the proof is an object",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "the caller only asks whether the proof is an object",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if (GuardMs < 250)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "at exactly 250 the assignment writes 250 again",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if (LimitMs < 250)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "at exactly 250 the assignment writes 250 again",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "CancelReason := \"\"",
+			"original": "CancelReason := \"\"",
+			"replacement": "",
+			"reason": "it is read only after the same conditions that ask for the reason, so it always has the answer by then",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKey := \"\"",
+			"original": "FailureKey := \"\"",
+			"replacement": "",
+			"reason": "it is read only for an owed release, which names its key first",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKind := \"\"",
+			"original": "FailureKind := \"\"",
+			"replacement": "",
+			"reason": "it is read only for a failure, and every failure names its kind first",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "MaskSent := true",
+			"original": "MaskSent := true",
+			"replacement": "",
+			"reason": "the mask gives its answer before it is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if Ok {",
+			"original": "Ok",
+			"replacement": "(true)",
+			"reason": "after a release that failed, these lines only read the keyboard: nothing they keep is used",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Pending[\"baseline\"] := Counter",
+			"original": "Pending[\"baseline\"] := Counter",
+			"replacement": "",
+			"reason": "the counter equals the baseline here: any other value returned earlier",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "ReleaseProved := false",
+			"original": "ReleaseProved := false",
+			"replacement": "",
+			"reason": "the finally block below gives the verdict on every path before it is read, and the first line already gave this one",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if Transition.AttemptedKey != \"\"",
+			"original": "Transition.AttemptedKey != \"\"",
+			"replacement": "(true)",
+			"reason": "a name that is not one of the keys asked for is left out of the recovery below: tried with a sender that names nothing",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "CancelReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only after the same conditions that ask for the reason, so it always has the answer by then",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only for an owed release, which names its key first",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKind := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only for a failure, and every failure names its kind first",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldTrackActivityCancel(ExceptKeyId := \"\", Reason := \"other input\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the tracker only holds ids of the catalogue, so no key is left out by an empty id nor by this one",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Transition := { AttemptedKey: \"\", DeferRollback: true }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is compared with the name of the key lifted, which neither value is",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Transition := { RollbackFailedKeys: [], SentKeys: [], AttemptedKey: \"\", DeferRollback: true }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a name that is not one of the keys asked for is left out of the recovery below: tried with a sender that names nothing",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"cancel_reason\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if (ActionId == \"\" or ActionId == KeyId or TAP_HOLD_TYPING_TAP_ACTIONS.Has(ActionId))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no action has an empty id, so the catalogue refuses it just below with the same answer: tried",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if (Prior == \"\" || Prior != GetKeyName(\"SC01D\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty last key is not the name of LCtrl either, so the second half of the condition returns as well: tried with an empty history",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if (keyId == \"\" || !_TH_TapHoldTrackState.Has(keyId))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the tracker never holds a record under an empty id, so the second half of the condition returns as well: tried with a letter",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if Transition.AttemptedKey != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a name that is not one of the keys asked for is left out of the recovery below: tried with a sender that names nothing",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Pending[\"baseline\"] := Counter",
+			"original": "\"baseline\"",
+			"replacement": "\"\"",
+			"reason": "the counter equals the baseline here: any other value returned earlier",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if _TapCopyGenerationCurrent(Generation)",
+			"original": "_TapCopyGenerationCurrent(Generation)",
+			"replacement": "(true)",
+			"reason": "the check is started with the generation it belongs to, and refuses another one itself: tried with a copy superseded while it is sent",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "activeList := \"\"",
+			"original": "activeList := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to an unset local as to an empty string, measured on 2.0.26",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "ReleaseProved := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the finally block below gives the verdict on every path before it is read, and the first line already gave this one",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"altgr_fake\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"canceled_by_activity\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "\"canceled_by_scroll\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a record that was just made has no key down, so every one of these fields is written again before anything reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "state := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the state is only read once it is a Map, which neither value is",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "wasAlreadyDown := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the variable takes the state of the key a few lines below, before it is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Admitted[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "MaskSent := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the mask gives its answer before it is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Recovered[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "UnnamedReported[KeyId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "UserOwned[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "wasAlreadyDown := false",
+			"original": "wasAlreadyDown := false",
+			"replacement": "",
+			"reason": "the variable takes the state of the key a few lines below, before it is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "an owner of before a pause has nothing to hand back, and the same question is asked again before LCtrl is pressed: tried with a pause between the two",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 10
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 11
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 12
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 13
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 14
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 15
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 16
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 17
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 18
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 19
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !Ok",
+			"original": "!Ok",
+			"replacement": "(true)",
+			"reason": "the kind of a failure is read only when the release failed",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TH_SyntheticHeldKeys.Has(Name) {",
+			"original": "!_TH_SyntheticHeldKeys.Has(Name)",
+			"replacement": "(true)",
+			"reason": "the condition inside asks the same before anything is released; only a reading of the keyboard comes first",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckCurrent(Pending)",
+			"original": "!_TapCopyCheckCurrent(Pending)",
+			"replacement": "(false)",
+			"reason": "the two checks follow each other with no call that can replace the record between them, and ending a record that is no longer the one under way does nothing: tried with a copy superseded while the focus is read",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if _TapCopyCheckRetire(Pending) && _TapCopyGenerationCurrent(Generation)",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "BackSpaceLogic(ExpectedEpoch := unset, IsDownFn := 0, UserLCtrlFn := 0, PressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "KeyDownFn := 0, KeyUpFn := 0, CancelTapFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PhysicalModifierPassthrough := false, IsSuspendedFn := 0, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "TapHoldUserLCtrlHeld(KeyIsDownFn := 0, RealPressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "WaitReleaseFn := 0, KeyIsDownFn := 0, TickNowFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the caller only asks whether the proof is an object",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "the caller only asks whether the proof is an object",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if A_IsSuspended",
+			"original": "A_IsSuspended",
+			"replacement": "(true)",
+			"reason": "with no pause the check is no longer the one under way, and only that one can be ended",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKind := \"\"",
+			"original": "FailureKind := \"\"",
+			"replacement": "",
+			"reason": "it is read only for a failure, and every failure names its kind first",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if Ok {",
+			"original": "Ok",
+			"replacement": "(true)",
+			"reason": "the list is only told in the log of a press that went through",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "ReleaseProved := false",
+			"original": "ReleaseProved := false",
+			"replacement": "",
+			"reason": "the finally block below gives the verdict on every path before it is read, and the first line already gave this one",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "FailureKind := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only for a failure, and every failure names its kind first",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if _TH_SyntheticHeldKeys.Has(Name)",
+			"original": "_TH_SyntheticHeldKeys.Has(Name)",
+			"replacement": "(false)",
+			"reason": "the same question is asked again before the release, with only readings of the keyboard between the two: tried with a sibling that takes the key",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if _TapCopyGenerationCurrent(Generation)",
+			"original": "_TapCopyGenerationCurrent(Generation)",
+			"replacement": "(true)",
+			"reason": "nothing is called between the claim of the generation and this line, so it is still current",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PressesAltGr := false, LCtrlBefore := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "it is read only when AltGr is one of the keys pressed, which takes the state of LCtrl first",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 20
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 21
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckCurrent(Pending)",
+			"original": "!_TapCopyCheckCurrent(Pending)",
+			"replacement": "(false)",
+			"reason": "the two checks follow each other with no call that can replace the record between them, and ending a record that is no longer the one under way does nothing: tried with a copy superseded while the focus is read",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "BackSpaceLogic(ExpectedEpoch := unset, IsDownFn := 0, UserLCtrlFn := 0, PressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "KeyDownFn := 0, KeyUpFn := 0, CancelTapFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "WaitReleaseFn := 0, KeyIsDownFn := 0, TickNowFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "if !_TapCopyCheckCurrent(Pending)",
+			"original": "!_TapCopyCheckCurrent(Pending)",
+			"replacement": "(false)",
+			"reason": "nothing is called since the same check a few lines above",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 8
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 9
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
@@ -264,7 +1239,7 @@
 			"source": "Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried by reading A_IsCritical during the press"
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried on the press of Space, whose thread stays uninterruptible under the mutant"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
@@ -282,24 +1257,34 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
-			"source": "_TH_TabAltOwner := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the only reader of the receipt asks whether it is an object, and 1 is no more one than 0 is"
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried on the press of Space, whose thread stays uninterruptible under the mutant",
+			"occurrence": 1
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"reason": "an AutoHotkey thread that interrupts this one ends before it goes on, and every press clears its own receipt as it ends: the receipt found here is this press's or already 0; the value restored is the one the press started with"
+			"reason": "an AutoHotkey thread that interrupts this one ends before it goes on, and every press clears its own receipt as it ends: the receipt found here is this press's or already 0; the value restored is the one the press started with",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried by reading A_IsCritical during the press"
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried on the press of Space, whose thread stays uninterruptible under the mutant",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
+			"source": "_TH_TabAltOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only reader of the receipt asks whether it is an object, and 1 is no more one than 0 is"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
@@ -419,9 +1404,9 @@
 		{
 			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer.ahk",
 			"source": "if !TapHoldReleasePhysicalKey(\"LAlt\")",
-			"original": "!TapHoldReleasePhysicalKey(\"LAlt\")",
-			"replacement": "(true)",
-			"reason": "the hotkey ends after this line whatever the verdict: only the release itself, which a test asserts, can be seen (kept: this replacement removes it)"
+			"original": "!",
+			"replacement": "",
+			"reason": "the hotkey ends after this line whatever the verdict: only the release itself, which a test asserts, can be seen"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
@@ -630,6 +1615,29 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the id and the time are set and cleared together, and an empty tap id is refused, so a counter whose id matches always has a time"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/one_shot_shift.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried on the press of Space, whose thread stays uninterruptible under the mutant",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/one_shot_shift.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried on the press of Space, whose thread stays uninterruptible under the mutant",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/one_shot_shift.ahk",
+			"source": "Custom := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every reader asks whether it is an object before using it, and 1 is no more one than 0 is"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/script_altgr_hotkeys.ahk",
@@ -894,6 +1902,73 @@
 			"reason": "GetKeyVK answers 0 for an empty name, and the next line gives up on it with the same answer; it does so for the name « mutated » too"
 		},
 		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "if (Text = \"\" || Trim(Text) = \"\" || Ord(Text) < 0x20 || (Ord(Text) >= 0x7F && Ord(Text) <= 0x9F))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the trimmed text tested next is empty too",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "Action := TapKeyAssignments.Get(Id, \"none\")",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "an empty action is no more in the catalogue than « none » runs, so the key stays unassigned either way",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "Action := TapKeyAssignments.Get(Id, \"none\")",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "an empty action is no more in the catalogue than « none » runs, so the key stays unassigned either way",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "Action := TapKeyAssignments.Get(Id, \"none\")",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "an empty action is no more in the catalogue than « none » runs, so the key stays unassigned either way",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "SetTapKeyAction(Id, ActionName, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any default that cannot be called selects the built-in step"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "TapKeyCharacter(Id, Probe := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object replaces the real calls; any text selects them"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "TapKeyDisplayName(Id, Probe := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object replaces the real calls; any text selects them"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "TapKeyFire(Id, WaitFn := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "any default that cannot be called selects the built-in step"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
+			"source": "TapKeyRows(Probe := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object replaces the real calls; any text selects them"
+		},
+		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_pair.ahk",
 			"source": "At := InStr(Wanted, WRAP_PAIR_SEPARATOR, true)",
 			"original": "true",
@@ -908,11 +1983,677 @@
 			"reason": "the separator « | » has no other letter case, so a search that ignores case finds the same positions"
 		},
 		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_StateEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only a change of the counter is compared, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Replaced := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Written := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if !(LeftChar is String) || !(RightChar is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "WrapSymbols_IsSingleSymbol, asked of both sides in the same condition, refuses whatever is not text",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if !(_WS_Disabled is Map) || !(_WS_Custom is Array) {",
+			"original": "!(_WS_Disabled is Map) || !(_WS_Custom is Array)",
+			"replacement": "(false)",
+			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "End := NextLine ? NextLine + 1 : Length + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "past the end of the text, one position further copies the same characters and ends the same loop",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_StateEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only a change of the counter is compared, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "try LoggerError(\"WrapSymbols\", \"Refusing to save malformed live wrap-symbol state.\")",
+			"original": "LoggerError(\"WrapSymbols\", \"Refusing to save malformed live wrap-symbol state.\")",
+			"replacement": "",
+			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "the pair of statements it guards calls nothing, and the finally restores the level read by the earlier claim of the same function",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_BUILTIN_GROUPS := []",
+			"original": "_WS_BUILTIN_GROUPS := []",
+			"replacement": "",
+			"reason": "a group, a default or a code point is recorded only with a pair, and this branch runs when no pair was: the three are still empty",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_SHOW_CODEPOINT := Map()",
+			"original": "_WS_SHOW_CODEPOINT := Map()",
+			"replacement": "",
+			"reason": "a group, a default or a code point is recorded only with a pair, and this branch runs when no pair was: the three are still empty",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if !(_WS_Disabled is Map) || !(_WS_Custom is Array) {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if !(LeftChar is String) || !(RightChar is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "WrapSymbols_IsSingleSymbol, asked of both sides in the same condition, refuses whatever is not text",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "StartEpoch := unset, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0, BeforeNativeFn := 0, ExpectedSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a receipt is recognized as an object; every number means « no receipt »",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
+			"occurrence": 56
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if (Content != \"\") {",
+			"original": "(Content != \"\")",
+			"replacement": "(true)",
+			"reason": "an empty text does not parse, and the try around the parser leaves the same empty root"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "try LocalSequence := ++WriteSequence",
+			"original": "++",
+			"replacement": "--",
+			"reason": "the sequence only has to give each staging file its own name"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "ActiveCandidate := unset, OwnerToken := 0, BoundPath := unset,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an owner is recognized as an object; every number means « no owner »"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_CleanupStage(StagePath, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any default that cannot be called selects the built-in step, 1 as well as 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "global _WS_StateEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a change of the counter is compared, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if (Status != \"ok\" && Status != \"absent\") || !(Source.Get(\"content\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing content is refused because it is no text, whichever number stands for it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "return ConfigReportPersistenceFailure(\"wrap-symbol publication\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any default that cannot be called selects the built-in step, 1 as well as 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "static WriteSequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the sequence only has to give each staging file its own name"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Authorized := (Authorized is Integer) && Authorized == 1",
+			"original": "Authorized := (Authorized is Integer) && Authorized == 1",
+			"replacement": "",
+			"reason": "the call above answers false or 1 only, which this line leaves as they are"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "BuildStatus := false",
+			"original": "BuildStatus := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Deleted := false",
+			"original": "Deleted := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if FileExist(FilePath) {",
+			"original": "FileExist(FilePath)",
+			"replacement": "(true)",
+			"reason": "reading a missing file fails inside the try that follows, which leaves the same empty content"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Published := (Published is Integer) && Published == 1",
+			"original": "Published := (Published is Integer) && Published == 1",
+			"replacement": "",
+			"reason": "the call above answers false or 1 only, which this line leaves as they are"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Sample := \"\"",
+			"original": "Sample := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey starts a concatenation on an unset local variable from the empty text, and a sample has at least one symbol here"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that is no list, no JSON object and no catalogue is refused exactly as the empty one, down to the same fallback"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Groups := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that is no list, no JSON object and no catalogue is refused exactly as the empty one, down to the same fallback"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Root := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that is no list, no JSON object and no catalogue is refused exactly as the empty one, down to the same fallback"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Status := Source.Get(\"status\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing status is refused under any name but « ok » and « absent »"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "if (Content != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text does not parse, and the try around the parser leaves the same empty root"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "return Text is String && Text != \"\" && NativeTextIsWellFormedUtf16(StrPtr(Text), StrLen(Text))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the empty text has no caret step, so the count of one that closes the condition refuses it too"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_DEFAULT_OFF := Map()",
+			"original": "_WS_DEFAULT_OFF := Map()",
+			"replacement": "",
+			"reason": "a group, a default or a code point is recorded only with a pair, and this branch runs when no pair was: the three are still empty"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Authorized := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "BuildStatus := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Deleted := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "NextLine := InStr(Content, \"`n\", true, Position)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a line feed has no letter case"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_DEFAULT_OFF[P[\"left\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the symbol in the map is read, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "_WS_SHOW_CODEPOINT[P[\"left\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the symbol in the map is read, never its value"
+		},
+		{
 			"file": "{keyboard.package}/src/windows/shared/layers/script_chord_hint.ahk",
 			"source": "if Assignments.Get(Slot, \"none\") == Action",
 			"original": "\"none\"",
 			"replacement": "\"\"",
 			"reason": "the function has already refused both \"none\" and an empty action, so neither default can equal the action asked for"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "global CAPSWORD_IGNORED_VKS := Map(0xE7, true, 0xE8, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if Type(Text) != \"String\" || Text == \"\" || !_CapsWordAutoOffActive(Generation)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "a value that is no text, or an empty one, holds no delimiter either: the shared rule below answers false for both",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "global CAPSWORD_IGNORED_VKS := Map(0xE7, true, 0xE8, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if !(Delay is Number)",
+			"original": "!(Delay is Number)",
+			"replacement": "(false)",
+			"reason": "the shared compiler below runs the same validation and refuses the same delay with the same reason"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Shift and AltGr never make a shortcut of a key, so whether AltGr is in this list changes no answer: tried with and without the AltGr prefix"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Key := \"\", KeyVk := 0, Mods := [], Position := 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only once a key was found, which replaces it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Outcome := {candidate: 0}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only after a save, whose builder has replaced it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "_CapsWordAutoOffReadIdle(Cache, Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number is a snapshot"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "_CapsWordAutoOffReadSwitches(Cache, Section, Kinds, Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number is a snapshot"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Shift and AltGr never make a shortcut of a key, so whether AltGr is in this list changes no answer: tried with and without the AltGr prefix"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if Milliseconds is Number {",
+			"original": "Milliseconds is Number",
+			"replacement": "(true)",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
+			"original": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
+			"replacement": "",
+			"reason": "Shift and AltGr never make a shortcut of a key, so whether AltGr is in this list changes no answer: tried with and without the AltGr prefix"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if Policy is Map",
+			"original": "Policy is Map",
+			"replacement": "(false)",
+			"reason": "the shared compiler has just stored the same product rounded the same way, and its validation refuses any positive delay that would round to 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Policy[\"idle_ms\"] := Delay",
+			"original": "Policy[\"idle_ms\"] := Delay",
+			"replacement": "",
+			"reason": "the shared compiler has just stored the same product rounded the same way, and its validation refuses any positive delay that would round to 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Reason := \"invalid_idle_timeout\"",
+			"original": "Reason := \"invalid_idle_timeout\"",
+			"replacement": "",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
+			"original": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
+			"replacement": "",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
+			"original": "\"CapsWord auto-off\"",
+			"replacement": "\"\"",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Delay := _CapsWordAutoOffNativeIdleMs(Values.Get(ConfigLeaf.IDLE_TIMEOUT_SECONDS, \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing delay is refused as any text is: tried without the key and with a word"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Shift and AltGr never make a shortcut of a key, so whether AltGr is in this list changes no answer: tried with and without the AltGr prefix"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Position := Motion ? _CapsWordAutoOffPointerPosition() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without the motion kind the position is never read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "_CapsWordAutoOffCompileNativePolicy(Values, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the shared validation empties the reason first, before anything reads this default"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "_CapsWordAutoOffNativeIdleMs(Seconds, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the shared validation empties the reason first, before anything reads this default"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if Type(Text) != \"String\" || Text == \"\" || !_CapsWordAutoOffActive(Generation)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text holds no delimiter, and neither does this word: both are left alone either way"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Policy[\"idle_ms\"] := Delay",
+			"original": "\"idle_ms\"",
+			"replacement": "\"\"",
+			"reason": "the shared compiler has just stored the same product rounded the same way, and its validation refuses any positive delay that would round to 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Reason := \"invalid_idle_timeout\"",
+			"original": "\"invalid_idle_timeout\"",
+			"replacement": "\"\"",
+			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key in the map is asked, never its value"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",

@@ -6,42 +6,51 @@ Keys, combinations, layers, Caps Word, wrapping symbols. Branch `mutation/keyboa
 
 ## Progress
 
-Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alone or with the older tests that reach them (`--quick --mutant-budget=60`); « open » counts survived, unreached and not judged mutants, among them the 118 proposed as equivalents and not yet in the configuration. A file missing here has no new measure. The table below this section is the first measure, before these tests.
+Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alone or with the older tests that reach them (`--quick --mutant-budget=60`); « open » counts survived, unreached and not judged mutants, among them the 343 proposed as equivalents and not yet in the configuration. A file missing here has no new measure. The table below this section is the first measure, before these tests.
 
 | File                                         | Killed | Open |
 | -------------------------------------------- | -----: | ---: |
+| `keyboard/ui/keyboard_map_window.ahk`        |    290 |    8 |
 | `adapters/home_row_keys.ahk`                 |     22 |    0 |
+| `adapters/tap_dance_keys.ahk`                |     33 |    0 |
 | `engine/capsword_state.ahk`                  |     65 |    4 |
+| `engine/keyboard_map.ahk`                    |    284 |    5 |
 | `engine/keys/altgr.ahk`                      |     31 |    0 |
 | `engine/keys/altgr_criteria.ahk`             |     51 |    1 |
 | `engine/keys/altgr_family.ahk`               |    217 |    4 |
 | `engine/keys/backspace.ahk`                  |     36 |    0 |
 | `engine/keys/capslock.ahk`                   |     73 |    2 |
 | `engine/keys/combination_keys.ahk`           |      4 |    0 |
+| `engine/keys/constants.ahk`                  |   2240 |  119 |
 | `engine/keys/context_menu.ahk`               |     33 |    0 |
 | `engine/keys/copilot/copilot.ahk`            |     41 |    0 |
-| `engine/keys/copilot/copilot_chord.ahk`      |     99 |    7 |
+| `engine/keys/copilot/copilot_chord.ahk`      |    100 |    6 |
 | `engine/keys/delete.ahk`                     |     36 |    0 |
 | `engine/keys/enter.ahk`                      |     42 |    0 |
 | `engine/keys/escape.ahk`                     |     36 |    0 |
 | `engine/keys/lalt.ahk`                       |    201 |    0 |
+| `engine/keys/lshift_lctrl.ahk`               |    136 |    0 |
 | `engine/keys/rctrl.ahk`                      |    176 |    0 |
 | `engine/keys/rshift.ahk`                     |     49 |    0 |
-| `engine/keys/space.ahk`                      |    104 |    7 |
+| `engine/keys/space.ahk`                      |    105 |    6 |
 | `engine/keys/tab.ahk`                        |    119 |    5 |
 | `engine/keys/win.ahk`                        |     30 |    0 |
-| `engine/layers/chord.ahk`                    |    199 |   13 |
+| `engine/layers/chord.ahk`                    |    192 |    5 |
 | `engine/layers/loader.ahk`                   |   1100 |   10 |
-| `engine/layers/nav_layer_helpers.ahk`        |    263 |   31 |
+| `engine/layers/nav_layer.ahk`                |      6 |    1 |
+| `engine/layers/nav_layer_helpers.ahk`        |    277 |   17 |
 | `engine/layers/nav_layer_save.ahk`           |    210 |    1 |
 | `engine/layers/nav_layer_table.ahk`          |    318 |    4 |
-| `engine/layers/sticky_modifiers.ahk`         |    129 |    5 |
+| `engine/layers/sticky_modifiers.ahk`         |    130 |    4 |
 | `engine/multi_tap.ahk`                       |    100 |    1 |
+| `engine/one_shot_shift.ahk`                  |    169 |    3 |
 | `engine/script_altgr_hotkeys.ahk`            |     51 |    1 |
 | `engine/slot_roles.ahk`                      |    145 |    3 |
 | `engine/star_slot.ahk`                       |   1037 |   19 |
 | `engine/suppressive_inputhook_ownership.ahk` |    430 |   25 |
+| `engine/tap_keys.ahk`                        |    211 |   10 |
 | `engine/wrap_pair.ahk`                       |     76 |    2 |
+| `engine/wrap_symbols_config.ahk`             |   1251 |   64 |
 | `shared/layers/script_chord_hint.ahk`        |     30 |    1 |
 | `shortcuts/capsword.ahk`                     |      3 |    0 |
 | `shortcuts/capsword_touch.ahk`               |     86 |    9 |
