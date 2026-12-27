@@ -153,18 +153,15 @@ test('a tree with folders nobody may open is removed', { skip: posix }, () => {
 
 test('the twins of a file share its name and its bytes', () => {
 	const file = 'package.json';
-	const lock = 'package-lock.json';
-	assert.deepEqual(twins(file, [file, lock]), [file]);
-	const other = fs
-		.readdirSync(path.join(ROOT, 'apps'), { recursive: true })
-		.map((name) => `apps/${name.split(path.sep).join('/')}`)
-		.find(
-			(name) =>
-				name.endsWith('/package.json') &&
-				!name.includes('node_modules') &&
-				!fs.readFileSync(path.join(ROOT, name)).equals(fs.readFileSync(path.join(ROOT, file)))
-		);
-	if (other) assert.deepEqual(twins(file, [other]), [file]);
+	const folder = `${TOOLS}/mutation-namesake-${process.pid}`;
+	const namesake = `${folder}/${file}`;
+	try {
+		fs.mkdirSync(path.join(ROOT, folder), { recursive: true });
+		fs.writeFileSync(path.join(ROOT, namesake), '{}');
+		assert.deepEqual(twins(file, [file, 'package-lock.json', namesake]), [file]);
+	} finally {
+		fs.rmSync(path.join(ROOT, folder), { recursive: true, force: true });
+	}
 });
 
 test('a source and its mount are twins, the source first', () => {
