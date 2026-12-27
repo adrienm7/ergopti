@@ -937,6 +937,12 @@ function M.migrate_file(path)
 			path, tostring(plan.detail or plan.outcome))
 		return "failed", tostring(plan.detail or plan.outcome)
 	end
+	local missed = Migration.missed_delete(TomlCodec.decode(plan.candidate), operations)
+	if missed then
+		Logger.error(LOG, "'%s' cannot be edited in place ('%s' is not under a table of its own) — left untouched and never written.",
+			path, missed)
+		return "failed", "'" .. missed .. "' is not under a table of its own"
+	end
 	local backup = back_up(path, text)
 	if not backup then
 		Logger.error(LOG, "'%s' could not be backed up — not migrated.", path)

@@ -60,6 +60,21 @@ function M.file_operations(document, shapes, retired)
 	return Migrate.file_operations(document, M.registry(), retired, function(value) return Shapes.is_table(value, shapes) end)
 end
 
+--- The first setting a migration had to delete and the line editor left. It
+--- edits `[table]` sections alone: a key spelled as an inline table keeps its
+--- retired delay, and the stamp would then make it the user's own.
+--- @param edited table The decoded candidate.
+--- @param operations table What M.file_operations() asked for.
+--- @return string|nil path Dotted path of the setting, nil when none is left.
+function M.missed_delete(edited, operations)
+	for _, op in ipairs(operations) do
+		local node = op.op == "delete" and op.section ~= M.META_SECTION and edited or nil
+		for segment in op.section:gmatch("[^%.]+") do node = type(node) == "table" and node[segment] or nil end
+		if type(node) == "table" and node[op.key] ~= nil then return op.section .. "." .. op.key end
+	end
+	return nil
+end
+
 --- Test seam: forgets the cached registry.
 function M._reset_for_test()
 	_registry = nil
