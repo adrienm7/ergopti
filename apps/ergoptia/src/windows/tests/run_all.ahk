@@ -609,6 +609,8 @@ InstallSendNoOps()
 #Include unit/settings/ui/paths_editor/test_paths_editor_save.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_teardown.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_retention.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_opening.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_outcomes.ahk
 #Include unit/settings/engine/scope/test_scope_state_patches.ahk
 #Include unit/settings/engine/scope/test_scope_commit_live.ahk
 #Include unit/settings/engine/scope/test_scope_receipts.ahk
@@ -2429,6 +2431,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/test_storage_envelopes_and_private_store.ahk
 #Include unit/core/i18n/test_locale_loading_rules.ahk
 #Include unit/core/i18n/test_locale_selection_rules.ahk
+#Include unit/core/i18n/test_flag_icon_size.ahk
 #Include unit/core/i18n/test_locale_boundary_rules.ahk
 #Include unit/core/i18n/test_locale_state_rules.ahk
 #Include unit/core/lifecycle/engine/reload/test_deferral_limits.ahk
