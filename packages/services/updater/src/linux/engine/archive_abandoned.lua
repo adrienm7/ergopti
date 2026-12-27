@@ -14,8 +14,8 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local LOG = "updater.engine.archive_abandoned"
 
-M.MARK = ".ergopti-abandoned"
-local FOLDER_PREFIX = "^%.ergopti%-transfer%-"
+local NAMES = require("core.text.engine.identifiers").linux_archive
+M.MARK = "." .. NAMES.abandoned_mark
 local FOLDER_HEX_CHARS = 32
 
 --- The temporary folder the private transfer folders are created in.
@@ -28,8 +28,9 @@ local function plain_name(name)
 end
 
 local function private_folder_name(name)
-	local hex = name:match(FOLDER_PREFIX .. "(%x+)$")
-	return hex ~= nil and #hex == FOLDER_HEX_CHARS
+	local prefix = "." .. NAMES.folder_prefix
+	local hex = name:sub(#prefix + 1)
+	return name:sub(1, #prefix) == prefix and #hex == FOLDER_HEX_CHARS and hex:find("^%x+$") ~= nil
 end
 
 --- Marks the folder of an abandoned archive.
