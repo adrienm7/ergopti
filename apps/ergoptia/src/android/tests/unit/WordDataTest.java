@@ -142,6 +142,15 @@ public class WordDataTest {
 			{ "tu ne mange", "pas", "manges" },
 			{ "tu mange", "quoi", "manges" },
 			{ "suis-je venues", "au", null },
+			{ "les voiture", "son", "voitures" },
+			{ "on les torture", "avec", null },
+			{ "elle est parti", "hier", "partie" },
+			{ "la voitures", "rouge", "voiture" },
+			{ "la mer", "rouge", null },
+			{ "la mortes", "saison", "mort" },
+			{ "un gouts", "amer", "gout" },
+			{ "ne les aide", "pas", null },
+			{ "elles sont parti", "hier", null },
 			{ "tu es à", Context.START, null },
 			{ "il a mange", "une", "mangé" },
 		})
@@ -189,6 +198,7 @@ public class WordDataTest {
 			KeyNeighbours.Key key = new KeyNeighbours.Key(letter, i + row / 2f, row, 1, 1);
 			keys.add(letter.equals(",") ? key.typing(";").aimed(0, 0) : key);
 		}
+		keys.add(new KeyNeighbours.Key(" ", 0, 3, 8, 1));
 		return new KeyNeighbours(keys);
 	}
 
@@ -296,6 +306,13 @@ public class WordDataTest {
 			{ "les samdis", new Stray(3, 2.4f, 0.4f, ""), "samedis" },
 			{ "les saedis", new Stray(2, 7.1f, 1.6f, ""), "samedis" },
 			{ "boour", new Stray(2, 4.2f, 1.6f, "n"), "bonjour" },
+			{ "avecelle", new Stray(4, -0.2f, 3.5f, ""), "avec elle" },
+			{ "avecelle", new Stray(4, 8.2f, 3.5f, ""), "avec elle" },
+			{ "avecxxxx", new Stray(4, 4, 4.9f, ""), null },
+			{ "avecxxxx", new Stray(4, 9, 3.5f, ""), null },
+			{ "avecxxxx", new Stray(4, -2, 3.5f, ""), null },
+			{ "avecxxxx", new Stray(4, -0.2f, 3.5f, ""), null },
+			{ "xxxxelle", new Stray(4, -0.2f, 3.5f, ""), null },
 			{ "boour", new Stray(9, 4.2f, 1.6f, "n"), null },
 			{ "boour", new Stray(2, 40, 1.6f, "n"), null },
 		}) {
@@ -317,6 +334,16 @@ public class WordDataTest {
 		for (String none : new String[] { "", "ж", "bOn" })
 			Assert.assertTrue(none, french.alternatives(Context.of(none, rules().elisions("fr"), letters()), 3).isEmpty());
 		Assert.assertNull(corrected(french, "fr", "alors mmmmh", "il"));
+	}
+
+	/** Each list of endings has its words: one without them is a mistake in the rules. */
+	@Test
+	public void endingsWithoutWords() throws IOException {
+		String text = text(CATALOG.resolve("languages/context.toml"));
+		Rules cut = new Rules(text.replaceFirst("bound_endings = \\[\"", "bound_endings = [\"x\", \""));
+		Assert.assertThrows(IllegalArgumentException.class, () ->
+			engine("fr", "french", new UserWords(letters(), rules()), cut)
+		);
 	}
 
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
