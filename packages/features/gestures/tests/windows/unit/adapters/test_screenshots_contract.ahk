@@ -70,6 +70,19 @@ Test("screenshots contract: a text snapshot is restored", _GShot_Clip(_GShotC_Te
 
 
 
+; A clear that could not say which clipboard generation it made.
+_GShotC_UnknownGeneration(World) {
+	Ports := Map("clear", (*) => Map("sequence", 0))
+	AssertTrue(_GShot_Region(World, 0, "C:\gshot\region.png", true, Ports))
+	A_Clipboard := "gshot later copy"
+	AssertTrue(GestureRegionCaptureFinish(_GShot_Current()["epoch"], "given up"))
+	AssertEqual("gshot later copy", A_Clipboard, "what cannot be told apart is not overwritten")
+	AssertEqual(1, World.Count("yielded to observable clipboard content."), "and the log says so")
+}
+Test("screenshots contract: an unknown clipboard generation yields to the newer content",
+	_GShot_Clip(_GShotC_UnknownGeneration))
+
+
 
 ; =====================================
 ; =====================================

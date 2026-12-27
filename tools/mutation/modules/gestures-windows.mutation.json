@@ -1710,7 +1710,7 @@
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
 			"occurrence": 9,
-			"reason": "PreviousCritical already holds the value read earlier in the function, so only a thread interrupt inside these lines could tell; no input can be timed there. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -1800,7 +1800,7 @@
 			"source": "|| !IsObject(_GestureRegionCaptureState(Epoch)) {",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2131,7 +2131,7 @@
 			"original": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2250,7 +2250,7 @@
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
 			"occurrence": 16,
-			"reason": "PreviousCritical already holds the value read earlier in the function, so only a thread interrupt inside these lines could tell; no input can be timed there. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2285,7 +2285,7 @@
 			"source": "if A_IsSuspended || _GestureRegionCaptureEpoch != Epoch",
 			"original": "A_IsSuspended || _GestureRegionCaptureEpoch != Epoch\n\t\t\t\t|| !IsObject(_GestureRegionCaptureState(Epoch))",
 			"replacement": "(false)",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2293,7 +2293,7 @@
 			"original": "\"suspended\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2317,13 +2317,6 @@
 			"replacement": "\"\"",
 			"occurrence": 24,
 			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "true, !OwnedSequence)",
-			"original": "!",
-			"replacement": "",
-			"reason": "Force only matters with no recorded sequence while GetClipboardSequenceNumber reads 0, which needs a window station without clipboard access. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2413,7 +2406,7 @@
 			"original": "_GestureScreenshotScheduleCleanup()",
 			"replacement": "",
 			"occurrence": 3,
-			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "This pass only disarms a retry timer whose next turn would skip a job marked for shutdown, and each cleanup already reschedules in its finally block. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2465,7 +2458,7 @@
 			"source": "if A_IsSuspended || _GestureRegionCaptureEpoch != Epoch",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2473,7 +2466,7 @@
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2606,7 +2599,7 @@
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
 			"occurrence": 11,
-			"reason": "PreviousCritical already holds the value read earlier in the function, so only a thread interrupt inside these lines could tell; no input can be timed there. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "The section is one statement on a native Map, which no thread can split, and Critical is then restored to the value the caller already had. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2690,7 +2683,7 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 29,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
+			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2727,14 +2720,14 @@
 			"source": "static spawn_fn := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "static clipboard_sequence_fn := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
+			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: all screenshot test files ran against this change under Wine and stayed green."
 		}
 	]
 }
