@@ -82,7 +82,7 @@ public class MemesTest extends Bench {
 		Assert.assertEquals("nothing to show yet", 2, fr.getChildCount());
 		add("Chat content", disc(0xffffffff));
 		add("Élan perdu", disc(0xff113355));
-		after("le chat");
+		after("le chat ");
 		lay();
 		shot(fr, "memes_bar");
 		Assert.assertFalse(((RectF) g("gifBox")).isEmpty());

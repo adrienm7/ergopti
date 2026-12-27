@@ -134,6 +134,7 @@ final class ClipTips {
 			}
 		};
 		t.icon = icon;
+		t.whole = icon.equals(Icons.CODE);
 		return t;
 	}
 }

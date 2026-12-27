@@ -17,6 +17,8 @@ abstract class Tip implements Runnable {
 	boolean change;
 	/** Whether it stands after the words, which leave it its room: the emoji of the word. */
 	boolean behind;
+	/** Whether it is never cut: half a code is no use. */
+	boolean whole;
 	/** What a long press on it does; null when it does nothing. Such a suggestion is written when the finger leaves. */
 	Runnable held;
 

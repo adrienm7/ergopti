@@ -106,16 +106,10 @@ public class PartsTest extends Bench {
 		copy("Bonjour, votre code est 482913 : https://exemple.fr/a?utm_source=sms&id=2");
 		shot(fr, "clip_parts_bar");
 		Assert.assertEquals("482913", v.tips.get(1).label);
-		// On this narrow screen two fit; the third would have cut them both to nothing.
+		// The margins follow the gap of the keys, so all three fit this narrow screen; the code alone is never cut.
 		java.util.List<?> boxes = (java.util.List<?>) g("tipBoxes");
-		Assert.assertEquals(2, boxes.size());
-		RectF code = (RectF) boxes.get(1);
-		Paint p = new Paint();
-		p.setTextSize(14 * k.getResources().getDisplayMetrics().density);
-		Assert.assertTrue(
-			"the code is whole",
-			code.width() > p.measureText("482913") + 40 * k.getResources().getDisplayMetrics().density
-		);
+		Assert.assertEquals(3, boxes.size());
+		float code = ((RectF) boxes.get(1)).width();
 		Assert.assertEquals("https://exemple.fr/a?utm_source=sms&id=2", v.tips.get(2).label);
 		v.tips.get(1).run();
 		eq("482913");
@@ -130,6 +124,9 @@ public class PartsTest extends Bench {
 		k.f.e.clear();
 		copy("Écrire à a@b.fr");
 		Assert.assertEquals(1, v.tips.size());
+		// Alone, the same code has all the room it wants: it had it between the two others as well.
+		copy("482913");
+		Assert.assertTrue("the code was whole", code >= ((RectF) ((java.util.List<?>) g("tipBoxes")).get(0)).width());
 	}
 
 	/** The key « Coller » gives the links as the bar does, and leaves every other paste to the application. */

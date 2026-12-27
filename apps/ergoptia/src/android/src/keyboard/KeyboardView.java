@@ -1658,7 +1658,7 @@ final class KeyboardView extends View {
 				float fw = recalled ? tipWidth(e.hint + "  →  ") : 0,
 					lw = tipWidth(e.label);
 				String from = recalled ? e.hint + "  →  " : "",
-					s = sign ? "" : e.behind ? e.label : cut(e.label, most);
+					s = sign ? "" : e.behind || e.whole ? e.label : cut(e.label, most);
 				lw = sign ? 0 : p.measureText(s);
 				float number = chord.isEmpty() || drawn.size() >= NUMBERS ? 0 : NUMBER * dp + across,
 					// The coloured part of a sign reaches the border: it is its own margin.
