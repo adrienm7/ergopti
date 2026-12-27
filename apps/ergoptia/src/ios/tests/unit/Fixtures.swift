@@ -46,8 +46,12 @@ enum Fixtures {
 final class Field: TextTarget {
 	var before = ""
 	var after = ""
+	var selected: String?
 
-	func insert(_ text: String) { before += text }
+	func insert(_ text: String) {
+		selected = nil
+		before += text
+	}
 	func deleteBackward() { _ = before.popLast() }
 
 	func move(_ characters: Int) {

@@ -77,6 +77,7 @@ public final class KeyboardModel {
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
 		typist.options.sums = settings.flag("sums")
+		typist.options.recases = settings.flag("shiftCase")
 	}
 
 	// ======= Places =======
@@ -219,6 +220,7 @@ public final class KeyboardModel {
 		case .back: typist.back()
 		case .word: typist.backWord()
 		case .shift:
+			if shift == .off, typist.recase() { return nil }
 			let isDouble = shiftPressed.map { time - $0 < KeyboardModel.lockSeconds } ?? false
 			shift = shift == .locked ? .off : isDouble ? .locked : shift == .once ? .off : .once
 			shiftPressed = time
