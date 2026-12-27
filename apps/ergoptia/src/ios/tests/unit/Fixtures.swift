@@ -26,6 +26,18 @@ enum Fixtures {
 		return hotstrings
 	}
 
+	/// A keyboard with its own settings, a few of them changed.
+	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
+		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
+		change(&settings)
+		let typist = Typist(
+			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]),
+			words: words, target: field)
+		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
+		return KeyboardModel(
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+	}
+
 	static func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: Data(text("families.json").utf8))
 	}
@@ -34,11 +46,20 @@ enum Fixtures {
 		try families().filter(\.on).map(\.id)
 	}
 
-	static func words(learned: String = "") throws -> WordService {
+	/// A file of the public traces that both phones are measured on (futo-license.txt).
+	static func traces(_ name: String) throws -> [[String]] {
+		let folder = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/tests/data")
+		return try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8).split(separator: "\n")
+			.filter { !$0.hasPrefix("#") }.map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+	}
+
+	/// - Parameter drawn: The languages whose words may be drawn.
+	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			offered: ["fr"], strength: .normal, learnedAfter: 2, learned: learned)
+			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
+			offered: offered, strength: .normal, learnedAfter: 2, learned: learned)
 	}
 }
 

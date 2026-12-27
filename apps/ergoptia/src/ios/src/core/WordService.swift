@@ -30,6 +30,8 @@ public final class WordService {
 	private let published: WordEngine
 	/// The words cut in two that the user gave back, in lower case: they stay two.
 	private var parted: Set<String> = []
+	/// The words to draw, nil while the user does not want them.
+	private let drawing: Drawn?
 	private let letters: Letters
 	private let user: UserWords
 	private let elisions: Set<Units>
@@ -45,11 +47,12 @@ public final class WordService {
 	///   - charset: The content of charset.txt.
 	///   - rules: The content of context.toml.
 	///   - images: Every vocabulary the app carries; a language that is off still says which words exist.
+	///   - trees: The words of the languages the user writes, to draw them; none to write by touches alone.
 	///   - offered: The languages the user writes.
 	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
 	public init(
-		charset: String, rules: String, images: [WordFile], offered: Set<String>, strength: Strength, learnedAfter: Int,
+		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, learnedAfter: Int,
 		learned: String
 	) throws {
 		letters = try Letters(charset)
@@ -69,6 +72,7 @@ public final class WordService {
 		}
 		engine = try judge(user)
 		published = try judge(UserWords(letters, rules))
+		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
 		self.strength = strength
 		writesFrench = offered.contains("fr")
 	}
@@ -131,6 +135,25 @@ public final class WordService {
 		return engine.suggest(context(before), strength, count: count).contains {
 			letters.toLower(WordService.units($0.text)) == word
 		}
+	}
+
+	/// Whether the user draws words.
+	var draws: Bool { drawing != nil }
+
+	/// The words a finger drew over the keys, the likeliest first, in the text that stands before them.
+	/// - Parameters:
+	///   - keys: The middle of the key that writes each letter, in the unit of the trace: the width of a key.
+	///   - names: Those of the contacts.
+	func drawn(
+		_ trace: [SIMD2<Float>], keys: [String: SIMD2<Float>], after before: String, names: [String]
+	) throws -> [String] {
+		guard let drawing, trace.count > 1 else { return [] }
+		try drawing.own(user.all(), names)
+		var next: [Units: Int] = [:]
+		for word in engine.suggest(context(before), strength, count: Drawn.expected) {
+			if let lower = letters.toLower(WordService.units(word.text)) { next[lower] = word.score }
+		}
+		return drawing.find(trace, keys: keys, next: next, knows: engine.knows).map { written($0, before) }
 	}
 
 	/// What follows a word, as the engine is told it; nil when it is a word that no language has.

@@ -111,9 +111,12 @@ enum Store {
 
 	static func words(_ settings: Settings) throws -> WordService {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
+		let offered = languages.filter { settings.flag("word_\($0)") }
+		let drawn = settings.flag("glideWords") ? offered : []
 		return try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
-			offered: Set(languages.filter { settings.flag("word_\($0)") }), strength: settings.choice("wordsBold"),
+			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
+			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
 			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
 	}

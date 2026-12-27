@@ -315,7 +315,8 @@ public final class Vocabulary: Sendable {
 	/// Whether a lower-case word exists.
 	public func knows(_ word: Units) -> Bool { place(of: word) != nil || isListed(word) }
 
-	private func isListed(_ word: Units) -> Bool {
+	/// Whether the dictionary lists a word, as often as it is used or not.
+	func isListed(_ word: Units) -> Bool {
 		guard !word.isEmpty, let line = lexicon.find(Vocabulary.bytes(Units(word.prefix(Vocabulary.lexiconKey)))) else {
 			return false
 		}

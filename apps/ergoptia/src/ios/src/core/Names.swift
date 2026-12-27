@@ -30,7 +30,9 @@ public struct Names: Sendable {
 				if text.count >= Names.shortest, !text.unicodeScalars.contains(where: \.isDigit) { times[text, default: 0] += 1 }
 			}
 		}
-		all = times.map { Name(key: Names.key($0.key), text: $0.key, times: $0.value) }.sorted { $0.key < $1.key }
+		all = times.map { Name(key: Names.key($0.key), text: $0.key, times: $0.value) }.sorted {
+			$0.key != $1.key ? $0.key < $1.key : $0.times != $1.times ? $0.times > $1.times : $0.text < $1.text
+		}
 	}
 
 	private static func key(_ text: String) -> String {
@@ -47,6 +49,9 @@ public struct Names: Sendable {
 		}
 		return all[low...].prefix { $0.key.hasPrefix(key) }
 	}
+
+	/// Every name, those that most contacts bear first among the same letters.
+	var texts: [String] { all.map(\.text) }
 
 	/// Whether this is a name, whatever its case and its accents.
 	func has(_ word: String) -> Bool {
