@@ -133,14 +133,13 @@ Mod-DH moves `D` and `H` down to the bottom row, under the index fingers:
   key;
 - `G` returns to its QWERTY place, and `B` moves up.
 
-The key point: **no letter changes finger**. So Colemak's low
-[same-finger bigram](term:same-finger-bigram) rate is kept, and Colemak users
-relearn only a few keys. The project says this cuts use of the center columns
-"by about half". On standard boards, Mod-DH relies on the
-[angle mod](term:angle-mod); DreymaR's guide calls the combination
-"CurlAngle", "the Colemak-DH standard for row-staggered keyboards". The
-story of those revisions, from DHm to DHk and back, is in
-[Row stagger is not a bug](post:row-stagger-canary-apt-angle-mod).
+The key point: **no letter changes finger**. So Colemak's low [same-finger
+bigram](term:same-finger-bigram) rate is kept, and Colemak users relearn only a few
+keys. The project says this cuts use of the center columns "by about half". On standard
+boards, Mod-DH relies on the [angle mod](term:angle-mod); DreymaR's guide calls the
+combination "CurlAngle", "the Colemak-DH standard for row-staggered keyboards". The
+project swapped `M` and `K` in 2017, a version called DHk, then went back to its first
+choice, DHm, in October 2020.
 
 ## How an effort model decides
 

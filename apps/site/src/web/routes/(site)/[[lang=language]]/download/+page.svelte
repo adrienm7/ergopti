@@ -9,7 +9,7 @@
 	import Section from '#lib/components/site/Section.svelte';
 	import { asset } from '$app/paths';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { DOWNLOAD_PAGES } from '#lib/navigation.js';
+	import { DOWNLOAD_PAGES, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, list, date, link } = pageTranslator();
@@ -30,6 +30,7 @@
 
 <Section id="app" tone="alt" kicker={t('download.app.kicker')} title={t('products.app')}>
 	<Downloads systems={data.systems} />
+	<p class="next-page"><a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a></p>
 </Section>
 
 <Section

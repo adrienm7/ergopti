@@ -397,7 +397,7 @@ _TomlFuzz_RunAll() {
 
 ; Every vector needs exactly one oracle, and the semantic reader must honour
 ; the shared corpus's expect unless the oracle names the departure. A note may
-; also sit on an honoured vector, for what the flat reader does with it.
+; also sit on an honored vector, for what the flat reader does with it.
 _TomlFuzz_AssertCorpusConsistency(Data, Oracles) {
 	Seen := Map()
 	for Vec in Data {

@@ -813,7 +813,7 @@ GetSelectionAsync(OnReady, Ports := unset) {
 		)
 		PreviousCritical := Critical("On")
 		try {
-				; A port that cancelled or replaced this request moved the id.
+				; A port that canceled or replaced this request moved the id.
 				if _SelectionCaptureNextId != CaptureId or IsObject(_SelectionCaptureJob)
 						return false
 				_SelectionCaptureJob := Job

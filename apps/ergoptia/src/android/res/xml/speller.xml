@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="keyboard.Reglages">
+  <subtype android:subtypeLocale="fr"/>
+  <subtype android:subtypeLocale="en"/>
+  <subtype android:subtypeLocale="de"/>
+  <subtype android:subtypeLocale="es"/>
+  <subtype android:subtypeLocale="it"/>
+  <subtype android:subtypeLocale="pt"/>
+  <subtype android:subtypeLocale="nl"/>
+</spell-checker>

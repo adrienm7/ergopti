@@ -47,3 +47,7 @@ PKGBUILD text eol=lf
 # MSVC-built layout DLL the wow64 test compares with.
 tools/test/fixtures/kbd-dll/*.klc binary
 tools/test/fixtures/kbd-dll/*.dll binary
+
+# What the checks read, merged check by check once a clone ran
+# npm run merge:check-scans -- --install; as text without it.
+check-scans.json merge=check-scans

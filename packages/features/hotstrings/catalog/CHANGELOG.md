@@ -2,7 +2,10 @@
 
 # @ergopti/hotstrings-catalog
 
-## Unreleased
+## 0.1.0
+
+- First version on npm: `listSections` and `readSection`, and the TOML files. Each section says its
+  license and its credit.
 
 - Created from the app's `_shared/hotstrings/data/`: the shared rules in
   `common/`, the French and English packs in `languages/`. The app still reads

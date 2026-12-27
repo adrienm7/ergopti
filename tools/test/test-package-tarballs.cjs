@@ -39,6 +39,16 @@ const SCOPE = '@ergopti/';
 const EXAMPLE_DOMAIN = /(^|\.)example(\.(com|net|org))?$/;
 // What reads as an address and is none: the example of a Teams link, a GNOME extension's id.
 const NOT_A_PERSON = new Set(['foo@bar.com', 'focus@ergopti.fr']);
+// The addresses a license obliges a package to publish: AGID asks for its copyright notice in
+// every copy, and its authors wrote theirs in it. Allowed by the maintainer (2026-12-27) for
+// these exact addresses in this exact file; every other one stays refused.
+const AGID_NOTICE = 'catalog/common/dictionaries/en_agid_licence.txt';
+const LICENSE_ADDRESSES = new Map([
+	[
+		`${SCOPE}dictionary/${AGID_NOTICE}`,
+		new Set(['kevina@users.sourceforge.net', 'grady@netcom.com', 'grady@northcoast.com'])
+	]
+]);
 const ADDRESS = /[\w.+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b/gi;
 // How a package may be resolved: by Node itself and by every bundler.
 const RESOLUTIONS = [
@@ -125,8 +135,9 @@ async function checkExample(project, installed, name) {
 function checkPrivacy(installed, files, name) {
 	for (const file of files) {
 		const text = fs.readFileSync(path.join(installed, file), 'utf8');
+		const inLicense = LICENSE_ADDRESSES.get(`${name}/${file}`);
 		for (const [address, domain] of text.matchAll(ADDRESS))
-			if (!NOT_A_PERSON.has(address))
+			if (!NOT_A_PERSON.has(address) && !inLicense?.has(address))
 				assert.match(domain.toLowerCase(), EXAMPLE_DOMAIN, `${name}: ${file} holds an address`);
 	}
 }
@@ -301,6 +312,29 @@ async function selfTest(work) {
 }
 
 /**
+ * Proves that an address a license imposes passes in its own file alone.
+ * @param {string} work A temporary folder.
+ * @returns {void}
+ */
+function selfTestLicenseAddresses(work) {
+	const dir = fs.mkdtempSync(path.join(work, 'addresses-'));
+	const check = (name, file, text) => {
+		fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+		fs.writeFileSync(path.join(dir, file), text);
+		checkPrivacy(dir, [file], name);
+	};
+	const dictionary = `${SCOPE}dictionary`;
+	const notice = [...LICENSE_ADDRESSES.get(`${dictionary}/${AGID_NOTICE}`)].join('\n');
+	check(dictionary, AGID_NOTICE, notice);
+	for (const [name, file, text] of [
+		[dictionary, 'README.md', notice],
+		[`${SCOPE}zz-planted`, AGID_NOTICE, notice],
+		[dictionary, AGID_NOTICE, `${notice}\nsomeone@mail.invalid.fr`]
+	])
+		assert.throws(() => check(name, file, text), /holds an address/);
+}
+
+/**
  * Proves that joined classic scripts export their global's members, and that
  * their data holds what the package names and nothing else.
  * @param {string} work A temporary folder.
@@ -402,6 +436,7 @@ function selfTestLinks(work) {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tarballs-'));
 	try {
 		selfTestLinks(work);
+		selfTestLicenseAddresses(work);
 		await Promise.all([selfTest(work), selfTestClassicScripts(work)]);
 		const all = new Map();
 		for (const { dir, kind } of loadModules(repoPaths.REPO_ROOT)) {

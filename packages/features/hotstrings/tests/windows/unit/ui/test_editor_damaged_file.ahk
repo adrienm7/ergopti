@@ -72,6 +72,18 @@ _EDF_Counted() {
 }
 Test("editor damaged file: the number is the one a text editor shows (editor-damaged-file)", _EDF_Counted)
 
+; A byte order mark stands before the first line and is no part of it.
+_EDF_Marked() {
+	Names := '[_meta.sections]`na = "First"`n[_meta.sections.a]`ndelay = 1`n'
+	AssertExact(0, PersonalTomlContentFault(Names . _PBL_Text("# a note")), "control: without the mark")
+	AssertExact(0, PersonalTomlContentFault(Chr(0xFEFF) . Names . _PBL_Text("# a note")), "the names under the first line are joined")
+	Fault := PersonalTomlContentFault(Chr(0xFEFF) . Names . _PBL_Text("broken line"))
+	AssertExact(7, Fault.Line, "and the damaged line keeps its number")
+	AssertExact(Chr(0xFEFF) . '[_meta.sections]`n[_meta.sections.a]`ndescription = "First"`ndelay = 1`n', _PersonalTomlJoinNames(Chr(0xFEFF) . Names),
+		"the mark stays where it was")
+}
+Test("editor damaged file: a file with a byte order mark is read whole (editor-damaged-file)", _EDF_Marked)
+
 _EDF_NoNumber() {
 	; Valid TOML, yet the same hotstring in two parts of one section belongs to neither.
 	Twice := "[[a]]`n" . _PSV_Line("x") . "`n[[a]]`n" . _PSV_Line("x") . "`n"

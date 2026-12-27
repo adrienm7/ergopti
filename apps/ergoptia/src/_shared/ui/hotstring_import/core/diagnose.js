@@ -55,7 +55,8 @@
 	function diagnose(source) {
 		return {
 			files: source.files.map((file) => {
-				const report = { extension: file.extension, bytes: file.bytes.length, kind: 'binary' };
+				const extension = parts.extensionName(file.extension);
+				const report = { extension, bytes: file.bytes.length, kind: 'binary' };
 				const printable = !/[\u0000-\u0008\u000e-\u001f]/.test(
 					file.text.slice(0, PRINTABLE_SAMPLE_CHARS)
 				);

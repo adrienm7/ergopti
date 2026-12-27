@@ -19,6 +19,8 @@ final class Homophones {
 	/** For each language, sets of whole words, then sets of endings that sound the same. */
 	private final Map<String, List<List<String>>> words = new HashMap<String, List<List<String>>>();
 	private final Map<String, List<List<String>>> endings = new HashMap<String, List<List<String>>>();
+	/** The endings only who writes can choose: « je suis arrivé », « je suis arrivée ». */
+	private final Map<String, List<List<String>>> chosen = new HashMap<String, List<List<String>>>();
 	/** The letters a word keeps when its ending changes. */
 	private final int stem;
 
@@ -27,6 +29,7 @@ final class Homophones {
 		for (Vocabulary vocabulary : languages) {
 			words.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".homophones"));
 			endings.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".silent_endings"));
+			chosen.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".chosen_endings"));
 		}
 	}
 
@@ -46,8 +49,19 @@ final class Homophones {
 
 	/** The words of a vocabulary that sound like this one, but for an ending nobody hears. */
 	Set<String> endings(Vocabulary vocabulary, String word) {
+		Set<String> found = ending(endings, vocabulary, word);
+		found.removeAll(chosen(vocabulary, word));
+		return found;
+	}
+
+	/** Those that differ by an ending only who writes can choose. */
+	Set<String> chosen(Vocabulary vocabulary, String word) {
+		return ending(chosen, vocabulary, word);
+	}
+
+	private Set<String> ending(Map<String, List<List<String>>> sets, Vocabulary vocabulary, String word) {
 		Set<String> found = new LinkedHashSet<String>();
-		for (List<String> set : endings.get(vocabulary.language)) {
+		for (List<String> set : sets.get(vocabulary.language)) {
 			for (String ending : set) {
 				String end = ending.equals("-") ? "" : ending;
 				if (!word.endsWith(end) || word.length() - end.length() < stem) continue;

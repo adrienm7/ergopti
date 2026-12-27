@@ -5,6 +5,49 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Resumed (27 December, 12:40 Paris)
+
+**Take this part first**; « Stopped here » below gives the figures from before.
+
+- **The 541 `open` rows are being judged**, those rows only: a local filter in `collect()` of `run.cjs` keeps the mutants
+  whose file, line, operator, original and replacement are an `open` row of the list. Several of them already
+  have a test, so no test is written for them before their verdict. The first 541 `open` rows of the list are this
+  lot's; the later ones belong to `mutation/hotstrings-windows-b-end`.
+- **The 111 broad equivalents:** 42 are about files of the other branch, which has its own entries: they are left as they
+  were here. The other 69 named 233 mutants, each read on its own line: 151 have an entry of their own, 81 were no
+  equivalents and lost their entry, and one is `open` in the list (`menu/hotstrings.ahk`, line 84).
+  This is a reading, **not a measure**: the final run with `--check-equivalents` judges it.
+- **Of these 81**, 62 seem to have a test already. 8 (`personal_toml_io.ahk`, the defaults of the write steps) are caught by
+  `test_refusal_of_native_write.ahk`, seen red on each. The last 11, lines 67, 212, 242,
+  250, 260 and 1435 of `menu/hotstrings.ahk` and line 735 of `catalogue.ahk`, are caught by `test_menu_refused_rows.ahk` and
+  `test_clear_override_write.ahk`, seen red on each.
+- **Trap:** `apps/ergoptia/src/windows/hotstrings/engine` is a tracked copy of the package's sources, and the suite loads the copy.
+  A change tried by hand in `packages/` alone leaves every test green.
+
+## Stopped here (27 December, 09:25 Paris)
+
+The quota ended the work. « Under way » tells how it came.
+
+- **Scores.** Seven files measured whole: 97.67 % (7,452 mutants, 183 left). Since then those 183 have a test seen red by hand or a
+  reason read by a second person, **not measured again**: `personal_toml_io`, `personal_toml_preservation`, `extension_packs`,
+  `scope`, `typography`, `calc`, `personal_toml_editor_webview`.
+  Forty-five other files (all the user interface, `adapters`, `data`, `engine/catalogue`, `engine/dynamic`, `engine/expander` without `typed_word` and
+  `uia_selection_worker*`, and `matcher/prefix_watcher`): 15,876 mutants, 15,000 killed, 335 under a listed reason that was not judged again,
+  541 not settled. Floor of the score there: 96.5 %.
+- **The other 47 files** (`matcher`, `template` but `calc`, and a few beside) are on `mutation/hotstrings-windows-b-end`, with their
+  equivalents in `hotstrings-windows-b.mutation.json`.
+- **`hotstrings-windows.survivors.tsv`** holds the 541 `open` rows, then the rows of the 47 files as they were on 26 December.
+- **To resume:** `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`, uncommitted, then the command below with
+  `--quick --rejudge-unnamed "--file={a,b,…}"`. The cache of verdicts is lost with the container: about 7,500 mutants an hour on 4 cores.
+- **At most 165 kills** of the seven files name no test, counted with a tool that did not confirm a red: the command judges them again.
+- **111 entries of the equivalents name several mutants** (no `occurrence`), so a survivor can be excused by the reason of its neighbor. After
+  the measure, write one entry for each mutant that really survives, its reason checked on that line, and drop the others.
+- **Tests that judge nothing** in the measure although green in the suite: the Unicode completions of `test_char_admission` and
+  `test_engine_main` (Wine), and some that lacked `personal_info_editor/init.ahk`, which the new tool loads.
+- **Then:** the final run without a budget and with `--check-equivalents`, and the review of the matcher, still to come.
+- **Bugs seen, not corrected:** in `TODO.md` (`[home_row] enabled = 1`, list of lists, apostrophe after a pause), and `_HsEdWeb_TryOpen` never
+  reads its `DefaultSection`: `OpenPersonalEditor(section)` opens no section.
+
 ## Under way (27 December)
 
 Branch `mutation/hotstrings-windows-end`, made from the branch above. It holds dev `ff096b65e4`.
@@ -21,14 +64,14 @@ The figures of « State » and of « Scores » are those **before** this work.
   `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
 - **Second reading:** two readers who had not proposed the new equivalents tried to refute them. Each one
   refuted has a test, or an entry that names only the half that holds.
-- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading. Its 75 survivors, in the save and
-  in what follows it, have since been given a test (57) or a reason (18, read again by another reader).
-  **Every other file is still to be measured on this branch.**
-- **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
-  copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
-  `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
-  `hotstrings/engine/catalogue/{helpers,autocorrection,distances}` and
-  `hotstrings/ui/{hotstrings_config_window/webview,personal_info_editor/init}`.
+- **Measured on this branch (27 December, 08:20 Paris, `0596598548`, `--quick --mutant-budget=60`, equivalents not run
+  again):** 97.67 % over 7,452 mutants, 169 survived and 14 not judged. By file: `personal_toml_editor_webview` 96.64 %,
+  `extension_packs` 97.36 %, `personal_toml_io` 99.36 %, `personal_toml_preservation` 92.23 %, `scope` 97.05 %,
+  `typography` 98.86 %, `calc` 99.34 %. Tests for what is left are being written. **Every other file is being measured.**
+  At most 165 kills come from a group of tests whose killer is not named.
+- **Tool:** take `ahk-runner.cjs` of `9111a20c`, uncommitted, and in its `MODULE_TESTS` branch hand over what a dropped test
+  includes, as the branch below it does: `files.get(file).includes.flatMap((test) => handOver(test, seen))`. Without it
+  the measure stops with « the coverage of … ran nothing ».
 - **Three TOML tests of dev expect something else here** (`test_config_snapshot_steps`, `test_config_loading_steps`,
   `test_toml_reading_steps`): a refused file says why, and an integer is read over 64 bits or refused with its
   line, where Windows kept a text. macOS and Linux answer the same to the same four numbers, with the

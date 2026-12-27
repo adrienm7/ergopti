@@ -82,11 +82,11 @@ function M.shown(bundle, home)
 end
 
 --- The first line of a command's error output, without the bundle path.
---- @param text any
+--- @param text string
 --- @param bundle string
 --- @return string|nil
 local function first_line(text, bundle)
-	local line = tostring(text or ""):match("[^\n]+")
+	local line = text:match("[^\n]+")
 	if not line then return nil end
 	local start, stop = line:find(bundle, 1, true)
 	if start then line = line:sub(1, start - 1) .. "<bundle>" .. line:sub(stop + 1) end

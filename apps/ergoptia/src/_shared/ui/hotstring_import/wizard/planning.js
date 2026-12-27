@@ -23,21 +23,40 @@
 			(item) => !state.excluded.has(parts.rowKey(result.source, item))
 		);
 		for (const item of result.items) {
+			// Two sources may bear one name: the row belongs to the source itself.
+			item.from = source;
 			item.key = parts.rowKey(result.source, item);
 			if (state.renamed.has(item.key)) item.trigger = state.renamed.get(item.key);
 		}
 		return result;
 	}
 
-	/** A resolution the user chose survives a redraw of the same rows. */
+	/** The rows of a plan, each under its source and its place in that source. */
+	function rowsBySource(planned) {
+		const sources = new Map();
+		for (const row of planned.groups.flatMap((group) => group.rows)) {
+			if (!sources.has(row.item.from)) sources.set(row.item.from, new Map());
+			const rows = sources.get(row.item.from);
+			if (!rows.has(row.item.key)) rows.set(row.item.key, []);
+			rows.get(row.item.key).push(row);
+		}
+		return sources;
+	}
+
+	/**
+	 * A resolution the user chose survives a redraw on the same row of the same
+	 * source, wherever that row now is, and is never handed to another one.
+	 */
 	function keepResolutions(previous) {
-		state.planned.groups.forEach((group, groupIndex) =>
-			group.rows.forEach((row, rowIndex) => {
-				const before = previous.groups[groupIndex] && previous.groups[groupIndex].rows[rowIndex];
-				if (before && before.item.trigger === row.item.trigger && row.status === before.status)
-					row.resolution = before.resolution;
-			})
-		);
+		const before = rowsBySource(previous);
+		for (const [source, rows] of rowsBySource(state.planned))
+			for (const [key, twins] of rows) {
+				const chosen = (before.has(source) && before.get(source).get(key)) || [];
+				twins.forEach((row, index) => {
+					if (chosen[index] && chosen[index].status === row.status)
+						row.resolution = chosen[index].resolution;
+				});
+			}
 	}
 
 	function defaultCategory() {

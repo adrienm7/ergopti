@@ -1,0 +1,1367 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{hotstrings}/src/windows/engine/expander/typed_word.ahk",
+				"{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+				"{hotstrings}/src/windows/engine/expander/uia_selection_worker_entry.ahk",
+				"{hotstrings}/src/windows/engine/import_detection.ahk",
+				"{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+				"{hotstrings}/src/windows/engine/matcher/action_entry.ahk",
+				"{hotstrings}/src/windows/engine/matcher/backspace_steps.ahk",
+				"{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk",
+				"{hotstrings}/src/windows/engine/matcher/builder.ahk",
+				"{hotstrings}/src/windows/engine/matcher/cascade.ahk",
+				"{hotstrings}/src/windows/engine/matcher/collisions.ahk",
+				"{hotstrings}/src/windows/engine/matcher/count_policy.ahk",
+				"{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+				"{hotstrings}/src/windows/engine/matcher/engine.ahk",
+				"{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+				"{hotstrings}/src/windows/engine/matcher/injection_plan.ahk",
+				"{hotstrings}/src/windows/engine/matcher/inline_completion.ahk",
+				"{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+				"{hotstrings}/src/windows/engine/matcher/live_toggle.ahk",
+				"{hotstrings}/src/windows/engine/matcher/match.ahk",
+				"{hotstrings}/src/windows/engine/matcher/preview_switches.ahk",
+				"{hotstrings}/src/windows/engine/matcher/registry.ahk",
+				"{hotstrings}/src/windows/engine/matcher/send.ahk",
+				"{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+				"{hotstrings}/src/windows/engine/template/api.ahk",
+				"{hotstrings}/src/windows/engine/template/counters.ahk",
+				"{hotstrings}/src/windows/engine/template/datetime.ahk",
+				"{hotstrings}/src/windows/engine/template/draws.ahk",
+				"{hotstrings}/src/windows/engine/template/executor.ahk",
+				"{hotstrings}/src/windows/engine/template/expansion.ahk",
+				"{hotstrings}/src/windows/engine/template/filters.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/casing.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/number_words.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/numbers.ahk",
+				"{hotstrings}/src/windows/engine/template/functions/typography.ahk",
+				"{hotstrings}/src/windows/engine/template/generators.ahk",
+				"{hotstrings}/src/windows/engine/template/keystrokes.ahk",
+				"{hotstrings}/src/windows/engine/template/regex.ahk",
+				"{hotstrings}/src/windows/engine/template/renderer.ahk",
+				"{hotstrings}/src/windows/engine/template/results.ahk",
+				"{hotstrings}/src/windows/engine/template/sources.ahk",
+				"{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+				"{hotstrings}/src/windows/engine/template/util.ahk",
+				"{hotstrings}/src/windows/engine/text_case.ahk",
+				"{hotstrings}/src/windows/hotstrings.ahk"
+			],
+			"tests": [
+				"{hotstrings}/tests/windows/unit/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/scope/test_hotstring*.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_wrap_selection_action.ahk",
+				"{shortcuts}/tests/windows/unit/adapters/test_uia_*.ahk",
+				"{ergoptia.windows}/tests/unit/platform/focus/uia/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/scope/test_personal_*.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/tooltip/test_caret_follow.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_send_input_actions.ahk",
+				"{metrics}/tests/windows/unit/engine/ergonomics/test_near_miss_row_privacy.ahk",
+				"{metrics}/tests/windows/unit/engine/ergonomics/test_synthetic_typing_row_privacy.ahk",
+				"{layouts}/tests/windows/unit/engine/registry/test_extension_menu.ahk",
+				"{layouts}/tests/windows/unit/engine/registry/test_extension_runtime.ahk",
+				"{layouts}/tests/windows/unit/engine/registry/test_catalogue.ahk",
+				"{ergoptia.windows}/tests/unit/menu/builder/test_language_rows.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_manager_present_window.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk",
+				"{ai.package}/tests/windows/unit/prediction/test_bridge_apply_expansion.ahk",
+				"{ai.package}/tests/windows/unit/prediction/test_hotstring_tooltip_hold.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_text_case_vectors.ahk",
+				"{metrics}/tests/windows/unit/engine/test_fire_publication_owner.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_apply_config_toml.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_common_autocorrection_migration.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hotstrings_config_webview_only.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_personal_toml_startup_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hcw_early_show_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_hcw_startup_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_editor_early_show_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_reading_preferences.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_personal_editors_webview_only.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_manifest_menu_captions.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_row_order.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_helpers.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/altgr/test_detection.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/altgr/test_family_follows_layout.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/altgr/test_kana_altgr_*.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_import_request.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_hcw_palette_generated.ahk",
+				"{metrics}/tests/windows/unit/engine/reader/test_hotstring_usage.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+			"source": "MagicKeyLayoutDefaultFor(Emulated, Hkl, TextFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk",
+			"source": "Kind := SendFailed ? \"edit\" : HS_SyntheticPayloadKind(Payload)",
+			"original": "\"edit\"",
+			"replacement": "\"\"",
+			"reason": "Only « arrow » and « shortcut » are compared: a failed send resets the word with either name."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk",
+			"source": "SendError := 0, Result := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is read by IsObject, and Result is always written by the sender before it is read unless that error exists."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/buffer_effects.ahk",
+			"source": "SendError := 0, Result := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The error is read by IsObject, and Result is always written by the sender before it is read unless that error exists."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/builder.ahk",
+			"source": "FirstLen := (Ord(Text) > 0xFFFF) ? 2 : 1",
+			"original": "0xFFFF",
+			"replacement": "65536",
+			"reason": "U+10000 is the only text that differs, and it has no capital: its entry is built the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "\"Port\", Owner.Get(\"Port\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "\"ReplayVisibleFn\", Owner.Get(\"ReplayVisibleFn\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "\"TrailingText\", ReplayTrailing ? Owner.Get(\"TrailingText\", \"\") : \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is replayed only for a committed output, and that owner always carries it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "? HSE_LongerPlan(LongerWin, \"\", EndChar, HSE_TypoNbspStripped, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Letters and plans of a longer hotstring are read by IsObject: a text is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "AtCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "BufferCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "DelayFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "EmitOverride := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "EntryAction := Spec.HasOwnProp(\"EntryAction\") ? Spec.EntryAction : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The action of an entry is read by IsObject: 1 is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "GateTick := GateNowTick > 0 ? GateNowTick : A_TickCount",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A tick of 1 ms after the computer starts: the only value between."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An output reference left out is read by nobody."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "HSE_TimeGateExpired(Spec, BufferAfterCompletion, EndChar, TypoNbspStripped := false, NowTick := unset) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of the gate says whether the space was taken."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn := 0, NowTick := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "Owner.Get(\"DelayFn\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "Owner[\"Hwnd\"], \"notepad\", Owner.Has(\"Longer\") ? Owner[\"Longer\"].Letters : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Letters and plans of a longer hotstring are read by IsObject: a text is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The caller already holds the turn: A_IsCritical read inside is the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "RunnerCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "TrailingText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No caller leaves the text out when it is read: a refused output passes none and reads none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "TypoNbspStripped := false, FrozenResolvedBase := unset, NowTick := unset) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of the gate says whether the space was taken."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_AtCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_BufferCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_BeginOwnedTerminalTransaction(Owner, SchedulerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_CommitTerminalRawOwner(Owner, TrailingText := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No caller leaves the text out when it is read: a refused output passes none and reads none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_CompleteNotepadOwner(Owner, false, \"another hotstring output owns completion\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing was committed: the function answers from the owner's own Committed, the flag only from a done edit."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_CompleteNotepadOwner(Owner, false, \"the native text sender is not callable\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing was committed: the function answers from the owner's own Committed, the flag only from a done edit."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_CompleteNotepadOwner(Owner, false, Err.Message)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing was committed: the function answers from the owner's own Committed, the flag only from a done edit."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An output reference left out is read by nobody."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_DispatchTerminalRawCallback(Spec, EndChar, OutputHost, SchedulerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_FinishTerminalOwner(Owner, OutputSucceeded, TrailingText := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No caller leaves the text out when it is read: a refused output passes none and reads none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_IsTerminalInputHost(Exe, Title := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No caller leaves the text out when it is read: a refused output passes none and reads none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, OutputHost, Letters := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Letters and plans of a longer hotstring are read by IsObject: a text is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd, Route, Letters := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Letters and plans of a longer hotstring are read by IsObject: a text is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_ReplayVisibleTerminalChars(Chars, ReplayFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_SendTerminalPaced(BSCount, Tail, DelayMs, EmitFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_SetTerminalKeyDelay(DelayMs, DurationMs, DelayFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_HSE_UndoThroughOwner(Undo, Erased, Left, Host, NativeSendFn := unset, SchedulerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if !LLM_NavEventOwner_BeginTerminalCapture(Owner[\"Id\"], Owner.Get(\"Port\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if HasMethod(Owner.Get(\"CommitFn\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if IsSet(LLM_Bridge_OnUnknownEdit)",
+			"original": "IsSet(LLM_Bridge_OnUnknownEdit)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if IsSet(LLM_Bridge_ReissueLiveAfterExpansion)",
+			"original": "IsSet(LLM_Bridge_ReissueLiveAfterExpansion)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if Owner[\"Pending\"]",
+			"original": "Owner[\"Pending\"]",
+			"replacement": "(true)",
+			"reason": "A finished owner answers its second completion with nothing done: it was run twice."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "} else if IsSet(LLM_Bridge_MirrorAgentEdit) {",
+			"original": "IsSet(LLM_Bridge_MirrorAgentEdit)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "Before := SubStr(HSE_Buffer, 1, Max(0, StrLen(HSE_Buffer) - StrLen(MagicKey)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a magic key alone in the text differs, and there is no letter before it to repeat nor any tag."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "Deadline := Started + Budget * Frequency / 1000",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "A thousandth of a slice of some milliseconds: no row is moved."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "DerivedPrivate := HSE_PrivateAncestry != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a private text the second half compares nothing with a letter, and says no."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "HSE_RegistryGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality with an earlier one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "Slices: 0, BusyMs: 0, LongestSliceMs: -1, Started: 0 }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The longest slice starts below every measured one: -2 is below as -1 is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "_DgCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "_EgCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "_HsCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "if (BufferLength <= HSE_MAX_BUFFER_LEN)",
+			"original": "(BufferLength <= HSE_MAX_BUFFER_LEN)",
+			"replacement": "(false)",
+			"reason": "A shortcut: a text within the limit is cut by nothing two lines below, tried at the limit."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "if (BufferLength <= HSE_MAX_BUFFER_LEN)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A shortcut: a text within the limit is cut by nothing two lines below, tried at the limit."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "if (MagicKey != \"\" and StrLen(Text) >= StrLen(MagicKey)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a magic key the text ends with nothing and loses nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "_PrefixPrepareScalarContext(Char, ContextFn := unset, IH := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hook left out is read by IsObject: 1 is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "else if IsSet(LLM_Bridge_DiscardIncompleteInput)",
+			"original": "IsSet(LLM_Bridge_DiscardIncompleteInput)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "else if IsSet(LLM_Bridge_FeedCharForPrefix)",
+			"original": "IsSet(LLM_Bridge_FeedCharForPrefix)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if (Best == \"\" || StrCompare(Trigger, Best) < 0) && Triggers.Has(Trigger)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Equal means the same trigger found by its two ends: taking it again changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if (Best == \"\" || StrCompare(Trigger, Best) < 0) && Triggers.Has(Trigger)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal means the same trigger found by its two ends: taking it again changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if (IsSet(LLM_Bridge_FeedKeyDownIfActive))",
+			"original": "(IsSet(LLM_Bridge_FeedKeyDownIfActive))",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_CancelPrefixObserver)",
+			"original": "IsSet(LLM_Bridge_CancelPrefixObserver)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_DiscardIncompleteInput)",
+			"original": "IsSet(LLM_Bridge_DiscardIncompleteInput)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_FeedKeyDownIfActive)",
+			"original": "IsSet(LLM_Bridge_FeedKeyDownIfActive)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_OnKeyActivity)",
+			"original": "IsSet(LLM_Bridge_OnKeyActivity)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_OnUnknownEdit)",
+			"original": "IsSet(LLM_Bridge_OnUnknownEdit)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_ResetPredictions)",
+			"original": "IsSet(LLM_Bridge_ResetPredictions)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Bridge_ScheduleAfterHotstring)",
+			"original": "IsSet(LLM_Bridge_ScheduleAfterHotstring)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "if IsSet(LLM_Menu_TryStartBridge)",
+			"original": "IsSet(LLM_Menu_TryStartBridge)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "loop 3 {",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A trigger two letters longer is never one edit away."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "BestMatch := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first value is read by IsObject before any entry is found; the one that is returned is asked in test_engine_edges."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "Index.HasOneUnitTrigger := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A shortcut: when it says yes too often the index is asked, and answers the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "Spec.HasOwnProp(\"ConformOneChar\") and Spec.ConformOneChar, &DoFire)",
+			"original": "\"ConformOneChar\"",
+			"replacement": "\"\"",
+			"reason": "Only whether the case fires is asked here, and neither the text nor the one-letter rule decides it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "_HSE_ConformReplacement(\"\", SubStr(Buf, -Spec.Length), Spec.Trigger,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only whether the case fires is asked here, and neither the text nor the one-letter rule decides it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if !LengthsCI and !LengthsCS and !InStr(HSE_WORD_TERMINATORS, SubStr(Tail, -1), true) {",
+			"original": "!LengthsCI and !LengthsCS and !InStr(HSE_WORD_TERMINATORS, SubStr(Tail, -1), true)",
+			"replacement": "(false)",
+			"reason": "A shortcut for the keys that complete nothing: the full path answers the same, tried on every text of test_match_at_end."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if !LengthsCI and !LengthsCS and !InStr(HSE_WORD_TERMINATORS, SubStr(Tail, -1), true) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A shortcut for the keys that complete nothing: the full path answers the same, tried on every text of test_match_at_end."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Length == 1",
+			"original": "Length == 1",
+			"replacement": "(true)",
+			"reason": "A shortcut: when it says yes too often the index is asked, and answers the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "static Cache := { Catalogue: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The cache is filled before its first reading: no delimiter list equals these values."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/registry.ahk",
+			"source": "if !RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match) {",
+			"original": "!RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match)",
+			"replacement": "(true)",
+			"reason": "A whole entry is returned as it is by the reading of the short form."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "SendCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "_OUTPUT_HOST_CACHE := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The cache is read with « is Map »: 1 is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "_SelectionCaptureJob := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The job is read by IsObject, or compared with an object: true is no job."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "else if IsSet(LLM_Bridge_MirrorAgentEdit)",
+			"original": "IsSet(LLM_Bridge_MirrorAgentEdit)",
+			"replacement": "(true)",
+			"reason": "The whole driver holds the bridge: only a build without the feature leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "if Job.Has(\"control\") && Context.Get(\"control\", 0) != Job[\"control\"] {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The context always holds the focused control, a window handle: neither 0 nor 1 is one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "if Job[\"expected_change\"]",
+			"original": "Job[\"expected_change\"]",
+			"replacement": "(true)",
+			"reason": "Without a change under way its number is 0, which no change has: the canceling finds nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "if RestoreTimerArmed {",
+			"original": "RestoreTimerArmed",
+			"replacement": "(true)",
+			"reason": "Stopping a timer that was never set does nothing, and an unset one is caught: the cleanup that follows is the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "The three callers ask « is Map » of the target: neither value is one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The three callers ask « is Map » of the target: neither value is one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "HsTplCompile(Registry, Template, Os := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No system has either name: nothing is refused for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "if !(Data.Get(TableName, \"\") is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "if (!(Data is Map) || Data.Get(\"version\", \"\") !== HSTPL_REGISTRY_VERSION)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "if (!(Data.Get(ListName, \"\") is Array) || Data[ListName].Length == 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "return HsTplRequirementsOf(\"\", Compiled[\"nodes\"], &Acts)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/api.ahk",
+			"source": "static Registry := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/counters.ahk",
+			"source": "if !(Decoded is Map) || Decoded.Get(\"version\", \"\") !== HSTPL_COUNTERS_VERSION",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/counters.ahk",
+			"source": "|| !(Decoded.Get(\"counters\", \"\") is Map) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/datetime.ahk",
+			"source": "Rest := HsTplJoin(Characters, Index, Min(Characters.Length, Index + 3))",
+			"original": "3",
+			"replacement": "4",
+			"reason": "No date token is longer than four letters."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/draws.ahk",
+			"source": "if (Row[\"trigger\"] == Compiled.Get(\"last\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No hotstring drawn has either name as its trigger: the first draw is free."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/draws.ahk",
+			"source": "return IsObject(Compiled[\"draw\"]) || Compiled.Get(\"pick\", \"\") == \"choose\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/executor.ahk",
+			"source": "Parts.Push(Map(\"line_break\", true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the key is asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "\"nbsp_stripped\", HSE_TypoNbspStripped, \"output\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the erasure and the tail of the plan are read, not its text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "? HsTplCompileResults(HsTplSharedRegistry(), Output, Entry.Get(\"alternatives\", \"\"), Entry.Get(\"pick\", \"choose\"), \"windows\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No list of texts either way: the entry is refused the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "HsTplAdmitEntry(Output, Template, HasAction, &Refusal := unset, Entry := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only when it is a Map: both were given."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No owner either way: letting it go does nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/expansion.ahk",
+			"source": "this.MarkTyped := () => 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What this function answers is not read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/filters.ahk",
+			"source": "Bytes := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/filters.ahk",
+			"source": "Decoded := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/filters.ahk",
+			"source": "while (Index < Size) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One step more copies the 0 that ends the text, where the reading stops."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/casing.ahk",
+			"source": "Pending := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The start of a text already is the start of a sentence."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "Kind := Registry.HtmlBreak.Get(Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Compared with paragraph and block only."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "Out .= SubStr(Html, Index, First - Index) . _HsTplMarkOf(Registry, SubStr(Html, First, Last - First + 1))",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The mark of a tag is read from its first letters: a longer piece says the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "Out .= SubStr(Html, Index, First - Index) . _HsTplMarkOf(Registry, SubStr(Html, First, Last - First + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The mark of a tag is read from its first letters: a longer piece says the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
+			"source": "Out := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The same beginning on every sorting key keeps their order."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
+			"source": "RegExReplace(Source, \"[^ \\t\\r\\n\\f\\x0B]+\", \"\", &Count)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count is kept, not the text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
+			"source": "return Sort(HsTplJoinWith(Lines, \"`n\"), \"D`n Z\", _HsTplCompareLines.Bind(Keys, Descending ? -1 : 1)) . Ending",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Sort reads only the sign."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/typography.ahk",
+			"source": "while (Start <= Characters.Length) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A last character alone holds no pair of quotes."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Captures.Push(\"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Choices.Push({ k: \"stop\", node: Repetition, count: Count, cursor: Cursor, next: Next, depth: Depth,",
+			"original": "\"stop\"",
+			"replacement": "\"\"",
+			"reason": "The last kind, which no comparison names."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Digits := SubStr(LTrim(HsTplJoin(Characters, First, Index - 1), \"0\"), 1, 15)",
+			"original": "15",
+			"replacement": "16",
+			"reason": "Fourteen or fifteen digits are above every bound: refused the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index + 2), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "It decides only for D, W and S, which cannot end a range: refused the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Mode := \"fail\"",
+			"original": "\"fail\"",
+			"replacement": "\"\"",
+			"reason": "Any mode that is neither run nor continue is a failure."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Mode := Index == 1 ? \"continue\" : \"fail\"",
+			"original": "\"fail\"",
+			"replacement": "\"\"",
+			"reason": "Any mode that is neither run nor continue is a failure."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Mode := Index == Characters.Length + 1 ? \"continue\" : \"fail\"",
+			"original": "\"fail\"",
+			"replacement": "\"\"",
+			"reason": "Any mode that is neither run nor continue is a failure."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Next := { k: \"rep\", node: Repetition, count: Count, cursor: Cursor, next: Next }",
+			"original": "\"rep\"",
+			"replacement": "\"\"",
+			"reason": "The last kind, which no comparison names."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "Read only as a condition."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "return { t: \"rep\", min: Low, max: High, node: Atom }",
+			"original": "\"rep\"",
+			"replacement": "\"\"",
+			"reason": "The last kind, which no comparison names."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "\"beep\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "\"locale\", 1, \"lang\", 1, \"battery\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "FilterContext := { lang: Context.Lang, mark: Node.name == \"calc\" ? \"dot\" : \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The mark is only compared with « dot »: any other text writes the decimals the usual way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "FilterContext.mark := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The mark is only compared with « dot »: any other text writes the decimals the usual way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "Sink := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "Tokens := IsObject(DateArgument) ? DateArgument.tokens : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "Walk := { Seen: Map(), List: [], Acts: false, Hidden: Preview ? Registry.Var : \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "if (Context.Preview && Context.Registry.Var[Node.name].Get(\"preview\", \"\") == \"name\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "if (IsObject(Walk.Hidden) && Walk.Hidden[Name].Get(\"preview\", \"\") == \"name\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Kept := Map(\"permission_missing\", 1, \"no_browser_url\", 1, \"secure_field\", 1, \"cancelled\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "throw HsTplRefusal(_HsTplProviderRefusal(Entry.Get(\"reason\", \"unavailable\")), , Name)",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "A reason that is no refusal of its own reads as provider_unavailable, the empty one too."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/results.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "\"brave.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "\"chrome.exe\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "\"firefox.exe\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "\"msedge.exe\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "Answer.Call(Map(\"reason\", \"unavailable\"))",
+			"original": "\"reason\"",
+			"replacement": "\"\"",
+			"reason": "An answer without a known reason reads as unavailable."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "Answer.Call(Map(\"reason\", \"unavailable\"))",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "An answer without a known reason reads as unavailable."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "Reason := (Result is Map) ? Result.Get(\"reason\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A reason that is not known reads as unavailable, the empty one too."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "if !IsSet(UIA)",
+			"original": "!IsSet(UIA)",
+			"replacement": "(false)",
+			"reason": "The whole driver holds the reader of the desktop: only a build without it leaves it out."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "this.CancelTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Called only when it is a function."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "Node.max := _HsTplInteger(Found[2], Node.min, 2147483647, Position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "More than nine digits are refused before the bound is compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "Node.min := _HsTplInteger(Found[1], 0, 2147483647, Position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "More than nine digits are refused before the bound is compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State := { Os: Os, Locals: Map(), Cursor: false, Pending: \"\", Secret: false, Draw: \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State.Stack := [{ kind: \"root\", list: Root, in_else: false }]",
+			"original": "\"root\"",
+			"replacement": "\"\"",
+			"reason": "Compared only with the names of the blocks."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "Stop := Size + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A piece that ends past the text ends with it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "__New(Reason, Pos := 0, Name := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The refusals made without a place are read by reason and name only."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "if (Registry.Var[\"if\"][\"os\"].Get(State.Os, \"\") == \"no\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "if (Variable[\"os\"].Get(State.Os, \"\") == \"no\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "return -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any number below zero says there is no weekday."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "return { amount: Direction, unit: \"\", weekday: Weekday }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No reader of this kind of tag looks at that field."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "return { offsets: Offsets, tokens: \"\", style: \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "return { offsets: Offsets, tokens: \"\", style: FormatText }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "return { t: \"var\", name: Name, pos: Position, filters: [], n: \"\", field: \"\", path: \"\", date: \"\", min: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No reader of this kind of tag looks at that field."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/util.ahk",
+			"source": "Previous := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Compared only with the halves of a pair, from D800 on."
+		}
+	]
+}

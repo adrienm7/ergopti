@@ -1,5 +1,5 @@
 {
-	"description": "What a hotstring file written by hand loads, whichever of the four TOML forms its texts use and whatever its priorities hold. toml is the whole file; entries is every hotstring it gives, in file order: the trigger, the text it types, the other results of a template (alternatives), and the priority of its own (null: none that counts, so the entry takes its section's). One bad priority never drops an entry nor its neighbours. The macOS and Linux reader answers the entries; Windows registers them.",
+	"description": "What a hotstring file written by hand loads, whichever of the four TOML forms its texts use and whatever its priorities hold. toml is the whole file; entries is every hotstring it gives, in file order: the trigger, the text it types, the other results of a template (alternatives), and the priority of its own (null: none that counts, so the entry takes its section's). One bad priority never drops an entry nor its neighbors. The macOS and Linux reader answers the entries; Windows registers them.",
 	"version": 1,
 	"cases": [
 		{

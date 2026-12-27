@@ -218,7 +218,7 @@ class Running(unittest.TestCase):
             contextlib.redirect_stdout(output),
         ):
             try:
-                status = proof.run(application, work)
+                status = proof.run(application, work, False)
             except (OSError, RuntimeError) as error:
                 status = error
         return status, events, output.getvalue(), work
@@ -271,12 +271,13 @@ class Running(unittest.TestCase):
         self.assertFalse(work.exists())
 
     def test_the_command_line_runs_one_application(self):
-        with (
-            mock.patch("sys.argv", ["x", "run", "a.exe", "out"]),
-            mock.patch.object(proof, "run", return_value=1) as run,
-        ):
-            self.assertEqual(proof.main(), 1)
-        run.assert_called_once_with(Path("a.exe"), Path("out"))
+        for flags, disposable in (([], False), (["--disposable"], True)):
+            with (
+                mock.patch("sys.argv", ["x", "run", *flags, "a.exe", "out"]),
+                mock.patch.object(proof, "run", return_value=1) as run,
+            ):
+                self.assertEqual(proof.main(), 1)
+            run.assert_called_once_with(Path("a.exe"), Path("out"), disposable)
         for argv in (["x"], ["x", "run", "a.exe"]):
             with (
                 mock.patch("sys.argv", argv),
