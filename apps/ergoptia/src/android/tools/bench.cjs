@@ -5,8 +5,9 @@
  * MODULE: Android Keyboard Benchmark
  * DESCRIPTION:
  * Measures what the keyboard costs: its start, its first display, a key, a layer,
- * its drawing, its memory (tests/bench/Bench.java, under Robolectric) and the size
- * of its APK, part by part.
+ * its drawing, its memory (tests/bench/Bench.java, under Robolectric), its pages, an
+ * hour of typing and what it does once hidden (Pages.java), and the size of its APK,
+ * part by part.
  *
  * FEATURES & RATIONALE:
  * 1. Times are those of this computer: they compare two versions, and say nothing
@@ -17,8 +18,9 @@
  * 3. Budgets only get stricter: tests/budgets.json holds the most of what is counted,
  *    never a time, which a busy machine would fail by chance. --check holds them, and
  *    --tighten lowers them to what was measured.
+ * 4. --where also tells, for each step, which lines allocate and which take the time.
  *
- * USAGE:  npm run bench:android [-- --no-build] [-- --check | --tighten]
+ * USAGE:  npm run bench:android [-- --no-build] [-- --where] [-- --check | --tighten]
  *                               [-- --against=<file>] [-- --save=<file>]
  * ==============================================================================
  */
@@ -32,36 +34,62 @@ const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, TEST_APK, run } = require('./build-apk.cjs');
 const wordFiles = require('./word-files.cjs');
-const { CLASSES, WORDS, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
+const {
+	CLASSES,
+	WORDS,
+	asJar,
+	beside,
+	classpath,
+	describeApp,
+	sdkFolder
+} = require('./run-tests.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const BENCH = path.join(OUT, 'bench-classes');
-const RESULT = path.join(OUT, 'bench.tsv');
 const BUDGETS = path.join(ANDROID, 'tests', 'budgets.json');
 const KIB = 1024;
 const PERCENT = 100;
 /** The folders of the assets that are told apart in the size. */
 const PART = /^assets\/(?:[\w-]+(?=\/)|[\w.-]+$)/;
 
-/** Compiles the benchmark and runs it over the classes and the resources of the app. */
-function measure() {
-	const [api] = libraries.files('api');
-	const needed = libraries.files('test').map(asJar);
-	fs.rmSync(BENCH, { recursive: true, force: true });
-	describeApp(BENCH);
-	run('javac', [
-		...['-nowarn', '-encoding', 'UTF-8', '-d', BENCH],
-		...['-classpath', classpath(needed, api, CLASSES), path.join('tests', 'bench', 'Bench.java')]
-	]);
-	run('java', [
+/** The two benchmarks: what typing costs, then its pages, an hour of it and what goes on once it is hidden. */
+const PARTS = ['Bench', 'Pages'];
+/** Where the recorder of Java writes for « --where », and how many lines are told for each step. */
+const recording = (part) => path.join(OUT, `bench-${part}.jfr`);
+const WHERE_LINES = 25;
+/**
+ * What the recorder keeps: a sample of the allocations, each with the weight of those it stands for, and where the
+ * processor is. Every allocation would take six minutes and two gigabytes.
+ */
+const SAMPLED = `<?xml version="1.0" encoding="UTF-8"?>
+<configuration version="2.0">
+	<event name="jdk.ObjectAllocationSample"><setting name="enabled">true</setting><setting name="throttle">3000/s</setting><setting name="stackTrace">true</setting></event>
+	<event name="jdk.ExecutionSample"><setting name="enabled">true</setting><setting name="period">10 ms</setting></event>
+</configuration>
+`;
+
+/** Runs one of the benchmarks, and reads what it printed. */
+async function runPart(part, entries, where) {
+	const result = path.join(OUT, `bench-${part}.tsv`);
+	const settings = path.join(OUT, 'bench.jfc');
+	const recorder = where
+		? [
+				'-XX:FlightRecorderOptions=stackdepth=96',
+				`-XX:StartFlightRecording=settings=${settings},filename=${recording(part)}`
+			]
+		: [];
+	fs.rmSync(result, { force: true });
+	const failure = await beside(part, [
 		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
 		'-XX:-DoEscapeAnalysis',
-		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
-		...[WORDS, `-Dbench.out=${RESULT}`, '-cp', classpath(BENCH, CLASSES, needed, api)],
-		...['org.junit.runner.JUnitCore', 'keyboard.Bench']
+		...recorder,
+		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${path.join(OUT, 'sdk')}`],
+		...[WORDS, `-Dbench.out=${result}`, '-cp', classpath(entries)],
+		...['org.junit.runner.JUnitCore', `keyboard.${part}`]
 	]);
+	if (failure) throw new Error(failure);
 	return fs
-		.readFileSync(RESULT, 'utf8')
+		.readFileSync(result, 'utf8')
 		.trim()
 		.split('\n')
 		.map((line) => {
@@ -69,6 +97,28 @@ function measure() {
 			const [median, high, most, count] = values.map(Number);
 			return { name, unit, median, high, most, count };
 		});
+}
+
+/** Compiles the benchmarks and runs both at once over the classes and the resources of the app. */
+async function measure(where) {
+	const [api] = libraries.files('api');
+	const needed = libraries.files('test').map(asJar);
+	fs.rmSync(BENCH, { recursive: true, force: true });
+	describeApp(BENCH);
+	sdkFolder();
+	fs.writeFileSync(path.join(OUT, 'bench.jfc'), SAMPLED);
+	run('javac', [
+		...['-nowarn', '-encoding', 'UTF-8', '-d', BENCH],
+		...['-classpath', classpath(needed, api, CLASSES)],
+		...[...PARTS, 'Where'].map((name) => path.join('tests', 'bench', `${name}.java`))
+	]);
+	const rows = await Promise.all(
+		PARTS.map((part) => runPart(part, [BENCH, CLASSES, ...needed, api], where))
+	);
+	if (where)
+		for (const part of PARTS)
+			run('java', ['-cp', BENCH, 'keyboard.Where', recording(part), String(WHERE_LINES)]);
+	return rows.flat();
 }
 
 /** What each part of the APK weighs once compressed, the whole file last. */
@@ -153,19 +203,19 @@ function judge(rows, tighten) {
 	console.log(`Budgets: ${Object.keys(budgets.most).length} held.`);
 }
 
-function main() {
+async function main() {
 	const options = {};
 	for (const argument of process.argv.slice(2)) {
-		const found = /^--(no-build|check|tighten|against|save)(?:=(.+))?$/.exec(argument);
+		const found = /^--(no-build|check|tighten|where|against|save)(?:=(.+))?$/.exec(argument);
 		if (!found || ['against', 'save'].includes(found[1]) !== (found[2] !== undefined))
 			throw new Error(
-				'usage: bench.cjs [--no-build] [--check | --tighten] [--against=<file>] [--save=<file>]'
+				'usage: bench.cjs [--no-build] [--where] [--check | --tighten] [--against=<file>] [--save=<file>]'
 			);
 		options[found[1]] = found[2] ?? true;
 	}
 	wordFiles.refuse();
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
-	const rows = [...measure(), ...sizes(path.join(OUT, TEST_APK))];
+	const rows = [...(await measure(options.where)), ...sizes(path.join(OUT, TEST_APK))];
 	const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));
 	console.log(`Columns: ${earlier ? 'median before, ' : ''}median, 95th percentile, worst.`);
 	print(rows, earlier);
