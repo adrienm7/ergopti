@@ -96,6 +96,7 @@ _MMRP_Stale(Root, Target, Previous, Next) {
 	AssertEqual(0, Publish.Call(Previous))
 	AssertEqual(0, Publish.Call(Target))
 	AssertEqual("first|Title/s|", _MMFX_Native(Target))
+	Target.Check("Title")
 	AssertEqual(1, Publish.Call(Next))
 	AssertEqual(Next.Handle, TrayMenuSubmenuHandle(Target.Handle, 1))
 	AssertEqual("first|Title/s|", _MMFX_Native(Target))

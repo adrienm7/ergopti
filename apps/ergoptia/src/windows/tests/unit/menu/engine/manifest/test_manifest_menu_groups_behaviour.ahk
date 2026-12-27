@@ -95,7 +95,8 @@ _MMGR_StandIn(Root) {
 		AssertContains(Text, "lacks its label or reason")
 	}
 	AssertEqual(0, TrayMenuItemCount(Target))
-	for Entry in [Map("disabled", true, "i18n", "", "reason_key", "k.why"),
+	for Entry in [Map("disabled", true, "reason_key", "k.why"), Map("disabled", true, "i18n", "k.a"),
+		Map("disabled", true, "i18n", "", "reason_key", "k.why"),
 		Map("disabled", true, "i18n", "k.a", "reason_key", "")] {
 		Thrown := ""
 		try MenuRenderer_StageDisabledTopLevel(Entry)
@@ -149,6 +150,15 @@ _MMGR_Reasoned(Root) {
 	Target := Menu()
 	Draw(Builders, States) => String(_MR_RenderGroup(Target, Item, "Cat", Builders, "m", States))
 	Builders := Map("g", () => Child)
+	Calls := {N: 0}, Counting := Map("g", () => (Calls.N += 1, Child))
+	Extra := Counting.Clone(), Extra.Extra := 1
+	AssertEqual("0", Draw(Extra, Map()))
+	Plain := Map(), Plain.Extra := 1
+	AssertEqual("0", Draw(Counting, Plain))
+	Item.Extra := 1
+	AssertEqual("0", Draw(Counting, Map()))
+	Item.DeleteProp("Extra")
+	AssertEqual(0, Calls.N, "nothing is built over a source that is not plain")
 	Tagged := Builders.Clone(), Tagged.Extra := 1
 	AssertEqual("0", Draw(Tagged, Map()), "builders that are not plain")
 	States := Map(), States.Extra := 1
@@ -186,6 +196,14 @@ _MMGR_Deep() {
 	return Rows
 }
 
+; The number of rows in the deepest menu under Built.
+_MMGR_Leaves(Built) {
+	Handle := Built.Handle
+	while Child := TrayMenuSubmenuHandle(Handle, 0)
+		Handle := Child
+	return TrayMenuHandleItemCount(Handle)
+}
+
 _MMGR_EntryPoints(Root) {
 	Root["m"] := [Map("type", "list", "id", "rows")]
 	Children := Map("rows", _MMGR_Deep)
@@ -193,15 +211,19 @@ _MMGR_EntryPoints(Root) {
 	Target := Menu()
 	AssertEqual(1, MenuRenderer_AppendTemplate(Target, "m", Map(), Map(), Children))
 	AssertEqual(Deep, _MMBE_Depth(Target), "a template draws down to the limit")
+	AssertEqual(1, _MMGR_Leaves(Target))
 	Target := Menu()
 	AssertEqual(1, MenuRenderer_AppendRows(Target, "m", "rows", _MMGR_Deep()))
 	AssertEqual(Deep, _MMBE_Depth(Target), "appended rows too")
+	AssertEqual(1, _MMGR_Leaves(Target))
 	Target := Menu()
 	MenuRenderer_FillFromList(Target, "m", "rows", _MMGR_Deep)
 	AssertEqual(Deep, _MMBE_Depth(Target), "a filled list too")
+	AssertEqual(1, _MMGR_Leaves(Target))
 	Ledger := [], Child := MenuRenderer_TemplateChild(Ledger)
 	AssertEqual(1, MenuRenderer_FillTemplateChild(Child, "m", Map(), Map(), Children))
 	AssertEqual(Deep, _MMBE_Depth(Ledger[1]), "a template child too")
+	AssertEqual(1, _MMGR_Leaves(Ledger[1]))
 }
 Test("manifest groups: every entry point draws down to the shared depth", () => _MMGR_With(_MMGR_EntryPoints))
 
@@ -219,6 +241,17 @@ _MMGR_Refusals(Root) {
 		Map("rows", () => [Map("label", "x", "items", [{}])])))
 	AssertEqual("0", String(Answer))
 	AssertEqual(0, _MR_TemplateChildMenu(Child), "an unfilled child is not published")
+	Root["throws"] := [Map("type", "label", "id", "a", "i18n", "k.value", "caption_getter", "n")]
+	Getters := Map("n", _MMRD_Throw)
+	AssertEqual("0", String(MenuRenderer_AppendTemplate(Menu(), "throws", Map(), Getters, Map())), "a reader that throws")
+	Other := MenuRenderer_TemplateChild(Ledger)
+	Text := _MMDG_Lines(() => Answer := MenuRenderer_FillTemplateChild(Other, "throws", Map(), Getters, Map()))
+	AssertEqual("0", String(Answer))
+	AssertContains(Text, "Template child 'throws' refused during admission: the reader failed")
+	Filled := MenuRenderer_TemplateChild(Ledger)
+	MenuRenderer_FillTemplateChild(Filled, "m", Map(), Map(), Map())
+	Ledger[Ledger.Length].Add("foreign", (*) => 0)
+	AssertEqual(0, _MR_TemplateChildMenu(Filled), "a filled child that gained a row")
 	Thrown := ""
 	try MenuRenderer_TemplateChild("ledger")
 	catch TypeError as Failure

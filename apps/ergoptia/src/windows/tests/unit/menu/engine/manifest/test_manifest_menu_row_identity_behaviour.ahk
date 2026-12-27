@@ -141,6 +141,8 @@ _MMRI_Answers(Root) {
 	AssertEqual(0, Row(Plain("caption_format", "numbered", "caption_getter", "n"), Map()), "an unread number")
 	AssertEqual(0, Row(Map("type", "command", "id", "c", "caption_source", "native", "caption_getter", "n",
 		"unavailable", "hide"), Map()), "an unread native caption")
+	AssertEqual(0, Row(Plain("caption_layout", "prefix", "caption_joiner", ": ", "caption_getter", "n"), Map()),
+		"an unread explicit caption")
 	Reasoned := Plain("disabled_reason_key", "k.why", "disabled_when", ["ready"])
 	Row(Reasoned, Map("ready", () => 1))
 	AssertEqual(0, _MenuItemRefGreyedReasons.Count, "an enabled row records no reason")

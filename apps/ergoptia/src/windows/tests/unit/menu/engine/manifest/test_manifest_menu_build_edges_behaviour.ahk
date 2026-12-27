@@ -90,6 +90,21 @@ _MMBE_Lines(Root) {
 }
 Test("build edges: a line before a grayed stand-in is drawn once", () => _MMBE_With(_MMBE_Lines))
 
+_MMBE_Counted(Root) {
+	Item := _MMPC_Counted(_MMPC_Policy())
+	Root["m"] := [Item, Map("type", "list", "id", "rows")]
+	Child := Menu(), Child.Add("inside", (*) => 0)
+	Entry := MenuRowEntry("first", false)
+	Built := MenuRenderer_Build("m", "Cat", Map(), Map("g", () => Child),
+		Map("rows", () => [Map("label", "One", "action", (*) => 0, "entry", Entry)]), ,
+		Map("total", () => 2, "present", () => 1))
+	try {
+		AssertEqual("Title (2)/s|One|", _MMFX_Native(Built), "a well-formed count policy draws its group")
+		AssertEqual("m/rows", Entry.List, "a listed entry is named after its menu and list")
+	} finally MenuDispatcher_PruneMenu(Built)
+}
+Test("build edges: a counted group and a listed entry are drawn", () => _MMBE_With(_MMBE_Counted))
+
 _MMBE_CountPolicy(Root) {
 	Root["m"] := [Map("type", "group", "id", "g", "i18n", "k.a", "caption_count_policy", Map()),
 		Map("type", "group", "id", "h", "i18n", "k.b")]
@@ -120,11 +135,12 @@ _MMBE_Gate(Root) {
 	Commands := Map("c", (*) => 0, "w", (*) => 0), Getters := Map("ready", () => 0, "on", () => 1)
 	MenuCapability_Register("eng", "t", () => 0)
 	Built() => _MMFX_Native(MenuRenderer_Build("m", "Cat", Map(), , , Commands, Getters))
-	Text := _MMDG_Lines(() => AssertEqual("Title|Other… — Paused/g|", Built(), "only a switch requires a capability"))
-	AssertFalse(InStr(Text, "gave no answer"), "an answering probe is no failure")
+	AssertEqual("Title|Other… — Paused/g|", Built(), "only a switch requires a capability")
 	Root["m"].InsertAt(1, Map("type", "toggle", "id", "sw", "i18n", "k.a", "checked_when", ["on"], "requires", ["eng"]))
 	Commands["sw"] := (*) => 0
-	AssertEqual("Aye — Missing/g|Title — Missing/g|Other… — Paused/g|", Built(), "a reason is named once")
+	Text := _MMDG_Lines(() => AssertEqual("Aye — Missing/g|Title — Missing/g|Other… — Paused/g|", Built(),
+		"a reason is named once"))
+	AssertFalse(InStr(Text, "gave no answer"), "an answering probe is no failure")
 	MenuCapability_Register("eng", "t", () => "no")
 	Text := _MMDG_Lines(() => Built())
 	AssertContains(Text, "probe returned String, expected a Boolean or an empty answer")
@@ -208,7 +224,7 @@ class MMBEProbe extends MenuDeferredProbe {
 _MMBE_Probe(Root) {
 	global _MenuDeferredProbe
 	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title"), Map("type", "list", "id", "rows"),
-		Map("type", "---")]
+		Map("type", "---"), Map()]
 	Saved := _MenuDeferredProbe
 	try {
 		Probe := MMBEProbe()
@@ -216,7 +232,7 @@ _MMBE_Probe(Root) {
 		Probe.Begin("build")
 		MenuRenderer_Build("m", "Cat", Map(), , Map("rows", () => [Map("label", "One")]), Map("c", (*) => 0))
 		AssertEqual(1, Probe.Stack.Length, "a build closes its segments")
-		AssertEqual("build|m|m:prologue|m/c|m/rows|m/rows:render|m/---|m:epilogue|", Probe.Names)
+		AssertEqual("build|m|m:prologue|m/c|m/rows|m/rows:render|m/---|m/?|m:epilogue|", Probe.Names)
 	} finally _MenuDeferredProbe := Saved
 }
 Test("build edges: a deferred build times each step under its own name", () => _MMBE_With(_MMBE_Probe))

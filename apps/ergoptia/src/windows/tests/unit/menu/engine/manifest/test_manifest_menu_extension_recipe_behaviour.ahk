@@ -52,6 +52,10 @@ _MMXC_Rewrapped(Owner, Body) {
 	finally Owner.DeleteProp("Call")
 }
 
+_MMXC_Wrap(Owner) {
+	Owner.DefineProp("Call", {Call: ((Invoke) => (Self, Params*) => Invoke.Call(Self, Params*))(Func.Prototype.Call)})
+}
+
 ; Body gets Make, which answers "made" or "refused" from a private copy of the
 ; shipped root, and the ledger every made menu must join.
 _MMXC_With(Body) {
@@ -153,11 +157,15 @@ _MMXC_Withdrawn(Root, Key, Make, Owned) {
 	Recipe := Shipped.Clone(), Recipe["result_frame"] := Shipped["result_frame"]
 	Root[Key] := Recipe
 	for Change in [() => Root[Key] := Recipe.Clone(), () => Recipe["kind"] := "other",
-		() => Root.Delete(Key), () => Root.Extra := 1, () => _MM_Swap(Root.Clone())] {
+		() => Root.Delete(Key), () => Root.Extra := 1, () => _MM_Swap(Root.Clone()),
+		() => _MMXC_Wrap(_SC_ObserveExtensionMenu), () => _MMXC_Wrap(_MR_DeclaredParentCallable)] {
 		Root[Key] := Recipe, Recipe["kind"] := Shipped["kind"]
 		_MM_Swap(Root)
 		_MMXC_Builder := ((Action) => (Target) => (Target.Add("real", (*) => 0), Action()))(Change)
 		AssertContains(_MMXC_Thrown(Make), "Shortcut extension construction source was withdrawn")
+		for Owner in [_SC_ObserveExtensionMenu, _MR_DeclaredParentCallable]
+			if Owner.HasOwnProp("Call")
+				Owner.DeleteProp("Call")
 		if Root.HasOwnProp("Extra")
 			Root.DeleteProp("Extra")
 	}
