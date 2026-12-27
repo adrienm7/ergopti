@@ -3933,7 +3933,7 @@
 			"parent": null,
 			"dir": "packages/features/dictionary",
 			"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -4015,7 +4015,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/dictionary",
-				"summary": "Corrects a finished word that no typed language knows and completes the word\nbeing typed, offline, from the French and English word lists every driver shares.",
+				"summary": "Word lists of seven languages, to check, complete and predict words offline.\n\n- **Seven languages**: French, English, German, Spanish, Italian, Portuguese and Dutch, 80,000 to 230,000 words each.\n- **Ranked**: how frequent a word is, so the first answer is the likely one.\n- **Accents**: `etait` finds `était`.\n- **In context**: the words that usually follow the last one or two.\n\nIt runs in Node, without a dependency or a request. The code is under the MIT license; **the words are under\nCC BY-SA 4.0**: give the credit of `listLanguages()`, and publish what you make of the lists under the same license.\n\n```sh\nnpm install @ergopti/dictionary\n```\n\n<!-- example -->\n\n```js\nimport { listLanguages, openDictionary } from '@ergopti/dictionary';\n\nconsole.log(listLanguages().find(({ code }) => code === 'fr')?.license);\n\nconst french = openDictionary('fr');\nconsole.log(french.has('bonjour'), french.has('bonjuor'));\nconsole.log(french.accents('etait').join(' '));\nconsole.log(french.complete('probl', 2).join(' '));\nconsole.log(french.next(['je', 'ne'], 3).join(' '));\n```\n\nIt prints:\n\n```text\nCC-BY-SA-4.0\ntrue false\nétait\nproblème problèmes\npeux suis sais\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -4023,7 +4023,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys."
+						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
 					},
 					{
 						"heading": "Data",
@@ -4044,6 +4044,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/dictionary"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listLanguages, openDictionary } from '@ergopti/dictionary';\n\nconsole.log(listLanguages().find(({ code }) => code === 'fr')?.license);\n\nconst french = openDictionary('fr');\nconsole.log(french.has('bonjour'), french.has('bonjuor'));\nconsole.log(french.accents('etait').join(' '));\nconsole.log(french.complete('probl', 2).join(' '));\nconsole.log(french.next(['je', 'ne'], 3).join(' '));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "CC-BY-SA-4.0\ntrue false\nétait\nproblème problèmes\npeux suis sais"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:dictionaries"
@@ -4052,7 +4067,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Corrige un mot terminé qu’aucune des langues tapées ne connaît, et complète le mot en cours de frappe. Tout se passe hors ligne, avec les listes de mots français et anglais que partagent tous les pilotes.",
+					"description": "Des listes de mots en sept langues, pour vérifier, compléter et prédire des mots hors ligne.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -4060,7 +4075,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches."
+							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
 						},
 						{
 							"heading": "Données",
@@ -4083,7 +4098,7 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
 						"Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver », « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.",
@@ -4092,6 +4107,7 @@
 						"Twice as many words with two mistakes are repaired before the next word, and right words change less often.",
 						"A word written as it is heard is found: « restorant », « farmacie ».",
 						"British spellings are right in English, and « a » is known.",
+						"First version on npm: `listLanguages` and `openDictionary`, with the word lists.",
 						"Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned, offered and forgotten, and the Windows and Android files are generated from it. The Android keyboard uses it: it no longer writes down a code typed before a word. The desktop drivers do not use it yet.",
 						"Words in context: the next word, completion and correction ranked from the words before them, with learning on the device, for the Android keyboard. In French they also learn from free conversations and from how often words come up in text messages.",
 						"A touch is measured from where the user's fingers fall for each key, when the keyboard has learned it, so a touch between two keys costs less to correct.",

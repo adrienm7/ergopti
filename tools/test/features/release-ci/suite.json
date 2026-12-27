@@ -524,6 +524,7 @@
 			"args": [
 				"--test",
 				"packages/analysis/corpus/tests/common/unit/*.test.js",
+				"packages/features/dictionary/tests/common/integration/*.test.js",
 				"packages/features/touch-keyboard/tests/common/unit/*.test.js",
 				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
 				"packages/layout/format/tests/common/unit/*.test.cjs",

@@ -2,7 +2,7 @@
 
 # @ergopti/dictionary
 
-## Unreleased
+## 0.1.0
 
 - Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver »,
   « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.
@@ -11,6 +11,7 @@
 - Twice as many words with two mistakes are repaired before the next word, and right words change less often.
 - A word written as it is heard is found: « restorant », « farmacie ».
 - British spellings are right in English, and « a » is known.
+- First version on npm: `listLanguages` and `openDictionary`, with the word lists.
 - Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned,
   offered and forgotten, and the Windows and Android files are generated from it. The Android
   keyboard uses it: it no longer writes down a code typed before a word. The desktop drivers do
