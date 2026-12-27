@@ -95,23 +95,42 @@ _PAB_SectionSurvives(Directory) {
 }
 _PAB_Test("a section opened during the capture stays open", _PAB_SectionSurvives)
 
-_PAB_RaisingSink(Line) {
-	if InStr(Line, "[ShellRunner]", true)
-		throw Error("log sink refused")
+; The native task registry, raising as a task is first filed: start() is then
+; left with a suspended child and raises to its caller.
+class _PAB_Registry extends Map {
+	Armed := true
+	__Item[Key] {
+		get => super[Key]
+		set {
+			super[Key] := value
+			if this.Armed {
+				this.Armed := false
+				throw Error("registry refused")
+			}
+		}
+	}
 }
 
-; The start of a missing program logs its refusal; a sink that raises there
-; makes the start itself raise.
 _PAB_RaisingStart(Directory) {
-	global _UserProgramEntries, _LOGGER_TEST_SINK, _LOGGER_ERROR_ENABLED, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
-	Program := _PAL_Program(Directory, , Directory . "\missing.exe")
-	Saved := [_LOGGER_TEST_SINK, _LOGGER_ERROR_ENABLED]
+	global _UserProgramEntries, _SR_TreeOwnedTasks
+	Program := _PAL_Program(Directory)
+	Saved := _SR_TreeOwnedTasks
+	Registry := _PAB_Registry()
+	for Key, Value in Saved
+		Registry.Set(Key, Value)
 	try {
-		LoggerSetTestSink(_PAB_RaisingSink)
-		_LOGGER_ERROR_ENABLED := true
-		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
-		AssertEqual(false, ProgramActions_Run(Program.Binding), "a start that raises is not a started program")
-	} finally _LOGGER_TEST_SINK := Saved[1], _LOGGER_ERROR_ENABLED := Saved[2]
-	AssertEqual(0, _UserProgramEntries.Count)
+		_SR_TreeOwnedTasks := Registry
+		Answer := ProgramActions_Run(Program.Binding)
+		Armed := Registry.Armed
+	} finally {
+		for Key, Value in Registry
+			if !Saved.Has(Key)
+				Saved.Set(Key, Value)
+		_SR_TreeOwnedTasks := Saved
+	}
+	AssertEqual(false, Armed, "SETUP: the start raised")
+	AssertEqual(false, Answer, "a start that raises is not a started program")
+	AssertEqual(0, _UserProgramEntries.Count, "and its suspended child is retired")
+	AssertFalse(FileExist(Program.Receipt))
 }
 _PAB_Test("a start that raises is a refusal", _PAB_RaisingStart)
