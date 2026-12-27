@@ -157,3 +157,12 @@ test('a name at the very start of a file is read whole', () => {
 		'target.cjs'
 	]);
 });
+
+test('a name past the hundred characters read back before an extension is cut', () => {
+	const long = 'n'.repeat(101);
+	assert.deepEqual(reaching({ [`${long}.cjs`]: '', 'list.cjs': `'${long}.cjs'` }), [`${long}.cjs`]);
+});
+
+test('an extension without a name reaches nothing', () => {
+	assert.deepEqual(reaching({ '.cjs': '', 'list.cjs': "const extension = '.cjs';\n" }), ['.cjs']);
+});
