@@ -1615,6 +1615,166 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-gaps.cjs"],
 			"repro": "node tools/test/test-mutation-template-engine-gaps.cjs"
+		},
+		{
+			"id": "js-mutation-editor-form-s4-answers",
+			"ordinal": 1259,
+			"name": "behavior of the editor form s4 answers",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-form-s4-answers.cjs"],
+			"repro": "node tools/test/test-mutation-editor-form-s4-answers.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-caret",
+			"ordinal": 1260,
+			"name": "behavior of the editor page s1 caret",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-caret.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-caret.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-dialogs",
+			"ordinal": 1261,
+			"name": "behavior of the editor page s1 dialogs",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-dialogs.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-dialogs.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-labels",
+			"ordinal": 1262,
+			"name": "behavior of the editor page s1 labels",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-labels.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-labels.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-list",
+			"ordinal": 1263,
+			"name": "behavior of the editor page s1 list",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-list.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-list.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-tokens",
+			"ordinal": 1264,
+			"name": "behavior of the editor page s1 tokens",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-tokens.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-tokens.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s1-values",
+			"ordinal": 1265,
+			"name": "behavior of the editor page s1 values",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s1-values.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s1-values.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s2-list",
+			"ordinal": 1266,
+			"name": "behavior of the editor page s2 list",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s2-list.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s2-list.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s2-templates",
+			"ordinal": 1267,
+			"name": "behavior of the editor page s2 templates",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s2-templates.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s2-templates.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-s2-typing",
+			"ordinal": 1268,
+			"name": "behavior of the editor page s2 typing",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-s2-typing.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-s2-typing.cjs"
+		},
+		{
+			"id": "js-mutation-editor-store-s4-survivors",
+			"ordinal": 1269,
+			"name": "behavior of the editor store s4 survivors",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-store-s4-survivors.cjs"],
+			"repro": "node tools/test/test-mutation-editor-store-s4-survivors.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-s6-config",
+			"ordinal": 1270,
+			"name": "behavior of the editor tools s6 config",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-s6-config.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-s6-config.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-s6-form",
+			"ordinal": 1271,
+			"name": "behavior of the editor tools s6 form",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-s6-form.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-s6-form.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-s6-places",
+			"ordinal": 1272,
+			"name": "behavior of the editor tools s6 places",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-s6-places.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-s6-places.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-stale-samples",
+			"ordinal": 1273,
+			"name": "behavior of the editor tools stale samples",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-stale-samples.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-stale-samples.cjs"
+		},
+		{
+			"id": "js-mutation-template-engine-s3-parse",
+			"ordinal": 1274,
+			"name": "behavior of the template engine s3 parse",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-engine-s3-parse.cjs"],
+			"repro": "node tools/test/test-mutation-template-engine-s3-parse.cjs"
+		},
+		{
+			"id": "js-mutation-template-engine-s3-render",
+			"ordinal": 1275,
+			"name": "behavior of the template engine s3 render",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-engine-s3-render.cjs"],
+			"repro": "node tools/test/test-mutation-template-engine-s3-render.cjs"
+		},
+		{
+			"id": "js-mutation-template-parts-s4-sigma",
+			"ordinal": 1276,
+			"name": "behavior of the template parts s4 sigma",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-parts-s4-sigma.cjs"],
+			"repro": "node tools/test/test-mutation-template-parts-s4-sigma.cjs"
+		},
+		{
+			"id": "js-mutation-template-parts-s4-text",
+			"ordinal": 1277,
+			"name": "behavior of the template parts s4 text",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-parts-s4-text.cjs"],
+			"repro": "node tools/test/test-mutation-template-parts-s4-text.cjs"
+		},
+		{
+			"id": "js-mutation-template-parts-s5-values",
+			"ordinal": 1278,
+			"name": "behavior of the template parts s5 values",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-parts-s5-values.cjs"],
+			"repro": "node tools/test/test-mutation-template-parts-s5-values.cjs"
 		}
 	]
 }

@@ -4,21 +4,19 @@ Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Test
 
 ## State and how to resume
 
-26 December, 23:55 (Paris time). Branch `mutation/web-hotstring-editor-tests` (not `mutation/web-hotstring-editor`).
+27 December, 04:20 (Paris time). Branch `mutation/web-hotstring-editor-tests` (not `mutation/web-hotstring-editor`).
 
-Done and pushed: behavior tests for the 25 files, in `tools/test/test-mutation-editor-*.cjs` and `test-mutation-template-*.cjs` (helpers in `tools/test/lib/`), all registered in `input-and-actions/suite.json`. Bugs they found are fixed, each in its own commit (`git log --grep='^fix' origin/dev..HEAD`). The score since these tests is **not measured**: the figures below are the ones before them.
+Measured with the web tool before the last tests: about 95 % of the judged mutants killed. Every survivor then got either a test or an equivalence reason; the reasons are in [web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv). `dev` (`0e16aa8071`) is merged. Bugs found are fixed, each in its own `fix` commit.
 
-Checked by hand on 30 mutants per file (mutant written into a copy, tests run until one fails): 670 of 691 failed a test before the two `*-gaps.cjs` files. This is a sample, not the score. The other survivors looked unobservable (a bound a clamp repeats, a sort value of the same sign, a date table only used to clamp a day); judge them when the measure reports them.
-
-To resume, once the Node lane repair is announced in `conversation.md`:
+Left: the final measure of the merged files, to give the score.
 
 ```sh
-git fetch origin mutation/web-hotstring-editor-tests mutation/measure-web
-git switch -c mutation/web-hotstring-editor-tests origin/mutation/web-hotstring-editor-tests
 npm ci
+git fetch origin mutation/measure-web
 git restore --overlay --source=origin/mutation/measure-web tools/mutation/modules  # never committed
 export XDG_RUNTIME_DIR=$(mktemp -d)
 node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json
+node tools/mutation/modules/web-lots.measure.cjs web-hotstring-editor.web.json --report --tsv=.mutation-cache
 ```
 
 Not a defect, a gap: closing a form with unsaved text does not ask first, so no test expects it.
