@@ -472,7 +472,9 @@ class ShortcutSequenceEngine {
 			if !ShortcutSequenceEngine.Live(Child, App)
 				continue
 			Done := ShortcutSequenceEngine.Pick(Child["bindings"], App)
-			if Done != "" && Child["children"].Count == 0
+			; Loading refuses a longer sequence that shares an application with a
+			; shorter one, so what extends a node applying here belongs elsewhere.
+			if Done != ""
 				List.Push(Map("step", Step, "action", Done["action"], "trigger", Done["trigger"]))
 			else
 				List.Push(Map("step", Step, "prefix", ShortcutSequencesData().SequenceKind
@@ -611,7 +613,7 @@ class ShortcutSequenceEngine {
 			if ShortcutSequenceEngine.Live(Child, App) {
 				Done := ShortcutSequenceEngine.Pick(Child["bindings"], App)
 				Decision["consume"] := true
-				if Done != "" && Child["children"].Count == 0 {
+				if Done != "" {
 					this.ResetSequence()
 					Decision["fire"] := Done
 				} else {

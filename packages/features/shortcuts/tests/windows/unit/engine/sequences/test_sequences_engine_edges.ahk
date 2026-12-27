@@ -201,18 +201,19 @@ Test("shortcut sequences: bindings of one key in several applications all stay (
 ; ==========================
 ; ==========================
 
-; « k a » ends in x.exe and goes on in y.exe.
+; « k a » ends in x.exe; the longer « k a b » belongs to y.exe.
 _SQEE_Waiting() {
 	Engine := _SQEE_Engine([["seq-primary_k-a", "one", "only", ["x.exe"]], ["seq-primary_k-a-b", "two", "only", ["y.exe"]]])
 	Engine.Press("primary_k", 1000, "X.EXE")
 	AssertEqual(1, Engine.Hints("x.exe").Length, "one key can follow")
-	AssertEqual("seq-primary_k-a", Engine.Hints("x.exe")[1].Get("prefix", ""), "a step others continue is a group")
+	AssertEqual("one", Engine.Hints("x.exe")[1].Get("action", ""), "the step ends a sequence here")
+	AssertEqual("seq-primary_k-a", Engine.Hints("y.exe")[1].Get("prefix", ""), "and is a group there")
 	AssertEqual(0, Engine.Hints("z.exe").Length, "nothing can follow where no binding applies")
 	Decision := Engine.Press("a", 1100, "x.exe")
-	AssertTrue(Decision.Get("waiting", false), "a step others continue keeps waiting")
-	AssertFalse(Decision.Has("fire"))
+	AssertEqual("one", Decision["fire"]["action"])
+	AssertFalse(Decision.Has("waiting"))
 }
-Test("shortcut sequences: a step both ending and continuing waits (sequences-waiting)", _SQEE_Waiting)
+Test("shortcut sequences: a step ends or continues by the application (sequences-waiting)", _SQEE_Waiting)
 
 _SQEE_Unknown() {
 	Engine := _SQEE_Engine([["seq-primary_k-s", "one"]])
