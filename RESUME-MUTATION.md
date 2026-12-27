@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:03 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:05 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -64,7 +64,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
 - `entry-points`: the push of 03:29 failed on one Linux test only, fixed; `18db6f9ffb` (28 commits) being pushed.
-- `keyboard-macos-engine`: local head `886384550e`, 11 commits ahead of GitHub (`6a54fc7a5e`), in the hook since 02:56. Official measure slow: small files 791 of 1,621, `init.lua` 68 of 7,991 in 95 minutes; asked for reduced test lists first, then slices of `init.lua` for freed containers.
 - `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
 - `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
@@ -79,7 +78,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
 - Second batch, assembled in `wt2` on the first one: `gestures-macos`, `tools-build-node`, `keyboard-macos-adapters`; `web-dialogs` is next (**100 %**, `71044614801c`, 8,190 mutants).
-- `keyboard-macos-engine`: `init.lua` cut in eight slices (`--file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4`), to give to freed containers once `886384550e` is on GitHub; only the Windows tests of that push are left.
+- `keyboard-macos-engine`: `886384550e` on GitHub, hook green. `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
 
 ## Branches
 
@@ -98,9 +97,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 03:59 | 253 | `28ab32d8ab` | fix(hotstrings): load the other hotstrings beside a long or damaged line |
-| `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
+| `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
-| `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
+| `mutation/keyboard-macos-engine-tests` | 27/12 02:55 | 86 | `886384550e` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 04:30 | 72 | `d524cc6e13` | test(keyboard): adopt a layout's second name without reporting it |
 | `mutation/keyboard-windows-tests` | 27/12 04:12 | 59 | `84cfb41e5f` | fix(keyboard): read a layer file whatever the length of its texts |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
@@ -121,6 +120,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 03:50 | 77 | `263c84c569` | docs(tools): record the second round of layout editor scores |
+| `mutation/web-layout-editor-tests` | 27/12 04:32 | 80 | `298cea5fe6` | test(ui): hold what a change of layout leaves behind |
 | `mutation/web-metrics-tests` | 27/12 04:50 | 124 | `8f727191b0` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 03:18 | 41 | `6136864bd8` | docs(repo): record the state of the web packages mutation lot |
