@@ -2,7 +2,7 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
-## State on 26 December, 23:57 UTC
+## State on 27 December, 01:10 UTC
 
 Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
 
@@ -24,7 +24,40 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | the files directly in `common/engine/`                | equivalents only                              |
 | the other `linux/` files                              | checked on the one-in-eight sample only       |
 
-- **Official figures:** only `linux/sequences.lua`, before its tests: 70.48 %.
+- **Official figures** (full runs of `tools/mutation/run.cjs` at `072d0b5b`, the
+  measurement still running for the files not listed):
+
+| File                                       | Mutants | Score    | Survived |
+| ------------------------------------------ | ------: | -------- | -------: |
+| `common/menu_counts.lua`                   |      29 | 100.00 % |        0 |
+| `common/physical_availability.lua`         |      62 | 100.00 % |        0 |
+| `linux/sequences_start.lua`                |      28 | 96.43 %  |        1 |
+| `common/physical_conflicts.lua`            |     114 | 97.37 %  |        3 |
+| `common/sequences/release_chord.lua`       |      53 | 96.23 %  |        2 |
+| `linux/timed_pause_owner.lua`              |      50 | 68.00 %  |       16 |
+| `common/keep_awake/menu.lua`               |      28 | 96.43 %  |        1 |
+| `common/assignment.lua`                    |      93 | 100.00 % |        0 |
+| `common/sequences/listing.lua`             |      72 | 100.00 % |        0 |
+| `common/timed_pause.lua`                   |      82 | 96.34 %  |        3 |
+| `linux/config_load.lua`                    |      70 | 100.00 % |        0 |
+| `common/sequences/display.lua`             |      93 | 98.92 %  |        1 |
+| `common/keep_awake/auto_click_policy.lua`  |     115 | 100.00 % |        0 |
+| `common/keep_awake/auto_click_session.lua` |     110 | 97.27 %  |        3 |
+| `common/sequences/check.lua`               |     198 | 98.48 %  |        3 |
+| `common/catalogue.lua`                     |      86 | 100.00 % |        0 |
+| `linux/star_key_source.lua`                |     159 | 99.37 %  |        1 |
+| `linux/personal_shortcuts.lua`             |      72 | 86.11 %  |       10 |
+| `common/sequences/config.lua`              |     150 | 100.00 % |        0 |
+| `common/slot_roles.lua`                    |     168 | 95.83 %  |        7 |
+| `common/star_slot_core.lua`                |     226 | 100.00 % |        0 |
+| `common/personal_features.lua`             |     169 | 98.82 %  |        2 |
+| `common/sequences/driver.lua`              |     145 | 99.31 %  |        1 |
+| `common/sequences/grammar.lua`             |     263 | 99.24 %  |        2 |
+| `common/keep_awake/library.lua`            |     128 | 98.44 %  |        2 |
+| `common/keep_awake/text_target.lua`        |     314 | 99.04 %  |        3 |
+| `common/sequences/session.lua`             |     198 | 91.92 %  |       16 |
+| `linux/sequences.lua`                      |     209 | 96.17 %  |        8 |
+
 - **Equivalents** are not yet in the configuration: measure first, then add them
   with their reason.
 - **Fixed here, each with a test seen red:** a lone modifier tap ignored after a
