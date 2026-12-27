@@ -21,7 +21,7 @@ local Scheduler = require("core.events.timer_scheduler")
 local LOG = "keystats.purge_copy"
 
 --- The pause between two tries of an owed refresh.
-local RETRY_SEC = require("metrics.engine.privacy.vault_data").backup.purge_retry_seconds
+local OWED_RETRY_SEC = require("metrics.engine.privacy.vault_data").backup.purge_retry_seconds
 
 -- Answers the transfer's ports, once attached
 local _ports = nil
@@ -73,7 +73,7 @@ function M.follow(paths_of)
 	if not called then
 		Logger.error(LOG, "The safety copy's refresh could not be tried; the next start retries.")
 	elseif owed then
-		local handle, committed = Scheduler.after(RETRY_SEC, function() M.follow(paths_of) end)
+		local handle, committed = Scheduler.after(OWED_RETRY_SEC, function() M.follow(paths_of) end)
 		if committed == true then _timer = handle
 		elseif handle ~= nil then Scheduler.cancel(handle) end
 	end
