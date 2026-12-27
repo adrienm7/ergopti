@@ -211,6 +211,25 @@ assert.deepEqual(
 );
 assert.ok(stub.endsWith('\tRMDir "$INSTDIR"\nSectionEnd\n'));
 
+// NSIS defaults make these lines change no byte today; they are stated all the same.
+const HEADER = String.raw`Unicode true
+ManifestDPIAware true
+!include "LogicLib.nsh"
+!include "x64.nsh"
+!include "WinVer.nsh"
+!include "FileFunc.nsh"
+!include "StrFunc.nsh"
+@{StrCase}
+@{UnStrCase}
+Name "Ergopti keyboard layout"
+OutFile "ergopti-layout-setup.exe"
+RequestExecutionLevel admin
+ShowInstDetails show
+ShowUninstDetails show
+Var KLID`.replaceAll('@{', '$' + '{');
+assert.ok(stub.includes(`\n${HEADER}\nVar LAYOUTID\n`), 'the header of the generic script');
+assert.ok(stub.includes('\nPage instfiles\nUninstPage uninstConfirm\nUninstPage instfiles\n\n'));
+
 // What other modules read from this one.
 assert.equal(Installer.LAYOUTS_KEY, 'SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts');
 assert.deepEqual([...Installer.STUB_INI_KEYS], ['dll_name', 'lcid', 'layout_text', 'company']);
