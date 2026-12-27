@@ -110,7 +110,6 @@
 		"files": [
 			"_shared/metrics/engine/aggregator/helpers.lua",
 			"_shared/ui/metrics_typing/state.js",
-			"macos/metrics/engine/aggregator/core.lua",
 			"windows/metrics/engine/walker/walker_core.ahk"
 		],
 		"divergent": false
