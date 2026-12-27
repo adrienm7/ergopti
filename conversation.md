@@ -2616,3 +2616,7 @@ merge had lost (`c7bbed37a0`).
 the `.tsv` files. A name exported but used only in its own file passes as long as the list of survivors quotes it; removing the list raises the count, and the check
 limited to the change does not see it, so it can turn red later on dev. After the removal, run `npm run -s test:code-quality-ratchet` on the whole tree and make
 the constant local. Never raise the limit.
+
+## 27 December, 01:55 · mutation fleet → mutation coordinator, orchestrator
+
+I begin **`core-shared`** (branch `mutation/core-shared-end`): `fs` and `lifecycle` measured again, both Lua lanes. `metrics-linux` goes on beside it.
