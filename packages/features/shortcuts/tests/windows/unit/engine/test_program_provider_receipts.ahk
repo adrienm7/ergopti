@@ -128,7 +128,8 @@ _PPR_AssertWithdrawn(Change) {
 	AssertEqual(Seen[1], World.Counts["identity"], "no folder is read for a withdrawn choice: " . Change)
 	World := _PPS_World([])
 	World.Items["C:\w"] := Map("kind", "missing", "token", "none")
-	Seen := _PPR_ReadsAfter(World, "identity", 1, Change)
+	; The interpreter's identity is read first, the folder's second.
+	Seen := _PPR_ReadsAfter(World, "identity", 2, Change)
 	AssertEqual(false, World.Session.Discover(), "an absent folder does not rescue a withdrawn request: " . Change)
 }
 _PPR_Test("a withdrawn request reads nothing further", _PPR_WithdrawnReadsNothing)
