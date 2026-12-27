@@ -302,6 +302,14 @@ public class Clavier
 		right = bar.right;
 	}
 
+	/** The bars of the screen as it is now, before Android tells of them: what it told may be of the screen upright. */
+	private void expected() {
+		if (Build.VERSION.SDK_INT < 30) return;
+		android.view.WindowInsets w = screen();
+		android.graphics.Insets bar = w.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars());
+		if (!bar.equals(android.graphics.Insets.NONE)) bars(w);
+	}
+
 	/** What Android draws on the whole screen, whatever it told our window. */
 	@android.annotation.TargetApi(30)
 	android.view.WindowInsets screen() {
@@ -337,6 +345,8 @@ public class Clavier
 	 * screen, even once it is invisible, and gave that height to the window.
 	 */
 	private void own(android.view.Window w) {
+		// Said before the window exists: one that was made opaque keeps what it drew where a floating keyboard has been.
+		w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
 		if (Build.VERSION.SDK_INT < 30) return;
 		w.setDecorFitsSystemWindows(false);
 		w.setNavigationBarContrastEnforced(false);
@@ -426,6 +436,7 @@ public class Clavier
 
 	@Override
 	public View onCreateInputView() {
+		expected();
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
 		// The keys wrote in a page of the former view: they go back to the application.

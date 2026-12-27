@@ -120,6 +120,41 @@ public class SignsTest extends Bench {
 		Assert.assertEquals("a screen without a bar", 0, fr.getPaddingBottom());
 	}
 
+	/** The screen turns with its three buttons: new keys take their place on the screen as it is, before Android tells. */
+	@Test
+	public void newKeysReadTheScreenAsItIs() throws Exception {
+		start(1080);
+		tells(Insets.of(0, 0, BUTTONS, 0), 0);
+		k.bars = bars(Insets.of(0, 0, 0, SIGNS));
+		fr = (FrameLayout) k.onCreateInputView();
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals(SIGNS, fr.getPaddingBottom());
+		Assert.assertEquals(0, f(k, "right"));
+	}
+
+	/** An opaque window is never erased: a keyboard that floats left copies of itself behind. */
+	@Test
+	public void theWindowIsTranslucentFromTheStart() {
+		for (String where : new String[] { Stand.FULL, Stand.FLOAT }) {
+			Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
+				.edit()
+				.putString(Stand.WHERE + Stand.NARROW, where)
+				.commit();
+			k = org.robolectric.Robolectric.buildService(K.class).create().get();
+			Assert.assertEquals(
+				where,
+				android.graphics.PixelFormat.TRANSLUCENT,
+				k.getWindow().getWindow().getAttributes().format
+			);
+			open(SCREEN, ACROSS, Insets.of(0, 0, 0, SIGNS));
+			Assert.assertEquals(
+				where,
+				android.graphics.PixelFormat.TRANSLUCENT,
+				k.getWindow().getWindow().getAttributes().format
+			);
+		}
+	}
+
 	/** Android 16 told of no bar to a window still upright, then nothing more: the keys ask again, but never while typing. */
 	@Test
 	public void theBarsAreAskedAgainAtEachSizeAndOpening() {
