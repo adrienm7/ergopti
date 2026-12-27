@@ -79,6 +79,16 @@ public final class Typist {
 		let good: String
 
 		var isChanged: Bool { !good.isSame(as: stood) }
+		/// Whether it was two words that a space had cut.
+		var isJoined: Bool { typed.contains(" ") }
+	}
+
+	/// What the last words of a text become.
+	private struct Mend {
+		/// In their order.
+		var parts: [Part] = []
+		/// How many of the words that had ended are among them.
+		var again = 0
 	}
 
 	/// The words that stay before the emojis and the unfinished hotstrings.
@@ -90,8 +100,16 @@ public final class Typist {
 	/// How many words are judged again: each time one changes, it tells more about the one before.
 	private static let again = 3
 
+	/// How many of the words expected after another one are likely there.
+	private static let likely = 20
+
+	/// What ends the sentence of a word, and what only cuts it: both tell what the word was.
+	private static let closes = Set(".;:!?…\n".unicodeScalars.map(String.init))
+	private static let cuts = Set([",", ")", "»"])
+	/// A space comes before some of them in French.
+	private static let spaces = Set([" ", "\u{00A0}", "\u{202F}"])
 	/// What ends a word to correct; an apostrophe joins it to the next one.
-	private static let ends = Set(" .,;:!?…)»\u{00A0}\u{202F}\n".unicodeScalars.map(String.init))
+	private static let ends = closes.union(cuts).union(spaces)
 	/// What may stand before a word: anything else makes it a part of a code or of an address.
 	private static let leads = Set("'’-(«“\"\u{00A0}\u{202F}".unicodeScalars)
 	/// The signs that stay inside a word being learned.
@@ -276,15 +294,17 @@ public final class Typist {
 		return String(String.UnicodeScalarView(before.reversed().prefix { !$0.isWhitespace }.reversed()))
 	}
 
-	/// What the last words of a text become once the last one is finished, in their order, or nil when nothing changes.
-	private func mend(_ line: String) -> [Part]? {
+	/// What the last words of a text become once the last one is finished, or nil when nothing changes.
+	/// - Parameter next: What the sign that ends it tells.
+	private func mend(_ line: String, _ next: WordService.Following) -> Mend? {
 		guard options.correction == .auto, let words else { return nil }
 		let stood = words.word(line)
 		if stood.isEmpty { return nil }
+		if let whole = joined(line, next) { return again(Mend(parts: [whole], again: 1), line, next) }
 		var good: String?
 		var typed = stood
 		if doubtful(line) != nil {
-			good = words.correct(line)
+			good = words.correct(line, next: next)
 			if let spelled = hotstrings.match(line, " ").flatMap({ spelling(line, " ", $0) }) {
 				// A list of mistakes is surer than a guess, but the words around tell the accents better than a list does.
 				let isAccents = words.isSameButAccents(spelled, stood)
@@ -292,39 +312,83 @@ public final class Typist {
 				if !isAccents { typed = spelled }
 			}
 		}
-		var parts = [Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)]
-		var left = line
-		for word in ended {
-			let next = parts[0]
-			let rest = left.unicodeScalars.dropLast(next.stood.unicodeScalars.count + next.lead.unicodeScalars.count)
-			guard rest.last == " ", rest.count > 1 else { break }
-			left = String(rest.dropLast())
-			guard words.word(left).isSame(as: word.good), doubtful(left) != nil, !refused.contains(word.typed),
-				let better = words.correct(left, typed: word.typed, next: next.lead.isEmpty ? next.good : next.lead),
-				!better.isSame(as: word.good)
-			else { break }
-			parts.insert(Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: better), at: 0)
+		let last = Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)
+		return again(Mend(parts: [last]), line, next)
+	}
+
+	/// The last two words as the one that a space cut, « bon jour », when nothing else parts them; or nil.
+	private func joined(_ line: String, _ next: WordService.Following) -> Part? {
+		guard let words, let word = doubtful(line), Typist.lead(line, word).isEmpty, let first = ended.first,
+			let left = Typist.parted(line, word), words.word(left).isSame(as: first.good), doubtful(left) != nil
+		else { return nil }
+		let start = String(left.unicodeScalars.dropLast(first.good.unicodeScalars.count))
+		// « un pru de » was « un peu de », not « un prude »: the word corrected first already expects this one.
+		if !first.good.isSame(as: first.typed), words.expects(word, after: start + first.good + " ", among: Typist.likely) {
+			return nil
 		}
-		return parts.contains(where: \.isChanged) ? parts : nil
+		let typed = first.typed + " " + word
+		guard !refused.contains(typed), !words.isParted(typed),
+			let good = words.joined(start + typed, first: first.typed, next: next)
+		else { return nil }
+		return Part(lead: Typist.lead(left, first.good), stood: first.good + " " + word, typed: typed, good: good)
+	}
+
+	/// The text before its last words and the one space that parts them from the others; nil when it is not one.
+	private static func parted(_ text: String, _ last: String) -> String? {
+		let rest = text.unicodeScalars.dropLast(last.unicodeScalars.count)
+		return rest.last == " " && rest.count > 1 ? String(rest.dropLast()) : nil
+	}
+
+	/// Judges the words that had ended, now that more is known of what follows them: `next` when no word does.
+	private func again(_ mend: Mend, _ line: String, _ next: WordService.Following) -> Mend? {
+		guard let words else { return nil }
+		var mend = mend
+		var left = line
+		for word in ended.dropFirst(mend.again) {
+			var following = next
+			if let after = mend.parts.first {
+				guard let rest = Typist.parted(left, after.lead + after.stood) else { break }
+				left = rest
+				following = .word(after.lead.isEmpty ? after.good : after.lead)
+			}
+			guard words.word(left).isSame(as: word.good), doubtful(left) != nil, !refused.contains(word.typed),
+				let better = words.correct(left, typed: word.typed, next: following), !better.isSame(as: word.good)
+			else { break }
+			mend.parts.insert(Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: better), at: 0)
+			mend.again += 1
+		}
+		return mend.parts.contains(where: \.isChanged) ? mend : nil
 	}
 
 	private func correct(_ line: String, _ key: String) -> Bool {
 		guard Typist.ends.contains(key) else { return false }
-		guard let parts = mend(line) else {
+		let next: WordService.Following = Typist.closes.contains(key) ? .end : Typist.cuts.contains(key) ? .cut : .open
+		var text = line
+		var gap = ""
+		var made: Mend?
+		if let space = line.unicodeScalars.last.map(String.init), Typist.spaces.contains(space) {
+			// A sign after a space, « j’ai manger ! »: the word was judged without knowing that its sentence ended.
+			(text, gap) = (String(line.unicodeScalars.dropLast()), space)
+			if !Typist.spaces.contains(key), options.correction == .auto { made = again(Mend(), text, next) }
+		} else {
+			made = mend(line, next)
+		}
+		guard let mend = made else {
 			if let word = words?.word(line), !word.isEmpty { end(Part(lead: "", stood: word, typed: word, good: word)) }
 			return false
 		}
-		let from = parts.map { $0.lead + $0.stood }.joined(separator: " ")
-		let to = parts.map { $0.lead + $0.good }.joined(separator: " ")
-		put(from.utf16.count, to + key)
+		let from = mend.parts.map { $0.lead + $0.stood }.joined(separator: " ")
+		let to = mend.parts.map { $0.lead + $0.good }.joined(separator: " ")
+		put((from + gap).utf16.count, to + gap + key)
 		// The words judged again take the place of what they were.
-		ended.removeFirst(min(ended.count, parts.count - 1))
-		for part in parts {
-			end(part)
+		ended.removeFirst(mend.again)
+		for part in mend.parts {
+			// Joined, its halves are no words any more: nothing judges them again.
+			end(part.isJoined ? Part(lead: part.lead, stood: part.good, typed: part.good, good: part.good) : part)
 			if part.isChanged { mended[part.good] = part.typed }
 		}
-		if options.learns { words?.learn(String(line.unicodeScalars.dropLast(from.unicodeScalars.count)) + to) }
-		last = Change(insert: to + key, restore: from + key, mend: parts)
+		if options.learns { words?.learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to) }
+		last = Change(insert: to + gap + key, restore: from + gap + key, mend: mend.parts)
 		words?.lift()
 		return true
 	}
@@ -334,7 +398,7 @@ public final class Typist {
 	/// Takes note of what the user gives back. A word changed by the next one stays right elsewhere: this field alone knows.
 	private func refuse(_ parts: [Part]) {
 		for (i, part) in parts.enumerated() where part.isChanged {
-			if i == parts.count - 1 { refuse(part.stood) } else { refused.insert(part.typed) }
+			if part.isJoined { refuse(part.typed) } else if i == parts.count - 1 { refuse(part.stood) } else { refused.insert(part.typed) }
 		}
 	}
 
@@ -348,7 +412,7 @@ public final class Typist {
 	/// Keeps a word as it was typed, from now on.
 	private func refuse(_ word: String) {
 		refused.insert(word)
-		if options.learns { words?.keep(word) }
+		if options.learns { word.contains(" ") ? words?.part(word) : words?.keep(word) }
 	}
 
 	// ======= Bar =======

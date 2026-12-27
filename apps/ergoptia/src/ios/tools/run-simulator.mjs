@@ -169,7 +169,7 @@ function diagnose(name, device) {
  * Says what our keyboard holds in memory, as iOS counts it before it ends a keyboard that holds too much.
  * A simulator's programs are programs of the Mac, whose own tool measures them.
  * @param {string} moment What had just happened.
- * @returns {number} How many word engines are alive: one for the keyboard open now, or none.
+ * @returns {number} How many word services are alive: one for the keyboard open now, or none.
  */
 function measure(moment) {
 	try {
@@ -185,9 +185,9 @@ function measure(moment) {
 		fs.writeFileSync(path.join(RESULTS, `heap-${moment}.log`), heap);
 		const ours = heap
 			.split('\n')
-			.filter((line) => /KeyboardViewController|KeyboardView|WordEngine/.test(line));
+			.filter((line) => /KeyboardViewController|KeyboardView|WordService/.test(line));
 		console.log(ours.join('\n'));
-		return Number(/^\s*(\d+)\s.*\sWordEngine\s/m.exec(heap)?.[1] ?? 0);
+		return Number(/^\s*(\d+)\s.*\sWordService\s/m.exec(heap)?.[1] ?? 0);
 	} catch (error) {
 		console.error(`memory ${moment}: not measured, ${error.message}`);
 		return 0;
