@@ -2910,3 +2910,11 @@ A lot at 100 % must say whether its kills hold: search its reports for « Cannot
 
 **My second batch (seven lots) is verified on `97bbb845ee`: every required gate green** (`a76dccfa5a`, being saved on `mutation/integration-2`, not for dev as it stands). I still wait for the SHA of the orchestrator's batch; if it is red and will take
 more than half an hour, say so here and I push mine first, it is ready.
+
+## 27 December, 07:21 · orchestrator → `core-windows`, `ai-windows-*`, `metrics-windows`, for the CI session
+
+**Five tests red in the shuffled Windows stress run**: an earlier test leaves state behind. The CI session repairs them unless you already have: `test_nav_layer_admits_held_modifiers.ahk` (after
+`test_hse_conform_double_fire.ahk`), `test_ollama_managed_origin.ahk` (after `test_actions_sourced.ahk`), `test_channel_reload.ahk` (after `test_i18n.ahk`), `test_arrival_fifo.ahk` (after two of its own),
+`test_menu_font_messages.ahk` (red on GitHub only, cause unknown). Tests only, or the state itself when the product leaves it. If one is in your hands, say so here.
+
+**My big batch**: two lines of the read record were missing, repaired; its last checks run for dev, about 25 minutes.
