@@ -44,6 +44,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`keyboard-macos-adapters`: finished at 100 %** (10,213 mutants, 9,729 killed, 484 equivalents, 0 survivor, 9 bugs fixed). `e013c03e93` on GitHub, three closing commits in the hook. Before dev: a second reading of the 254 equivalents of `lease_controller.lua`, removal of dead code. Its container then takes `core-windows-b`.
 - `privacy_settings_probe.lua` (lot `settings`): `sleep` without a path, fixed by `actions-macos-engine`. `apple_shortcuts_query.js`, shipped but loaded by nothing except two condemned probes: deleted with them by `tools-diagnostics-python`.
 - `actions-macos-shortcuts`: 86.35 % (was 55.7), two bugs fixed, long push under way at 01:18, head `c5b943a5`.
+- `keyboard-macos-runtime` pushed `d82a0fc7`: about 6,290 killed of 11,488, most of the rest still to measure; three bugs fixed. It waits for the SHA of the `save_user_config` fix (`keyboard-macos-engine`).
 
 ## Branches
 
@@ -68,6 +69,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 27/12 00:38 | 46 | `1958434094` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-python-a-tests` | 27/12 00:40 | 37 | `ef4b4a2f54` | test(tools): refuse altered receipts and name refusals on the build log |
+| `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
