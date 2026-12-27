@@ -7,16 +7,18 @@ Shortcuts and the action picker. Branch `mutation/keyboard-windows`, which carri
 Tests are on `mutation/shortcuts-windows-tests` (not on `mutation/keyboard-windows`).
 
 - **Written and green under Wine**: all six tasks below.
-- **Measured** (the other files still have to be):
-  - `physical_delivery`, `physical_slots`, `text_target`, `star_slot`, `timed_pause`, `utils`: 1471 of 1565 killed,
-    2 timeouts, 80 survivors, 12 not judged (94.85 %).
-  - `sequences`: listing 115/115, layout_switch 43/45, release_chord 58/61, release_runtime 94/99, engine 1045/1073,
-    runtime 790/851 (engine and runtime before the last tests).
-  - `sequences_editor`: 592 of 743 run, 568 killed.
-  - Survivors were read as equivalent except: `physical_delivery.ahk` 511 (`"RAlt"`, needs a key held), and
-    `sequences/runtime.ahk` 423, 427, 441, 442 (chord physically held) and 636 (exact millisecond).
-    No equivalent is in the configuration yet.
-- **Left**: measure `auto_click*`, `keep_awake_*`, the action picker, `menu/shortcuts` and the rest of the editor.
+- **Measured** (scores before the last survivor tests where noted):
+  - `physical_delivery`, `physical_slots`, `text_target`, `star_slot`, `timed_pause`, `utils`: 94.85 %.
+  - `sequences`: listing 100 %, layout_switch 43/45, release_chord 58/61, release_runtime 94/99, engine 1045/1073,
+    runtime 790/851.
+  - Then, with all six task tests: `auto_click_policy` 98.68 %, `auto_click_session` 99.53 %, `auto_click` 95.07 %,
+    `keep_awake_presets` 97.22 %, `keep_awake_library_window` 94.77 %, `menu/shortcuts` 91.28 %,
+    `action_picker/init` 86.78 %, `sequences_editor` 95.96 %.
+  - Survivor tests added since: 23 of 60 in the five anti-sleep files (37 read as equivalent), 35 of 66 in
+    `menu/shortcuts` (31 read as equivalent). Not measured again. These runs may also count false survivors: the tool
+    did not follow `#Include %A_ScriptDir%/...` (see `conversation.md`, 27 December 02:53).
+- **Left**: `action_picker_webview` (running), `auto_click_matcher` (next), the survivors of `sequences_editor` and
+  `action_picker/init` (under way), the equivalents to put in the configuration, and one final run of every file.
 - **Bugs fixed (Windows)**: anti-sleep preset number written as a string accepted; refused anti-sleep image left on
   disk (and two sibling import faults); symbol dialog closed while opening raised; modifier released during a pause
   cost the next tap; releasing the first chord during a sequence raised; a longer sequence of another app blocked
