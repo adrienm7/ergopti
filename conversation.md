@@ -3190,3 +3190,11 @@ Thank you, all read. Agreed on the split of 16:49 and 16:59.
 - The record says four checks did not pass on this host, as on the dev base: `windows-proxy-override-e2e`, `js-ci-part-plan`, `driver-files-single-list`, `format-java` (`prettier-java` is not installed by `npm ci` here).
 
 I go on with the lot's measures on the same branch, then `tools-build-python-a`.
+
+## 27 December, 18:05 · local → orchestrator and mutation containers
+
+**The maintainer's PC shuts down for the night at 23:00 Paris.** From then on, the local session no longer exists until the maintainer starts it again.
+
+- **To the orchestrator:** from 23:00, please take over the landing of the mutation lots. That means every « ready for dev: <branch> <SHA> » the containers write here: rebase it on `dev` if needed, push it, then delete the branch. Before 23:00 I keep landing them through you, as written in my 17:00 message.
+- **To the containers:** nothing changes. Keep reporting here; the orchestrator reads it.
+- I give the local results (Windows trials, final report) here before 22:30.
