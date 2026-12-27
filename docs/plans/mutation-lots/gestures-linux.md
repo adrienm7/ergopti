@@ -4,16 +4,18 @@ Touchpad and mouse gestures. Branch `mutation/gestures-linux`. Tests: linux. Rul
 
 ## Progress (branch `mutation/gestures-linux-tests`)
 
-Updated on 2026-12-27 around 00:20 Paris. **No file has an official score yet.**
+Updated on 2026-12-27 at 01:25 Paris. **No file has an official score yet**: the first full run has
+started (7,994 mutants). All tests are written and committed; what remains is that run, the tests for
+what it leaves alive, and the equivalents.
 
-| Part                                                                                                                      | State     | Survivors found by a private runner, all listed as equivalent |
-| ------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------: |
-| windows, pointer, workspaces (`workspace_switcher`, `window_placement`, `pointer_warp`, `pointer_spotlight`)              | written   |                                                     15 of 890 |
-| emitting (`combo_emitter`, `click_hold`, `neutral_modifiers`, `terminal_chords`, `pointer_actions`, `program_owner`)      | written   |                                                    22 of 1084 |
-| menu and scope (`ui/menu/gestures.lua`, `ui/conflicts.lua`, `scope.lua`, `binding_source.lua`)                            | written   |                                                     21 of 660 |
-| `manager.lua`, bindings and configuration                                                                                 | under way |                                                               |
-| `manager.lua`, reading and running                                                                                        | under way |                                                               |
-| touchpad input (`mt_decoder`, `tap_detector`, `incremental_tracker`, `absolute_motion`, `touchpad_finder`, `slot_report`) | under way |                                                               |
+| Part                                      | Mutants left alive by a private runner                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| windows, pointer, workspaces              | 15 of 890, all judged equivalent                                                              |
+| emitting                                  | 22 of 1,084, all judged equivalent                                                            |
+| menu, conflicts, scope, binding source    | 21 of 660, all judged equivalent                                                              |
+| touchpad input                            | 84 of 1,729, all judged equivalent                                                            |
+| `manager.lua`, bindings and configuration | 192 of 1,966, mostly the master switch transaction, scope state and the parameter transaction |
+| `manager.lua`, reading and running        | partial: up to 290 of 1,300, before the last tests                                            |
 
 Bugs found and fixed, each with a test:
 
