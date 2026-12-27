@@ -1005,6 +1005,1570 @@
 			"replacement": "1025",
 			"occurrence": 2,
 			"reason": "the certificate must equal the pinned one, at most 1 MiB, and both the read bound and that comparison refuse signature_leaf"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "return identity[:_CTIME_AXIS] + identity[_CTIME_AXIS + 1 :]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ctime is the last of the eight identity axes, so identity[8:] and identity[9:] are both empty"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "MACHO_DIFFERENCE_CHUNK = 4096",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "the chunk only bounds the fast skip of equal slices; every differing byte is still scanned in order, so the ranges are the same for any positive chunk size"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if left[chunk:stop] == right[chunk:stop]:",
+			"original": "left[chunk:stop] == right[chunk:stop]",
+			"replacement": "False",
+			"reason": "skipping an equal chunk is only a shortcut; scanning it byte by byte finds no difference there and yields the same ranges"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_BOUNDARY_OBSERVER = _ContextVar(\"owned_compilation_boundary_observer\", default=None)",
+			"original": "\"owned_compilation_boundary_observer\"",
+			"replacement": "\"\"",
+			"reason": "a ContextVar name only appears in its repr; every lookup goes through the object, never the name"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.started = 0",
+			"original": "self.started = 0",
+			"replacement": "pass",
+			"reason": "started is read only by close() of a journal that is not disabled, and every constructor path either assigns it from the clock or disables the journal"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.started = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "started is read only by close() of a journal that is not disabled, and every constructor path either assigns it from the clock or disables the journal"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.owner.resolve(strict=True) != self.owner:",
+			"original": "self.owner.resolve(strict=True) != self.owner",
+			"replacement": "False",
+			"reason": "the loop just before lstats every component of the owner path and requires a directory with its recorded identity, so no component can be a link and resolve cannot differ"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.owner.resolve(strict=True) != self.owner:",
+			"original": "True",
+			"replacement": "False",
+			"reason": "every component of the owner was just lstat'ed as an existing directory, so strict and lenient resolve return the same path"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "or os.pread(self.descriptor, len(expected) + 1, 0) != expected",
+			"original": "1",
+			"replacement": "2",
+			"reason": "st_size was already required to equal len(expected), and any extra byte makes both reads longer than expected"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if ended < started:",
+			"original": "ended < started",
+			"replacement": "False",
+			"reason": "a negative elapsed then reaches _append, whose own 0 <= elapsed check disables the journal before anything is written"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not self.disabled and not self.truncated:",
+			"original": "not self.disabled and not self.truncated",
+			"replacement": "True",
+			"reason": "truncated implies disabled, and finish_span on a disabled journal only reads the diagnostic clock before _append returns False without writing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not self.disabled and not self.truncated:",
+			"original": "and",
+			"replacement": "or",
+			"reason": "truncated implies disabled, so the condition only changes for a disabled journal, where finish_span writes nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.close_debt = False",
+			"original": "self.close_debt = False",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "close() runs its body once, closed being set first, and close_debt is still its initial False whenever this line is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "or journal.closed",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a disabled or closed journal never writes again: the extra span number and the refused _append of the mutant leave the record unchanged and entered False"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "started = 0",
+			"original": "started = 0",
+			"replacement": "pass",
+			"reason": "started is read only when entered is true, and this branch sets entered False"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "started = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "started is read only when entered is true, and this branch sets entered False"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if entered:",
+			"original": "entered",
+			"replacement": "True",
+			"occurrence": 2,
+			"reason": "entered is False only when _append refused, which always leaves the journal disabled or closed, so the extra finish_span calls write nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.span = self.parent = self.started = 0",
+			"original": "self.span = self.parent = self.started = 0",
+			"replacement": "pass",
+			"reason": "span, parent and started are read only by _finish_dispatch_span when entered is true, which requires the journal path that assigns all three again"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.span = self.parent = self.started = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "span, parent and started are read only when entered is true, which requires the journal path that assigns all three again"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if journal is None or journal.disabled or journal.closed:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a disabled or closed journal refuses the opening _append, so entered stays False and the only effect is a span number never written"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "None if current is None else (current.identity, current.data),",
+			"original": "current is None",
+			"replacement": "False",
+			"reason": "the held_product_changed cut is raised only by the _REQUIRE after current was assigned, so current is never None here"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if journal is None or journal.disabled or journal.closed:",
+			"original": "journal is None or journal.disabled or journal.closed",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "the AttributeError of a None journal is swallowed by the except BaseException, and _append on a disabled or closed journal returns False without writing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if journal is None or journal.disabled or journal.closed:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "the AttributeError of a None journal is swallowed by the except BaseException, and _append on a disabled or closed journal returns False without writing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if journal is None or journal.disabled or journal.closed:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "_append on a disabled or closed journal returns False without writing, so the diagnostic loop writes nothing either way"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "data = stream.read(maximum + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "growth during the read also changes the completed fstat identity, and both read lengths exceed the opened size the result must equal"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "destination.mkdir(mode=0o700)",
+			"original": "0o700",
+			"replacement": "449",
+			"occurrence": 1,
+			"reason": "the reserved placeholder stays empty and is replaced by the private staging folder through os.rename, so its mode never reaches the published tree"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"Original retained source became unavailable after compilation\",",
+			"original": "\"Original retained source became unavailable after compilation\"",
+			"replacement": "\"\"",
+			"reason": "prepare reduces every refusal to PreparationFailure(error.code), so this message is never observed"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.production_module = None",
+			"original": "self.production_module = None",
+			"replacement": "pass",
+			"reason": "_load assigns it before __init__ returns and nothing reads it earlier, current() reading only production_source and control_source; an __init__ that raises never yields the object"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if staged_image is not None and suffix == \"generate\":",
+			"original": "staged_image is not None and suffix == \"generate\"",
+			"replacement": "False",
+			"reason": "after the early return to _compile_owned_product_images, staged_image is always None in this body, so the condition is always False"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if staged_image is not None and suffix == \"generate\":",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "staged_image is always None here, after the early return above, so the left operand already makes the conjunction False"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if staged_image is not None and suffix == \"generate\":",
+			"original": "\"generate\"",
+			"replacement": "\"\"",
+			"reason": "staged_image is always None here, after the early return above, so the comparison is never evaluated"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "repository=staged_image.projection.repository if staged_image is not None else None,",
+			"original": "staged_image is not None",
+			"replacement": "False",
+			"reason": "staged_image is always None after the early return, so the expression is None either way"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if staged_image is not None:",
+			"original": "staged_image is not None",
+			"replacement": "False",
+			"occurrence": 3,
+			"reason": "staged_image is always None after the early return of _compile_product_images, so the two-tuple is returned either way"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "check_deadline(deadline)",
+			"original": "check_deadline(deadline)",
+			"replacement": "pass",
+			"occurrence": 18,
+			"reason": "no code runs between it and the check_deadline just before it, line 2532 for the first retained row and line 2538 for each later one"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "path.resolve(strict=True) == path",
+			"original": "True",
+			"replacement": "False",
+			"reason": "path.stat() on the line before already followed every component of the same path, so strict resolution cannot meet the missing component that is the only case where strict changes the result"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished and _PHASE_READY(entry[1]):",
+			"original": "not entry[2].finished and _PHASE_READY(entry[1])",
+			"replacement": "True",
+			"reason": "every owner is completed right after it registers, so each entry is already finished here and complete() returns at once on a finished token"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished and _PHASE_READY(entry[1]):",
+			"original": "not entry[2].finished and _PHASE_READY(entry[1])",
+			"replacement": "False",
+			"reason": "every owner is completed right after it registers, so the condition is always False here"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished and _PHASE_READY(entry[1]):",
+			"original": "not",
+			"replacement": "",
+			"reason": "every entry is finished here, so complete() returns at once; phase_ready on a finished owner only polls a reaped process"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished and _PHASE_READY(entry[1]):",
+			"original": "and",
+			"replacement": "or",
+			"reason": "every entry is finished here, so the call reaches complete(), which returns at once on a finished token; phase_ready only polls a reaped process"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished and _PHASE_READY(entry[1]):",
+			"original": "1",
+			"replacement": "2",
+			"reason": "entry[2].finished is always True here, so the and stops before _PHASE_READY is called"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "complete(entry, observations=True)",
+			"original": "complete(entry, observations=True)",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "never runs: every owner is completed by complete(owners[-1], ...) right after it registers, so when the loop of line 2706 runs every entry is finished and this call is skipped"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "complete(entry, observations=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "never runs: every owner is completed by complete(owners[-1], ...) right after it registers, so when the loop of line 2706 runs every entry is finished and this call is skipped"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "complete(entry, observations=True)",
+			"original": "complete(entry, observations=True)",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "every owner was already completed by complete(owners[-1], observations=True) in the loop above, so this drain returns at once for each entry"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "complete(entry, observations=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "every owner is already finished here, so complete() returns before observations is read"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if not entry[2].finished:",
+			"original": "not entry[2].finished",
+			"replacement": "True",
+			"reason": "complete() returns at once on a finished token, so draining a finished owner again changes nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if primary is None:",
+			"original": "primary is None",
+			"replacement": "False",
+			"reason": "a drain failure can only happen after the try raised, which always sets primary first"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "primary = error",
+			"original": "primary = error",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "never runs: a drain only runs when the try raised, and then primary is already set, so the branch that would assign it is never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for name, line in zip(BASELINE_PHASES, lines[1:20]):",
+			"original": "20",
+			"replacement": "21",
+			"reason": "BASELINE_PHASES has 19 entries, so zip stops at 19 lines either way"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "xcrun.is_absolute() and xcrun.resolve(strict=True) == xcrun,",
+			"original": "True",
+			"replacement": "False",
+			"reason": "shutil.which only returns a path that exists through its links, so the lenient and strict resolutions are the same path"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if shipping_sink is not None:",
+			"original": "shipping_sink is not None",
+			"replacement": "True",
+			"occurrence": 19,
+			"reason": "_compile_product_images defaults shipping_sink to None and passes it on unchanged, so passing None explicitly is the same call"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "repository = Path(repository)",
+			"original": "repository = Path(repository)",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "preflight only hands repository to snapshot_inputs, which converts it with Path(root) itself"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for row, mode in zip(rows, (\"unoptimized\", \"optimized\"), strict=True):",
+			"original": "True",
+			"replacement": "False",
+			"reason": "len(rows) == 2 is required on the line above, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for row, phase in zip(phases, SOURCE_CONTROL_PHASES, strict=True):",
+			"original": "True",
+			"replacement": "False",
+			"reason": "len(phases) == len(SOURCE_CONTROL_PHASES) is required on the line above, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for row, (name, count) in zip(controls, SOURCE_CONTROL_GROUPS, strict=True):",
+			"original": "True",
+			"replacement": "False",
+			"reason": "len(controls) == 3 is required on the line above and SOURCE_CONTROL_GROUPS has three rows, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "zip(SOURCE_CONTROL_GROUPS, commands, strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "both are fixed three-element tuples, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(not options.preflight, \"invalid_budget\", \"Conflicting preparation modes\")",
+			"original": "_REQUIRE(not options.preflight, \"invalid_budget\", \"Conflicting preparation modes\")",
+			"replacement": "pass",
+			"reason": "--preflight with --observe-products counts as two modes and is refused earlier as conflicting owned preparation modes, so this check never fires"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(not options.preflight, \"invalid_budget\", \"Conflicting preparation modes\")",
+			"original": "\"invalid_budget\"",
+			"replacement": "\"\"",
+			"reason": "the check never fires, because --preflight with --observe-products is refused earlier as two modes"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(not options.preflight, \"invalid_budget\", \"Conflicting preparation modes\")",
+			"original": "\"Conflicting preparation modes\"",
+			"replacement": "\"\"",
+			"reason": "the check never fires, because --preflight with --observe-products is refused earlier as two modes"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.distribution_module = None",
+			"original": "self.distribution_module = None",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = None",
+			"original": "self.exported = None",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self._distribution_claim = None",
+			"original": "self._distribution_claim = None",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "held = self.distribution_source.files[0]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.distribution_module = _load(",
+			"original": "self.distribution_module = _load(\n            \"fixed_test_only_runtime_distribution\", Path(repository) / held.path, held.data\n        )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"fixed_test_only_runtime_distribution\", Path(repository) / held.path, held.data",
+			"original": "\"fixed_test_only_runtime_distribution\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"fixed_test_only_runtime_distribution\", Path(repository) / held.path, held.data",
+			"original": "/",
+			"replacement": "*",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.captured_providers = tuple(",
+			"original": "self.captured_providers = tuple(\n            _ordinary(Path(repository) / relative, Path(repository), BASE.MAX_INPUT_BYTES)\n            for relative in (\n                \"tools/build/remap_runtime_build.py\",\n                \"tools/build/remap_runtime_source.py\",\n                \"tools/diagnostics/hs274_native_build.py\",\n            )\n        )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(Path(repository) / relative, Path(repository), BASE.MAX_INPUT_BYTES)",
+			"original": "/",
+			"replacement": "*",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"tools/build/remap_runtime_build.py\",",
+			"original": "\"tools/build/remap_runtime_build.py\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"tools/build/remap_runtime_source.py\",",
+			"original": "\"tools/build/remap_runtime_source.py\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"tools/diagnostics/hs274_native_build.py\",",
+			"original": "\"tools/diagnostics/hs274_native_build.py\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.current(deadline)",
+			"original": "self.current(deadline)",
+			"replacement": "pass",
+			"occurrence": 11,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "super().current(deadline)",
+			"original": "super().current(deadline)",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.distribution_source is not None:",
+			"original": "self.distribution_source is not None",
+			"replacement": "False",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "current_inputs(self.distribution_source, deadline)",
+			"original": "current_inputs(self.distribution_source, deadline)",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if hasattr(self, \"captured_providers\"):",
+			"original": "hasattr(self, \"captured_providers\")",
+			"replacement": "False",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if hasattr(self, \"captured_providers\"):",
+			"original": "\"captured_providers\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                    _ordinary(self.source.root / held.path, self.source.root, BASE.MAX_INPUT_BYTES)\n                    == held,\n                    \"source_identity\",\n                    \"An actual export source changed\",\n                )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(self.source.root / held.path, self.source.root, BASE.MAX_INPUT_BYTES)",
+			"original": "/",
+			"replacement": "*",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "== held,",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"source_identity\",",
+			"original": "\"source_identity\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"An actual export source changed\",",
+			"original": "\"An actual export source changed\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                _ordinary(self.owner.path / held.path, self.owner.path, 65536) == held,\n                \"source_identity\",\n                \"An original tool observation changed during export\",\n            )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(self.owner.path / held.path, self.owner.path, 65536) == held,",
+			"original": "/",
+			"replacement": "*",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(self.owner.path / held.path, self.owner.path, 65536) == held,",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_ordinary(self.owner.path / held.path, self.owner.path, 65536) == held,",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"source_identity\",",
+			"original": "\"source_identity\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"An original tool observation changed during export\",",
+			"original": "\"An original tool observation changed during export\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active = True",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                active and claim is not None and claim is self._distribution_claim,\n                \"handoff_required\",\n                \"The original signed claim is absent or retired\",\n            )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active and claim is not None and claim is self._distribution_claim,",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active and claim is not None and claim is self._distribution_claim,",
+			"original": "is not",
+			"replacement": "is",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active and claim is not None and claim is self._distribution_claim,",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 4,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active and claim is not None and claim is self._distribution_claim,",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"handoff_required\",",
+			"original": "\"handoff_required\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"The original signed claim is absent or retired\",",
+			"original": "\"The original signed claim is absent or retired\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "claim.current()",
+			"original": "claim.current()",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.current(deadline)",
+			"original": "self.current(deadline)",
+			"replacement": "pass",
+			"occurrence": 12,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(active, \"handoff_required\", \"The original export scope retired\")",
+			"original": "_REQUIRE(active, \"handoff_required\", \"The original export scope retired\")",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(active, \"handoff_required\", \"The original export scope retired\")",
+			"original": "\"handoff_required\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(active, \"handoff_required\", \"The original export scope retired\")",
+			"original": "\"The original export scope retired\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "return True",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "retained_current()",
+			"original": "retained_current()",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                directories is original_directories\n                and files is original_files\n                and record is original_record\n                and inputs is original_inputs\n                and image is original_image,\n                \"handoff_required\",\n                \"Caller projections cannot replace the original signed claim\",\n            )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "directories is original_directories",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and files is original_files",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and files is original_files",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and record is original_record",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and record is original_record",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and inputs is original_inputs",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and inputs is original_inputs",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and image is original_image,",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "and image is original_image,",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"handoff_required\",",
+			"original": "\"handoff_required\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"Caller projections cannot replace the original signed claim\",",
+			"original": "\"Caller projections cannot replace the original signed claim\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "validate_current_owned_record(record)",
+			"original": "validate_current_owned_record(record)",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for phase in (\"xcode_version\", \"xcodegen_version\", \"sdk_path\"):",
+			"original": "\"xcode_version\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for phase in (\"xcode_version\", \"xcodegen_version\", \"sdk_path\"):",
+			"original": "\"xcodegen_version\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for phase in (\"xcode_version\", \"xcodegen_version\", \"sdk_path\"):",
+			"original": "\"sdk_path\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row = {\"phase\": phase}",
+			"original": "\"phase\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for channel in (\"stdout\", \"stderr\"):",
+			"original": "\"stdout\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for channel in (\"stdout\", \"stderr\"):",
+			"original": "\"stderr\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.owner.path / (phase + \".\" + channel), self.owner.path, 65536",
+			"original": "/",
+			"replacement": "*",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.owner.path / (phase + \".\" + channel), self.owner.path, 65536",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.owner.path / (phase + \".\" + channel), self.owner.path, 65536",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.owner.path / (phase + \".\" + channel), self.owner.path, 65536",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.owner.path / (phase + \".\" + channel), self.owner.path, 65536",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "observations.append(held)",
+			"original": "observations.append(held)",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_bytes\"] = len(held.data)",
+			"original": "row[channel + \"_bytes\"] = len(held.data)",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_bytes\"] = len(held.data)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_bytes\"] = len(held.data)",
+			"original": "\"_bytes\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_sha256\"] = hashlib.sha256(held.data).hexdigest()",
+			"original": "row[channel + \"_sha256\"] = hashlib.sha256(held.data).hexdigest()",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_sha256\"] = hashlib.sha256(held.data).hexdigest()",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "row[channel + \"_sha256\"] = hashlib.sha256(held.data).hexdigest()",
+			"original": "\"_sha256\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "native.append(row)",
+			"original": "native.append(row)",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.export_observations = tuple(observations)",
+			"original": "self.export_observations = tuple(observations)",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "retained_current()",
+			"original": "retained_current()",
+			"replacement": "pass",
+			"occurrence": 5,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"path\": held.path,",
+			"original": "\"path\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"bytes\": len(held.data),",
+			"original": "\"bytes\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"sha256\": hashlib.sha256(held.data).hexdigest(),",
+			"original": "\"sha256\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                        held.path not in unique or unique[held.path] == row,\n                        \"source_identity\",\n                        \"Captured export source rows conflict\",\n                    )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "held.path not in unique or unique[held.path] == row,",
+			"original": "not in",
+			"replacement": "in",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "held.path not in unique or unique[held.path] == row,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "held.path not in unique or unique[held.path] == row,",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"source_identity\",",
+			"original": "\"source_identity\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"Captured export source rows conflict\",",
+			"original": "\"Captured export source rows conflict\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "unique[held.path] = row",
+			"original": "unique[held.path] = row",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "return [unique[name] for name in sorted(unique)]",
+			"original": "[unique[name] for name in sorted(unique)]",
+			"replacement": "None",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"schema\": 1,",
+			"original": "\"schema\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"schema\": 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"scope\": \"captured_live_export_inputs\",",
+			"original": "\"scope\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"scope\": \"captured_live_export_inputs\",",
+			"original": "\"captured_live_export_inputs\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"test_only\": True,",
+			"original": "\"test_only\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"test_only\": True,",
+			"original": "True",
+			"replacement": "False",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"pins\": dict(record[\"pins\"]),",
+			"original": "\"pins\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"pins\": dict(record[\"pins\"]),",
+			"original": "\"pins\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"identity\": {",
+			"original": "\"identity\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"certificate_sha1\": identity,",
+			"original": "\"certificate_sha1\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"public_leaf_sha256\": hashlib.sha256(leaf).hexdigest(),",
+			"original": "\"public_leaf_sha256\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"sources\": {",
+			"original": "\"sources\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"owned_inputs\": source_rows(",
+			"original": "\"owned_inputs\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "+ self.source.files",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "+ self.macho_source.files",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "+ self.distribution_source.files",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "+ self.captured_providers",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"staged_inputs\": source_rows(inputs.files),",
+			"original": "\"staged_inputs\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"staged_links\": source_rows(image.links),",
+			"original": "\"staged_links\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"native_observations\": native,",
+			"original": "\"native_observations\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"shipping_qualified\": False,",
+			"original": "\"shipping_qualified\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"shipping_qualified\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"installation_qualified\": False,",
+			"original": "\"installation_qualified\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"installation_qualified\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"authentication_qualified\": False,",
+			"original": "\"authentication_qualified\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"authentication_qualified\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = self.distribution_module.export_live(",
+			"original": "self.exported = self.distribution_module.export_live(\n                self.owner.path,\n                tuple((name, stat.S_IMODE(stamp[3])) for name, stamp in directories.items()),\n                tuple(\n                    (name, stat.S_IMODE(held.identity[3]), held.data)\n                    for name, held in files.items()\n                ),\n                provenance,\n                deadline,\n                retained_current,\n            )",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "tuple((name, stat.S_IMODE(stamp[3])) for name, stamp in directories.items()),",
+			"original": "3",
+			"replacement": "4",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "(name, stat.S_IMODE(held.identity[3]), held.data)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "retained_current()",
+			"original": "retained_current()",
+			"replacement": "pass",
+			"occurrence": 6,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(error, \"code\", \"io\"))",
+			"original": "self.exported = DistributionFailure(getattr(error, \"code\", \"io\"))",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(error, \"code\", \"io\"))",
+			"original": "\"code\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(error, \"code\", \"io\"))",
+			"original": "\"io\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active = False",
+			"original": "active = False",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "active = False",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 3,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.exported is None or type(result.signing) is SigningFailure:",
+			"original": "self.exported is None or type(result.signing) is SigningFailure",
+			"replacement": "True",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.exported is None or type(result.signing) is SigningFailure:",
+			"original": "self.exported is None or type(result.signing) is SigningFailure",
+			"replacement": "False",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.exported is None or type(result.signing) is SigningFailure:",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 1,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.exported is None or type(result.signing) is SigningFailure:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if self.exported is None or type(result.signing) is SigningFailure:",
+			"original": "is",
+			"replacement": "is not",
+			"occurrence": 2,
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(result.signing, \"code\", \"signing_refused\"))",
+			"original": "self.exported = DistributionFailure(getattr(result.signing, \"code\", \"signing_refused\"))",
+			"replacement": "pass",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(result.signing, \"code\", \"signing_refused\"))",
+			"original": "\"code\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "self.exported = DistributionFailure(getattr(result.signing, \"code\", \"signing_refused\"))",
+			"original": "\"signing_refused\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "return CompilationDistribution(",
+			"original": "CompilationDistribution(\n            result.compilation, result.preparation, result.signing, self.exported\n        )",
+			"replacement": "None",
+			"reason": "never runs: _DistributionSink cannot be built, since snapshot_inputs of the uncommitted tools/build/remap_runtime_distribution.py always refuses with unsafe_path at line 2240 (the --export-owned question left to the maintainer), so nothing of its body after that call is reached"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project / \"project.yml\", source_snapshot.root, BASE.MAX_INPUT_BYTES",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project / \"project.yml\", source_snapshot.root, BASE.MAX_INPUT_BYTES",
+			"original": "\"project.yml\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "line[6:].strip()",
+			"original": "6",
+			"replacement": "7",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "for line in recipe_input.data.decode(\"utf-8\").splitlines()",
+			"original": "\"utf-8\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if line.startswith(\"name: \")",
+			"original": "line.startswith(\"name: \")",
+			"replacement": "True",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if line.startswith(\"name: \")",
+			"original": "line.startswith(\"name: \")",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "if line.startswith(\"name: \")",
+			"original": "\"name: \"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "_REQUIRE(",
+			"original": "_REQUIRE(\n                    len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),\n                    \"source_identity\",\n                    \"The actual verified project name is not closed\",\n                )",
+			"replacement": "pass",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),",
+			"original": "and",
+			"replacement": "or",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),",
+			"original": "r\"[A-Za-z0-9_-]+\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "len(name_rows) == 1 and re.fullmatch(r\"[A-Za-z0-9_-]+\", name_rows[0]),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"source_identity\",",
+			"original": "\"source_identity\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "\"The actual verified project name is not closed\",",
+			"original": "\"The actual verified project name is not closed\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 1,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "+",
+			"replacement": "-",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "\".xcodeproj\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 2,
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "project_file = project / (name_rows[0] + \".xcodeproj\") / \"project.pbxproj\"",
+			"original": "\"project.pbxproj\"",
+			"replacement": "\"\"",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "retained.append((native_recipe, source_snapshot.root))",
+			"original": "retained.append((native_recipe, source_snapshot.root))",
+			"replacement": "pass",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_build.py",
+			"source": "return observed, tuple(phases), tuple(retained)",
+			"original": "observed, tuple(phases), tuple(retained)",
+			"replacement": "None",
+			"reason": "never runs: _compile_product_images returns early to _compile_owned_product_images whenever staged_image is given, so in this body staged_image is always None and its branches are never taken"
 		}
 	]
 }
