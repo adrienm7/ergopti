@@ -38,8 +38,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private var keys: KeyboardView!
 	private var bar: TipsBar!
 	private var pageView: UIView?
+	private let strip = HandStrip()
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
+	private var barHeight: NSLayoutConstraint!
+	/// How far the bar and the keys stand from both sides of the screen.
+	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
 	private var likely: [String: Float] = [:]
 	private var emojis: Emojis?
@@ -65,11 +69,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		let started = ProcessInfo.processInfo.systemUptime
 		Memory.log("at start")
 		do {
-			let settings = try Store.settings(Store.catalog())
+			var settings = try Store.settings(Store.catalog())
+			choices = try Store.choices()
+			settings.follow(choices)
 			settingsDate = Store.settingsDate
 			words = try Store.words(settings)
 			let typist = Typist(
-				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), words: words, target: target)
+				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), words: words,
+				wraps: try Store.wraps(), target: target)
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -121,11 +128,45 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		}
 	}
 
-	private var look: Look { Look(model.settings, isDark: traitCollection.userInterfaceStyle == .dark) }
+	/// What the user chose over the keys, which iOS lets the keyboard keep in its own folder alone.
+	private var choices = Settings.Choices()
+
+	private var look: Look {
+		let screen = UIScreen.main.bounds
+		let sizes = Sizes(model.settings, model.mode, isLying: screen.width > screen.height)
+		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark)
+	}
+
+	private var screenWidth: CGFloat { view.safeAreaLayoutGuide.layoutFrame.width }
+	private var stand: Stand { Stand(model.settings, screen: screenWidth) }
+
+	/// Gives the views the colors and the sizes of the settings, for the screen as it is held.
+	private func dress() {
+		let look = look
+		(keys.look, bar.look) = (look, look)
+		view.backgroundColor = UIColor(look.palette.back)
+		strip.show(stand.side, look.palette)
+		barHeight.constant = look.barHeight
+	}
+
+	/// Puts the keyboard at a side, or across the screen, and remembers it.
+	private func put(_ side: Stand.Side) {
+		choose(.text(side.rawValue), for: stand.id)
+		fit()
+		dress()
+		changed()
+	}
+
+	private func choose(_ value: SettingsCatalog.Value, for id: String) {
+		model.choose(value, for: id, in: &choices)
+		do { try Store.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
+	}
 
 	private func build() {
 		for view in view.subviews { view.removeFromSuperview() }
 		pageView = nil
+		// A new model knows nothing of the screen yet.
+		wasWide = false
 		let look = look
 		keys = KeyboardView(model: model, look: look)
 		keys.delegate = self
@@ -142,9 +183,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		for part in [bar!, keys!] {
 			part.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(part)
-			part.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor).isActive = true
-			part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor).isActive = true
 		}
+		// The left and the right of the screen, whatever the direction of the language.
+		let safe = view.safeAreaLayoutGuide
+		insets = (
+			[bar!, keys!].map { $0.leftAnchor.constraint(equalTo: safe.leftAnchor) },
+			[bar!, keys!].map { safe.rightAnchor.constraint(equalTo: $0.rightAnchor) }
+		)
+		NSLayoutConstraint.activate(insets.left + insets.right)
+		strip.onStand = { [weak self] in self?.put($0) }
+		view.addSubview(strip)
+		strip.show(stand.side, look.palette)
+		barHeight = bar.heightAnchor.constraint(equalToConstant: look.barHeight)
 		height = view.heightAnchor.constraint(equalToConstant: look.barHeight + keys.idealHeight)
 		// The system holds its own height for an instant while the keyboard appears.
 		height.priority = .required - 1
@@ -153,7 +203,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		// iOS first gives a keyboard the whole screen: keys that followed it were drawn that large, for 12 MB a picture.
 		keysHeight = keys.heightAnchor.constraint(equalToConstant: keys.idealHeight)
 		NSLayoutConstraint.activate([
-			height, keysHeight, bar.heightAnchor.constraint(equalToConstant: look.barHeight),
+			height, keysHeight, barHeight,
 			lower.topAnchor.constraint(equalTo: upper.bottomAnchor), lower.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 		])
 	}
@@ -175,13 +225,27 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
-		let isWide = view.bounds.width >= KeyboardModel.wide
+		fit()
+		if keys.look.sizes != look.sizes || strip.side != stand.side { dress() }
+		fitHeight()
+	}
+
+	/// Gives the keyboard its place across the screen: a wide one may be cut in two, one for a hand is narrow again.
+	private func fit() {
+		let screen = Double(screenWidth)
+		let panel = stand.panel(in: screen)
+		let isWide = panel.width >= KeyboardModel.wide
 		if isWide != wasWide {
 			wasWide = isWide
 			model.setWide(isWide)
 			changed()
 		}
-		fitHeight()
+		let right = screen - panel.left - panel.width
+		for inset in insets.left { inset.constant = panel.left }
+		for inset in insets.right { inset.constant = right }
+		let left = view.safeAreaLayoutGuide.layoutFrame.minX
+		strip.frame = CGRect(
+			x: left + (panel.left > 0 ? 0 : panel.width), y: 0, width: screen - panel.width, height: view.bounds.height)
 	}
 
 	private var wasWide = false
@@ -189,9 +253,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	override func traitCollectionDidChange(_ previous: UITraitCollection?) {
 		super.traitCollectionDidChange(previous)
 		guard model != nil, previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
-		let look = look
-		(keys.look, bar.look) = (look, look)
-		view.backgroundColor = UIColor(look.palette.back)
+		dress()
 		changed()
 	}
 
@@ -219,7 +281,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
-		model.start(field)
+		model.start(field, isCode: textDocumentProxy.autocorrectionType == .no)
 		changed()
 	}
 
@@ -308,6 +370,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
 		case .settings, .layouts: bar.say("Les réglages sont dans l’application du clavier")
+		case .stand: put(stand.side == .full ? .right : .full)
 		case .copy: copySelection()
 		case .cut: if copySelection() { proxy.deleteBackward() }
 		case .paste: if hasFullAccess, let text = UIPasteboard.general.string { model.write(text) }
@@ -365,9 +428,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		guard isPage, pageView == nil else { return }
 		let page = model.page == .emojis ? emojiPage() : clipPage()
 		page.tag = model.page.tag
-		page.frame = keys.frame
-		page.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		page.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(page)
+		NSLayoutConstraint.activate([
+			page.leftAnchor.constraint(equalTo: keys.leftAnchor), page.rightAnchor.constraint(equalTo: keys.rightAnchor),
+			page.topAnchor.constraint(equalTo: keys.topAnchor), page.bottomAnchor.constraint(equalTo: keys.bottomAnchor)
+		])
 		pageView = page
 		DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
 	}

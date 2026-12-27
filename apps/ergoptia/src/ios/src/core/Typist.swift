@@ -71,6 +71,13 @@ public final class Typist {
 		public var correction = Correction.auto
 		public var tips = 3
 		public var hasSpaceAfterTip = true
+		public var hasSpaceAfterStar = true
+		/// Whether French is written, whose punctuation keeps a space before it.
+		public var writesFrench = true
+		/// Whether a space may be written by itself in this field.
+		public var takesSpaces = true
+		/// The groups of signs that go around a selected text instead of replacing it.
+		public var wraps = Set<String>()
 		public var pointsOnDoubleSpace = true
 		public var undoes = true
 		public var learns = true
@@ -146,7 +153,11 @@ public final class Typist {
 	private let hotstrings: Hotstrings
 	private let words: WordService?
 	private weak var target: TextTarget?
+	/// The signs that go around a selection.
+	let wraps: Wraps
 	private var last: Change?
+	/// The line as our own space left it, while the next key may still take that space back.
+	private var spaced: String?
 	/// The word just drawn, and what else the trace could be; nil once the text went on.
 	private var drawn: (word: String, others: [String])?
 	/// A selection whose case just changed. iOS lets no keyboard select it again: the next tap finds it before the cursor.
@@ -164,7 +175,8 @@ public final class Typist {
 	/// The names of the contacts, none while the user does not want them.
 	public var names = Names()
 
-	public init(layout: Layout, hotstrings: Hotstrings, words: WordService?, target: TextTarget) {
+	public init(layout: Layout, hotstrings: Hotstrings, words: WordService?, wraps: Wraps = Wraps(), target: TextTarget) {
+		self.wraps = wraps
 		self.layout = layout
 		self.hotstrings = hotstrings
 		self.words = words
@@ -183,6 +195,7 @@ public final class Typist {
 	/// The cursor moved without a key of ours.
 	public func moved() {
 		last = nil
+		spaced = nil
 		recased = nil
 		drawn = nil
 		words?.lift()
@@ -232,6 +245,7 @@ public final class Typist {
 	/// Replaces the end of the text.
 	/// - Parameter remove: The UTF-16 units to remove; the app removes whole characters.
 	private func put(_ remove: Int, _ text: String) {
+		spaced = nil
 		guard let target else { return }
 		var left = remove
 		var text = text
@@ -242,6 +256,29 @@ public final class Typist {
 			if left < 0, !text.isEmpty { text = String(decoding: character.utf16.prefix(-left), as: UTF16.self) + text }
 		}
 		if !text.isEmpty { target.insert(text) }
+	}
+
+	/// Replaces the end of the text, and writes a space after it where one is wanted and the next key adds none.
+	private func putApart(_ remove: Int, _ text: String, isWanted: Bool) {
+		put(remove, text)
+		guard isWanted, options.takesSpaces, AutomaticSpace.isWanted(before: line, after: target?.after ?? "") else { return }
+		put(0, " ")
+		spaced = line
+	}
+
+	/// Whether the cursor still stands right after our own space: an app may have written since.
+	private var isSpaced: Bool { spaced.map { $0.isSame(as: line) } ?? false }
+
+	/// Gives the next key the place of our space, when it is one that sticks to the word.
+	/// - Returns: Whether the key has nothing left to write: it is Space, and the space is there.
+	private func meetSpace(_ key: String) -> Bool {
+		guard let spaced, isSpaced else { return false }
+		if key == " " {
+			(self.spaced, last) = (nil, nil)
+			return true
+		}
+		if key == "\n" || AutomaticSpace.isTaken(by: key, before: spaced, inFrench: options.writesFrench) { put(1, "") }
+		return false
 	}
 
 	// ======= Keys =======
@@ -261,10 +298,22 @@ public final class Typist {
 			deadKey = name
 			return
 		}
+		if wrap(with: value) { return }
 		for scalar in value.unicodeScalars { type(one: String(scalar)) }
 	}
 
+	/// Puts a sign on both sides of the selected text. iOS lets no keyboard select it again: the cursor stays after it.
+	private func wrap(with sign: String) -> Bool {
+		guard !options.wraps.isEmpty, let text = target?.selected, text.utf16.count <= Typist.mostRecased,
+			let wrapped = wraps.wrap(text, with: sign, groups: options.wraps)
+		else { return false }
+		moved()
+		put(0, wrapped)
+		return true
+	}
+
 	private func type(one key: String) {
+		if meetSpace(key) { return }
 		let line = line
 		if options.takesWords {
 			var edit = hotstrings.match(line, key)
@@ -273,7 +322,7 @@ public final class Typist {
 			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
-				put(edit.remove, edit.insert)
+				putApart(edit.remove, edit.insert, isWanted: key == Hotstrings.magic && options.hasSpaceAfterStar)
 				last = Change(insert: edit.insert, restore: edit.restore, mend: nil)
 				return
 			}
@@ -303,6 +352,8 @@ public final class Typist {
 	public func back() {
 		deadKey = nil
 		drawn = nil
+		// Our space first: what the hotstring replaced comes back with the next one.
+		if isSpaced { return put(1, "") }
 		if let change = last, options.undoes, line.hasSuffix(change.insert.split(separator: "\n").last ?? "") {
 			put(change.insert.utf16.count, change.restore)
 			if let mend = change.mend { refuse(mend) }
@@ -316,6 +367,7 @@ public final class Typist {
 	/// Takes back the last replacement, whatever stands before the cursor of the next key.
 	/// iOS gives a keyboard no way to the undo of the app.
 	public func undo() {
+		if isSpaced { put(1, "") }
 		if last != nil { back() }
 	}
 
@@ -613,7 +665,7 @@ public final class Typist {
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .hotstring, .name: break
 		}
-		put(tip.removed.utf16.count, options.hasSpaceAfterTip ? tip.label + " " : tip.label)
+		putApart(tip.removed.utf16.count, tip.label, isWanted: options.hasSpaceAfterTip)
 	}
 
 	// ======= Drawn words =======

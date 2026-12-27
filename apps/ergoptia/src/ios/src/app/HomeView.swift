@@ -88,8 +88,10 @@ struct PreviewView: UIViewRepresentable {
 		do {
 			let typist = Typist(layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), words: nil, target: target)
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
-			model.setWide(UIScreen.main.bounds.width >= KeyboardModel.wide)
-			return KeyboardView(model: model, look: Look(settings, isDark: scheme == .dark))
+			let screen = UIScreen.main.bounds
+			model.setWide(Stand(settings, screen: screen.width).panel(in: screen.width).width >= KeyboardModel.wide)
+			let sizes = Sizes(settings, model.mode, isLying: screen.width > screen.height)
+			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {
 			fatalError("the preview cannot read its data: \(error)")
 		}

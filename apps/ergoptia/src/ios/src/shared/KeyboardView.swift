@@ -121,15 +121,23 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
-	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) }
+	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) + look.sizes.below }
 
 	/// The most of the screen a keyboard takes with its bar, and what it always may: a phone on its side is not high.
 	private static let screenShare: CGFloat = 0.55
 	private static let leastRoom: CGFloat = 260
 
 	private var rowHeight: CGFloat {
-		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight
-		return min(model.page == .numbers ? look.padHeight : look.keyHeight, room / CGFloat(model.board.height))
+		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - look.sizes.below
+		return min(isPad ? look.sizes.padHeight : look.sizes.keyHeight, room / CGFloat(model.board.height))
+	}
+
+	private var isPad: Bool { model.page == .numbers }
+
+	/// Where the keys stand, without the margins the user leaves around them.
+	var ground: CGRect {
+		let keys = look.sizes.keys(in: bounds.width, isPad: isPad)
+		return CGRect(x: keys.left, y: 0, width: keys.width, height: max(0, bounds.height - look.sizes.below))
 	}
 
 	/// Draws again after the model changed.
@@ -141,22 +149,24 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Places =======
 
 	private var unit: CGSize {
-		CGSize(width: bounds.width / CGFloat(model.board.width), height: bounds.height / CGFloat(model.board.height))
+		let ground = ground
+		return CGSize(width: ground.width / CGFloat(model.board.width), height: ground.height / CGFloat(model.board.height))
 	}
 
 	private func frame(_ key: Key) -> CGRect {
 		let unit = unit
+		let start = ground.minX
 		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.
 		let scale = max(1, traitCollection.displayScale)
 		func snap(_ length: CGFloat) -> CGFloat { (length * scale).rounded() / scale }
-		let (left, right) = (snap(CGFloat(key.x) * unit.width), snap(CGFloat(key.x + key.width) * unit.width))
+		let (left, right) = (snap(start + CGFloat(key.x) * unit.width), snap(start + CGFloat(key.x + key.width) * unit.width))
 		let (top, bottom) = (snap(CGFloat(key.y) * unit.height), snap(CGFloat(key.y + key.height) * unit.height))
 		return CGRect(x: left, y: top, width: right - left, height: bottom - top)
 			.insetBy(dx: snap(look.space / 2), dy: snap(look.lines / 2))
 	}
 
 	private func position(_ point: CGPoint) -> (x: Float, y: Float) {
-		(Float(point.x / unit.width), Float(point.y / unit.height))
+		(Float((point.x - ground.minX) / unit.width), Float(point.y / unit.height))
 	}
 
 	// ======= Drawing =======
@@ -185,7 +195,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if let text = model.drawn(key) {
 			let isLetter = text.count == 1 && text.first!.isLetter
 			if look.hasBumps, key.code == "KeyF" || key.code == "KeyJ" { drawBump(frame) }
-			let size = min(frame.height * Size.letter.share, Size.letter.most) * look.scale
+			let size = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
 			let isWaiting = !isPressed && model.isDead(key)
 			drawText(look.isCapital && isLetter ? text.uppercased() : text, center, size, room, isWaiting ? palette.mark : ink)
 			drawCorners(key, in: frame, ink: isLoose ? palette.inkOnBack : palette.dim)
@@ -427,7 +437,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Touches =======
 
 	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-		let isLent = point.x > bounds.width - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
+		let isLent = point.x > ground.maxX - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
 		return isLent || super.point(inside: point, with: event)
 	}
 

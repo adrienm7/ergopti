@@ -7,7 +7,10 @@
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
-# needs = ["full_access"] says what iOS allows only then.
+# needs = ["full_access"] says what iOS allows only then. perMode and perScreen
+# give a value to each way of showing the keyboard, as on Android; « each » makes
+# one switch for each group of the catalog it names; « slot:name » is what only
+# code can draw.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -21,7 +24,7 @@ rows = [
 	{ id = "zero", type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
 	{ id = "last", type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
 	{ id = "middle", type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
-	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
+	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
 	{ id = "beyond", type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
@@ -30,6 +33,9 @@ rows = [
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "padOrder" },
 	{ id = "padHeight" },
+	{ id = "padText" },
+	{ id = "padWidth" },
+	{ id = "padPlace" },
 ]
 
 [[pages]]
@@ -37,10 +43,28 @@ id = "size"
 title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
+	{ id = "stand", type = "choice", perScreen = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
+	{ id = "standWidth", type = "slider", perScreen = true, default = 320, wideDefault = 380, min = 264, max = 560, step = 4, label = "Largeur du clavier à une main" },
 	{ id = "height" },
+	{ id = "width" },
+	{ id = "hand" },
+	{ id = "side" },
+	{ id = "below" },
+	{ id = "text" },
 	{ id = "space" },
 	{ id = "lines" },
 	{ id = "barHeight" },
+	{ id = "slot:resetSize" },
+	{ id = "sizesApart" },
+	{ id = "height_flat" },
+	{ id = "width_flat" },
+	{ id = "side_flat" },
+	{ id = "below_flat" },
+	{ id = "text_flat" },
+	{ id = "space_flat" },
+	{ id = "lines_flat" },
+	{ id = "barHeight_flat" },
+	{ id = "slot:resetFlat" },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
 ]
@@ -50,7 +74,15 @@ id = "look"
 title = "Thème et touches"
 symbol = "paintpalette"
 rows = [
-	{ id = "theme", type = "choice", choices = "look.themes", without = ["custom", "dynamic"], default_of = "look.themes.0.id", label = "Thème" },
+	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], default_of = "look.themes.0.id", label = "Thème" },
+	{ id = "slot:accents" },
+	{ id = "cHot", type = "color", default = "", label = "Autre couleur d’accent" },
+	{ id = "slot:ownColors" },
+	{ id = "cBack", type = "color", default = "", label = "Fond", when = { id = "theme", in = ["custom"] } },
+	{ id = "cKey", type = "color", default = "", label = "Touches", when = { id = "theme", in = ["custom"] } },
+	{ id = "cFn", type = "color", default = "", label = "Touches spéciales", when = { id = "theme", in = ["custom"] } },
+	{ id = "cText", type = "color", default = "", label = "Lettres", when = { id = "theme", in = ["custom"] } },
+	{ id = "cEnter", type = "color", default = "", label = "Entrée", when = { id = "theme", in = ["custom"] } },
 	{ id = "style", type = "choice", choices = "look.styles", default_of = "look.styles.0.id", label = "Style des touches de commande" },
 	{ id = "starStyle" },
 	{ id = "glowWhen" },
@@ -63,7 +95,6 @@ rows = [
 	{ id = "round" },
 	{ id = "edge", help = "Contrastée d’elle-même avec « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 	{ id = "edgeWidth" },
-	{ id = "text" },
 	{ id = "heavy" },
 	{ id = "capitals" },
 	{ id = "bumps" },
@@ -88,6 +119,8 @@ rows = [
 	{ id = "hold" },
 	{ id = "reach" },
 	{ id = "sound" },
+	{ id = "wrap", type = "switch", default = true, label = "Entourer le texte sélectionné", help = "Une parenthèse, un guillemet ou une étoile tapé sur une sélection se met des deux côtés au lieu de la remplacer" },
+	{ each = "wraps" },
 ]
 
 [[pages]]
@@ -101,6 +134,7 @@ rows = [
 	{ id = "emojiTips" },
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
+	{ id = "starSpace" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
@@ -146,6 +180,7 @@ gifSafe = "see gifs"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
 "slot:contacts" = "nameContacts"
+"slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
 # Possible, and not written yet.
@@ -163,9 +198,6 @@ padShape = "the shapes of the number pad"
 padSides = "the tools beside the number pad"
 padLetters = "the letters under the digits"
 padMixed = "mixing the digits of a secret code"
-padText = "the size of the digits"
-padWidth = "the width of the number pad"
-padPlace = "the place of the number pad"
 tipsFill = "the bar scrolls instead"
 selected = "acting on the selected text"
 tipKey = "the ways to show the key that writes an offer"
@@ -185,27 +217,9 @@ clipStyle = "the ways to show them"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"
-width = "a keyboard narrower than the screen"
-hand = "see width"
 "slot:between" = "the space between the hands"
-side = "the margin at both sides"
-below = "the margin under the keys"
-"slot:resetSize" = "putting the sizes back"
-"slot:stand" = "typing with one hand"
-"slot:accents" = "choosing the accent"
-"slot:ownColors" = "choosing every color"
 "slot:background" = "a picture behind the keys"
 veil = "see background"
 solid = "see background"
 lowBattery = "doing less in the low power mode of iOS"
-sizesApart = "sizes of their own on a turned screen, where the rows get lower by themselves"
-height_flat = "see sizesApart"
-width_flat = "see sizesApart"
-"slot:betweenFlat" = "see sizesApart"
-side_flat = "see sizesApart"
-below_flat = "see sizesApart"
-text_flat = "see sizesApart"
-space_flat = "see sizesApart"
-lines_flat = "see sizesApart"
-barHeight_flat = "see sizesApart"
-"slot:resetFlat" = "see sizesApart"
+"slot:betweenFlat" = "see between"

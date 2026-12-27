@@ -29,17 +29,34 @@ final class AppModel: ObservableObject {
 		}
 	}
 	@Published var problem: String?
+	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
+	@Published var mode: Mode
 
 	init() {
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()
 			families = try Store.families()
-			settings = try Store.settings(catalog)
+			var settings = try Store.settings(catalog)
+			#if DEBUG
+				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
+				try Store.save(settings)
+			#endif
+			self.settings = settings
+			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
+			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}
 	}
+
+	#if DEBUG
+		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
+		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
+			guard let at = arguments.firstIndex(of: "-settings"), at + 1 < arguments.count else { return nil }
+			return try Settings(catalog, json: Data(arguments[at + 1].utf8))
+		}
+	#endif
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
 }

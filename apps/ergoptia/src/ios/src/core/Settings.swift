@@ -33,6 +33,10 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	public enum Kind: String, Decodable, Sendable {
 		case `switch`, choice, slider, text
+		/// « #6cb6ff », or an empty text for the one the theme gives.
+		case color
+		/// What only code can draw, for instance a list of colors: the page calls it by its id.
+		case slot
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -60,6 +64,15 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
+		public let perMode: Bool?
+		/// Whether a narrow and a wide screen each have a value of their own, the wide one that of the narrow one at first.
+		public let perScreen: Bool?
+		/// What a wide screen has while the user chose for neither.
+		let wideDefault: Value?
+		/// The setting whose value this one has until the user changes it, that of the same mode when `followsMode`.
+		public let follows: String?
+		let followsMode: Bool?
 
 		/// The values to choose from, each with its name.
 		public var choices: [(value: Value, name: String)] { Array(zip(values ?? [], names ?? [])) }
@@ -69,6 +82,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text): return true
 			case (.choice, _): return values?.contains(value) ?? false
+			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
 			default: return false
 			}
@@ -90,9 +104,44 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let on: Bool
 	}
 
+	/// A color to try as the accent.
+	public struct Accent: Decodable, Hashable, Sendable {
+		public let color: String
+		public let name: String
+	}
+
+	/// Three colors that go together: background, keys and accent.
+	public struct ColorSet: Decodable, Hashable, Sendable {
+		public let back, key, accent: String
+	}
+
 	public let pages: [Page]
+	public let accents: [Accent]
+	public let sets: [ColorSet]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
+}
+
+/// The three ways to show the keyboard, each with sizes of its own: a narrow screen, then two for a wide one. Their
+/// names end the names of these settings, as on Android.
+public enum Mode: String, CaseIterable, Sendable {
+	case narrow = "Fold"
+	case split = "Open"
+	case whole = "Whole"
+
+	public var isWide: Bool { self != .narrow }
+
+	/// How the pages of settings call it.
+	public var title: String {
+		switch self {
+		case .narrow: return "Écran étroit"
+		case .split: return "Deux mains"
+		case .whole: return "Fusionné"
+		}
+	}
+
+	/// The one that holds what both ways of a wide screen share.
+	var screen: Mode { isWide ? .split : .narrow }
 }
 
 /// The settings in force: what the user chose, else the defaults of the catalog.
@@ -100,11 +149,17 @@ public struct Settings: Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
 
+	/// The settings that can also be changed over the keys.
+	private static let changedByKeys = Set(["layout"] + ["Fold", "Open"].map { "stand\($0)" })
+	private static let layoutName = "layout"
+
 	private struct Saved: Codable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
+		/// How many times the app gave a value to each setting that the keyboard may change too.
+		var turns: [String: Int]?
 	}
 
 	/// A hotstring of the user's own.
@@ -118,13 +173,26 @@ public struct Settings: Sendable {
 		}
 	}
 
+	/// Every setting by the name it is saved under: one for each mode when each has its own.
 	private let rows: [String: SettingsCatalog.Row]
+	/// What each setting has until the user changes it, when that is another setting and not its default.
+	private let followed: [String: String]
 	private var saved: Saved
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
-		let rows = Dictionary(uniqueKeysWithValues: catalog.pages.flatMap(\.rows).map { ($0.id, $0) })
-		self.rows = rows
+		var rows: [String: SettingsCatalog.Row] = [:]
+		var followed: [String: String] = [:]
+		for row in catalog.pages.flatMap(\.rows) where row.type != .slot {
+			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
+			// The margin at the sides follows the space between two keys, which every mode shares.
+			for mode in Mode.allCases {
+				guard let other = row.follows else { continue }
+				followed[Settings.name(row, mode)] = row.followsMode == true ? other + mode.rawValue : other
+			}
+			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
+		}
+		(self.rows, self.followed) = (rows, followed)
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
 		self.saved = saved
@@ -136,13 +204,66 @@ public struct Settings: Sendable {
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
 			guard let row = rows[id] else { preconditionFailure("no setting \(id)") }
-			return saved.values[id] ?? row.default
+			if let own = saved.values[id] { return own }
+			guard let other = followed[id] else { return row.default }
+			if let wide = row.wideDefault, !isChosen(other) { return wide }
+			return self[other]
 		}
 		set {
 			guard let row = rows[id], row.accepts(newValue) else { preconditionFailure("setting \(id): \(newValue)") }
-			saved.values[id] = newValue == row.default ? nil : newValue
+			// One that follows another is kept even at its default: it no longer follows.
+			saved.values[id] = newValue == row.default && followed[id] == nil ? nil : newValue
+			turned(id)
 		}
 	}
+
+	/// The name a row is saved under, for a mode.
+	public static func name(_ row: SettingsCatalog.Row, _ mode: Mode) -> String {
+		row.perMode == true ? row.id + mode.rawValue : row.perScreen == true ? row.id + mode.screen.rawValue : row.id
+	}
+
+	// ======= Choices made over the keys =======
+
+	private mutating func turned(_ id: String) {
+		if Settings.changedByKeys.contains(id) { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
+	}
+
+	/// What the user chose over the keys. iOS lets a keyboard without full access write nowhere but in its own folder: the
+	/// app never sees these, and one of them ends when the app gives its setting a value again.
+	public struct Choices: Codable, Sendable {
+		fileprivate struct Choice: Codable, Sendable {
+			let value: SettingsCatalog.Value
+			/// How many values the app had given then.
+			let turn: Int
+		}
+
+		fileprivate var made: [String: Choice] = [:]
+
+		public init() {}
+	}
+
+	/// Follows what the user chose over the keys.
+	public mutating func follow(_ choices: Choices) {
+		for (id, choice) in choices.made where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
+	}
+
+	/// Changes a setting over the keys, and notes it.
+	public mutating func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Choices) {
+		choices.made[id] = .init(value: value, turn: saved.turns?[id] ?? 0)
+		write(value, to: id)
+	}
+
+	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
+		if id == Settings.layoutName, case .text(let layout) = value { saved.layout = layout } else if rows[id]?.accepts(value) == true {
+			saved.values[id] = value
+		}
+	}
+
+	/// Whether the user gave this setting a value.
+	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
+
+	/// Puts settings back to what they are until the user chooses.
+	public mutating func forget(_ ids: [String]) { for id in ids { saved.values[id] = nil } }
 
 	/// Whether a row says something with the other settings as they are.
 	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds(self[$0.id]) } ?? true }
@@ -170,7 +291,10 @@ public struct Settings: Sendable {
 
 	public var layout: String {
 		get { saved.layout ?? Settings.usualLayout }
-		set { saved.layout = newValue }
+		set {
+			saved.layout = newValue
+			turned(Settings.layoutName)
+		}
 	}
 
 	public var hotstrings: [Own] {
@@ -183,6 +307,17 @@ public struct Settings: Sendable {
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 
+	/// Takes the three colors of a set, and leaves the others to them.
+	public mutating func take(_ set: SettingsCatalog.ColorSet) {
+		self["theme"] = .text(Palette.Theme.custom.rawValue)
+		for (id, color) in [("cBack", set.back), ("cKey", set.key), ("cHot", set.accent)] { self[id] = .text(color) }
+		forget(["cFn", "cText", "cEnter"])
+	}
+
 	/// Everything as it was at first.
-	public mutating func reset() { saved = Saved(values: [:], families: [:]) }
+	public mutating func reset() {
+		let turns = saved.turns
+		saved = Saved(values: [:], families: [:], turns: turns)
+		for id in Settings.changedByKeys { turned(id) }
+	}
 }

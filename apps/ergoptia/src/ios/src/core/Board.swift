@@ -94,8 +94,7 @@ public struct Board: Sendable {
 	static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
 	/// Stands for the keys a real keyboard has at the side.
 	static let asKeyboard = "keyboard"
-	/// Before the place of a key in the layout, for « the key that stands there on a computer ».
-	private static let ofLayout = "layout="
+	private static let ofLayout = "\(ThumbRow.ofLayout)="
 	private static let leftKeys: [KeyKind] = [.tab, .caps, .shift]
 	private static let rightKeys: [KeyKind] = [.back, .enter, .delete]
 	static let signRows = [
@@ -197,7 +196,13 @@ public struct Board: Sendable {
 			return
 		}
 		for (i, cell) in ThumbRow(column).parts.joined().reversed().prefix(Int(height)).enumerated() {
-			put(cell.kind, x, 1, text: cell.text)
+			var cell = cell
+			// The key before the 1 stands beside the digits alone; without it, the copied texts have its place.
+			let isThere = keys.contains { $0.kind == .character && $0.code == cell.code }
+			if cell.kind == .character, isThere || code == nil || i + 1 < Int(height) || cell.code.flatMap({ layout.value($0, []) }) == nil {
+				cell = .init(kind: .clips, width: cell.width)
+			}
+			put(cell.kind, x, 1, code: cell.code, text: cell.text)
 			keys[keys.count - 1].label = cell.label
 			keys[keys.count - 1].y = height - 1 - Float(i)
 		}

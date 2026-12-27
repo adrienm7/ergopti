@@ -18,11 +18,13 @@ final class TypistTests: XCTestCase {
 	func testAHotstringIsWrittenAndTakenBack() throws {
 		let typist = try typist()
 		type("bjr★", typist)
-		XCTAssertEqual(field.before, "bonjour")
+		XCTAssertEqual(field.before, "bonjour ")
+		typist.back()
+		XCTAssertEqual(field.before, "bonjour", "the first one takes our space")
 		typist.back()
 		XCTAssertEqual(field.before, "bjr")
 		typist.back()
-		XCTAssertEqual(field.before, "bj", "the second one only erases")
+		XCTAssertEqual(field.before, "bj", "the third one only erases")
 	}
 
 	func testAWordIsCorrectedThenKeptOnceTakenBack() throws {

@@ -16,16 +16,15 @@ struct Look {
 
 	let palette: Palette
 	let shape: Shape
-	let keyHeight: CGFloat
-	let padHeight: CGFloat
-	let barHeight: CGFloat
+	let sizes: Sizes
+	var barHeight: CGFloat { sizes.barHeight }
 	/// The space between two keys, and between two rows.
-	let space: CGFloat
-	let lines: CGFloat
+	var space: CGFloat { sizes.space }
+	var lines: CGFloat { sizes.lines }
 	let corner: CGFloat
 	let edgeWidth: CGFloat
 	/// The size of the letters, 1 being the usual one.
-	let scale: CGFloat
+	var scale: CGFloat { sizes.text }
 	let isHeavy: Bool
 	let isCapital: Bool
 	let hasBumps: Bool
@@ -40,18 +39,12 @@ struct Look {
 	let glowForce: Double
 
 	@MainActor
-	init(_ settings: Settings, isDark: Bool) {
+	init(_ settings: Settings, sizes: Sizes, isDark: Bool) {
+		self.sizes = sizes
 		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
-		var edge: Palette.Edge = settings.choice("edge")
-		if edge == .auto, UIAccessibility.isDarkerSystemColorsEnabled { edge = .strong }
-		palette = Palette(
-			settings.choice("theme"), settings.choice("style"), star: settings.choice("starStyle"),
-			enter: settings.choice("enterColor"), edge: edge, commands: settings.number("commands"),
-			vivid: settings.number("vivid"), isDark: isDark)
+		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		shape = settings.choice("look")
-		(keyHeight, padHeight, barHeight) = (length("height"), length("padHeight"), length("barHeight"))
-		(space, lines, corner, edgeWidth) = (length("space"), length("lines"), length("round"), length("edgeWidth"))
-		scale = length("text") / 100
+		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
 		(isHeavy, isCapital) = (settings.flag("heavy"), settings.flag("capitals"))
 		(hasBumps, hasBubble) = (settings.flag("bumps"), settings.flag("bubble"))
 		(hasShiftCorners, hasAltgrCorners) = (settings.flag("cornerShift"), settings.flag("cornerAlt"))
@@ -89,6 +82,7 @@ enum KeySign {
 		case .paste: return "doc.on.clipboard.fill"
 		case .cut: return "scissors"
 		case .hands: return "rectangle.split.2x1"
+		case .stand: return "keyboard.onehanded.left"
 		case .character, .text, .space, .star, .alt, .page, .word, .deleteWord: return nil
 		}
 	}
@@ -132,6 +126,7 @@ enum KeySign {
 		case .up: return "Curseur en haut"
 		case .down: return "Curseur en bas"
 		case .hands: return "Deux mains ou fusionné"
+		case .stand: return "À une main"
 		case .caps: return "Verrouiller les majuscules"
 		case .wordLeft: return "Mot précédent"
 		case .wordRight: return "Mot suivant"

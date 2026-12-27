@@ -14,6 +14,13 @@ final class KeyboardUITests: XCTestCase {
 	override func setUp() async throws {
 		continueAfterFailure = false
 		KeyboardUITests.keepTheScreenKeyboard()
+		launch()
+	}
+
+	/// Starts the app with these settings and no others, so that no test depends on the one before.
+	/// - Parameter values: « "id": value », as a file of settings holds them.
+	private func launch(_ values: String = "") {
+		app.launchArguments = ["-settings", "{\"values\": {\(values)}, \"families\": {}}"]
 		app.launch()
 	}
 
@@ -67,10 +74,10 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyC", "Semicolon")
 		picture("bar")
 		press("star")
-		XCTAssertEqual(text(field), "Bonjour")
+		XCTAssertEqual(text(field), "Bonjour ")
 		picture("hotstring")
-		press("back")
-		XCTAssertEqual(text(field), "Bjr", "the first erasing gives back what was typed")
+		press("back", "back")
+		XCTAssertEqual(text(field), "Bjr", "past our space, erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
@@ -107,6 +114,43 @@ final class KeyboardUITests: XCTestCase {
 		XCUIDevice.shared.orientation = .landscapeLeft
 		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
 		picture("landscape")
+		XCUIDevice.shared.orientation = .portrait
+	}
+
+	/// One hand reaches every key, and the strip beside them moves the keyboard or gives it the whole width.
+	func testStandsAtOneSideForOneHand() {
+		launch("\"standFold\": \"right\", \"standOpen\": \"right\"")
+		let field = open("try")
+		picture("one-hand")
+		XCTAssertLessThan(key("space").frame.width, app.frame.width * 0.6)
+		let right = key("back").frame.midX
+		app.buttons["stand-other"].tap()
+		XCTAssertLessThan(key("back").frame.midX, right, "the keyboard went to the other side")
+		press("KeyT")
+		XCTAssertEqual(text(field), "B")
+		let narrow = key("space").frame.width
+		app.buttons["stand-full"].tap()
+		XCTAssertGreaterThan(key("space").frame.width, narrow)
+		XCTAssertFalse(app.buttons["stand-other"].exists)
+	}
+
+	func testDressesTheKeyboardInTheUsersOwnColors() {
+		launch(
+			"""
+			"theme": "custom", "cBack": "#fdf6e3", "cKey": "#eee8d5", "cHot": "#268bd2", "space": 8, "sideFold": 20,
+			"belowFold": 24, "text": 130, "digits": true, "before": "layout=Backquote,cut,copy,paste"
+			""".replacingOccurrences(of: "\n", with: " "))
+		_ = open("try")
+		XCTAssertTrue(key("Backquote").exists, "the key of the layout before the 1")
+		picture("own-colors")
+	}
+
+	func testGivesATurnedScreenItsOwnSizes() {
+		launch("\"sizesApart\": true, \"height_flatOpen\": 34, \"text_flat\": 80, \"side_flatOpen\": 40")
+		_ = open("try")
+		XCUIDevice.shared.orientation = .landscapeLeft
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+		picture("landscape-apart")
 		XCUIDevice.shared.orientation = .portrait
 	}
 

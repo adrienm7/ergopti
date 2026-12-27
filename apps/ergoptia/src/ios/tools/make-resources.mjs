@@ -28,6 +28,8 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
+/** The cases every phone keyboard answers. */
+const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -89,7 +91,12 @@ function words() {
 
 /** A file of the data both phones share. */
 const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.json`), 'utf8'));
+/** The clipboard history both phones share, whose choices are numbers of days. */
+const clipboard = JSON.parse(
+	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
+);
 const FILES = {
+	clipboard: { ...clipboard, days: clipboard.days.map(({ count, name }) => ({ id: count, name })) },
 	look: common('look'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
@@ -128,6 +135,46 @@ function checkSkipped(shared, used, skipped) {
 	if (wrong.length) throw new Error(`settings.toml:\n  ${wrong.join('\n  ')}`);
 }
 
+/** The pairs of signs that go around a selection, and the names of their groups, which the computers share. */
+const WRAPS = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('keyboard.package', 'catalog', 'common', 'wrap_symbols', 'wrap_symbols.json'),
+		'utf8'
+	)
+).groups;
+const FRENCH = JSON.parse(
+	fs.readFileSync(repoPaths.abs('i18n.package', 'locales', 'fr.json'), 'utf8')
+);
+/** What the name of a group of pairs begins with in the catalog, and in the settings of both phones. */
+const WRAP_TEXT = 'menu.shortcuts.wrap_group_';
+const WRAP_ID = 'wrap_';
+
+/** Writes the pairs for the keyboard. */
+function wraps() {
+	const groups = WRAPS.map(({ i18n, pairs }) => ({
+		name: i18n.slice(WRAP_TEXT.length),
+		pairs: pairs.map(({ left, right }) => [left, right])
+	}));
+	fs.writeFileSync(path.join(RESOURCES, 'wraps.json'), JSON.stringify({ groups }));
+}
+
+/** The rows that « each » stands for: one switch for each group of pairs, shown while the pairs are used. */
+function each(row) {
+	if (!row.each) return [row];
+	if (row.each !== 'wraps') throw new Error(`settings.toml: nothing is called ${row.each}`);
+	return WRAPS.map(({ i18n, default_enabled: on, pairs }) => {
+		if (!i18n.startsWith(WRAP_TEXT) || !FRENCH[i18n]) throw new Error(`no name for ${i18n}`);
+		return {
+			id: WRAP_ID + i18n.slice(WRAP_TEXT.length),
+			type: 'switch',
+			default: on,
+			label: FRENCH[i18n],
+			help: pairs.map(({ left, right }) => `${left.trim()} ${right.trim()}`).join('   '),
+			when: { id: 'wrap', in: [true] }
+		};
+	});
+}
+
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
 	const { default_of: source, without = [], ...rest } = own;
@@ -138,17 +185,31 @@ function completed(own, shared) {
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
 	}
-	const { choices, when, id, type, label, help, min, max, step, unit, ...row } = {
+	const {
+		choices,
+		when,
+		id: _id,
+		type,
+		label,
+		help,
+		min,
+		max,
+		step,
+		unit,
+		...row
+	} = {
 		...(isShared ? shared.get(own.id) : {}),
 		...rest
 	};
 	if (source) row.default = named(source);
+	// What only code draws has its own texts there.
+	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
 	if (choices) {
 		const list = named(choices).filter((choice) => !without.includes(choice.id));
 		row.values = list.map((choice) => choice.id ?? choice.keys);
 		row.names = list.map((choice) => choice.name);
 	}
-	return { id, type, label, help, min, max, step, unit, when, ...row };
+	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
 /** The settings, checked once here rather than on each phone. */
@@ -157,7 +218,9 @@ function settings() {
 		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
 	);
 	const shared = sharedRows();
-	for (const page of pages) page.rows = page.rows.map((row) => completed(row, shared));
+	const { accents, sets } = FILES.look;
+	for (const page of pages)
+		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
 	const rows = pages.flatMap((page) => page.rows);
 	const ids = new Set(rows.map((row) => row.id));
 	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
@@ -165,7 +228,11 @@ function settings() {
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
 		if (row.when && !ids.has(row.when.id)) delete row.when;
+		if (row.follows && !ids.has(row.follows))
+			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {
+			slot: () => row.id.startsWith('slot:'),
+			color: () => row.default === '',
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
@@ -173,17 +240,19 @@ function settings() {
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
-	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages }));
+	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages, accents, sets }));
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
+	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
 	return ids.size;
 }
 
 fs.rmSync(RESOURCES, { recursive: true, force: true });
 fs.mkdirSync(RESOURCES, { recursive: true });
 const count = settings();
+wraps();
 shared();
 words();
 console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);

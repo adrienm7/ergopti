@@ -23,7 +23,7 @@ public struct Tone: Equatable, Sendable {
 	}
 
 	/// « #6cb6ff ».
-	var hex: String { parts.reduce("#") { $0 + String(format: "%02x", Int(($1 * 255).rounded())) } }
+	public var hex: String { parts.reduce("#") { $0 + String(format: "%02x", Int(($1 * 255).rounded())) } }
 
 	/// - Parameter hue: In degrees.
 	init(hue: Double, saturation: Double, value: Double) {
@@ -102,7 +102,23 @@ public struct Tone: Equatable, Sendable {
 public struct Palette: Sendable {
 	/// The themes, the first one until the user chooses.
 	public enum Theme: String, CaseIterable, Sendable {
-		case petrol, blue, violet, rose, red, amber, green, light, dark, system
+		case petrol, blue, violet, rose, red, amber, green, light, dark, system, custom
+	}
+
+	/// The user's own colors, each or none: the others come from these.
+	public struct Own: Sendable {
+		/// The accent, whatever the theme; the rest is for the theme of the user's own colors.
+		public var accent: Tone?
+		public var back, key, special, ink, enter: Tone?
+
+		public init() {}
+
+		/// - Parameter color: The color of a setting, or an empty text for none.
+		init(_ color: (String) -> String) {
+			func tone(_ id: String) -> Tone? { Tone(hex: String(color(id).dropFirst())) }
+			(accent, back, key) = (tone("cHot"), tone("cBack"), tone("cKey"))
+			(special, ink, enter) = (tone("cFn"), tone("cText"), tone("cEnter"))
+		}
 	}
 
 	/// How the keys that are no letter are dressed.
@@ -146,6 +162,10 @@ public struct Palette: Sendable {
 	/// What a line needs to be seen by itself.
 	public static let edgeContrast = 3.0
 	private static let deepContrast = 5.5
+	/// The background and the keys of the user's own colors until they are chosen, and how far the other keys go to the first.
+	static let ownBack = Tone(hex: "0d3338")!
+	static let ownKey = Tone(hex: "1f4d53")!
+	private static let ownSpecial = 0.45
 	static let usualAccent = Tone(hex: "6cb6ff")!
 	static let neutral = Tone(hex: "14171a")!
 	/// The themes of one hue: that of the keys, then that of the accent, in degrees.
@@ -186,21 +206,27 @@ public struct Palette: Sendable {
 	/// - Parameters:
 	///   - commands: How much darker than the letters the keys that write nothing are, below 0, or lighter, above, in percent.
 	///   - vivid: How much of its color Enter takes, in percent.
-	///   - accent: The user's own accent, or nil for that of the theme.
+	///   - own: The user's own colors.
 	///   - isDark: Whether the system is in its dark look, for the theme that follows it.
 	public init(
 		_ theme: Theme, _ style: Style, star: Star = .style, enter shade: Enter = .deep, edge: Edge = .auto,
-		commands: Int = -75, vivid share: Int = 100, accent own: Tone? = nil, isDark: Bool
+		commands: Int = -75, vivid share: Int = 100, own: Own = Own(), isDark: Bool
 	) {
 		(self.style, self.star, self.edge) = (style, star, edge)
 		let neutral = Palette.neutral
-		if let hue = Palette.hues[theme] {
-			accent = own ?? Tone(hue: hue.accent, saturation: 0.55, value: 1)
+		if theme == .custom {
+			accent = own.accent ?? Palette.usualAccent
+			back = own.back ?? Palette.ownBack
+			key = own.key ?? Palette.ownKey
+			// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
+			ink = (own.ink ?? Palette.ink(on: key)).readable(on: key, Palette.textContrast)
+		} else if let hue = Palette.hues[theme] {
+			accent = own.accent ?? Tone(hue: hue.accent, saturation: 0.55, value: 1)
 			back = Tone(hue: hue.keys, saturation: 0.77, value: 0.22)
 			key = Tone(hue: hue.keys, saturation: 0.62, value: 0.33)
 			ink = .white
 		} else {
-			accent = own ?? Palette.usualAccent
+			accent = own.accent ?? Palette.usualAccent
 			let isNight = theme == .dark || (theme == .system && isDark)
 			back = neutral.mixed(with: .white, isNight ? 0.04 : 0.88)
 			key = isNight ? neutral.mixed(with: .white, 0.17) : .white
@@ -208,17 +234,27 @@ public struct Palette: Sendable {
 		}
 		let below = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.belowLight : Palette.belowDark)
 		let commands = Double(commands) / 100
-		special = commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands)
+		special = theme == .custom ? own.special ?? key.mixed(with: back, Palette.ownSpecial) : commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands)
 		shadow = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.shadowLight : Palette.shadowDark)
 		accentInk = Palette.ink(on: accent)
 		deep = accent.readable(on: .white, Palette.deepContrast)
-		vivid = key.mixed(with: Palette.enter(shade, back: back, key: key) ?? deep, Double(share) / 100)
+		let chosen = theme == .custom ? own.enter : nil
+		vivid = chosen ?? key.mixed(with: Palette.enter(shade, back: back, key: key) ?? deep, Double(share) / 100)
 		pale = Tone.white.mixed(with: accent, 0.1)
 		paleInk = accent.readable(on: pale, Palette.textContrast)
-		enter = key.mixed(with: accent, 0.32)
+		enter = chosen ?? key.mixed(with: accent, 0.32)
 		dim = ink.mixed(with: key, 0.4).readable(on: key, Palette.signContrast)
 		mark = accent.readable(on: key, Palette.signContrast)
 		pressed = key.mixed(with: ink, 0.3)
+	}
+
+	/// The colors the settings give.
+	public init(_ settings: Settings, isDark: Bool, needsStrongEdge: Bool) {
+		var edge: Edge = settings.choice("edge")
+		if edge == .auto, needsStrongEdge { edge = .strong }
+		self.init(
+			settings.choice("theme"), settings.choice("style"), star: settings.choice("starStyle"), enter: settings.choice("enterColor"),
+			edge: edge, commands: settings.number("commands"), vivid: settings.number("vivid"), own: Own(settings.text), isDark: isDark)
 	}
 
 	/// The accent of the app's own pages, as dark or as light as their text needs on white or on black.
@@ -288,7 +324,7 @@ public struct Palette: Sendable {
 		let isFloating = style == .floating
 		if isActive {
 			let isInverted = style == .plain || style == .gradient
-			return isInverted ? Dress(fill: ink, ink: back) : Dress(fill: deep, ink: .white, isPill: isFloating)
+			return isInverted ? Dress(fill: ink, ink: inkOnInk) : Dress(fill: deep, ink: .white, isPill: isFloating)
 		}
 		if kind == .star, star != .style { return starDress() }
 		switch (style, kind) {
@@ -301,7 +337,7 @@ public struct Palette: Sendable {
 		case (.glow, .star), (.floating, .star): return Dress(fill: pale, ink: paleInk, isPill: isFloating)
 		case (.floating, _): return Dress(fill: back, ink: ink.readable(on: back, Palette.textContrast), isPill: true, isBare: true)
 		case (.glow, _): return dress(on: special.mixed(with: accent, 0.04))
-		case (.plain, _): return Dress(fill: special, ink: ink)
+		case (.plain, _): return dress(on: special)
 		}
 	}
 }

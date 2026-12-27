@@ -26,6 +26,8 @@ public enum FieldKind: Equatable, Sendable {
 /// What a key asks of the screen, when it does more than write.
 public enum KeyAction: Equatable, Sendable {
 	case nextKeyboard, hide, settings, layouts, copy, cut, paste
+	/// Puts the keyboard at one side for one hand, or back across the screen.
+	case stand
 	/// Moves the cursor by characters.
 	case move(Int)
 	/// Moves the cursor by a line.
@@ -55,6 +57,9 @@ public final class KeyboardModel {
 	private let boards: [String: [Board.Column]]
 	private weak var target: TextTarget?
 	private var isSplit = false
+	private var isWide = false
+	/// The way the keyboard is shown, which says what sizes it has.
+	public var mode: Mode { isSplit ? .split : isWide ? .whole : .narrow }
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 
@@ -73,11 +78,19 @@ public final class KeyboardModel {
 		typist.options.correction = settings.choice("correct")
 		typist.options.tips = settings.number("tips")
 		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
+		typist.options.hasSpaceAfterStar = settings.flag("starSpace")
+		typist.options.writesFrench = settings.flag("word_fr")
+		typist.options.wraps = settings.flag("wrap") ? typist.wraps.groups.filter { settings.flag("wrap_\($0)") } : []
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
 		typist.options.sums = settings.flag("sums")
 		typist.options.recases = settings.flag("shiftCase")
+	}
+
+	/// Changes a setting over the keys, and notes it among those the keyboard keeps for itself.
+	public func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Settings.Choices) {
+		settings.choose(value, for: id, in: &choices)
 	}
 
 	// ======= Places =======
@@ -124,6 +137,7 @@ public final class KeyboardModel {
 
 	/// The screen became wide or narrow: a wide one may cut the keyboard in two.
 	public func setWide(_ isWide: Bool) {
+		self.isWide = isWide
 		let isSplit = isWide && settings.flag("split")
 		if isSplit != self.isSplit {
 			self.isSplit = isSplit
@@ -139,8 +153,10 @@ public final class KeyboardModel {
 	}
 
 	/// Another field: its page, and what may be written there.
-	public func start(_ field: FieldKind) {
+	/// - Parameter isCode: Whether it asks for no correction: a space of ours would be wrong there.
+	public func start(_ field: FieldKind, isCode: Bool = false) {
 		self.field = field
+		typist.options.takesSpaces = field == .text && !isCode
 		if case .numbers = field { page = .numbers } else { page = .letters }
 		typist.options.takesWords = field == .text
 		typist.startField()
@@ -249,6 +265,7 @@ public final class KeyboardModel {
 		case .globe: return .nextKeyboard
 		case .hide: return .hide
 		case .settings: return .settings
+		case .stand: return .stand
 		case .layouts: return .layouts
 		case .copy: return .copy
 		case .cut: return .cut

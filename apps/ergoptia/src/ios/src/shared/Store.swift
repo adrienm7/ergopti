@@ -39,6 +39,7 @@ enum Store {
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
+	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
 	private static let ownFolder: URL = {
@@ -67,6 +68,13 @@ enum Store {
 	}
 
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+
+	/// What the user chose over the keys.
+	static func choices() throws -> Settings.Choices {
+		try optional(choicesFile).map { try JSONDecoder().decode(Settings.Choices.self, from: $0) } ?? Settings.Choices()
+	}
+
+	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
 
 	/// When the settings changed last, so that the keyboard reads them again only then.
 	static var settingsDate: Date? {
@@ -108,6 +116,9 @@ enum Store {
 		}
 		return hotstrings
 	}
+
+	/// The signs that go around a selection.
+	static func wraps() throws -> Wraps { try Wraps(json: data("wraps.json")) }
 
 	static func words(_ settings: Settings) throws -> WordService {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
