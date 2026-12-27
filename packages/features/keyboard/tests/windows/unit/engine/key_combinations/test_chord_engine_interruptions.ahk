@@ -188,6 +188,42 @@ _KCEI_ChordAtTheLimitBody(Keyboard) {
 }
 Test("key chord interruptions: a chord at the limit of its delay does not type its first key", _KCEI_ChordAtTheLimit)
 
+_KCEI_WaitDuringALook() {
+	_KCEI_World(_KCEI_WaitDuringALookBody)
+}
+_KCEI_WaitDuringALookBody(Keyboard) {
+	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Map("caps_lock_then_tab", "copy", "escape_then_enter", "paste"), KeyCombinationChordSettings(100, 0)))
+	Keyboard.Press("caps_lock"), Keyboard.Press("tab"), Keyboard.Held.Clear()
+	; The look that finds both keys of the chord up is cut by the next first key.
+	Keyboard.Cut("any", () => Keyboard.Press("escape"))
+	Keyboard.Look()
+	AssertEqual(" copy 1", Keyboard.Sent . " " . KeyCombinationChordIsBusy(), "the key waits, unsent")
+	Keyboard.Press("enter")
+	AssertEqual(" copy paste", Keyboard.Sent, "for the chord it begins")
+}
+Test("key chord interruptions: a first key struck during a look begins its own wait", _KCEI_WaitDuringALook)
+
+_KCEI_PauseDuringADrain() {
+	global _TH_SyntheticEpoch
+	Epoch := _TH_SyntheticEpoch
+	try {
+		for Pause in [() => _TH_SyntheticEpoch += 1, () => (Suspend(true), 1)]
+			_KCEI_World(_KCEI_PauseDuringADrainBody.Bind(Pause))
+	} finally {
+		Suspend(false)
+		_TH_SyntheticEpoch := Epoch
+	}
+}
+_KCEI_PauseDuringADrainBody(Pause, Keyboard) {
+	KCX_Assign(Map("caps_lock_then_space", "copy"), Map())
+	Keyboard.Press("caps_lock"), Keyboard.Letter(0x010), Keyboard.Press("space"), Keyboard.Sent := ""
+	_KCEI_DuringSend(Keyboard, Pause, KeyCombinationChordDrain)
+	Suspend(false)
+	AssertEqual(" {Blind}{SC010}", Keyboard.Sent, "the pause ends the drain")
+	AssertEqual(0, KeyCombinationOwns("space"), "and Space, still held after it, repeats as itself: no pair took it")
+}
+Test("key chord interruptions: a pause during a drain gives the keys left to no pair", _KCEI_PauseDuringADrain)
+
 _KCEI_PauseBeforeAPress() {
 	global _TH_SyntheticEpoch
 	Epoch := _TH_SyntheticEpoch
