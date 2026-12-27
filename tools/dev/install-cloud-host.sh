@@ -193,6 +193,8 @@ is_certificate() {
 recover_sudo_environment() {
 	[ -n "${SUDO_USER:-}" ] || return 0
 	local pid="$PPID" entry name value
+	# A letter range means the ASCII letters only in the C locale.
+	local LC_ALL=C
 	while [ "$pid" -gt 1 ] && [ "$(cat "/proc/$pid/comm")" != sudo ]; do
 		pid="$(awk '/^PPid:/ { print $2 }' "/proc/$pid/status")"
 	done
