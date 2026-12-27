@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:36 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:39 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -89,7 +89,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows.mutation.json` is shared: `core-windows-b` writes crypto, events, i18n, timing, logger, network, ui; `core-windows` the rest; both at the end. Stricter `DllCall` double: `tests/fixtures/core/stand_ins/references.ahk` (`05cbfa2b`).
 - **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-damaged-line`; then a message to the user and the personal copies of shipped categories.
 - `entry-points`: refused again at 06:06 (rights on `.git` left by root commands; `ahk-home-row-live` unstable, « uU » for « uUu »); pushed again at 06:08; its 28 and more commits are the only work not on GitHub. If refused again: push in slices.
-- `hotstrings-windows`: every remark of the review handled, local head `1a93a28ddf` being pushed, third batch. Among them **one broken extension, or two for the same section, made Linux start with no hotstring** (`8886162728`). Next there: unused keys of a set-aside extension (Windows), dotted keys of `config.toml`, then its measure.
+- `hotstrings-windows`: remarks of the review handled, `b5eb50a776d` in its last push checks (**one broken extension, or two for the same section, made Linux start with no hotstring**), then dotted keys on Windows (`a3f12d5ce65`, `474db4109a7`, `0ea2e016ac0`); SHA to come, third batch; then its measure.
 - **06:10: the orchestrator pushes first** (43 commits, ready about 06:50). The second batch waits for its SHA, is rebuilt on it (`git rebase --onto`, generated files again, record again), verified, then pushed. The checks running now on `batch-2v` only look for reds.
 - `shortcuts-lua`: `3d6be060` on GitHub, 13 files to measure again. The Linux extension menu (`shortcuts.lua:77`) went to `keyboard-linux`, branch `mutation/keyboard-linux-after`.
 - `keyboard-windows`: final measure 9,931 mutants, 3 survivors, 4 not reached, 2 not judged, being settled; `combinations.ahk` measuring; `d2d08a8143` being pushed, not the final SHA. Next lot there: `ai-windows-engine` (first the unstable `test_ollama_managed_origin.ahk`).
@@ -135,7 +135,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
 | `mutation/metrics-windows-end` | 27/12 04:35 | 275 | `78b0624949` | test(metrics): cover the ingestion limits and the refused stops |
 | `mutation/settings-end` | 27/12 04:51 | 0 | `97bbb845ee` | chore(test): record what the checks read after two mutation lots |
-| `mutation/shortcuts-lua-tests` | 27/12 05:38 | 70 | `da58502508` | test(shortcuts): pin script chord ownership, edits and reports |
+| `mutation/shortcuts-lua-tests` | 27/12 06:00 | 74 | `8e4b7831ce` | test(shortcuts): list the equivalent mutants of the Linux keyboard slots and tap keys |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
