@@ -49,6 +49,14 @@ which call its own APIs. The plan and its figures are in
 
 ## Gates
 
+- `npm run test:adapter-only-folders`: a new list of strings, named number
+  constant, text or regex in a system folder fails. A value of the system's
+  own API says so on its line: `system-api: <reason>`.
+- `npm run test:cross-language-duplicates`: the same string set, constant,
+  regex or text in two systems' folders fails, whatever the languages.
+- `npm run test:phone-setting-ids`: a setting a phone stores must be declared
+  in the shared pages (with `platforms` when only some systems have it), or
+  its line says `local-state: <reason>`.
 - `npm run test:phone-setting-defaults`: a phone setting default typed again
   in Java, or one that disagrees with `pages.json`, fails; the existing
   copies are a ratchet that only goes down (`--shrink` after a migration).
