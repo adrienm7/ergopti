@@ -21,7 +21,9 @@
 				"{tools}/dev/ahk/ahk-reload-scripts.cjs",
 				"{tools}/dev/deprecated-script.cjs",
 				"{tools}/dev/ahk/uninstall-ahk-watcher.js",
-				"{tools}/dev/lib/demo-sequences.cjs"
+				"{tools}/dev/lib/demo-sequences.cjs",
+				"{tools}/dev/doctor.cjs",
+				"{tools}/dev/measure/measure-issue-url-limits.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		},
@@ -262,6 +264,16 @@
 				"{tools}/locale/fix_locale_control_chars_cases_test.py",
 				"{tools}/locale/generate_flags_cases_test.py"
 			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{tools}/bench/*.lua", "{tools.lib}/layouts/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/diagnostics/bench/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{tools}/bench/macos-metrics/init.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/diagnostics/bench/*.lua"]
 		}
 	],
 	"equivalents": [
@@ -837,6 +849,153 @@
 			"original": "8000000",
 			"replacement": "8000001",
 			"reason": "8000001 is 9 times 888889, which no days, apps and events within their limits multiply to."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local forks = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fork count is only read as a difference between two points, so where it starts changes nothing."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local emitted = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local cpus, bytes, spawned = {}, {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every sample assigns the fork count before it is printed; with no sample the median fails first."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "handle:close()",
+			"original": "handle:close()",
+			"replacement": "do end",
+			"reason": "A read handle left to the collector: the content is already read and the probe then exits."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "assert(os.execute(\"mkdir -p '\" .. scratch .. \"'\"), \"scratch home not created\")",
+			"original": "\"scratch home not created\"",
+			"replacement": "\"\"",
+			"reason": "LuaJIT os.execute answers a number, which is always true, so this message is never raised."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "template:close()",
+			"original": "template:close()",
+			"replacement": "do end",
+			"reason": "A read handle left to the collector: the template is already copied."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "counting = false",
+			"original": "counting = false",
+			"replacement": "do end",
+			"reason": "The request count is read by the print that follows and nothing calls the barrier in between."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "counting = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The request count is read by the print that follows and nothing calls the barrier in between."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.lua",
+			"source": "return payload",
+			"original": "payload",
+			"replacement": "nil",
+			"reason": "The value of the last measured action is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "stack[#stack + 1] = 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "LuaJIT finds the last slot pushed in this table with holes at every depth tried (twelve), so the same CPU is charged."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "handle:close()",
+			"original": "handle:close()",
+			"replacement": "do end",
+			"reason": "A read handle left to the collector: the source is already read and the child then exits."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "io.stdout:flush()",
+			"original": "io.stdout:flush()",
+			"replacement": "do end",
+			"reason": "os.exit goes through the C exit, which flushes standard output."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "local buffer = ffi.new(\"char[?]\", 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "One byte more of buffer is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "assert(ffi.C.getcwd(buffer, 4096) ~= nil, \"getcwd refused\")",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "getcwd would need a working folder of exactly 4096 bytes to differ."
+		},
+		{
+			"file": "{tools}/bench/linux-trigger-recognition.lua",
+			"source": "local set = letters[(index - 1) % 2 + 1]",
+			"original": "-",
+			"replacement": "+",
+			"reason": "(index - 1) % 2 and (index + 1) % 2 are the same for every integer."
+		},
+		{
+			"file": "{tools.lib}/layouts/layout_export_host_step.lua",
+			"source": "defaults_file:close()",
+			"original": "defaults_file:close()",
+			"replacement": "do end",
+			"reason": "A read handle left to the collector: the defaults are already decoded."
+		},
+		{
+			"file": "{tools}/bench/macos-metrics/init.lua",
+			"source": "logger.error = function() errors[#errors + 1] = \"production reader/writer reported an error\" end",
+			"original": "\"production reader/writer reported an error\"",
+			"replacement": "\"\"",
+			"reason": "Only the number of reported errors is read; the text of an entry never is."
+		},
+		{
+			"file": "{tools}/dev/doctor.cjs",
+			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
+			"original": "text === null",
+			"replacement": "false",
+			"reason": "The pattern reads null as the text « null », which holds no version, so the answer is null either way."
+		},
+		{
+			"file": "{tools}/dev/measure/measure-issue-url-limits.cjs",
+			"source": "fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse decodes the buffer the same way."
 		}
 	]
 }
