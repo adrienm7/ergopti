@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:47 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:52 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -76,7 +76,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
 - `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). `?instance=` repaired: `09722c96`. Still to come: rest of `included()`, Lua order, AHK continuation sections.
-- `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
+- `web-layout-editor`: `97a52577d8` on GitHub; ten of eleven files done; `editor_page.js` 1,638 of 5,638 at 06:52, far too slow (138 in an hour): asked to order the tests and to propose shards for other machines.
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
@@ -133,13 +133,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 06:28 | 89 | `aba2373e52` | docs(mutation): record the official shards of the keyboard engine |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 06:17 | 80 | `c10738186d` | refactor(keyboard): name the AI switch's listener as its log does |
-| `mutation/keyboard-windows-tests` | 27/12 04:57 | 61 | `a07810e702` | refactor(keyboard): end a key chord wait without queueing its key |
+| `mutation/keyboard-windows-tests` | 27/12 06:44 | 68 | `209769ed2d` | test(keyboard): drop an equivalent the catalogue test kills |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
-| `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
+| `mutation/metrics-macos-end` | 27/12 05:25 | 171 | `01c50b2870` | chore(site): count the macOS purge and capture tests |
 | `mutation/metrics-windows-end` | 27/12 04:35 | 275 | `78b0624949` | test(metrics): cover the ingestion limits and the refused stops |
 | `mutation/settings-end` | 27/12 04:51 | 0 | `97bbb845ee` | chore(test): record what the checks read after two mutation lots |
 | `mutation/shortcuts-lua-tests` | 27/12 06:41 | 75 | `ecb1e2df2a` | docs(shortcuts): record the re-measured scores of the lot |
-| `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
+| `mutation/shortcuts-macos-tests` | 27/12 05:25 | 78 | `2c750f438b` | test(shortcuts): split the reentrant port cases of the macOS pause |
 | `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
 | `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
