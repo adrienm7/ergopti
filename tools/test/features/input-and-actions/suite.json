@@ -1194,7 +1194,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-capsword",
-			"ordinal": 1244,
+			"ordinal": 1263,
 			"name": "behavior of the keyboard web capsword",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-capsword.cjs"],
@@ -1202,7 +1202,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-nav",
-			"ordinal": 1246,
+			"ordinal": 1266,
 			"name": "behavior of the keyboard web nav",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-nav.cjs"],
@@ -1210,7 +1210,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-session",
-			"ordinal": 1248,
+			"ordinal": 1269,
 			"name": "behavior of the keyboard web session",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-session.cjs"],
@@ -1218,7 +1218,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1256,
+			"ordinal": 1278,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1226,7 +1226,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1258,
+			"ordinal": 1281,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1234,7 +1234,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1260,
+			"ordinal": 1284,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1242,7 +1242,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1262,
+			"ordinal": 1287,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1250,7 +1250,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1264,
+			"ordinal": 1290,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1258,7 +1258,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1270,
+			"ordinal": 1294,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],

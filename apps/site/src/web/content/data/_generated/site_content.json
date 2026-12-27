@@ -37027,7 +37027,7 @@
 			"question",
 			"colon"
 		],
-		"total": 8156,
+		"total": 8158,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -37586,7 +37586,7 @@
 			{
 				"id": "rolls",
 				"languages": [],
-				"count": 305,
+				"count": 307,
 				"sections": [
 					{
 						"id": "rolls.hc",
@@ -37691,10 +37691,14 @@
 						"section": "assign_arrow_equal_left",
 						"language": null,
 						"priority": 10,
-						"count": 1,
+						"count": 2,
 						"examples": [
 							{
-								"trigger": " = $",
+								"trigger": " =$",
+								"output": " <= "
+							},
+							{
+								"trigger": "=$",
 								"output": " <= "
 							}
 						]
@@ -37707,11 +37711,11 @@
 						"count": 2,
 						"examples": [
 							{
-								"trigger": " $ = ",
+								"trigger": " $=",
 								"output": " => "
 							},
 							{
-								"trigger": "$ = ",
+								"trigger": "$=",
 								"output": " => "
 							}
 						]
@@ -37926,10 +37930,14 @@
 						"section": "left_arrow",
 						"language": null,
 						"priority": 10,
-						"count": 1,
+						"count": 2,
 						"examples": [
 							{
-								"trigger": " = +",
+								"trigger": " =+",
+								"output": " ➜ "
+							},
+							{
+								"trigger": "=+",
 								"output": " ➜ "
 							}
 						]
@@ -38094,14 +38102,6 @@
 								"output": " ➜ "
 							},
 							{
-								"trigger": " = /=>★",
-								"output": "⇏"
-							},
-							{
-								"trigger": "( = )★",
-								"output": "≡"
-							},
-							{
 								"trigger": "(0)★",
 								"output": "🄋"
 							},
@@ -38112,6 +38112,14 @@
 							{
 								"trigger": "(0g)★",
 								"output": "𝟬"
+							},
+							{
+								"trigger": "(0n)★",
+								"output": "🄌"
+							},
+							{
+								"trigger": "(1)★",
+								"output": "➀"
 							}
 						]
 					},
@@ -38644,10 +38652,6 @@
 						"count": 10,
 						"examples": [
 							{
-								"trigger": " = _",
-								"output": "= "
-							},
-							{
 								"trigger": "#_",
 								"output": "# "
 							},
@@ -38666,6 +38670,10 @@
 							{
 								"trigger": "*_",
 								"output": "* "
+							},
+							{
+								"trigger": "+_",
+								"output": "+ "
 							}
 						]
 					},
@@ -52720,7 +52728,7 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 8156,
+		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
 		"actions": 334,
@@ -52765,10 +52773,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1264,
-			"windows_ahk_files": 3396,
-			"macos_lua_files": 4535,
-			"linux_lua_files": 2828,
+			"js_checks": 1302,
+			"windows_ahk_files": 3556,
+			"macos_lua_files": 4627,
+			"linux_lua_files": 2941,
 			"shared_lua_files": 4
 		}
 	},

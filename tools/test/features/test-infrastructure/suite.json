@@ -2223,7 +2223,7 @@
 		},
 		{
 			"id": "parity-census",
-			"ordinal": 1208,
+			"ordinal": 1209,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],
@@ -2231,7 +2231,7 @@
 		},
 		{
 			"id": "mutation-shell",
-			"ordinal": 1211,
+			"ordinal": 1212,
 			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-mutation-shell.cjs"],
@@ -2239,7 +2239,7 @@
 		},
 		{
 			"id": "format-java",
-			"ordinal": 1215,
+			"ordinal": 1218,
 			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
 			"cmd": "node",
 			"args": ["tools/test/test-format-java.cjs"],
@@ -2247,7 +2247,7 @@
 		},
 		{
 			"id": "import-addresses",
-			"ordinal": 1217,
+			"ordinal": 1222,
 			"name": "no tool gives import() a file path, which only Windows refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-import-addresses.cjs"],
@@ -2255,7 +2255,7 @@
 		},
 		{
 			"id": "quiet-grep-pipes",
-			"ordinal": 1212,
+			"ordinal": 1223,
 			"name": "no script with pipefail pipes a command into grep -q, which misses a word now and then",
 			"cmd": "node",
 			"args": ["tools/test/test-quiet-grep-pipes.cjs"],

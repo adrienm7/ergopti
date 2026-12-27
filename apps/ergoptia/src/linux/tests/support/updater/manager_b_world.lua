@@ -47,12 +47,5 @@ function M.boot(outcome, setup)
 	return h, m
 end
 
---- A release with one field replaced, or dropped when value is nil.
-function M.release_with(key, value)
-	local release = {}
-	for name, held in pairs(M.RELEASE) do release[name] = held end
-	release[key] = value
-	return release
-end
 
 return M
