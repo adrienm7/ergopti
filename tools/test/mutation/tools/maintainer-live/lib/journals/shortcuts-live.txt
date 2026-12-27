@@ -1,0 +1,26 @@
+# The conversation of shortcuts-live with its driver
+slotswitch: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nshortcuts = true\n[shortcuts.keyboard]\nprimary_u = \"selection_uppercase\"\n"
+slotswitch: start
+slotswitch: quiesce 100 {"quietMs":4000}
+slotswitch: run edit_open
+slotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","word"],["key","^a"],["key","^u"],["wait","1200"],["wait","900"]]
+slotswitch: run edit_value
+slotswitch: run edit_close
+slotswitch: run click_confirming [".","re:Shortcuts$","re:^Enable shortcuts"] {"followReload":true}
+slotswitch: quiesce 100
+slotswitch: run edit_open
+slotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","word"],["key","^a"],["key","^u"],["wait","1200"],["wait","900"]]
+slotswitch: run edit_value
+slotswitch: run edit_close
+slotswitch: run click_confirming [".","re:Shortcuts$","re:^Enable shortcuts"] {"followReload":true}
+slotswitch: quiesce 100
+slotswitch: run edit_open
+slotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","word"],["key","^a"],["key","^u"],["wait","1200"],["wait","900"]]
+slotswitch: run edit_value
+slotswitch: run edit_close
+slotswitch: run click_confirming [".","re:Shortcuts$","re:Clear all"] {"followReload":true}
+slotswitch: quiesce 100
+slotswitch: run edit_open
+slotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","word"],["key","^a"],["key","^u"],["wait","1200"],["wait","900"]]
+slotswitch: run edit_value
+slotswitch: run edit_close

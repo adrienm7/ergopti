@@ -30,6 +30,7 @@ const readline = require('node:readline');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { applyMutant } = require('./mutants.cjs');
+const { removeTree } = require('./sandbox.cjs');
 
 const TEST_NAME = /^(?:test[_-].*|.*_test)\.(?:py|cjs|sh)$/;
 // What a test can execute or load: a change there can move a covered line.
@@ -85,13 +86,20 @@ class Server {
 		readline
 			.createInterface({ input: this.child.stdout })
 			.on('line', (line) => this.waiting.resolve(JSON.parse(line)));
-		const fail = (reason) => this.waiting?.reject(new Error(`the Python server ended: ${reason}`));
+		this.ended = null;
+		const fail = (reason) => {
+			this.ended = new Error(`the Python server ended: ${reason}`);
+			this.waiting?.reject(this.ended);
+		};
 		this.child.on('error', fail);
 		this.child.on('exit', (code, signal) => fail(signal || code));
+		// Writing to a server that just ended must not stop the run: its exit says why.
+		this.child.stdin.on('error', () => {});
 	}
 
 	request(content) {
 		return new Promise((resolve, reject) => {
+			if (this.ended) return reject(this.ended);
 			this.waiting = { resolve, reject };
 			this.child.stdin.write(`${JSON.stringify(content)}\n`);
 		});
@@ -261,8 +269,13 @@ class PythonLane {
 	/** Ends the servers with the tests they run; also called when the process exits early. */
 	dispose() {
 		process.off('exit', this.end);
-		for (const { child } of this.servers.values()) child.kill('SIGTERM');
-		fs.rmSync(this.temporary, { recursive: true, force: true });
+		for (const { child } of this.servers.values()) {
+			// Python defers a signal landing just before it blocks on its input, so the
+			// input is closed too.
+			child.stdin.end();
+			child.kill('SIGTERM');
+		}
+		removeTree(this.temporary);
 	}
 }
 

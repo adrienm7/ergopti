@@ -114,6 +114,7 @@ const CHECKS = [
 			if (pid === first) return fail('idle: the request completed but the driver did not change');
 			if (driverCount(session) !== 1)
 				return fail(`idle: ${driverCount(session)} drivers run afterwards`);
+			const afterIdle = pid;
 
 			// Paused: the successor keeps the pause.
 			await session.run('click', [SUSPEND_ROW]);
@@ -171,7 +172,7 @@ const CHECKS = [
 			const errors = session.loggedErrors();
 			if (errors.length > 0) return fail(`the log holds an error: ${errors[0]}`);
 			return pass(
-				`idle completed (pid ${first} -> ${pid}); paused completed and stayed paused; a request during a reload joined it (${during.result || 'result not read'}); one driver each time; reloads measured ${measured.join(', ')} ms (budget ${budget} ms, ${warned} warning(s))`
+				`idle completed (pid ${first} -> ${afterIdle}); paused completed and stayed paused; a request during a reload joined it (${during.result || 'result not read'}); one driver each time; reloads measured ${measured.join(', ')} ms (budget ${budget} ms, ${warned} warning(s))`
 			);
 		}
 	},

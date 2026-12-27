@@ -34,6 +34,8 @@ async function main() {
 		{ encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }
 	);
 	const { narHash } = JSON.parse(metadata).locked;
+	// A missing hash would be dropped from the JSON, leaving a pin without one.
+	if (!narHash) throw new Error(`nix gave no narHash for ${url}; the pin is unchanged`);
 	fs.writeFileSync(PIN, `${JSON.stringify({ url, narHash }, null, '\t')}\n`);
 	console.log(`nixpkgs pin: ${url}`);
 }

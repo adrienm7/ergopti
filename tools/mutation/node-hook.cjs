@@ -9,9 +9,9 @@
  * serves one mutant in place of its source while mutants are judged.
  *
  * FEATURES & RATIONALE:
- * 1. The file on disk keeps its text, so a check that reads the source cannot
- *    kill a mutant without running it.
- * 2. The source is recognised by its text, so a mount or a copy in a temporary
+ * 1. The file on disk keeps its text wherever the loader can serve the mutant, so
+ *    a check that reads the source cannot kill it without running it.
+ * 2. The source is recognized by its text, so a mount or a copy in a temporary
  *    folder receives the mutant too.
  * ==============================================================================
  */
@@ -23,7 +23,7 @@ const { registerHooks } = require('node:module');
 
 const { ERGOPTI_MUTATION_LOADED: log, ERGOPTI_MUTATION_SERVED: served } = process.env;
 
-/** Writes each script this process loads. */
+/** Writes each script this process loads, once per load. */
 function record(url, context, next) {
 	if (url.startsWith('file:')) fs.appendFileSync(log, `${process.pid}\t${url}\n`);
 	return next(url, context);
@@ -33,7 +33,8 @@ function record(url, context, next) {
 function serve({ name, source, text }) {
 	return (url, context, next) => {
 		const loaded = next(url, context);
-		if (!url.endsWith(name) || !loaded.source) return loaded;
+		// An import may carry a query, which the file's name comes before.
+		if (!url.replace(/[?#].*$/, '').endsWith(name) || !loaded.source) return loaded;
 		return String(loaded.source) === source ? { ...loaded, source: text } : loaded;
 	};
 }

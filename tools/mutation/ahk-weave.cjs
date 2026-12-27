@@ -52,6 +52,8 @@ class Reader {
 
 	add(kind, first, last) {
 		if (last < first) return;
+		// Text written before its « ( » would leave a section no longer opening its line.
+		if (this.tokens[first].type === 'section') return;
 		if (kind === 'expression' && hasComma(this.tokens, first, last)) return;
 		this.slots.push({ kind, start: this.tokens[first].start, end: this.tokens[last].end });
 	}

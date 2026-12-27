@@ -1,0 +1,30 @@
+# The conversation of layout-emulation-row with its driver
+emulation: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n"
+emulation: start
+emulation: quiesce 100 {"quietMs":8000}
+emulation: run rows [".","> Layout to emulate"]
+emulation: run emulation_choices
+emulation: run emulation_choose ["ergopti"] {"followReload":true}
+emulation: quiesce 101 {"quietMs":4000}
+emulation: run rows [".","> Layout to emulate"]
+emulation: run edit_open
+emulation: type [["mode","event"],["level","100"],["gap","80"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","500"]]
+emulation: run edit_value
+emulation: run foreground_chars ["10","11","12","13"]
+emulation: run edit_close
+emulation: run emulation_choose ["{layout.plus_id}"] {"followReload":true}
+emulation: quiesce 102 {"quietMs":4000}
+emulation: run rows [".","> Layout to emulate"]
+emulation: run click_confirming [".","t:menu.layout.title","re:^Layout to emulate: ","re:^None: the system layout types(?:\\x{200B})*$"] {"followReload":true}
+emulation: quiesce 103 {"quietMs":4000}
+emulation: run rows [".","> Layout to emulate"]
+emulation: run edit_open
+emulation: type [["mode","event"],["level","100"],["gap","80"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","500"]]
+emulation: run edit_value
+emulation: run foreground_chars ["10","11","12","13"]
+emulation: run edit_close
+emulation: stop
+absent: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\nemulated_layout = \"zz_live_absent\"\n"
+absent: start
+absent: quiesce 100 {"quietMs":8000}
+absent: run rows [".","> Layout to emulate"]

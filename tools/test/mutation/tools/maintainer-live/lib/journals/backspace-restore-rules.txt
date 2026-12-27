@@ -1,0 +1,41 @@
+# The conversation of backspace-restore-rules with its driver
+restore-on: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\nfrench_magickey = true\n[hotstrings]\ntrigger_char = \"★\"\nbackspace_restore_enabled = true\n[hotstrings.autocorrection.acronyms_general]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.french_magickey.abbreviations_everyday]\nenabled = true\ntime_activation_seconds = 0\n"
+restore-on: start
+restore-on: run pump ["3000"]
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{SC039}"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","asa,"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{SC01C}"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","c★"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{SC039}"],["wait","1500"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: run edit_open
+restore-on: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{SC039}"],["key","{SC001}"],["key","{SC00E}"],["wait","900"]]
+restore-on: run edit_value
+restore-on: run edit_close
+restore-on: stop
+restore-off: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\nfrench_magickey = true\n[hotstrings]\ntrigger_char = \"★\"\nbackspace_restore_enabled = false\n[hotstrings.autocorrection.acronyms_general]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.french_magickey.abbreviations_everyday]\nenabled = true\ntime_activation_seconds = 0\n"
+restore-off: start
+restore-off: run pump ["3000"]
+restore-off: run edit_open
+restore-off: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{SC039}"],["key","{SC00E}"],["wait","900"]]
+restore-off: run edit_value
+restore-off: run edit_close
+restore-off: run edit_open
+restore-off: type [["mode","event"],["level","100"],["gap","120"],["text","c★"],["key","{SC00E}"],["wait","900"]]
+restore-off: run edit_value
+restore-off: run edit_close
+restore-off: stop

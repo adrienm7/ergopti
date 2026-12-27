@@ -201,6 +201,13 @@ async function checkRounds() {
 	assert.deepEqual([...batches.met], mutants.slice(1), 'every usable test let these live');
 }
 
+/** What a stage says: red on one test, or every watched one passed. */
+function outcome(red, test, names) {
+	return red
+		? { state: 'killed', test, passed: new Set() }
+		: { state: 'survived', test: null, passed: new Set(names) };
+}
+
 /** A mutant judged alone survives only the tests that all judged it. */
 async function checkAlone() {
 	const test = (name, ms = 1) => ({ file: `${name}.ahk`, test: name, ms });
@@ -219,7 +226,11 @@ async function checkAlone() {
 		lane.reaching = () => [[near, slow], [beside]];
 		lane.batches.reaching = lane.reaching;
 		if (met) lane.batches.met.add(mutant);
-		lane.tree = { write() {}, mend: () => [] };
+		let mutated = false;
+		lane.tree = {
+			write: (_worker, _paths, text) => (mutated = text !== mutant.source),
+			mend: () => []
+		};
 		lane.tell = () => {};
 		// A test named twice in fails also fails apart.
 		lane.baseline = async (_worker, stage) => {
@@ -230,8 +241,9 @@ async function checkAlone() {
 			};
 		};
 		lane.judgeStage = async (_worker, stage, { names }) => {
-			stages.push([...names].join('+'));
-			return names.has(kills) ? 'killed' : 'survived';
+			const red = mutated && names.has(kills);
+			if (mutated && !stages.includes([...names].join('+'))) stages.push([...names].join('+'));
+			return outcome(red, kills, names);
 		};
 		const { state, left } = await lane.judgeMutant(0, mutant, []);
 		return `${state}${left ? ` ${left}` : ''}: ${stages}`;
@@ -252,7 +264,7 @@ async function checkAlone() {
 	});
 	pair.judgeStage = async (_worker, _stage, { names }) => (
 		runs.push([...names].join('+')),
-		'survived'
+		outcome(false, null, names)
 	);
 	const alone = { file: 'f.ahk', source: 'A := 1', start: 5, end: 6, replacement: '2', paths: [] };
 	assert.equal((await pair.judgeMutant(0, alone, [])).state, 'survived');
@@ -270,7 +282,9 @@ function checkSilentTest() {
 	const { log } = console;
 	console.log = (line) => said.push(line);
 	try {
-		new AhkLane({ quick: false, suite: '' }).tell([{ file: 'a.ahk', test: 'silent' }], new Map());
+		const coverage = { noteRed: () => {} };
+		const lane = new AhkLane({ quick: false, suite: '', coverage });
+		lane.tell([{ file: 'a.ahk', test: 'silent' }], new Map());
 	} finally {
 		console.log = log;
 	}

@@ -1,0 +1,15 @@
+# The conversation of reload-command with its driver
+command: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+command: start
+spawn powershell.exe
+command: quiesce 100
+command: run click ["re:Suspend$"]
+command: run pump ["500"]
+command: run info
+spawn powershell.exe
+command: quiesce 101
+command: run info
+command: run click ["re:Suspend$"]
+command: run pump ["500"]
+command: run reload_request_during_reload [] {"followReload":true}
+command: quiesce 102

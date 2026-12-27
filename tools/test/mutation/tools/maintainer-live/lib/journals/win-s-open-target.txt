@@ -1,0 +1,15 @@
+# The conversation of win-s-open-target with its driver
+wins: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nshortcuts = true\n[shortcuts.keyboard]\nmeta_s = \"copy_selected_path\"\n"
+wins: start
+wins: run pump ["2500"]
+wins: run edit_open
+wins: run edit_select ["<scratch>/absent folder/gone.txt"]
+wins: type [["mode","event"],["level","100"],["gap","80"],["key","#s"],["wait","800"]]
+spawn powershell.exe
+wins: run edit_select ["notes.txt"]
+wins: type [["mode","event"],["level","100"],["gap","80"],["key","#s"],["wait","800"]]
+spawn powershell.exe
+wins: run edit_select ["<scratch>/win s folder"]
+wins: type [["mode","event"],["level","100"],["gap","80"],["key","#s"],["wait","800"]]
+spawn powershell.exe x3
+wins: run edit_close

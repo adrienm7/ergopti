@@ -1,0 +1,20 @@
+# The conversation of metrics-live with its driver
+metricsswitch: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+metricsswitch: start
+metricsswitch: quiesce 100 {"quietMs":4000}
+metricsswitch: run click_confirming ["Security Warning","re:Metrics$","re:^Enable metrics"] {"followReload":true}
+metricsswitch: quiesce 100
+metricsswitch: run edit_open
+metricsswitch: type [["mode","event"],["level","100"],["gap","120"],["text","abc"],["wait","900"]]
+metricsswitch: run edit_value
+metricsswitch: run edit_close
+metricsswitch: run click_confirming [".","re:Metrics$","re:^Enable metrics"] {"followReload":true}
+metricsswitch: quiesce 100
+metricsswitch: run click_confirming ["Security Warning","re:Metrics$","re:^Enable metrics"] {"followReload":true}
+metricsswitch: quiesce 100
+metricsswitch: run edit_open
+metricsswitch: type [["mode","event"],["level","100"],["gap","120"],["text","abc"],["wait","900"]]
+metricsswitch: run edit_value
+metricsswitch: run edit_close
+metricsswitch: run click_confirming [".","re:Metrics$","re:^Enable metrics"] {"followReload":true}
+metricsswitch: quiesce 100

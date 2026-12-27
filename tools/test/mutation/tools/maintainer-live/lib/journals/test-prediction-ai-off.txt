@@ -1,0 +1,7 @@
+# The conversation of test-prediction-ai-off with its driver
+testpred: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+testpred: start
+testpred: run ai_state
+testpred: run translate ["menu.category_off_reason"]
+testpred: run rows ["^Test a prediction","Artificial Intelligence"]
+testpred: run dialogs
