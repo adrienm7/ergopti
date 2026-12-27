@@ -114,6 +114,15 @@ function sequence(random) {
 	return { bindings, lone: pick([0, 500]), timeout: pick([0, 2000]), events };
 }
 
+/** The vectors of the tap dances and of the home row, which the computers replay too. */
+export function machineVectors(folder) {
+	const files = {
+		'tap-dance.json': packaged('tests', 'common', 'unit', 'tap_dance', 'vectors.json'),
+		'home-row.json': repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'home_row', 'vectors.json')
+	};
+	for (const [name, file] of Object.entries(files)) fs.copyFileSync(file, `${folder}/${name}`);
+}
+
 /** Every case, one line of JSON each. */
 export function tapHoldCases(file) {
 	const corpus = packaged('tests', 'common', 'unit', 'tap_hold', 'decision_vectors.json');

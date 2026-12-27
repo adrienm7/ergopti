@@ -353,5 +353,23 @@
 			"id": "layout",
 			"name": "Selon la disposition"
 		}
+	],
+	"homeOrder": [
+		{
+			"id": "gacs",
+			"name": "Système, Alt, Ctrl, Majuscule"
+		},
+		{
+			"id": "gasc",
+			"name": "Système, Alt, Majuscule, Ctrl"
+		},
+		{
+			"id": "cags",
+			"name": "Ctrl, Alt, Système, Majuscule"
+		},
+		{
+			"id": "sacg",
+			"name": "Majuscule, Alt, Ctrl, Système"
+		}
 	]
 }

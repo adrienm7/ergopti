@@ -19,12 +19,20 @@ final class Roles {
 	private static final String KEY = "role_",
 		TAP = "_tap",
 		HOLD = "_hold";
+	/** The number of the second and of the third press, and the row of settings of each: tapped, or held after taps. */
+	private static final int SECOND_PRESS = 2,
+		THIRD_PRESS = 3;
+	static final int[] PRESSES = { SECOND_PRESS, THIRD_PRESS };
+	/** What a hold after taps is without a choice: nothing of its own. */
+	static final String NOTHING = "";
 	private static final int SECOND = 1000;
 	/** A key left as it is, and the one layer there is. */
 	static final String ITSELF = "itself",
 		NAV = "nav";
 	/** The key of the system: Android keeps its shortcuts before the keyboard hears of them. */
 	private static final String SYSTEM = "win";
+	/** The one action the gestures do not have. */
+	static final String PLAIN = "paste_plain";
 	/** The keys, as the settings name them. */
 	static final String[] KEYS = keys();
 	static final String[] KEY_NAMES = {
@@ -55,6 +63,7 @@ final class Roles {
 		"delete",
 		"space",
 		"caps_lock",
+		PLAIN,
 	};
 	private static final String[] FIRST_NAMES = {
 		"La touche elle-même",
@@ -67,6 +76,7 @@ final class Roles {
 		"Suppr",
 		"Espace",
 		"Verrouiller les majuscules",
+		"Coller sans mise en forme",
 	};
 	static final String[] TAPS = taps(FIRST, Gestes.IDS),
 		TAP_NAMES = taps(FIRST_NAMES, Gestes.NAMES);
@@ -106,6 +116,44 @@ final class Roles {
 		return KEY + id + HOLD;
 	}
 
+	/** The setting of what several taps do, or of what the key holds after some. */
+	static String againKey(String id, int press, boolean hold) {
+		return KEY + id + (hold ? HOLD : TAP) + press;
+	}
+
+	/** What the computers advise for several taps, or nothing. */
+	static String advisedAgain(String id, int press, boolean hold) {
+		String start = id + (hold ? " hold " : " tap ") + press + " ";
+		for (String s : TapHoldData.PRESET_DANCES) if (s.startsWith(start)) return s.substring(start.length());
+		return NOTHING;
+	}
+
+	/** What several taps do until the user chooses: a key whose tap or hold was changed keeps nothing of what was advised. */
+	static String shownAgain(SharedPreferences p, String id, int press, boolean hold) {
+		return p.contains(tapKey(id)) || p.contains(holdKey(id)) ? NOTHING : advisedAgain(id, press, hold);
+	}
+
+	private static Map<Integer, String> again(SharedPreferences p, String id, boolean hold) {
+		Map<Integer, String> all = new HashMap<Integer, String>();
+		for (int press : PRESSES) {
+			String what = p.getString(againKey(id, press, hold), shownAgain(p, id, press, hold));
+			if (!what.equals(NOTHING)) all.put(press, what);
+		}
+		return all;
+	}
+
+	/** The choices for several taps and for a hold after some: the same, with nothing first and without the key itself. */
+	static final String[] TAPS_AGAIN = after(TAPS, NOTHING),
+		TAP_AGAIN_NAMES = after(TAP_NAMES, "Rien de plus"),
+		HOLDS_AGAIN = after(HOLDS, NOTHING),
+		HOLD_AGAIN_NAMES = after(HOLD_NAMES, "Rien de plus");
+
+	private static String[] after(String[] all, String first) {
+		String[] r = all.clone();
+		r[0] = first;
+		return r;
+	}
+
 	/** What the computers advise for a key, as far as a phone has it: Android alone changes of window. */
 	static String advised(String id, boolean hold) {
 		for (String s : TapHoldData.PRESET) {
@@ -138,11 +186,28 @@ final class Roles {
 					tap.equals(ITSELF) ? null : tap,
 					hold.equals(ITSELF) || hold.equals(NAV) ? null : hold,
 					hold.equals(NAV) ? NAV : null,
-					time
+					time,
+					again(p, id, false),
+					again(p, id, true)
 				)
 			);
 		}
 		return all;
+	}
+
+	private static String name(String[] ids, String[] names, String id) {
+		return names[Math.max(0, Arrays.asList(ids).indexOf(id))];
+	}
+
+	/** What a key does, in one line. */
+	static String said(SharedPreferences p, String id) {
+		String tap = tap(p, id),
+			hold = hold(p, id);
+		StringBuilder b = new StringBuilder(name(TAPS, TAP_NAMES, tap));
+		if (!hold.equals(ITSELF)) b.append(" ; maintenue : ").append(name(HOLDS, HOLD_NAMES, hold));
+		String twice = p.getString(againKey(id, SECOND_PRESS, false), shownAgain(p, id, SECOND_PRESS, false));
+		if (!twice.equals(NOTHING)) b.append(" ; deux fois : ").append(name(TAPS_AGAIN, TAP_AGAIN_NAMES, twice));
+		return b.toString();
 	}
 
 	static int once(SharedPreferences p) {
@@ -151,7 +216,7 @@ final class Roles {
 
 	/** Whether a change of this setting makes the engine anew. */
 	static boolean isKey(String key) {
-		return key.startsWith(KEY) || key.startsWith(ON);
+		return key.startsWith(KEY) || key.startsWith(ON) || key.startsWith(HomeKeys.ON);
 	}
 
 	/** What the one-shot Shift writes in place of the capital of a sign, or null. */
@@ -159,19 +224,5 @@ final class Roles {
 		if (sign.equals(Hotstrings.MAGIC)) return TapHoldData.ONE_SHOT_MAGIC;
 		for (String s : TapHoldData.ONE_SHOT_RESULTS) if (s.startsWith(sign)) return s.substring(sign.length());
 		return null;
-	}
-
-	/** What a key of the layer does, by its name: keys to send, « #n », or « - »; see TapHoldData.LAYERS. */
-	private static final Map<String, String> LAYER = new HashMap<String, String>();
-
-	static {
-		for (String s : TapHoldData.LAYERS) {
-			String[] f = s.split(" ");
-			if (f[0].equals(NAV)) LAYER.put(f[1], f[2]);
-		}
-	}
-
-	static String layer(String key) {
-		return LAYER.get(key);
 	}
 }

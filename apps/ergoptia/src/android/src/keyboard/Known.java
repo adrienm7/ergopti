@@ -217,6 +217,12 @@ final class Known {
 		BEGINNINGS.put(Turns.KEY, TURNED);
 		put(one(Roles.TAPS), names(false));
 		put(one(Roles.HOLDS), names(true));
+		for (String id : Roles.KEYS)
+			for (int press : Roles.PRESSES) {
+				put(one(Roles.TAPS_AGAIN), Roles.againKey(id, press, false));
+				put(one(Roles.HOLDS_AGAIN), Roles.againKey(id, press, true));
+			}
+		for (String key : Navigation.keys()) put(one(with(Navigation.VALUES, Navigation.ADVISED)), Navigation.KEY + key);
 		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));

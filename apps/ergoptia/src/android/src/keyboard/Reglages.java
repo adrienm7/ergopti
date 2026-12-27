@@ -1847,7 +1847,8 @@ public final class Reglages
 		else if (slot.equals("typedForget")) new ClipSafe(this, ui, again).typed();
 		else if (slot.equals("memes")) new MemesPage(this, ui, again).rows();
 		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
-		else if (slot.equals("roles")) PhysicalPage.roles(ui);
+		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
+		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}

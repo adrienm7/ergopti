@@ -74,7 +74,7 @@ final class Bound {
 	}
 
 	/** The key a modifier of the picker holds: its left one, or the side of the key itself, as on Windows. */
-	private static String held(String id, String modifier) {
+	static String held(String id, String modifier) {
 		if (!TapHoldData.HOLD_MODIFIERS.contains(modifier)) throw new IllegalArgumentException(
 			"binding " + id + ": " + modifier + " is no modifier to hold"
 		);

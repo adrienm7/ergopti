@@ -1,9 +1,13 @@
 package keyboard;
 
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.provider.Settings;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import java.util.List;
 
 /** What only code can draw on the page of the physical keyboards: each keyboard, each key with two roles, Android's own. */
@@ -61,25 +65,106 @@ final class PhysicalPage {
 		}
 	}
 
-	/** Two lines for each key: tapped, then held. */
-	static void roles(Ui ui) {
+	/** One line for each key: what it does, and a window with its choices. */
+	static void roles(Ui ui, Act again) {
 		for (int i = 0; i < Roles.KEYS.length; i++) {
-			String id = Roles.KEYS[i],
+			final String id = Roles.KEYS[i],
 				name = Roles.KEY_NAMES[i];
-			ui.choice(name + ", tapée", "", Roles.tapKey(id), Roles.TAPS, Roles.TAP_NAMES, Roles.advised(id, false), null);
-			ui.choice(
-				name + ", maintenue",
+			ui.link(
+				name,
+				Roles.said(ui.prefs, id),
 				"",
-				Roles.holdKey(id),
-				Roles.HOLDS,
-				Roles.HOLD_NAMES,
-				Roles.advised(id, true),
-				null
+				window(
+					ui,
+					name,
+					again,
+					new Filler() {
+						void fill(Ui w) {
+							role(w, id);
+						}
+					}
+				)
 			);
 		}
 		ui.note(
 			"Android garde pour lui les raccourcis du système, comme Alt et Tab : une touche maintenue ne les fait pas. Verr. Maj allume encore son voyant."
 		);
+	}
+
+	/** The layer of navigation, whose many keys stand in a window of their own. */
+	static void navigation(Ui ui, Act again) {
+		int own = 0;
+		for (String key : Navigation.keys()) if (!ui.prefs.getString(Navigation.KEY + key, "").isEmpty()) own++;
+		ui.link(
+			"Ses touches",
+			own == 0
+				? "Comme conseillé : flèches, mots, lignes, sélection"
+				: own + (own > 1 ? " touches changées" : " touche changée"),
+			"",
+			window(
+				ui,
+				"Couche de navigation",
+				again,
+				new Filler() {
+					void fill(Ui w) {
+						Navigation.settings(w);
+					}
+				}
+			)
+		);
+	}
+
+	private abstract static class Filler {
+
+		abstract void fill(Ui w);
+	}
+
+	/** Opens a window of rows; the page is drawn again once it closes, since its line says what was chosen. */
+	private static Act window(final Ui ui, final String title, final Act again, final Filler filler) {
+		return new Act() {
+			void run() {
+				LinearLayout column = new LinearLayout(ui.a);
+				column.setOrientation(LinearLayout.VERTICAL);
+				column.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
+				ScrollView scroll = new ScrollView(ui.a);
+				scroll.addView(column);
+				Ui w = new Ui(ui.a);
+				w.begin(column);
+				filler.fill(w);
+				new AlertDialog.Builder(ui.a)
+					.setTitle(title)
+					.setView(scroll)
+					.setPositiveButton("Fermer", null)
+					.setOnDismissListener(
+						new DialogInterface.OnDismissListener() {
+							public void onDismiss(DialogInterface d) {
+								again.run();
+							}
+						}
+					)
+					.show();
+			}
+		};
+	}
+
+	private static void role(Ui w, String id) {
+		w.choice("Tapée", "", Roles.tapKey(id), Roles.TAPS, Roles.TAP_NAMES, Roles.advised(id, false), null);
+		w.choice("Maintenue", "", Roles.holdKey(id), Roles.HOLDS, Roles.HOLD_NAMES, Roles.advised(id, true), null);
+		String[] taps = { "Tapée deux fois", "Tapée trois fois" },
+			holds = { "Maintenue après une tape", "Maintenue après deux tapes" };
+		for (int n = 0; n < Roles.PRESSES.length; n++) {
+			int press = Roles.PRESSES[n];
+			again(w, taps[n], id, press, false, Roles.TAPS_AGAIN, Roles.TAP_AGAIN_NAMES);
+			again(w, holds[n], id, press, true, Roles.HOLDS_AGAIN, Roles.HOLD_AGAIN_NAMES);
+		}
+		w.note(
+			"Avec un choix pour plusieurs tapes, la première action attend la durée de l’appui court, sauf quand la suivante la remplace, comme Copier puis Couper."
+		);
+	}
+
+	private static void again(Ui w, String name, String id, int press, boolean hold, String[] ids, String[] names) {
+		String usual = Roles.shownAgain(w.prefs, id, press, hold);
+		w.choice(name, "", Roles.againKey(id, press, hold), ids, names, usual, null);
 	}
 
 	/** The page of Android where a keyboard takes one of the layouts given to it. */
