@@ -101,11 +101,16 @@ final class KeyboardUITests: XCTestCase {
 		app.buttons["bar-clips"].tap()
 		XCTAssertTrue(app.collectionViews["clips"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("clipboard")
+		for name in ["page", "emoji", "clips", "layouts", "space", "back"] {
+			XCTAssertTrue(app.buttons["bar-\(name)"].isHittable, "\(name) is out of sight")
+		}
 	}
 
 	/// Opens a page from the bar, or from the key that takes its place there.
 	private func openPage(_ name: String) {
-		let (inBar, inKeys) = (app.buttons["bar-\(name)"], key(name))
+		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
+		// The offers take the place of the buttons, which the arrow brings back.
+		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists { more.tap() }
 		(inBar.exists ? inBar : inKeys).tap()
 	}
 
@@ -152,6 +157,8 @@ final class KeyboardUITests: XCTestCase {
 
 	func testDrawsTheSizesAndTheBackup() {
 		openSettings("size")
+		XCTAssertTrue(app.segmentedControls["mode"].waitForExistence(timeout: KeyboardUITests.patience))
+		sleep(1)
 		picture("size")
 		app.navigationBars.buttons.firstMatch.tap()
 		openSettings("backup")

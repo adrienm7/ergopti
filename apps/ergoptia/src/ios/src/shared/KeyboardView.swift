@@ -35,6 +35,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// Shares of the height of a key, and the most points each may take.
 	private enum Size {
 		static let letter = (share: CGFloat(0.46), most: CGFloat(25))
+		/// How wide « W » is, for its size.
+		static let widest: CGFloat = 0.98
 		static let symbol = (share: CGFloat(0.5), most: CGFloat(24))
 		static let command: CGFloat = 14
 		/// Of a key lower than the others, a sign takes more.
@@ -247,7 +249,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if let text = model.drawn(key) {
 			let isLetter = text.count == 1 && text.first!.isLetter
 			if look.hasBumps, key.code == "KeyF" || key.code == "KeyJ" { drawBump(frame) }
-			let size = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
+			let wanted = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
+			// On a narrow key every letter is as small as the widest one must be, not « W » alone.
+			let size = isLetter ? min(wanted, room / Size.widest) : wanted
 			let isWaiting = !isPressed && model.isDead(key)
 			let letters = isDigit && look.hasPadLetters ? KeyboardView.padLetters[text] : nil
 			let raised = letters == nil ? 0 : size * Size.padLetters

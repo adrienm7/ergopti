@@ -12,6 +12,8 @@ enum Pace {
 
 	#if DEBUG
 		private static var times: [Work: [Double]] = [:]
+		/// A test ends the application without closing the keyboard: the keys typed so far are said now and then.
+		private static let often = 5
 	#endif
 
 	/// Does something, and notes how long it took.
@@ -19,7 +21,10 @@ enum Pace {
 	static func measure<Result>(_ work: Work, _ act: () -> Result) -> Result {
 		#if DEBUG
 			let started = ProcessInfo.processInfo.systemUptime
-			defer { times[work, default: []].append(ProcessInfo.processInfo.systemUptime - started) }
+			defer {
+				times[work, default: []].append(ProcessInfo.processInfo.systemUptime - started)
+				if work == .key, times[work]?.count == often { log() }
+			}
 		#endif
 		return act()
 	}

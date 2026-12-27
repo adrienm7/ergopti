@@ -5,6 +5,11 @@ import Foundation
 import KeyboardCore
 import os
 
+extension Bundle {
+	/// The name of the app and of its keyboard, as the phone shows it.
+	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
+}
+
 /// The files of the app and of the keyboard. The app writes the settings, the
 /// keyboard reads them; what the keyboard learns stays in its own folder,
 /// since iOS lets it write nowhere else without full access.

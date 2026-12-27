@@ -164,8 +164,8 @@ class PageView: UIView {
 		body.addSubview(view)
 	}
 
-	/// What an empty list says.
-	func notice(_ text: String) -> UILabel {
+	/// What an empty list says, away from the edges.
+	func notice(_ text: String) -> UIView {
 		let label = UILabel()
 		label.text = text
 		label.textColor = UIColor(look.palette.inkOnBack)
@@ -173,7 +173,11 @@ class PageView: UIView {
 		label.numberOfLines = 0
 		label.textAlignment = .center
 		label.adjustsFontSizeToFitWidth = true
-		return label
+		let around = UIView(frame: body.bounds)
+		label.frame = around.bounds.insetBy(dx: PageView.gap * 3, dy: PageView.gap)
+		label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		around.addSubview(label)
+		return around
 	}
 }
 

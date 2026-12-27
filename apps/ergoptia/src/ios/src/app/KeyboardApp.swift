@@ -12,11 +12,6 @@ struct KeyboardApp: App {
 	}
 }
 
-extension Bundle {
-	/// The name of the app, as the phone shows it.
-	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
-}
-
 /// The settings as the pages change them: each change is saved at once, and the keyboard reads it when it opens.
 @MainActor
 final class AppModel: ObservableObject {

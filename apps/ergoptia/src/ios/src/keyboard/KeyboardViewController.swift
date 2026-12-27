@@ -52,7 +52,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
 	private var barHeight: NSLayoutConstraint!
-	/// How far the bar and the keys stand from both sides of the screen.
+	/// How far the bar, then the keys, stand from both sides of the screen.
 	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
 	private var likely: [String: Float] = [:]
@@ -244,7 +244,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
 		fit()
-		if keys.look.sizes != look.sizes || strip.side != stand.side { dress() }
+		if keys.look.sizes != look.sizes || strip.side != stand.side {
+			dress()
+			fit()
+		}
 		fitHeight()
 	}
 
@@ -253,17 +256,23 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let screen = Double(screenWidth)
 		let panel = stand.panel(in: screen)
 		let isWide = panel.width >= KeyboardModel.wide
-		if isWide != wasWide {
+		if screen > 0, isWide != wasWide {
 			wasWide = isWide
 			model.setWide(isWide)
-			changed()
+			return changed()
 		}
+		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
+		let sizes = keys.look.sizes
+		let ground = sizes.keys(in: panel.width, isPad: false)
+		let isWhole = model.page == .numbers || pageView != nil
+		func inset(_ free: Double) -> Double { isWhole ? 0 : max(0, free + sizes.space / 2 - TipsBar.inset) }
 		let right = screen - panel.left - panel.width
-		for inset in insets.left { inset.constant = panel.left }
-		for inset in insets.right { inset.constant = right }
+		(insets.left[0].constant, insets.left[1].constant) = (panel.left + inset(ground.left), panel.left)
+		(insets.right[0].constant, insets.right[1].constant) = (right + inset(panel.width - ground.left - ground.width), right)
+		// The buttons stand beside the keys: a wide screen leaves a room where no thumb goes.
 		let left = view.safeAreaLayoutGuide.layoutFrame.minX
 		strip.frame = CGRect(
-			x: left + (panel.left > 0 ? 0 : panel.width), y: 0, width: screen - panel.width, height: view.bounds.height)
+			x: left + (panel.left > 0 ? panel.left - Stand.beside : panel.width), y: 0, width: Stand.beside, height: view.bounds.height)
 	}
 
 	private var wasWide = false
@@ -325,6 +334,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		placeWords()
 		keys.refresh()
 		showPage()
+		fit()
 		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
 		if let text = saying { bar.say(text) }
@@ -583,7 +593,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func clipPage() -> PageView {
 		let notice = !hasFullAccess
-			? "iOS ne laisse un clavier lire les textes copiés qu’avec l’accès complet : Réglages, Apps, Claviers. Taper n’en a jamais besoin."
+			? "iOS ne laisse un clavier lire les textes copiés qu’avec l’accès complet : Réglages, Apps, \(Bundle.appName), Claviers. Taper n’en a jamais besoin."
 			: clips.isOn ? "Rien de copié pour l’instant" : "Les textes copiés ne sont pas gardés : réglages du clavier, Presse-papiers"
 		let page = ClipPage(clips: clips, style: model.settings.text("clipStyle"), notice: notice, look: look)
 		page.onClip = { [weak self] text in
