@@ -31,11 +31,10 @@ session that writes the tests measures them too.
 | [web-layout-editor](web-layout-editor.md)                 | JavaScript                            |    10 |   7,489 |
 | [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
 | [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
-| [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
 
-211,537 mutants in all.
+191,937 mutants in all.
 
 ## Lots to finish
 

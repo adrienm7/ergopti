@@ -83,6 +83,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
+- [ ] **Left by the mutation lot `tools-dev-bench`** (2026-12-27, not mutation work):
+  - [ ] The Windows cohort preparer's pin is repaired, yet it still refuses: retained paths that moved, DLLs not
+        classified, one stale test name. Its cohorts have to be requalified on the Windows PC.
+  - [ ] The field report redaction keeps the second word of another person's profile folder that holds a space.
+        Running the log scrub twice changes its own output.
+  - [ ] `hotstring-collisions.py` needs Python 3.11, which a Mac's system Python may not be.
 - [ ] **Diagnostics left by the mutation lot `tools-diagnostics-python`** (2026-12-27, all under `tools/diagnostics`):
   - [ ] `hs274_native_build.py` lines 716, 992, 1117: a missing directory raises `FileNotFoundError`, not a typed
         refusal. Sealed by digest in `tools/build` (lot `tools-build-python-a`).
