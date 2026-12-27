@@ -28,7 +28,7 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
 
 ## Données
 
-<!-- translates: 39b972399d39 -->
+<!-- translates: d7ef804789f1 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -43,12 +43,13 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
+- `typing.json` : les abréviations dont le point ne finit pas une phrase, pour qu’aucune majuscule ne les suive.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
 
 ## Tests
 
-<!-- translates: 2471a345caac -->
+<!-- translates: 6715d7757c3f -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -57,6 +58,8 @@ npm run test:touch-keyboard-data
 ```
 
 Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
+`tests/android/unit/wrap_vectors.json` contient les cas d’un signe tapé sur une sélection. Les tests de chaque clavier de
+téléphone y répondent.
 
 ## Comment ajouter…
 
