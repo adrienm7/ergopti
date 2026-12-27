@@ -20,7 +20,8 @@ has none.
 - `Physical`: a Bluetooth or USB keyboard. Each key goes through the tap-hold engine of the
   [tap-hold package](../../../../packages/features/tap-hold/README.md), then writes with the layout or reaches the
   application, as Android gave it when nothing changed it. `Places` names the keys by their scan code and holds the shapes
-  (ISO, ANSI, Apple), `Keyboards` what each keyboard keeps, `Roles` the keys with two roles, `PhysicalPage` their settings.
+  (ISO, ANSI, Apple), `Keyboards` what each keyboard keeps, `Roles` the keys with two roles or several taps, `HomeKeys` the letters that hold a modifier, `Navigation` the layer
+  and what the user changed on it, `PhysicalPage` their settings. All but the layouts are off until asked for.
 - `SystemLayouts`: the name under which Android finds the layouts of `data/system-layouts.json` for its own settings,
   written as key character maps by `tools/make-system-layouts.cjs`. They serve a game, a terminal or the locked screen,
   where no keyboard application writes; one character for each key, and no layout whose accents wait behind a « 1dk ».

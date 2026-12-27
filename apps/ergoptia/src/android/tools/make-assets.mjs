@@ -16,7 +16,7 @@ import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
-import { tapHoldCases } from './tap-hold-cases.mjs';
+import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
 
@@ -262,5 +262,6 @@ for (const name of ['list', 'words', 'license'])
 		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
 		path.join(ASSETS, `emoji-${name}.txt`)
 	);
+machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

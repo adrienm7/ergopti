@@ -119,17 +119,22 @@ final class Taps {
 	}
 
 	void run(List<Event> out, Bound b, long now) {
-		if (b.tap.equals(Bound.NONE)) return;
-		if (b.tap.equals(Bound.ONE_SHOT)) {
+		run(out, b.id, b.tap, now);
+	}
+
+	/** One tap of a key: an action, a key, or nothing named for the key itself. */
+	void run(List<Event> out, String id, String tap, long now) {
+		if (tap.equals(Bound.NONE)) return;
+		if (tap.equals(Bound.ONE_SHOT)) {
 			oneShot.arm(out, now);
 			return;
 		}
-		if (!b.tap.isEmpty() && !Bound.KEY_TAPS.contains(b.tap)) {
-			out.add(Event.action(b.tap));
+		if (!tap.isEmpty() && !Bound.KEY_TAPS.contains(tap)) {
+			out.add(Event.action(tap));
 			return;
 		}
-		String typed = b.tap.isEmpty() ? b.id : b.tap;
-		Chord[] chords = thumb(b.id, typed);
+		String typed = tap.isEmpty() ? id : tap;
+		Chord[] chords = thumb(id, typed);
 		if (chords == null) {
 			oneShot.tap(out, typed, now);
 			return;

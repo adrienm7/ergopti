@@ -1401,6 +1401,93 @@
 				]
 			},
 			{
+				"title": "Lettres qui servent de modificateurs",
+				"help": "La rangée de repos tapée écrit ; maintenue, elle fait Ctrl, Majuscule ou Alt pour l’autre main.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "home",
+						"label": "Activer",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "homeOnce",
+						"label": "Pour une seule touche, dans la couche de navigation",
+						"help": "Main gauche : une tape vaut pour la touche suivante",
+						"default": false
+					},
+					{
+						"type": "choice",
+						"id": "homeOrder",
+						"label": "Ordre, de l’auriculaire à l’index",
+						"choices": "choices.homeOrder",
+						"default": "gacs",
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "homeHold",
+						"label": "Maintien à partir de",
+						"unit": " ms",
+						"default": 250,
+						"min": 100,
+						"max": 1000,
+						"step": 10,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "homeIdle",
+						"label": "Toujours une lettre en pleine frappe, pendant",
+						"unit": " ms",
+						"default": 150,
+						"min": 0,
+						"max": 500,
+						"step": 10,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "homeOpposite",
+						"label": "Seulement pour l’autre main",
+						"default": true,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Couche de navigation",
+				"help": "Tant qu’une touche à deux rôles la maintient. Chaque ligne est une touche, nommée par ce qu’elle écrit à l’écran.",
+				"when": {
+					"id": "roles",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "navigation"
+					}
+				]
+			},
+			{
 				"title": "Dispositions pour Android",
 				"help": "Quelques-unes sont aussi données à Android, pour les jeux, les terminaux et l’écran verrouillé, où aucun clavier d’application n’écrit. Ici, toutes les dispositions et les hotstrings ; là-bas, un caractère par touche.",
 				"rows": [

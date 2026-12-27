@@ -28,6 +28,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Layers = require('../lib/layouts/keymap-layers.cjs');
+const { parse: parseToml } = require('smol-toml');
+const { shared } = require('../lib/paths.cjs');
 const { collect, SOURCES } = require('./gen-tap-hold-web-data.cjs');
 
 const OUT = repoPaths.abs(
@@ -41,6 +43,12 @@ const OUT = repoPaths.abs(
 const PLATFORM = 'linux';
 /** The system key, whose shortcuts Android keeps for itself. */
 const SYSTEM_KEY = 'meta';
+
+/** The home row modifiers and the tap dances, which the browser engine does not have. */
+const HOME_ROW = shared('tap_hold', 'data', 'home_row.toml');
+const SHARED_FILE = shared('tap_hold', 'data', 'shared_file.toml');
+/** The system key, as the home row names it. */
+const HOME_SYSTEM_KEY = 'super';
 
 const text = (value) => JSON.stringify(value);
 const texts = (name, values) =>
@@ -75,6 +83,67 @@ function layers(nameOf) {
 			.filter(([code]) => !code.startsWith('Wheel'))
 			.map(([code, value]) => `${layer} ${nameOf(code)} ${layerValue(code, value)}`)
 	);
+}
+
+/** The constants of the home row: its settings, its keys by hand, its orders. */
+function homeRow(nameOf) {
+	const {
+		defaults,
+		hands,
+		flow,
+		fingers,
+		presets,
+		modifier_keys: modifiers
+	} = parseToml(fs.readFileSync(HOME_ROW, 'utf8'));
+	const named = (codes) => codes.map(nameOf);
+	const typed = [...hands.left, ...hands.right, ...flow.also].filter(
+		(code) => !flow.except.includes(code)
+	);
+	return [
+		`\tpublic static final int HOME_HOLD_MS = ${defaults.hold_ms};`,
+		`\tpublic static final int HOME_IDLE_MS = ${defaults.prior_idle_ms};`,
+		`\tpublic static final int HOME_QUICK_MS = ${defaults.quick_tap_ms};`,
+		lines('HOME_LEFT', named(fingers.left)),
+		lines('HOME_RIGHT', named(fingers.right)),
+		lines('HAND_LEFT', named(hands.left)),
+		lines('HAND_RIGHT', named(hands.right)),
+		lines('TYPED', named(typed)),
+		lines('HOME_MODIFIERS', named(modifiers.codes)),
+		'\t/** « name modifier modifier modifier modifier », from the little finger to the index. */',
+		lines(
+			'HOME_ORDERS',
+			Object.entries(presets).map(([name, order]) => [name, ...order].join(' '))
+		),
+		`\tpublic static final String HOME_SYSTEM = ${text(HOME_SYSTEM_KEY)};`
+	].join('\n');
+}
+
+/** The constants of the tap dances. */
+function dances() {
+	const { tap_dance: dance } = parseToml(fs.readFileSync(SHARED_FILE, 'utf8'));
+	const { keys } = parseToml(fs.readFileSync(SOURCES.defaults, 'utf8')).tap_hold;
+	const shipped = Object.entries(keys).flatMap(([id, fields]) =>
+		Object.entries(fields).flatMap(([name, action]) => {
+			const [, kind, count] = /^(tap_action|hold_after_taps)_(\d+)$/.exec(name) ?? [];
+			// A hold after one tap is that of the second press
+			if (kind)
+				return [
+					`${id} ${kind === 'tap_action' ? 'tap' : 'hold'} ${kind === 'tap_action' ? count : Number(count) + 1} ${action}`
+				];
+			return [];
+		})
+	);
+	const superseded = Object.entries(dance.superseded_by).map(([action, later]) =>
+		[action, ...later].join(' ')
+	);
+	return [
+		`\tpublic static final int MOST_TAPS = ${dance.max_tap_count};`,
+		texts('AT_ONCE', dance.at_once_keys),
+		'\t/** « action later », an action that leaves no trace once one of the later ones ran. */',
+		lines('SUPERSEDED', superseded),
+		'\t/** « key tap|hold press what », the several taps the computers advise. */',
+		lines('PRESET_DANCES', shipped)
+	].join('\n');
 }
 
 /** The Java source. */
@@ -119,6 +188,8 @@ ${lines('PRESET', preset)}
 ${lines('KEYS', keys(nameOf))}
 	/** « layer key what », where what is keys to send, « #n » a count, or « - » nothing. */
 ${lines('LAYERS', layers(nameOf))}
+${homeRow(nameOf)}
+${dances()}
 
 	private TapHoldData() {}
 }

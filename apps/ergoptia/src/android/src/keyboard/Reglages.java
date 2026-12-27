@@ -1831,7 +1831,8 @@ public final class Reglages
 		else if (slot.equals("background")) background();
 		else if (slot.equals("gifSites")) gifSites();
 		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
-		else if (slot.equals("roles")) PhysicalPage.roles(ui);
+		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
+		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}

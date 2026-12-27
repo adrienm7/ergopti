@@ -80,7 +80,9 @@ const INPUTS = Object.freeze(
 		'{tap_hold.package}/_generated/',
 		'{tap_hold.package}/src/android/engine/',
 		'{tap_hold.package}/src/web/',
+		'{tap_hold.package}/tests/common/unit/tap_dance/',
 		'{tap_hold.package}/tests/common/unit/tap_hold/',
+		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
 		'{tap_hold.package}/tests/web/unit/fixture.js'
 	].map(expand)
 );

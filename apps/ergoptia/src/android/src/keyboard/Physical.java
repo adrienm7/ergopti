@@ -8,6 +8,7 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.inputmethod.InputConnection;
 import ergopti.taphold.Event;
+import ergopti.taphold.HomeRow;
 import ergopti.taphold.Host;
 import ergopti.taphold.TapHold;
 import ergopti.taphold.TapHoldData;
@@ -22,11 +23,13 @@ import java.util.Set;
  * layout, or reaches the application: untouched when nothing changed it, so that its shortcuts stay its own; made anew
  * when a hold gives it a modifier the finger is not on.
  */
-final class Physical implements Host {
+final class Physical implements Host, HomeRow.Host {
 
 	private final Clavier k;
 	private final Handler hand = new Handler(Looper.getMainLooper());
 	private TapHold engine;
+	/** The letters that hold a modifier, in front of the engine; null while they are letters. */
+	private HomeRow row;
 	/** The keyboard that gave the last key: its own layout, or nothing, and its shape. */
 	private String own = Keyboards.SAME,
 		shape = Places.ISO;
@@ -50,7 +53,7 @@ final class Physical implements Host {
 	/** The modifiers Android tells of and no key gave: those of its sticky keys, or held since before the field. */
 	private int strays;
 	/** The modifiers down for Android, on the last key. */
-	private int android;
+	private int system;
 	/** The lock of capitals of Android, and ours when a tap is that key. */
 	private boolean caps, lock;
 	/** How many times the next key of the layer acts. */
@@ -58,8 +61,8 @@ final class Physical implements Host {
 	private long last;
 	private final Runnable due = new Runnable() {
 		public void run() {
-			play(engine.tick(now(SystemClock.uptimeMillis())));
-			wake(engine.due());
+			pass(now(SystemClock.uptimeMillis()));
+			wake();
 		}
 	};
 
@@ -85,7 +88,11 @@ final class Physical implements Host {
 		if (engine == null) return;
 		play(engine.releaseAll());
 		down.clear();
-		wake(-1);
+		hand.removeCallbacks(due);
+		if (row == null) return;
+		// A letter that waited belongs to the field it was struck in: it is not written in the next one.
+		for (String key : row.down()) if (!given.containsKey(key)) given.put(key, To.HERE);
+		row = HomeKeys.machine(Store.prefs(k), this);
 	}
 
 	/** A setting changed: the next key makes the engine again. */
@@ -94,6 +101,7 @@ final class Physical implements Host {
 		if (engine == null || (key != null && !Roles.isKey(key))) return;
 		field();
 		engine = null;
+		row = null;
 		lock = false;
 	}
 
@@ -101,6 +109,7 @@ final class Physical implements Host {
 		if (engine == null) {
 			SharedPreferences p = Store.prefs(k);
 			engine = new TapHold(this, Roles.bindings(p), TapHoldData.LONE_TAP_MAX_MS, Roles.once(p));
+			row = HomeKeys.machine(p, this);
 		}
 		if (e.getDeviceId() == from) return;
 		SharedPreferences p = Store.prefs(k);
@@ -120,9 +129,19 @@ final class Physical implements Host {
 		return last;
 	}
 
-	private void wake(long at) {
+	/** Comes back when time alone decides something. */
+	private void wake() {
+		long at = engine.due(),
+			first = row == null ? -1 : row.deadline();
+		if (at < 0 || (first >= 0 && first < at)) at = first;
 		hand.removeCallbacks(due);
 		if (at >= 0) hand.postAtTime(due, at);
+	}
+
+	/** The time that passes, before each key and when it was waited for. */
+	private void pass(long at) {
+		if (row != null) row.tick(at);
+		play(engine.tick(at));
 	}
 
 	/** One event; whether it is ours, or the application's as it stands. */
@@ -135,12 +154,16 @@ final class Physical implements Host {
 		told(name, e);
 		seen.put(name, e);
 		long at = now(e.getEventTime());
-		play(engine.tick(at));
+		pass(at);
+		if (row != null && row.event(edge, name, at)) {
+			wake();
+			return true;
+		}
 		List<Event> out = engine.process(edge, name, at);
 		boolean same = out.size() == 1 && out.get(0).type == edge && name.equals(out.get(0).what),
 			ours = !same || own(name, edge, e.getRepeatCount());
 		if (!same) play(out);
-		wake(engine.due());
+		wake();
 		return ours;
 	}
 
@@ -151,10 +174,10 @@ final class Physical implements Host {
 	private void told(String name, KeyEvent e) {
 		int state = e.getMetaState();
 		caps = e.isCapsLockOn();
-		strays = android = 0;
+		strays = system = 0;
 		for (String m : Places.modifiers()) {
 			boolean on = (state & Places.side(m)) != 0 || bare(state, m);
-			if (on) android |= Places.state(m);
+			if (on) system |= Places.state(m);
 			if (m.equals(name)) continue;
 			if (on && !engine.pressed(m) && !remade(m)) strays |= Places.state(m);
 			KeyEvent before = seen.get(m);
@@ -196,7 +219,7 @@ final class Physical implements Host {
 			return to == To.SENT || to == To.HERE;
 		}
 		if (struck(name, edge)) return true;
-		boolean whole = state() == android && letter(name) == null;
+		boolean whole = state() == system && letter(name) == null;
 		given.put(name, whole ? To.ANDROID : To.SENT);
 		// Else it stands under a modifier that only a hold gives, or follows the layout.
 		if (!whole) send(KeyEvent.ACTION_DOWN, name, repeats);
@@ -219,7 +242,7 @@ final class Physical implements Host {
 					if (given.remove(e.what) != To.HERE) send(KeyEvent.ACTION_UP, e.what, 0);
 					break;
 				case ACTION:
-					k.act(e.what);
+					act(e.what);
 					break;
 				case TEXT:
 					k.struck(e.what);
@@ -309,9 +332,20 @@ final class Physical implements Host {
 		c.sendKeyEvent(new KeyEvent(t, t, action, key, repeat, state, KeyCharacterMap.VIRTUAL_KEYBOARD, scan, 0));
 	}
 
-	/** A key of the layer: see TapHoldData.LAYERS. */
+	private void act(String action) {
+		InputConnection c = k.getCurrentInputConnection();
+		if (!action.equals(Roles.PLAIN)) k.act(action);
+		else if (c != null) c.performContextMenuAction(android.R.id.pasteAsPlainText);
+	}
+
+	/** A key of the layer: see Navigation.on. */
 	private void layer(String name, boolean again) {
-		String what = Roles.layer(name);
+		String what = Navigation.on(Store.prefs(k), name);
+		if (what.startsWith(Navigation.ACTION)) {
+			String action = what.substring(Navigation.ACTION.length());
+			if (!again || Layers.repeats(action)) act(action);
+			return;
+		}
 		if (what.equals("-")) return;
 		if (what.startsWith("#")) {
 			times = Integer.parseInt(what.substring(1));
@@ -362,6 +396,31 @@ final class Physical implements Host {
 
 	@Override
 	public boolean layerMaps(String layer, String key) {
-		return Roles.layer(key) != null;
+		return Navigation.on(Store.prefs(k), key) != null;
 	}
+
+	// ----- What the letters of the home row give -----
+
+	@Override
+	public void key(String key, boolean down) {
+		play(engine.process(down ? Event.Type.DOWN : Event.Type.UP, key, last));
+	}
+
+	@Override
+	public void modifier(String modifier, boolean down, boolean unused) {
+		play(engine.modifier(HomeKeys.key(modifier), down, last));
+	}
+
+	@Override
+	public boolean layerActive() {
+		return engine.layer() != null;
+	}
+
+	@Override
+	public boolean modifierHeld() {
+		return state() != 0;
+	}
+
+	@Override
+	public void trace(String why) {}
 }

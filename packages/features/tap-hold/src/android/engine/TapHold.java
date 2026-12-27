@@ -19,7 +19,7 @@ import java.util.Set;
  */
 public final class TapHold {
 	/** The keys that stay themselves under a held modifier: Ctrl+Tab, Shift+Tab. */
-	private static final List<String> THEMSELVES = Arrays.asList(
+	static final List<String> THEMSELVES = Arrays.asList(
 		"escape",
 		"backspace",
 		"tab",
@@ -61,12 +61,14 @@ public final class TapHold {
 
 	private Map<String, Held> held;
 	private Map<String, String> layerKeys;
-	private Set<String> natives, instants, physical;
+	private Set<String> natives, instants;
+	Set<String> physical;
 	private String layer, undecided;
 	private int depth;
-	private Output output;
+	Output output;
 	private OneShot oneShot;
-	private Taps taps;
+	Taps taps;
+	private final Dances dances;
 
 	/**
 	 * @param bindings What the user wants, by the id of each key; a key without one is left alone.
@@ -78,6 +80,7 @@ public final class TapHold {
 		this.loneTapMaxMs = loneTapMaxMs;
 		this.oneShotTimeoutMs = oneShotTimeoutMs;
 		bound = Bound.all(bindings);
+		dances = new Dances(this, bindings, bound, loneTapMaxMs);
 		reset();
 	}
 
@@ -92,11 +95,12 @@ public final class TapHold {
 		output = new Output();
 		oneShot = new OneShot(host, output, oneShotTimeoutMs);
 		taps = new Taps(bound, output, oneShot, physical);
+		dances.forget();
 	}
 
 	/** Whether this key has another role than its own. */
 	public boolean handles(String key) {
-		return bound.containsKey(key);
+		return bound.containsKey(key) || dances.has(key);
 	}
 
 	/** Whether the finger is on this key, as far as the engine was told. */
@@ -116,7 +120,7 @@ public final class TapHold {
 
 	/** When time alone decides something, or -1: the caller calls tick() then. */
 	public long due() {
-		long due = -1;
+		long due = dances.due();
 		for (Map.Entry<String, Held> e : held.entrySet()) {
 			Held h = e.getValue();
 			if (h.queue == null && !h.pending) continue;
@@ -135,7 +139,27 @@ public final class TapHold {
 	public List<Event> process(Event.Type edge, String key, long at) {
 		clock(at);
 		List<Event> out = new ArrayList<>();
-		key(out, key, edge, at);
+		if (dances.takes(key, edge)) dances.key(out, key, edge, at);
+		else {
+			if (edge == Event.Type.DOWN) dances.interrupt(out, at);
+			key(out, key, edge, at);
+		}
+		return out;
+	}
+
+	/** A modifier that something else than a key holds: the letters of the home row. */
+	public List<Event> modifier(String key, boolean down, long at) {
+		clock(at);
+		List<Event> out = new ArrayList<>();
+		if (down) {
+			dances.interrupt(out, at);
+			cancel(null, false);
+			output.press(out, key);
+			output.modifiers.add(key);
+		} else {
+			output.modifiers.remove(key);
+			output.release(out, key);
+		}
 		return out;
 	}
 
@@ -153,6 +177,7 @@ public final class TapHold {
 				modifiers(out, b, h);
 			}
 		}
+		dances.tick(out, at);
 		return out;
 	}
 
@@ -175,7 +200,7 @@ public final class TapHold {
 
 	// ----- Holds -----
 
-	private void cancel(String except, boolean pointer) {
+	void cancel(String except, boolean pointer) {
 		for (Map.Entry<String, Held> e : held.entrySet())
 			if (!e.getKey().equals(except) && (pointer || e.getValue().queue == null)) e.getValue().cancelled = true;
 	}
@@ -190,19 +215,23 @@ public final class TapHold {
 	private void enter(List<Event> out, Bound b, Held h) {
 		if (b.layer == null) return;
 		h.inLayer = true;
+		enter(out, b.layer);
+	}
+
+	void enter(List<Event> out, String name) {
 		if (++depth > 1) return;
-		layer = b.layer;
+		layer = name;
 		out.add(Event.layer(layer, true));
 	}
 
-	private void leave(List<Event> out) {
+	void leave(List<Event> out) {
 		if (--depth > 0) return;
 		out.add(Event.layer(layer, false));
 		layer = null;
 	}
 
-	private boolean modifierHeld() {
-		if (!output.modifiers.isEmpty()) return true;
+	boolean modifierHeld() {
+		if (!output.modifiers.isEmpty() || dances.holds()) return true;
 		for (Held h : held.values()) if (!h.emitted.isEmpty()) return true;
 		return false;
 	}
@@ -216,7 +245,7 @@ public final class TapHold {
 		out.add(Event.layerKey(layer, key, Event.Type.DOWN));
 	}
 
-	private boolean anyDown(List<String> keys) {
+	boolean anyDown(List<String> keys) {
 		for (String key : keys) if (physical.contains(key)) return true;
 		return false;
 	}

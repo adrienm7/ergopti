@@ -33,7 +33,7 @@ public class KeysTest extends Bench {
 	private int device;
 
 	/** A field that also says which key events it received. */
-	private final class Told extends Fake {
+	private class Told extends Fake {
 
 		Told(View v) {
 			super(v);
@@ -601,10 +601,141 @@ public class KeysTest extends Bench {
 		Assert.assertEquals(Roles.NAV, Roles.advised("left_alt", true));
 	}
 
+	// ----- Several taps, the home row, the layer of the user -----
+
+	/** The clipboard actions the field was asked for. */
+	private final List<Integer> asked = new ArrayList<>();
+
+	private void asks() {
+		k.f = new Told(new View(k)) {
+			@Override
+			public boolean performContextMenuAction(int id) {
+				asked.add(id);
+				return true;
+			}
+		};
+	}
+
+	/** Shift tapped copies, tapped twice cuts, and is Shift as ever; Ctrl pastes, then pastes plain text. */
+	@Test
+	public void twoTapsDoSomethingElse() throws Exception {
+		roles();
+		asks();
+		tap("left_shift");
+		Assert.assertEquals("[" + android.R.id.copy + "]", asked.toString());
+		tap("left_shift");
+		Assert.assertEquals("[" + android.R.id.copy + ", " + android.R.id.cut + "]", asked.toString());
+		asked.clear();
+		pass(LONG);
+		tap("left_ctrl");
+		Assert.assertEquals("a second tap may follow", "[]", asked.toString());
+		pass(TapHoldData.ACTIVATION_MS + 5);
+		Assert.assertEquals("[" + android.R.id.paste + "]", asked.toString());
+		tap("left_ctrl", "left_ctrl");
+		Assert.assertEquals("[" + android.R.id.paste + ", " + android.R.id.pasteAsPlainText + "]", asked.toString());
+		asked.clear();
+		pass(LONG);
+		down("left_shift");
+		tap("KeyA");
+		up("left_shift");
+		Assert.assertEquals("A", text());
+		Assert.assertEquals("[]", asked.toString());
+		// The Shift changed by the user keeps nothing of what came with the advised one.
+		set(Roles.tapKey("left_shift"), "escape");
+		text();
+		tap("left_shift", "left_shift");
+		Assert.assertEquals("+shift_left -shift_left +escape -escape +shift_left -shift_left +escape -escape", received());
+	}
+
+	/** A key that only has a third tap still writes its first two, and a hold after a tap is its own. */
+	@Test
+	public void theTapsBeforeAreNotLost() throws Exception {
+		roles(Roles.againKey("space", 3, false), "undo", Roles.againKey("right_shift", 2, true), "ctrl");
+		tap("space", "space", "KeyA");
+		Assert.assertEquals("  a", k.f.e.toString().replace(". ", "  "));
+		text();
+		tap("right_shift");
+		down("right_shift");
+		tap("KeyC");
+		up("right_shift");
+		Assert.assertTrue(received().contains("+c/ctrl -c/ctrl"));
+	}
+
+	@Test
+	public void theHomeRowHoldsForTheOtherHand() throws Exception {
+		open(HomeKeys.ON, "true", "caps", "false", "correct", "off");
+		// Typed fast, letters stay letters, in their order.
+		down("KeyD");
+		down("KeyL");
+		up("KeyD", "KeyL");
+		tap("KeyF", "KeyJ");
+		Assert.assertEquals("etus", text());
+		pass(LONG);
+		// The left index held is Shift for the right hand.
+		down("KeyF");
+		tap("KeyL");
+		up("KeyF");
+		Assert.assertEquals("T", text());
+		pass(LONG);
+		// The middle finger is Ctrl: the shortcut goes to the application.
+		down("KeyD");
+		pass(300);
+		tap("KeyJ");
+		up("KeyD");
+		Assert.assertEquals("+ctrl_left +j/ctrl -j/ctrl -ctrl_left", received());
+		eq("");
+		pass(LONG);
+		// A letter that waits does not follow the user to another field.
+		event(KeyEvent.ACTION_DOWN, "KeyF", 0);
+		k.onStartInput(k.i, false);
+		up("KeyF");
+		pass(LONG);
+		eq("");
+		Assert.assertEquals("", received());
+	}
+
+	/** On the layer, a letter of the left hand is a modifier for the next key. */
+	@Test
+	public void aLetterIsAOneShotModifierOnTheLayer() throws Exception {
+		roles(HomeKeys.ONCE, "true");
+		down("left_alt");
+		tap("KeyF");
+		received();
+		tap("KeyK");
+		up("left_alt");
+		String said = received();
+		Assert.assertTrue(said, said.contains("+dpad_left/shift -dpad_left/shift"));
+		tap("KeyF");
+		Assert.assertEquals("off the layer it is a letter", "u", text());
+	}
+
+	@Test
+	public void theUserChangesTheLayer() throws Exception {
+		roles(
+			Navigation.KEY + "KeyQ",
+			"redo",
+			Navigation.KEY + "KeyK",
+			Navigation.LETTER,
+			Navigation.KEY + "KeyL",
+			Navigation.NONE
+		);
+		Assert.assertEquals("!redo", Navigation.on(Store.prefs(k), "KeyQ"));
+		down("left_alt");
+		tap("KeyK", "KeyL");
+		up("left_alt");
+		Assert.assertEquals("n", text());
+		Assert.assertEquals("Ctrl + Maj + →", Navigation.said("KeyP"));
+		for (String key : Navigation.keys()) {
+			Assert.assertFalse(key, Navigation.said(key).isEmpty());
+			for (String v : Navigation.VALUES) Assert.assertTrue(v, Known.takes(Navigation.KEY + key, v));
+		}
+		Assert.assertFalse(Known.takes(Navigation.KEY + "KeyK", "fly"));
+	}
+
 	// ----- The settings -----
 
 	@Test
-	@org.robolectric.annotation.Config(qualifiers = "w390dp-h2400dp-notnight-480dpi")
+	@org.robolectric.annotation.Config(qualifiers = "w390dp-h3400dp-notnight-320dpi")
 	public void thePageShowsEachKeyboardAndEachRole() throws Exception {
 		roles();
 		plug(7, "seven", "Étui à touches");
@@ -616,8 +747,39 @@ public class KeysTest extends Bench {
 		settle();
 		View all = a.getWindow().getDecorView();
 		shot(all, "physical_page");
-		for (String said : new String[] { "Étui à touches", "bépo", "Verr. Maj, tapée", "Couche de navigation" })
+		for (String said : new String[] {
+			"Étui à touches",
+			"bépo",
+			"Entrée ; maintenue : Ctrl",
+			"Copier ; maintenue : Majuscule ; deux fois : Couper",
+		})
 			Assert.assertNotNull(said, says(all, said));
+		// A key has its six choices in a window, and its line says what was chosen there.
+		row(all, "Verr. Maj");
+		android.app.AlertDialog window = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+		View inside = window.getWindow().getDecorView();
+		settle();
+		for (String said : new String[] { "Tapée", "Maintenue après deux tapes" })
+			Assert.assertNotNull(said, says(inside, said));
+		Store.prefs(k).edit().putString(Roles.tapKey("caps_lock"), "escape").commit();
+		window.dismiss();
+		settle();
+		Assert.assertNotNull(says(all, "Échap ; maintenue : Ctrl"));
+		row(all, "Ses touches");
+		window = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+		shot(window.getWindow().getDecorView(), "physical_layer");
+		Assert.assertNotNull(Navigation.said("KeyI"), says(window.getWindow().getDecorView(), "Conseillé : Maj + ←"));
+		window.dismiss();
+		Store.prefs(k)
+			.edit()
+			.putBoolean(HomeKeys.ON, true)
+			.putString(Navigation.KEY + "KeyK", "undo")
+			.commit();
+		a.show(Reglages.PHYSICAL);
+		settle();
+		shot(all, "physical_page");
+		Assert.assertNotNull(says(all, "1 touche changée"));
+		Assert.assertNotNull(says(all, "Système, Alt, Ctrl, Majuscule"));
 		// Its layout is chosen in the list of all of them, or follows the screen again.
 		row(all, "bépo");
 		android.app.AlertDialog list = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();

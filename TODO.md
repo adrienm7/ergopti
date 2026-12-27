@@ -444,9 +444,8 @@ effort S, M or L).
 
 ### 1. The base
 
-- [ ] **Medium.** Android physical keyboard, what is left: change each key of the navigation layer, the tap dances and the
-      home row modifiers of the computers, and a try on a real Bluetooth keyboard, a folding case and an Apple ISO one.
-      (Android; M)
+- [ ] **Medium.** Android physical keyboard: try it on a real Bluetooth keyboard, a folding case and an Apple ISO one, and
+      run the emulator workflow, whose Android 12 and later plug a keyboard with a name. (Android; S)
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
       keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. (Hamster and azooKey run a full engine there; iOS; M)
 - [ ] **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure speed,
