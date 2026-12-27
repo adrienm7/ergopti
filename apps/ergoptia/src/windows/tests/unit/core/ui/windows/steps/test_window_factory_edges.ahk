@@ -4,7 +4,8 @@
 ; MODULE: Window Factory Edge Tests
 ; DESCRIPTION:
 ; A window asked for without a name or options, one whose extended style only
-; resembles the topmost one, and one that refuses to go when the driver exits.
+; resembles the topmost one, one that refuses to go when the driver exits, and
+; a text scale that is none.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -41,3 +42,12 @@ _WFE_RefusalAtExit() {
 	}
 }
 Test("window factory: a window that refuses to go is told and holds no other (window-factory-edges)", _WFE_RefusalAtExit)
+
+_WFE_ScaleRefusal() {
+	Told := ""
+	try Gui_FontOptions("s10", 99)
+	catch ValueError as Err
+		Told := Err.What . ": " . Err.Message
+	AssertEqual("Gui_FontOptions: Gui_FontOptions: the text scale is a percentage of at least 100", Told)
+}
+Test("window factory: a refused text scale names the function called wrongly (window-factory-edges)", _WFE_ScaleRefusal)
