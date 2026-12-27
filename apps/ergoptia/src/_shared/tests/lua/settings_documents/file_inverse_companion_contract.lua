@@ -126,6 +126,40 @@ local function retry_cases()
 	end)
 end
 
+local function raised_writer_cases()
+	helpers.it("asks the file itself after a writer that raised", function()
+		for _, case in ipairs({
+			{ held = OWN_AFTER, restored = true, left = OWN_BEFORE },
+			{ held = OWN_BEFORE, restored = true, left = OWN_BEFORE },
+			{ held = "[keys]\na = 3\n", restored = false, left = "[keys]\na = 3\n" },
+		}) do
+			local files = memory({ [OWN] = case.held })
+			local file = receipt()
+			file.companion, file.effect_unproven = nil, true
+			helpers.assert_eq(restore(file, files), case.restored, case.held)
+			helpers.assert_eq(files.contents[OWN], case.left)
+		end
+	end)
+
+	helpers.it("accepts that a file it would have created is not there", function()
+		local files = memory({})
+		local file = receipt()
+		file.companion, file.effect_unproven, file.source = nil, true, { status = "absent" }
+		helpers.assert_eq(restore(file, files), true)
+		helpers.assert_eq(files.contents, {})
+	end)
+
+	helpers.it("waits while that file cannot be read", function()
+		local files = memory({ [OWN] = OWN_BEFORE })
+		files.unreadable = OWN
+		local file = receipt()
+		file.companion, file.effect_unproven = nil, true
+		helpers.assert_eq(restore(file, files), false)
+		files.unreadable = nil
+		helpers.assert_eq(restore(file, files), true)
+	end)
+end
+
 local function edited_meanwhile_cases()
 	helpers.it("puts only the save's rows back in a file edited since", function()
 		local edited = AFTER .. "\n[gestures]\nenabled = false\n"
@@ -158,5 +192,6 @@ return function(shared_helpers)
 	helpers = shared_helpers
 	helpers.describe("file inverse with a companion: exact restoration", exact_cases)
 	helpers.describe("file inverse with a companion: retries", retry_cases)
+	helpers.describe("file inverse: a writer that raised", raised_writer_cases)
 	helpers.describe("file inverse with a companion: a file edited since", edited_meanwhile_cases)
 end

@@ -1403,8 +1403,13 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		if type(config_cleanup) == "function" then companion.publication_cleanup = config_cleanup end
 		if not called or published ~= true then
 			Logger.error(LOG, "Cannot publish the tap-hold rows to '%s' — settings NOT saved.", config_source.path)
+			-- The shared writer answers a raise like a refusal, so only the file tells
+			-- whether these bytes reached it and are owed back.
+			local current, status = FileSystem.read_with_status(config_source.path)
+			local owed = status == "error" or (status == "ok" and current == config_candidate)
+			companion.effect_unproven = true
 			return false, tostring(called and publish_detail or published),
-				type(config_cleanup) == "function" and companion or nil
+				(type(config_cleanup) == "function" or owed) and companion or nil
 		end
 		adopt_config_publication(config_source.path, config_expected, config_candidate)
 	end
@@ -1414,17 +1419,22 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	local receipt = { path = user_config_path, source = publication_source, candidate = payload, verify_absence = true,
 		companion = companion }
 	if type(retry_cleanup) == "function" then receipt.publication_cleanup = retry_cleanup end
-	-- Without a cleanup the refusal is a proven no-effect: the bytes already are
-	-- the source, and only the companion is owed. Restoring this file as well
-	-- would wait for a candidate it never held and refuse every later setting.
-	if retry_cleanup == nil and written ~= true then receipt.restored = true end
+	-- A refusal without a cleanup is a proven no-effect: the bytes already are the
+	-- source, and only the companion is owed. Restoring this file as well would
+	-- wait for a candidate it never held and refuse every later setting. A writer
+	-- that raised proves nothing: the inverse then asks the file itself.
+	if not write_ok then
+		receipt.effect_unproven = true
+	elseif retry_cleanup == nil and written ~= true then
+		receipt.restored = true
+	end
 	if not write_ok or written ~= true then
 		Logger.error(LOG, "Cannot atomically publish user config to '%s' — settings NOT saved.",
 			user_config_path)
 		-- A refusal can follow publication. Only its exact native receipt can
 		-- distinguish that inverse from a proven no-effect cleanup on retry.
 		return false, tostring(write_ok and detail or written),
-			(type(retry_cleanup) == "function" or companion ~= nil) and receipt or nil
+			(type(retry_cleanup) == "function" or companion ~= nil or not write_ok) and receipt or nil
 	end
 	Logger.debug(LOG, "User config saved.")
 	return true, nil, receipt

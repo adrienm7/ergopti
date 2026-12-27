@@ -19,6 +19,14 @@ local function restore_companion(restore, file, files)
 	return true
 end
 
+--- Whether a file whose writer raised already holds its source: its publication
+--- then had no effect, and there is nothing to restore.
+local function never_changed(Writer, file, files)
+	if file.effect_unproven ~= true then return false end
+	local current, status = Writer.read_classified(file.path, files)
+	return status == file.source.status and (status ~= "ok" or current == file.source.content)
+end
+
 --- Aims the inverse of a file edited since at its present bytes, so that only
 --- the receipt's own rows go back.
 --- @return boolean|nil settled The inverse's answer when nothing is left to write.
@@ -102,6 +110,7 @@ local function bind_writer(Writer)
 			local _, status = Writer.read_classified(file.path, files)
 			if status == "absent" then return true end
 		end
+		if never_changed(Writer, file, files) then return true end
 		local settled = keep_later_edits(Writer, file, files)
 		if settled ~= nil then return settled end
 		local expected = { status = "ok", content = file.candidate }
