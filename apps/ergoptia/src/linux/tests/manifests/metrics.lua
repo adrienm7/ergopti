@@ -10,6 +10,7 @@ return {
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_ports",
 	"tests.unit.metrics.engine.aggregation.test_phase_stats_interval",
 	"tests.unit.metrics.engine.aggregation.test_phase_stats_ports",
+	"tests.unit.metrics.engine.aggregation.test_proc_load",
 	"tests.unit.metrics.engine.aggregation.test_wpm_canon_cache",
 	"tests.unit.metrics.engine.aggregation.test_wpm_constants_loading",
 	"tests.unit.metrics.engine.keystats.test_calendar_clocks",
