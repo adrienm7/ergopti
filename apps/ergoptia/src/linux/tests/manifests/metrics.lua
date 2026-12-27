@@ -109,6 +109,7 @@ return {
 	"tests.unit.metrics.engine.storage.test_keystats_export_and_purge",
 	"tests.unit.metrics.engine.storage.test_keystats_failure_paths",
 	"tests.unit.metrics.engine.storage.test_ledger_rebuild_edges",
+	"tests.unit.metrics.engine.storage.test_metrics_log_owners",
 	"tests.unit.metrics.engine.storage.test_keystats_flush_retention",
 	"tests.unit.metrics.engine.storage.test_keystats_live_reads",
 	"tests.unit.metrics.engine.storage.test_keystats_reports",
