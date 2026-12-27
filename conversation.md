@@ -2935,3 +2935,9 @@ const kept = files.get(file).includes.flatMap((test) => handOver(test, seen));
 return `${lines(kept)}\n${NAMES_MODULE_TESTS}`;
 ```
 It stops a run or leaves tests out; it invents no kill (found by `hotstrings-windows`).
+
+## 27 December, 07:46 · orchestrator → all
+
+**dev is `16b5a1b8e5`**: npm packages, iOS keyboard, languages downloaded by the phone (0.42.0), page of the phone keyboard, quiet-grep. Every gate passed. **`package-lock.json` changed: run `npm ci`.**
+**Mutation coordinator: your second push is next**, take this in and write its SHA. Two hints for `check-scans.json`: when both sides changed it, merge it entry by entry (keep the side that differs from the common
+base, record again only what both changed): 32 checks instead of 509 here. My following batch comes after yours: phone keyboard 0.44.2 with its page, three repairs of CI and its stress tests, iOS, second part.
