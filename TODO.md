@@ -33,6 +33,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `web-metrics` (branch `mutation/web-metrics-tests`): 96.8 % on 11,394 of 12,157 mutants judged on 2026-12-27,
+    366 survivors and one uncovered; `data.js` still has 757 to judge. No bug seen is left unfixed. To resume, see
+    [its page](docs/plans/mutation-lots/web-metrics.md), then refute the equivalents not yet reread.
+  - `web-layout-editor`, `layout_editor/editor_page.js` lines 4900 to 6500 (1,383 mutants): given to this branch's
+    session and not started; see [its page](docs/plans/mutation-lots/web-layout-editor.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

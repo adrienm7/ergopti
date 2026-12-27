@@ -136,9 +136,9 @@ None established by the measure; it only runs the existing checks.
 
 ## Status, 27 December, 05:00 (Paris)
 
-Official measure on all 24 files without `--sample`: 96.2 % (461 survivors and one
-uncovered mutant of 12,150 judged). `web-metrics.survivors.tsv` is that report; 409 of
-its rows have a reason in the equivalents file, 53 (`data.js` 47, `table.js` 6) not yet.
+Last measure (27 December, after merging `dev`), stopped before the end of `data.js`:
+96.8 % on 11,394 of 12,157 mutants (366 survivors, one uncovered). `web-metrics.survivors.tsv`
+is the earlier complete report (96.2 %); judge `data.js` to the end to refresh it.
 
 `web-metrics.equivalents.tsv` gives a reason for each survivor judged so far, `data.js` included.
 A second reader made one short pass: most of `data.js` between lines 1600 and 2200,
@@ -146,14 +146,15 @@ A second reader made one short pass: most of `data.js` between lines 1600 and 22
 
 New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
 
-Left: refute the equivalents; settle the survivors, `data.js` first; merge `dev`; final
-measure; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSVs.
+Left: finish the measure of `data.js`; settle the survivors with no reason; refute the
+equivalents not yet reread; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSVs.
 
 Fixed with a red test, on the three systems (shared pages): find in page lost a match
 redrawn after the current one; key popups, row count and finger distance note were
 French in every language; a popup closed a bold tag it had not opened; a bracketed
 control character was listed as a character; a key labeled outside the basic plane
-listed no following letters.
+listed no following letters; a key labeled outside the basic plane was ignored by the
+finger figures; a dotted capital key listed no following letters.
 
 To check: the SFB card's hotstring share may also count other synthetic text
 (`data.js`, `item.o`).
