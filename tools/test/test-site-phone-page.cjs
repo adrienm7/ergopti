@@ -104,6 +104,25 @@ assert.match(
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
 
+// No ads, no subscription, no account, no tracking: nobody else's code is in the app, and it reads no name of the phone.
+/** What an app that shows ads, sells, signs in or follows would name. */
+const TAKES =
+	/\bcom\.(?:google|facebook|appsflyer|adjust)\.|\bBillingClient\b|\bAccountManager\b|\bANDROID_ID\b|\bAdvertisingId/;
+assert.match('import com.google.android.gms.ads.AdView;', TAKES);
+assert.match('Settings.Secure.getString(r, Settings.Secure.ANDROID_ID)', TAKES);
+for (const file of classes)
+	assert.doesNotMatch(source(path.basename(file, '.java')), TAKES, `${file} keeps the promise`);
+/** The sites a source names. */
+const sitesIn = (java) => [...java.matchAll(/"https?:\/\/([\w.-]+)/g)].map(([, site]) => site);
+assert.deepEqual(
+	[...new Set(classes.flatMap((file) => sitesIn(source(path.basename(file, '.java')))))].sort(),
+	[
+		...['api.giphy.com', 'api.imgflip.com', 'api.klipy.com', 'developers.giphy.com'],
+		...['giphy.com', 'imgflip.com', 'klipy.com', 'partner.klipy.com']
+	],
+	'the app names no other site than those of the GIFs'
+);
+
 // The language and the country go with a search too: Web.java writes both in the address.
 assert.match(web, /&lang=" \+ l\.getLanguage\(\)/);
 assert.match(web, /&locale=" \+ l\.getLanguage\(\) \+ "_" \+ l\.getCountry\(\)/);

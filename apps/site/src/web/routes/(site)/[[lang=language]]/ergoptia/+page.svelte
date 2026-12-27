@@ -9,10 +9,11 @@
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
+	import Pledge from '#lib/components/site/Pledge.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import TapHold from '#lib/components/site/TapHold.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { LEGAL_PUBLISHED, ROUTES } from '#lib/navigation.js';
+	import { LEGAL_PUBLISHED, REPOSITORY, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, list, number, link } = pageTranslator();
@@ -32,6 +33,14 @@
 		<MainDownload {...data.main} />
 		<a class="more" href="#expansion">{t('app.hero.more')}</a>
 	</div>
+	<Pledge
+		text={t('pledge.app')}
+		code={REPOSITORY}
+		proofs={[
+			{ route: `${ROUTES.app}#privacy`, label: t('pledge.online') },
+			...(LEGAL_PUBLISHED ? [{ route: ROUTES.privacy, label: t('pledge.policy') }] : [])
+		]}
+	/>
 </div>
 <AppPages />
 

@@ -7,6 +7,7 @@
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
+	import Pledge from '#lib/components/site/Pledge.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { DOWNLOAD_PAGES, LEGAL_PUBLISHED, ROUTES } from '#lib/navigation.js';
@@ -40,6 +41,14 @@
 		<a class="button" href="#install">{t('phone.install.kicker')}</a>
 		<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>
 	</p>
+	<Pledge
+		text={t('pledge.phone')}
+		code={data.code}
+		proofs={[
+			{ route: `${ROUTES.phoneHelp}#permissions`, label: t('pledge.permissions') },
+			{ route: `${ROUTES.phone}#privacy`, label: t('pledge.data') }
+		]}
+	/>
 	<PhonePictures pictures={show('star')} />
 </article>
 
