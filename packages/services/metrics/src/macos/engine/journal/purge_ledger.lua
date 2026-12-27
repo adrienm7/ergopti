@@ -21,6 +21,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local Scheduler = require("core.events.timer_scheduler")
+local sqlite3 = require("hs.sqlite3")
 local Json = require("core.text.engine.json")
 local Literal = require("core.fs.engine.sqlite.literal")
 local Queries = require("metrics.engine.queries")
@@ -80,17 +81,23 @@ local function set_meta(db, key, value)
 		.. Literal.escape(value) .. "');")
 end
 
+--- Changes the cache, or raises: a busy or full database must stop the rewrite.
+local function change_meta(db, sql)
+	-- The refusal is not quoted: the caller names it in fixed words
+	if db:exec(sql) ~= sqlite3.OK then error("the cache refused a change", 0) end
+end
+
 --- A replay resumed at an old byte of a replaced file would skip rows: it starts
 --- again from the first one, which imports nothing twice. Only rows already there
 --- change: without a pending replay none is created.
 local function reset_replay(db)
-	db:exec("UPDATE meta SET value='" .. Literal.escape(Json.encode(LedgerReplay.new_state()))
+	change_meta(db, "UPDATE meta SET value='" .. Literal.escape(Json.encode(LedgerReplay.new_state()))
 		.. "' WHERE key='local_ledger_replay';")
-	db:exec("UPDATE meta SET value='0' WHERE key='last_applied_data_sql_off';")
+	change_meta(db, "UPDATE meta SET value='0' WHERE key='last_applied_data_sql_off';")
 end
 
 local function forget_resume(db)
-	db:exec("UPDATE meta SET value='' WHERE key='" .. Literal.escape(VaultData.rewrite_meta) .. "';")
+	change_meta(db, "UPDATE meta SET value='' WHERE key='" .. Literal.escape(VaultData.rewrite_meta) .. "';")
 end
 
 --- Ends the rewrite in flight and removes its stage.
@@ -125,7 +132,7 @@ local function start(owner, mark, purges)
 	if not Sources.clean(owner.paths, purges, require("core.timing.host_zone")) then
 		return false, settle("refused", "a journal file could not be cleaned")
 	end
-	if not owner.cache(forget_resume) then return false, settle("refused", "the cache could not be opened") end
+	if not owner.cache(forget_resume) then return false, settle("refused", "the cache could not be changed") end
 	local LedgerFiles = require("core.fs.adapters.ledger_rewrite_files")
 	-- Without a history file there is nothing to rewrite, and nothing to record
 	if not LedgerFiles.identity(owner.paths.data_sql_path) then
@@ -139,7 +146,7 @@ local function start(owner, mark, purges)
 		now_ms = function() return Scheduler.now_ns() / 1e6 end, budget_ms = VaultData.slice_budget_ms,
 		files = { read = files.read, write = files.write, discard = files.discard,
 			publish = function(source_size, stage_size)
-				if not owner.cache(reset_replay) then return nil, "the cache could not be opened" end
+				if not owner.cache(reset_replay) then return nil, "the cache could not be changed" end
 				return files.publish(source_size, stage_size)
 			end },
 	})
@@ -186,7 +193,7 @@ function M.advance(writer)
 	if type(mark) ~= "string" or is_recorded(writer.db, mark) then return "done" end
 	if _refused == mark then return "refused" end
 	local owner = { paths = writer.paths, is_idle = writer.is_idle, settled = writer.settled,
-		cache = function(change) change(writer.db) return true end,
+		cache = function(change) return (pcall(change, writer.db)) end,
 		record = function(covered) set_meta(writer.db, REWRITTEN_KEY, covered) end }
 	local started, status = start(owner, mark, known_purges(writer.db))
 	if not started then return status end
@@ -209,7 +216,7 @@ end
 
 --- Rewrites the history file when no writer runs (purge_offline.lua).
 --- @param owner table { paths, is_idle, settled, record = function,
----   cache = function(change) -> boolean }
+---   cache = function(change) -> boolean: false when the change raised }
 --- @param purges table Every known tombstone.
 function M.rewrite(owner, purges)
 	M.cancel()
