@@ -1052,6 +1052,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_altgr.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_config.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_events.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_first_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_late_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_machine.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance_sends.ahk"] := true
@@ -2754,6 +2755,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_altgr.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_config.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_events.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_first_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_late_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_machine.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_sends.ahk
