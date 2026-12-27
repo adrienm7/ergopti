@@ -2822,5 +2822,72 @@
 			"none": "Not available yet",
 			"partly": "{system} partly"
 		}
+	},
+	"features": {
+		"name": "Features",
+		"title": "Everything {@app} does, system by system",
+		"description": "All {count} features of {@app}, compared on Windows, macOS, Linux, Android and iOS: what each one does, where it works, and why it is missing elsewhere.",
+		"heading": "Every feature, on every system.",
+		"lead": "{count} features. Each line comes from the app itself, so this page cannot promise what the app does not do.",
+		"systems": {
+			"kicker": "By system",
+			"title": "One page for each system.",
+			"count": {
+				"one": "{count} feature",
+				"other": "{count} features"
+			},
+			"stage": "{name} ({stage})",
+			"coming": "In preparation"
+		},
+		"find": {
+			"label": "A word, such as “accents” or “arrows”",
+			"results": "Features found",
+			"none": "No feature holds these words.",
+			"one": "1 feature found.",
+			"other": "# features found.",
+			"first": "# features found. The first % are shown.",
+			"failed": "The list could not be read. Reload the page.",
+			"tries": ["clipboard", "accents", "window"]
+		},
+		"columns": {
+			"feature": "Feature",
+			"does": "What it does"
+		},
+		"facts": {
+			"kicker": "Everywhere",
+			"title": "What never changes."
+		},
+		"system": {
+			"title": "What {@app} does on {system}",
+			"description": "The {count} features of {@app} on {system}: what each one does, whether it is on at the start, its settings, and what this system lacks.",
+			"heading": "{@app} on {system}.",
+			"lead": "{count} features. Turn on what is useful, leave the rest.",
+			"compare": "Compare the systems",
+			"download": "Download for {system}",
+			"example": "For example:",
+			"on": "On at the start",
+			"off": "Off until it is turned on",
+			"since": "Since version {version}",
+			"more": "Read more: {page}",
+			"settings": {
+				"one": "{count} setting",
+				"other": "{count} settings"
+			},
+			"repeated": {
+				"one": "And {count} more, one for each key, gesture or list.",
+				"other": "And {count} more, one for each key, gesture or list."
+			},
+			"lacks": {
+				"kicker": "Honestly",
+				"title": "What {system} does not have."
+			},
+			"see": "Done in another way: “{name}”.",
+			"news": {
+				"kicker": "Version by version",
+				"title": "What each version brought.",
+				"version": "Version {version}"
+			},
+			"plus": "{@layout_plus}"
+		}
 	}
 }

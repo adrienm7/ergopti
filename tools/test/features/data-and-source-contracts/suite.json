@@ -1472,6 +1472,14 @@
 			"args": ["tools/test/test-user-features.cjs"],
 			"repro": "npm run test:user-features",
 			"always": true
+		},
+		{
+			"id": "user-features-lists",
+			"ordinal": 1310,
+			"name": "the finder leads to a feature, and the full text of the site says each feature once",
+			"cmd": "node",
+			"args": ["tools/test/test-user-features-lists.cjs"],
+			"repro": "npm run test:user-features-lists"
 		}
 	]
 }

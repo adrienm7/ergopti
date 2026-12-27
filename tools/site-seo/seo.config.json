@@ -164,7 +164,8 @@
 			}
 		],
 		"other_section": "More",
-		"full_max_bytes": 2000000
+		"full_max_bytes": 2000000,
+		"full_leaves_out": ["/{app.route}/features"]
 	},
 	"gate": {
 		"title_min": 10,

@@ -698,6 +698,7 @@ function checkLocales() {
 function checkUnfoldedDisclosures() {
 	const problems = repoPaths.rel('site.lib', 'components', 'site', 'Problems.svelte');
 	const folded = repoPaths.rel('site.lib', 'components', 'site', 'FoldedList.svelte');
+	const described = repoPaths.rel('site.lib', 'components', 'site', 'FeatureEntry.svelte');
 	const sources = {
 		'/download/windows': problems,
 		'/download/android': problems,
@@ -706,6 +707,8 @@ function checkUnfoldedDisclosures() {
 			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')
 		],
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)/[[lang=language]]${APP}/ai/+page.svelte`),
+		[`${APP}/features/windows`]: described,
+		[`${APP}/features/android`]: described,
 		[`${APP}/text-expansion/french-autocorrection`]: folded,
 		[`${APP}/actions`]: folded
 	};
