@@ -354,3 +354,23 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_typing/data.js	1357	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
 {lab.ui}/metrics_typing/data.js	1358	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
 {lab.ui}/metrics_typing/data.js	1359	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
+{lab.ui}/metrics_typing/data.js	61	statement	throw new Error('Metric lowercase mapping lost Unicode scalar alignment');	{}	String lowercasing keeps each code point’s lowercase length (checked over every code point, alone and around a Greek sigma), so the index always ends on the lowered length
+{lab.ui}/metrics_typing/data.js	1356	condition	typeof left === 'string' && left && typeof right === 'string' && right && typeof other === 'string'	true	a missing or empty hand suffix gives the same endsWith answer for both fingers or matches no name, and every finger label is a string, so the hand stays the same dash
+{lab.ui}/metrics_typing/data.js	3080	condition	top_vol	true	the function has already returned when no application is listed, so the first one of the sorted copy always exists
+{lab.ui}/metrics_typing/data.js	3082	string	'—'	''	the dash is unreachable: the function has already returned when no application is listed
+{lab.ui}/metrics_typing/data.js	3147	condition	!container	false	index.html always declares the applications table container; no host input removes it
+{lab.ui}/metrics_typing/data.js	3166	condition	max_chars > 0	true	only applications with more than zero characters are listed, so the largest count is always above zero
+{lab.ui}/metrics_typing/data.js	3281	condition	app_time_ms > 0	true	the ratio is only written when app_time_ms is above zero, so the value computed at zero is never shown
+{lab.ui}/metrics_typing/data.js	3332	condition	!container	false	index.html always declares the finger load container; no host input removes it
+{lab.ui}/metrics_typing/data.js	3351	condition	total_strokes > 0	true	a total of zero has already returned and counts are never negative, so the total is always above zero here
+{lab.ui}/metrics_typing/data.js	3456	string	'failed'	''	the reset failure message replaces the read status in the same call, and any non ok status restores the same table
+{lab.ui}/metrics_typing/data.js	3495	condition	key	true	translating the empty key gives the empty key, the same text as the empty branch
+{lab.ui}/metrics_typing/data.js	3496	arithmetic	++	--	the counter only identifies the newest write by equality; counting down gives each write a distinct value too
+{lab.ui}/metrics_typing/data.js	3530	condition	app_state.range_request_watchdog !== null	true	clearing a null timer does nothing
+{lab.ui}/metrics_typing/data.js	3545	condition	table_body && previous_html !== null	true	a restored loader always saved the previous table, and request_range_data cannot run without the table body
+{lab.ui}/metrics_typing/data.js	3574	condition	app_state.loading_data	true	with no read in flight the saved selection is null and completing request 0 does nothing
+{lab.ui}/metrics_typing/data.js	3743	condition	kinds.length && !has_day	false	partial tables without today_date leave the day empty, which the date check just above already rejects
+{lab.ui}/metrics_typing/data.js	3744	statement	throw new TypeError('Partial today data requires its captured date.');	{}	unreachable: the date check just above already throws for partial tables without today_date
+{lab.ui}/metrics_typing/data.js	3790	condition	app_state.live_update_timer	true	clearing an unset timer does nothing
+{lab.ui}/metrics_typing/table.js	1068	condition	label_raw && Array.from(label_raw).length === 1	true	the follow map is keyed by single code points, so an empty or longer label finds no follower list to draw
+{lab.ui}/metrics_typing/table.js	1630	condition	app_state.render_timer	false	a render left uncancelled draws from the same current state as the newer one, so the final table is identical

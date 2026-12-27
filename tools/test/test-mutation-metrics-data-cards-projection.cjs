@@ -84,11 +84,12 @@ test('a reset forgets every projection kept', () => {
 
 test('counts changed in place are read again when they are received again', () => {
 	const sent = { b: { bg: { qq: item(2) } } };
+	const reused = { historical_reused: true, historical_serial: 1, today: sent, today_date: TODAY };
 	for (const receive of [
 		(page) => page.context.receive_live_update(sent),
-		(page) => page.context.receive_range_data({ historical: {}, today: sent, today_date: TODAY })
+		(page) => page.context.receive_range_data(reused)
 	]) {
-		const page = opened();
+		const page = opened({ ...range(), historical_serial: 1 });
 		sent.b.bg.qq.c = 2;
 		receive(page);
 		page.advance(10);
