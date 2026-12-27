@@ -207,7 +207,7 @@ final class TipsBar: UIView {
 		let dress = look.palette.dress(.hide)
 		let button = button(.hide)
 		var configuration = button.configuration!
-		configuration.background.backgroundColor = UIColor(dress.fill)
+		configuration.background.backgroundColor = look.seen(dress.fill)
 		configuration.background.cornerRadius = look.corner
 		button.configuration = configuration
 		button.frame = hide.bounds

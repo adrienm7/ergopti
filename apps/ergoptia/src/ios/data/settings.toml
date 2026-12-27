@@ -90,6 +90,8 @@ rows = [
 	{ id = "tool2", type = "switch", default = false, needs = ["full_access"], label = "Copier", help = "iOS demande l’accès complet" },
 	{ id = "tool3", type = "switch", default = false, needs = ["full_access"], label = "Coller", help = "iOS demande l’accès complet" },
 	{ id = "tool4", type = "switch", default = true, label = "Presse-papiers" },
+	{ id = "tool5", type = "switch", default = false, label = "Lire à voix haute", help = "Le texte sélectionné, ou celui autour du curseur ; un second appui arrête" },
+	{ id = "voiceRate" },
 	{ id = "tool7", type = "switch", default = true, label = "Deux mains ou fusionné", help = "Sur un écran large" },
 	{ id = "tool12", type = "switch", default = true, label = "Masquer le clavier" },
 	{ id = "barGear", type = "switch", default = false, label = "Bouton des réglages", help = "iOS interdit à un clavier d’ouvrir une application : le bouton dit seulement où sont les réglages" },
@@ -135,6 +137,9 @@ rows = [
 	{ id = "cornerShift" },
 	{ id = "cornerAlt" },
 	{ id = "cornerBoth" },
+	{ id = "slot:background" },
+	{ id = "veil" },
+	{ id = "solid", help = "Entières avec « Réduire la transparence » ou « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 ]
 
 [[pages]]
@@ -198,13 +203,14 @@ rows = [
 	{ id = "clipStyle" },
 ]
 
-# Chosen in the list of layouts itself, in the app or over the keys.
+# Chosen elsewhere: in the list of layouts itself, in the app or over the keys, and with the picture behind the keys.
 [[pages]]
 id = "lists"
 title = "Listes"
 symbol = "list.bullet"
 isHidden = true
 rows = [
+	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 ]
@@ -227,6 +233,8 @@ signsBelow = "iOS puts its own globe under the keys"
 "slot:microphone" = "a keyboard may not record: iOS has its own dictation"
 dictationLanguage = "see microphone"
 plainPaste = "a keyboard only ever inserts plain text"
+voiceNetwork = "the voices of iOS are on the device"
+"slot:readers" = "iOS has one reader, whose voices are chosen in its settings"
 padMixed = "iOS puts its own keyboard in the fields of secret codes"
 gifs = "a keyboard may insert no picture"
 gifSafe = "see gifs"
@@ -248,9 +256,3 @@ aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"
 "slot:ai" = "a prediction by a model"
-"slot:readers" = "reading aloud"
-voiceNetwork = "see readers"
-voiceRate = "see readers"
-"slot:background" = "a picture behind the keys"
-veil = "see background"
-solid = "see background"

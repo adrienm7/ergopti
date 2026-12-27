@@ -34,6 +34,8 @@ enum Store {
 	}()
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	/// The picture behind the keys, which the app writes.
+	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
@@ -70,6 +72,12 @@ enum Store {
 	}
 
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+
+	/// Keeps the picture behind the keys, or removes it.
+	static func save(picture: Data?) throws {
+		if let picture { return try picture.write(to: pictureFile, options: .atomic) }
+		if FileManager.default.fileExists(atPath: pictureFile.path) { try FileManager.default.removeItem(at: pictureFile) }
+	}
 
 	/// What the user chose over the keys.
 	static func choices() throws -> Settings.Choices {

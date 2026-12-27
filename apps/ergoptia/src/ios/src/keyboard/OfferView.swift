@@ -101,7 +101,7 @@ final class OfferView: UIControl {
 		let whole = key.isLight ? dress ?? plain : plain
 		let corner = min(look.tipCorner, bounds.height / 2)
 		let shape = UIBezierPath(roundedRect: bounds, cornerRadius: corner)
-		UIColor(whole.fill).setFill()
+		(dress != nil && key.isLight ? UIColor(whole.fill) : look.seen(whole.fill)).setFill()
 		shape.fill()
 		let side = signWidth(bounds.height)
 		if let dress, let isStar { drawKey(dress, isStar, side, in: shape, corner) }

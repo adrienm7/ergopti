@@ -48,14 +48,14 @@ tells the features and that file the settings.
 
 ## Look
 
-| Android                                     | iOS        | How, or why not                                                       |
-| ------------------------------------------- | ---------- | --------------------------------------------------------------------- |
-| Themes, light, dark, following the system   | has        |                                                                       |
-| Own colors, ready sets, accents             | has        | a text the user made unreadable moves to the nearest shade that reads |
-| Colors of the wallpaper                     | impossible | iOS tells no application the colors of its wallpaper                  |
-| Styles, edges, relief, corners, star, Enter | has        |                                                                       |
-| Font of the keys                            | has        | the nearest of iOS for each name                                      |
-| Picture behind the keys                     | missing    | its memory must be measured first                                     |
+| Android                                     | iOS        | How, or why not                                                                                 |
+| ------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| Themes, light, dark, following the system   | has        |                                                                                                 |
+| Own colors, ready sets, accents             | has        | a text the user made unreadable moves to the nearest shade that reads                           |
+| Colors of the wallpaper                     | impossible | iOS tells no application the colors of its wallpaper                                            |
+| Styles, edges, relief, corners, star, Enter | has        |                                                                                                 |
+| Font of the keys                            | has        | the nearest of iOS for each name                                                                |
+| Picture behind the keys                     | has        | a picture, made small by the application; an animated one or a video would take too much memory |
 
 ## Writing
 
@@ -76,7 +76,7 @@ tells the features and that file the settings.
 | Names of the contacts                                    | has        | given by iOS without access to the contacts                                                       |
 | Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])                                                |
 | Addresses recognized and offered                         | has        | the shared stories; in a text one stands behind the words                                         |
-| Undo                                                     | has        | the last replacement; Redo is missing                                                             |
+| Undo                                                     | has        | the last replacement and its return; iOS gives no keyboard the undo of the application            |
 | Prediction by a model                                    | missing    | memory                                                                                            |
 | Spell checker for the other applications                 | impossible | iOS has its own and lets none be added                                                            |
 | Password fields, codes from messages                     | Apple's    | the system keyboard takes over ([Apple][interface])                                               |
@@ -94,18 +94,18 @@ tells the features and that file the settings.
 
 ## Touches, voice, access
 
-| Android                                     | iOS     | How, or why not                                                                 |
-| ------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
-| Slides on a key, long press, slide on Space | has     |                                                                                 |
-| Slide on Backspace                          | has     | Android has none: it repeats, and « Effacer un mot » is a key                   |
-| Gestures of several fingers                 | missing |                                                                                 |
-| Sound of the keys                           | has     | Apple's click, when iOS has it on ([Apple][click])                              |
-| Vibration                                   | has     | with full access only, as developers report: to feel on a real iPhone           |
-| Dictation                                   | Apple's | no microphone for a keyboard ([Apple][open]); the key of iOS stays              |
-| Reading aloud                               | missing |                                                                                 |
-| Screen reader                               | has     | each key, its layer and its state; the pages say their titles and their actions |
-| Doing less while the battery is low         | has     | or in the low power mode of iOS                                                 |
-| Backup                                      | has     | one file for both phones: what one lacks is kept for the other                  |
+| Android                                     | iOS     | How, or why not                                                                       |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| Slides on a key, long press, slide on Space | has     |                                                                                       |
+| Slide on Backspace                          | has     | Android has none: it repeats, and « Effacer un mot » is a key                         |
+| Gestures of several fingers                 | missing |                                                                                       |
+| Sound of the keys                           | has     | Apple's click, when iOS has it on ([Apple][click])                                    |
+| Vibration                                   | has     | with full access only, as developers report: to feel on a real iPhone                 |
+| Dictation                                   | Apple's | no microphone for a keyboard ([Apple][open]); the key of iOS stays                    |
+| Reading aloud                               | has     | the voices of iOS; the text that iOS shows around the cursor when nothing is selected |
+| Screen reader                               | has     | each key, its layer and its state; the pages say their titles and their actions       |
+| Doing less while the battery is low         | has     | or in the low power mode of iOS                                                       |
+| Backup                                      | has     | one file for both phones: what one lacks is kept for the other                        |
 
 ## Full access
 

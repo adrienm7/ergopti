@@ -217,6 +217,40 @@ final class KeyboardUITests: XCTestCase {
 		picture("own-colors")
 	}
 
+	func testStandsOverThePictureOfTheUser() {
+		launch("\"back\": \"image\", \"solid\": 60, \"veil\": 25")
+		_ = open("try")
+		press("KeyT", "KeyE")
+		picture("behind")
+	}
+
+	/// The key that writes an offer in each of its ways, with the buttons that stay beside the offers.
+	func testDrawsTheKeyOfAnOffer() {
+		for key in ["part", "light_part", "light_key", "light"] {
+			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part")")
+			_ = open("try")
+			press("KeyT", "KeyC", "Semicolon")
+			XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+			XCTAssertNotEqual(app.buttons["bar-more"].exists, key == "part", "the arrow brings back only what is away")
+			picture("offer-\(key)")
+		}
+	}
+
+	func testForgetsAnOfferThatIsHeld() {
+		_ = open("try")
+		press("KeyT", "KeyE")
+		let offer = app.buttons.matching(identifier: "tip").element(boundBy: 0)
+		XCTAssertTrue(offer.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+		let word = offer.label
+		offer.press(forDuration: 1)
+		let forget = app.buttons["tip-forget"]
+		XCTAssertTrue(forget.waitForExistence(timeout: KeyboardUITests.patience), "\(word) was held")
+		picture("forget")
+		forget.tap()
+		let same = app.buttons.matching(NSPredicate(format: "identifier == 'tip' AND label == %@", word)).firstMatch
+		XCTAssertFalse(same.exists, "\(word) is gone")
+	}
+
 	func testGivesATurnedScreenItsOwnSizes() {
 		launch("\"sizesApart\": true, \"height_flatOpen\": 34, \"text_flat\": 80, \"side_flatOpen\": 40")
 		_ = open("try")

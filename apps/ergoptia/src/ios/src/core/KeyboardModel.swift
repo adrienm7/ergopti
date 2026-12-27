@@ -31,6 +31,8 @@ public enum FieldKind: Equatable, Sendable {
 /// What a key asks of the screen, when it does more than write.
 public enum KeyAction: Equatable, Sendable {
 	case nextKeyboard, hide, settings, copy, cut, paste
+	/// Reads the text aloud.
+	case speak
 	/// Puts the keyboard at one side for one hand, or back across the screen.
 	case stand
 	/// Moves the cursor by characters.
@@ -335,6 +337,9 @@ public final class KeyboardModel {
 			return nil
 		case .undo:
 			typist.undo()
+		case .redo:
+			typist.redo()
+		case .speak: return .speak
 		case .globe: return .nextKeyboard
 		case .hide: return .hide
 		case .settings: return .settings

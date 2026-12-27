@@ -95,6 +95,7 @@ struct SettingsPageView: View {
 		switch row.id {
 		case "slot:accents": AccentGrid()
 		case "slot:ownColors": SetGrid()
+		case "slot:background": PictureRow()
 		case "slot:learned": LearnedRow(kind: .words)
 		case "slot:addresses": LearnedRow(kind: .addresses)
 		default: preconditionFailure("nothing draws \(row.id)")

@@ -286,11 +286,12 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			UIColor(look.palette.dimOnBack).setStroke()
 			return line.stroke()
 		}
-		if look.shape == .relief {
+		// Under a key one sees through, its shadow would darken it.
+		if look.shape == .relief, isStrong || look.solid == 1 {
 			UIColor(look.palette.shadow).setFill()
 			UIBezierPath(roundedRect: frame.offsetBy(dx: 0, dy: Size.relief), cornerRadius: corner).fill()
 		}
-		UIColor(fill).setFill()
+		(isStrong ? UIColor(fill) : look.seen(fill)).setFill()
 		UIBezierPath(roundedRect: frame, cornerRadius: corner).fill()
 		if let edge = look.palette.edge(of: fill) {
 			let inset = look.edgeWidth / 2

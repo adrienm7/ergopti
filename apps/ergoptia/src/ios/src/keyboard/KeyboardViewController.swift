@@ -49,6 +49,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var pagePlace: [NSLayoutConstraint] = []
 	private let feedback = Feedback()
 	private let strip = HandStrip()
+	private let ground = GroundView()
+	private let speech = Speech()
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
 	private var barHeight: NSLayoutConstraint!
@@ -156,6 +158,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let look = look
 		(keys.look, bar.look) = (look, look)
 		view.backgroundColor = UIColor(look.palette.back)
+		ground.show(look)
 		strip.show(stand.side, look.palette)
 		// A page is drawn once for all: it comes back with the new colors.
 		guard pageView != nil else { return }
@@ -203,6 +206,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.onKeep = { [weak self] in self?.changed() }
 		bar.onButton = { [weak self] kind in self?.press(kind) }
 		view.backgroundColor = UIColor(look.palette.back)
+		ground.frame = view.bounds
+		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.addSubview(ground)
+		ground.show(look)
 		for part in [bar!, keys!] {
 			part.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(part)
@@ -244,6 +251,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		Pace.log()
+		speech.stop()
 		model.typist.leave()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
@@ -456,6 +464,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
+		case .speak: read()
 		case .stand: put(stand.side == .full ? .right : .full)
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: copySelection()
@@ -466,6 +475,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .deleteForward: deleteForward(1)
 		case .deleteWordForward: deleteForward(model.nextWord)
 		}
+	}
+
+	/// Reads the selection aloud, or what iOS shows of the text, and stops at the second press.
+	private func read() {
+		guard let text = Voice.text(selected: target.selected, before: target.before, after: target.after) else {
+			saying = "Rien à lire ici"
+			return
+		}
+		speech.toggle(text, rate: Double(model.settings.number("voiceRate")) / 100)
 	}
 
 	private func move(_ by: Int) {

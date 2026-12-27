@@ -178,6 +178,8 @@ public final class Typist {
 	/// The signs that go around a selection.
 	let wraps: Wraps
 	private var last: Change?
+	/// The last replacement once it was taken back, until something else is written.
+	private var undone: Change?
 	private let spaces: AutomaticSpace
 	/// Whether the space before the cursor was written by itself: the next key decides whether it stays.
 	private var hasOwnSpace = false
@@ -231,7 +233,7 @@ public final class Typist {
 
 	/// The cursor moved without a key of ours.
 	public func moved() {
-		last = nil
+		(last, undone) = (nil, nil)
 		hasOwnSpace = false
 		recased = nil
 		drawn = nil
@@ -299,7 +301,7 @@ public final class Typist {
 	/// Writes what a key gives, through the dead key that waits for it.
 	/// - Parameter touch: Where the finger fell, in key widths, when it says something of the letter meant.
 	public func type(_ value: String, touch: (x: Float, y: Float)? = nil) {
-		recased = nil
+		(recased, undone) = (nil, nil)
 		drawn = nil
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
@@ -441,6 +443,7 @@ public final class Typist {
 
 	/// Backspace: just after a replacement, it takes it back, once the space written after it is gone.
 	public func back() {
+		undone = nil
 		deadKey = nil
 		drawn = nil
 		if hasOwnSpace, line.last == " " {
@@ -450,6 +453,9 @@ public final class Typist {
 		if let change = last, options.undoes, stands(change) {
 			put(change.insert.utf16.count, change.restore)
 			if let mend = change.mend { refuse(mend) }
+			last = nil
+			undone = change
+			return
 		} else {
 			words?.erase()
 			put(1, "")
@@ -471,6 +477,14 @@ public final class Typist {
 		if hasOwnSpace { back() }
 		// The application may have sent the text since: a mere erasing is no undo.
 		if last.map(stands) ?? false { back() }
+	}
+
+	/// Writes again the replacement just taken back.
+	public func redo() {
+		guard let change = undone, line.hasSuffix(change.restore.split(separator: "\n").last ?? "") else { return }
+		moved()
+		put(change.restore.utf16.count, change.insert)
+		last = change
 	}
 
 	/// Removes the word before the cursor.

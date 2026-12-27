@@ -53,6 +53,8 @@ public struct Backup: Sendable {
 	/// The rows of keys, whose equal widths are a switch of their own on Android.
 	private static let rows = ["row": "Fold", "split_row": "Open"]
 	private static let even = "even,"
+	/// What stays on this phone: the picture behind the keys is not in the file.
+	private static let local = Set(["back"])
 	private static let colors = Set(["cHot", "cBack", "cKey", "cFn", "cText", "cEnter"])
 	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
@@ -71,7 +73,7 @@ public struct Backup: Sendable {
 		let saved = settings.saved
 		var file = File(format: format, booleans: [:], numbers: [:], texts: [:], layouts: [:])
 		for (name, value) in saved.foreign ?? [:] { file.put(value, name) }
-		for (id, value) in saved.values {
+		for (id, value) in saved.values where !local.contains(id) {
 			if let screen = rows[id], case .text(let row) = value {
 				let isEven = row.hasPrefix(even)
 				file.booleans["even\(screen)"] = isEven
@@ -122,7 +124,7 @@ public struct Backup: Sendable {
 		let ids = Dictionary(uniqueKeysWithValues: Backup.names.map { ($1, $0) })
 		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
 			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
-		for (name, value) in values where name != Backup.layout {
+		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
 			switch (name, value) {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)

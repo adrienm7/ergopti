@@ -116,7 +116,7 @@ final class KeyboardModelTests: XCTestCase {
 		let board = model.board
 		let center = board.keys.filter { $0.x > board.width * 0.3 && $0.x + $0.width < board.width * 0.7 && ![.space, .text, .character].contains($0.kind) }
 		XCTAssertEqual(
-			center.map(\.kind), [.undo, .left, .up, .down, .right, .wordLeft, .wordRight, .word, .deleteWord, .back, .delete])
+			center.map(\.kind), [.undo, .redo, .left, .up, .down, .right, .wordLeft, .wordRight, .word, .deleteWord, .back, .delete])
 		for (i, a) in board.keys.enumerated() {
 			for b in board.keys.dropFirst(i + 1) {
 				let isApart = a.x + a.width <= b.x + 0.01 || b.x + b.width <= a.x + 0.01 || a.y + a.height <= b.y + 0.01
@@ -222,5 +222,30 @@ final class KeyboardModelTests: XCTestCase {
 		let model = try model { $0["pad"] = .flag(false) }
 		model.start(.numbers(sign: nil))
 		XCTAssertEqual(model.page, .letters)
+	}
+
+	/// What was taken back comes again, until something else is written.
+	func testAReplacementTakenBackComesAgain() throws {
+		let model = try model()
+		for sign in "bjr★".map(String.init) { model.typist.type(sign) }
+		let written = field.before
+		_ = model.press(Key(kind: .undo), time: 0)
+		XCTAssertEqual(field.before, "bjr")
+		_ = model.press(Key(kind: .redo), time: 0)
+		XCTAssertEqual(field.before, written.trimmingCharacters(in: .whitespaces))
+		_ = model.press(Key(kind: .undo), time: 0)
+		XCTAssertEqual(field.before, "bjr", "and may be taken back again")
+		model.typist.type("s")
+		_ = model.press(Key(kind: .redo), time: 0)
+		XCTAssertEqual(field.before, "bjrs")
+	}
+
+	func testWhatIsReadAloud() {
+		XCTAssertEqual(Voice.text(selected: "un", before: "a", after: "b"), "un")
+		XCTAssertEqual(Voice.text(selected: "", before: "a ", after: "b"), "a b")
+		XCTAssertNil(Voice.text(selected: nil, before: " ", after: "\n"))
+		XCTAssertEqual(Voice.rate(0.5), 0.5)
+		XCTAssertEqual(Voice.rate(1), 1)
+		XCTAssertEqual(Voice.rate(2), 1.2, accuracy: 0.001)
 	}
 }

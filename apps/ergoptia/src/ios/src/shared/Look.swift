@@ -60,11 +60,20 @@ struct Look {
 	let glowForce: Double
 	/// Whether nothing moves by itself: the battery is low.
 	let isCalm: Bool
+	/// Whether a picture stands behind the keys, how much it is darkened, and how much of the keys hides it.
+	let hasPicture: Bool
+	let veil: CGFloat
+	let solid: CGFloat
 
 	@MainActor
 	init(_ settings: Settings, sizes: Sizes, isDark: Bool, isCalm: Bool = false) {
 		(self.sizes, self.isCalm) = (sizes, isCalm)
 		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
+		hasPicture = !settings.text("back").isEmpty
+		veil = length("veil") / 100
+		// Who asks iOS for less transparency or more contrast gets whole keys, whatever stands behind them.
+		let isWhole = !hasPicture || UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled
+		solid = isWhole ? 1 : length("solid") / 100
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		shape = settings.choice("look")
 		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
@@ -79,6 +88,9 @@ struct Look {
 		glowTurn = Double(settings.number("glowTurn"))
 		glowForce = Double(settings.number("glowForce")) / 100
 	}
+
+	/// The color of a key that lets the picture through.
+	func seen(_ tone: Tone) -> UIColor { UIColor(tone).withAlphaComponent(solid) }
 
 	/// The font of what is written on the keys.
 	func font(_ size: CGFloat) -> UIFont {
@@ -119,6 +131,8 @@ enum KeySign {
 		case .settings: return "gearshape"
 		case .layouts: return "keyboard"
 		case .undo: return "arrow.uturn.backward"
+		case .redo: return "arrow.uturn.forward"
+		case .speak: return "speaker.wave.2"
 		case .copy: return "doc.on.doc"
 		case .paste: return "doc.on.clipboard.fill"
 		case .cut: return "scissors"
@@ -165,6 +179,8 @@ enum KeySign {
 		case .settings: return "Réglages du clavier"
 		case .layouts: return "Choix de la disposition"
 		case .undo: return "Annuler"
+		case .redo: return "Rétablir"
+		case .speak: return "Lire à voix haute"
 		case .copy: return "Copier"
 		case .paste: return "Coller"
 		case .cut: return "Couper"

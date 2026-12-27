@@ -109,6 +109,10 @@ struct PreviewView: UIViewRepresentable {
 	func updateUIView(_ view: UIView, context: Context) {
 		for old in view.subviews { old.removeFromSuperview() }
 		let keys = keys(context.coordinator.target)
+		let ground = GroundView(frame: view.bounds)
+		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		ground.show(keys.look)
+		view.addSubview(ground)
 		view.backgroundColor = UIColor(keys.look.palette.back)
 		keys.frame = view.bounds
 		keys.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -116,7 +120,7 @@ struct PreviewView: UIViewRepresentable {
 	}
 
 	func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
-		guard let width = proposal.width, let keys = uiView.subviews.first as? KeyboardView else { return nil }
+		guard let width = proposal.width, let keys = uiView.subviews.last as? KeyboardView else { return nil }
 		return CGSize(width: width, height: keys.idealHeight)
 	}
 }

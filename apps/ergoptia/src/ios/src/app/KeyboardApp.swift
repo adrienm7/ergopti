@@ -43,6 +43,7 @@ final class AppModel: ObservableObject {
 			#if DEBUG
 				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
 				try Store.save(settings)
+				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
 			self.settings = settings
 			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
@@ -57,6 +58,19 @@ final class AppModel: ObservableObject {
 		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
 			guard let at = arguments.firstIndex(of: "-settings"), at + 1 < arguments.count else { return nil }
 			return try Settings(catalog, json: Data(arguments[at + 1].utf8))
+		}
+
+		/// A picture behind the keys for the tests, as large as a photo, light at one side and dark at the other.
+		private static func paintPicture() throws {
+			let size = CGSize(width: 3000, height: 2000)
+			let format = UIGraphicsImageRendererFormat()
+			format.scale = 1
+			let photo = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9) { context in
+				let colors = [UIColor.white.cgColor, UIColor.orange.cgColor, UIColor.purple.cgColor, UIColor.black.cgColor] as CFArray
+				guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: nil) else { return }
+				context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
+			}
+			try Store.save(picture: GroundView.prepared(photo))
 		}
 	#endif
 

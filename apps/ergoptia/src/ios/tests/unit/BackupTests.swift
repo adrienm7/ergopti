@@ -77,6 +77,18 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(try Layout(id: "x", json: XCTUnwrap(backup.layouts["own-a-moi"])).name, "À moi")
 	}
 
+	/// The picture is not in the file, so neither is the setting that shows it.
+	func testThePictureBehindTheKeysStaysOnThePhone() throws {
+		var settings = try usual()
+		settings["back"] = .text("image")
+		settings["veil"] = .number(40)
+		let texts = try XCTUnwrap(object(Backup.write(settings, layouts: [:]))["texts"] as? [String: String])
+		XCTAssertNil(texts["back"])
+		let read = try self.read(#"{"format":1,"texts":{"back":"image"},"booleans":{},"numbers":{"veil":40},"layouts":{}}"#).settings
+		XCTAssertEqual(read.text("back"), "")
+		XCTAssertEqual(read.number("veil"), 40)
+	}
+
 	func testABadFileIsRefusedWhole() {
 		let empty = #""booleans":{},"numbers":{},"layouts":{}"#
 		for file in [
