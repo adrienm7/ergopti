@@ -5,6 +5,33 @@ Branch `mutation/ai-linux`. Scope: `packages/services/ai/src/linux` except
 and `apps/ergoptia/src/linux/ai/ui`. Lane `linux`, configuration
 `tools/mutation/modules/ai-linux.mutation.json`.
 
+## Progress (27 December, 08:05 Paris)
+
+Branch `mutation/ai-linux-end`, from `dev` `3d92237fb0`. The sections below are those of the
+first session; this one is the present state. Scores from the tool, provisional: a claim of
+equivalence counts only after a second reader has tried to break it.
+
+| File                                                                                                                                                                                   | State                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `menu/agent`, `menu/config_guard`, `vision_parameter_prompt`, `enable_refusal`, `prompt_editor/bridge`, `menu/agent_rows`, `display_settings`, `learning`, `scope`, `enable_admission` | 100 %                                                                       |
+| `menu/parent`, `menu/local_server_rows`, `prediction/translation`, `engine/bridge`                                                                                                     | 1 open each                                                                 |
+| `model_browser/bridge`                                                                                                                                                                 | 1063 of 1083, 20 open                                                       |
+| `agent/connectors`                                                                                                                                                                     | 693 of 728, 35 open                                                         |
+| `settings/settings`, `navigation_settings`, `trigger_settings`, `agent_settings`, `profile_settings`, `preferences`                                                                    | closed by hand probe, 40 claims in their second reading, tool run under way |
+| `menu/llm`, `menu/backend_rows`                                                                                                                                                        | tests written, being measured                                               |
+| `prediction/engine`                                                                                                                                                                    | tests under way, being measured                                             |
+| `api/api_remote`, `api/api_ollama`, `prediction/vision_request`                                                                                                                        | tests under way, never measured in full                                     |
+| `api/context`, `api/backend_brands`, `error_log`, `display_budget`                                                                                                                     | 100 % in the first session, to confirm                                      |
+
+Bugs fixed: a key a provider repeats in its refusal reached the log and the messages, on the
+three systems (63ffbb4ca3, 3d2283cc1c, 9b44035f9b); a shortcut or a typed trigger waited for the
+interval meant for typing (e6848e69b7); a list of excluded apps this build cannot read was
+replaced (5a25b84409); a reply that comes twice was delivered twice (a02a2915c1).
+
+Measuring: every test runs through the runner's manifests, so registering one test makes the
+coverage of the 1,412 others stale; take the manifests out of `LuaLane.stateOf` in a preload, and
+load `nearest-killers.cjs` (branch `coordination`) before the tool.
+
 ## State
 
 - 12 of 36 files at 100 % on a tool run; 9 never measured.
