@@ -15,7 +15,8 @@
  *    gets a process of its own, where nothing an earlier one left can hide it.
  * 3. A test counts only when it passes without any mutant, in the same company
  *    and on this host, so neither a test Wine cannot pass nor one that needs
- *    an earlier test ever kills a mutant.
+ *    an earlier test ever kills a mutant. The report names the files of those
+ *    that fail without one.
  * 4. A mutant that does not compile is discarded; one that raises while the
  *    script loads is killed. A process that ends early without a failed test is
  *    replayed once: Wine itself sometimes ends one.
@@ -301,12 +302,14 @@ class AhkLane {
 			console.log(
 				`  windows: ${file}: « ${test} » fails without any mutant and judges nothing: ${reason}`
 			);
+			this.coverage.noteRed(file, test);
 		}
 		failing.forEach((test) => this.told.add(test));
 	}
 
 	dispose() {
 		this.batches.fitness.summary().forEach((line) => console.log(line));
+		this.coverage.red.lines().forEach((line) => console.log(line));
 		this.session.dispose();
 	}
 }
