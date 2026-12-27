@@ -1063,6 +1063,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/layers/test_nav_layer_save_refusals.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_table.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_one_shot_shift.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_state_interrupted.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_sticky_modifier_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
@@ -2803,6 +2804,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save_refusals.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_one_shot_shift.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_state_interrupted.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_sticky_modifier_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
