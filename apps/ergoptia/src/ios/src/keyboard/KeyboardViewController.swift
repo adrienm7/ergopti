@@ -412,19 +412,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return true
 	}
 
-	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
-		var isWritten = false
-		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
-		changed()
-		if !isWritten { bar.say("Aucun mot reconnu") }
-	}
-
-	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
-		guard model.holdShift() else { return false }
-		changed()
-		return true
-	}
-
 	/// A button of the bar does what its key would.
 	private func press(_ kind: KeyKind) {
 		let key = Key(kind: kind)

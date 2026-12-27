@@ -118,8 +118,6 @@ enum Store {
 
 	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 
-	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
-
 	static func boards() throws -> [String: [Board.Column]] {
 		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
 			try $0.map(Board.Column.init)
