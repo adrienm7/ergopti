@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:39 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:40 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -54,7 +54,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
-- Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
 - At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 - `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
@@ -62,9 +61,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **« Purger » is complete on GitHub on both systems**: `metrics-macos-end` `b7b84cb351`, `metrics-windows-end` `324122e6c5`, hooks green, the trials for a real Mac and Windows listed in the pages of the lots. Based on `ff096b65e4`; the new dev is merged with the next tests. macOS measure: 10 files of 67 judged. Windows measure waits for `ahk-runner.cjs`.
 - `actions-workflows-windows` pushed `286dcdae86`: 93 to 100 % by file, five bugs fixed; sent back to finish its survivors and equivalents.
 - **SERIOUS, Windows only, being fixed by `hotstrings-windows`:** a personal hotstring or description of about 3,000 characters makes PCRE raise and every personal hotstring is lost. Its lot's files are fixed; it now also repairs `core/text/engine/toml/` (`loader.ahk`, `inline_tables.ahk`, `helpers.ahk`): `core-windows` must start after that commit. 22 of 192 equivalents refuted by the second reading.
-- `gestures-macos` pushed `9fee7f37a5`: **100 %** on its 19 files (6,267 mutants, 6,003 killed, 264 equivalents reviewed). It merges dev and removes its page; the SHA after that one goes to dev.
 - `swift` (`mutation/swift-end`, never to dev): tests of the second pass pushed, one more bug fixed (`ManagedOllamaConnection.line`, a read that cuts CR/LF); complete measure started at about 03:45, about five hours.
-- First batch, second try at 04:01 on `a8492b5ee3` (local branch `batch-1b` of the coordinator). First try: Windows, macOS, Linux green; two incomplete records only, now redone. `fd0d7bcb06` is no longer needed: dev repaired the « Rename drill » itself.
 - `hotstrings-windows`: engine fix `28ab32d8ab` (local, pushed after the running push): texts up to 200,000 characters load, and a **second bug**, one damaged line (forbidden escape, duplicate key) lost every hotstring; that line alone is now left aside and the file keeps its bytes. It goes on with the same pattern in `ai/engine`, `menu/engine/helpers.ahk`, `toml/config_loader.ahk`, `layout_manager/editor_window.ahk`; `keyboard-windows` checks `layers/loader.ahk`; `hotstrings-macos` checks what macOS and Linux do with a damaged line (the shared decoder refuses the whole file).
 - `tools-build-node` pushed `0e5cbd4ef6`, head `465505dcfb` being pushed: every file done, 110 equivalents read by another agent, bugs fixed in two generators and two importers; final measure to run.
 - `tools-build-python-a` pushed `6253845f92`, `d2006faf9f` being pushed: 96 to 99.7 % by file, except `remap_runtime_build` (89 %, signing lines not judged); equivalents to refute and to list. For the maintainer: `--export-owned` and `--source-controls` of `remap_runtime_build` always refuse, files they need were never committed.
@@ -84,6 +81,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
 - `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
+- **First batch**: `tools-build-python-b` + `web-imports-palette`, every gate green on `a8492b5ee3` at 04:45; put on `3d92237fb0` and checked again, then pushed to dev. The orchestrator waits for it.
+- **`gestures-macos` finished**: `301c4f67b6`, 100 % (6,267 mutants), page removed, hook passed. To bring to dev in the second batch. Its container now does `updater-lua` (`mutation/updater-lua-end`).
 
 ## Branches
 
@@ -101,7 +100,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-wip` | 27/12 04:04 | 57 | `1b6ab9bc44` | test(gestures): list the settings and boot equivalents and update the lot page |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
+| `mutation/hotstrings-windows-end` | 27/12 03:59 | 253 | `28ab32d8ab` | fix(hotstrings): load the other hotstrings beside a long or damaged line |
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 02:52 | 102 | `fcda6f72af` | refactor(keyboard): count the retiring leases with the shared helper |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
