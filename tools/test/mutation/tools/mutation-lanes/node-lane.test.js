@@ -291,3 +291,60 @@ test('the time a check may take grows with its own, never below the floor', asyn
 		made.dispose();
 	}
 });
+
+const EVALUATE = `const vm = require('node:vm');
+const file = require('node:path').resolve('sample/sum.cjs');
+const box = { module: {} };
+vm.runInNewContext(require('node:fs').readFileSync(file, 'utf8'), box, { filename: file });
+`;
+const TEXT = `const text = require('node:fs').readFileSync('sample/sum.cjs', 'utf8');
+`;
+const UNTOUCHED = 'if (!text.includes("a + b")) process.exit(1);\n';
+const LOAD = "require('./sample/sum.cjs')(1, 2);\n";
+
+test('the disk keeps its text where the hook can serve the mutant', async () => {
+	const { verdict, said } = await judge({ 'reads.cjs': `${LOAD}${TEXT}${UNTOUCHED}` });
+	assert.deepEqual(verdict, { state: 'survived', tests: ['reads.cjs'] });
+	assert.deepEqual(said, []);
+});
+
+test('a script only evaluated gets the mutant on disk, and that kill counts', async () => {
+	const check = `${EVALUATE}if (box.module.exports(1, 2) !== 3) process.exit(1);\n`;
+	const { verdict, said } = await judge({ 'evaluates.cjs': `// sum.cjs\n${check}` }, [
+		'evaluates.cjs'
+	]);
+	assert.deepEqual(verdict, { state: 'killed', tests: ['evaluates.cjs'] });
+	assert.deepEqual(said, []);
+});
+
+test('a kill seen by running the script is not one of the disk alone', async () => {
+	const check = `${GOOD}${EVALUATE}`;
+	const { verdict, said } = await judge({ 'both.cjs': check });
+	assert.deepEqual(verdict, { state: 'killed', tests: ['both.cjs'] });
+	assert.deepEqual(said, []);
+});
+
+test('a check failing only once the disk holds the mutant is told apart', async () => {
+	const check = `${LOAD}${EVALUATE}${TEXT}${UNTOUCHED}`;
+	const { verdict, said } = await judge({ 'mixed.cjs': check });
+	assert.deepEqual(verdict, { state: 'killed', tests: ['mixed.cjs'], diskOnly: true });
+	assert.deepEqual(said, ['  killed on disk only: sample/sum.cjs:2: mixed.cjs']);
+});
+
+test('what the first run of a mixed check left does not reach the second', async () => {
+	const once = `const fs = require('node:fs');
+if (fs.existsSync('left')) process.exit(1);
+fs.writeFileSync('left', '');
+${LOAD}${EVALUATE}`;
+	const { verdict } = await judge({ 'once.cjs': once });
+	assert.deepEqual(verdict, { state: 'survived', tests: ['once.cjs'] });
+});
+
+test('one check never measures what an earlier one executed', async () => {
+	const made = await laneOf({ 'a.cjs': GOOD, 'b.cjs': '// sum.cjs\n' });
+	try {
+		assert.deepEqual(made.lane.select([SCRIPT], mutantOf()), ['a.cjs']);
+	} finally {
+		made.dispose();
+	}
+});
