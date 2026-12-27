@@ -1,0 +1,1804 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "phone-layouts",
+			"category": "typing",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "layout-emulation"
+				},
+				"macos": {
+					"see": "layout-emulation"
+				},
+				"linux": {
+					"see": "layout-emulation"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"picture": "azerty",
+			"text": {
+				"en": {
+					"name": "Hundreds of layouts",
+					"summary": "The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.",
+					"details": "The library also has a search. A layout of your own opens from a file, and any single key can be changed.",
+					"example": "Choose BÉPO in the settings: the letters move at once.",
+					"keywords": ["layout", "azerty", "bepo", "qwerty", "dvorak"]
+				},
+				"fr": {
+					"name": "Des centaines de dispositions",
+					"summary": "Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.",
+					"details": "La bibliothèque a aussi une recherche. Une disposition personnelle s’ouvre depuis un fichier, et chaque touche peut être changée.",
+					"example": "Choisir BÉPO dans les réglages : les lettres changent aussitôt de place.",
+					"keywords": ["disposition", "azerty", "bépo", "qwerty", "dvorak"]
+				}
+			}
+		},
+		{
+			"id": "phone-hotstrings",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["undo", "tipInput"]
+			},
+			"systems": {
+				"windows": {
+					"see": "text-expansion"
+				},
+				"macos": {
+					"see": "text-expansion"
+				},
+				"linux": {
+					"see": "text-expansion"
+				}
+			},
+			"picture": "star",
+			"text": {
+				"en": {
+					"name": "Abbreviations on the phone",
+					"summary": "A few letters and the ★ key write the whole word, and the bar shows it first.",
+					"details": "Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed.",
+					"example": "bjr★ writes “bonjour”.",
+					"keywords": ["hotstring", "abbreviation", "text expansion", "snippet", "shortcut"]
+				},
+				"fr": {
+					"name": "Abréviations sur le téléphone",
+					"summary": "Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.",
+					"details": "Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé.",
+					"example": "bjr★ écrit « bonjour ».",
+					"keywords": ["abréviation", "raccourci de texte", "hotstring", "remplacement", "modèle"]
+				}
+			}
+		},
+		{
+			"id": "write-qu",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.33.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "ergopti-shortcuts"
+				},
+				"macos": {
+					"see": "ergopti-shortcuts"
+				},
+				"linux": {
+					"see": "ergopti-shortcuts"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "“qu” from one key",
+					"summary": "A q alone writes “qu” before a vowel, on every layout.",
+					"details": "It is on from the start, and it can be turned off.",
+					"example": "qe becomes “que”.",
+					"keywords": ["qu", "french", "faster"]
+				},
+				"fr": {
+					"name": "« qu » en une touche",
+					"summary": "Un q seul écrit « qu » devant une voyelle, dans toutes les dispositions.",
+					"details": "C’est actif dès le départ, et cela peut être coupé.",
+					"example": "qe devient « que ».",
+					"keywords": ["qu", "français", "rapide"]
+				}
+			}
+		},
+		{
+			"id": "phone-sums",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.43.0"
+			},
+			"covers": {
+				"phone": ["sums"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				}
+			},
+			"picture": "sum",
+			"text": {
+				"en": {
+					"name": "The result of a sum",
+					"summary": "After an equals sign, the bar offers the result.",
+					"details": "It works out what is written before the sign, on the phone.",
+					"example": "12,5 × 4 = offers 50.",
+					"keywords": ["sum", "calculator", "math"]
+				},
+				"fr": {
+					"name": "Le résultat d’un calcul",
+					"summary": "Après le signe égal, la barre propose le résultat.",
+					"details": "Le calcul écrit avant le signe est fait sur le téléphone.",
+					"example": "12,5 × 4 = propose 50.",
+					"keywords": ["calcul", "calculatrice", "somme"]
+				}
+			}
+		},
+		{
+			"id": "change-case",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.43.0"
+			},
+			"covers": {
+				"phone": ["shiftCase", "selected"]
+			},
+			"systems": {
+				"windows": {
+					"see": "text-actions"
+				},
+				"macos": {
+					"see": "text-actions"
+				},
+				"linux": {
+					"see": "text-actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Capitals changed at once",
+					"summary": "Holding Shift in a word turns it to small letters, one capital or all capitals.",
+					"details": "On selected text, one tap is enough. The bar can also put the selection between quotation marks, remove its accents or its spaces, or make a hotstring of it.",
+					"example": "Hold Shift in “paris”: it becomes “Paris”, then “PARIS”.",
+					"keywords": ["uppercase", "capitals", "case", "selection"]
+				},
+				"fr": {
+					"name": "Des majuscules changées d’un coup",
+					"summary": "Un appui long sur Maj dans un mot le passe en minuscules, avec une initiale ou en capitales.",
+					"details": "Sur un texte sélectionné, un simple appui suffit. La barre peut aussi mettre la sélection entre guillemets, retirer ses accents ou ses espaces, ou en faire une abréviation.",
+					"example": "Un appui long sur Maj dans « paris » donne « Paris », puis « PARIS ».",
+					"keywords": ["majuscule", "capitales", "casse", "sélection"]
+				}
+			}
+		},
+		{
+			"id": "automatic-capitals",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["caps"],
+			"covers": {
+				"phone": ["caps", "point"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Capitals and periods",
+					"summary": "Sentences start with a capital, and two spaces write a period.",
+					"details": "Each of the two has its own switch.",
+					"example": "Two taps on Space after “bonjour” write “bonjour. ”.",
+					"keywords": ["capital", "period", "double space"]
+				},
+				"fr": {
+					"name": "Majuscules et points",
+					"summary": "Les phrases commencent par une majuscule, et deux espaces écrivent un point.",
+					"details": "Chacun des deux a son propre réglage.",
+					"example": "Deux appuis sur Espace après « bonjour » écrivent « bonjour. ».",
+					"keywords": ["majuscule", "point", "double espace"]
+				}
+			}
+		},
+		{
+			"id": "phone-correction",
+			"category": "correcting",
+			"importance": 1,
+			"since": {
+				"android": "0.14.0"
+			},
+			"switch": ["correct"],
+			"covers": {
+				"phone": ["correct", "wordsBold", "slot:languages"],
+				"ios": ["word_fr", "word_en"]
+			},
+			"systems": {
+				"windows": {
+					"see": "offline-dictionary"
+				},
+				"macos": {
+					"see": "offline-dictionary"
+				},
+				"linux": {
+					"see": "offline-dictionary"
+				},
+				"android": {
+					"note": {
+						"en": "In {n:word_languages} languages.",
+						"fr": "En {n:word_languages} langues."
+					}
+				},
+				"ios": {
+					"note": {
+						"en": "French and English only.",
+						"fr": "En français et en anglais seulement."
+					}
+				}
+			},
+			"picture": "accents",
+			"text": {
+				"en": {
+					"name": "Correction as you type",
+					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
+					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
+					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
+				},
+				"fr": {
+					"name": "Correction pendant la frappe",
+					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
+					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
+				}
+			}
+		},
+		{
+			"id": "glued-words",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"picture": "glued",
+			"text": {
+				"en": {
+					"name": "Words glued or cut",
+					"summary": "Two common words typed without their space are separated, and a word cut in two is joined.",
+					"example": "“jesuis” becomes “je suis”, and “bon jour” becomes “bonjour”.",
+					"keywords": ["missing space", "correction"]
+				},
+				"fr": {
+					"name": "Les mots collés ou coupés",
+					"summary": "Deux mots courants tapés sans leur espace sont séparés, et un mot coupé en deux est recollé.",
+					"example": "« jesuis » devient « je suis », et « bon jour » devient « bonjour ».",
+					"keywords": ["espace oubliée", "correction"]
+				}
+			}
+		},
+		{
+			"id": "sentence-end",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.45.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "The end of the sentence",
+					"summary": "A period, a comma or another sign also helps to correct the word before it.",
+					"example": "“j’ai manger.” becomes “j’ai mangé.”",
+					"keywords": ["punctuation", "grammar", "french"]
+				},
+				"fr": {
+					"name": "La fin de la phrase",
+					"summary": "Un point, une virgule ou un autre signe aide aussi à corriger le mot d’avant.",
+					"example": "« j’ai manger. » devient « j’ai mangé. »",
+					"keywords": ["ponctuation", "grammaire", "français"]
+				}
+			}
+		},
+		{
+			"id": "earlier-words",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.42.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "The words before",
+					"summary": "The next word can correct the one before it.",
+					"details": "What was unclear when it was typed is settled by what follows.",
+					"example": "“il faut ls prendre” becomes “il faut les prendre”.",
+					"keywords": ["context", "correction"]
+				},
+				"fr": {
+					"name": "Les mots d’avant",
+					"summary": "Le mot suivant peut corriger celui d’avant.",
+					"details": "Ce qui n’était pas clair au moment de la frappe le devient avec la suite.",
+					"example": "« il faut ls prendre » devient « il faut les prendre ».",
+					"keywords": ["contexte", "correction"]
+				}
+			}
+		},
+		{
+			"id": "sound-alike-words",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.45.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Words that sound alike",
+					"summary": "In French, the words around tell apart those that sound the same.",
+					"details": "A word written as it is heard is found too.",
+					"example": "“elles on dit” becomes “elles ont dit”.",
+					"keywords": ["homophones", "french", "grammar"]
+				},
+				"fr": {
+					"name": "Les mots qui sonnent pareil",
+					"summary": "Les mots voisins distinguent ceux qui se prononcent de la même façon.",
+					"details": "Un mot écrit comme il s’entend est retrouvé aussi.",
+					"example": "« elles on dit » devient « elles ont dit ».",
+					"keywords": ["homophones", "français", "grammaire"]
+				}
+			}
+		},
+		{
+			"id": "word-suggestions",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["tips", "tipsFill", "tipSpace", "tipKey", "tipPlace", "tipAsKeys", "tipRound"]
+			},
+			"systems": {
+				"windows": {
+					"see": "offline-dictionary"
+				},
+				"macos": {
+					"see": "offline-dictionary"
+				},
+				"linux": {
+					"see": "offline-dictionary"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Suggested words",
+					"summary": "The bar offers the end of the word, then the next one.",
+					"details": "Their number, their place and their look can be chosen. The key that writes a suggestion is drawn beside it.",
+					"example": "“probl” offers “problème”.",
+					"keywords": ["suggestions", "prediction", "next word"]
+				},
+				"fr": {
+					"name": "Mots proposés",
+					"summary": "La barre propose la fin du mot, puis le mot suivant.",
+					"details": "Leur nombre, leur place et leur aspect se choisissent. La touche qui écrit une proposition est dessinée à côté.",
+					"example": "« probl » propose « problème ».",
+					"keywords": ["suggestions", "prédiction", "mot suivant"]
+				}
+			}
+		},
+		{
+			"id": "learned-words",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["learn"],
+			"covers": {
+				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Words it learns",
+					"summary": "A word typed several times is offered from then on.",
+					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten.",
+					"example": "After typing a street name twice, its first letters are enough.",
+					"keywords": ["learn", "vocabulary", "personal"]
+				},
+				"fr": {
+					"name": "Des mots appris",
+					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
+					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié.",
+					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
+					"keywords": ["apprentissage", "vocabulaire", "personnel"]
+				}
+			}
+		},
+		{
+			"id": "swipe-typing",
+			"category": "typing",
+			"importance": 1,
+			"since": {
+				"android": "0.44.0"
+			},
+			"switch": ["glideWords"],
+			"covers": {
+				"phone": ["glideWords"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"picture": "drawn",
+			"text": {
+				"en": {
+					"name": "A word drawn with one finger",
+					"summary": "One finger slides from letter to letter without lifting, and the word is written.",
+					"details": "Spaces are added by themselves. The bar offers what else it could be, and Backspace right after takes the word back whole. The line of the finger is only used to find the word: it is never kept nor sent.",
+					"example": "Slide over b, o, n, j, o, u, r: “bonjour” is written.",
+					"keywords": ["swipe", "glide typing", "gesture typing"]
+				},
+				"fr": {
+					"name": "Un mot tracé d’un doigt",
+					"summary": "Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.",
+					"details": "Les espaces s’ajoutent d’elles-mêmes. La barre propose les autres mots possibles, et Retour arrière juste après retire le mot en entier. Le tracé du doigt sert seulement à trouver le mot : il n’est jamais gardé ni envoyé.",
+					"example": "Un doigt qui passe sur b, o, n, j, o, u, r écrit « bonjour ».",
+					"keywords": ["glisser", "tracer", "saisie gestuelle"]
+				}
+			}
+		},
+		{
+			"id": "known-names",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.43.0"
+			},
+			"switch": ["slot:contacts"],
+			"covers": {
+				"phone": ["slot:contacts", "nameApps"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Names it knows",
+					"summary": "The names of your contacts and apps can be offered as you type.",
+					"details": "They are then never corrected. Both are off until they are turned on, stay in memory, and are written nowhere.",
+					"keywords": ["contacts", "names", "apps"]
+				},
+				"fr": {
+					"name": "Les noms connus",
+					"summary": "Les noms des contacts et des applications peuvent être proposés pendant la frappe.",
+					"details": "Ils ne sont alors jamais corrigés. Les deux sont coupés au départ, restent en mémoire, et ne sont écrits nulle part.",
+					"keywords": ["contacts", "noms", "applications"]
+				}
+			}
+		},
+		{
+			"id": "email-addresses",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["mail"],
+			"covers": {
+				"phone": ["mail", "mailLearn", "slot:addresses"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "E-mail addresses",
+					"summary": "An address is typed without a capital or a stray space, and offered again later.",
+					"details": "The addresses already typed stay in the app, and the list can be turned off.",
+					"keywords": ["email", "address", "form"]
+				},
+				"fr": {
+					"name": "Adresses e-mail",
+					"summary": "Une adresse s’écrit sans majuscule ni espace en trop, puis est proposée de nouveau.",
+					"details": "Les adresses déjà tapées restent dans l’application, et leur liste peut être coupée.",
+					"keywords": ["e-mail", "courriel", "adresse"]
+				}
+			}
+		},
+		{
+			"id": "android-spell-checker",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"android": "0.43.0"
+			},
+			"switch": ["speller"],
+			"covers": {
+				"phone": ["speller", "slot:speller"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"ios": {
+					"reason": "ios_spell_checker"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A spell checker for the other apps",
+					"summary": "It underlines mistakes in your other apps, even with another keyboard.",
+					"details": "Android asks for it to be chosen once in its own settings. It judges the texts on the phone and keeps none.",
+					"keywords": ["spell checker", "underline", "mistakes"]
+				},
+				"fr": {
+					"name": "Un correcteur pour les autres applications",
+					"summary": "Il souligne les fautes dans les autres applications, même avec un autre clavier.",
+					"details": "Android demande de le choisir une fois dans ses propres réglages. Il juge les textes sur le téléphone et n’en garde aucun.",
+					"keywords": ["correcteur", "souligner", "fautes"]
+				}
+			}
+		},
+		{
+			"id": "emojis",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["emojiTips", "emojiStays"]
+			},
+			"systems": {
+				"windows": {
+					"see": "system-actions"
+				},
+				"macos": {
+					"see": "system-actions"
+				},
+				"linux": {
+					"see": "system-actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Emojis with their search",
+					"summary": "Every emoji is there, found by a word and ranked by use.",
+					"details": "The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.",
+					"example": "“chat” also offers 🐱.",
+					"keywords": ["emoji", "smiley", "search"]
+				},
+				"fr": {
+					"name": "Des emojis avec leur recherche",
+					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
+					"details": "La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.",
+					"example": "« chat » propose aussi 🐱.",
+					"keywords": ["emoji", "smiley", "recherche"]
+				}
+			}
+		},
+		{
+			"id": "clipboard-history",
+			"category": "writing",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["clipDays"],
+			"covers": {
+				"phone": ["clipDays", "clipStyle", "plainPaste", "slot:captures"],
+				"ios": ["clips"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"ios": {
+					"note": {
+						"en": "Needs full access, a setting of iOS.",
+						"fr": "Demande l’accès complet, un réglage d’iOS."
+					}
+				}
+			},
+			"picture": "list",
+			"text": {
+				"en": {
+					"name": "The texts copied before",
+					"summary": "Copied texts stay at hand, to paste them again.",
+					"details": "They are kept for a month, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. What Android marks as a password is not kept. The last screenshot can be offered too.",
+					"keywords": ["clipboard", "copy", "paste", "history"]
+				},
+				"fr": {
+					"name": "Les textes déjà copiés",
+					"summary": "Les textes copiés restent à portée, pour être collés de nouveau.",
+					"details": "Ils sont gardés un mois, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Ce qu’Android signale comme un mot de passe n’est pas gardé. La dernière capture d’écran peut être proposée aussi.",
+					"keywords": ["presse-papiers", "copier", "coller", "historique"]
+				}
+			}
+		},
+		{
+			"id": "dictation",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["slot:microphone"],
+			"covers": {
+				"phone": ["slot:microphone", "dictationLanguage"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"ios": {
+					"reason": "ios_microphone"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Dictation",
+					"summary": "The microphone key writes what is said.",
+					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet.",
+					"keywords": ["dictation", "voice", "microphone", "speech"]
+				},
+				"fr": {
+					"name": "Dictée",
+					"summary": "La touche du micro écrit ce qui est dit.",
+					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet.",
+					"keywords": ["dictée", "voix", "micro", "parole"]
+				}
+			}
+		},
+		{
+			"id": "reading-aloud",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["slot:readers", "voiceNetwork", "voiceRate"]
+			},
+			"systems": {
+				"windows": {
+					"see": "system-actions"
+				},
+				"macos": {
+					"see": "system-actions"
+				},
+				"linux": {
+					"see": "system-actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Reading aloud",
+					"summary": "A key reads the text with a voice of the phone.",
+					"details": "Its speed can be set. Voices that need the Internet are left out unless they are turned on.",
+					"keywords": ["read aloud", "voice", "speech"]
+				},
+				"fr": {
+					"name": "Lecture à voix haute",
+					"summary": "Une touche fait lire le texte par une voix du téléphone.",
+					"details": "Sa vitesse se règle. Les voix qui demandent Internet sont écartées, sauf si elles sont activées.",
+					"keywords": ["lecture", "voix", "synthèse vocale"]
+				}
+			}
+		},
+		{
+			"id": "gif-search",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.30.0"
+			},
+			"switch": ["gifs"],
+			"covers": {
+				"phone": ["gifs", "gifSafe", "slot:gifSites"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"ios": {
+					"reason": "ios_pictures"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "GIFs and memes",
+					"summary": "A search in the bar finds a GIF or a meme on the site you choose.",
+					"details": "It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.",
+					"keywords": ["gif", "meme", "search"]
+				},
+				"fr": {
+					"name": "GIF et mèmes",
+					"summary": "Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.",
+					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.",
+					"keywords": ["gif", "mème", "recherche"]
+				}
+			}
+		},
+		{
+			"id": "number-pad",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.28.1"
+			},
+			"switch": ["pad"],
+			"covers": {
+				"phone": [
+					"pad",
+					"padOrder",
+					"padShape",
+					"padSides",
+					"padLetters",
+					"padMixed",
+					"padHeight",
+					"padText",
+					"padWidth",
+					"padPlace"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A number pad",
+					"summary": "It opens by itself where only digits are expected.",
+					"details": "The order of the digits, the shape of the keys and the side columns can be chosen. The digits of a secret code can be mixed, and the code just copied is offered.",
+					"keywords": ["numbers", "digits", "pin", "keypad"]
+				},
+				"fr": {
+					"name": "Un pavé numérique",
+					"summary": "Il s’ouvre seul là où seuls des chiffres sont attendus.",
+					"details": "L’ordre des chiffres, la forme des touches et les colonnes des côtés se choisissent. Les chiffres d’un code secret peuvent être mélangés, et le code qui vient d’être copié est proposé.",
+					"keywords": ["chiffres", "nombres", "code", "pavé"]
+				}
+			}
+		},
+		{
+			"id": "keyboard-shapes",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"ios": ["shape", "digits", "zero", "last", "middle", "before", "beyond"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done"
+			},
+			"text": {
+				"en": {
+					"name": "{N:shapes} shapes",
+					"summary": "From the keyboard of a computer to letters in columns.",
+					"details": "Columns are those of keyboards such as the Corne or the Moonlander. Rows and side columns can be added or hidden.",
+					"keywords": ["ortholinear", "columns", "shape", "corne"]
+				},
+				"fr": {
+					"name": "{N:shapes} formes",
+					"summary": "Du clavier d’ordinateur aux lettres en colonnes.",
+					"details": "Les colonnes sont celles de claviers comme le Corne ou le Moonlander. Des rangées et des colonnes s’ajoutent ou se cachent.",
+					"keywords": ["orthogonal", "colonnes", "forme", "corne"]
+				}
+			}
+		},
+		{
+			"id": "bottom-row",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"ios": ["row"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done"
+			},
+			"text": {
+				"en": {
+					"name": "The bottom row",
+					"summary": "Its keys can be moved, widened and added.",
+					"details": "One of them can write a text of your own.",
+					"keywords": ["space bar", "keys", "row"]
+				},
+				"fr": {
+					"name": "La rangée du bas",
+					"summary": "Ses touches se déplacent, s’élargissent et s’ajoutent.",
+					"details": "L’une d’elles peut écrire un texte au choix.",
+					"keywords": ["barre d’espace", "touches", "rangée"]
+				}
+			}
+		},
+		{
+			"id": "split-keyboard",
+			"category": "hands",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["slot:between", "slot:betweenFlat"],
+				"ios": ["split", "split_gap", "split_row", "center"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"picture": "hands",
+			"text": {
+				"en": {
+					"name": "One half for each hand",
+					"summary": "On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.",
+					"details": "The free space holds arrows, undo and delete, or the keys you choose. One button joins the halves again, and the narrow and the wide screens keep separate settings.",
+					"keywords": ["split", "tablet", "foldable", "thumbs"]
+				},
+				"fr": {
+					"name": "Une moitié pour chaque main",
+					"summary": "Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.",
+					"details": "La place libre reçoit les flèches, l’annulation et l’effacement, ou les touches choisies. Un bouton réunit les moitiés, et l’écran étroit et l’écran large gardent des réglages séparés.",
+					"keywords": ["séparé", "tablette", "pliable", "pouces"]
+				}
+			}
+		},
+		{
+			"id": "one-hand",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.36.0"
+			},
+			"covers": {
+				"phone": ["slot:stand", "hand", "width"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"picture": "side",
+			"text": {
+				"en": {
+					"name": "One hand, or a small window",
+					"summary": "The keyboard moves to one side, or floats in a window.",
+					"details": "The window goes where you put it, and its width can be set.",
+					"keywords": ["one-handed", "floating", "window"]
+				},
+				"fr": {
+					"name": "Une main, ou une petite fenêtre",
+					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
+					"details": "La fenêtre se place où l’on veut, et sa largeur se règle.",
+					"keywords": ["une main", "flottant", "fenêtre"]
+				}
+			}
+		},
+		{
+			"id": "keyboard-size",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["height", "space", "lines", "side", "below", "slot:resetSize"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Size and margins",
+					"summary": "The height of the keys, their gaps and the margins around them can be set.",
+					"details": "One button puts the first sizes back.",
+					"keywords": ["size", "height", "margin"]
+				},
+				"fr": {
+					"name": "Taille et marges",
+					"summary": "La hauteur des touches, leurs écarts et les marges autour se règlent.",
+					"details": "Un bouton remet les tailles du départ.",
+					"keywords": ["taille", "hauteur", "marge"]
+				}
+			}
+		},
+		{
+			"id": "letters-near-thumbs",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.42.0"
+			},
+			"switch": ["barBelow"],
+			"covers": {
+				"phone": ["barBelow", "digitsBelow"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"picture": "thumbs",
+			"text": {
+				"en": {
+					"name": "Letters near the thumbs",
+					"summary": "Suggestions and digits can go below the letters, which move up toward the thumbs.",
+					"details": "The keyboard takes no more room on the screen.",
+					"keywords": ["thumbs", "reach", "large phone"]
+				},
+				"fr": {
+					"name": "Des lettres à hauteur des pouces",
+					"summary": "Les suggestions et les chiffres peuvent passer sous les lettres, qui remontent vers les pouces.",
+					"details": "Le clavier ne prend pas plus de place à l’écran.",
+					"keywords": ["pouces", "portée", "grand téléphone"]
+				}
+			}
+		},
+		{
+			"id": "screen-on-its-side",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.43.0"
+			},
+			"switch": ["sizesApart"],
+			"covers": {
+				"phone": [
+					"sizesApart",
+					"height_flat",
+					"width_flat",
+					"side_flat",
+					"below_flat",
+					"text_flat",
+					"space_flat",
+					"lines_flat",
+					"barHeight_flat",
+					"slot:resetFlat"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A phone on its side",
+					"summary": "The turned screen can have sizes of its own.",
+					"details": "Those of the upright screen stay as they are.",
+					"keywords": ["landscape", "rotate", "size"]
+				},
+				"fr": {
+					"name": "Un téléphone couché",
+					"summary": "L’écran couché peut avoir ses propres tailles.",
+					"details": "Celles de l’écran debout ne changent pas.",
+					"keywords": ["paysage", "tourner", "taille"]
+				}
+			}
+		},
+		{
+			"id": "keyboard-themes",
+			"category": "look",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": [
+					"slot:themes",
+					"slot:accents",
+					"slot:ownColors",
+					"slot:background",
+					"veil",
+					"solid",
+					"vivid",
+					"commands",
+					"enterColor"
+				],
+				"ios": ["theme", "style"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"picture": "themes",
+			"text": {
+				"en": {
+					"name": "Themes and colors",
+					"summary": "Ready themes, light or dark, change every color at once.",
+					"details": "Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone.",
+					"keywords": ["theme", "colors", "dark", "background"]
+				},
+				"fr": {
+					"name": "Thèmes et couleurs",
+					"summary": "Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.",
+					"details": "Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone.",
+					"keywords": ["thème", "couleurs", "sombre", "fond"]
+				}
+			}
+		},
+		{
+			"id": "key-look",
+			"category": "look",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": [
+					"look",
+					"round",
+					"edge",
+					"edgeWidth",
+					"font",
+					"heavy",
+					"capitals",
+					"text",
+					"bubble",
+					"bumps",
+					"cornerShift",
+					"cornerAlt",
+					"cornerBoth"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "The look of the keys",
+					"summary": "Their style, corners, border, font and letter size can be chosen.",
+					"details": "The signs of the other layers can show in the corners, and small marks can show where the index fingers rest.",
+					"keywords": ["keys", "font", "border", "size"]
+				},
+				"fr": {
+					"name": "L’aspect des touches",
+					"summary": "Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se choisissent.",
+					"details": "Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index.",
+					"keywords": ["touches", "police", "bordure", "taille"]
+				}
+			}
+		},
+		{
+			"id": "star-key",
+			"category": "look",
+			"importance": 3,
+			"since": {
+				"android": "0.27.0"
+			},
+			"covers": {
+				"phone": ["starStyle", "glowWhen", "glowTurn", "glowForce"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "The ★ key glows when it helps",
+					"summary": "It lights up when it has an abbreviation to write.",
+					"details": "The glow can be slower, softer, permanent or off.",
+					"keywords": ["star", "glow", "hint"]
+				},
+				"fr": {
+					"name": "La touche ★ luit quand elle sert",
+					"summary": "Elle s’éclaire quand elle a une abréviation à écrire.",
+					"details": "La lueur peut être plus lente, plus douce, permanente ou coupée.",
+					"keywords": ["étoile", "lueur", "aide"]
+				}
+			}
+		},
+		{
+			"id": "top-bar",
+			"category": "look",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["bar"],
+			"covers": {
+				"phone": ["bar", "barName", "barGear", "barStay", "signsBelow", "slot:tools", "barHeight"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "The top bar",
+					"summary": "Its buttons can be chosen, moved or hidden.",
+					"details": "On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.",
+					"keywords": ["toolbar", "buttons", "bar"]
+				},
+				"fr": {
+					"name": "La barre du haut",
+					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
+					"details": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.",
+					"keywords": ["barre", "boutons", "outils"]
+				}
+			}
+		},
+		{
+			"id": "touch-aim",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["reach", "hold"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Help for touches that miss",
+					"summary": "Around a likely letter, a touch slightly off still counts for it.",
+					"details": "The center of a key always stays its own. The time of a long press can be set too.",
+					"keywords": ["accuracy", "touch", "long press"]
+				},
+				"fr": {
+					"name": "Une aide pour les appuis à côté",
+					"summary": "Autour d’une lettre probable, un appui un peu à côté compte pour elle.",
+					"details": "Le centre de chaque touche reste toujours le sien. La durée de l’appui long se règle aussi.",
+					"keywords": ["précision", "appui", "appui long"]
+				}
+			}
+		},
+		{
+			"id": "learned-touches",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.37.0"
+			},
+			"switch": ["aims"],
+			"covers": {
+				"phone": ["aims", "slot:aims"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Keys that follow your fingers",
+					"summary": "After 200 touches, the area of each key moves to where the fingers land.",
+					"details": "The drawing stays still. Only an average is kept, on the phone, and it can be erased.",
+					"keywords": ["learn", "accuracy", "fingers"]
+				},
+				"fr": {
+					"name": "Des touches qui suivent les doigts",
+					"summary": "Après 200 appuis, la zone de chaque touche se décale là où les doigts se posent.",
+					"details": "Le dessin ne bouge pas. Seule une moyenne est gardée, sur le téléphone, et elle peut être effacée.",
+					"keywords": ["apprentissage", "précision", "doigts"]
+				}
+			}
+		},
+		{
+			"id": "key-slides",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["glide"],
+			"covers": {
+				"phone": ["swipe", "glide"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Slides on a key",
+					"summary": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
+					"details": "Each direction of a finger that starts on a letter can also run an action you choose.",
+					"example": "Slide left on Space: the cursor goes back.",
+					"keywords": ["cursor", "slide", "space bar"]
+				},
+				"fr": {
+					"name": "Glisser sur une touche",
+					"summary": "Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.",
+					"details": "Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
+					"example": "Glisser vers la gauche sur Espace : le curseur recule.",
+					"keywords": ["curseur", "glisser", "espace"]
+				}
+			}
+		},
+		{
+			"id": "phone-gestures",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "touchpad-gestures"
+				},
+				"macos": {
+					"see": "touchpad-gestures"
+				},
+				"linux": {
+					"see": "touchpad-gestures"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Gestures of two or three fingers",
+					"summary": "Two or three fingers together can copy, paste, undo or do what you choose.",
+					"details": "Each gesture has a list of actions.",
+					"keywords": ["gesture", "copy", "paste", "undo"]
+				},
+				"fr": {
+					"name": "Des gestes à deux ou trois doigts",
+					"summary": "Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix.",
+					"details": "Chaque geste a une liste d’actions.",
+					"keywords": ["geste", "copier", "coller", "annuler"]
+				}
+			}
+		},
+		{
+			"id": "layer-while-held",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["momentary"],
+			"covers": {
+				"phone": ["momentary"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A layer while the key is held",
+					"summary": "Shift or AltGr can last only as long as a finger holds it.",
+					"details": "Otherwise one tap is for the next key, and two quick taps keep the layer.",
+					"keywords": ["shift", "altgr", "layer"]
+				},
+				"fr": {
+					"name": "Une couche tant que la touche est maintenue",
+					"summary": "Maj ou AltGr peut durer seulement le temps de l’appui.",
+					"details": "Sinon, un appui vaut pour la touche suivante, et deux appuis rapides gardent la couche.",
+					"keywords": ["maj", "altgr", "couche"]
+				}
+			}
+		},
+		{
+			"id": "key-feedback",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"covers": {
+				"phone": ["vibrate", "sound"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Vibration and sound",
+					"summary": "Each key can vibrate, click, both or neither.",
+					"details": "The two switches are separate.",
+					"keywords": ["vibration", "haptic", "sound"]
+				},
+				"fr": {
+					"name": "Vibration et son",
+					"summary": "Chaque touche peut vibrer, faire un son, les deux ou aucun.",
+					"details": "Les deux réglages sont séparés.",
+					"keywords": ["vibration", "son", "retour"]
+				}
+			}
+		},
+		{
+			"id": "computer-keys",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.37.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_computer_keys"
+				}
+			},
+			"picture": "computer",
+			"text": {
+				"en": {
+					"name": "The keys of a computer",
+					"summary": "A row can hold Esc, Tab, Ctrl, Alt and the arrows, for a terminal.",
+					"details": "It is off until it is turned on.",
+					"example": "Ctrl, then C, stops a command.",
+					"keywords": ["terminal", "ctrl", "esc", "tab", "arrows"]
+				},
+				"fr": {
+					"name": "Les touches d’un ordinateur",
+					"summary": "Une rangée peut réunir Échap, Tab, Ctrl, Alt et les flèches, pour un terminal.",
+					"details": "Elle est coupée au départ.",
+					"example": "Ctrl, puis C, arrête une commande.",
+					"keywords": ["terminal", "ctrl", "échap", "tab", "flèches"]
+				}
+			}
+		},
+		{
+			"id": "real-keyboard",
+			"category": "hands",
+			"importance": 1,
+			"since": {
+				"android": "0.16.0"
+			},
+			"switch": ["physical"],
+			"covers": {
+				"phone": ["physical", "physicalBar", "physicalPick"]
+			},
+			"systems": {
+				"windows": {
+					"see": "layout-emulation"
+				},
+				"macos": {
+					"see": "layout-emulation"
+				},
+				"linux": {
+					"see": "layout-emulation"
+				},
+				"ios": {
+					"reason": "ios_real_keyboard"
+				}
+			},
+			"picture": "physical",
+			"text": {
+				"en": {
+					"name": "A real keyboard too",
+					"summary": "A Bluetooth or USB keyboard types with the same layout.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one.",
+					"keywords": ["bluetooth", "usb", "physical keyboard"]
+				},
+				"fr": {
+					"name": "Un vrai clavier aussi",
+					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune.",
+					"keywords": ["bluetooth", "usb", "clavier physique"]
+				}
+			}
+		},
+		{
+			"id": "low-battery",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.43.0"
+			},
+			"switch": ["lowBattery"],
+			"covers": {
+				"phone": ["lowBattery"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A low battery",
+					"summary": "The keyboard can then do less, to spare the battery.",
+					"details": "No glow, no moving background, no guessed word. Corrections and abbreviations stay.",
+					"keywords": ["battery", "power saving"]
+				},
+				"fr": {
+					"name": "Une batterie faible",
+					"summary": "Le clavier peut alors s’alléger, pour ménager la batterie.",
+					"details": "Ni lueur, ni fond animé, ni mot deviné. Les corrections et les abréviations restent.",
+					"keywords": ["batterie", "économie"]
+				}
+			}
+		},
+		{
+			"id": "password-offers",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.33.0"
+			},
+			"covers": {
+				"phone": ["slot:autofill"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_fills"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Codes and passwords in the bar",
+					"summary": "What the password manager of the phone offers shows in the bar.",
+					"details": "The keyboard only shows it: it does not read it.",
+					"keywords": ["password manager", "autofill", "code"]
+				},
+				"fr": {
+					"name": "Codes et mots de passe dans la barre",
+					"summary": "Ce que propose le gestionnaire de mots de passe du téléphone s’affiche dans la barre.",
+					"details": "Le clavier le montre seulement : il ne le lit pas.",
+					"keywords": ["mot de passe", "remplissage", "code"]
+				}
+			}
+		},
+		{
+			"id": "phone-screen-reader",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.16.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "readable-windows"
+				},
+				"macos": {
+					"see": "readable-windows"
+				},
+				"linux": {
+					"see": "readable-windows"
+				},
+				"android": "done",
+				"ios": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Screen readers",
+					"summary": "Every key has a name that a screen reader says.",
+					"details": "This holds for the letters, the signs and the buttons of the bar.",
+					"keywords": ["accessibility", "talkback", "voiceover"]
+				},
+				"fr": {
+					"name": "Lecteurs d’écran",
+					"summary": "Chaque touche a un nom qu’un lecteur d’écran prononce.",
+					"details": "Cela vaut pour les lettres, les signes et les boutons de la barre.",
+					"keywords": ["accessibilité", "talkback", "voiceover"]
+				}
+			}
+		},
+		{
+			"id": "phone-backup",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.16.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "own-windows"
+				},
+				"macos": {
+					"see": "own-windows"
+				},
+				"linux": {
+					"see": "own-windows"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A copy of the settings",
+					"summary": "The settings leave as a file, and come back on another phone.",
+					"details": "The copied texts, the e-mail addresses and the background picture are not in it.",
+					"keywords": ["backup", "export", "import"]
+				},
+				"fr": {
+					"name": "Une copie des réglages",
+					"summary": "Les réglages sortent dans un fichier, et reviennent sur un autre téléphone.",
+					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas.",
+					"keywords": ["sauvegarde", "export", "import"]
+				}
+			}
+		}
+	]
+}

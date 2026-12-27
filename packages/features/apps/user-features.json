@@ -1,0 +1,71 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "app-cloner",
+			"category": "tools",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "A second copy of an app",
+					"summary": "An application gets a twin, with its own name, icon and profile.",
+					"details": "Two accounts can then be open at once, where the application allows it.",
+					"keywords": ["clone", "duplicate", "two accounts"]
+				},
+				"fr": {
+					"name": "Une seconde copie d’une application",
+					"summary": "Une application reçoit un double, avec son nom, son icône et son profil.",
+					"details": "Deux comptes peuvent alors être ouverts à la fois, si l’application le permet.",
+					"keywords": ["cloner", "dupliquer", "deux comptes"]
+				}
+			}
+		},
+		{
+			"id": "file-encryption",
+			"category": "tools",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Encrypt a file",
+					"summary": "A small tool locks a file with a password, and opens it again.",
+					"details": "A file locked on one system opens on the two others.",
+					"keywords": ["encrypt", "password", "file"]
+				},
+				"fr": {
+					"name": "Chiffrer un fichier",
+					"summary": "Un petit outil verrouille un fichier avec un mot de passe, et le rouvre.",
+					"details": "Un fichier verrouillé sur un système s’ouvre sur les deux autres.",
+					"keywords": ["chiffrer", "mot de passe", "fichier"]
+				}
+			}
+		}
+	]
+}

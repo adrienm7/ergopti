@@ -1,0 +1,190 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "pause-everything",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["shortcuts.script_control.chords_enabled"],
+			"covers": {
+				"settings": ["shortcuts.script_control.chords_enabled"],
+				"repeats": ["shortcuts.script_control.script_*"],
+				"actions": ["script"]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "Pause it with one shortcut",
+					"summary": "One shortcut stops everything, so that somebody else can use the keyboard.",
+					"details": "The same shortcut brings it back. Others reload or quit the app.",
+					"example": "AltGr + Enter pauses, then resumes.",
+					"keywords": ["pause", "suspend", "shortcut"]
+				},
+				"fr": {
+					"name": "Une pause en un raccourci",
+					"summary": "Un raccourci arrête tout, pour prêter son clavier.",
+					"details": "Le même raccourci relance l’application. D’autres la rechargent ou la quittent.",
+					"example": "AltGr + Entrée met en pause, puis reprend.",
+					"keywords": ["pause", "suspendre", "raccourci"]
+				}
+			}
+		},
+		{
+			"id": "own-windows",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"actions": ["ui", "files", "debug"]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "Its windows from any key",
+					"summary": "Each window and file of the app opens from a key or a gesture.",
+					"details": "The settings are plain text files: copying their folder is enough to have them on another computer.",
+					"keywords": ["settings", "files", "windows"]
+				},
+				"fr": {
+					"name": "Ses fenêtres depuis n’importe quelle touche",
+					"summary": "Chaque fenêtre et chaque fichier de l’application s’ouvre avec une touche ou un geste.",
+					"details": "Les réglages sont de simples fichiers texte : copier leur dossier suffit pour les retrouver sur un autre ordinateur.",
+					"keywords": ["réglages", "fichiers", "fenêtres"]
+				}
+			}
+		},
+		{
+			"id": "readable-windows",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"covers": {
+				"settings": ["script.reading_font", "script.reading_spacing"]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "Windows easier to read",
+					"summary": "The font and the text spacing of its windows can be chosen.",
+					"details": "They work with the keyboard alone and with a screen reader.",
+					"keywords": ["accessibility", "dyslexia", "font", "screen reader"]
+				},
+				"fr": {
+					"name": "Des fenêtres plus faciles à lire",
+					"summary": "La police et l’espacement du texte de ses fenêtres se choisissent.",
+					"details": "Elles s’utilisent au clavier seul et avec un lecteur d’écran.",
+					"keywords": ["accessibilité", "dyslexie", "police", "lecteur d’écran"]
+				}
+			}
+		},
+		{
+			"id": "app-behavior",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"script.confirm_quit",
+					"script.dock_icon_with_windows",
+					"script.prepared_reload",
+					"ui.menubar_icon",
+					"network.proxy_override"
+				]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "How the app behaves",
+					"summary": "It can ask before it quits, keep its keys during a reload and go through a company proxy.",
+					"details": "On a Mac, its icon can also change.",
+					"keywords": ["proxy", "quit", "icon"]
+				},
+				"fr": {
+					"name": "Le comportement de l’application",
+					"summary": "Elle peut demander avant de quitter, garder ses touches pendant un rechargement et passer par le proxy d’une entreprise.",
+					"details": "Sur un Mac, son icône peut aussi changer.",
+					"keywords": ["proxy", "quitter", "icône"]
+				}
+			}
+		},
+		{
+			"id": "error-reports",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["script.show_error_dialog"],
+			"covers": {
+				"settings": ["script.log_level", "script.show_error_dialog"]
+			},
+			"names": {
+				"script.log_level": "menu.debug.log_level"
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"page": "help",
+			"text": {
+				"en": {
+					"name": "Problems explained",
+					"summary": "When something fails, a window says what, and a report can be prepared.",
+					"details": "The report opens in the browser, to be read before it is sent. Nothing is sent by itself.",
+					"keywords": ["error", "report", "diagnostics"]
+				},
+				"fr": {
+					"name": "Les problèmes expliqués",
+					"summary": "Quand quelque chose échoue, une fenêtre dit quoi, et un rapport peut être préparé.",
+					"details": "Le rapport s’ouvre dans le navigateur, pour être lu avant l’envoi. Rien ne part de soi-même.",
+					"keywords": ["erreur", "rapport", "diagnostic"]
+				}
+			}
+		}
+	]
+}

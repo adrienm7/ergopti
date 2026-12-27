@@ -1,0 +1,39 @@
+Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrire.
+
+TAPER
+• Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
+• Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
+• Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
+• Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
+
+ÉCRIRE PLUS VITE
+• Abréviations sur le téléphone : Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.
+• Mots proposés : La barre propose la fin du mot, puis le mot suivant.
+• Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
+• Les textes déjà copiés : Les textes copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS.
+• Le résultat d’un calcul : Après le signe égal, la barre propose le résultat.
+• Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
+
+CORRECTIONS
+• Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
+• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
+• Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
+• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
+
+FORME ET TAILLE
+• Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
+• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
+
+APPARENCE
+• Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
+
+AU QUOTIDIEN
+• Lecteurs d’écran : Chaque touche a un nom qu’un lecteur d’écran prononce.
+
+VIE PRIVÉE
+• Gratuit et libre, sous licence MIT.
+• Aucun compte.
+• Aucune publicité.
+• Aucun abonnement.
+• Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
+• Le clavier n’utilise jamais Internet.

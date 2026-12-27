@@ -1,0 +1,46 @@
+// tools/build/feature-generators.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Feature Generators
+ * DESCRIPTION:
+ * The generators that say what the app does: the content of the site, then the
+ * features each module describes, in the order gen-all.cjs runs them.
+ * generators.cjs lists them among the others and describes the format.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { outputPaths } = require('../lib/features/user-feature-outputs.cjs');
+
+/** @type {{script: string, outputs: string[], precommitInputs?: string[]}[]} */
+const FEATURE_GENERATORS = [
+	{
+		// Reads the action inventory above, the hotstring catalogue and the
+		// analyzer library, so it runs after their generators.
+		script: 'codegen/site/codegen-site-content.cjs',
+		outputs: ['{site}/content/data/_generated/site_content.json']
+	},
+	{
+		// Reads the settings, the actions, the hotstring families and the phones' settings, so
+		// it runs after their generators: a new one without its feature stops the commit here.
+		script: 'codegen/site/codegen-user-features.cjs',
+		precommitInputs: [
+			'manifest/',
+			'{packages}/',
+			'{ergoptia.shared}/',
+			'{ergoptia}/user-features.json',
+			'{lab}/user-features.json',
+			'{ergotype}/user-features.json',
+			'{ergoptia.android}/data/release.json',
+			'{ergoptia.ios}/data/settings.toml',
+			'{site_img}/phone/',
+			'{tools.lib}/features/',
+			'{tools}/codegen/site/codegen-user-features.cjs'
+		],
+		outputs: outputPaths()
+	}
+];
+
+module.exports = { FEATURE_GENERATORS };

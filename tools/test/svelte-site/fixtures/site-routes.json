@@ -4,6 +4,7 @@
 	"layoutPlus": "/ergopti/plus",
 	"app": "/{app}",
 	"expansion": "/{app}/text-expansion",
+	"features": "/{app}/features",
 	"variables": "/{app}/text-expansion/variables",
 	"keys": "/{app}/keys",
 	"actions": "/{app}/actions",

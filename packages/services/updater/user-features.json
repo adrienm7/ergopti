@@ -1,0 +1,37 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "updates",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"systems": {
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
+				"android": "planned",
+				"ios": {
+					"reason": "ios_store"
+				}
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "Updates when you say so",
+					"summary": "The app looks for a new version once a day, and installs it only after a yes.",
+					"details": "The check can be less frequent, or off.",
+					"keywords": ["update", "version", "release"]
+				},
+				"fr": {
+					"name": "Des mises à jour après accord",
+					"summary": "L’application cherche une nouvelle version une fois par jour, et ne l’installe qu’après un oui.",
+					"details": "La recherche peut être plus rare, ou coupée.",
+					"keywords": ["mise à jour", "version"]
+				}
+			}
+		}
+	]
+}

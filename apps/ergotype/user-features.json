@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "typing-trainer",
+			"category": "layout",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_lab"
+				},
+				"ios": {
+					"reason": "phone_lab"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "trainer",
+			"text": {
+				"en": {
+					"name": "Typing practice",
+					"summary": "Short exercises teach any layout, installed or not.",
+					"details": "They come from real texts, and follow the keys that are still slow.",
+					"keywords": ["typing tutor", "practice", "exercises"]
+				},
+				"fr": {
+					"name": "S’exercer à taper",
+					"summary": "De courts exercices apprennent toute disposition, installée ou non.",
+					"details": "Ils viennent de vrais textes, et suivent les touches encore lentes.",
+					"keywords": ["apprendre à taper", "exercices", "dactylographie"]
+				}
+			}
+		}
+	]
+}

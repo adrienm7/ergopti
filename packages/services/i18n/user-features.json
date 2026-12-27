@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "interface-languages",
+			"category": "comfort",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": ["script.locale"]
+			},
+			"names": {
+				"script.locale": {
+					"en": "Language of the app",
+					"fr": "Langue de l’application"
+				}
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "The app in {n:interface_languages} languages",
+					"summary": "Menus, windows and messages speak the language of the system, or another one.",
+					"keywords": ["languages", "translation", "interface"]
+				},
+				"fr": {
+					"name": "L’application en {n:interface_languages} langues",
+					"summary": "Les menus, les fenêtres et les messages suivent la langue du système, ou une autre.",
+					"keywords": ["langues", "traduction", "interface"]
+				}
+			}
+		}
+	]
+}
