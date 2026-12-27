@@ -84,7 +84,9 @@ local function read_statements(job, pass, limit)
 	while true do
 		local from = pass.offset + #pass.rest
 		local wanted = limit and math.min(PURGE_BLOCK_BYTES, limit - from) or PURGE_BLOCK_BYTES
-		local block = wanted > 0 and job.files.read(from, wanted) or ""
+		-- A refused read answers nil: it is not the end of the file
+		local block = ""
+		if wanted > 0 then block = job.files.read(from, wanted) end
 		if type(block) ~= "string" then return "failed" end
 		local text, at = pass.rest .. block, 0
 		while true do
