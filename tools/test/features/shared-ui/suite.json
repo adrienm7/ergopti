@@ -1737,6 +1737,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-phone-page.cjs"],
 			"repro": "npm run test:site-phone-page"
+		},
+		{
+			"id": "web-dialogs-pages",
+			"ordinal": 1263,
+			"name": "the shared dialog pages answer the user and their host as their tests say",
+			"cmd": "npm",
+			"args": ["run", "test:web-dialogs-pages"],
+			"repro": "npm run test:web-dialogs-pages"
 		}
 	]
 }

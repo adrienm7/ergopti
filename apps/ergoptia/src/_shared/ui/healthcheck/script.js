@@ -46,10 +46,11 @@
 	var exportSequence = 0;
 	var pendingExport = null;
 	var sharedText = null;
-	var collection = { phase: 'idle' };
-	// The opt-in day log: off, preparing, or the host's verdict (ready,
-	// too_large, empty, missing, failed)
-	var dayLog = { phase: 'off' };
+	// The host's collection state, set by init before anything reads it
+	var collection = null;
+	// The opt-in day log: no phase while off, else preparing or the host's
+	// verdict (ready, too_large, empty, missing, failed)
+	var dayLog = {};
 	var lastExportDayLog = false;
 
 	/** Collection controls expose exact host state without accepting a page-supplied path. */
@@ -151,7 +152,7 @@
 
 	/** Back to unticked: every new snapshot starts without the day log. */
 	function resetDayLog() {
-		dayLog = { phase: 'off' };
+		dayLog = {};
 		document.getElementById('chk-day-log').checked = false;
 		renderDayLog();
 	}
@@ -208,7 +209,6 @@
 		var hostChecks = hostPageObservations(
 			message.snapshot && message.snapshot.page_check_observations
 		);
-		if (!currentChecks || !hostChecks) return;
 		if (
 			!isTrue(message.ok) ||
 			!message.snapshot ||
@@ -224,21 +224,15 @@
 		// Keep the actual check owner alive; replacing it would abandon pending callbacks.
 		var checks = state.snapshot.diagnostic_checks;
 		Object.keys(state.snapshot).forEach(function (key) {
-			if (
-				key !== 'diagnostic_checks' &&
-				!Object.prototype.hasOwnProperty.call(message.snapshot, key)
-			)
-				delete state.snapshot[key];
+			delete state.snapshot[key];
 		});
 		Object.assign(state.snapshot, message.snapshot, { diagnostic_checks: checks });
 		sharedText = message.share_text;
 		render();
 		lastExportDayLog = request.dayLog;
-		var sent;
-		if (request.action === 'copy') sent = { action: 'copy', text: exportText() };
-		else if (request.action === 'save')
-			sent = { action: 'save', text: exportText(), name: reportName() };
-		else sent = { action: 'report', text: exportText(), fields: issueFields() };
+		var sent = { action: request.action, text: exportText() };
+		if (request.action === 'save') sent.name = reportName();
+		else if (request.action === 'report') sent.fields = issueFields();
 		if (request.dayLog) sent.day_log = true;
 		post(sent);
 	}
@@ -450,11 +444,10 @@
 		if (message.action === 'day_log') {
 			// A late answer for a box the user has since unticked is dropped
 			if (!document.getElementById('chk-day-log').checked || dayLog.phase !== 'preparing') return;
-			dayLog = isTrue(message.ok)
-				? Object.assign({ phase: message.state }, message)
-				: { phase: 'failed' };
-			if (['ready', 'too_large', 'empty', 'missing'].indexOf(dayLog.phase) < 0)
-				dayLog = { phase: 'failed' };
+			dayLog =
+				isTrue(message.ok) && ['ready', 'too_large', 'empty', 'missing'].includes(message.state)
+					? Object.assign({}, message, { phase: message.state })
+					: { phase: 'failed' };
 			renderDayLog();
 			return;
 		}
@@ -549,8 +542,8 @@
 	// Linux answers each request through the bridge response hook
 	window.__hostBridgeResponse = function (bridge, isBase64, payload) {
 		if (bridge !== 'healthcheck') return;
-		var message = decodeHostBridgeResponse(isBase64, payload);
-		if (message !== null) window.receiveDiagnostics(message);
+		// A response that does not decode is null, which the entry point ignores
+		window.receiveDiagnostics(decodeHostBridgeResponse(isBase64, payload));
 	};
 
 	// ==============================
@@ -634,7 +627,7 @@
 			renderDayLog();
 			post({ action: 'day_log', enabled: true });
 		} else {
-			dayLog = { phase: 'off' };
+			dayLog = {};
 			sharedText = null;
 			renderDayLog();
 			post({ action: 'day_log', enabled: false });

@@ -36,7 +36,6 @@ session that writes the tests measures them too.
 | [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript                            |    25 |  10,987 |
 | [web-imports-palette](web-imports-palette.md)             | JavaScript                            |   101 |   6,913 |
 | [web-layout-editor](web-layout-editor.md)                 | JavaScript                            |    10 |   7,489 |
-| [web-dialogs](web-dialogs.md)                             | JavaScript                            |    20 |   8,567 |
 | [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
 | [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
 | [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |

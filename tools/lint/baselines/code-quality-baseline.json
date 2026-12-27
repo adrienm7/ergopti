@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4080,
-		"total": 17582,
+		"files": 4079,
+		"total": 17579,
 		"complex_function": 3018,
 		"dead_export": 447,
 		"long_function": 4874,
-		"duplicate_block": 3300,
-		"long_file": 5635,
+		"duplicate_block": 3298,
+		"long_file": 5634,
 		"import_cycle": 308
 	},
 	"files": {
@@ -939,8 +939,7 @@
 		},
 		"apps/ergoptia/src/_shared/ui/action_picker/script.js": {
 			"complex_function": 3,
-			"duplicate_block": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/changelog/atom_feed.js": {
@@ -14921,9 +14920,6 @@
 			"long_function": 1
 		},
 		"tools/test/test-section-decoration-parity.cjs": {
-			"duplicate_block": 1
-		},
-		"tools/test/test-send-input-vectors-shared.cjs": {
 			"duplicate_block": 1
 		},
 		"tools/test/test-shared-literal-inventory.cjs": {
