@@ -396,6 +396,50 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "only probe.status and the template literal of probe.stderr are read, and a Buffer in a template literal decodes as UTF-8 as spawnSync would, so the status and the error text are the same"
+		},
+		{
+			"file": "{tools}/mutation/python-lane.cjs",
+			"source": "const made = spawnSync(python, args, { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes spawnSync return Buffers, and the only consumers, made.status and the template literal of made.stderr, get the same number and the same UTF-8 text"
+		},
+		{
+			"file": "{tools}/mutation/python-lane.cjs",
+			"source": "const able = spawnSync(this.python, ['-c', REQUIREMENT], { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "only able.status is read, and the exit status does not depend on how the output is decoded"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "TYPING_FIELDS = {\"annotation\", \"returns\", \"type_params\", \"type_comment\"}",
+			"original": "\"type_comment\"",
+			"replacement": "\"\"",
+			"reason": "the source is parsed by ast.parse without type_comments=True, so every type_comment field is None and children() never collects a node from it, skipped or not"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.span = (1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the first span belongs to the module root, which has no handler and gives no mutant; every mutant comes from inside a statement or match case, whose own span visit() sets first"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.span = (1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the first span belongs to the module root, which has no handler and gives no mutant; every mutant comes from inside a statement or match case, whose own span visit() sets first"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.add(start, end, ARITHMETIC[text[:-1]] + \"=\", \"arithmetic\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "the guard of the line before still reads text[:-1], so only +=, -=, *=, /=, %= and //= get here, and for them text[:1] gives the same key, but for //= where '/' and '//' both map to '*'"
 		}
 	]
 }
