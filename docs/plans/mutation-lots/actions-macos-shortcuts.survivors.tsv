@@ -1,4 +1,123 @@
 file	line	state	operator	original	replacement
+apps.lua	90	survived	number	0	1
+apps.lua	110	survived	number	0	1
+apps.lua	135	survived	number	0	1
+apps.lua	144	survived	arithmetic	+	-
+apps.lua	144	survived	number	1	2
+apps.lua	190	survived	logic	and	or
+apps.lua	200	survived	logic	or	and
+apps.lua	210	survived	boolean	true	false
+apps.lua	219	survived	boolean	false	true
+apps.lua	221	survived	boolean	true	false
+apps.lua	234	survived	logic	or	and
+apps.lua	246	survived	boolean	true	false
+apps.lua	247	survived	boolean	false	true
+apps.lua	249	survived	assignment	entry.committed = false	do end
+apps.lua	249	survived	boolean	false	true
+apps.lua	251	survived	condition	type(entry.on_settled) == "function"	true
+apps.lua	252	survived	string	" settlement"	""
+apps.lua	257	survived	assignment	entry.callback_active = false	do end
+apps.lua	257	survived	boolean	false	true
+apps.lua	258	survived	condition	_apps_timers[entry.id] == entry	true
+apps.lua	259	survived	boolean	true	false
+apps.lua	265	survived	assignment	entry.committed = false	do end
+apps.lua	265	survived	boolean	false	true
+apps.lua	266	survived	boolean	false	true
+apps.lua	269	survived	condition	_apps_timers[entry.id] == entry	true
+apps.lua	280	survived	return	nil, false	nil
+apps.lua	308	survived	assignment	entry.discard = true	do end
+apps.lua	308	survived	boolean	true	false
+apps.lua	309	survived	condition	_apps_timers[entry.id] == entry	true
+apps.lua	310	survived	return	entry, false	nil
+apps.lua	317	survived	condition	_apps_shells[entry.id] == entry	true
+apps.lua	318	survived	assignment	entry.released = true	do end
+apps.lua	318	survived	boolean	true	false
+apps.lua	319	survived	assignment	entry.committed = false	do end
+apps.lua	319	survived	boolean	false	true
+apps.lua	327	survived	condition	entry.callback_active ~= true	true
+apps.lua	338	survived	assignment	entry.discard = true	do end
+apps.lua	338	survived	boolean	true	false
+apps.lua	339	survived	assignment	entry.committed = false	do end
+apps.lua	339	survived	boolean	false	true
+apps.lua	340	survived	boolean	false	true
+apps.lua	344	survived	boolean	false	true
+apps.lua	368	survived	boolean	false	true
+apps.lua	371	survived	boolean	true	false
+apps.lua	380	survived	condition	entry.dispatching == true	false
+apps.lua	381	survived	logic	and	or
+apps.lua	395	survived	condition	call_ok and type(handle) == "table"	true
+apps.lua	395	survived	logic	and	or
+apps.lua	403	survived	assignment	entry.discard = true	do end
+apps.lua	403	survived	boolean	true	false
+apps.lua	404	survived	assignment	entry.committed = false	do end
+apps.lua	404	survived	boolean	false	true
+apps.lua	435	survived	return	nil, nil	nil
+apps.lua	438	survived	string	"apps"	""
+apps.lua	441	survived	return	nil, nil	nil
+apps.lua	452	survived	return	nil, nil	nil
+apps.lua	455	survived	return	nil, nil	nil
+apps.lua	460	survived	assignment	_copy_capture_generation = _copy_capture_generation + 1	do end
+apps.lua	460	survived	number	1	2
+apps.lua	466	survived	condition	handle == nil	false
+apps.lua	466	survived	boolean	true	false
+apps.lua	471	survived	boolean	false	true
+apps.lua	472	survived	condition	_copy_dispatch and _copy_dispatch.pending	false
+apps.lua	472	survived	boolean	false	true
+apps.lua	473	survived	assignment	_copy_dispatch = nil	do end
+apps.lua	475	survived	assignment	_copy_saved_prior = nil	do end
+apps.lua	477	survived	assignment	_copy_capture_apps_generation = nil	do end
+apps.lua	480	survived	number	1	2
+apps.lua	486	survived	boolean	false	true
+apps.lua	548	survived	condition	slot == "capture" and _copy_capture_timer == entry	false
+apps.lua	548	survived	comparison	==	~=
+apps.lua	548	survived	string	"capture"	""
+apps.lua	548	survived	logic	and	or
+apps.lua	548	survived	comparison	==	~=
+apps.lua	549	survived	assignment	_copy_capture_timer = nil	do end
+apps.lua	550	survived	logic	and	or
+apps.lua	558	survived	condition	generation ~= _copy_capture_generation	false
+apps.lua	563	survived	condition	abort_copy_capture	true
+apps.lua	580	survived	boolean	true	false
+apps.lua	581	survived	boolean	false	true
+apps.lua	591	survived	boolean	true	false
+apps.lua	596	survived	boolean	true	false
+apps.lua	599	survived	boolean	false	true
+apps.lua	605	survived	condition	not restored and generation == _copy_capture_generation	true
+apps.lua	605	survived	logic	and	or
+apps.lua	630	survived	boolean	false	true
+apps.lua	645	survived	condition	not owns_dispatch() or not copy_capture_authorized(generation, scope, apps_generation)	false
+apps.lua	645	survived	logic	or	and
+apps.lua	650	survived	assignment	_copy_dispatch = nil	do end
+apps.lua	663	survived	condition	not restored and generation == _copy_capture_generation	true
+apps.lua	663	survived	logic	and	or
+apps.lua	696	survived	boolean	true	false
+apps.lua	705	survived	condition	type(apps) ~= "table"	false
+apps.lua	705	survived	boolean	false	true
+apps.lua	716	survived	boolean	true	false
+apps.lua	854	survived	condition	not apps_admission_open(scope)	false
+apps.lua	928	survived	string	""	"mutated"
+apps.lua	963	survived	logic	or	and
+apps.lua	986	survived	condition	not restored and capture_generation == _copy_capture_generation	true
+apps.lua	986	survived	logic	and	or
+apps.lua	993	survived	condition	sel and sel ~= ""	true
+apps.lua	993	survived	logic	and	or
+apps.lua	1034	survived	condition	not restored and capture_generation == _copy_capture_generation	true
+apps.lua	1034	survived	logic	and	or
+apps.lua	1041	survived	condition	sel and sel ~= ""	true
+apps.lua	1041	survived	logic	and	or
+apps.lua	1073	survived	logic	and	or
+apps.lua	1099	survived	condition	scope.paused ~= true	true
+apps.lua	1100	survived	assignment	scope.generation = scope.generation + 1	do end
+apps.lua	1100	survived	number	1	2
+apps.lua	1118	survived	assignment	scope.paused = true	do end
+apps.lua	1121	survived	assignment	scope.generation = scope.generation + 1	do end
+apps.lua	1121	survived	number	1	2
+auto_click.lua	47	survived	boolean	false	true
+auto_click.lua	79	survived	return	{}	nil
+auto_click.lua	161	survived	condition	_session	true
+auto_click.lua	162	survived	condition	_library	false
+auto_click.lua	162	survived	statement	_library.reset()	do end
+auto_click.lua	163	survived	boolean	false	true
 ocr_capture.lua	43	survived	string	"file"	""
 ocr_capture.lua	70	survived	condition	lines	true
 screen_capture_flow.lua	228	survived	boolean	true	false
@@ -8,8 +127,6 @@ screen_capture_flow.lua	243	survived	boolean	true	false
 screenshot_save.lua	51	survived	number	0	1
 screenshot_save.lua	97	survived	condition	_generations[scope_id] == nil	true
 screenshot_save.lua	97	survived	number	0	1
-screenshot_save.lua	107	survived	logic	and	or
-screenshot_save.lua	108	survived	logic	and	or
 screenshot_save.lua	108	survived	boolean	true	false
 screenshot_save.lua	139	survived	assignment	operation.temp_path = nil	do end
 screenshot_save.lua	140	survived	assignment	operation.cleanup_pending = false	do end
@@ -17,8 +134,6 @@ screenshot_save.lua	140	survived	boolean	false	true
 screenshot_save.lua	145	survived	assignment	operation.temp_path = nil	do end
 screenshot_save.lua	146	survived	assignment	operation.cleanup_pending = false	do end
 screenshot_save.lua	146	survived	boolean	false	true
-screenshot_save.lua	149	survived	assignment	operation.authorized = false	do end
-screenshot_save.lua	149	survived	boolean	false	true
 screenshot_save.lua	156	survived	condition	not operation_is_current(operation)	false
 screenshot_save.lua	156	survived	return	operation.finished == true	nil
 screenshot_save.lua	156	survived	comparison	==	~=
@@ -48,8 +163,6 @@ screenshot_save.lua	285	survived	condition	phase.terminal_delivered == true	fals
 screenshot_save.lua	285	survived	boolean	false	true
 screenshot_save.lua	286	survived	assignment	phase.terminal_delivered = true	do end
 screenshot_save.lua	286	survived	boolean	true	false
-screenshot_save.lua	287	survived	logic	and	or
-screenshot_save.lua	288	survived	logic	and	or
 screenshot_save.lua	293	survived	condition	operation.phase == phase	true
 screenshot_save.lua	295	survived	assignment	phase.callback_active = true	do end
 screenshot_save.lua	295	survived	boolean	true	false
@@ -61,8 +174,6 @@ screenshot_save.lua	316	survived	boolean	true	false
 screenshot_save.lua	336	survived	boolean	false	true
 screenshot_save.lua	375	survived	assignment	phase.discard = true	do end
 screenshot_save.lua	375	survived	boolean	true	false
-screenshot_save.lua	377	survived	condition	phase.settled_during_start == true	false
-screenshot_save.lua	377	survived	boolean	true	false
 screenshot_save.lua	384	survived	assignment	phase.pending_terminal = nil	do end
 screenshot_save.lua	391	survived	condition	operation.phase == phase	true
 screenshot_save.lua	489	survived	boolean	false	true
@@ -114,194 +225,6 @@ screenshot_save.lua	784	survived	arithmetic	+	-
 screenshot_save.lua	784	survived	number	1	2
 screenshot_save.lua	799	survived	condition	type(parent) ~= "string" or parent == ""	false
 screenshot_save.lua	799	survived	logic	or	and
-screenshot_save.lua	799	survived	string	""	"mutated"
-apps.lua	90	survived	number	0	1
-apps.lua	110	survived	number	0	1
-apps.lua	135	survived	number	0	1
-apps.lua	144	survived	arithmetic	+	-
-apps.lua	144	survived	number	1	2
-apps.lua	162	survived	logic	and	or
-apps.lua	190	survived	logic	and	or
-apps.lua	191	survived	logic	and	or
-apps.lua	191	survived	logic	and	or
-apps.lua	192	survived	logic	and	or
-apps.lua	195	survived	logic	or	and
-apps.lua	200	survived	logic	or	and
-apps.lua	210	survived	boolean	true	false
-apps.lua	219	survived	boolean	false	true
-apps.lua	221	survived	boolean	true	false
-apps.lua	227	survived	condition	entry.observing == true or type(entry.handle) ~= "table"	false
-apps.lua	227	survived	logic	or	and
-apps.lua	228	survived	assignment	entry.observing = true	do end
-apps.lua	228	survived	boolean	true	false
-apps.lua	234	survived	logic	or	and
-apps.lua	246	survived	condition	_apps_timers[entry.id] ~= entry	false
-apps.lua	246	survived	boolean	true	false
-apps.lua	247	survived	boolean	false	true
-apps.lua	249	survived	assignment	entry.committed = false	do end
-apps.lua	249	survived	boolean	false	true
-apps.lua	251	survived	condition	type(entry.on_settled) == "function"	true
-apps.lua	252	survived	string	" settlement"	""
-apps.lua	257	survived	assignment	entry.callback_active = false	do end
-apps.lua	257	survived	boolean	false	true
-apps.lua	258	survived	condition	_apps_timers[entry.id] == entry	true
-apps.lua	259	survived	boolean	true	false
-apps.lua	263	survived	condition	entry == nil or _apps_timers[entry.id] ~= entry	false
-apps.lua	263	survived	logic	or	and
-apps.lua	263	survived	boolean	true	false
-apps.lua	265	survived	assignment	entry.committed = false	do end
-apps.lua	265	survived	boolean	false	true
-apps.lua	266	survived	condition	entry.callback_active == true	false
-apps.lua	266	survived	boolean	true	false
-apps.lua	266	survived	boolean	false	true
-apps.lua	269	survived	condition	_apps_timers[entry.id] == entry	true
-apps.lua	275	survived	boolean	false	true
-apps.lua	280	survived	return	nil, false	nil
-apps.lua	289	survived	boolean	false	true
-apps.lua	301	survived	condition	handle.timer ~= nil or committed == true	true
-apps.lua	301	survived	comparison	==	~=
-apps.lua	301	survived	boolean	true	false
-apps.lua	306	survived	logic	or	and
-apps.lua	308	survived	assignment	entry.discard = true	do end
-apps.lua	308	survived	boolean	true	false
-apps.lua	309	survived	condition	_apps_timers[entry.id] == entry	true
-apps.lua	310	survived	return	entry, false	nil
-apps.lua	317	survived	condition	_apps_shells[entry.id] == entry	true
-apps.lua	318	survived	assignment	entry.released = true	do end
-apps.lua	318	survived	boolean	true	false
-apps.lua	319	survived	assignment	entry.committed = false	do end
-apps.lua	319	survived	boolean	false	true
-apps.lua	323	survived	condition	entry.released == true or entry.observing == true   or type(entry.handle) ~= "table"	false
-apps.lua	323	survived	logic	or	and
-apps.lua	324	survived	logic	or	and
-apps.lua	325	survived	assignment	entry.observing = true	do end
-apps.lua	325	survived	boolean	true	false
-apps.lua	327	survived	condition	entry.callback_active ~= true	true
-apps.lua	337	survived	condition	entry == nil or _apps_shells[entry.id] ~= entry	false
-apps.lua	337	survived	logic	or	and
-apps.lua	337	survived	boolean	true	false
-apps.lua	338	survived	assignment	entry.discard = true	do end
-apps.lua	338	survived	boolean	true	false
-apps.lua	339	survived	assignment	entry.committed = false	do end
-apps.lua	339	survived	boolean	false	true
-apps.lua	340	survived	boolean	false	true
-apps.lua	344	survived	boolean	false	true
-apps.lua	358	survived	boolean	false	true
-apps.lua	368	survived	boolean	false	true
-apps.lua	371	survived	boolean	true	false
-apps.lua	380	survived	condition	entry.dispatching == true	false
-apps.lua	381	survived	logic	and	or
-apps.lua	395	survived	condition	call_ok and type(handle) == "table"	true
-apps.lua	395	survived	logic	and	or
-apps.lua	403	survived	assignment	entry.discard = true	do end
-apps.lua	403	survived	boolean	true	false
-apps.lua	404	survived	assignment	entry.committed = false	do end
-apps.lua	404	survived	boolean	false	true
-apps.lua	435	survived	return	nil, nil	nil
-apps.lua	438	survived	string	"apps"	""
-apps.lua	441	survived	return	nil, nil	nil
-apps.lua	452	survived	return	nil, nil	nil
-apps.lua	454	survived	condition	not apps_generation_authorized(scope, acquisition_generation)	false
-apps.lua	455	survived	return	nil, nil	nil
-apps.lua	460	survived	assignment	_copy_capture_generation = _copy_capture_generation + 1	do end
-apps.lua	460	survived	arithmetic	+	-
-apps.lua	460	survived	number	1	2
-apps.lua	466	survived	condition	handle == nil	false
-apps.lua	466	survived	boolean	true	false
-apps.lua	471	survived	condition	generation ~= _copy_capture_generation	false
-apps.lua	471	survived	boolean	false	true
-apps.lua	472	survived	condition	_copy_dispatch and _copy_dispatch.pending	false
-apps.lua	472	survived	boolean	false	true
-apps.lua	473	survived	assignment	_copy_dispatch = nil	do end
-apps.lua	475	survived	assignment	_copy_saved_prior = nil	do end
-apps.lua	476	survived	assignment	_copy_capture_scope = nil	do end
-apps.lua	477	survived	assignment	_copy_capture_apps_generation = nil	do end
-apps.lua	480	survived	arithmetic	+	-
-apps.lua	480	survived	number	1	2
-apps.lua	485	survived	condition	generation ~= _copy_capture_generation or not _copy_capture_in_flight	false
-apps.lua	485	survived	logic	or	and
-apps.lua	486	survived	return	false, "stale copy generation"	nil
-apps.lua	486	survived	boolean	false	true
-apps.lua	486	survived	string	"stale copy generation"	""
-apps.lua	548	survived	condition	slot == "capture" and _copy_capture_timer == entry	false
-apps.lua	548	survived	comparison	==	~=
-apps.lua	548	survived	string	"capture"	""
-apps.lua	548	survived	logic	and	or
-apps.lua	548	survived	comparison	==	~=
-apps.lua	549	survived	assignment	_copy_capture_timer = nil	do end
-apps.lua	550	survived	condition	slot == "restore" and _copy_restore_retry_timer == entry	true
-apps.lua	550	survived	logic	and	or
-apps.lua	555	survived	condition	scope == nil	false
-apps.lua	555	survived	return	false, "no clipboard capture owns this timer"	nil
-apps.lua	555	survived	boolean	false	true
-apps.lua	555	survived	string	"no clipboard capture owns this timer"	""
-apps.lua	558	survived	condition	generation ~= _copy_capture_generation	false
-apps.lua	563	survived	condition	abort_copy_capture	true
-apps.lua	580	survived	boolean	true	false
-apps.lua	581	survived	boolean	false	true
-apps.lua	584	survived	logic	or	and
-apps.lua	591	survived	boolean	true	false
-apps.lua	596	survived	boolean	true	false
-apps.lua	599	survived	boolean	false	true
-apps.lua	605	survived	condition	not restored and generation == _copy_capture_generation	true
-apps.lua	605	survived	logic	and	or
-apps.lua	630	survived	boolean	false	true
-apps.lua	645	survived	condition	not owns_dispatch() or not copy_capture_authorized(generation, scope, apps_generation)	false
-apps.lua	645	survived	logic	or	and
-apps.lua	650	survived	assignment	_copy_dispatch = nil	do end
-apps.lua	660	survived	condition	not owns_dispatch()	false
-apps.lua	663	survived	condition	not restored and generation == _copy_capture_generation	true
-apps.lua	663	survived	condition	not restored and generation == _copy_capture_generation	false
-apps.lua	663	survived	negation	not	
-apps.lua	663	survived	logic	and	or
-apps.lua	663	survived	comparison	==	~=
-apps.lua	663	survived	statement	queue_copy_restore_retry(prior, generation)	do end
-apps.lua	696	survived	boolean	true	false
-apps.lua	705	survived	condition	type(apps) ~= "table"	false
-apps.lua	705	survived	boolean	false	true
-apps.lua	716	survived	boolean	true	false
-apps.lua	854	survived	condition	not apps_admission_open(scope)	false
-apps.lua	928	survived	string	""	"mutated"
-apps.lua	939	survived	condition	capture_generation == nil	false
-apps.lua	954	survived	condition	not copy_capture_authorized(capture_generation, scope, capture_apps_generation)	false
-apps.lua	963	survived	logic	or	and
-apps.lua	977	survived	condition	not copy_capture_authorized(capture_generation, scope, capture_apps_generation)	false
-apps.lua	981	survived	condition	not copy_capture_authorized(capture_generation, scope, capture_apps_generation)	false
-apps.lua	986	survived	condition	not restored and capture_generation == _copy_capture_generation	true
-apps.lua	986	survived	logic	and	or
-apps.lua	993	survived	condition	sel and sel ~= ""	true
-apps.lua	993	survived	logic	and	or
-apps.lua	993	survived	string	""	"mutated"
-apps.lua	1010	survived	condition	capture_generation == nil	false
-apps.lua	1025	survived	condition	not copy_capture_authorized(capture_generation, scope, capture_apps_generation)	false
-apps.lua	1029	survived	condition	not copy_capture_authorized(capture_generation, scope, capture_apps_generation)	false
-apps.lua	1034	survived	condition	not restored and capture_generation == _copy_capture_generation	true
-apps.lua	1034	survived	logic	and	or
-apps.lua	1041	survived	condition	sel and sel ~= ""	true
-apps.lua	1041	survived	logic	and	or
-apps.lua	1041	survived	string	""	"mutated"
-apps.lua	1073	survived	logic	and	or
-apps.lua	1075	survived	assignment	settled = false	do end
-apps.lua	1075	survived	boolean	false	true
-apps.lua	1078	survived	assignment	settled = false	do end
-apps.lua	1078	survived	boolean	false	true
-apps.lua	1085	survived	assignment	settled = false	do end
-apps.lua	1085	survived	boolean	false	true
-apps.lua	1090	survived	logic	and	or
-apps.lua	1099	survived	condition	scope.paused ~= true	true
-apps.lua	1100	survived	assignment	scope.generation = scope.generation + 1	do end
-apps.lua	1100	survived	arithmetic	+	-
-apps.lua	1100	survived	number	1	2
-apps.lua	1118	survived	assignment	scope.paused = true	do end
-apps.lua	1121	survived	assignment	scope.generation = scope.generation + 1	do end
-apps.lua	1121	survived	arithmetic	+	-
-apps.lua	1121	survived	number	1	2
-auto_click.lua	47	survived	boolean	false	true
-auto_click.lua	79	survived	return	{}	nil
-auto_click.lua	161	survived	condition	_session	true
-auto_click.lua	162	survived	condition	_library	false
-auto_click.lua	162	survived	statement	_library.reset()	do end
-auto_click.lua	163	survived	boolean	false	true
 system.lua	56	survived	condition	not ok_gestures	false
 system.lua	56	survived	assignment	gestures = nil	do end
 system.lua	146	survived	number	0	1
@@ -373,9 +296,6 @@ system_mouse.lua	174	survived	comparison	~=	==
 system_mouse.lua	174	survived	boolean	false	true
 system_mouse.lua	189	survived	condition	type(operation.handle) ~= "table"   or type(operation.handle.isSettled) ~= "function"	false
 system_mouse.lua	190	survived	logic	or	and
-system_mouse.lua	201	survived	condition	_mirror_operations[operation.parent] ~= operation	false
-system_mouse.lua	201	survived	boolean	true	false
-system_mouse.lua	202	survived	boolean	false	true
 system_mouse.lua	204	survived	condition	operation.acquisition_finished ~= true	false
 system_mouse.lua	204	survived	boolean	false	true
 system_mouse.lua	211	survived	assignment	operation.settled = true	do end
@@ -405,14 +325,10 @@ system_mouse.lua	291	survived	statement	drain_mirror_terminal(operation)	do end
 system_mouse.lua	309	survived	condition	not operation or _mirror_operations[operation.parent] ~= operation	false
 system_mouse.lua	309	survived	logic	or	and
 system_mouse.lua	309	survived	boolean	true	false
-system_mouse.lua	310	survived	assignment	operation.authorized = false	do end
-system_mouse.lua	316	survived	boolean	false	true
-system_mouse.lua	325	survived	boolean	false	true
 system_mouse.lua	334	survived	assignment	operation.acquiring = true	do end
 system_mouse.lua	334	survived	boolean	true	false
 system_mouse.lua	350	survived	assignment	operation.authorized = false	do end
 system_mouse.lua	350	survived	boolean	false	true
-system_mouse.lua	352	survived	statement	release_mirror_if_settled(operation)	do end
 system_mouse.lua	373	survived	assignment	operation.authorized = false	do end
 system_mouse.lua	373	survived	boolean	false	true
 system_mouse.lua	420	survived	condition	operation[field] == slot	true
@@ -431,23 +347,13 @@ system_mouse.lua	457	survived	assignment	slot.committed = false	do end
 system_mouse.lua	457	survived	boolean	false	true
 system_mouse.lua	459	survived	boolean	false	true
 system_mouse.lua	461	survived	boolean	true	false
-system_mouse.lua	473	survived	boolean	false	true
 system_mouse.lua	488	survived	boolean	false	true
-system_mouse.lua	498	survived	logic	and	or
 system_mouse.lua	510	survived	condition	call_ok and type(handle) == "table"	true
 system_mouse.lua	510	survived	logic	and	or
 system_mouse.lua	513	survived	assignment	slot.discard = true	do end
 system_mouse.lua	513	survived	boolean	true	false
-system_mouse.lua	542	survived	boolean	false	true
 system_mouse.lua	544	survived	condition	operation.move_tap == tap	true
-system_mouse.lua	571	survived	boolean	false	true
 system_mouse.lua	573	survived	condition	operation.canvases[entry.id] == entry	true
-system_mouse.lua	582	survived	boolean	true	false
-system_mouse.lua	594	survived	assignment	canvases_settled = false	do end
-system_mouse.lua	594	survived	boolean	false	true
-system_mouse.lua	598	survived	logic	or	and
-system_mouse.lua	598	survived	logic	or	and
-system_mouse.lua	599	survived	logic	or	and
 system_mouse.lua	743	survived	boolean	false	true
 system_mouse.lua	744	survived	boolean	false	true
 system_mouse.lua	851	survived	condition	not create_ok or canvas_or_error == nil or canvas_or_error == false	true
@@ -488,7 +394,6 @@ system_mouse.lua	1146	survived	assignment	scope.generation = scope.generation + 
 system_mouse.lua	1146	survived	number	1	2
 system_mouse.lua	1157	survived	condition	scope.paused ~= true	true
 system_mouse.lua	1159	survived	assignment	scope.generation = scope.generation + 1	do end
-system_mouse.lua	1159	survived	arithmetic	+	-
 system_mouse.lua	1159	survived	number	1	2
 system_mouse.lua	1164	survived	assignment	scope.generation = scope.generation + 1	do end
 system_mouse.lua	1164	survived	number	1	2
@@ -497,7 +402,6 @@ system_mouse.lua	1175	survived	assignment	scope.generation = scope.generation + 
 system_mouse.lua	1175	survived	number	1	2
 system_pixel.lua	57	survived	number	0	1
 system_pixel.lua	68	survived	number	0	1
-system_pixel.lua	88	survived	logic	and	or
 system_pixel.lua	89	survived	logic	and	or
 system_pixel.lua	99	survived	string	""	"mutated"
 system_pixel.lua	103	survived	assignment	operation.temp_path = nil	do end
@@ -523,22 +427,11 @@ system_pixel.lua	209	survived	condition	not method_ok or type(method) ~= "functi
 system_pixel.lua	209	survived	logic	or	and
 system_pixel.lua	212	survived	condition	not probe_ok or type(running) ~= "boolean"	false
 system_pixel.lua	212	survived	logic	or	and
-system_pixel.lua	224	survived	condition	slot.starting == true or operation.acquiring == true	true
-system_pixel.lua	224	survived	comparison	==	~=
-system_pixel.lua	224	survived	boolean	true	false
 system_pixel.lua	224	survived	logic	or	and
-system_pixel.lua	224	survived	comparison	==	~=
-system_pixel.lua	224	survived	boolean	true	false
 system_pixel.lua	224	survived	boolean	false	true
-system_pixel.lua	225	survived	statement	drain_terminal(operation, slot)	do end
-system_pixel.lua	226	survived	return	operation.slot ~= slot	nil
-system_pixel.lua	226	survived	comparison	~=	==
-system_pixel.lua	232	survived	boolean	false	true
-system_pixel.lua	240	survived	boolean	false	true
 system_pixel.lua	244	survived	logic	or	and
 system_pixel.lua	244	survived	boolean	false	true
 system_pixel.lua	245	survived	statement	drain_terminal(operation, slot)	do end
-system_pixel.lua	250	survived	boolean	false	true
 system_pixel.lua	269	survived	condition	not preconstruction_terminal	true
 system_pixel.lua	278	survived	assignment	operation.authorized = false	do end
 system_pixel.lua	278	survived	boolean	false	true
@@ -592,119 +485,37 @@ system_pixel.lua	650	survived	assignment	operation.authorized = false	do end
 system_pixel.lua	650	survived	boolean	false	true
 system_pixel.lua	672	survived	boolean	false	true
 system_pixel.lua	683	survived	boolean	true	false
-system_pixel.lua	712	survived	assignment	operation.authorized = false	do end
-system_pixel.lua	712	survived	boolean	false	true
 system_pixel.lua	721	survived	assignment	scope.generation = scope.generation + 1	do end
 system_pixel.lua	721	survived	arithmetic	+	-
 system_pixel.lua	721	survived	number	1	2
-text.lua	35	survived	string	"shortcuts.actions.text"	""
-text.lua	47	survived	string	"shortcut_bindings"	""
 text.lua	49	survived	number	0	1
-text.lua	69	survived	string	""	"mutated"
 text.lua	76	survived	number	0	1
-text.lua	94	survived	logic	and	or
-text.lua	95	survived	logic	and	or
-text.lua	96	survived	logic	and	or
 text.lua	104	survived	condition	owner ~= nil	true
 text.lua	126	survived	condition	entry.delivered == true	false
 text.lua	126	survived	boolean	true	false
-text.lua	127	survived	condition	owner.timers[entry.id] ~= entry	false
 text.lua	127	survived	boolean	true	false
 text.lua	128	survived	boolean	false	true
 text.lua	130	survived	assignment	entry.delivered = true	do end
 text.lua	130	survived	boolean	true	false
 text.lua	131	survived	condition	type(owner.on_timer_settled) == "function"	true
 text.lua	136	survived	logic	and	or
-text.lua	137	survived	logic	and	or
-text.lua	138	survived	logic	and	or
-text.lua	141	survived	condition	not callback_ok	false
-text.lua	142	survived	assignment	owner.business_open = false	do end
-text.lua	142	survived	boolean	false	true
-text.lua	143	survived	statement	Logger.error(LOG, "%s timer callback failed: %s.",     tostring(entry.label), tostring(callback_error))	do end
-text.lua	145	survived	statement	settle_text_owner(owner)	do end
 text.lua	149	survived	boolean	true	false
-text.lua	156	survived	condition	entry.observing == true or type(entry.handle) ~= "table"	false
-text.lua	156	survived	boolean	true	false
-text.lua	156	survived	logic	or	and
-text.lua	157	survived	assignment	entry.observing = true	do end
-text.lua	157	survived	boolean	true	false
-text.lua	162	survived	condition	entry.due == true or entry.discard == true    or owner.business_open ~= true	true
-text.lua	162	survived	comparison	==	~=
-text.lua	162	survived	boolean	true	false
-text.lua	163	survived	comparison	~=	==
-text.lua	163	survived	boolean	true	false
-text.lua	167	survived	condition	not observed_ok or observed ~= true	false
-text.lua	167	survived	logic	or	and
-text.lua	168	survived	assignment	entry.observing = false	do end
-text.lua	168	survived	boolean	false	true
-text.lua	169	survived	statement	Logger.error(LOG, "%s timer settlement observer was refused: %s.",    tostring(entry.label), tostring(observed))	do end
-text.lua	179	survived	condition	owner.timers[entry.id] ~= entry	false
-text.lua	179	survived	boolean	true	false
 text.lua	185	survived	condition	owner.timers[entry.id] == entry	true
 text.lua	187	survived	assignment	entry.delivered = true	do end
 text.lua	187	survived	boolean	true	false
 text.lua	188	survived	condition	type(owner.on_timer_settled) == "function"	true
-text.lua	188	survived	condition	type(owner.on_timer_settled) == "function"	false
-text.lua	188	survived	comparison	==	~=
-text.lua	188	survived	string	"function"	""
-text.lua	189	survived	statement	pcall(owner.on_timer_settled, owner, entry)	do end
 text.lua	192	survived	statement	maybe_release_text_owner(owner)	do end
-text.lua	195	survived	statement	observe_text_timer(owner, entry)	do end
-text.lua	197	survived	logic	and	or
-text.lua	197	survived	logic	or	and
-text.lua	226	survived	condition	not text_owner_authorized(owner)   and not (completion == true and owner.completion_only == true)	false
 text.lua	227	survived	logic	and	or
-text.lua	228	survived	return	false, "text admission is closed", nil	nil
-text.lua	228	survived	boolean	false	true
-text.lua	228	survived	string	"text admission is closed"	""
 text.lua	230	survived	arithmetic	+	-
 text.lua	230	survived	number	1	2
-text.lua	242	survived	assignment	entry.due = true	do end
-text.lua	242	survived	boolean	true	false
-text.lua	248	survived	condition	handle.timer ~= nil or committed == true	true
-text.lua	248	survived	comparison	==	~=
-text.lua	248	survived	boolean	true	false
 text.lua	255	survived	logic	and	or
-text.lua	256	survived	logic	and	or
-text.lua	258	survived	logic	or	and
-text.lua	258	survived	logic	or	and
 text.lua	259	survived	assignment	entry.discard = true	do end
 text.lua	259	survived	boolean	true	false
 text.lua	260	survived	condition	owner.timers[entry.id] == entry	true
-text.lua	260	survived	condition	owner.timers[entry.id] == entry	false
-text.lua	260	survived	comparison	==	~=
-text.lua	260	survived	statement	cancel_text_timer(owner, entry)	do end
 text.lua	261	survived	statement	maybe_release_text_owner(owner)	do end
-text.lua	262	survived	logic	and	or
-text.lua	262	survived	logic	or	and
-text.lua	287	survived	condition	written == true	true
-text.lua	294	survived	condition	not ok	false
-text.lua	294	survived	boolean	false	true
-text.lua	295	survived	boolean	false	true
-text.lua	308	survived	logic	and	or
-text.lua	309	survived	logic	and	or
-text.lua	309	survived	logic	and	or
-text.lua	309	survived	comparison	==	~=
-text.lua	314	survived	condition	not retained()	false
-text.lua	318	survived	condition	not retained()	false
-text.lua	318	survived	boolean	false	true
-text.lua	337	survived	return	false, "native transform paste grace is pending"	nil
-text.lua	337	survived	string	"native transform paste grace is pending"	""
-text.lua	344	survived	return	false, "native clipboard generation unavailable; snapshot retained"	nil
-text.lua	344	survived	string	"native clipboard generation unavailable; snapshot retained"	""
 text.lua	352	survived	string	"clipboard ownership revoked"	""
-text.lua	357	survived	condition	owner.kind == "plain" or owner.clipboard_guarded == true	true
-text.lua	364	survived	condition	owner.kind == "plain" or owner.clipboard_guarded == true	true
-text.lua	364	survived	condition	owner.kind == "plain" or owner.clipboard_guarded == true	false
-text.lua	364	survived	comparison	==	~=
-text.lua	364	survived	string	"plain"	""
-text.lua	364	survived	logic	or	and
-text.lua	364	survived	comparison	==	~=
-text.lua	364	survived	boolean	true	false
-text.lua	367	survived	assignment	restore_ok, restore_result = pcall(pasteboard.clearContents)	do end
 text.lua	383	survived	condition	owner.released == true	false
 text.lua	384	survived	logic	or	and
-text.lua	385	survived	logic	or	and
 text.lua	387	survived	boolean	false	true
 text.lua	389	survived	condition	owner.scope.slots[owner.kind] == owner	true
 text.lua	390	survived	assignment	owner.released = true	do end
@@ -713,82 +524,20 @@ text.lua	391	survived	condition	type(owner.on_release) == "function"	true
 text.lua	399	survived	condition	owner == nil or owner.released == true	false
 text.lua	399	survived	logic	or	and
 text.lua	399	survived	boolean	true	false
-text.lua	401	survived	boolean	false	true
-text.lua	404	survived	condition	not hook_ok	false
-text.lua	405	survived	statement	Logger.error(LOG, "%s quiesce hook failed: %s.",     tostring(owner.kind), tostring(handled))	do end
-text.lua	407	survived	boolean	false	true
-text.lua	414	survived	condition	not clipboard_settled	false
-text.lua	415	survived	statement	Logger.error(LOG, "%s clipboard restore remains pending: %s.",    tostring(owner.kind), tostring(restore_error))	do end
-text.lua	419	survived	condition	owner.synthetic_pending == true	true
-text.lua	422	survived	boolean	true	false
 text.lua	428	survived	assignment	owner.synthetic_token = nil	do end
 text.lua	432	survived	assignment	synthetic_settled = owner.synthetic_pending ~= true	do end
-text.lua	436	survived	logic	and	or
-text.lua	436	survived	logic	and	or
-text.lua	459	survived	condition	scope.paused == true	false
-text.lua	462	survived	string	"text"	""
-text.lua	469	survived	condition	existing and existing.business_open ~= true	false
-text.lua	469	survived	statement	settle_text_owner(existing)	do end
-text.lua	503	survived	condition	not text_owner_authorized(owner)	false
-text.lua	503	survived	return	false, "text admission is closed"	nil
-text.lua	503	survived	boolean	false	true
-text.lua	503	survived	string	"text admission is closed"	""
-text.lua	507	survived	return	false, "text admission was revoked"	nil
-text.lua	507	survived	boolean	false	true
-text.lua	507	survived	string	"text admission was revoked"	""
-text.lua	520	survived	condition	not before_ok or before == nil	false
-text.lua	520	survived	logic	or	and
-text.lua	521	survived	return	false, "native clipboard generation unavailable before snapshot"	nil
-text.lua	521	survived	boolean	false	true
-text.lua	521	survived	string	"native clipboard generation unavailable before snapshot"	""
-text.lua	524	survived	condition	not snapshot_ok	false
-text.lua	524	survived	return	false, snapshot	nil
-text.lua	524	survived	boolean	false	true
-text.lua	526	survived	condition	snapshot_count ~= before	false
-text.lua	526	survived	return	false, "clipboard changed during snapshot capture"	nil
-text.lua	526	survived	boolean	false	true
-text.lua	526	survived	string	"clipboard changed during snapshot capture"	""
-text.lua	531	survived	condition	not plain_ok	false
-text.lua	531	survived	return	false, plain	nil
-text.lua	531	survived	boolean	false	true
-text.lua	534	survived	condition	not after_ok or after == nil	false
-text.lua	534	survived	logic	or	and
-text.lua	535	survived	return	false, "native clipboard generation unavailable after snapshot"	nil
-text.lua	535	survived	boolean	false	true
-text.lua	535	survived	string	"native clipboard generation unavailable after snapshot"	""
-text.lua	537	survived	condition	after ~= before	false
-text.lua	537	survived	return	false, "clipboard changed during snapshot capture"	nil
-text.lua	537	survived	boolean	false	true
-text.lua	537	survived	string	"clipboard changed during snapshot capture"	""
-text.lua	547	survived	statement	assert(text_owner_authorized(owner), "text admission was revoked before clipboard mutation")	do end
 text.lua	547	survived	string	"text admission was revoked before clipboard mutation"	""
-text.lua	548	survived	statement	assert(count ~= nil, "native clipboard generation unavailable before clipboard mutation")	do end
-text.lua	548	survived	string	"native clipboard generation unavailable before clipboard mutation"	""
-text.lua	549	survived	string	"clipboard changed before its first owned mutation"	""
 text.lua	556	survived	condition	scope.paused ~= true	true
 text.lua	557	survived	assignment	scope.generation = scope.generation + 1	do end
 text.lua	557	survived	arithmetic	+	-
 text.lua	557	survived	number	1	2
 text.lua	562	survived	condition	owner	true
-text.lua	566	survived	assignment	settled = false	do end
-text.lua	566	survived	boolean	false	true
-text.lua	568	survived	logic	and	or
 text.lua	582	survived	condition	owner	true
-text.lua	586	survived	assignment	scope.paused = true	do end
 text.lua	590	survived	assignment	scope.generation = scope.generation + 1	do end
 text.lua	590	survived	arithmetic	+	-
 text.lua	590	survived	number	1	2
 text.lua	657	survived	string	""	"mutated"
-text.lua	661	survived	statement	fh:close()	do end
-text.lua	662	survived	condition	type(content) == "string" and content ~= ""	true
-text.lua	662	survived	logic	and	or
 text.lua	662	survived	string	""	"mutated"
-text.lua	664	survived	condition	content:sub(1, 3) == "\239\187\191"	false
-text.lua	664	survived	number	1	2
-text.lua	664	survived	number	3	4
-text.lua	664	survived	string	"\239\187\191"	""
-text.lua	664	survived	assignment	content = content:sub(4)	do end
-text.lua	666	survived	logic	and	or
 text.lua	666	survived	comparison	>	>=
 text.lua	758	survived	condition	_text_case == nil	true
 text.lua	764	survived	assignment	M._cursor_steps = cursor_steps	do end
@@ -860,15 +609,10 @@ text.lua	1131	survived	comparison	>	>=
 text.lua	1132	survived	comparison	>	>=
 text.lua	1153	survived	condition	not ok	false
 text.lua	1153	survived	statement	error(result, 0)	do end
-text.lua	1204	survived	string	""	"mutated"
-text.lua	1210	survived	condition	scope.paused == true	false
-text.lua	1217	survived	condition	not destination_cached()	false
 text.lua	1238	survived	assignment	_plain_paste_generation = _plain_paste_generation + 1	do end
 text.lua	1238	survived	arithmetic	+	-
 text.lua	1238	survived	number	1	2
 text.lua	1248	survived	assignment	owner.clipboard_owned = false	do end
-text.lua	1250	survived	logic	and	or
-text.lua	1251	survived	logic	and	or
 text.lua	1253	survived	assignment	owner.cleanup_waiting = false	do end
 text.lua	1253	survived	boolean	false	true
 text.lua	1263	survived	condition	not active or generation ~= _plain_paste_generation	false
@@ -902,194 +646,67 @@ text.lua	1277	survived	arithmetic	+	-
 text.lua	1277	survived	number	1	2
 text.lua	1282	survived	condition	not owns_clipboard	false
 text.lua	1282	survived	boolean	true	false
-text.lua	1284	survived	assignment	owns_clipboard = false	do end
-text.lua	1284	survived	boolean	false	true
-text.lua	1285	survived	return	false, restore_result	nil
-text.lua	1289	survived	string	"Plain-text paste "	""
 text.lua	1290	survived	condition	not active or generation ~= _plain_paste_generation	false
 text.lua	1290	survived	logic	or	and
 text.lua	1291	survived	condition	owner.cleanup_only == true and cleanup ~= true	false
 text.lua	1291	survived	boolean	true	false
-text.lua	1293	survived	condition	not ok_callback	false
-text.lua	1294	survived	statement	Logger.error(LOG, "Plain-text paste %s callback failed: %s.",      label, tostring(callback_error))	do end
 text.lua	1296	survived	condition	abort_plain_paste	true
-text.lua	1296	survived	condition	abort_plain_paste	false
-text.lua	1296	survived	statement	abort_plain_paste(label .. " callback", callback_error)	do end
-text.lua	1296	survived	string	" callback"	""
-text.lua	1302	survived	condition	retry_armed or deferred_retry_armed or not owns_clipboard	false
-text.lua	1302	survived	logic	or	and
-text.lua	1302	survived	logic	or	and
 text.lua	1302	survived	boolean	true	false
-text.lua	1304	survived	assignment	owner.cleanup_settling = true	do end
-text.lua	1304	survived	boolean	true	false
 text.lua	1309	survived	boolean	false	true
 text.lua	1311	survived	assignment	owner.cleanup_waiting = false	do end
 text.lua	1311	survived	boolean	false	true
-text.lua	1313	survived	condition	scope.paused == true or scope.slots.plain ~= owner	false
-text.lua	1313	survived	logic	or	and
-text.lua	1323	survived	string	"clipboard restore retry"	""
-text.lua	1324	survived	condition	armed	false
-text.lua	1324	survived	assignment	retry_armed = true	do end
-text.lua	1324	survived	boolean	true	false
 text.lua	1324	survived	boolean	true	false
 text.lua	1327	survived	boolean	false	true
 text.lua	1329	survived	condition	type(SyntheticInput.defer_after_callback) == "function"	true
-text.lua	1331	survived	boolean	false	true
-text.lua	1333	survived	string	"plain-text paste clipboard restore recovery"	""
-text.lua	1337	survived	condition	not ok_callback	true
-text.lua	1343	survived	condition	ok_defer and deferred == true and not callback_ran	false
-text.lua	1344	survived	assignment	deferred_retry_armed = true	do end
-text.lua	1344	survived	boolean	true	false
 text.lua	1345	survived	boolean	true	false
 text.lua	1350	survived	boolean	false	true
-text.lua	1354	survived	condition	not active or generation ~= _plain_paste_generation	false
 text.lua	1354	survived	logic	or	and
 text.lua	1354	survived	boolean	false	true
 text.lua	1359	survived	boolean	false	true
-text.lua	1369	survived	string	"Plain paste grace cleanup"	""
-text.lua	1375	survived	string	"paste"	""
-text.lua	1382	survived	logic	and	or
-text.lua	1383	survived	logic	and	or
-text.lua	1383	survived	logic	and	or
-text.lua	1383	survived	boolean	true	false
-text.lua	1384	survived	logic	and	or
-text.lua	1384	survived	logic	and	or
-text.lua	1385	survived	logic	and	or
-text.lua	1402	survived	string	"clipboard restore"	""
-text.lua	1412	survived	string	"paste shortcut"	""
-text.lua	1428	survived	string	""	"mutated"
 text.lua	1429	survived	condition	not ok	false
 text.lua	1429	survived	statement	error(result, 0)	do end
-text.lua	1429	survived	number	0	1
 text.lua	1457	survived	condition	scope.paused == true	false
-text.lua	1478	survived	condition	owner.synthetic_tx ~= completed_tx or owner.synthetic_pending ~= true	false
-text.lua	1478	survived	logic	or	and
 text.lua	1479	survived	assignment	owner.synthetic_status = status	do end
-text.lua	1481	survived	assignment	owner.synthetic_token = nil	do end
-text.lua	1485	survived	assignment	owner.synthetic_completion_registered = true	do end
-text.lua	1485	survived	boolean	true	false
 text.lua	1487	survived	logic	or	and
 text.lua	1492	survived	boolean	true	false
 text.lua	1494	survived	assignment	owner.synthetic_token = nil	do end
 text.lua	1499	survived	condition	owner.synthetic_pending == true	true
-text.lua	1517	survived	logic	and	or
-text.lua	1517	survived	logic	and	or
-text.lua	1518	survived	logic	and	or
-text.lua	1519	survived	condition	owner.closing_timer_entry == entry	true
-text.lua	1522	survived	condition	owner.closing_retry_entry == entry	true
-text.lua	1522	survived	condition	owner.closing_retry_entry == entry	false
-text.lua	1522	survived	comparison	==	~=
-text.lua	1523	survived	assignment	owner.closing_retry_entry = nil	do end
 text.lua	1527	survived	assignment	owner.closing_retry_needed = false	do end
 text.lua	1527	survived	boolean	false	true
-text.lua	1533	survived	condition	not retain or retain.active ~= true	false
-text.lua	1533	survived	logic	or	and
 text.lua	1533	survived	return	owner.synthetic_pending ~= true	nil
-text.lua	1533	survived	comparison	~=	==
-text.lua	1533	survived	boolean	true	false
-text.lua	1535	survived	condition	release_ok and released == true	false
 text.lua	1536	survived	assignment	owner.synthetic_token = nil	do end
-text.lua	1537	survived	boolean	true	false
-text.lua	1540	survived	logic	and	or
-text.lua	1540	survived	logic	or	and
-text.lua	1547	survived	assignment	owner.business_open = false	do end
-text.lua	1547	survived	boolean	false	true
-text.lua	1549	survived	logic	and	or
-text.lua	1551	survived	logic	and	or
-text.lua	1551	survived	logic	or	and
-text.lua	1553	survived	statement	maybe_release_text_owner(owner)	do end
-text.lua	1558	survived	assignment	owner.business_open = false	do end
-text.lua	1558	survived	boolean	false	true
-text.lua	1559	survived	logic	and	or
-text.lua	1563	survived	logic	and	or
-text.lua	1565	survived	logic	and	or
-text.lua	1565	survived	logic	or	and
-text.lua	1568	survived	statement	maybe_release_text_owner(owner)	do end
 text.lua	1574	survived	boolean	true	false
 text.lua	1574	survived	logic	or	and
-text.lua	1575	survived	logic	or	and
-text.lua	1577	survived	boolean	false	true
-text.lua	1582	survived	string	"Parenthesis surround closing retry"	""
 text.lua	1583	survived	condition	entry and owner.timers[entry.id] == entry	true
 text.lua	1583	survived	logic	and	or
 text.lua	1594	survived	assignment	owner.closing_retry_entry = nil	do end
-text.lua	1595	survived	boolean	false	true
 text.lua	1597	survived	assignment	owner.closing_retry_needed = false	do end
 text.lua	1597	survived	boolean	false	true
-text.lua	1598	survived	comparison	==	~=
-text.lua	1598	survived	boolean	true	false
-text.lua	1599	survived	assignment	owner.direct_close_recovery = false	do end
-text.lua	1599	survived	boolean	false	true
-text.lua	1600	survived	return	recovered	nil
-text.lua	1602	survived	boolean	false	true
-text.lua	1608	survived	condition	owner.closing_dispatched == true or owner.synthetic_pending ~= true	false
 text.lua	1608	survived	boolean	true	false
-text.lua	1608	survived	logic	or	and
-text.lua	1609	survived	boolean	true	false
-text.lua	1611	survived	condition	owner.closing_batch ~= nil or not surround_completion_allowed()	false
-text.lua	1611	survived	logic	or	and
 text.lua	1611	survived	boolean	false	true
 text.lua	1612	survived	assignment	owner.closing_retry_needed = false	do end
 text.lua	1612	survived	boolean	false	true
-text.lua	1634	survived	logic	and	or
-text.lua	1634	survived	logic	or	and
-text.lua	1635	survived	boolean	false	true
-text.lua	1640	survived	boolean	false	true
-text.lua	1645	survived	assignment	owner.closing_dispatch_in_progress = true	do end
-text.lua	1645	survived	boolean	true	false
-text.lua	1655	survived	condition	not dispatch_ok or dispatched ~= true	true
-text.lua	1655	survived	negation	not	
-text.lua	1657	survived	logic	and	or
-text.lua	1657	survived	logic	or	and
-text.lua	1660	survived	return	owner.closing_dispatched == true	nil
-text.lua	1660	survived	comparison	==	~=
-text.lua	1660	survived	boolean	true	false
-text.lua	1662	survived	boolean	true	false
-text.lua	1668	survived	condition	owner.opening_terminal_processed == true	false
-text.lua	1668	survived	boolean	true	false
-text.lua	1683	survived	string	"Parenthesis surround closing"	""
-text.lua	1684	survived	condition	timer_entry and owner.timers[timer_entry.id] == timer_entry	true
-text.lua	1684	survived	logic	and	or
 text.lua	1700	survived	condition	owner.closing_batch ~= batch or owner.closing_terminal_seen == true	false
 text.lua	1700	survived	logic	or	and
 text.lua	1701	survived	assignment	owner.closing_terminal_seen = true	do end
 text.lua	1701	survived	boolean	true	false
 text.lua	1703	survived	assignment	owner.closing_status = status	do end
-text.lua	1712	survived	statement	Logger.error(LOG, "Parenthesis surround closing recovery remains pending.")	do end
 text.lua	1720	survived	assignment	owner.completion_only = true	do end
 text.lua	1720	survived	boolean	true	false
-text.lua	1721	survived	boolean	false	true
 text.lua	1724	survived	assignment	owner.completion_only = true	do end
-text.lua	1730	survived	comparison	~=	==
-text.lua	1730	survived	boolean	true	false
-text.lua	1730	survived	statement	close_surround()	do end
-text.lua	1732	survived	boolean	false	true
 text.lua	1734	survived	return	false, false	nil
 text.lua	1734	survived	boolean	false	true
 text.lua	1756	survived	assignment	owner.business_open = false	do end
 text.lua	1756	survived	boolean	false	true
-text.lua	1766	survived	condition	dispatched_tx ~= tx or owner.released == true	false
-text.lua	1766	survived	logic	or	and
-text.lua	1768	survived	condition	owner.opening_dispatch_started ~= true      or owner.opening_terminal_processed == true	false
-text.lua	1769	survived	logic	or	and
 text.lua	1769	survived	boolean	true	false
-text.lua	1777	survived	condition	batch == owner.closing_batch	true
 text.lua	1778	survived	condition	owner.closing_terminal_seen == true	false
-text.lua	1779	survived	condition	owner.closing_dispatch_in_progress == true	false
 text.lua	1791	survived	assignment	owner.business_open = false	do end
 text.lua	1791	survived	boolean	false	true
-text.lua	1815	survived	logic	and	or
-text.lua	1815	survived	logic	or	and
 text.lua	1819	survived	assignment	owner.opening_terminal_buffer = nil	do end
-text.lua	1824	survived	assignment	owner.business_open = false	do end
-text.lua	1824	survived	boolean	false	true
-text.lua	1826	survived	logic	and	or
-text.lua	1826	survived	logic	or	and
 text.lua	1955	survived	condition	not ok_ax or not ax	false
 text.lua	1955	survived	logic	or	and
 text.lua	1958	survived	condition	not ok_el or not el	false
 text.lua	1958	survived	logic	or	and
-text.lua	2002	survived	condition	is_catalogue_pair(pair)	true
 text.lua	2014	survived	condition	right ~= cs.left	true
 text.lua	2060	survived	condition	type(SyntheticInput.defer_after_callback) ~= "function"	false
 text.lua	2060	survived	boolean	false	true
@@ -1098,13 +715,9 @@ text.lua	2068	survived	return	ok and scheduled == true	nil
 text.lua	2068	survived	logic	and	or
 text.lua	2068	survived	comparison	==	~=
 text.lua	2068	survived	boolean	true	false
-text.lua	2083	survived	condition	scope.paused == true	false
-text.lua	2099	survived	condition	not destination_cached()	false
 text.lua	2103	survived	assignment	_wrap_generation = _wrap_generation + 1	do end
 text.lua	2103	survived	arithmetic	+	-
 text.lua	2103	survived	number	1	2
-text.lua	2107	survived	boolean	false	true
-text.lua	2108	survived	boolean	false	true
 text.lua	2109	survived	boolean	false	true
 text.lua	2111	survived	boolean	true	false
 text.lua	2121	survived	condition	restored == true	true
@@ -1113,8 +726,6 @@ text.lua	2121	survived	comparison	==	~=
 text.lua	2121	survived	boolean	true	false
 text.lua	2121	survived	assignment	transaction.mutated = false	do end
 text.lua	2121	survived	boolean	false	true
-text.lua	2126	survived	assignment	transaction.active = false	do end
-text.lua	2126	survived	boolean	false	true
 text.lua	2129	survived	number	1	2
 text.lua	2131	survived	return	timers_settled == true and clipboard_settled == true and released == true	nil
 text.lua	2131	survived	comparison	==	~=
@@ -1133,130 +744,51 @@ text.lua	2136	survived	condition	transaction.generation == _wrap_generation	true
 text.lua	2138	survived	assignment	_wrap_generation = _wrap_generation + 1	do end
 text.lua	2138	survived	arithmetic	+	-
 text.lua	2138	survived	number	1	2
-text.lua	2153	survived	condition	owner.synthetic_pending == true	true
-text.lua	2171	survived	string	"Wrap paste grace cleanup"	""
-text.lua	2179	survived	condition	cleanup_pending	false
-text.lua	2181	survived	condition	restored ~= true	true
-text.lua	2186	survived	logic	and	or
 text.lua	2189	survived	condition	transaction.timer_entry == entry	true
 text.lua	2191	survived	assignment	transaction.timer = nil	do end
 text.lua	2192	survived	condition	_wrap_restore_timer == entry.handle	true
 text.lua	2192	survived	condition	_wrap_restore_timer == entry.handle	false
 text.lua	2192	survived	comparison	==	~=
 text.lua	2192	survived	assignment	_wrap_restore_timer = nil	do end
-text.lua	2194	survived	condition	owner.business_open ~= true	false
-text.lua	2195	survived	statement	settle_text_owner(owner)	do end
-text.lua	2202	survived	assignment	transaction.restore_waiting = false	do end
-text.lua	2202	survived	boolean	false	true
-text.lua	2203	survived	boolean	true	false
-text.lua	2209	survived	condition	not entry	true
 text.lua	2209	survived	boolean	true	false
 text.lua	2210	survived	condition	should_stop	true
-text.lua	2210	survived	condition	should_stop	false
-text.lua	2210	survived	return	cancel_text_timer(owner, entry)	nil
 text.lua	2211	survived	return	entry.delivered == true	nil
 text.lua	2211	survived	comparison	==	~=
 text.lua	2211	survived	boolean	true	false
-text.lua	2215	survived	assignment	transaction.aborting = true	do end
-text.lua	2215	survived	boolean	true	false
-text.lua	2216	survived	condition	owner.synthetic_pending == true	true
-text.lua	2219	survived	logic	and	or
-text.lua	2219	survived	boolean	true	false
-text.lua	2223	survived	boolean	true	false
-text.lua	2224	survived	logic	or	and
-text.lua	2227	survived	statement	defer_wrap_diagnostic("error", "Wrap transaction aborted at %s: %s.",     reason, tostring(detail or "operation failed"))	do end
-text.lua	2227	survived	string	"error"	""
-text.lua	2227	survived	string	"Wrap transaction aborted at %s: %s."	""
-text.lua	2228	survived	logic	or	and
-text.lua	2228	survived	string	"operation failed"	""
-text.lua	2229	survived	statement	settle_text_owner(owner)	do end
-text.lua	2232	survived	statement	detach_timer(true)	do end
-text.lua	2232	survived	boolean	true	false
 text.lua	2234	survived	condition	transaction.mutated	true
 text.lua	2236	survived	condition	restored	true
 text.lua	2236	survived	condition	restored	false
 text.lua	2236	survived	assignment	transaction.mutated = false	do end
 text.lua	2236	survived	boolean	false	true
-text.lua	2248	survived	boolean	true	false
 text.lua	2256	survived	assignment	transaction.mutated = false	do end
 text.lua	2256	survived	boolean	false	true
-text.lua	2258	survived	condition	transaction.paste_dispatched	true
-text.lua	2264	survived	condition	transaction.timer_entry ~= nil	false
 text.lua	2265	survived	assignment	transaction.restore_waiting = true	do end
-text.lua	2265	survived	boolean	true	false
-text.lua	2266	survived	return	false, "prior restore timer cleanup remains pending"	nil
-text.lua	2266	survived	boolean	false	true
-text.lua	2266	survived	string	"prior restore timer cleanup remains pending"	""
 text.lua	2268	survived	assignment	transaction.restore_scheduling = true	do end
 text.lua	2268	survived	boolean	true	false
-text.lua	2270	survived	string	"Wrap clipboard restore"	""
 text.lua	2271	survived	condition	not transaction.active or not transaction.committed     or transaction.generation ~= _wrap_generation     or transaction.timer_entry ~= nil	false
 text.lua	2271	survived	logic	or	and
 text.lua	2272	survived	logic	or	and
 text.lua	2273	survived	logic	or	and
 text.lua	2281	survived	assignment	transaction.timer = entry.handle	do end
 text.lua	2282	survived	assignment	_wrap_restore_timer = entry.handle	do end
-text.lua	2285	survived	condition	transaction.timer_entry ~= nil	true
-text.lua	2286	survived	return	false, timer_error	nil
-text.lua	2292	survived	condition	scope.paused == true or scope.slots.wrap ~= owner	false
-text.lua	2292	survived	logic	or	and
 text.lua	2292	survived	boolean	false	true
-text.lua	2293	survived	condition	not transaction.active or not transaction.committed    or transaction.generation ~= _wrap_generation	false
-text.lua	2293	survived	logic	or	and
 text.lua	2294	survived	logic	or	and
 text.lua	2295	survived	boolean	false	true
 text.lua	2299	survived	boolean	false	true
-text.lua	2305	survived	condition	scheduled ~= true	true
-text.lua	2309	survived	condition	scheduled ~= true and allow_lifecycle_fallback	true
-text.lua	2309	survived	logic	and	or
-text.lua	2311	survived	string	"wrap post-paste settling retry"	""
-text.lua	2311	survived	boolean	false	true
 text.lua	2313	survived	boolean	false	true
 text.lua	2319	survived	boolean	true	false
 text.lua	2323	survived	condition	transaction.timer_entry ~= nil	false
-text.lua	2324	survived	assignment	transaction.restore_waiting = true	do end
-text.lua	2324	survived	boolean	true	false
 text.lua	2325	survived	boolean	false	true
 text.lua	2328	survived	condition	retry_scheduled	false
 text.lua	2328	survived	boolean	false	true
-text.lua	2329	survived	condition	transaction.timer_entry ~= nil	false
 text.lua	2329	survived	boolean	false	true
-text.lua	2340	survived	condition	defer_ok and deferred == true	true
-text.lua	2340	survived	condition	defer_ok and deferred == true	false
-text.lua	2340	survived	logic	and	or
-text.lua	2340	survived	comparison	==	~=
-text.lua	2340	survived	boolean	true	false
 text.lua	2340	survived	boolean	false	true
 text.lua	2344	survived	boolean	false	true
-text.lua	2351	survived	condition	prior_or_error ~= nil and type(prior_or_error) ~= "table"	false
-text.lua	2352	survived	return	rollback("clipboard snapshot", "readAllData returned " .. type(prior_or_error))	nil
-text.lua	2352	survived	string	"clipboard snapshot"	""
-text.lua	2352	survived	string	"readAllData returned "	""
 text.lua	2354	survived	assignment	transaction.prior = prior_or_error	do end
 text.lua	2355	survived	assignment	transaction.prior_empty = prior_or_error == nil or next(prior_or_error) == nil	do end
 text.lua	2355	survived	comparison	==	~=
-text.lua	2358	survived	condition	not destination_cached()	false
-text.lua	2360	survived	statement	admit_initial_clipboard_mutation(owner, initial_count)	do end
 text.lua	2366	survived	condition	not ok	false
 text.lua	2366	survived	statement	error(result, 0)	do end
-text.lua	2366	survived	number	0	1
-text.lua	2372	survived	condition	not destination_cached()	false
-text.lua	2381	survived	condition	not destination_cached()	false
-text.lua	2383	survived	logic	and	or
-text.lua	2383	survived	logic	and	or
-text.lua	2407	survived	condition	transaction.aborting == true	false
-text.lua	2407	survived	boolean	true	false
 text.lua	2409	survived	logic	or	and
-text.lua	2412	survived	condition	transaction.paste_accepted == true	false
-text.lua	2412	survived	boolean	true	false
-text.lua	2412	survived	statement	settle_text_owner(owner)	do end
 text.lua	2414	survived	logic	and	or
-text.lua	2417	survived	assignment	transaction.restore_waiting = false	do end
-text.lua	2417	survived	boolean	false	true
-text.lua	2419	survived	condition	restored_timer ~= true	true
 text.lua	2425	survived	statement	maybe_release_text_owner(owner)	do end
-text.lua	2428	survived	assignment	owner.synthetic_completion_registered = true	do end
-text.lua	2428	survived	boolean	true	false
-text.lua	2433	survived	statement	pcall(SyntheticInput.cancel, owner.synthetic_tx)	do end
-text.lua	2438	survived	statement	pcall(SyntheticInput.cancel, owner.synthetic_tx)	do end
-text.lua	2456	survived	condition	scope.paused == true	false

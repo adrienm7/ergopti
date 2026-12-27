@@ -8,14 +8,19 @@ Branch `mutation/actions-macos-shortcuts-tests` (this replaces the name above). 
 `packages/features/shortcuts/tests/macos/unit/engine/{apps_actions,keep_awake,mouse_and_pixel,screenshots,text_actions/transform,text_actions/wrap}/`.
 
 - Tests written and committed for every file of the lot.
-- Measured on 27 December, every file: 7,976 of 9,237 mutants killed (86.35 %).
+- Measured on 27 December, every file, two rounds of tests: 8,444 of 9,237 mutants killed (91.41 %).
   `text_dispatch.lua`, `text_continuation.lua`, `text_transform_grace.lua` 100 %,
   `screen_capture_flow.lua` 98.64 % (4 alive), `auto_click.lua` 96.25 % (6), `system.lua` 94.93 % (58),
-  `ocr_capture.lua` 94.87 % (2), `system_mouse.lua` 89.37 % (135), `screenshot_save.lua` 88.21 % (110),
-  `apps.lua` 86.30 % (181), `system_pixel.lua` 85.04 % (102), `text.lua` 78.86 % (663).
-  The TSV lists the 1,261 left. Many look equivalent (counters, return values no caller reads, a second
-  guard doing the same job): each still needs an input tried before it is listed in `equivalents`.
-- Under way: a second round of tests on the survivors, `text.lua` first.
+  `ocr_capture.lua` 94.87 % (2), `apps.lua` 91.45 % (113), `system_mouse.lua` 90.79 % (117),
+  `text.lua` 90.31 % (304), `screenshot_save.lua` 89.17 % (101), `system_pixel.lua` 87.10 % (88).
+- Left: the 793 rows of the TSV. Reading the code, nearly all look unobservable (ids and counters where
+  only uniqueness counts, return values no caller reads, a second guard doing the same job, dead state
+  written and never read). Each still needs an input tried before it is listed in `equivalents`; a run
+  with `--check-equivalents` then ends the lot.
+- To judge: `M._cursor_steps` in `text.lua` has no reader (dead export). `text.lua` and `system_mouse.lua`
+  log `table: 0x…` instead of `false` when a timer is handed back uncommitted (diagnostic only).
+  A wrap or paste may stay pending if registering a completion callback raises and the first cancel is
+  refused; the real adapter raises there only on a programming error, so it was not reproduced.
 - Bugs fixed, each with its test: the plain paste replaced a clipboard holding no text (an image, a file)
   with an empty string and sent Cmd+V; a screen reading never answered when `sips` refused to start.
   Windows and Linux do not have either.
