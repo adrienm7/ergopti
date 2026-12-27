@@ -1920,7 +1920,7 @@
 	},
 	"plus": {
 		"title": "{@layout_plus} : roulements, touche virgule et symboles de code",
-		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
+		"description": "{@app} complète la disposition {@layout} : roulements pour sk, ck et wh, virgule qui écrit J, U après Q, suffixes courts et flèches de code.",
 		"heading": "{@layout_plus} : un geste facile, le bon mot.",
 		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
 		"board": "Le clavier {@layout}, avec {keys} : les touches sont numérotées dans l’ordre",
