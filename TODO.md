@@ -49,7 +49,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `tools-diagnostics-rest` (branch `mutation/tools-diagnostics-rest-tests`): Node files 100 % of 5,225; the
+      Lua files closed by hand (the tool covers no file outside a driver). Left: `ahk-line-sampler.ahk` and
+      `notepad-callers.ahk` have 17 tests but no verdict (115 and 625 mutants): measure them with the AutoHotkey
+      lane, whose configuration does not list them yet.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
