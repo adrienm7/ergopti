@@ -5,10 +5,13 @@
  * MODULE: Module Hook of the Node Mutation Lane
  * DESCRIPTION:
  * Preloaded in a check and, through NODE_OPTIONS, in the Node processes it
- * starts. It serves one mutant in place of its source while mutants are judged.
+ * starts. It writes the scripts loaded while the coverage is measured, then
+ * serves one mutant in place of its source while mutants are judged.
  *
  * FEATURES & RATIONALE:
- * 1. The source is recognized by its text, so a mount or a copy in a temporary
+ * 1. The file on disk keeps its text wherever the loader can serve the mutant, so
+ *    a check that reads the source cannot kill it without running it.
+ * 2. The source is recognized by its text, so a mount or a copy in a temporary
  *    folder receives the mutant too.
  * ==============================================================================
  */
@@ -18,7 +21,13 @@
 const fs = require('node:fs');
 const { registerHooks } = require('node:module');
 
-const { ERGOPTI_MUTATION_SERVED: served } = process.env;
+const { ERGOPTI_MUTATION_LOADED: log, ERGOPTI_MUTATION_SERVED: served } = process.env;
+
+/** Writes each script this process loads, once per load. */
+function record(url, context, next) {
+	if (url.startsWith('file:')) fs.appendFileSync(log, `${process.pid}\t${url}\n`);
+	return next(url, context);
+}
 
 /** Builds the hook giving the mutant's text to whoever loads its source. */
 function serve({ name, source, text }) {
@@ -29,4 +38,5 @@ function serve({ name, source, text }) {
 	};
 }
 
+if (log) registerHooks({ load: record });
 if (served) registerHooks({ load: serve(JSON.parse(fs.readFileSync(served, 'utf8'))) });

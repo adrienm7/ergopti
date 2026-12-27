@@ -10,9 +10,10 @@
  * FEATURES & RATIONALE:
  * 1. Each check runs once under V8 coverage first; a mutant then runs only the
  *    checks that execute its place, the quickest and deadliest first.
- * 2. The mutant is written to the sandbox's disk, for a check that reads the
- *    script and evaluates it, and served by a module hook, for a check that
- *    loads a mount or a copy of it.
+ * 2. The mutant is served by a module hook, and written to the sandbox's disk
+ *    only for a check that evaluates the script without loading it that often.
+ *    A check that does both is run with the hook alone first: its kill with the
+ *    disk too may only come from reading the text, and is said.
  * 3. A check longer than the ceiling is not run. A survivor such a check could
  *    still kill names it, so its verdict is never taken for the whole suite's.
  * 4. No check judges before it passed without any mutant in this very run.
@@ -114,13 +115,14 @@ class NodeLane {
 	/** Runs one check under coverage; null when it is red. */
 	async cover(check, worker) {
 		const folder = path.join(this.base, `coverage-${worker}`);
-		fs.rmSync(folder, { recursive: true, force: true });
-		const extra = { NODE_V8_COVERAGE: folder };
+		const log = path.join(this.base, `loaded-${worker}`);
+		for (const old of [folder, log]) fs.rmSync(old, { recursive: true, force: true });
+		const extra = { NODE_V8_COVERAGE: folder, ERGOPTI_MUTATION_LOADED: log };
 		const sandbox = this.sandboxes[worker];
 		const result = await sandbox.run(check.args, extra, this.ceilingMs * MEASURE_FACTOR);
 		const scripts = result.timedOut
 			? {}
-			: readNodeCoverage({ folder, owner: this.owner, root: sandbox.root });
+			: readNodeCoverage({ folder, log, owner: this.owner, root: sandbox.root });
 		sandbox.clean();
 		const files = [...new Set([check.script, ...Object.keys(scripts)])];
 		const entry = {
@@ -166,18 +168,30 @@ class NodeLane {
 	}
 
 	/**
-	 * Runs one check against a mutant. The disk holds it too: a check may read a
-	 * script and evaluate it, even one it has also loaded.
+	 * Runs one check against a mutant, on disk when the hook cannot reach it.
+	 * `diskOnly` marks a failure of a check that also loads the script and only
+	 * failed once the disk held the mutant.
 	 */
 	async attack(name, sandbox, mutant, served) {
-		const { args } = this.checks.get(name);
+		const { args, scripts } = this.checks.get(name);
+		const run = () => sandbox.run(args, { ERGOPTI_MUTATION_SERVED: served }, this.timeout(name));
+		const failed = ({ status, timedOut }) => status !== 0 || timedOut;
+		const reached = mutant.paths.map((file) => scripts[file]).filter(Boolean);
+		if (!reached.some(({ disk }) => disk)) return run();
+		const mixed = reached.some(({ loaded }) => loaded);
+		if (mixed) {
+			const served = await run();
+			if (failed(served)) return served;
+			sandbox.clean();
+		}
 		const text = applyMutant(mutant.source, mutant);
 		const write = (content) => {
 			for (const file of mutant.paths) fs.writeFileSync(path.join(sandbox.root, file), content);
 		};
 		write(text);
 		try {
-			return await sandbox.run(args, { ERGOPTI_MUTATION_SERVED: served }, this.timeout(name));
+			const result = await run();
+			return { ...result, diskOnly: mixed && failed(result) };
 		} finally {
 			write(mutant.source);
 		}
@@ -195,10 +209,13 @@ class NodeLane {
 			for (const check of names) {
 				if (!(await this.passes(check, sandbox))) continue;
 				ran.push(check);
-				const { status, timedOut } = await this.attack(check, sandbox, mutant, served);
+				const { status, timedOut, diskOnly } = await this.attack(check, sandbox, mutant, served);
 				if (status === 0 && !timedOut) continue;
 				this.kills.set(check, (this.kills.get(check) || 0) + 1);
-				return { state: timedOut ? 'timeout' : 'killed', tests: [check] };
+				const state = timedOut ? 'timeout' : 'killed';
+				if (!diskOnly) return { state, tests: [check] };
+				console.log(`  ${state} on disk only: ${mutant.file}:${mutant.line}: ${check}`);
+				return { state, tests: [check], diskOnly };
 			}
 		} finally {
 			sandbox.clean();

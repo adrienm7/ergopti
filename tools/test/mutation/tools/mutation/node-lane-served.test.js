@@ -72,10 +72,12 @@ async function verdicts(check) {
 			const mutant = { ...listed, file: 'sample/limit.cjs', source: SCRIPT };
 			mutant.paths = [mutant.file];
 			const names = lane.select(mutant.paths, mutant);
-			const { state } = names.length
+			const { state, diskOnly } = names.length
 				? await lane.judgeMutant(0, mutant, names)
 				: { state: 'uncovered' };
-			found[`${mutant.original} -> ${mutant.replacement}`] = state;
+			found[`${mutant.original} -> ${mutant.replacement}`] = diskOnly
+				? `${state} on disk only`
+				: state;
 		}
 		assert.equal(fs.readFileSync(path.join(copy, 'sample/limit.cjs'), 'utf8'), SCRIPT);
 		return found;
@@ -84,19 +86,54 @@ async function verdicts(check) {
 	}
 }
 
-const ALL_KILLED = { '4 -> 5': 'killed', '+ -> -': 'killed', '1 -> 2': 'killed' };
+/** The same state for each of the sample's mutants. */
+const each = (state) => ({ '4 -> 5': state, '+ -> -': state, '1 -> 2': state });
 
 test('a script both required and evaluated by one check receives the mutant', async () => {
 	const check = `require('./sample/limit.cjs');
 ${EVALUATE}vm.runInNewContext(text.replace(/^#!.*/, '//'.padEnd(19, '/')), box, { filename: file });
 if (box.module.exports !== 5) process.exit(1);
 `;
-	assert.deepEqual(await verdicts(check), ALL_KILLED);
+	// The same check loads the file: it could as well only be reading it.
+	assert.deepEqual(await verdicts(check), each('killed on disk only'));
+});
+
+test('a script a check loads and evaluates with the same text receives the mutant', async () => {
+	const check = `require('./sample/limit.cjs');
+${EVALUATE}const names = ['exports', 'require', 'module', '__filename', '__dirname'];
+vm.compileFunction(text.replace(/^#!.*/, ''), names, { filename: file })({}, require, box.module);
+if (box.module.exports !== 5) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('killed on disk only'));
+});
+
+test('a check reading the text of a script it loads kills nothing its run misses', async () => {
+	const check = `require('./sample/limit.cjs');
+const text = require('node:fs').readFileSync('sample/limit.cjs', 'utf8');
+if (!text.includes('4 + 1')) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('survived'));
+});
+
+test('a mutant the loaded script shows is killed without the disk', async () => {
+	const check = `if (require('./sample/limit.cjs') !== 5) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('killed'));
+});
+
+test('a script a check reloads through the loader keeps its disk text', async () => {
+	const check = `require('./sample/limit.cjs');
+delete require.cache[require.resolve('./sample/limit.cjs')];
+require('./sample/limit.cjs');
+const text = require('node:fs').readFileSync('sample/limit.cjs', 'utf8');
+if (!text.includes('4 + 1')) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('survived'));
 });
 
 test('a script evaluated without its first line receives the mutant', async () => {
 	const check = `${EVALUATE}vm.runInNewContext(text.replace(/^#!.*/, ''), box, { filename: file });
 if (box.module.exports !== 5) process.exit(1);
 `;
-	assert.deepEqual(await verdicts(check), ALL_KILLED);
+	assert.deepEqual(await verdicts(check), each('killed'));
 });
