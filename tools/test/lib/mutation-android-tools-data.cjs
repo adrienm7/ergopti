@@ -22,6 +22,10 @@ const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
 	look: { accent: '#0a0b0c', themes: [{ id: 'dark', name: 'Dark' }] },
+	practice: { words: ['est'] },
+	morse: { dot: 100 },
+	braille: { cells: ['a'] },
+	chords: { least: 2 },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };

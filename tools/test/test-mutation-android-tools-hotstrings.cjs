@@ -53,8 +53,8 @@ const box = assetsSandbox({
 });
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
-// Six of fam and one of famous are on; `off` is offered but off.
-assert.equal(made.stdout, '0 layouts, 7 hotstrings on by default.\n');
+// Six of fam and one of famous are on; `off` is offered but off. The board of big keys counts as a layout.
+assert.equal(made.stdout, '1 layouts, 7 hotstrings on by default.\n');
 
 // ==============================
 // ======= 1/ The files =========
