@@ -36,6 +36,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # A server that is busy once kept two runs waiting until they were stopped
+      - name: Keep the libraries between runs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.ANDROID_LIBRARIES }}
+          key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
+
       - name: Install the build tools and the packages
         run: |
           set -euo pipefail
