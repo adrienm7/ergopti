@@ -25,7 +25,11 @@
  * USAGE:
  *     npm run word-context:build -- --inputs <folder>
  *     npm run word-context:build -- --check [--inputs <folder>]
+ *     npm run word-context:build -- --inputs <folder> --learned <out folder>
  * Either takes --language <code>, to leave the other languages as they are.
+ * --learned writes, instead of the data, the sentences it learns from, one a
+ * line after what it counts for, and those kept aside, <language>.aside.txt:
+ * train-next-word.py learns from the same and measures on the others.
  * The folder receives the downloads and is reused when they are already there.
  * ==============================================================================
  */
@@ -326,19 +330,16 @@ function render(language, source, vocabulary, pairs, triples, grammar) {
 }
 
 /**
- * Builds a language from its sentences.
- * @param {string} language Language code.
- * @param {object} source Its record.
- * @param {{lines: string[], weight: number}[]} texts Its inputs; the measured sentences come from the first.
+ * The sentences one language learns from, each with what it counts for, and those kept aside to measure.
+ * @param {object} chosen Its table of context.toml.
+ * @param {{lines: string[], weight: number, chatty: boolean}[]} texts Its inputs; the measured sentences come from the first.
  * @param {object} constants Parsed context.toml.
- * @returns {{context: string, heldOut: string}} The two files.
+ * @returns {{learned: {tokens: string[], weight: number}[], aside: string[]}} The sentences.
  */
-function buildLanguage(language, source, texts, constants) {
-	const chosen = constants.languages[language];
+function learnedSentences(chosen, texts, constants) {
 	const { elisions, ligature, stock_names: stock } = chosen;
 	const names = new Set(stock);
 	const markers = new Set(chosen.chatty);
-	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
 	const learned = [];
 	const aside = [];
 	for (const [i, { lines, weight, chatty }] of texts.entries()) {
@@ -350,6 +351,43 @@ function buildLanguage(language, source, texts, constants) {
 			else if (i === 0) aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
 		}
 	}
+	return { learned, aside };
+}
+
+/**
+ * Writes the sentences a language learns from, one a line after what it counts for.
+ * @param {string} folder Where.
+ * @param {string} language Language code.
+ * @param {{lines: string[], weight: number, chatty: boolean}[]} texts Its inputs.
+ * @param {object} constants Parsed context.toml.
+ * @returns {void}
+ */
+function writeLearned(folder, language, texts, constants) {
+	const chosen = constants.languages[language];
+	const { learned, aside } = learnedSentences(chosen, texts, constants);
+	fs.mkdirSync(folder, { recursive: true });
+	const lines = learned.map(({ tokens, weight }) => `${weight}\t${tokens.join(' ')}\n`);
+	fs.writeFileSync(path.join(folder, `${language}.txt`), lines.join(''));
+	// The sentences kept aside, read the same way, to measure on.
+	const measured = aside.map(
+		(line) => `${tokenise(line, chosen.elisions, chosen.ligature).join(' ')}\n`
+	);
+	fs.writeFileSync(path.join(folder, `${language}.aside.txt`), measured.join(''));
+}
+
+/**
+ * Builds a language from its sentences.
+ * @param {string} language Language code.
+ * @param {object} source Its record.
+ * @param {{lines: string[], weight: number}[]} texts Its inputs; the measured sentences come from the first.
+ * @param {object} constants Parsed context.toml.
+ * @returns {{context: string, heldOut: string}} The two files.
+ */
+function buildLanguage(language, source, texts, constants) {
+	const chosen = constants.languages[language];
+	const { stock_names: stock, ligature } = chosen;
+	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
+	const { learned, aside } = learnedSentences(chosen, texts, constants);
 	const counts = countWords(learned);
 	const rules = { ...constants.vocabulary, ...chosen.vocabulary };
 	const dictionary = readDictionary(language);
@@ -401,6 +439,7 @@ async function main(argv) {
 	const constants = parse(fs.readFileSync(CONSTANTS, 'utf8'));
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
 	const only = argv.includes('--language') ? argv[argv.indexOf('--language') + 1] : null;
+	const learnedTo = argv.includes('--learned') ? argv[argv.indexOf('--learned') + 1] : null;
 	const problems = [];
 	for (const source of document.languages) {
 		if (only && source.language !== only) continue;
@@ -414,6 +453,10 @@ async function main(argv) {
 			for (const input of source.inputs) {
 				const { weight, chatty } = input;
 				read.push({ lines: await readInput(input, folder), weight, chatty });
+			}
+			if (learnedTo) {
+				writeLearned(learnedTo, source.language, read, constants);
+				continue;
 			}
 			const built = buildLanguage(source.language, source, read, constants);
 			texts.push(built.context, built.heldOut);
@@ -436,7 +479,7 @@ async function main(argv) {
 			}
 		});
 	}
-	if (!check) fs.writeFileSync(SOURCES, `${JSON.stringify(document, null, '\t')}\n`);
+	if (!check && !learnedTo) fs.writeFileSync(SOURCES, `${JSON.stringify(document, null, '\t')}\n`);
 	return problems;
 }
 
