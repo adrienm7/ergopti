@@ -60,6 +60,23 @@ public class SentenceTest extends Bench {
 		typed("bon-jour ", "bon-jour ");
 	}
 
+	/** A sign that only cuts the sentence tells of the word before it too, and a word with « œ » is never joined. */
+	@Test
+	public void whatCutsTheSentenceTellsAsWell() throws Exception {
+		open();
+		typed("(j'ai manger )", "(j’ai mangé )");
+		typed("j'ai manger, puis dormi ", "j’ai mangé, puis dormi ");
+		typed("bon cœur ", "bon cœur ");
+	}
+
+	/** A word sent away does not come back by joining its halves. */
+	@Test
+	public void aWordSentAwayIsNotJoined() throws Exception {
+		open();
+		k.learned().ban("bonjour");
+		typed("bon jour ", "bon jour ");
+	}
+
 	/** Backspace parts the two words again: they stay two from then on, without being learned as one. */
 	@Test
 	public void twoWordsGivenBackStayTwo() throws Exception {

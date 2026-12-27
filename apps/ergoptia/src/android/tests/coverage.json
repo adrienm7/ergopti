@@ -8,8 +8,8 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 96.7,
-	"branches": 91.5,
+	"lines": 96.8,
+	"branches": 91.8,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -53,7 +53,7 @@
 		},
 		"Clavier": {
 			"lines": 98.8,
-			"branches": 91.8
+			"branches": 92
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -113,11 +113,11 @@
 		},
 		"Distant": {
 			"lines": 100,
-			"branches": 96.6
+			"branches": 100
 		},
 		"Drawn": {
 			"lines": 100,
-			"branches": 86
+			"branches": 88.8
 		},
 		"Dress": {
 			"lines": 100,
@@ -161,7 +161,7 @@
 		},
 		"Glide": {
 			"lines": 100,
-			"branches": 96.9
+			"branches": 97.9
 		},
 		"History": {
 			"lines": 100,
@@ -261,7 +261,7 @@
 		},
 		"Names": {
 			"lines": 100,
-			"branches": 92.9
+			"branches": 93.1
 		},
 		"Pad": {
 			"lines": 100,
@@ -289,7 +289,7 @@
 		},
 		"Predictor": {
 			"lines": 98.7,
-			"branches": 95.7
+			"branches": 96.1
 		},
 		"PreparedReader": {
 			"lines": 100,
@@ -372,16 +372,16 @@
 			"branches": 69.5
 		},
 		"Vocabulary": {
-			"lines": 98.2,
-			"branches": 96.6
+			"lines": 98.6,
+			"branches": 97
 		},
 		"Web": {
 			"lines": 79.9,
 			"branches": 63.7
 		},
 		"WordEngine": {
-			"lines": 99.8,
-			"branches": 96.1
+			"lines": 99.9,
+			"branches": 96.9
 		},
 		"Words": {
 			"lines": 100,
