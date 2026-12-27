@@ -50,7 +50,7 @@ PRIVATE BY DESIGN
 • No ads.
 • No subscription.
 • No tracking in the app, and no server of the project behind it.
-• The Internet is used for two things only: to download the words of the languages you choose (GitHub) and to search for GIFs and memes (Klipy, GIPHY and Imgflip), a search that is off until you turn it on.
+• The keyboard uses the Internet for two things only. It downloads the words of the languages you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
 
 The menus of the keyboard are in French for now.
 

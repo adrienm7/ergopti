@@ -302,20 +302,20 @@ refuses(
 	/Sync\.swift uses the Internet, and the iOS keyboard says it never does/
 );
 
-/** The sentence once these uses of the registry are all in the code. */
+/** The text once these uses of the registry are all in the code. */
 const sentenceWith = (uses) =>
 	internetFact(all.registry.internet, uses, all.sources.phone, (count) => String(count));
 const { uses: downloads } = all.registry.internet;
 for (const count of downloads.keys()) {
 	const uses = downloads.slice(0, count + 1);
 	for (const [language, sentence] of Object.entries(sentenceWith(uses))) {
-		assert.ok(sentence.includes(` ${uses.length} `), `the sentence counts: ${sentence}`);
+		assert.ok(sentence.includes(` ${uses.length} `), `the text counts: ${sentence}`);
 		for (const use of uses)
 			for (const words of [
-				use[language],
+				...use[language].split('{sites}'),
 				...use.sites.map((site) => all.registry.internet.sites[site])
 			])
-				assert.ok(sentence.includes(words), `the sentence leaves out « ${words} »: ${sentence}`);
+				assert.ok(sentence.includes(words), `the text leaves out « ${words} »: ${sentence}`);
 	}
 }
 

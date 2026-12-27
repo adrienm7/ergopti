@@ -153,16 +153,17 @@ const listed = (items, language) =>
 		.replace(`, ${LAST[language]} `, ` ${LAST[language]} `);
 
 /**
- * The sentence that says what the Internet is used for.
+ * What the Internet is used for: how many things, then one short sentence for each, since
+ * one sentence for all of them would be too long to read.
  * @param {object} internet « internet » of the registry.
  * @param {object[]} uses The uses the code has.
  * @param {Map<string, object>} rows The settings of the phones, for what is off at first.
  * @param {(count: number, language: string) => string} inLetters How a small number is written.
- * @returns {Record<string, string>} The sentence by language.
+ * @returns {Record<string, string>} The text by language.
  */
 function internetFact(internet, uses, rows, inLetters) {
 	const isOff = (use) => use.switch && rows.get(use.switch)?.default === false;
-	// What is off at first comes last: its words end the sentence.
+	// What works without being asked for comes first.
 	const ordered = [...uses.filter((use) => !isOff(use)), ...uses.filter(isOff)];
 	return Object.fromEntries(
 		Object.entries(internet.sentence).map(([language, sentence]) => {
@@ -171,13 +172,11 @@ function internetFact(internet, uses, rows, inLetters) {
 					use.sites.map((site) => internet.sites[site]),
 					language
 				);
-				return `${use[language]} (${sites})${isOff(use) ? internet.off[language] : ''}`;
+				return `${use[language].replace('{sites}', sites)}${isOff(use) ? internet.off[language] : ''}.`;
 			});
 			return [
 				language,
-				sentence
-					.replace('{count}', inLetters(uses.length, language))
-					.replace('{list}', listed(items, language))
+				[sentence.replace('{count}', inLetters(uses.length, language)), ...items].join(' ')
 			];
 		})
 	);
