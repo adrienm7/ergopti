@@ -1275,13 +1275,6 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if command then BackgroundCommands.run(command, action_name) end",
-			"original": "command",
-			"replacement": "true",
-			"reason": "command_for returns a string or raises"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
 			"source": "if not ok or type(Shell.has_command) ~= \"function\" then return nil, nil end",
 			"original": "nil, nil",
 			"replacement": "nil",
@@ -1449,14 +1442,6 @@
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "the tap-hold branch of binding_action ignores the expected action"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "or type(action_name) ~= \"string\" or type(value) ~= \"string\"",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "every validator refuses a non-text value without raising, and a non-text action name has no parameter kind, so a later clause returns nil anyway"
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
