@@ -74,6 +74,46 @@ class LinkTests(FolderCase):
         self.assertEqual((self.root / "zelda.quux" / "kept.txt").read_bytes(), b"zelda.quux")
 
 
+class WideTextTests(FolderCase):
+    """UTF-16 files, as Windows tools export them."""
+
+    def withheld(self, data: bytes) -> None:
+        (self.folder / "export.reg").write_bytes(data)
+        remaining, err = self.redact()
+        self.assertEqual(remaining, [])
+        self.assertEqual(self.names(), [], data)
+        self.assertIn("withheld export.reg", err)
+
+    def kept(self, data: bytes) -> None:
+        (self.folder / "export.reg").write_bytes(data)
+        self.assertEqual(self.redact(), ([], ""))
+        self.assertEqual((self.folder / "export.reg").read_bytes(), data)
+
+    def test_a_marked_file_is_held_to_every_rule(self) -> None:
+        for text in (MAC, "other.person@example.org", "Serial Number: QQ12345", "zeldabox"):
+            for data in (text.encode("utf-16"), b"\xfe\xff" + text.encode("utf-16-be")):
+                with self.subTest(text=text, data=data[:2]):
+                    self.withheld(data)
+
+    def test_an_unmarked_file_is_held_to_every_rule(self) -> None:
+        for text in ("zeldabox", MAC, "other.person@example.org"):
+            with self.subTest(text=text):
+                self.withheld(text.encode("utf-16-le"))
+
+    def test_an_unmarked_string_on_an_odd_offset_is_found(self) -> None:
+        self.withheld(b"\xff" + "zeldabox".encode("utf-16-le"))
+
+    def test_clean_wide_files_and_nul_padding_stay(self) -> None:
+        self.kept("nothing here".encode("utf-16"))
+        self.kept("nothing here".encode("utf-16-le"))
+        self.kept(b"boot\x00\x00\x00done\n")
+
+    def test_a_padded_log_is_still_rewritten(self) -> None:
+        (self.folder / "a.log").write_bytes(b"by zelda.quux\x00\x00\n")
+        self.assertEqual(self.redact(), ([], ""))
+        self.assertEqual((self.folder / "a.log").read_bytes(), b"by <user>\x00\x00\n")
+
+
 class StagedGateTests(unittest.TestCase):
     """The pre-commit gate on a real index."""
 

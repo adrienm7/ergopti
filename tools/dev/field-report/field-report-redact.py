@@ -15,7 +15,9 @@ Two modes:
 - `<folder>`: rewrites every text file under the report folder with the
   machine's identity replaced by placeholders, then verifies that nothing of it
   is left. A binary file that holds an identity token is deleted and named on
-  stderr: it cannot be rewritten, and publishing it is not an option. Exits 1
+  stderr: it cannot be rewritten, and publishing it is not an option. So is a
+  link, which git commits as its target path, and a UTF-16 file that holds
+  anything a report never keeps. Exits 1
   when the verification still finds a token, so the collector commits nothing.
 - `--staged`: the pre-commit gate. Reads the lines the index adds and exits 1
   when one holds the home folder, the directory login or its domain, or the
@@ -29,6 +31,7 @@ collectors' device and environment facts sit next to such output).
 """
 
 import argparse
+import codecs
 import getpass
 import os
 import pathlib
@@ -355,7 +358,10 @@ def leaks(text, pairs):
 
 
 def _binary_leaks(data, pairs):
-    """Tells whether binary bytes hold an identity token in UTF-8 or UTF-16.
+    """Tells whether binary bytes hold what a report never keeps.
+
+    A file marked as UTF-16 is text, so every rule of leaks() applies to it.
+    Other bytes are searched for the identity, in UTF-8 and UTF-16.
 
     Args:
         data: The file's bytes.
@@ -364,8 +370,12 @@ def _binary_leaks(data, pairs):
     Returns:
         True when one token is found.
     """
-    for encoding in ("utf-8", "utf-16-le"):
-        text = data.decode(encoding, errors="ignore")
+    marked = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    if marked and leaks(data.decode("utf-16", errors="replace"), pairs):
+        return True
+    # A UTF-16 string inside binary data starts on either parity.
+    for encoding, start in (("utf-8", 0), ("utf-16-le", 0), ("utf-16-le", 1)):
+        text = data[start:].decode(encoding, errors="ignore")
         if any(pattern.search(text) for pattern, _ in pairs):
             return True
     return False
@@ -411,6 +421,15 @@ def redact_folder(folder, pairs):
                 )
             continue
         clean = redact_text(text, pairs)
+        # UTF-16 without its mark decodes as UTF-8 with a NUL in every character,
+        # which hides it from every rule. NUL padding in a log leaks nothing.
+        if "\0" in clean and leaks(clean.replace("\0", ""), pairs):
+            path.unlink()
+            print(
+                f"[field-report-redact] withheld {relative}: wide text naming the user.",
+                file=sys.stderr,
+            )
+            continue
         if clean != text:
             path.write_bytes(clean.encode("utf-8"))
         remaining += [(relative, fragment) for fragment in leaks(clean, pairs)]
