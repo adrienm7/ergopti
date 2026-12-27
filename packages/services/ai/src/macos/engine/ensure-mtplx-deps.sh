@@ -140,7 +140,7 @@ if [ -z "$UV_BIN" ]; then
 	log_error "uv is not installed: install the MLX runtime first, which installs it."
 	exit 3
 fi
-if ! "$UV_BIN" --help 2>/dev/null | grep -q -- "--system-certs"; then
+if ! grep -q -- "--system-certs" <<< "$("$UV_BIN" --help 2>/dev/null)"; then
 	export UV_NATIVE_TLS=1
 fi
 

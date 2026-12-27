@@ -2252,6 +2252,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-import-addresses.cjs"],
 			"repro": "npm run test:import-addresses"
+		},
+		{
+			"id": "quiet-grep-pipes",
+			"ordinal": 1207,
+			"name": "no script with pipefail pipes a command into grep -q, which misses a word now and then",
+			"cmd": "node",
+			"args": ["tools/test/test-quiet-grep-pipes.cjs"],
+			"repro": "npm run test:quiet-grep-pipes"
 		}
 	]
 }
