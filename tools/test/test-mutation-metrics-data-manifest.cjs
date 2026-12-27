@@ -453,4 +453,15 @@ test('a share rising by exactly one percent of its highest day reads stable', ()
 	}
 });
 
+test('a speed rising by exactly one percent of its fastest day reads stable', () => {
+	for (const [first, second] of [
+		[495, 500],
+		[1485, 1500]
+	]) {
+		const at = (chars) => ({ chars, time: 60000 });
+		const page = shown(trendDays(at(first), at(second)));
+		assert.equal(direction(page, 'wpm_trend'), 'stable', `${first} characters`);
+	}
+});
+
 report('typing metrics manifest figures');
