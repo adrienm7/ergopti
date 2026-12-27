@@ -150,7 +150,7 @@ _APW_Leaves(Act, Saves, Seams) {
 	PreviousCritical := Critical("Off")
 	try {
 		Act.Call(Window, _APW_Controls(Window))
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while _APW_Alive(Window) && A_TickCount < Deadline
 			Sleep(10) ; host-bound: the event runs as its own thread
 		AssertFalse(_APW_Alive(Window), "the window is gone")
