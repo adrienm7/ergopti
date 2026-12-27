@@ -70,14 +70,16 @@ TomlConfigSectionParts(Header) {
 		return false
 	Rest := Trim(Header)
 	Parts := []
-	Pattern := "^(?:([A-Za-z0-9_-]+)|" . Chr(34) . "((?:[^" . Chr(34) . "\\]|\\.)*)" . Chr(34) . "|'([^']*)')"
+	Pattern := "^(?:([A-Za-z0-9_-]+)|" . Chr(34) . "((?:[^" . Chr(34) . "\\]++|\\.)*+)" . Chr(34) . "|'([^']*)')"
 	while (Rest != "") {
 		if !RegExMatch(Rest, Pattern, &TokenMatch)
 			return false
 		Token := TokenMatch[0]
-		if SubStr(Token, 1, 1) == Chr(34)
-			Part := UnescapeTomlString(SubStr(Token, 2, -1))
-		else if SubStr(Token, 1, 1) == "'"
+		if SubStr(Token, 1, 1) == Chr(34) {
+			try Part := UnescapeTomlString(SubStr(Token, 2, -1))
+			catch
+				return false
+		} else if SubStr(Token, 1, 1) == "'"
 			Part := SubStr(Token, 2, -1)
 		else
 			Part := Token
