@@ -196,6 +196,14 @@ _LYC_ArgumentsAreChecked() {
 }
 Test("layer loader: a wrong argument is refused by the function that received it", _LYC_ArgumentsAreChecked)
 
+; The names of an answer's fields, in one line.
+_LYC_Fields(Answer) {
+	Out := ""
+	for Field in Answer
+		Out .= "|" . Field . "|"
+	return Out
+}
+
 _LYC_UserFile() {
 	Body(Dir) {
 		Ctx := TestLayerContext(), Path := Dir . "\my-layers.toml"
@@ -223,6 +231,7 @@ _LYC_UserFile() {
 		AssertFalse(Locked["ok"])
 		AssertEqual(0, Locked["layers"].Count + Locked["written"].Count)
 		AssertEqual(Path, Locked["path"])
+		AssertEqual(_LYC_Fields(Absent), _LYC_Fields(Locked), "in the same fields as any other answer")
 	}
 	_LYC_WithFolder(Body)
 }

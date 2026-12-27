@@ -57,6 +57,13 @@ _LYB_AcceptedBindings() {
 }
 Test("layer loader: each accepted binding resolves for its system", _LYB_AcceptedBindings)
 
+; The shared Lua format_resolution writes the same text.
+_LYB_SequenceWithoutAChord() {
+	AssertEqual("keystroke:@repeat",
+		KeymapLayers_FormatResolution(Map("kind", "keystroke", "chords", [], "repeatable", true)))
+}
+Test("layer loader: a sequence without a chord is written as an empty one", _LYB_SequenceWithoutAChord)
+
 ; The hotkey table reads the kind and the repeat flag, not the text form above.
 _LYB_ResolutionFields() {
 	File := '[_meta]`nschema_version = 7`n[layers.nav.all]`nKeyA = "keystroke:KeyB"`nKeyB = "nothing"`nKeyC = "word_left"`n'

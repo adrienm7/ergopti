@@ -221,6 +221,24 @@ _CWAL_EveryLateEvent(Generation) {
 }
 Test("capsword auto-off: a late event of an ended activation changes nothing", _CWAL_EventsOfARetiredActivation)
 
+; The error net clears the flag alone; the listeners disarm at the next real event.
+_CWAL_NothingTypedIsNoEvent() {
+	try {
+		_CWAO_ArmWith(["space"])
+		Generation := CapsWordAutoOff.Generation
+		_CWAO_ClearFlag()
+		for Nothing in ["", 5] {
+			CapsWordAutoOffObserveOutput(Nothing)
+			AssertEqual(Generation, CapsWordAutoOff.Generation, "output that holds no text is no event")
+		}
+		CapsWordAutoOffObserveOutput("word")
+		AssertTrue(CapsWordAutoOff.Generation > Generation, "any text sent is one")
+		AssertFalse(CapsWordAutoOff.Armed is Map)
+	} finally
+		_CWAO_Reset()
+}
+Test("capsword auto-off: output without text does not wake the listeners", _CWAL_NothingTypedIsNoEvent)
+
 _CWAL_KeyDuringARestart() {
 	Saved := CapsWordAutoOff.ModsFn, Spies := 0
 	; CapsWord ends and starts again while a letter of the first one is judged.
