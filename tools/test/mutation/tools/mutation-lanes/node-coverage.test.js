@@ -48,11 +48,18 @@ const script = (file, length, ...inner) => ({
 	functions: [{ ranges: [range(0, length, 1)] }, { ranges: inner }]
 });
 
+/** The name V8 gives the report of one process. */
+const report = (pid) => `coverage-${pid}-1700000000000-0.json`;
+
 /** Writes one process's report. */
 function publish(folder, name, result) {
 	fs.mkdirSync(folder, { recursive: true });
 	fs.writeFileSync(path.join(folder, name), JSON.stringify({ result }));
 }
+
+/** The ranges alone of what was read. */
+const ranged = (found) =>
+	Object.fromEntries(Object.entries(found).map(([file, { ranges }]) => [file, { ranges }]));
 
 /** A repository of one 20-character script, in a sandbox. */
 function sample(base, files = { 'a/x.cjs': 'x'.repeat(20) }) {
@@ -68,8 +75,11 @@ function sample(base, files = { 'a/x.cjs': 'x'.repeat(20) }) {
 function read(reports, options) {
 	return inFolder((base) => {
 		const made = sample(base, options);
-		reports(made).forEach((result, index) => publish(made.folder, `${index}.json`, result));
-		return readNodeCoverage({ folder: made.folder, owner: made.owner, root: made.sandbox });
+		reports(made).forEach((result, index) => publish(made.folder, report(index + 1), result));
+		const log = path.join(base, 'loaded');
+		return ranged(
+			readNodeCoverage({ folder: made.folder, log, owner: made.owner, root: made.sandbox })
+		);
 	});
 }
 
@@ -171,7 +181,7 @@ test('two scripts of one name are told apart by their folders', () => {
 test('a check that ran no process left no coverage', () => {
 	inFolder((base) => {
 		const { owner, sandbox, folder } = sample(base);
-		assert.deepEqual(readNodeCoverage({ folder, owner, root: sandbox }), {});
+		assert.deepEqual(readNodeCoverage({ folder, log: 'none', owner, root: sandbox }), {});
 	});
 });
 
@@ -180,8 +190,8 @@ test('a sandbox reached through a link still owns its shortened scripts', { skip
 		const { owner, sandbox, folder } = sample(base);
 		const link = path.join(base, 'link');
 		fs.symlinkSync(sandbox, link);
-		publish(folder, '1.json', [script(path.join(sandbox, 'a/x.cjs'), 3)]);
-		const found = readNodeCoverage({ folder, owner, root: link });
+		publish(folder, report(1), [script(path.join(sandbox, 'a/x.cjs'), 3)]);
+		const found = ranged(readNodeCoverage({ folder, log: 'none', owner, root: link }));
 		assert.deepEqual(found, { 'a/x.cjs': { ranges: [[0, 20]] } });
 	});
 });
@@ -189,13 +199,13 @@ test('a sandbox reached through a link still owns its shortened scripts', { skip
 test('reports closed by a tight umask are still read', { skip: posix }, () => {
 	inFolder((base) => {
 		const { owner, sandbox, folder } = sample(base);
-		publish(folder, '1.json', [script(path.join(sandbox, 'a/x.cjs'), 20)]);
-		fs.chmodSync(path.join(folder, '1.json'), 0o000);
+		publish(folder, report(1), [script(path.join(sandbox, 'a/x.cjs'), 20)]);
+		fs.chmodSync(path.join(folder, report(1)), 0o000);
 		fs.chmodSync(folder, 0o000);
-		const found = readNodeCoverage({ folder, owner, root: sandbox });
+		const found = ranged(readNodeCoverage({ folder, log: 'none', owner, root: sandbox }));
 		assert.deepEqual(found, { 'a/x.cjs': { ranges: [[0, 20]] } });
 		assert.equal(fs.statSync(folder).mode & 0o777, 0o700);
-		assert.equal(fs.statSync(path.join(folder, '1.json')).mode & 0o777, 0o600);
+		assert.equal(fs.statSync(path.join(folder, report(1))).mode & 0o777, 0o600);
 	});
 });
 
@@ -222,4 +232,67 @@ test('each script of a shared name keeps its own place, lengths counted in chara
 	const files = { 'a/x.cjs': 'é'.repeat(4), 'b/x.cjs': 'x'.repeat(5) };
 	const found = read(({ sandbox }) => [[script(path.join(sandbox, 'a/x.cjs'), 4)]], files);
 	assert.deepEqual(found, { 'a/x.cjs': { ranges: [[0, 4]] } });
+});
+
+/**
+ * What is said of a script some processes evaluated.
+ * @param {number[][]} runs For each process, how often it evaluated and how often the hook gave it.
+ */
+function served(runs, length = 20) {
+	return inFolder((base) => {
+		const { owner, sandbox, folder } = sample(base);
+		const file = path.join(sandbox, 'a/x.cjs');
+		const rows = [];
+		runs.forEach(([evaluated, given], index) => {
+			publish(
+				folder,
+				report(index + 1),
+				Array.from({ length: evaluated }, () => script(file, length))
+			);
+			for (let turn = 0; turn < given; turn += 1)
+				rows.push(`${index + 1}\t${pathToFileURL(file).href}\n`);
+		});
+		const log = path.join(base, 'loaded');
+		if (rows.length > 0) fs.writeFileSync(log, rows.join(''));
+		const { disk, loaded } = readNodeCoverage({ folder, log, owner, root: sandbox })['a/x.cjs'];
+		return { disk, loaded };
+	});
+}
+
+const ONLY_HOOK = { disk: false, loaded: true };
+const BOTH = { disk: true, loaded: true };
+
+test('a script the hook gave every time it ran needs no mutant on disk', () => {
+	assert.deepEqual(served([[1, 1]]), ONLY_HOOK);
+	assert.deepEqual(
+		served([
+			[2, 2],
+			[1, 1]
+		]),
+		ONLY_HOOK
+	);
+});
+
+test('a script run more often than the hook gave it needs the mutant on disk', () => {
+	assert.deepEqual(served([[1, 0]]), { disk: true, loaded: false });
+	assert.deepEqual(served([[2, 1]]), BOTH);
+	assert.deepEqual(
+		served([
+			[1, 1],
+			[1, 0]
+		]),
+		BOTH
+	);
+	// A load by one process says nothing of another.
+	assert.deepEqual(
+		served([
+			[0, 1],
+			[1, 0]
+		]),
+		{ disk: true, loaded: false }
+	);
+});
+
+test('a shortened script needs the disk, however it was loaded', () => {
+	assert.deepEqual(served([[1, 1]], 19), BOTH);
 });
