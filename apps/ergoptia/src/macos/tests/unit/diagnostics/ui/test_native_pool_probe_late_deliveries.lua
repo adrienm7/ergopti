@@ -4,7 +4,8 @@
 --- MODULE: Native Pool Probe Late Deliveries And Retention Controls
 --- DESCRIPTION:
 --- The evaluations are handed over by reference with the receipt, so an answer
---- the runtime delivers twice must not rewrite them. The retention control taken
+--- the runtime delivers twice must not rewrite them, and a failing publication
+--- must not publish again. The retention control taken
 --- before closing must not credit a business owner that only a pending finalizer
 --- still keeps, or its later collection would prove nothing.
 --- ==============================================================================
@@ -12,11 +13,14 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.diagnostics.native_pool_world")
 
---- Keeps one function only until the next finalizer pass empties the slot.
+-- The slots stay reachable, as a native registry does: only the finalizer empties them.
+local registries = {}
+
+--- Keeps one function only until the next finalizer pass empties its slot.
 local function held_until_finalize(value)
 	local registry = { value = value }
+	registries[#registries + 1] = registry
 	setmetatable({}, { __gc = function() registry.value = nil end })
-	return registry
 end
 
 --- Runs a probe with the collector paused, so only its own collections run.
@@ -61,6 +65,17 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 			for _, deliver in ipairs(world.completions) do deliver() end
 			helpers.assert_eq(#world.evaluations, published, "a late answer rewrote the published evaluations")
 			helpers.assert_eq(#world.receipt.errors, 0)
+		end)
+
+		helpers.it("publishes once when the publication itself raises", function()
+			local calls = 0
+			run(kind, { done = function()
+				return function()
+					calls = calls + 1
+					error("publication refused")
+				end
+			end })
+			helpers.assert_eq(calls, 1)
 		end)
 
 		helpers.it("refuses a business owner that only a finalizer still keeps", function()
