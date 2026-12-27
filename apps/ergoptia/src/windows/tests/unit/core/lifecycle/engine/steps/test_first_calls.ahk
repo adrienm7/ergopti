@@ -1,4 +1,4 @@
-﻿; tests/unit/core/lifecycle/engine/test_first_calls.ahk
+﻿; tests/unit/core/lifecycle/engine/steps/test_first_calls.ahk
 
 ; ==============================================================================
 ; MODULE: First Call Tests
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 _LFC_FirstCalls() {
 	AssertChildReport([

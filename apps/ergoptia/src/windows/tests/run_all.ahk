@@ -2424,10 +2424,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_ownership.ahk
 #Include unit/core/lifecycle/engine/test_boot_hotkey_window_states.ahk
 #Include unit/core/lifecycle/engine/test_bundle_paths_and_sweep.ahk
-#Include unit/core/lifecycle/engine/test_bundle_stamps.ahk
+#Include unit/core/lifecycle/engine/steps/test_bundle_stamps.ahk
 #Include unit/core/lifecycle/engine/test_dev_source_bounds.ahk
 #Include unit/core/lifecycle/engine/test_driver_control_refusals.ahk
-#Include unit/core/lifecycle/engine/test_first_calls.ahk
+#Include unit/core/lifecycle/engine/steps/test_first_calls.ahk
 #Include unit/core/lifecycle/engine/test_legacy_exe_rename_steps.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_gates.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_retries.ahk
@@ -2436,7 +2436,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_lifecycle_reload.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_tray.ahk
 #Include unit/core/lifecycle/engine/test_master_gates_projection.ahk
-#Include unit/core/lifecycle/engine/test_master_gates_edges.ahk
+#Include unit/core/lifecycle/engine/steps/test_master_gates_edges.ahk
 #Include unit/core/lifecycle/engine/test_transition_admission.ahk
 #Include unit/core/lifecycle/engine/test_value_check_limits.ahk
 #Include unit/core/lifecycle/test_driver_control_native.ahk

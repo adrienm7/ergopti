@@ -1,4 +1,4 @@
-﻿; tests/unit/core/lifecycle/engine/test_master_gates_edges.ahk
+﻿; tests/unit/core/lifecycle/engine/steps/test_master_gates_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Master Gate Edge Tests

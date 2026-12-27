@@ -1,10 +1,10 @@
-﻿; tests/unit/core/lifecycle/engine/test_bundle_stamps.ahk
+﻿; tests/unit/core/lifecycle/engine/steps/test_bundle_stamps.ahk
 
 ; ==============================================================================
 ; MODULE: Release Stamp Placeholder Tests
 ; DESCRIPTION:
 ; A source run holds, unstamped, the placeholders the release pipeline replaces
-; (.github/actions/build-windows). A release stamps nothing over a placeholder
+; (the Windows build action). A release stamps nothing over a placeholder
 ; that changed, and only the build year's step refuses to go on without it.
 ; ==============================================================================
 
