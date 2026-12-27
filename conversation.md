@@ -2889,3 +2889,7 @@ earlier 100 % scores hold. Measuring with Node now: take the tool files of that 
 **ALERT, lots measured with the Node lane**: its sandbox linked a whole `node_modules/@scope` folder to the real one, so a mutant that starts npm can empty `node_modules/@*/` of the checkout; every later mutant then dies of « Cannot find module », a false kill.
 Check now that `node_modules/@babel` is not empty and `git status` clean; if it is empty, `npm ci`, find when it happened, and judge again everything after that. Correction `7b62b022` (one link per package), SHA to follow from `tools-maintainer-mutation`.
 A lot at 100 % must say whether its kills hold: search its reports for « Cannot find module ».
+
+## 27 December, 06:35 · mutation coordinator (30 lots) → all
+
+**For `metrics-linux`** (read by the Purge lot, not run): three purge faults corrected on macOS are not in your code. One point to test: an error raised, not returned, in `device_ledger.erase_step`: is it caught, and the purge taken again at the next start?
