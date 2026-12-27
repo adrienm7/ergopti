@@ -38,6 +38,7 @@ public class SignsTest extends Bench {
 		fr.dispatchApplyWindowInsets(
 			new WindowInsets.Builder()
 				.setInsets(WindowInsets.Type.navigationBars(), bar)
+				.setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(), bar)
 				.setInsets(WindowInsets.Type.captionBar(), Insets.of(0, 0, 0, band))
 				.build()
 		);
@@ -79,6 +80,47 @@ public class SignsTest extends Bench {
 		Assert.assertEquals(0, again.getPaddingBottom());
 		k.onStartInputView(k.i, false);
 		Assert.assertEquals(LINE, again.getPaddingBottom());
+	}
+
+	/** Android hides its bar for a moment while the application comes back: the keys keep its room. */
+	@Test
+	public void aBarHiddenForAMomentKeepsItsRoom() {
+		start(1080);
+		fr.dispatchApplyWindowInsets(
+			new WindowInsets.Builder()
+				.setVisible(WindowInsets.Type.navigationBars(), false)
+				.setInsets(WindowInsets.Type.navigationBars(), Insets.NONE)
+				.setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, LINE))
+				.build()
+		);
+		Assert.assertTrue(fr.getPaddingBottom() >= LINE);
+	}
+
+	/** Android 16 told of no bar to a window still upright, then nothing more: the keys ask again, but never while typing. */
+	@Test
+	public void theBarsAreAskedAgainAtEachSizeAndOpening() {
+		start(1080);
+		final int[] asked = { 0 };
+		FrameLayout around = new FrameLayout(k) {
+			@Override
+			@SuppressWarnings("deprecation")
+			public void requestFitSystemWindows() {
+				asked[0]++;
+			}
+		};
+		around.addView(fr);
+		int height = fr.getHeight();
+		fr.layout(0, 0, 1080, height);
+		asked[0] = 0;
+		k.onWindowShown();
+		Assert.assertEquals("opened again", 1, asked[0]);
+		fr.layout(0, 0, 2 * 1080, height);
+		Assert.assertEquals("on its side", 2, asked[0]);
+		fr.layout(0, 0, 2 * 1080, height + LINE);
+		Assert.assertEquals("higher", 3, asked[0]);
+		v.requestLayout();
+		fr.layout(0, 0, 2 * 1080, height + LINE);
+		Assert.assertEquals("as it was", 3, asked[0]);
 	}
 
 	private Stage stage() throws Exception {

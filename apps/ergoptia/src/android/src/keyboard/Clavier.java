@@ -272,7 +272,8 @@ public class Clavier
 	/** Leaves the keys above what Android draws, and takes its two signs into our bar, which makes the keyboard less high. */
 	@android.annotation.TargetApi(30)
 	private void around(android.view.WindowInsets w) {
-		android.graphics.Insets bar = w.getInsets(android.view.WindowInsets.Type.navigationBars());
+		// While the application comes back Android hides its bar for a moment, but the keys always end up beside it.
+		android.graphics.Insets bar = w.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars());
 		line = bar.bottom;
 		left = bar.left;
 		right = bar.right;
@@ -438,6 +439,15 @@ public class Clavier
 				public void onViewDetachedFromWindow(View v) {}
 			}
 		);
+		// A window that is still that of the upright screen meets no bar, and Android 16 kept to that: we ask at each new size.
+		frame.addOnLayoutChangeListener(
+			new View.OnLayoutChangeListener() {
+				@Override
+				public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+					if (r - l != or - ol || b - t != ob - ot) v.requestApplyInsets();
+				}
+			}
+		);
 		// Android shows its two signs again when it feels like it, for instance once the screen has turned.
 		frame.getViewTreeObserver().addOnPreDrawListener(
 			new android.view.ViewTreeObserver.OnPreDrawListener() {
@@ -474,6 +484,13 @@ public class Clavier
 		load();
 		view.setLayout(layout);
 		return frame;
+	}
+
+	/** What Android told while the keys were away may be of another screen. */
+	@Override
+	public void onWindowShown() {
+		super.onWindowShown();
+		if (frame != null) frame.requestApplyInsets();
 	}
 
 	/** The screen turns or unfolds: Android asks for the connection again before the new view, and must get the application's. */

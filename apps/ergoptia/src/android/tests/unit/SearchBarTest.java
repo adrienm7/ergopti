@@ -236,6 +236,10 @@ public class SearchBarTest extends Bench {
 			new android.view.WindowInsets.Builder()
 				.setInsets(android.view.WindowInsets.Type.captionBar(), android.graphics.Insets.of(0, 0, 0, height))
 				.setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, line))
+				.setInsetsIgnoringVisibility(
+					android.view.WindowInsets.Type.navigationBars(),
+					android.graphics.Insets.of(0, 0, 0, line)
+				)
 				.build()
 		);
 	}
