@@ -92,6 +92,15 @@ class Host(Base):
         STAGER.recipient_dependencies([self.tmp / "seed"])
         self.assertEqual(calls, ["ldd", "ldd"])
 
+    def test_the_closure_walk_lists_each_seed_with_ldd(self):
+        seed = self.file("seed")
+        calls = []
+        self.patch("run", lambda arguments, **options: calls.append(arguments) or "")
+        self.patch("recipient_stack_policy", lambda: ((), set(), (), []))
+        STAGER.copy_elf_closure([seed], self.tmp / "lib", {})
+        # Once to learn the recipient's libraries, once to walk the closure.
+        self.assertEqual(calls, [["ldd", str(seed)]] * 2)
+
     def test_every_lua_probe_runs_as_an_inline_script(self):
         calls = []
         found = self.file("lua/module.so")
