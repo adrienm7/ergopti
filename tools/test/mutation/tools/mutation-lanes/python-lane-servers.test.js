@@ -1,0 +1,170 @@
+// tools/test/mutation/tools/mutation-lanes/python-lane-servers.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Servers of the Python Lane
+ * DESCRIPTION:
+ * Which interpreter each server of python-lane.cjs runs, what a host or a
+ * server that fails says, and what a measure keeps.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import { lane, measured, skip, withInterpreter } from './lib/fake-python-lane.js';
+import { write } from './lib/repository.js';
+
+/** Runs a body over a lane, then removes it. */
+async function withLane(body, options) {
+	const made = await lane(options);
+	try {
+		await body(made);
+	} finally {
+		made.dispose();
+	}
+}
+
+/** What a body prints. */
+async function printed(body) {
+	const said = [];
+	const log = console.log;
+	console.log = (text) => said.push(text);
+	try {
+		await body();
+	} finally {
+		console.log = log;
+	}
+	return said;
+}
+
+test('an interpreter without fork or line events is refused', { skip }, () =>
+	withInterpreter('case "$2" in *sys.monitoring*) exit 1 ;; esac\nexit 0', () =>
+		assert.rejects(lane(), /the python lane needs CPython 3\.12\+ on a POSIX host/)
+	)
+);
+
+test('a host that cannot make the measuring environment says why', { skip }, () =>
+	withInterpreter('case "$2" in venv) echo boom >&2; exit 1 ;; esac\nexit 0', () =>
+		withLane(({ made }) =>
+			assert.throws(() => made.server(0, 'measure'), /no environment to measure with: boom/)
+		)
+	)
+);
+
+for (const [how, lines, reason] of [
+	['leaves with a status', 'exit 3', '3'],
+	['is killed', 'kill -9 $$', 'SIGKILL']
+])
+	test(`a request whose server ${how} is refused and says so`, { skip }, () =>
+		withInterpreter(`case "$1" in *python_server.py) ${lines} ;; esac\nexit 0`, () =>
+			withLane(async ({ made }) => {
+				const late = new Promise((resolve) => setTimeout(resolve, 10000, 'no answer').unref());
+				await assert.rejects(
+					Promise.race([made.server(0, 'judge').request({}), late]),
+					new RegExp(`the Python server ended: ${reason}$`)
+				);
+			})
+		)
+	);
+
+test('a request to a server that already ended is refused, the run not lost', { skip }, () =>
+	withInterpreter('case "$1" in *python_server.py) exit 4 ;; esac\nexit 0', () =>
+		withLane(async ({ made }) => {
+			const server = made.server(0, 'judge');
+			await new Promise((resolve) => server.child.once('exit', resolve));
+			const late = new Promise((resolve) => setTimeout(resolve, 10000, 'no answer').unref());
+			await assert.rejects(Promise.race([server.request({}), late]), /the Python server ended: 4$/);
+		})
+	)
+);
+
+test('a request whose server never starts is refused and says so', { skip }, () =>
+	withInterpreter('exit 0', (python) =>
+		withLane(async ({ made }) => {
+			fs.rmSync(python);
+			const late = new Promise((resolve) => setTimeout(resolve, 10000, 'no answer').unref());
+			await assert.rejects(
+				Promise.race([made.server(0, 'judge').request({}), late]),
+				/the Python server ended: Error: spawn .*ENOENT/
+			);
+		})
+	)
+);
+
+test('mutants are judged by the ordinary interpreter, measures by a recorder', { skip }, () =>
+	withLane(({ made, base }) => {
+		assert.equal(made.server(0, 'judge').child.spawnfile, made.python);
+		const recorder = path.join(base, 'python-0', 'bin', 'python3');
+		assert.equal(made.server(0, 'measure').child.spawnfile, recorder);
+		assert.equal(made.server(0, 'measure'), made.server(0, 'measure'));
+	})
+);
+
+test('the temporary folder of the servers is a short neutral one', { skip }, () =>
+	withLane(({ made }) => {
+		assert.equal(path.dirname(made.temporary), os.tmpdir());
+		assert.match(path.basename(made.temporary), /^py-\w{6}$/);
+	})
+);
+
+test(
+	'a process leaving early disposes of the lane, a disposed one waits for no exit',
+	{ skip },
+	() =>
+		withLane(({ made }) => {
+			assert.ok(process.listeners('exit').includes(made.end));
+			const signals = [];
+			const { child } = made.server(0, 'judge');
+			const kill = child.kill.bind(child);
+			child.kill = (signal) => {
+				signals.push(signal);
+				return kill(signal);
+			};
+			made.end();
+			assert.deepEqual(signals, ['SIGTERM']);
+			assert.equal(fs.existsSync(made.temporary), false);
+			assert.equal(process.listeners('exit').includes(made.end), false);
+		})
+);
+
+test('a file is read once for its state', { skip }, () =>
+	withLane(({ made, tree }) => {
+		const before = made.hashOf('test_a.py');
+		write(tree, { 'test_a.py': 'import os\n' });
+		assert.equal(made.hashOf('test_a.py'), before);
+	})
+);
+
+test('a cached measure starts no interpreter', { skip }, () =>
+	withLane(({ made }) => {
+		assert.equal(made.servers.size, 0);
+		assert.deepEqual([...made.coverage.keys()], ['test_a.py']);
+	})
+);
+
+test('a file red as a whole keeps nothing and says why', { skip }, () =>
+	withLane(async ({ made }) => {
+		made.coverage.clear();
+		const stored = [];
+		made.cache = { get: () => undefined, set: (key) => stored.push(key) };
+		made.server = () => ({ request: async () => ({ red: 'boom' }) });
+		const said = await printed(() => made.measure('test_a.py', 0));
+		assert.deepEqual(said, ['  red without any mutant, left out: test_a.py: the file: boom']);
+		assert.deepEqual(stored, []);
+		assert.equal(made.coverage.size, 0);
+	})
+);
+
+test('a measure all green is stored for the next run', { skip }, () =>
+	withLane(async ({ made }) => {
+		const stored = [];
+		made.cache = { get: () => undefined, set: (key, value) => stored.push(value) };
+		made.server = () => ({ request: async () => measured('fresh') });
+		assert.deepEqual(await printed(() => made.measure('test_a.py', 0)), []);
+		assert.deepEqual(stored, [measured('fresh')]);
+	})
+);
