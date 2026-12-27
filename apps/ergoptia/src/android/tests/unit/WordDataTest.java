@@ -346,6 +346,57 @@ public class WordDataTest {
 		);
 	}
 
+	/** A coarse word is neither offered nor written by a correction, unless the user wants it; typed, it stays. */
+	@Test
+	public void coarse() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
+		french.setCoarse(java.util.Arrays.asList("putain", "bonjour"));
+		Assert.assertNull(corrected(french, "fr", "oh putian", "il"));
+		Assert.assertNull(corrected(french, "fr", "oh putain", "il"));
+		Assert.assertNull(joined(french, "bon jour"));
+		Assert.assertNull(mended(french, "bon,our", null, null));
+		Context at = Context.of("oh pu", rules().elisions("fr"), letters());
+		for (WordEngine.Suggestion s : french.suggest(at, Rules.Strength.NORMAL, 20))
+			Assert.assertNotEquals("putain", s.text);
+		Assert.assertFalse(
+			french.alternatives(Context.of("oh putian", rules().elisions("fr"), letters()), 20).contains("putain")
+		);
+		french.setCoarse(Collections.<String>emptyList());
+		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
+	}
+
+	/** The language of a sentence, as its last words tell it. */
+	@Test
+	public void languageOf() throws IOException {
+		Letters letters = letters();
+		Rules rules = rules();
+		List<Vocabulary> both = new java.util.ArrayList<>();
+		for (String[] g : new String[][] {
+			{ "fr", "french" },
+			{ "en", "english" },
+		})
+			both.add(
+				new Vocabulary(
+					Files.readAllBytes(CATALOG.resolve("common/dictionaries/" + g[0] + ".txt")),
+					Files.readAllBytes(CATALOG.resolve("languages/" + g[1] + "/context.txt")),
+					letters
+				)
+			);
+		WordEngine two = new WordEngine(
+			letters,
+			rules,
+			both,
+			both,
+			new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList()),
+			new UserWords(letters, rules)
+		);
+		Assert.assertEquals("fr", two.languageOf(Context.of("je pense que nous allons ", rules.elisions("fr"), letters)));
+		Assert.assertEquals("en", two.languageOf(Context.of("I think that we will ", rules.elisions("en"), letters)));
+		Assert.assertNull(two.languageOf(Context.of("", rules.elisions("fr"), letters)));
+		Assert.assertNull(two.languageOf(Context.of("zzz ", rules.elisions("fr"), letters)));
+	}
+
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
 	@Test
 	public void typedOften() throws IOException {
