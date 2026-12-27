@@ -2543,6 +2543,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/page_hosting/test_host_build_contract.ahk
 #Include unit/core/ui/webview/page_hosting/test_host_native_seams.ahk
 #Include unit/core/ui/webview/page_hosting/test_page_appearance_watch.ahk
+#Include unit/core/ui/windows/editor_settings/test_setting_answers.ahk
 #Include unit/core/ui/windows/editor_settings/test_setting_dialogs.ahk
 #Include unit/core/ui/windows/test_choice_question.ahk
 #Include unit/core/ui/windows/test_folder_picker_receipts.ahk
