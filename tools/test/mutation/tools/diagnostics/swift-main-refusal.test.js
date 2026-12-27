@@ -71,3 +71,9 @@ test('arguments that cannot be judged are reported with no pipeline status', () 
 	assert.equal(logged.length, 3);
 	assert.match(logged[2], /^::error title=Swift XCTest failure::Swift XCTest evidence could not/);
 });
+
+test('a root that ends twice stays refused when no second count follows', () => {
+	const ran = [start(BREW), end(BREW), start(SPARKLE), end(SPARKLE)];
+	const again = "Test Suite 'All tests' passed at y";
+	assert.deepEqual(outcomes([OPENING, ...ran, ...closing(2), again, 'no count']), UNAVAILABLE);
+});
