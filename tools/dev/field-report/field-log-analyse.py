@@ -54,6 +54,8 @@ EXAMPLE_CHARS = 300
 WORST_SHOWN = 5
 LIFECYCLE_SHOWN = 10
 TOP_FIXES = 10
+# Without a record, silence about errors says nothing about the run.
+NO_RECORD = "No log record was read: the errors, warnings and measures of this run are unknown."
 
 RECORD = re.compile(
     r"^(?P<day>\d{4}-\d{2}-\d{2}) (?P<clock>\d{2}:\d{2}:\d{2})(?::(?P<ms>\d{3}))? "
@@ -1593,6 +1595,8 @@ def render(document):
         )
     )
     out += ["", "## What to fix first", ""]
+    if not document["records"]:
+        out += [NO_RECORD, ""]
     if document["top_fixes"]:
         out += ["| # | Score | Kind | What | Count | Detail |", "|---|---|---|---|---|---|"]
         for index, item in enumerate(document["top_fixes"], 1):
@@ -1606,7 +1610,7 @@ def render(document):
                     cell(item["detail"]),
                 )
             )
-    else:
+    elif document["records"]:
         out.append("Nothing to fix: no crash, no error, no warning, no measure over its budget.")
     out += [
         "",
@@ -1783,6 +1787,8 @@ def summary_line(counts):
 def console(document):
     """Prints the short summary the collector shows."""
     prefix = "[field-report] "
+    if not document["records"]:
+        print(prefix + "!! " + NO_RECORD)
     # The machine findings first and loud: they spoil every verdict below.
     for item in document["top_fixes"]:
         if item["kind"] in ("multiple_drivers", "foreign_remapper", "permission", "idle_cpu"):
