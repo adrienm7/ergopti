@@ -266,4 +266,10 @@ test('a card says it computes until the range is read, then that there is nothin
 	assert.doesNotThrow(() => page.context.show_card_state('ergo_bigram', false));
 });
 
+test('retiring the kept views reports that none is left', () => {
+	const page = opened();
+	page.context.invalidate_typing_projection_cache();
+	assert.equal(perf(page).entries, 0);
+});
+
 report('typing metrics card projection');
