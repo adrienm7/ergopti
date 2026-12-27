@@ -173,3 +173,18 @@ _GBOOT_Refused() {
 	AssertContains(Report, "window hook: unavailable, raw touchpad: unavailable")
 }
 Test("gesture boot: a refused window hook is reported, not claimed", _GBOOT_Refused)
+
+; The system keeps the flags of a hook to itself, and not every host honors
+; them: the request is read where the module hands it over.
+_GBOOT_Request() {
+	Report := _GBOOT_Run("Map()", [
+		'Ask(Self, Procedure, Args*) {',
+		'	Note("window hook events=" . Args[2] . "-" . Args[4] . " flags=" . Args[14])',
+		'	return 1234',
+		'}',
+		'DllCall.DefineProp("Call", {Call: Ask})',
+		'Owned.Call()'])
+	AssertContains(Report, "window hook events=3-3 flags=0`n",
+		"the foreground event alone, out of context, with no thread or process left out")
+}
+Test("gesture boot: the window hook leaves out no window of the driver", _GBOOT_Request)
