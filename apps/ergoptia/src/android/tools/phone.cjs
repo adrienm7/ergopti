@@ -83,6 +83,20 @@ function keepWhy(folder, logged) {
 	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
 }
 
+/** Keeps what each thread of a keyboard that no longer answers is doing; an emulated phone lets its owner ask. */
+function keepStacks(folder) {
+	try {
+		adb(['root']);
+		adb(['wait-for-device']);
+		const id = shell('pidof', APP).trim();
+		shell('kill', '-3', id);
+		sleep(3 * WAIT_MS);
+		fs.writeFileSync(path.join(folder, 'stacks.txt'), shell('cat', '/data/anr/*'));
+	} catch (error) {
+		console.log(`No stacks of the keyboard: ${error.message}`);
+	}
+}
+
 /** The crashes and the freezes of the keyboard in the log of the system. */
 const crashes = (log) => {
 	const lines = log.split('\n');
@@ -96,5 +110,18 @@ const crashes = (log) => {
 
 module.exports = Object.freeze({
 	...{ APP, OUT, SERVICE, WAIT_MS },
-	...{ adb, choose, crashes, install, keepWhy, keyboards, listen, shell, sleep, tap, until }
+	...{
+		adb,
+		choose,
+		crashes,
+		install,
+		keepStacks,
+		keepWhy,
+		keyboards,
+		listen,
+		shell,
+		sleep,
+		tap,
+		until
+	}
 });
