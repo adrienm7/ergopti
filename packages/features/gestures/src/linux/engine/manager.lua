@@ -1375,6 +1375,12 @@ function M.set_enabled(enabled)
 		Logger.error(LOG, "Gesture state must be a boolean — nothing changed.")
 		return false
 	end
+	-- Refused before the owner and the click fence are taken: raising after that
+	-- would leave both held (gesture-switch-without-writer).
+	if _persist and (type(TomlWriter) ~= "table" or type(TomlWriter.prepare_batch) ~= "function") then
+		Logger.error(LOG, "Cannot switch gestures: there is no configuration writer — nothing changed.")
+		return false
+	end
 
 	local snapshot = M.capture_scope_state()
 	if not snapshot then return false end
