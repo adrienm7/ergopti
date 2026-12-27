@@ -5,7 +5,8 @@
  * MODULE: Folder Mover Edge Mutation Suite
  * DESCRIPTION:
  * move-folder.cjs at its edges: a path id named twice, a history marker in a
- * file the move never rewrites, and a Git that floods its answer.
+ * file the move never rewrites, a Git that floods its answer, and what an
+ * applied move leaves in the manifest, the counts and the index.
  * ==============================================================================
  */
 
@@ -14,7 +15,8 @@ import test from 'node:test';
 
 import mover from '../../../../maintainer/move-folder.cjs';
 import { standIn, shell } from './lib/git-stand-in.js';
-import { manifestOf, repository } from './lib/repo.js';
+import { json, manifestOf, repository } from './lib/repo.js';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const MOVE = ['--id', 'app', '--to', 'pkg/app'];
 
@@ -44,4 +46,34 @@ test('a state of the sources longer than 64 MiB refuses the move', shell, (t) =>
 	assert.equal(run.status, 1);
 	assert.equal(run.stderr, 'move-folder: spawnSync git ENOBUFS\n');
 	assert.ok(repo.has('old/app/main.js'));
+});
+
+const APPLY = [...MOVE, '--apply', '--no-gen', '--allow-remote-break'];
+
+/** Applies a move and fails with what the command said. */
+function applied(repo, args = APPLY) {
+	const run = repo.run('move-folder.cjs', args);
+	assert.equal(run.status, 0, run.stderr + run.stdout);
+}
+
+test('the manifest keeps one field a line after a move', (t) => {
+	const repo = repository(t, { files: { 'old/app/main.js': '\n' } });
+	applied(repo);
+	assert.match(repo.read('manifest/paths.json'), /"former": \{\n\s+"app": \["old\/app"\]\n\s+\}/);
+});
+
+test('a moved file keeps its own count over a stale one at its new place', (t) => {
+	const baseline = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
+	const counts = json({
+		files: { 'pkg/app/main.js': { slash: 9 }, 'old/app/main.js': { slash: 1 } }
+	});
+	const repo = repository(t, { files: { 'old/app/main.js': '\n', [baseline]: counts } });
+	applied(repo);
+	assert.deepEqual(repo.json(baseline).files, { 'pkg/app/main.js': { slash: 1 } });
+});
+
+test('a folder whose name starts with a dash is staged like another', (t) => {
+	const repo = repository(t, { files: { 'old/app/main.js': '\n' } });
+	applied(repo, ['--id', 'app', '--to', '-attic/app', ...APPLY.slice(MOVE.length)]);
+	assert.ok(repo.status().includes('R  old/app/main.js -> -attic/app/main.js'));
 });
