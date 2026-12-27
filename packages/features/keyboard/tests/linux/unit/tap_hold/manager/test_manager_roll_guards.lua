@@ -129,7 +129,12 @@ local function source_cases()
 			helpers.assert_eq(proof.current(), false, "revoked while the source answers")
 			sealed, during = true, function() loaded.keys.invented = {} end
 			helpers.assert_eq(proof.current(), false, "a key changed while the source answers")
-			loaded.keys.invented, during = nil, nil
+			loaded.keys.invented = nil
+			local codes = package.loaded["tap_hold.engine.engine"].KEY_CODES
+			local tab = codes.tab
+			during = function() codes.tab = tab + 1 end
+			helpers.assert_eq(proof.current(), false, "a key code changed while the source answers")
+			codes.tab, during = tab, nil
 			helpers.assert_eq(proof.current(), true)
 		end)
 	end)

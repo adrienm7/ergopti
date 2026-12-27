@@ -53,6 +53,21 @@ local function hook_cases()
 		end)
 	end)
 
+	helpers.it("calls nothing active when a pause lands while the hook takes the engine", function()
+		plain(function(s, world)
+			world.install = function(engine)
+				if engine ~= nil then
+					world.install = answering(true, true)
+					assert(s.manager.set_paused(true))
+				end
+				return true
+			end
+			helpers.assert_eq(s.manager.set_paused(false), true)
+			world.install = answering(nil, false)
+			helpers.assert_eq({ s.manager.set_paused(false), s.manager.is_active() }, { false, false })
+		end)
+	end)
+
 	helpers.it("calls nothing active once a pair engine left the hook and did not come back", function()
 		for _, refuse in ipairs({
 			function(_, world) world.configure = function() return false end end,

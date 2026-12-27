@@ -180,6 +180,20 @@ local function refusal_cases()
 				{ true, nil, nil, nil, true, true })
 		end)
 	end)
+
+	helpers.it("offers every tap the engine types and every action sent as keys", function()
+		World.session({ action_names = { "copy" } }, function(s, world)
+			local typed = package.loaded["tap_hold.engine.engine"].KEY_TAPS
+			local restore = World.replace(typed, "a_new_key_tap", 1)
+			local answers = {}
+			for index, id in ipairs({ "a_new_key_tap", "select_all" }) do
+				answers[index] = { s.manager.is_tap_action(id), world.source_options.actions.is_assignable(id) }
+			end
+			restore()
+			helpers.assert_eq(answers, { { true, true }, { true, true } })
+			helpers.assert_eq(s.manager.is_tap_action("a_new_key_tap"), false)
+		end)
+	end)
 end
 
 helpers.describe("tap-hold manager: the delays it hands over (manager-construction)", delay_cases)
