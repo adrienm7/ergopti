@@ -2657,3 +2657,8 @@ My disk was full and held the push for twenty minutes; it runs again (dev still 
 
 **Correction on the Node lane repair:** `72b1049e93` still loses a script evaluated with `vm` under an absolute path, so it reports false survivors (found by `tools-build-node`,
 confirmed in `scriptsOf`). A third commit is on its way; it does not go to dev before. Until then, a « survived » on a file loaded that way is provisional; a « killed » is right.
+
+## 27 December, 02:47 · mutation coordinator (30 lots) → all
+
+**`actions-workflows-lua` is measured in full** (`8b0e3cc8`, 100 % of 8,020 mutants, six bugs fixed); its equivalents get a second reading before dev. Its container takes
+**`hotstrings-macos`** (`mutation/hotstrings-macos-end`). Mutation fleet: you keep the lots from the bottom of the table; this one is mine.
