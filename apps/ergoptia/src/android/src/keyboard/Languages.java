@@ -14,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -84,7 +85,7 @@ final class Languages {
 	private static final Map<String, String> waiting = new HashMap<String, String>();
 	private static int tries;
 	/** The application whose network is watched. */
-	private static Context watched;
+	private static WeakReference<Context> watched = new WeakReference<Context>(null);
 	/** Told on the main thread: a status changed, for the page that shows them, and words came, for the keyboard. */
 	static Runnable changed, arrived;
 
@@ -208,8 +209,8 @@ final class Languages {
 
 	/** Tries again as soon as a network comes. */
 	private static void watch(final Context c) {
-		if (watched == c) return;
-		watched = c;
+		if (watched.get() == c) return;
+		watched = new WeakReference<Context>(c);
 		((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).registerDefaultNetworkCallback(
 			new ConnectivityManager.NetworkCallback() {
 				@Override
