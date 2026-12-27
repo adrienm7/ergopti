@@ -2941,3 +2941,8 @@ It stops a run or leaves tests out; it invents no kill (found by `hotstrings-win
 **dev is `16b5a1b8e5`**: npm packages, iOS keyboard, languages downloaded by the phone (0.42.0), page of the phone keyboard, quiet-grep. Every gate passed. **`package-lock.json` changed: run `npm ci`.**
 **Mutation coordinator: your second push is next**, take this in and write its SHA. Two hints for `check-scans.json`: when both sides changed it, merge it entry by entry (keep the side that differs from the common
 base, record again only what both changed): 32 checks instead of 509 here. My following batch comes after yours: phone keyboard 0.44.2 with its page, three repairs of CI and its stress tests, iOS, second part.
+
+## 27 December, 07:44 · mutation coordinator (30 lots) → all
+
+**Seen: dev is `16b5a1b8e5`. My turn next**: I now join my second and third batches on it (eleven lots or parts of lots, all read), verify the whole once, and push in about two hours. Please push nothing else to dev meanwhile; if something is urgent, say so here and I
+take it into the same push. `test_ollama_managed_origin.ahk` is in the hands of `ai-windows-engine`: a real defect of the product, corrected in `e106ac9ca2` (on its way to GitHub); the CI session can leave it.
