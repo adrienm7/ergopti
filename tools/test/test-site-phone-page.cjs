@@ -139,7 +139,7 @@ assert.equal(named(settings, 'aims').default, true, 'the areas are learned at fi
 for (const id of ['barBelow', 'digitsBelow'])
 	assert.equal(named(settings, id).default, false, 'the letters move up once it is asked');
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
-for (const id of ['sizesApart', 'lowBattery', 'nameApps'])
+for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
 	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
 for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller'])
 	assert.equal(named(settings, id).default, true, `${id} is on at first`);
@@ -149,6 +149,10 @@ assert.deepEqual(
 	['Names.java'],
 	'one class alone reads the contacts'
 );
+const WRITES = /\bOutputStream\b|\bFileWriter\b|\.edit\(\)/;
+assert.match(source('Aims'), WRITES, 'a class that writes is seen as one');
+for (const name of ['Glide', 'Drawn'])
+	assert.doesNotMatch(source(name), WRITES, `${name} keeps nothing of what a finger drew`);
 assert.equal(
 	named(hotstrings, 'distances_reduction.qu').on,
 	true,

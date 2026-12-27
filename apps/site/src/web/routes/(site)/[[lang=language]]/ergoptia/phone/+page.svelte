@@ -20,7 +20,7 @@
 	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'names', 'underline', 'back'];
 	const ADJUST = [
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
-		...['touch', 'aims', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']
+		...['touch', 'aims', 'drawn', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']
 	];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches', 'names'];
 	const LISTS = ['file', 'site', 'off'];
@@ -99,7 +99,7 @@
 >
 	<PhonePictures pictures={show('themes', 'list')} />
 	<Ideas path="phone.adjust.items" ids={ADJUST} pairs />
-	<PhonePictures pictures={show('thumbs', 'computer', 'physical')} />
+	<PhonePictures pictures={show('thumbs', 'drawn', 'computer', 'physical')} />
 </Section>
 
 <Section

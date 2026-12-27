@@ -2216,6 +2216,10 @@
 			"physical": {
 				"alt": "Une barre de suggestions seule en bas de l’écran, chaque mot avec son numéro.",
 				"caption": "Avec un clavier Bluetooth, la barre reste seule."
+			},
+			"drawn": {
+				"alt": "Le clavier pendant qu’un doigt trace « merci » : une ligne va de la lettre m à la lettre i, en passant sur chaque lettre du mot.",
+				"caption": "« merci » tracé d’un doigt"
 			}
 		},
 		"layouts": {
@@ -2335,6 +2339,10 @@
 				"touch": {
 					"title": "Le toucher",
 					"text": "La durée de l’appui long, la taille des touches et l’aide pour les appuis à côté."
+				},
+				"drawn": {
+					"title": "Un mot tracé d’un doigt",
+					"text": "Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit, espaces compris. La barre propose les autres mots possibles, et Retour arrière juste après le retire en entier. Ce réglage est coupé au départ. Le tracé du doigt sert seulement à trouver le mot : il n’est jamais gardé ni envoyé."
 				},
 				"gestures": {
 					"title": "Les gestes",

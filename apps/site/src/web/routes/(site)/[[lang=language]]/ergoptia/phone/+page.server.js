@@ -10,7 +10,7 @@ import { phonePictures } from '#lib/server/phone-pictures.server.js';
 const SCENES = [
 	...['star', 'azerty', 'bepo', 'altgr', 'hands'],
 	...['side', 'accents', 'glued', 'themes', 'list', 'computer', 'thumbs'],
-	...['sum', 'physical', 'start']
+	...['sum', 'physical', 'drawn', 'start']
 ];
 
 /** The keyboard for phones: its pictures, its file and the size of the library, read at build time. */

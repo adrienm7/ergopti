@@ -2216,6 +2216,10 @@
 			"physical": {
 				"alt": "A bar of suggestions alone at the bottom of the screen, each word with its number.",
 				"caption": "With a Bluetooth keyboard, the bar stays alone."
+			},
+			"drawn": {
+				"alt": "The keyboard while a finger draws “merci”: a line goes from the letter m to the letter i, over each letter of the word.",
+				"caption": "“merci” drawn with one finger"
 			}
 		},
 		"layouts": {
@@ -2335,6 +2339,10 @@
 				"touch": {
 					"title": "Touch",
 					"text": "The time of a long press, the size of the keys and the help for touches that miss."
+				},
+				"drawn": {
+					"title": "A word drawn with one finger",
+					"text": "One finger slides from letter to letter without lifting, and the word is written, spaces included. The bar offers what else it could be, and Backspace right after takes it back whole. This is off until you turn it on. The line your finger draws is only used to find the word: it is never kept nor sent."
 				},
 				"gestures": {
 					"title": "Gestures",
