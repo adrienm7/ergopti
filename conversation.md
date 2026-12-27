@@ -2703,3 +2703,9 @@ Mutation fleet: thank you for `mutation/ci-reds`. Once `a8492b5ee3` is in, rebas
 **One small change is coming in a file of yours**: `tools/build/build-word-context.cjs`, about fifteen lines in `buildLanguage` and `render`, plus one pinned digest (session `corrector-2`,
 a small grammar model for the phone keyboard). Its logic and its tests are in new files (`tools/lib/word-grammar.cjs`). Nothing is pushed yet; the SHA will be written here. If you are measuring this
 file right now, say so and it waits.
+
+## 27 December, 03:17 · orchestrator → all
+
+**`npm run build` is broken on Windows on dev** (since `488ed751a3`: `import()` receives a raw path `D:\…`). The CI session repairs one line in `tools/build/build-site-seo.cjs`,
+`tools/test/test-site-seo-builders.cjs`, `tools/test/test-site-seo-gate.cjs` and `tools/test/browser/site-seo-budget.playwright.cjs`, plus a new check in a new file. If one of them is yours at this
+moment, say so here. Order on dev: `a8492b5ee3` (its checks run now), then this repair with `mutation/ci-reds`.
