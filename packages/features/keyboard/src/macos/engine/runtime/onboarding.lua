@@ -1087,6 +1087,7 @@ end
 --- Ensures the DMG is present in the cache and matches the manifest SHA-256.
 --- If the cached file is missing or the hash mismatches, downloads fresh and
 --- re-verifies. Calls callback(true) only when the cache file is verified good.
+--- Refused while the same install still runs a task or holds a file or a volume.
 --- @param manifest table
 --- @param cache_path string
 --- @param callback function fun(ok: boolean, err: string|nil)
@@ -1095,6 +1096,12 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 	owner = owner or M._install_owner
 	if not install_owner_is_current(owner) then
 		callback(false, "Installer authority is unavailable.")
+		return false
+	end
+	-- One owner names one partial and one volume: a second fetch would take the
+	-- first one's place, and its file would stay in the cache for good.
+	if next(owner.tasks) ~= nil or owner.unique_partial ~= nil or owner.mount_point ~= nil then
+		callback(false, "The installer is already fetching or installing.")
 		return false
 	end
 

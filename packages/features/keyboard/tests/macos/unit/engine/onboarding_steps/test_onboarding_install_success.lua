@@ -171,10 +171,9 @@ helpers.describe("karabiner install: from the cache", function()
 
 	helpers.it("never takes an empty path for a cached DMG", function()
 		World.run({}, function(world)
-			World.install(world)
 			world.files[""] = true
-			helpers.assert_eq(world.onboarding.ensure_dmg_cached({ sha256 = World.TEST_SHA, source_url = "https://x", bytes = 1 },
-				"", function() end), true)
+			world.onboarding.get_cache_dmg_path = function() return "" end
+			helpers.assert_eq(World.install(world), true)
 			World.assert_logged(world, "debug", "Cache miss: ''.")
 		end)
 	end)
@@ -209,12 +208,10 @@ helpers.describe("karabiner install: reading a stage's answer", function()
 
 	helpers.it("needs no cache folder for a path without one", function()
 		World.run({}, function(world)
+			world.onboarding.get_cache_dmg_path = function() return "alone.dmg" end
 			World.install(world)
-			local before = #world.commands
-			world.onboarding.ensure_dmg_cached({ sha256 = World.TEST_SHA, source_url = "https://x", bytes = 1 },
-				"alone.dmg", function() end)
-			helpers.assert_eq(#world.commands, before, "no folder is created")
-			helpers.assert_eq(World.argument_after(World.task(world, "download").args, "--output"), "alone.dmg.ID-2.part")
+			helpers.assert_eq(world.commands, {}, "no folder is created")
+			helpers.assert_eq(World.argument_after(World.task(world, "download").args, "--output"), "alone.dmg.ID-1.part")
 		end)
 	end)
 end)

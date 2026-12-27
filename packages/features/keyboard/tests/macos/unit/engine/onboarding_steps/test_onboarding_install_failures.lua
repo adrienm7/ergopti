@@ -123,15 +123,23 @@ helpers.describe("karabiner install failures: the partial's name", function()
 	end)
 
 	helpers.it("answers whether it started to fetch the DMG", function()
-		World.run({ files = { ["/cache/kept.dmg"] = true } }, function(world)
-			World.install(world)
-			local manifest = { sha256 = World.TEST_SHA, source_url = "https://x", bytes = 1 }
-			local function ensure(path) return world.onboarding.ensure_dmg_cached(manifest, path, function() end) end
-			helpers.assert_eq(ensure("/cache/kept.dmg"), true)
-			helpers.assert_eq(ensure("/cache/missing.dmg"), true)
-			hs.host.uuid = function() return "" end
-			helpers.assert_eq(ensure("/cache/missing.dmg"), false)
-		end)
+		--- Asks a fresh install, before its first task, for one path.
+		local function ensure(path, uuid)
+			local answer
+			World.run({ files = { ["/cache/kept.dmg"] = true } }, function(world)
+				if uuid then hs.host.uuid = function() return uuid end end
+				local manifest = { sha256 = World.TEST_SHA, source_url = "https://x", bytes = 1 }
+				world.onboarding.load_manifest = function()
+					answer = world.onboarding.ensure_dmg_cached(manifest, path, function() end)
+					return nil
+				end
+				World.install(world)
+			end)
+			return answer
+		end
+		helpers.assert_eq(ensure("/cache/kept.dmg"), true)
+		helpers.assert_eq(ensure("/cache/missing.dmg"), true)
+		helpers.assert_eq(ensure("/cache/missing.dmg", ""), false)
 	end)
 
 	helpers.it("keeps only the safe characters of the partial's name", function()
