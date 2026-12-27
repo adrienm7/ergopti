@@ -22,7 +22,11 @@ const keyOf = ({ original, replacement }) => `${original} -> ${replacement}`;
 /** The verdict a scenario gives a mutant: killed unless it says otherwise. */
 function verdictOf(lane, mutant, tests) {
 	const { verdicts = {} } = scenario();
-	const own = verdicts[`${lane} ${keyOf(mutant)}`] || verdicts[keyOf(mutant)];
+	// « key#2 » answers for one of several mutants that look alike.
+	const own =
+		verdicts[`${keyOf(mutant)}#${mutant.occurrence}`] ||
+		verdicts[`${lane} ${keyOf(mutant)}`] ||
+		verdicts[keyOf(mutant)];
 	return { state: 'killed', tests, ...own };
 }
 

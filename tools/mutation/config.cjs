@@ -12,6 +12,7 @@
  *    lower it.
  * 2. An equivalent mutant is named one by one with the reason nothing can
  *    observe it; « occurrence » counts from 1 those that look alike. An entry
+ *    without it holds only if all of them survive (equivalents.cjs). An entry
  *    matching no surviving mutant fails the final run, so the list never hides a
  *    test that came later.
  * 3. The files live together in the modules folder beside this one rather than at each
