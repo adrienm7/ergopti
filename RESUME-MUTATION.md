@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:05 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:06 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -61,6 +61,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane repair: read and accepted, first thing to bring to dev** (after the push of the other session): `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests`, as one squashed commit; redo `tools/data/check-scans.json` (`npm run record:check-scans`). Node lots may measure already with the three `node-*.cjs` files of `72b1049e93`, uncommitted.
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
 - At 02:05, new work still only in the containers: `shortcuts-windows` (70 commits), `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
+- `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
 
 ## Branches
 
