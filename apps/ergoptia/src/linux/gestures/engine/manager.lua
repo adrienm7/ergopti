@@ -1366,22 +1366,25 @@ local stop_reading_preserving_clicks
 -- Defined with the dispatch below; declared here for the incremental tracker.
 local answering_slot
 
+--- Whether the master state can be saved; says why when it cannot. Asked before
+--- the configuration owner and the click fence are taken: raising after that
+--- would leave both held (gesture-switch-without-writer).
+--- @return boolean
+local function can_save_switch()
+	if not _persist or (type(TomlWriter) == "table" and type(TomlWriter.prepare_batch) == "function") then return true end
+	Logger.error(LOG, "Cannot switch gestures: there is no configuration writer — nothing changed.")
+	return false
+end
+
 --- Persists and applies the master gesture state as one transaction.
 --- @param enabled boolean
 --- @return boolean True when the requested state was committed.
 function M.set_enabled(enabled)
-	if _gesture_click_fence ~= nil or not admit_mutation() then return false end
+	if _gesture_click_fence ~= nil or not admit_mutation() or not can_save_switch() then return false end
 	if type(enabled) ~= "boolean" then
 		Logger.error(LOG, "Gesture state must be a boolean — nothing changed.")
 		return false
 	end
-	-- Refused before the owner and the click fence are taken: raising after that
-	-- would leave both held (gesture-switch-without-writer).
-	if _persist and (type(TomlWriter) ~= "table" or type(TomlWriter.prepare_batch) ~= "function") then
-		Logger.error(LOG, "Cannot switch gestures: there is no configuration writer — nothing changed.")
-		return false
-	end
-
 	local snapshot = M.capture_scope_state()
 	if not snapshot then return false end
 	local candidate = M.capture_scope_state()

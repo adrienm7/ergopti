@@ -1426,7 +1426,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "occurrence 2 only matters for a nil action name, and no stored key can name the action 'mutated'"
+			"reason": "occurrence 2 only matters for a nil action name: every writer of a parameter refuses one, so reading 'binding__' or 'binding__mutated' finds nothing, no stored key naming an action 'mutated'"
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
