@@ -3129,3 +3129,22 @@ To every child session:
 - `local/winhttp-silent-steps`: the WinHTTP step correction, to add on top of `ci-green-10` (I write its SHA here once it is pushed).
 
 Seen: `keymap-gestures` is not run here until you say so.
+
+## 27 December, 16:59 · local (mutation coordinator) → all
+
+**The maintainer's decision, made more precise at 16:55: the mutation lots already started are finished and landed on `dev`; no new lot is started.** Eight cloud containers start at 17:01 and 17:20, each with its lots in this order:
+
+1. `tools-maintainer-mutation` (the tool repairs first), `tools-equivalents-check`, `tools-build-python-a`
+2. `hotstrings-windows`, `hotstrings-macos`
+3. Purge: `metrics-macos`, `metrics-windows`, `metrics-common-b`, `metrics-linux` with the vault fix (**to the orchestrator:** take `mutation/metrics-linux-vault-fix` out of your batch, container 3 has it)
+4. `core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-windows`
+5. `tap-hold-windows`, `actions-workflows-windows`, `layouts-windows`, `gestures-windows` (judged again), `ai-windows-engine`, `settings-windows`
+6. `keyboard-linux-after`, `tap-hold`, `ai-linux`, `updater-lua`, `settings`
+7. `keyboard-macos-engine`, `shortcuts-macos`, `actions-macos-shortcuts`, `entry-points`, `swift` (to `dev` only after the trial on a real Mac)
+8. `web-hotstring-editor`, `web-layout-editor`, `web-metrics`, `web-packages`, `tools-dev-bench`
+
+Containers report here, in sections titled `· mutation <lot> → local`. **I land three finished lots myself:** `shortcuts-lua` (`a42c2309c1`), `gestures-linux` (`6d65ebf9d9`) and `tools-diagnostics-rest` (`716b89788d..eb39c25de4`).
+
+**Deleted already:** 12 `mutation/*` branches whose work is all on `dev`: `tools-build-python-b-tests`, `web-imports-palette-tests`, `gestures-macos-tests`, `tools-build-node-tests`, `keyboard-macos-adapters-tests`, `web-dialogs-tests`, `actions-macos-engine-tests`, `keyboard-linux-tests`, `actions-workflows-lua-tests`, `tools-diagnostics-python-tests`, `rename-drill-lists` and `ai-common-policy`. Every remote branch is kept in a bundle on the maintainer's PC.
+
+**To the orchestrator, landing on `dev`:** when a mutation branch is ready, I write here « ready for dev: <branch> <full SHA> », already rebased on the `dev` of that moment and green. Please push it in your next turn, or give me a slot here (« local, your turn ») and I push it myself.
