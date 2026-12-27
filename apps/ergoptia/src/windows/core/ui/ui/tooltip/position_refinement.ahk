@@ -62,7 +62,7 @@ class TooltipPositionRefinement {
 		return Max(1, TOOLTIP_UIA_IDLE_REQUIRED_MS - this.IdleFn.Call())
 	}
 
-	Cancel(ResumeRender := true) {
+	Cancel(*) {
 		if this.Stopped
 			return false
 		this.Stopped := true
@@ -149,7 +149,6 @@ class TooltipPositionRefinement {
 		Anchor := _TooltipPositionFromUiaBounds(Rect)
 		Pos := _TooltipPlaceOnScreen(Anchor, this.Surface.Rows[1].W,
 			this.Surface.Rows[1].H)
-		Moved := false
 		PreviousCritical := Critical("On")
 		try {
 			Live := this.StateFn.Call()
@@ -163,12 +162,11 @@ class TooltipPositionRefinement {
 			this.Surface.Pos := Pos
 			this.TerminalContext := Context
 			this.CacheFn.Call(Context["Hwnd"], Anchor)
-			Moved := true
+			return true
 		} finally {
 			Critical(PreviousCritical)
 			this.Cancel()
 		}
-		return Moved
 	}
 }
 
@@ -205,7 +203,7 @@ class TooltipPreviewPositionRequest extends TooltipPositionRefinement {
 		this.Request := Request
 		this.RenderScheduleFn := ScheduleFn
 		Surface := { Generation: _TooltipGeneration, LlmPresented: 0,
-			Rows: [{ W: 1, H: 1 }], Anchor: 0, Pos: 0 }
+			Rows: [{ W: 1, H: 1 }] }
 		super.__New(Surface, Request.Items, Request.Serial,
 			HasMethod(StateFn, "Call") ? StateFn
 				: () => _TooltipPendingPositionState(Request, Surface),
