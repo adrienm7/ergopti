@@ -145,19 +145,17 @@ class ConfigCleanupWindow extends WebViewHost {
 		Host.Opts := Map("RunsWhilePaused", true, "OnReady", (ReadyHost) => ReadyHost.Deliver("ready"),
 			"OnMessage", (MessageHost, Message) => MessageHost.Deliver(Message))
 		ConfigCleanupWindow.Current := Host
-		try Built := Host._Build()
+		try Host._Build()
 		catch as Err {
 			Host.Close()
 			LoggerError("ConfigCleanup", "The cleanup window could not be created: {1}.", Err.Message)
-			Built := false
-		}
-		if Host.Cancelled
-			return false
-		if !Built {
-			Host.Close()
 			NotifierSend(t("healthcheck.status.failed"), Map("title", t("dialog.unused_keys.title"), "level", "warning"))
 			return false
 		}
+		; Closed by the user while it opened, or by the page host after it refused and
+		; said why itself: either way there is nothing left to report.
+		if Host.Cancelled
+			return false
 		Host.Gui.OnEvent("Escape", (*) => Host.Close())
 		return true
 	}
