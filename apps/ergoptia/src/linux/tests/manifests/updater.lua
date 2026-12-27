@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.downloads.test_install_progress_window",
 	"tests.unit.updater.ui.downloads.test_download_window_sessions",
 	"tests.unit.updater.ui.downloads.test_download_window_presentation",
 	"tests.unit.updater.ui.downloads.test_download_window_page",
