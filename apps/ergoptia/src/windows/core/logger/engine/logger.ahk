@@ -731,7 +731,6 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	ResolvedTruncate := HasMethod(TruncateFn, "Call")
 		? TruncateFn : _LoggerTruncateAppend
 	FileObject := 0
-	Boundary := 0
 	RollbackSucceeded := false
 	Stage := "owner"
 	; Native sharing protects file identity, but a replacement can reuse its path.
@@ -776,11 +775,14 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 		return !MaxBytes || FileGetSize(Path) <= MaxBytes
 	} catch {
 		_LoggerRefuseAppend(Stage)
-		if IsObject(FileObject)
+		; Without a known end nothing was written: there is nothing to take back, and
+		; a guessed boundary would erase the lines the file already holds.
+		if IsObject(FileObject) && IsSet(Boundary) {
 			try RollbackSucceeded := ResolvedTruncate.Call(FileObject, Boundary,
 				ResolvedFlush) == true
-		if IsObject(FileObject) && !RollbackSucceeded
-			_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+			if !RollbackSucceeded
+				_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+		}
 		return false
 	} finally {
 		if IsObject(FileObject)
