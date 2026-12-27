@@ -27,7 +27,7 @@ const tail = (p, id) => {
 	return field;
 };
 const lastIsEmptyText = (field) => {
-	const last = field.childNodes.at(-1);
+	const last = field.childNodes.filter((n) => !n.dataset?.filler).at(-1);
 	return last.nodeType === 3 && last.data === '';
 };
 
@@ -60,7 +60,7 @@ const lastIsEmptyText = (field) => {
 	p.type('e-out', '{ent');
 	const field = p.byId('e-out');
 	p.press('e-out', 'Tab');
-	assert.equal(field.childNodes.at(-2).tagName, 'BR');
+	assert.equal(field.childNodes.filter((n) => !n.dataset?.filler).at(-2).tagName, 'BR');
 	assert.ok(lastIsEmptyText(field), 'after the suggestion');
 }
 

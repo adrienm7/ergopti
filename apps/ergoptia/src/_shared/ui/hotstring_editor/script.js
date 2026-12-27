@@ -460,7 +460,7 @@ function toggleCompact() {
 }
 
 function checkPh() {
-	const ed = document.getElementById('e-out');
+	const ed = SPACE_MARKS.holdFinalBreak(document.getElementById('e-out'));
 	const ph = document.getElementById('e-out-ph');
 	// A chip or a line break the user typed (data-enter) is content without text.
 	const isEmpty =
@@ -570,7 +570,7 @@ function serializeEditor(el, plain) {
 		if (n.nodeType === 3) s += toCanonical(n.textContent);
 		else if (n.nodeType === 1 && n.classList.contains('token-chip'))
 			s += plain ? templateSpellingOf(n.dataset.token) : '{' + n.dataset.token + '}';
-		else if (n.nodeType === 1 && n.tagName === 'BR') s += plain ? '{enter}' : '{Enter}';
+		else if (n.tagName === 'BR') s += n.dataset.filler ? '' : plain ? '{enter}' : '{Enter}';
 		else s += toCanonical(n.textContent || '');
 	});
 	return s;

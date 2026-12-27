@@ -29,10 +29,13 @@ const save = (p) => p.click(p.$('#entry-modal button[onclick="saveEntry(false)"]
 const lastSaved = (p) => p.sent('save').at(-1).sections.a.entries;
 /** The field's content as « tag:token » and texts. */
 const shape = (p, id) =>
-	p.byId(id).childNodes.map((n) => {
-		if (n.nodeType === 3) return n.textContent;
-		return `${n.tagName}:${n.dataset.token || n.dataset.glyph || (n.dataset.trigChar && 'star') || (n.dataset.enter && 'enter') || ''}`;
-	});
+	p
+		.byId(id)
+		.childNodes.filter((n) => !n.dataset?.filler)
+		.map((n) => {
+			if (n.nodeType === 3) return n.textContent;
+			return `${n.tagName}:${n.dataset.token || n.dataset.glyph || (n.dataset.trigChar && 'star') || (n.dataset.enter && 'enter') || ''}`;
+		});
 
 /** A form of a new hotstring, opened from the section's button. */
 function newForm(extra) {

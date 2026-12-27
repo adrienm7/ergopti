@@ -29,7 +29,7 @@ function newForm(options) {
 const shape = (p) =>
 	p
 		.byId('e-out')
-		.childNodes.filter((n) => n.nodeType !== 3 || n.data)
+		.childNodes.filter((n) => (n.nodeType === 3 ? n.data : !n.dataset.filler))
 		.map((n) => {
 			if (n.nodeType === 3) return n.textContent;
 			return `${n.tagName}:${n.dataset.token || (n.dataset.enter && 'enter') || ''}`;

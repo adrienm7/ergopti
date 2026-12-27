@@ -50,7 +50,7 @@ const selected = (p) => p.doc.selection.getRangeAt(0).toString();
 	assert.equal(p.byId('cmd-help').hidden, true);
 	assert.equal(field(p).textContent, 'a{key:left}b{{c');
 	assert.equal(field(p).querySelectorAll('kbd').length, 0);
-	assert.equal(field(p).querySelectorAll('br').length, 1);
+	assert.equal(field(p).querySelectorAll('br[data-enter]').length, 1);
 	assert.equal(p.byId('desc-template').textContent, strings['editor.hotstrings.desc_template_on']);
 	tickBox(p);
 	assert.equal(p.byId('cmd-help').hidden, false);

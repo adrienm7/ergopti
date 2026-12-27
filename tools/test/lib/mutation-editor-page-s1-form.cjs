@@ -24,7 +24,10 @@ function newForm() {
 
 /** A field's content as texts and tag names. */
 const shape = (p, id) =>
-	p.byId(id).childNodes.map((n) => (n.nodeType === 3 ? n.textContent : n.tagName));
+	p
+		.byId(id)
+		.childNodes.filter((n) => !n.dataset?.filler)
+		.map((n) => (n.nodeType === 3 ? n.textContent : n.tagName));
 
 /** The one caret of the page, as [container, offset]. */
 function caret(p) {
