@@ -2085,7 +2085,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce que tu écris. La recherche de GIF, désactivée tant que tu ne l’actives pas, envoie les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."

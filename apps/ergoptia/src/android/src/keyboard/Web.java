@@ -19,7 +19,9 @@ import org.json.JSONObject;
 
 /**
  * The only code of the application that goes on the Internet: the search of GIFs and memes. It is off until the user turns
- * it on, and then speaks only when the page of GIFs is open, to the sources the user chose, with the words searched.
+ * it on, and then speaks only when the page of GIFs is open, to the sources the user chose. A search sends the words
+ * searched, the user's own key of the site and the language of the phone, with its country for Klipy. Imgflip gets none
+ * of them: its hundred memes are searched here.
  */
 final class Web {
 
