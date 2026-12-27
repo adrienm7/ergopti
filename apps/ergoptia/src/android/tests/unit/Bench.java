@@ -158,6 +158,7 @@ public abstract class Bench {
 	/** A test may end while words are on their way: the next one would believe they still are, and never ask for them. */
 	@org.junit.After
 	public void noRelease() throws Exception {
+		quieted();
 		brought();
 		for (String name : new String[] { "running", "waiting" }) ((java.util.Map<?, ?>) kept(name)).clear();
 		java.lang.reflect.Field tries = Languages.class.getDeclaredField("tries");
@@ -165,6 +166,32 @@ public abstract class Bench {
 		tries.setInt(null, 0);
 		Web.net = usual;
 		Languages.list = null;
+	}
+
+	/** What the keyboard reads aside, by the names of its threads. */
+	private static final java.util.List<String> READERS = java.util.Arrays.asList(
+		"words",
+		"emojis",
+		"names",
+		"drawn words",
+		"hotstrings"
+	);
+
+	static java.util.List<Thread> readers() {
+		java.util.List<Thread> l = new java.util.ArrayList<Thread>();
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (READERS.contains(t.getName())) l.add(t);
+		return l;
+	}
+
+	/**
+	 * Waits for the threads of this keyboard. One that outlived its test asked for the settings between two tests, and the
+	 * next one, whose settings are watched, received an object made without the watch: KnownTest failed now and then.
+	 */
+	static void quieted() throws InterruptedException {
+		for (Thread t : readers()) {
+			t.join(60000);
+			Assert.assertFalse(t.getName() + " never ends", t.isAlive());
+		}
 	}
 
 	/** What the languages keep from one keyboard to the next. */
