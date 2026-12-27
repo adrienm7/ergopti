@@ -2,6 +2,42 @@
 
 Behaviors the site and the pages share, Windows keyboard DLL generator, Android build. Branch `mutation/web-packages`. Tests: JavaScript. Rules: [README.md](README.md).
 
+## Result
+
+27 December, 06:40 (Paris time). Branch `mutation/web-packages-tests`, `dev` `97bbb845ee` not merged since `0e16aa8071`. Every file is at 100 % of the mutants that an input can observe; the others are in [web-packages.equivalents.tsv](web-packages.equivalents.tsv) with their reason. A fresh reviewer tried to refute those reasons and refuted none: `pac_helpers.js` by differential runs, the other files by reading the code.
+
+Web files: the web tool of `mutation/measure-web`. Android tools: the Node lane (the web tool does not see a tool run in a child process). `installer.cjs` and `build.cjs` are in `generator/src/windows/kbd-dll`, not where that tool's configuration says. Five kills (load guards of `caps_word.js` and `nav_layer.js`) were proven by applying the mutant by hand: the web tool reports them alive.
+
+| File                                                            | Mutants | Killed | Equivalent | Score |
+| --------------------------------------------------------------- | ------: | -----: | ---------: | ----: |
+| `{packages}/features/keyboard-web/src/web/caps_word.js`         |     401 |    399 |          2 | 100 % |
+| `{packages}/features/keyboard-web/src/web/nav_layer.js`         |     127 |    127 |          0 | 100 % |
+| `{packages}/features/keyboard-web/src/web/caps_word_session.js` |     110 |    110 |          0 | 100 % |
+| `{packages}/features/keyboard-web/src/web/repeat_key.js`        |      81 |     81 |          0 | 100 % |
+| `{packages}/features/keyboard-web/src/web/freeze.js`            |      11 |     11 |          0 | 100 % |
+| `{tap_hold.package}/src/web/events.js`                          |     314 |    308 |          6 | 100 % |
+| `{tap_hold.package}/src/web/bindings.js`                        |     214 |    212 |          2 | 100 % |
+| `{tap_hold.package}/src/web/one_shot.js`                        |     201 |    200 |          1 | 100 % |
+| `{tap_hold.package}/src/web/taps.js`                            |     171 |    168 |          3 | 100 % |
+| `{tap_hold.package}/src/web/output.js`                          |     136 |    130 |          6 | 100 % |
+| `{tap_hold.package}/src/web/strokes.js`                         |      32 |     32 |          0 | 100 % |
+| `{generator.kbd_dll}/reader.cjs`                                |     947 |    944 |          3 | 100 % |
+| `{generator.kbd_dll}/pe-writer.cjs`                             |     890 |    866 |         24 | 100 % |
+| `{generator.kbd_dll}/source.cjs`                                |     643 |    643 |          0 | 100 % |
+| `{generator.kbd_dll}/emit-c.cjs`                                |     526 |    525 |          1 | 100 % |
+| `{generator}/src/windows/kbd-dll/installer.cjs`                 |     482 |    482 |          0 | 100 % |
+| `{generator.kbd_dll}/constants.cjs`                             |     267 |    267 |          0 | 100 % |
+| `{generator}/src/windows/kbd-dll/build.cjs`                     |      70 |     70 |          0 | 100 % |
+| `{generator.kbd_dll}/layout-ini.cjs`                            |      47 |     47 |          0 | 100 % |
+| `{generator.kbd_dll}/shortcut-keys.cjs`                         |      39 |     39 |          0 | 100 % |
+| `{ergoptia.shared}/core/network/data/pac_helpers.js`            |     630 |    599 |         31 | 100 % |
+| `{ergoptia.shared}/core/ui/data/tooltip/caret.js`               |     389 |    389 |          0 | 100 % |
+| `{ergoptia.shared}/core/ui/data/tooltip/tint.js`                |     250 |    232 |         18 | 100 % |
+| `{ergoptia.android}/tools/build-apk.cjs`                        |     295 |    293 |          2 | 100 % |
+| `{ergoptia.android}/tools/make-assets.mjs`                      |     254 |    251 |          3 | 100 % |
+| `{ergoptia.shared}/core/text/data/domain/ProfileSelector.js`    |     176 |    172 |          4 | 100 % |
+| `{ergoptia.shared}/core/text/data/domain/PromptBuilder.js`      |     143 |    139 |          4 | 100 % |
+
 ## Work to do
 
 Measured on 2026-12-26 at 17:59 (Paris time): 406 mutants of the 7,753 judged in the files a check loads, 267 killed (**66 %**), 139 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).

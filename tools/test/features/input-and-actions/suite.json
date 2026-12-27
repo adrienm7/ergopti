@@ -1191,6 +1191,78 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-hostile-files.cjs"],
 			"repro": "npm run test:hotstring-import-hostile-files"
+		},
+		{
+			"id": "js-mutation-keyboard-web-capsword",
+			"ordinal": 1244,
+			"name": "behavior of the keyboard web capsword",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-keyboard-web-capsword.cjs"],
+			"repro": "node tools/test/test-mutation-keyboard-web-capsword.cjs"
+		},
+		{
+			"id": "js-mutation-keyboard-web-nav",
+			"ordinal": 1246,
+			"name": "behavior of the keyboard web nav",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-keyboard-web-nav.cjs"],
+			"repro": "node tools/test/test-mutation-keyboard-web-nav.cjs"
+		},
+		{
+			"id": "js-mutation-keyboard-web-session",
+			"ordinal": 1248,
+			"name": "behavior of the keyboard web session",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-keyboard-web-session.cjs"],
+			"repro": "node tools/test/test-mutation-keyboard-web-session.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-bindings",
+			"ordinal": 1256,
+			"name": "behavior of the tap hold bindings",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-bindings.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-layers",
+			"ordinal": 1258,
+			"name": "behavior of the tap hold layers",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-layers.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-one-shot",
+			"ordinal": 1260,
+			"name": "behavior of the tap hold one shot",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-one-shot.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-taps",
+			"ordinal": 1262,
+			"name": "behavior of the tap hold taps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-taps.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-timing",
+			"ordinal": 1264,
+			"name": "behavior of the tap hold timing",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-timing.cjs"
+		},
+		{
+			"id": "js-mutation-tap-hold-s-chords",
+			"ordinal": 1270,
+			"name": "behavior of the tap hold s chords",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
+			"repro": "node tools/test/test-mutation-tap-hold-s-chords.cjs"
 		}
 	]
 }

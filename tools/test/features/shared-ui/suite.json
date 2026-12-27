@@ -1745,6 +1745,70 @@
 			"cmd": "npm",
 			"args": ["run", "test:web-dialogs-pages"],
 			"repro": "npm run test:web-dialogs-pages"
+		},
+		{
+			"id": "js-mutation-shared-data-caret",
+			"ordinal": 1293,
+			"name": "behavior of the shared data caret",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-caret.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-caret.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-pac-network",
+			"ordinal": 1294,
+			"name": "behavior of the shared data pac network",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-pac-network.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-pac-network.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-pac-time",
+			"ordinal": 1295,
+			"name": "behavior of the shared data pac time",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-pac-time.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-pac-time.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-profiles",
+			"ordinal": 1296,
+			"name": "behavior of the shared data profiles",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-profiles.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-profiles.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-prompt",
+			"ordinal": 1297,
+			"name": "behavior of the shared data prompt",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-prompt.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-prompt.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-tint",
+			"ordinal": 1298,
+			"name": "behavior of the shared data tint",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-tint.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-tint.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-s-pac-clock",
+			"ordinal": 1299,
+			"name": "behavior of the shared data s pac clock",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-s-pac-clock.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-s-pac-clock.cjs"
+		},
+		{
+			"id": "js-mutation-shared-data-s-profile-vectors",
+			"ordinal": 1300,
+			"name": "behavior of the shared data s profile vectors",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-shared-data-s-profile-vectors.cjs"],
+			"repro": "node tools/test/test-mutation-shared-data-s-profile-vectors.cjs"
 		}
 	]
 }

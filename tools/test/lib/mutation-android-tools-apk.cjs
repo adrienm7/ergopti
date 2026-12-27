@@ -1,0 +1,119 @@
+// tools/test/lib/mutation-android-tools-apk.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android APK Sandbox
+ * DESCRIPTION:
+ * The sandbox of build-apk.cjs: a small app with its logo, and stand-ins of every
+ * tool on PATH that note the command, the folder and the key password they got.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const { plantSharedData } = require('./mutation-android-tools-data.cjs');
+const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
+
+const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'dalvik-exchange', 'zipalign', 'apksigner'];
+const APP = 'ergoptia.android';
+const LOGO = 'site_img/logo/logo_simple_square.svg';
+const MANIFEST =
+	'<manifest package="{application_id}" code="{version_code}" name="{version_name}" label="{app_label}"/>\n';
+
+const segment = (color, data) => `<path fill="${color}" d="${data}"/>`;
+const LOGO_PARTS = [
+	'<svg>',
+	segment('#abc', 'M0 0\n\t L1 1'),
+	segment('#123456', 'M2'),
+	'<path style="fill: #DeF" d="M3"/>',
+	segment('#000', 'M4'),
+	segment('#fff', 'M5'),
+	'<g transform="rotate(12)">',
+	'<path fill="#111111" transform="translate(3, 4) scale(2)" d="S1"/>',
+	'<path fill="#222" transform="rotate(45) translate(7) scale(1.5 0.5)" d="S2"/>',
+	'</g>',
+	'</svg>'
+];
+
+/** Each tool is one script: it logs its call, and fails as FAIL_TOOL or KILL_TOOL asks. */
+const fakeTool = (name) => `#!${process.execPath}
+const fs = require('node:fs');
+const path = require('node:path');
+const name = ${JSON.stringify(name)};
+const argv = process.argv.slice(2);
+const at = argv.indexOf('-keystore');
+fs.appendFileSync(process.env.TOOL_LOG, JSON.stringify({
+	name, argv, cwd: process.cwd(), pass: process.env.ANDROID_KEYSTORE_PASS ?? null,
+	...(at < 0 ? {} : { keyExisted: fs.existsSync(argv[at + 1]) })
+}) + '\\n');
+// keytool writes its file, so it needs the folder, and a tool's words reach the user.
+if (at >= 0) fs.writeFileSync(argv[at + 1], 'key');
+if (process.env.SAY === name) console.log(name + ' speaks');
+// aapt writes R.java of the resources it packs, in the folder of the package.
+if (name === 'aapt' && argv.includes('-J')) {
+	const gen = path.join(argv[argv.indexOf('-J') + 1], argv[argv.indexOf('--custom-package') + 1]);
+	fs.mkdirSync(gen, { recursive: true });
+	fs.writeFileSync(path.join(gen, 'R.java'), '');
+}
+if (name === 'node') fs.mkdirSync(path.join(process.env.ANDROID_SANDBOX, '${APP}', 'out', 'assets'), { recursive: true });
+if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
+if (process.env.FAIL_TOOL === name) process.exit(3);
+`;
+
+/** A sandbox with a buildable app. */
+function apkSandbox() {
+	const box = sandbox();
+	const { plant, at } = box;
+	plant(
+		'fake-products.cjs',
+		`module.exports = {
+	manifest: { reverse_dns: { current: 'org.example' }, products: { app: { current: { display: 'Shown App' } } } },
+	name: (product, key) => product + '-' + key
+};
+`
+	);
+	plant(
+		'fake-libraries.cjs',
+		`module.exports = {
+	files: (use) => ['/libraries/' + use + '.jar', '/libraries/unused.jar'],
+	runTool: (main) => { try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; } }
+};
+`
+	);
+	plant(
+		'tools.lib/platform-stages.cjs',
+		`module.exports = { stageOf: (os) => ({ shown: os === 'android' ? process.env.STAGE || '' : 'other' }) };\n`
+	);
+	plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
+	plant(`${APP}/AndroidManifest.xml`, MANIFEST);
+	plant(`${APP}/res/values/colors.xml`, '<colors/>\n');
+	plant(`${APP}/src/keyboard/A.java`, '');
+	plant('dictionary.package/src/android/engine/B.java', '');
+	plant('dictionary.package/_generated/android/engine/C.java', '');
+	plantSharedData(plant);
+	plant(LOGO, LOGO_PARTS.join('\n'));
+	for (const name of TOOLS) plant(`bin/${name}`, fakeTool(name), 0o755);
+
+	/** Runs the build; answers the child and the calls of the tools. */
+	const build = (args = [], env = {}) => {
+		fs.rmSync(at('calls.log'), { force: true });
+		const child = box.node([toolSource('build-apk.cjs'), ...args], {
+			PATH: at('bin'),
+			TOOL_LOG: at('calls.log'),
+			ANDROID_KEYSTORE: 'keys/release.jks',
+			ANDROID_KEYSTORE_PASS: 'secret',
+			ANDROID_JAR: '',
+			STAGE: '',
+			...env
+		});
+		const calls = fs.existsSync(at('calls.log'))
+			? box.read('calls.log').trim().split('\n').map(JSON.parse)
+			: [];
+		return { ...child, calls };
+	};
+
+	return { ...box, build };
+}
+
+module.exports = { apkSandbox, TOOLS, APP, LOGO, LOGO_PARTS, segment };
