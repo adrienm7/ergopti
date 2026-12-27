@@ -43,13 +43,20 @@ _TIOB_With(Gates, Body) {
 	}
 }
 
-; The collected rows of one path, without a feature tree.
+; The collected rows of one path, without a feature tree. The AI menu counts as not
+; loaded yet: a case before that opened it leaves it loaded over the short state of the
+; suite, whose missing keys the collection refuses.
 _TIOB_Rows(Section, Key) {
+	global _LLM_Menu_Loaded
+	Loaded := _LLM_Menu_Loaded
+	_LLM_Menu_Loaded := false
 	Found := []
-	for Row in _ConfigCollectFullSaveUpdates(false) {
-		if Row.Section == Section && Row.Key == Key
-			Found.Push(Row)
-	}
+	try {
+		for Row in _ConfigCollectFullSaveUpdates(false) {
+			if Row.Section == Section && Row.Key == Key
+				Found.Push(Row)
+		}
+	} finally _LLM_Menu_Loaded := Loaded
 	return Found
 }
 

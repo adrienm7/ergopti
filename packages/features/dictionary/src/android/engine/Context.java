@@ -45,6 +45,15 @@ public final class Context {
 	 * @param elisions What stands before an apostrophe as a word of its own.
 	 */
 	public static Context of(String before, String[] elisions, Letters letters) {
+		return of(before, elisions, new String[0], letters);
+	}
+
+	/**
+	 * The same where some dots end no sentence.
+	 *
+	 * @param shortened What a dot shortens, in lower case and without its last dot: « etc », « p. ex » (Rules.shortened).
+	 */
+	public static Context of(String before, String[] elisions, String[] shortened, Letters letters) {
 		List<String> cut = Arrays.asList(elisions);
 		List<String> earlier = new ArrayList<String>();
 		String oldest = "";
@@ -78,7 +87,7 @@ public final class Context {
 			}
 			if (".!?…:;\n".indexOf(c) >= 0) {
 				older = "";
-				previous = START;
+				previous = c == '.' && isShortened(before, i, shortened) ? BREAK : START;
 			} else if (Character.isDigit(c) || ",()«»\"“”–—".indexOf(c) >= 0) {
 				older = "";
 				previous = BREAK;
@@ -91,6 +100,16 @@ public final class Context {
 	private static Context at(String oldest, String older, String previous, String typed, List<String> earlier) {
 		String first = known(older, previous);
 		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier);
+	}
+
+	/** Whether the dot at a place only shortens what stands before it. */
+	private static boolean isShortened(String before, int dot, String[] shortened) {
+		for (String head : shortened) {
+			int start = dot - head.length();
+			boolean isWhole = start == 0 || (start > 0 && !Character.isLetterOrDigit(before.charAt(start - 1)));
+			if (isWhole && before.regionMatches(true, start, head, 0, head.length())) return true;
+		}
+		return false;
 	}
 
 	private static boolean isInWord(char c) {

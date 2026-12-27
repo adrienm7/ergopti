@@ -35,9 +35,10 @@ public class LayoutsTest extends Bench {
 		for (Map.Entry<String, String[]> key : l.rows.entrySet())
 			for (int level = 0; level < 4; level++) {
 				String v = l.at(key.getKey(), level);
-				if (v == null) continue;
+				// A signal is only a part of a letter: MorseTest and BrailleTest hold those.
+				if (v == null || Way.is(v)) continue;
 				keys++;
-				if (!Layout.isDead(v)) signs.add(v);
+				if (!Layout.isDead(v) && !Guess.is(v)) signs.add(v);
 				k.value(v);
 				if (Layout.isDead(v)) {
 					Assert.assertEquals(where + key.getKey(), v.substring(1), this.v.dead);
@@ -46,7 +47,11 @@ public class LayoutsTest extends Bench {
 					String alone = together(l, v.substring(1), " ");
 					if (Layout.isDead(alone)) alone = finish(l, alone);
 					check(where + key.getKey() + " then a space", alone);
-				} else check(where + key.getKey() + " level " + level, v);
+				} else check(
+					where + key.getKey() + " level " + level,
+					// A key of several letters gives the first one while no word is known.
+					Guess.is(v) ? Guess.letters(v).get(0) : v
+				);
 			}
 		for (String dead : l.dead.keySet())
 			for (String v : signs) {

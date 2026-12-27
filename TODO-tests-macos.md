@@ -371,6 +371,11 @@ Hands needed:
       the 2000 ms preset a one-second wait still undoes. 4. Another key between the expansion and the Backspace: a
       plain Backspace. 5. Option off in the Hotstrings parameters menu: Backspace never undoes; the free entry
       refuses 10 ms with an alert naming 50 to 10000.
+- [ ] <!-- field-point: magic_key_space --> Space after ★ (hotstrings.magic_key_space_enabled, off by default,
+      Hotstrings > Parameters), in TextEdit, a browser field and a chat: 1. `fb★` gives `Facebook` and a space; a comma
+      right after gives `Facebook,`; Space right after adds none. 2. Backspace right after removes the space alone, a
+      second one at once gives `fb` back. 3. Return right after sends or ends the line without the space, once.
+      4. `po★` gives `poo` with no space; nothing in Terminal. 5. Off: `Facebook`, no space.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

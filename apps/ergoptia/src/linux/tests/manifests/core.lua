@@ -98,6 +98,7 @@ return {
 	"tests.unit.core.lifecycle.daemon.test_daemon_tray",
 	"tests.unit.core.lifecycle.daemon.test_daemon_typing",
 	"tests.unit.core.lifecycle.daemon.test_daemon_undo",
+	"tests.unit.core.lifecycle.daemon.test_daemon_magic_key_space",
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_native",
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_session",
 	"tests.unit.core.lifecycle.reload.test_daemon_restart_contract",

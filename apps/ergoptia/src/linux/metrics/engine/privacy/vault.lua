@@ -64,6 +64,8 @@ local _device_key = nil
 local _device_reason = Keyring.PENDING
 -- Whether a service that cannot say if it is locked was already asked
 local _asked_blind = false
+-- The requests of the provision() in flight, { callback, asked } each, or nil
+local _provisioning = nil
 local _store_override = nil
 local _state_folder_override = nil
 
@@ -140,25 +142,37 @@ local function probe(on_answer, asked)
 	end)
 end
 
+--- Keeps what a question about the device key was answered. A key obtained since
+--- the question was asked stays: the late answer knows nothing of it, and the next
+--- request would store another one over it.
+--- @param before string|boolean|nil The key held when the question was asked.
+--- @param key string|boolean|nil Raw bytes, false when none is stored, nil when unknown.
+--- @param reason string|nil Why it is unknown.
+local function learn(before, key, reason)
+	if not key and _device_key and _device_key ~= before then return end
+	_device_key, _device_reason = key, reason
+end
+
 --- Reads this device's key from the Secret Service into the cache.
 --- @param on_answer function Called without arguments once it is known or refused.
 local function ask_store(on_answer)
+	local before = _device_key
 	local reference, read_reason = read_text(state_path(DEVICE_REFERENCE_FILE))
 	if not reference then
 		-- Absent, no key was ever stored; unreadable, nothing is known
-		if reference == nil then _device_key, _device_reason = false, nil else _device_key, _device_reason = nil, read_reason end
+		if reference == nil then learn(before, false) else learn(before, nil, read_reason) end
 		return on_answer()
 	end
 	reference = reference:gsub("%s+$", "")
 	probe(function(ready, reason)
-		_device_key, _device_reason = nil, reason
-		if ready then
-			local tokens, reasons = token_store().lookup_many({ reference })
-			_device_key = Codec.from_hex(tokens[reference])
-			_device_reason = tostring(reasons[reference] or "the Secret Service returned no key")
-			-- The entry was deleted: a new key may take its place
-			if reasons[reference] == "absent" then _device_key, _device_reason = false, nil end
+		if not ready then
+			learn(before, nil, reason)
+			return on_answer()
 		end
+		local tokens, reasons = token_store().lookup_many({ reference })
+		-- The entry was deleted: a new key may take its place
+		if reasons[reference] == "absent" then learn(before, false)
+		else learn(before, Codec.from_hex(tokens[reference]), tostring(reasons[reference] or "the Secret Service returned no key")) end
 		on_answer()
 	end)
 end
@@ -239,19 +253,44 @@ function M.reload(on_done)
 	ask_store(function() on_done(_keyring.load()) end)
 end
 
+--- Answers the requests the provision in flight gathered. One whose follow-up
+--- raises does not keep the others waiting.
+--- @param asked boolean|nil Whether that provision could prompt.
+local function settle_provision(asked, ok, reason)
+	local waiting = _provisioning
+	_provisioning = nil
+	for _, request in ipairs(waiting) do
+		-- A person may be prompted where the request they joined could not
+		if not ok and request.asked and not asked then
+			M.provision(request.callback, true)
+		else
+			local called, failure = pcall(request.callback, ok, reason)
+			if not called then Logger.error(LOG, "What follows the device key failed: %s.", tostring(failure)) end
+		end
+	end
+end
+
 --- Makes sure this device has its key before a vault is created or opened with a
 --- code. A key the Secret Service already holds is kept: a new one would orphan
---- the copies of the folder key wrapped before.
+--- the copies of the folder key wrapped before. A request made while another one
+--- waits shares its answer, or each would store a key of its own.
 --- @param callback function Receives (ok, reason).
 --- @param asked boolean|nil Whether a person started this: only then may the
 ---   Secret Service ask for a new keyring's password.
 function M.provision(callback, asked)
 	if _device_key then return callback(true) end
-	if _device_key == false then return store_fresh_key(callback, asked) end
+	local request = { callback = callback, asked = asked == true }
+	if _provisioning then
+		_provisioning[#_provisioning + 1] = request
+		return
+	end
+	_provisioning = { request }
+	local function settle(ok, reason) settle_provision(request.asked, ok, reason) end
+	if _device_key == false then return store_fresh_key(settle, asked) end
 	ask_store(function()
-		if _device_key then return callback(true) end
-		if _device_key == false then return store_fresh_key(callback, asked) end
-		callback(false, _device_reason)
+		if _device_key then return settle(true) end
+		if _device_key == false then return store_fresh_key(settle, asked) end
+		settle(false, _device_reason)
 	end)
 end
 
@@ -284,7 +323,7 @@ end
 
 --- Forgets the keyring (test seam: open() is once per process).
 function M._reset_for_test()
-	_keyring, _device_key, _device_reason, _asked_blind = nil, nil, Keyring.PENDING, false
+	_keyring, _device_key, _device_reason, _asked_blind, _provisioning = nil, nil, Keyring.PENDING, false, nil
 end
 
 return M

@@ -885,6 +885,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/expander/test_kbd_register.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_longer_match_edits.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_longer_match_keys.ahk"] := true
+		Names["unit/hotstrings/engine/expander/test_magic_key_space.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_opportunity_rules.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_pause_switch_policy.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_probe_worker_half_emoji.ahk"] := true
@@ -2878,6 +2879,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_kbd_register.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_edits.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_keys.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_magic_key_space.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_opportunity_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_pause_switch_policy.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_half_emoji.ahk

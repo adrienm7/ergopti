@@ -54,7 +54,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private View choice;
 
 	ClipPage(Context c, Clips clips, final Host host, Palette colors, int width) {
-		super(c, colors);
+		super(c, colors, width);
 		this.host = host;
 		this.clips = clips;
 		this.width = width;
@@ -78,7 +78,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		top = row();
-		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
+		addView(top, new LayoutParams(-1, (int) (TOUCH * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher une copie", Icons.SEARCH);
 		Ui.tap(
@@ -109,13 +109,16 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		top.addView(menu);
-		chips = new ClipChips(c, colors, apps, filter, this);
-		addView(chips, new LayoutParams(-1, (int) (TOUCH * dp)));
+		chips = new ClipChips(c, colors, apps, filter, gap, this);
+		LayoutParams low = new LayoutParams(-1, (int) (TOUCH * dp));
+		low.topMargin = low.bottomMargin = (int) ((-(TOUCH - ClipChips.HIGH) / 2) * dp);
+		addView(chips, low);
 
 		body = new FrameLayout(c);
 		addView(body, new LayoutParams(-1, 0, 1));
 		list = new ListView(c);
 		list.setDivider(null);
+		list.setDividerHeight(gap);
 		list.setSelector(new android.graphics.drawable.ColorDrawable(0));
 		list.setItemsCanFocus(true);
 		body.addView(list, new FrameLayout.LayoutParams(-1, -1));
@@ -123,12 +126,13 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		empty.setTextSize(16);
 		empty.setTextColor(colors.contrastOnBack());
 		empty.setGravity(Gravity.CENTER);
-		empty.setPadding((int) (24 * dp), 0, (int) (24 * dp), 0);
+		empty.setPadding(gap, 0, gap, 0);
 		empty.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		body.addView(empty, new FrameLayout.LayoutParams(-1, -1));
 
 		editing = new LinearLayout(c);
 		editing.setOrientation(VERTICAL);
+		apart(editing, gap);
 		editing.setVisibility(GONE);
 		addView(editing, new LayoutParams(-1, 0, 1));
 		editor = new Field(edited, "Texte à modifier", null);
@@ -163,10 +167,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			)
 		);
-		editing.addView(l, new LayoutParams(-1, (int) (TOP * dp)));
-		LayoutParams p = margins(new LayoutParams(-1, 0, 1));
-		p.bottomMargin = (int) (4 * dp);
-		editing.addView(editor, p);
+		editing.addView(l, new LayoutParams(-1, (int) (TOUCH * dp)));
+		editing.addView(editor, new LayoutParams(-1, 0, 1));
 	}
 
 	private int style() {
@@ -175,7 +177,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	/** Starts again with the style chosen. */
 	private void styled() {
-		rows = new ClipRows(getContext(), colors, clips, apps, style(), width, this);
+		rows = new ClipRows(getContext(), colors, clips, apps, style(), width - 2 * gap, gap, this);
 		list.setAdapter(rows);
 		fill();
 	}
@@ -202,7 +204,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	@Override
 	int height() {
-		return (int) ((TOP + (changing == null ? TOUCH + FOUND : EDITED)) * dp);
+		int above = gap + line(TOUCH);
+		return changing == null ? above + line(ClipChips.HIGH) + line(FOUND) : above + line(EDITED);
 	}
 
 	@Override
@@ -238,6 +241,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		s.setClickable(true);
 		LinearLayout l = new LinearLayout(getContext());
 		l.setOrientation(VERTICAL);
+		apart(l, gap);
 		for (final Map.Entry<Long, Integer> d : ClipFilter.days(clips.all).entrySet()) {
 			int n = d.getValue();
 			String name = ClipTimes.day(d.getKey()) + " · " + n + (n > 1 ? " copies" : " copie");
@@ -252,9 +256,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 					}
 				}
 			);
-			LayoutParams p = margins(new LayoutParams(-1, (int) (TOUCH * dp)));
-			p.bottomMargin = (int) (4 * dp);
-			l.addView(t, p);
+			l.addView(t, new LayoutParams(-1, (int) (TOUCH * dp)));
 		}
 		s.addView(l);
 		if (l.getChildCount() > 0) cover(body, s);
@@ -397,12 +399,12 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		if (choice != null) body.removeView(choice);
 		if (undo != null) body.removeView(undo);
 		choice = null;
-		int high = (int) ((TOP + 8) * dp);
+		int high = (int) (TOUCH * dp) + 3 * gap;
 		list.setPadding(0, 0, 0, several.isEmpty() ? 0 : high);
 		list.setClipToPadding(false);
 		if (several.isEmpty()) return;
 		LinearLayout l = row();
-		l.setBackground(floating(colors, dp));
+		l.setBackground(floating(getContext(), colors));
 		l.setElevation(6 * dp);
 		int n = several.size();
 		l.addView(
@@ -431,9 +433,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		);
 		paste.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		l.addView(paste);
-		FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, (int) (TOP * dp), Gravity.BOTTOM);
-		p.setMargins((int) (8 * dp), 0, (int) (8 * dp), (int) (8 * dp));
-		body.addView(l, p);
+		l.setPadding(gap, gap, gap, gap);
+		body.addView(l, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 		choice = l;
 	}
 
@@ -504,13 +505,13 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private void offer(String done, final Runnable back) {
 		if (undo != null) body.removeView(undo);
 		final LinearLayout l = row();
-		l.setBackground(floating(colors, dp));
+		l.setBackground(floating(getContext(), colors));
 		l.setElevation(6 * dp);
 		TextView t = new TextView(getContext());
 		t.setText(done);
 		t.setTextSize(16);
 		t.setTextColor(Palette.readable(colors.ink, colors.key, Palette.TEXT));
-		t.setPadding((int) (16 * dp), 0, (int) (8 * dp), 0);
+		t.setPadding(0, 0, 0, 0);
 		t.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		l.addView(t, new LayoutParams(0, -2, 1));
 		l.addView(
@@ -526,9 +527,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			)
 		);
-		FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, (int) (TOP * dp), Gravity.BOTTOM);
-		p.setMargins((int) (8 * dp), 0, (int) (8 * dp), (int) (8 * dp));
-		body.addView(l, p);
+		l.setPadding(gap, gap, gap, gap);
+		body.addView(l, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 		undo = l;
 		l.postDelayed(
 			new Runnable() {

@@ -424,6 +424,12 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "hotstrings-magic-key-space",
+			"files": ["{hotstrings.catalog}/common/magic_key_space.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,
@@ -641,6 +647,27 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-board-figures",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/boards/figures.json"],
+			"version": 1,
+			"data_keys": ["boards", "today"]
+		},
+		{
+			"id": "touch-keyboard-boards",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/boards/board-*.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-braille",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/braille.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-chords",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/chords.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
 			"version": 1
@@ -648,6 +675,21 @@
 		{
 			"id": "touch-keyboard-look",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/look.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-morse",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/morse.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-pen",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/pen.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-practice",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/practice.json"],
 			"version": 1
 		},
 		{

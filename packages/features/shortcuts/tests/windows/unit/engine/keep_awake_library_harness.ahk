@@ -5,8 +5,10 @@
 ; DESCRIPTION:
 ; Runs one scenario of the library window against a configuration folder of its
 ; own, a page that records the scripts it receives, and recorders for the log
-; and the tray rebuild. Dialogs and screen vision are replaced per scenario
-; with _TKWH_Replace, and everything is put back afterwards.
+; and the tray rebuild. Dialogs and screen vision answers are replaced per
+; scenario with _TKWH_Replace, and everything is put back afterwards. The screen
+; vision worker never starts: on a real Windows it is a program that would stay
+; open under every later test.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -54,7 +56,7 @@ _TKWH_Run(Scenario) {
 	SavedHost := KeepAwakeLibraryOwner.host, SavedData := KeepAwakeLibraryOwner.data
 	Root := A_Temp . "\ergopti-kal-" . A_TickCount . "-" . Random(100000, 999999)
 	State := {Root: Root, Images: Root . "\auto_click\images", Index: Root . "\auto_click\presets.json",
-		Logs: [], Replaced: [], Rebuilds: 0, Page: _TKWH_Page()}
+		Logs: [], Replaced: [], Rebuilds: 0, VisionStarts: 0, Page: _TKWH_Page()}
 	try {
 		DirCreate(State.Images)
 		_ConfigDir := Root . "\"
@@ -64,6 +66,7 @@ _TKWH_Run(Scenario) {
 		_TKWH_Replace(State, LoggerError, _TKWH_Log(State, "error"))
 		_TKWH_Replace(State, LoggerInfo, _TKWH_Log(State, "info"))
 		_TKWH_Replace(State, RebuildTrayMenu, (Self, *) => State.Rebuilds += 1)
+		_TKWH_Replace(State, AutoClickVision, (Self) => State.VisionStarts += 1)
 		Scenario.Call(State)
 	} finally {
 		for Fn in State.Replaced

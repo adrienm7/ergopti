@@ -57,15 +57,32 @@ public final class ReplayContextCases {
 		List<KeyNeighbours.Key> keys = new ArrayList<>();
 		for (String key : text.split(";")) {
 			String[] f = key.split(",");
-			keys.add(new KeyNeighbours.Key(f[0], Float.parseFloat(f[1]), Float.parseFloat(f[2]),
-				Float.parseFloat(f[3]), Float.parseFloat(f[4])));
+			KeyNeighbours.Key drawn = new KeyNeighbours.Key(character(f[0]), Float.parseFloat(f[1]), Float.parseFloat(f[2]),
+				Float.parseFloat(f[3]), Float.parseFloat(f[4]));
+			keys.add(f.length > 5 ? drawn.typing(character(f[5])) : drawn);
 		}
 		return new KeyNeighbours(keys);
+	}
+
+	/** A character, or « U+002C » for one that parts the fields. */
+	private static String character(String field) {
+		return field.startsWith("U+") ? String.valueOf((char) Integer.parseInt(field.substring(2), 16)) : field;
 	}
 
 	private List<Vocabulary> named(String list) {
 		List<Vocabulary> out = new ArrayList<>();
 		for (String name : list.split(",")) if (!name.isEmpty()) out.add(languages.get(name));
+		return out;
+	}
+
+	/** The touches of a question that wrote nothing, « at,x,y,erased;… ». */
+	private static List<Stray> strays(String[] f) {
+		List<Stray> out = new ArrayList<>();
+		if (f.length < 11 || f[10].isEmpty()) return out;
+		for (String stray : f[10].split(";")) {
+			String[] part = stray.split(",", -1);
+			out.add(new Stray(Integer.parseInt(part[0]), Float.parseFloat(part[1]), Float.parseFloat(part[2]), part[3]));
+		}
 		return out;
 	}
 
@@ -108,7 +125,7 @@ public final class ReplayContextCases {
 				user = new UserWords(letters, rules);
 				return "";
 			case "learn":
-				user.learn(Context.of(f[2], rules.elisions(f[1]), letters), f[3]);
+				user.learn(Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters), f[3]);
 				return "";
 			case "keep":
 				user.keep(f[1]);
@@ -126,23 +143,25 @@ public final class ReplayContextCases {
 			case "each":
 				return visited(languages.get(f[1]), f[2].split(","));
 			case "context":
-				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
+				Context read = Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;
 			case "min-times":
 				user.setMinTimes(Integer.parseInt(f[1]));
 				return "";
 			case "suggest":
 			case "correct":
+			case "mend":
 			case "join":
 			case "next-letters":
 			case "alternatives":
-				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
+				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), rules.shortened(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
-				if (f[0].equals("correct") || f[0].equals("join")) {
+				if (f[0].equals("correct") || f[0].equals("mend") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
 					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
-						: engine.correct(context, next, strength, touches(f));
+						: f[0].equals("mend") ? engine.mend(f[5], next, strength, touches(f))
+						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f), strays(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
