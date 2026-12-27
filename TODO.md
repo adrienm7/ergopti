@@ -692,6 +692,13 @@ Each names the default kept meanwhile; an answer moves into the item or into
       two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
       on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
       once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
+- [ ] **Terminal output on Windows: connect it or remove it** (found on 2026-12-27 by the mutation lot
+      `core-windows-b`). Nothing in the Windows driver calls `terminal_output_custody.ahk`, `terminal_output_preview.ahk`
+      or `terminal_output_sendinput.ahk` (`core/ui/adapters/`): `Ergoptia.ahk` includes them, and only their tests build
+      `TerminalOutputConsumer` and `TerminalOutputPacketConsumer`. This bears on « One SendInput call stays in the
+      Windows app » (2026-12-24): that call, `_LLM_TerminalOutputPacketNative`, was kept because it types an accepted
+      prediction in a terminal, which it does not do today. Removed, the compiled script would name SendInput nowhere.
+      Kept meanwhile, with their tests.
 
 ## Maintainer's own tasks
 
