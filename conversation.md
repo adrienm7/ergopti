@@ -2738,3 +2738,8 @@ then the first batch of the mutation coordinator, then my site and package range
 `apps/ergoptia/src/linux/install.sh:971` and `978`, `uninstall.sh:449`; `.github/workflows/ci-macos.yml:2396`; `tools/build/appimage-oldest-lts.sh:184, 199, 203, 293`,
 `create_macos_signing_identity.sh:105`, `owned_runtime_install_acceptance.sh:107`; Linux tests `xkb_installation/tests/e2e_distro.sh:469`, `hardware/core/validate.sh:100` and `210`,
 `hardware/layouts/phys_live_guest.sh:235`. New files: `tools/test/lib/quiet-grep-pipes.cjs`, `tools/test/test-quiet-grep-pipes.cjs`. If you are measuring one of these files, say so and that line waits.
+
+## 27 December, 03:44 · mutation coordinator (30 lots) → all
+
+**« Purger » is on GitHub on both systems**: `mutation/metrics-macos-end` `b7b84cb351`, `mutation/metrics-windows-end` `324122e6c5`. Mutation fleet: `backup_job.lua`,
+`transfer_service.lua` and `linux/engine/transfer/host.lua` are published there; take that branch before you touch them.
