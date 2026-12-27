@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:47 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:50 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -50,7 +50,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **First batch of the coordinator** (local branch `batch-1`, on `0e16aa8071`): `tools-build-python-b` then `web-imports-palette`, one squashed commit each, then the check-scans record. Checks running since 02:58. If this session is gone: redo it with the recipe of the README of the lots (only the two `_generated` files of the site and `check-scans.json` conflict).
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
-- `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
 - At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 - `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
@@ -80,6 +79,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Fix of the lost personal hotstrings (Windows, long text or damaged line) is on GitHub**: `mutation/hotstrings-windows-end` `28ab32d8ab`; the same pattern in AI, menus and the layout studio follows in `b81eff1842`. To bring to dev before the end of that lot. Its measure goes on.
 - `updater-lua` (container of `gestures-macos`) found a **serious Linux Flatpak bug**: after a restart the portal started too late, a cancel mark stays and the next restart ends with no daemon. Being fixed, to dev at once.
 - `core-windows` begins in the container of `tools-build-node` (`mutation/core-windows-end`); `core-windows-b` goes on in the one of `keyboard-macos-adapters`.
+- `web-metrics`: complete measure about 95.4 % before the last tests (553 survivors of 12,150), `b1663fe920` on GitHub, nine commits being pushed; 231 equivalents to commit with the page.
 
 ## Branches
 
@@ -91,10 +91,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-windows-tests` | 27/12 03:37 | 66 | `286dcdae86` | docs(actions): record the scores of the Windows actions and workflows lot |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 04:03 | 45 | `879ac2c849` | docs(mutation): record the scores of eighteen gesture files |
+| `mutation/gestures-linux-tests` | 27/12 04:24 | 49 | `7722479b51` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 04:04 | 57 | `1b6ab9bc44` | test(gestures): list the settings and boot equivalents and update the lot page |
-| `mutation/gestures-windows-wip` | 27/12 04:04 | 57 | `1b6ab9bc44` | test(gestures): list the settings and boot equivalents and update the lot page |
+| `mutation/gestures-windows-tests` | 27/12 04:27 | 61 | `a550b3811f` | docs(tests): name the Windows trial and the reread equivalents of the gestures lot |
+| `mutation/gestures-windows-wip` | 27/12 04:27 | 61 | `a550b3811f` | docs(tests): name the Windows trial and the reread equivalents of the gestures lot |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 03:59 | 253 | `28ab32d8ab` | fix(hotstrings): load the other hotstrings beside a long or damaged line |
