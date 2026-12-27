@@ -21,7 +21,7 @@ _THRW_World(Text, Overrides := 0) {
 		return true
 	}
 	Ports := Map(
-		"read", () => _ParseTomlFileImpl("", false, false, Seen.Text),
+		"read", () => HomeRowSections(TOML_ParseDocument(Seen.Text)),
 		"write", Write,
 		"board", () => ParseTomlFile(_HomeRowWindowBoardPath()),
 		"layout", () => Map("layout", "Test", "levels", Map("base", Map("KeyA", "a"))),
@@ -161,3 +161,29 @@ _THRW_RealFile(TargetPath) {
 }
 Test("home row window: a change is written and in force (home-row-window)",
 	() => _THHS_WithNativeFixture(_THRW_RealFile))
+
+; A file a user wrote by hand with dotted keys: in force, and still read after the
+; window changed one of its values.
+_THRW_DottedFile(TargetPath) {
+	SplitPath(TargetPath, , &Folder)
+	DirCreate(Folder)
+	FileAppend('[home_row]`nenabled = true`nkeys.KeyF = "ctrl"`n', TargetPath, "UTF-8-RAW")
+	try {
+		HomeRowLoad(TargetPath)
+		AssertTrue(HomeRowIsOn(), "the dotted keys are in force")
+		AssertTrue(_HomeRowWindowWrite(HomeRowWindowSections(Map("enabled", 1, "hold_ms", 300, "keys", Map("KeyF", "alt")))))
+		Settings := HomeRowReadSettings(HomeRowReadFile(TargetPath), ParseTomlFile(_HomeRowWindowBoardPath()), "windows",
+			(Path, Detail) => Assert(false, Path . ": " . Detail))
+		AssertEqual(300, Settings["hold_ms"])
+		AssertEqual(1, Settings["keys"].Count)
+		AssertEqual("alt", Settings["keys"]["KeyF"])
+		FileOpen(TargetPath, "w").Write("[home_row]`nenabled = true`nkeys..KeyF = 3`n")
+		HomeRowLoad(TargetPath)
+		AssertFalse(HomeRowIsOn(), "a file that cannot be decoded has no home row, as on the other systems")
+	} finally {
+		HomeRowInstall("")
+		DirDelete(Folder, true)
+	}
+}
+Test("home row window: a file with dotted keys is in force and stays editable (home-row-window)",
+	() => _THHS_WithNativeFixture(_THRW_DottedFile))

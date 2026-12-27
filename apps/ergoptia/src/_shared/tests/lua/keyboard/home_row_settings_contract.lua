@@ -12,7 +12,7 @@ local M = {}
 
 -- The case count, pinned so a truncated corpus fails instead of shrinking the
 -- contract. windows/tests/meta/keyboard/tap_hold/test_corpus_home_row.ahk pins it too.
-M.CASE_COUNT = 10
+M.CASE_COUNT = 16
 
 local function assert_field(helpers, settings, name, wanted, where)
 	local got = settings[name]
