@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:40 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:53 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -56,23 +56,26 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-linux` pushed `8553a5fa9d`: two Linux bugs fixed, measure running.
 - `keyboard-macos-engine`: one more commit follows `2604d9ddfc` for a writer that publishes, then raises (`effect_unproven`); `keyboard-macos-runtime` adapts its tests of `save_user_config` to it.
 - Purge texts (common, `fr.json`): none says every copy is erased, but `maintenance_confirm_purge` and `maintenance_purge_done` suggest it. Proposed, waiting for the maintainer: add to the confirmation « Les fichiers exportés et les copies laissées dans un ancien dossier ne sont pas effacés. » (21 languages).
+- At each integration that removes a lot page and its TSV: `npm run -s test:code-quality-ratchet` on the whole tree (`dead_export` reads the TSV words).
+- `keyboard-macos-adapters`: the second reading of its equivalents finds real bugs (re-entrance of the lease controller); wait for its final SHA. `actions-workflows-windows` pushed `bc99f4c987` (four fixes), five files left to measure. `web-imports-palette` 96.1 %, 275 survivors under way. `web-layout-editor` measuring. `tools-build-python-b` 99.99 %, last push under way.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 00:52 | 56 | `1d52aa6956` | test(actions): cycle windows whatever their stacking |
-| `mutation/actions-macos-shortcuts-tests` | 27/12 01:18 | 44 | `c5b943a5e0` | docs(actions): record every shortcut action score |
-| `mutation/actions-workflows-lua-tests` | 27/12 01:13 | 68 | `b9c5212b73` | test(gestures): pin the module the system actions log under |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 01:25 | 46 | `69643ed19b` | test(actions): pixel captures overtaken within one call |
+| `mutation/actions-workflows-lua-tests` | 27/12 01:25 | 72 | `b1f54ba2d6` | fix(actions): never open a file URI holding a raw control byte on macOS and Linux |
+| `mutation/actions-workflows-windows-tests` | 27/12 01:23 | 54 | `bc99f4c987` | test(actions): keep loop values out of a port stub and derive the product name |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 01:21 | 35 | `df48003e95` | docs(mutation): bring the gestures-linux page up to date |
 | `mutation/gestures-macos-tests` | 27/12 01:21 | 17 | `fde2f3a5d5` | test(gestures): kill the mutants the equivalence review refuted |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/keyboard-linux-tests` | 26/12 23:54 | 15 | `fc723d0566` | test(keyboard): waiting, undecided and busy keys of the pair engine |
+| `mutation/keyboard-linux-tests` | 27/12 00:47 | 31 | `600525c8a3` | refactor(shortcuts): describe the workflow file dialogs in one table on Linux |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 00:00 | 3 | `2604d9ddfc` | fix(keyboard): keep settings usable when tap_hold.toml is held |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 00:20 | 35 | `d82a0fc706` | chore(lint): record the code quality counts that fell |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 01:19 | 43 | `edbda522ee` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
@@ -81,13 +84,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 01:29 | 128 | `a4ba31fe7a` | test(launcher): pin the session supervisor at the edges of its waits |
 | `mutation/tap-hold-windows-tests` | 27/12 01:09 | 51 | `5a9f289688` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 01:23 | 52 | `899f175cae` | test(tools): create nothing once the remap signing inputs moved |
+| `mutation/tools-build-python-a-tests` | 27/12 01:48 | 53 | `0c7c43499b` | test(tools): refuse another claim or payload at the remap packaging sink |
 | `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:39 | 60 | `cd625a8be2` | docs(repo): review the candidate equivalents of the web-imports-palette lot |
-| `mutation/web-layout-editor-tests` | 27/12 01:08 | 62 | `44661e8631` | docs(tools): write where the layout editor lot stands |
+| `mutation/web-layout-editor-tests` | 27/12 01:32 | 64 | `b1550f6a95` | docs(tools): record the dead key fix in the layout editor lot |
 | `mutation/web-metrics-tests` | 27/12 01:09 | 104 | `f8cff28740` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
