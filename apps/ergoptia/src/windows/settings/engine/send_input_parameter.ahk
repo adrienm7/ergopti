@@ -132,7 +132,6 @@ _SendKeysFindEntry(Entries, Wanted) {
 SendKeysDescribeKeys() {
 	Names := []
 	RunFirst := ""
-	RunLast := ""
 	for _, Entry in SendKeysVocabulary()["keys"] {
 		if RegExMatch(Entry["id"], "^f\d+$") {
 			if (RunFirst = "")
@@ -209,7 +208,7 @@ SendKeysParseShortcut(Value) {
 	Wanted := Trim(Value, SEND_INPUT_TRIM)
 	if (Wanted == "")
 		return ""
-	if (StrLen(Wanted) >= 2 && SubStr(Wanted, -2) == "++") {
+	if (SubStr(Wanted, -2) == "++") {
 		KeyToken := "+"
 		ModTokens := StrSplit(SubStr(Wanted, 1, StrLen(Wanted) - 2), "+")
 	} else {
@@ -250,7 +249,6 @@ SendKeysParseShortcut(Value) {
 ; @param {Integer} Count Set to how many times to press it.
 ; @returns {Boolean} False when the group is not a token.
 _SendKeysReadOutputGroup(Inner, &Text, &Entry, &Count) {
-	Text := ""
 	Entry := ""
 	Count := 1
 	Vocabulary := SendKeysVocabulary()
@@ -398,11 +396,9 @@ SendKeysParse(Kind, Value) {
 _SendKeysAhkKey(Parsed) {
 	if Parsed.Has("char") {
 		Char := Parsed["char"]
-		if StrLen(Char) == 2 {
-			High := Ord(SubStr(Char, 1, 1)), Low := Ord(SubStr(Char, 2, 1))
-			if High >= 0xD800 && High <= 0xDBFF && Low >= 0xDC00 && Low <= 0xDFFF
-				return Format("U+{:X}", 0x10000 + ((High - 0xD800) << 10) + Low - 0xDC00)
-		}
+		High := Ord(SubStr(Char, 1, 1)), Low := Ord(SubStr(Char, 2, 1))
+		if High >= 0xD800 && High <= 0xDBFF && Low >= 0xDC00 && Low <= 0xDFFF
+			return Format("U+{:X}", 0x10000 + ((High - 0xD800) << 10) + Low - 0xDC00)
 		return Char
 	}
 	return _SendKeysFindEntry(SendKeysVocabulary()["keys"], Parsed["named"])["ahk"]
