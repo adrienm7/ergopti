@@ -162,8 +162,7 @@ local function release_timer(handle)
 		return TimerScheduler.cancel(handle)
 	end, debug.traceback)
 	if not ok or settled ~= true then
-		Logger.error(LOG, "WPM menubar timer cleanup failed; exact handle retained: %s.",
-			tostring(ok and settled or settled))
+		Logger.error(LOG, "WPM menubar timer cleanup failed; exact handle retained: %s.", tostring(settled))
 		return false
 	end
 	if _timer == handle then _timer = nil end
