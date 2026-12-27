@@ -106,14 +106,14 @@ final class Captures {
 		drop();
 	}
 
-	/** One thread reads the photos, whatever their number: a synchronization changes hundreds of them at once. */
-	private final ExecutorService work = Executors.newSingleThreadExecutor(
-		new java.util.concurrent.ThreadFactory() {
-			public Thread newThread(Runnable r) {
-				return new Thread(r, "captures");
-			}
+	/** Names the thread. Static: Java keeps it as long as the pool, and it would keep the whole keyboard with it. */
+	private static final java.util.concurrent.ThreadFactory NAMED = new java.util.concurrent.ThreadFactory() {
+		public Thread newThread(Runnable r) {
+			return new Thread(r, "captures");
 		}
-	);
+	};
+	/** One thread reads the photos, whatever their number: a synchronization changes hundreds of them at once. */
+	private final ExecutorService work = Executors.newSingleThreadExecutor(NAMED);
 	/** Whether a look is already waiting for its turn. */
 	private final AtomicBoolean waiting = new AtomicBoolean();
 
