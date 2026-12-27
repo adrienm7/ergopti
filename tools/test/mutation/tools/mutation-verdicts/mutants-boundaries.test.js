@@ -117,3 +117,22 @@ test('the words of a log line written without brackets are left alone', () => {
 	assert.deepEqual(only('LogInfo "a"', 'ahk', 'string'), []);
 	assert.deepEqual(only('say "a"', 'lua', 'string'), ['"a" -> ""']);
 });
+
+test('every string of a log call is wording, wherever it stands', () => {
+	for (const source of ['log(-x, "a")', 'log(x.y, "a")'])
+		assert.deepEqual(only(source, 'lua', 'string'), [], source);
+});
+
+test('a comparison or a joining after a log name is no call without brackets', () => {
+	for (const source of ['x := log == y "a"', 'x := log . "a"'])
+		assert.deepEqual(only(source, 'ahk', 'string'), ['"a" -> ""'], source);
+});
+
+test('names on lines of their own assign nothing', () => {
+	assert.deepEqual(only('x\ny\nz = 1', 'lua', 'assignment'), ['z = 1 -> do end']);
+});
+
+test('a value takes a call written without brackets and stops at a closing brace', () => {
+	assert.deepEqual(only('x = f "a"', 'lua', 'assignment'), ['x = f "a" -> do end']);
+	assert.deepEqual(only('if a {\n\tx := 1 }', 'ahk', 'assignment'), ['x := 1 -> ']);
+});
