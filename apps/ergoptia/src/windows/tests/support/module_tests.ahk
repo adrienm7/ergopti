@@ -40,6 +40,8 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/keys/key_file_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
+		Names["unit/shortcuts/engine/keep_awake_library_harness.ahk"] := true
+		Names["unit/shortcuts/ui/action_picker_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
 		Names["unit/ai/actions/test_agent_action_validation.ahk"] := true
 		Names["unit/ai/actions/test_agent_ai_off.ahk"] := true
@@ -1653,20 +1655,57 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/capsword/test_capsword_state.ahk"] := true
 		Names["unit/shortcuts/engine/capsword/test_capsword_touch.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_release_chord.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_capture_release.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_corpus.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_engine_edges.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_grammar_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_listing_rows.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_modifier_watch.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_capture.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_decisions.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_edges.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_lifecycle.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_options.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_resets.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_timers.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_scope_all_except.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_scoped_prefix.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_watch_pause.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
 		Names["unit/shortcuts/engine/test_accented_shortcuts.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_bounds_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_coarse_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_correlation_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_images_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_matcher.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_owner_library.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_owner_reports.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_owner_session.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_policy_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_ports.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_search_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_unnamed_app.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_answers.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_files.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_images.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_protocol.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_absent_index.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_edits.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_number_types.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_targets.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_validation.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_end_notice.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_pause_gate.ahk"] := true
 		Names["unit/shortcuts/engine/test_keepawake_restored_on_resume.ahk"] := true
@@ -1678,15 +1717,25 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_menu_groups_unique.ahk"] := true
 		Names["unit/shortcuts/engine/test_ocr_capture.ahk"] := true
 		Names["unit/shortcuts/engine/test_open_target_vectors.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_binding_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_conflict_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_owner_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_press_altgr.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
 		Names["unit/shortcuts/engine/test_restore_row.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions_custody.ahk"] := true
 		Names["unit/shortcuts/engine/test_send_input_actions.ahk"] := true
+		Names["unit/shortcuts/engine/test_shortcut_utils.ahk"] := true
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
+		Names["unit/shortcuts/engine/test_star_slot_policy_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_text_target_mutated_word.ahk"] := true
+		Names["unit/shortcuts/engine/test_text_target_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_timed_pause_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_pair_letter_case.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_pair_values.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
@@ -1707,7 +1756,36 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_admission.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_confirm.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_custody.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_custody_guards.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_messages.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_page.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_payload.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_payload_choices.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_picks.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_reentry.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_reopen.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_reset.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_slot.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_slot_typeface.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_teardown.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_dialog.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_extensions.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_groups.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_prompt.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_rows.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_scope.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_wrap.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_boundaries.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_picker.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_state.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_window.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_channel_rows.ahk"] := true
 		Names["unit/updater/engine/test_about_menu_version_row.ahk"] := true
 		Names["unit/updater/engine/test_action_admission.ahk"] := true
@@ -1858,6 +1936,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/key_file_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/keep_awake_library_harness.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/action_picker_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_action_validation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent_ai_off.ahk
@@ -3471,20 +3551,57 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_state.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_touch.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_release_chord.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_capture_release.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_corpus.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_engine_edges.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_grammar_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing_rows.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_modifier_watch.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_capture.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_decisions.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_edges.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_lifecycle.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_options.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_resets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_timers.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_scope_all_except.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_scoped_prefix.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_watch_pause.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_accented_shortcuts.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_bounds_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_coarse_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_correlation_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_images_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_matcher.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_library.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_reports.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_session.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_policy_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_ports.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_search_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_unnamed_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_answers.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_files.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_images.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_protocol.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_absent_index.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_edits.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_number_types.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_targets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_validation.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_end_notice.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_pause_gate.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_restored_on_resume.ahk
@@ -3496,15 +3613,25 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_menu_groups_unique.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_ocr_capture.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_open_target_vectors.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_binding_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_conflict_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_owner_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_press_altgr.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_restore_row.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions_custody.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_send_input_actions.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcut_utils.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_star_slot_policy_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target_mutated_word.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_timed_pause_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_pair_letter_case.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_pair_values.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
@@ -3525,7 +3652,36 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_admission.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_confirm.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_custody.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_custody_guards.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_messages.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_page.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload_choices.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_picks.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reentry.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reopen.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reset.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_slot.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_slot_typeface.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_teardown.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_dialog.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_extensions.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_groups.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_prompt.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_rows.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_scope.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_wrap.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_boundaries.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_picker.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_state.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_window.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_channel_rows.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_action_admission.ahk
