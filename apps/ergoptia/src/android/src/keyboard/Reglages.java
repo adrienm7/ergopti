@@ -112,6 +112,7 @@ public final class Reglages
 		COLUMN_DP = 680;
 	private static final int GROUND = 1,
 		PHOTOS = 2,
+		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
 		SAVE = 5,
@@ -1787,6 +1788,7 @@ public final class Reglages
 		else if (slot.equals("microphone")) microphone();
 		else if (slot.equals("readers")) readers();
 		else if (slot.equals("autofill")) autofill();
+		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
 		else if (slot.equals("between")) between();
 		else if (slot.equals("resetSize")) resetSize();
@@ -1889,6 +1891,23 @@ public final class Reglages
 			new Act() {
 				void run() {
 					if (prefs.getBoolean("captures", false)) requestPermissions(Captures.asked(), PHOTOS);
+				}
+			}
+		);
+	}
+
+	private void contacts() {
+		ui.toggle(
+			"Noms des contacts",
+			"Android demande l’accès aux contacts. Seuls leurs noms sont lus, et aucun n’est enregistré par le clavier",
+			Names.CONTACTS,
+			false,
+			new Act() {
+				void run() {
+					if (prefs.getBoolean(Names.CONTACTS, false) && !Names.contacts(Reglages.this)) requestPermissions(
+						new String[] { Names.PERMISSION },
+						CONTACTS
+					);
 				}
 			}
 		);
@@ -2085,7 +2104,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2211,6 +2230,13 @@ public final class Reglages
 			);
 		}
 		if (q == PHOTOS) show(page);
+		if (q == CONTACTS) {
+			if (!ok) ui.say("Sans l’accès aux contacts, leurs noms restent inconnus du clavier");
+			// Written again when it is granted: the keyboard then reads them.
+			prefs.edit().remove(Names.CONTACTS).apply();
+			prefs.edit().putBoolean(Names.CONTACTS, ok).apply();
+			show(page);
+		}
 		if (q == MICRO) {
 			ui.say(ok ? "Micro autorisé" : "Micro refusé : la dictée ne marchera pas");
 			show(page);

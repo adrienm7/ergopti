@@ -165,7 +165,7 @@ final class Known {
 			among(Shared.Settings.COUNTS_VALUES[i]),
 			Shared.Settings.COUNTS_ID[i]
 		);
-		put(YES, "whole", "captures", Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
+		put(YES, "whole", "captures", Names.CONTACTS, Layers.LOCKED, Lessons.ON, Autofills.ON, Reglages.PREVIEW);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);

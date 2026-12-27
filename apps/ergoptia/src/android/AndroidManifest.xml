@@ -7,6 +7,8 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <!-- Only Names.java uses it, for the names of the contacts as known words, off until the user turns it on. -->
+  <uses-permission android:name="android.permission.READ_CONTACTS"/>
   <!-- Android grants it without a question. Only Web.java uses it: the search of GIFs, off until the user turns it on, and the words of the languages the user chose. -->
   <uses-permission android:name="android.permission.INTERNET"/>
   <!-- Without a question too: to wait for Wi-Fi when the data saver is on, and to try again when the network is back. -->
@@ -14,6 +16,8 @@
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    <!-- The names of the applications, as known words. -->
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
   </queries>
   <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:dataExtractionRules="@xml/transfer" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">

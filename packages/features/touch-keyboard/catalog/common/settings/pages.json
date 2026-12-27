@@ -688,6 +688,23 @@
 				]
 			},
 			{
+				"title": "Noms connus",
+				"help": "Proposés dès leurs premières lettres, jamais corrigés. Ils restent dans la mémoire du clavier tant que l’option est activée, et ne sont écrits nulle part.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "contacts"
+					},
+					{
+						"type": "switch",
+						"id": "nameApps",
+						"label": "Noms des applications",
+						"help": "Celles installées sur ce téléphone",
+						"default": false
+					}
+				]
+			},
+			{
 				"title": "Adresses e-mail",
 				"rows": [
 					{

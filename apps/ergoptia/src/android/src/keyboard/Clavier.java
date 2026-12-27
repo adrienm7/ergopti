@@ -72,6 +72,7 @@ public class Clavier
 	private Dictee dictee;
 	private Lecture lecture;
 	private Predictor words;
+	private Names.Reader named;
 	private String notice = "";
 
 	@Override
@@ -93,6 +94,8 @@ public class Clavier
 			}
 		};
 		words();
+		named = new Names.Reader(this);
+		named.refresh(false);
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
 		Web.clear(this);
 		plugged(getResources().getConfiguration());
@@ -123,6 +126,7 @@ public class Clavier
 			// No key: everything was put back at once.
 			if (key == null || key.startsWith("words")) words();
 			if (key == null || key.equals("clipDays")) clips.save();
+			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) named.refresh(true);
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				words();
@@ -499,6 +503,7 @@ public class Clavier
 			showing = false;
 		}
 		fond.live(true);
+		named.refresh(false);
 		captures.start();
 		if (micro > 0 && checkSelfPermission(Dictee.PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
 			boolean soon = SystemClock.elapsedRealtime() - micro < MICRO_MS;
@@ -1288,6 +1293,7 @@ public class Clavier
 					}
 				);
 		}
+		if (!w.isEmpty()) names(l, first);
 		int behind = Math.min(l.size(), first + AHEAD);
 		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
 		if (emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
@@ -1311,6 +1317,37 @@ public class Clavier
 		for (Tip x : fixed) for (int i = l.size() - 1; i >= start; i--) if (l.get(i).label.equals(x.label)) l.remove(i);
 		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? start : Math.min(l.size(), first), fixed);
 	}
+
+	/** Whether this is a name and no word of a language: « Pierre » is both, and stays an ordinary word. */
+	private boolean name(String word) {
+		return named.names().has(word) && !words.knows(word);
+	}
+
+	/** The names that begin like the word: first after a capital of the user's own, else behind the likeliest words. */
+	private void names(List<Tip> l, int first) {
+		if (named.names().isEmpty()) return;
+		final String w = Learned.last(current());
+		if (w.isEmpty()) return;
+		String b = before();
+		boolean capital = Character.isUpperCase(w.charAt(0)) && !words.starts(b);
+		int at = capital ? first : Math.min(l.size(), first + AHEAD),
+			left = MOST_NAMES;
+		for (final String s : named.names().suggest(w)) {
+			if (left == 0) return;
+			if (offered(l, s) || words.knows(s) || !allowed(s)) continue;
+			left--;
+			l.add(
+				at++,
+				new Word(s) {
+					public void run() {
+						take(w.length(), s);
+					}
+				}
+			);
+		}
+	}
+
+	private static final int MOST_NAMES = 2;
 
 	/** For digits: the code just copied, taken out of its message, and the way back to the digits. */
 	private void numbers(List<Tip> l) {
@@ -1472,7 +1509,7 @@ public class Clavier
 	/** The end of the text that may be corrected, or an empty word. */
 	private String doubtful(String before) {
 		String w = words.word(before);
-		if (!knownWords || !prose || w.isEmpty() || refused.contains(w)) return "";
+		if (!knownWords || !prose || w.isEmpty() || refused.contains(w) || name(w)) return "";
 		// Typed often, but only because its accents were never given back.
 		if (learned().owns(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
@@ -1661,9 +1698,11 @@ public class Clavier
 
 	/** Remembers the word that ends a text. */
 	private void learn(String before) {
-		learned().typed(before);
 		String w = Learned.last(before);
+		// A name stays where it was read: it is not written with the learned words, alone or before another one.
+		if (name(w)) return;
 		String start = before.substring(0, before.length() - w.length());
+		learned().typed(start.endsWith(" ") && name(Learned.last(start.trim())) ? ", " + w : before);
 		if (learned().takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
 	}
 
