@@ -2632,7 +2632,9 @@ function M.build_karabiner_json(
 	end
 	-- The keys some keyboards set apart come after the capture too: no older
 	-- release had them. They follow the Tap-Holds switch.
-	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart or nil
+	-- An AI action one of them names is left out while the AI is off.
+	local keyboards_apart = state.tap_holds_enabled ~= false and state.keyboards_apart
+		and require("keyboard.engine.runtime.relayed_actions").armed(state.keyboards_apart) or nil
 	local apart_ctx = keyboards_apart and KeyboardRules.context(key_ctx) or nil
 	local apart_keys, apart_combinations = KeyboardRules.build(keyboards_apart,
 		tap_hold_keys, { rules = key_rule_of, held = key_held_state, combinations = combo_builds }, {

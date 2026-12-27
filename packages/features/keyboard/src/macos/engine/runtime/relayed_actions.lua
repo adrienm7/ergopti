@@ -17,6 +17,10 @@
 --- 3. The numbers hold for one deployment: the rules are built and read by the
 ---    same process, from the same list.
 --- 4. The hotkeys exist only while a keyboard set apart runs such an action.
+--- 5. Only here can a Karabiner rule name an AI action: the remap catalogue has
+---    none, so no general key, tap dance or combination does. While the AI is off
+---    such a binding is built as unbound and the key reaches the application. The
+---    numbers do not move with the switch.
 --- ==============================================================================
 
 local M = {}
@@ -26,6 +30,9 @@ local Logger = require("core.logger.engine.logger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "karabiner.relayed_actions"
+-- The name the AI switch knows this layer by.
+local AI_LAYER = "karabiner_rules"
+local NO_ACTION = "none"
 local SIGNAL_KEY = Keycodes.to_name(Keycodes.F17_CYCLE_WINDOWS)
 -- The digits of one number: 11 ^ 3 of them outnumber the catalogue four times.
 local DIGITS = 3
@@ -53,6 +60,10 @@ local _actions = nil
 -- The hotkeys held, and the digits read so far with the time of the last one.
 local _handles = nil
 local _read = {}
+
+-- What follows the AI switch, nil while no key depends on it: the gate, what the
+-- switch said to the last build, and the way to ask for another.
+local _followed = nil
 
 
 
@@ -111,7 +122,7 @@ function M.complete(action_index)
 	end })
 end
 
---- Whether any key set apart runs a relayed action. The shared actions are read
+--- Whether any key set apart runs a relayed action now. The shared actions are read
 --- only when one of them names something the remap catalogue lacks.
 --- @param keyboards table|nil tap_hold/engine/keyboards_apart.lua's.
 --- @param catalogue table The remap catalogue's actions.
@@ -119,7 +130,7 @@ end
 function M.wanted(keyboards, catalogue)
 	local known, unknown = {}, {}
 	for _, action in ipairs(catalogue) do known[action.id] = true end
-	for _, keyboard in pairs(keyboards or {}) do
+	for _, keyboard in pairs(M.armed(keyboards) or {}) do
 		for _, chord in ipairs(keyboard.chords) do unknown[chord.tap] = not known[chord.tap] or nil end
 		for _, binding in pairs(keyboard.keys) do
 			for _, value in pairs(binding) do
@@ -138,9 +149,115 @@ end
 
 
 
+-- ================================
+-- ================================
+-- ======= 2/ The AI switch =======
+-- ================================
+-- ================================
+
+--- Reads the AI switch. One that cannot be read counts as on: a fault there must
+--- not take the user's bindings away.
+--- @return table|nil gate shortcuts/engine/ai_actions.lua.
+--- @return boolean off
+local function read_switch()
+	local read, gate, off = pcall(function()
+		local actions = require("shortcuts.engine.ai_actions")
+		return actions, actions.off()
+	end)
+	if read then return gate, off end
+	Logger.error(LOG, "The AI switch could not be read, so the keys bound to an AI action keep it: %s.", tostring(gate))
+	return nil, false
+end
+
+--- The keyboards as their rules are built now: while the AI is off, a slot that
+--- names an AI action is empty, and a chord that names one is gone (a chord
+--- without output would still take its keys).
+--- @param keyboards table|nil tap_hold/engine/keyboards_apart.lua's, left as it is.
+--- @return table|nil keyboards The same table when nothing is held back.
+function M.armed(keyboards)
+	if keyboards == nil then return nil end
+	local gate, off = read_switch()
+	if not off then return keyboards end
+	local armed = {}
+	for id, keyboard in pairs(keyboards) do
+		local keys, chords = {}, {}
+		for key_id, binding in pairs(keyboard.keys) do
+			keys[key_id] = {}
+			for field, value in pairs(binding) do keys[key_id][field] = gate.is_ai_action(value) and NO_ACTION or value end
+		end
+		for _, chord in ipairs(keyboard.chords) do
+			if not gate.is_ai_action(chord.tap) then chords[#chords + 1] = chord end
+		end
+		armed[id] = { keys = keys, definitions = keyboard.definitions, chords = chords }
+	end
+	return armed
+end
+
+--- Whether a key or a chord of these keyboards names an AI action.
+--- @return boolean
+local function names_ai_action(gate, keyboards)
+	for _, keyboard in pairs(keyboards) do
+		for _, chord in ipairs(keyboard.chords) do
+			if gate.is_ai_action(chord.tap) then return true end
+		end
+		for _, binding in pairs(keyboard.keys) do
+			for _, value in pairs(binding) do
+				if gate.is_ai_action(value) then return true end
+			end
+		end
+	end
+	return false
+end
+
+--- Stops following the AI switch.
+local function unfollow()
+	if _followed then _followed.gate.unsubscribe(AI_LAYER) end
+	_followed = nil
+end
+
+--- Asks for the rules anew when the AI switch no longer says what they were built
+--- with: a second word of the same switch deploys nothing.
+local function catch_up()
+	local _, off = read_switch()
+	if off == _followed.built_off then return end
+	Logger.info(LOG, "The AI was switched %s: redeploying the keys bound to an AI action.", off and "off" or "on")
+	_followed.redeploy(function(ok, reason)
+		if ok then return end
+		Logger.warn(LOG, "The keys bound to an AI action do not follow the AI switch yet: %s.", tostring(reason))
+	end)
+end
+
+--- Has the rules follow the AI switch while one of them depends on it. Called by
+--- each build, which reads the switch itself.
+--- @param keyboards table|nil tap_hold/engine/keyboards_apart.lua's.
+--- @param redeploy function (on_done) Asks for the rules anew; on_done(ok, reason).
+--- @return function settled (ok) Tells how that build ended. A flip that came while
+---   it was going live was refused, so it is caught up here; rules that did not go
+---   live say nothing of the switch, so its next word deploys them.
+function M.follow_ai_switch(keyboards, redeploy)
+	unfollow()
+	if keyboards ~= nil then
+		local gate, built_off = read_switch()
+		if gate ~= nil and names_ai_action(gate, keyboards) then
+			_followed = { gate = gate, built_off = built_off, redeploy = redeploy }
+			gate.subscribe(AI_LAYER, catch_up)
+		end
+	end
+	local followed = _followed
+	return function(ok)
+		if followed == nil or _followed ~= followed then return end
+		if ok then return catch_up() end
+		followed.built_off = nil
+	end
+end
+
+
+
+
+
 -- ============================
 -- ============================
--- ======= 2/ Reading =========
+-- ======= 3/ Reading =========
 -- ============================
 -- ============================
 
@@ -165,7 +282,7 @@ end
 
 --- Releases every hotkey held.
 --- @return boolean settled False while one refuses to go; it is asked again.
-function M.stop()
+local function release()
 	if _handles == nil then return true end
 	local Registrar = require("platform.input.hotkey_registrar")
 	for index = #_handles, 1, -1 do
@@ -176,13 +293,20 @@ function M.stop()
 	return true
 end
 
+--- Stops relaying: the AI switch is no longer followed and every hotkey goes.
+--- @return boolean settled False while a hotkey refuses to go; it is asked again.
+function M.stop()
+	unfollow()
+	return release()
+end
+
 --- Holds the hotkeys while they are wanted, and only then.
 --- @param wanted boolean M.wanted()'s answer.
 --- @return boolean settled
 function M.sync(wanted)
-	if not wanted then return M.stop() end
+	if not wanted then return release() end
 	if _handles ~= nil and #_handles == BASE then return true end
-	if not M.stop() then return false end
+	if not release() then return false end
 	Logger.trace(LOG, "Registering the keys that relay actions…")
 	local Registrar = require("platform.input.hotkey_registrar")
 	_handles, _read.at = {}, nil
@@ -190,7 +314,7 @@ function M.sync(wanted)
 		local handle = Registrar.bind(symbol.chord, function() return read_digit(index - 1) end)
 		if handle == nil then
 			Logger.error(LOG, "%s could not be bound: the actions relayed from Karabiner do not run.", symbol.chord)
-			M.stop()
+			release()
 			return false
 		end
 		_handles[index] = handle
