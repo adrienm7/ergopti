@@ -293,4 +293,12 @@ run('render_kc_heatmap([{ key: "0", count: 1 }])');
 	);
 }
 
+// Every closing bold tag of a popup closes one that was opened.
+{
+	heatmap({ 0: 3 });
+	const tip = keyOf('hm_kc', 0).tip_html;
+	assert.equal(tip.split('</b>').length, tip.split('<b>').length, tip);
+	assert.ok(tip.includes('<b>100.00%</b>'), 'the frequency is bold like the other figures');
+}
+
 console.log('test-mutation-metrics-table-heatmap: PASS');

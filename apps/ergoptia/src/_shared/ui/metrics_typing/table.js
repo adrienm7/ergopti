@@ -1050,7 +1050,7 @@ function render_kc_heatmap(kc_data_arr) {
 			}
 		} else {
 			tip_lines.push(`${key_tip_text('presses')} <b>${format_number(count)}</b>`);
-			tip_lines.push(`${_t('ui_typing.key_tip_freq')} ${freq_pct}%</b>`);
+			tip_lines.push(`${_t('ui_typing.key_tip_freq')} <b>${freq_pct}%</b>`);
 		}
 
 		// Modifier combos
