@@ -225,6 +225,7 @@ assert.deepEqual(
 
 for (const [code, words] of Object.entries(texts)) {
 	const { phone, download } = words;
+	assert.doesNotMatch(JSON.stringify(words), /iPhone|iPad/, `${code}: the system is called iOS`);
 	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
 	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
 	for (const sent of SENT[code]) assert.ok(privacy.includes(sent), `${code}: ${sent} is told`);

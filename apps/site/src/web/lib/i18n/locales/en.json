@@ -250,8 +250,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No iPhone version",
-					"text": "{@app} runs on Windows, macOS, Linux and Android. It has no version for iPhones and iPads."
+					"title": "No iOS version yet",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is being written: there is nothing to download yet."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -1300,7 +1300,7 @@
 			"phone": "See {@app} for computers",
 			"send": "Email myself the link"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. It has no version for iPhones and iPads.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. The iOS keyboard is being written: there is nothing to download yet.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -2543,8 +2543,8 @@
 					"answer": "Choose it in the keyboard list of Android. It stays installed next to this one."
 				},
 				"iphone": {
-					"question": "Is there a version for iPhone?",
-					"answer": "No, neither for iPhone nor for iPad."
+					"question": "Is there a version for iOS?",
+					"answer": "Not for now. The iOS keyboard is being written: there is nothing to download yet."
 				},
 				"price": {
 					"question": "What does it cost?",
