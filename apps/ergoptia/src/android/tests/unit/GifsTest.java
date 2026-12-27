@@ -84,6 +84,28 @@ public class GifsTest extends Bench {
 		Assert.assertEquals(said[5], ShadowToast.getTextOfLatestToast());
 	}
 
+	/** A key taken out is not asked of the site: there is nothing to try. */
+	@Test
+	public void keyTakenOut() throws Exception {
+		Reglages a = page();
+		Store.prefs(a)
+			.edit()
+			.putString(Web.KEY + "giphy", "")
+			.commit();
+		Web.net = (address, most) -> {
+			throw new AssertionError("asked " + address);
+		};
+		java.lang.reflect.Method key = Reglages.class.getDeclaredMethod("key", Web.Source.class);
+		key.setAccessible(true);
+		key.invoke(a, Web.Source.GIPHY);
+		((android.app.AlertDialog) ShadowDialog.getLatestDialog())
+			.getButton(DialogInterface.BUTTON_POSITIVE)
+			.performClick();
+		ShadowLooper.idleMainLooper();
+		for (Thread t : Thread.getAllStackTraces().keySet()) Assert.assertNotEquals("key", t.getName());
+		Assert.assertFalse(Web.Source.GIPHY.ready(Store.prefs(a)));
+	}
+
 	/** Nothing goes on the Internet before the option is on and the page is opened. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")

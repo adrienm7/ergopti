@@ -8,6 +8,7 @@ import android.view.*;
 import android.widget.*;
 import java.io.*;
 import java.util.List;
+import java.util.Map;
 import org.junit.*;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
@@ -300,6 +301,25 @@ public class MemesTest extends Bench {
 		((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
 		away();
 		Assert.assertEquals(1, Memes.all(a).size());
+	}
+
+	/** A choice of file given up, or that comes back with nothing, changes nothing and opens no window. */
+	@Test
+	public void nothingChosen() throws Exception {
+		Reglages a = page();
+		Map<String, ?> before = Store.prefs(a).getAll();
+		int ok = android.app.Activity.RESULT_OK,
+			no = android.app.Activity.RESULT_CANCELED;
+		for (int asked : new int[] { MemesPage.ASKED, 1 }) {
+			a.onActivityResult(asked, no, null);
+			a.onActivityResult(asked, no, new Intent());
+			a.onActivityResult(asked, ok, null);
+			a.onActivityResult(asked, ok, new Intent());
+		}
+		away();
+		Assert.assertEquals(before, Store.prefs(a).getAll());
+		Assert.assertEquals(0, Memes.all(a).size());
+		Assert.assertNull(ShadowDialog.getLatestDialog());
 	}
 
 	/** Draws the whole length of a page of the settings. */
