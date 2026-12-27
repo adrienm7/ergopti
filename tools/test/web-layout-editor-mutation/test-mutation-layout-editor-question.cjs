@@ -189,3 +189,63 @@ test('a description, an author and a keyboard are each undone as their own edit'
 		assert.ok(page.get('#le-undo').getAttribute('title').includes(label), selector);
 	}
 });
+
+test('the details panel labels its four fields and its keyboard list', async () => {
+	const page = await boot();
+	await page.openTool('details');
+	const panel = page.get('#le-meta');
+	assert.equal(panel.getAttribute('class'), 'le-panel le-meta');
+	assert.equal(panel.parentNode.querySelector('.le-messages') === panel, false);
+	assert.equal(panel.querySelector('h2').textContent, page.t('layout_editor.tools.details'));
+	assert.equal(panel.querySelector('h2').nextSibling.getAttribute('class'), 'le-form-grid');
+	const layout = page.doc().layout;
+	const fields = ['#le-name', '#le-author', '#le-description'].map((selector) => {
+		const input = page.get(selector);
+		const label = input.parentNode;
+		return [
+			label.getAttribute('class'),
+			label.textContent,
+			input.getAttribute('type'),
+			input.value
+		];
+	});
+	assert.deepEqual(fields, [
+		['le-field', page.t('layout_editor.meta.name'), 'text', layout.name],
+		['le-field', page.t('layout_editor.meta.author'), 'text', layout.author || ''],
+		['le-field le-wide', page.t('layout_editor.meta.description'), 'text', layout.description || '']
+	]);
+});
+
+test('a written description and author are shown in their fields', async () => {
+	const page = await boot();
+	await page.openTool('details');
+	page.type('#le-author', 'Ada');
+	page.type('#le-description', 'Mine');
+	assert.deepEqual(
+		[page.get('#le-author').value, page.get('#le-description').value],
+		['Ada', 'Mine']
+	);
+	assert.equal(page.get('#le-keyboard').parentNode.getAttribute('class'), 'le-field');
+});
+
+test('a new name is undone as a rename, and a clean page lists no message', async () => {
+	const page = await boot();
+	assert.equal(page.get('.le-messages').children.length, 0);
+	await page.openTool('details');
+	page.type('#le-name', 'Other');
+	const rename = page.t('edit_history.step.rename');
+	assert.ok(page.get('#le-undo').getAttribute('title').includes(rename));
+});
+
+test('the keyboard list starts on « standard » and names every keyboard', async () => {
+	const page = await boot();
+	await page.openTool('details');
+	const list = page.get('#le-keyboard');
+	const [standard, first] = list.options;
+	assert.equal(list.value, '');
+	assert.equal(standard.textContent, page.t('layout_editor.physical.iso'));
+	assert.equal(first.textContent, page.t(`layout_editor.physical.${first.value}`));
+	assert.ok(list.parentNode.textContent.startsWith(page.t('layout_editor.meta.keyboard')));
+	page.choose('#le-keyboard', first.value);
+	assert.equal(page.get('#le-keyboard').value, first.value);
+});
