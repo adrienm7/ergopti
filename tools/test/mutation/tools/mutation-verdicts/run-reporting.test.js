@@ -83,6 +83,64 @@ test('a verdict is filed under its lane, its source and its range', { skip }, ()
 	assert.ok(keys.includes(`linux:a.lua:${hash}:${start}:${start + 1}:2`), keys.join('\n'));
 });
 
+test('the budget is not spent until its last millisecond is past', { skip }, () => {
+	shop.scenario({ tickMs: 1000 });
+	const { said } = run('--budget=1');
+	assert.match(said, /\{"killed":2,"not run":1\}; 1 left out$/m);
+});
+
+test('a sample takes distinct mutants spread over the list', { skip }, () => {
+	shop.scenario();
+	run('--sample=2');
+	assert.deepEqual(
+		shop.calls('judge').map((call) => call.key),
+		['a == 1 -> nil', '== -> ~=']
+	);
+});
+
+test('a judged source is put back before another file is judged', { skip }, () => {
+	const targets = [{ lane: 'linux', mutate: ['a.lua', 'b.lua'] }];
+	shop.write('b.lua', 'return 3\n');
+	shop.scenario({ watch: ['a.lua'] }, targets);
+	run();
+	// The mutants of b.lua, judged after those of a.lua.
+	const calls = shop
+		.calls('judge')
+		.filter((call) => call.wanted.includes('3') || call.key === '3 -> 4');
+	assert.ok(calls.length > 0);
+	for (const call of calls) assert.deepEqual(call.watched, [LUA]);
+});
+
+test('a batch files what it killed, with or without a killer named', { skip }, () => {
+	shop.scenario({ settle: { [NUMBER]: { state: 'killed' } } });
+	assert.equal(run().status, 0);
+	assert.match(run().said, /^3 verdicts were kept from earlier runs/m);
+});
+
+test('what a batch could not judge in time is not filed', { skip }, () => {
+	shop.scenario({ settle: { [NUMBER]: { state: 'not judged', left: 2 } } });
+	run();
+	assert.match(run().said, /^2 verdicts were kept from earlier runs/m);
+	assert.deepEqual(
+		shop.calls('settle').map((call) => call.count),
+		[3, 1]
+	);
+});
+
+test('two changes alike are told apart in the report', { skip }, () => {
+	const survived = { [NUMBER]: { state: 'survived' } };
+	shop.write('a.lua', 'f(1, 1)\n');
+	shop.scenario({ verdicts: survived });
+	shop.write('a.lua', 'f(1, 1)\n');
+	run();
+	const { survivors } = JSON.parse(shop.read('out.report'));
+	assert.deepEqual(
+		survivors.map((each) => each.occurrence),
+		[1, 2]
+	);
+	shop.write('a.lua', LUA);
+});
+
 test('a lane is asked to load mutants by batches of four hundred', { skip }, () => {
 	shop.scenario();
 	// One mutant per number and one for the assignment holding them.
@@ -91,6 +149,13 @@ test('a lane is asked to load mutants by batches of four hundred', { skip }, () 
 	assert.deepEqual(
 		shop.calls('loads').map((call) => call.count),
 		[400, 1]
+	);
+	shop.scenario();
+	shop.write('a.lua', `x = {\n${'1,\n'.repeat(399)}}\n`);
+	run();
+	assert.deepEqual(
+		shop.calls('loads').map((call) => call.count),
+		[400]
 	);
 	shop.write('a.lua', LUA);
 });
