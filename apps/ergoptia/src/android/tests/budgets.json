@@ -13,7 +13,7 @@
 		"9 onFinishInputView.bytes": 376,
 		"10 floating keyboard, one move.bytes": 0,
 		"10 floating keyboard, one move: layouts": 0,
-		"11 floating keyboard, one stretch.bytes": 0,
+		"11 floating keyboard, one stretch.bytes": 16,
 		"11 floating keyboard, one stretch: layouts": 0,
 		"memory: dictionaries": 4687152,
 		"memory: hotstrings": 1297680,
