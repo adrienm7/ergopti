@@ -1,0 +1,159 @@
+// apps/ergoptia/src/android/tools/compare-keyboards.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Keyboard Beside Android's Own
+ * DESCRIPTION:
+ * On a running Android, leaves for the Home screen with the keyboard open, and turns
+ * a page that Android makes anew, with the keyboard then with the one Android brings.
+ * Red when the keyboard fails more often than the other: a fault of its own.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Android sometimes loses a keyboard while the screen turns, or leaves it over the
+ *    Home screen. Only another keyboard, seen the same way, tells whose fault that is.
+ * 2. Both are seen from outside, since the probe answers only from inside ours: by the
+ *    window Android gives to the keyboard in use, and by the colors of the screen, for
+ *    Android 15 sometimes holds a window on the screen that it shows to nobody.
+ *
+ * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const Phone = require('./phone.cjs');
+const Systems = require('./type-on-systems.cjs');
+const { OUT, SERVICE, adb, shell, sleep, turnTo } = Phone;
+const { MODES, SETTLE_MS, TURNS, ask, openPage } = Systems;
+
+const COMPARED = path.join(OUT, 'compared');
+/** How many times each keyboard does each thing. */
+const TIMES = 8;
+/** The time after which a keyboard still there, or still away, stays so. */
+const SETTLED_MS = 4000;
+/** One point of a picture without a format. */
+const BYTES = 4;
+/** The part of the height where any keyboard has keys, above the bar of Android. */
+const FOOT = { from: 0.7, to: 0.88, step: 7 };
+/** The page, the line under its field and their edges. */
+const PLAIN = 8;
+
+/**
+ * Whether Android draws the window of a keyboard.
+ * @param {string} said What « dumpsys window windows » says.
+ * @returns {boolean} Whether one such window is on the screen.
+ */
+function drawn(said) {
+	return said
+		.split(/^ {2}Window #/m)
+		.filter((one) => /^\d+ Window\{\S+ u\d+ InputMethod\}/.test(one))
+		.some((one) => /\bisOnScreen=true\b/.test(one) && /\bisVisible=true\b/.test(one));
+}
+const there = () => drawn(shell('dumpsys', 'window', 'windows'));
+
+/**
+ * Whether the foot of the screen holds keys: the page of the test has one plain color there.
+ * @param {Buffer} raw What « screencap » gives: the width, the height, then four bytes a point.
+ * @returns {boolean} Whether there are more colors than a plain page has.
+ */
+function keyed(raw) {
+	const width = raw.readUInt32LE(0);
+	const height = raw.readUInt32LE(4);
+	const start = raw.length - width * height * BYTES;
+	const colors = new Set();
+	for (let y = Math.floor(height * FOOT.from); y < height * FOOT.to; y += FOOT.step)
+		for (let x = Math.floor(width / 4); x < (width * 3) / 4; x++)
+			colors.add(raw.readUInt32LE(start + (y * width + x) * BYTES));
+	return colors.size > PLAIN;
+}
+/** Whether a person sees the keyboard over the page of the test. */
+const seen = () => there() && keyed(adb(['exec-out', 'screencap']));
+
+/** Opens a page with its keyboard, asked for as a person who presses the field does. */
+function open(page, field) {
+	openPage(page);
+	for (let i = 0; i < 3 && !seen(); i++) {
+		ask(field, 'show');
+		sleep(SETTLE_MS);
+	}
+	return seen();
+}
+
+/** What each keyboard does; each says whether the keyboard was where it had to be. */
+const DEEDS = {
+	'leaves the Home screen free, on its side'(api) {
+		turnTo(api, TURNS[1]);
+		if (!open('Field', 'FIELD')) return null;
+		shell('input', 'keyevent', 'KEYCODE_HOME');
+		sleep(SETTLED_MS);
+		return !there();
+	},
+	'opens again, on its side'(api) {
+		turnTo(api, TURNS[1]);
+		shell('input', 'keyevent', 'KEYCODE_HOME');
+		sleep(SETTLE_MS);
+		return open('Field', 'FIELD');
+	},
+	'stays with a page made anew'(api) {
+		turnTo(api, TURNS[0]);
+		if (!open('Remade', 'REMADE')) return null;
+		turnTo(api, TURNS[1]);
+		sleep(SETTLED_MS);
+		return seen();
+	}
+};
+
+/** Counts how often a keyboard does each thing well, among the times it could be tried. */
+function count(api) {
+	const counts = {};
+	for (const [deed, act] of Object.entries(DEEDS)) {
+		const said = Array.from({ length: TIMES }, () => act(api)).filter((good) => good !== null);
+		counts[deed] = { good: said.filter(Boolean).length, tried: said.length };
+	}
+	shell('input', 'keyevent', 'KEYCODE_HOME');
+	return counts;
+}
+
+/**
+ * What a keyboard does less well than the other. One failure more may be chance; two are not taken for it.
+ * @param {object} ours The counts of the keyboard.
+ * @param {object} other The counts of Android's own.
+ * @returns {string[]} The things done less well.
+ */
+function worse(ours, other) {
+	return Object.keys(ours).filter((deed) => {
+		const missed = ({ good, tried }) => (tried === 0 ? 1 : (tried - good) / tried);
+		return (missed(ours[deed]) - missed(other[deed])) * TIMES > 1;
+	});
+}
+
+function main() {
+	fs.mkdirSync(COMPARED, { recursive: true });
+	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	const other = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
+	if (!other) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
+	const [gestures] = MODES;
+	Systems.useMode(gestures);
+	const table = {};
+	for (const keyboard of [other, SERVICE]) {
+		shell('ime', 'enable', keyboard);
+		shell('ime', 'set', keyboard);
+		sleep(SETTLE_MS);
+		table[keyboard] = count(api);
+		for (const [deed, { good, tried }] of Object.entries(table[keyboard]))
+			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
+	}
+	turnTo(api, TURNS[0]);
+	fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
+	if (Object.values(table[other]).every(({ good }) => good === 0))
+		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);
+	const faults = worse(table[SERVICE], table[other]);
+	for (const deed of faults) console.log(`RED  less often than ${other}: ${deed}`);
+	if (faults.length > 0) process.exitCode = 1;
+}
+
+if (require.main === module) main();
+
+module.exports = Object.freeze({ TIMES, drawn, keyed, worse });
