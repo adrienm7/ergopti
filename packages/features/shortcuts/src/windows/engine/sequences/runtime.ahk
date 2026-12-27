@@ -544,8 +544,12 @@ _ShortcutSequencesOnCaptureDown(Capture, VK, SC) {
 _ShortcutSequencesOnCaptureUp(Capture, VK, SC) {
 	global SHORTCUT_SEQUENCES_RUNTIME
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
-	if Runtime != ""
-		Runtime["held"].Delete(Format("vk{:x}sc{:x}", VK, SC))
+	if Runtime == ""
+		return
+	; The keys of the first chord come up with no press seen by the capture.
+	Code := Format("vk{:x}sc{:x}", VK, SC)
+	if Runtime["held"].Has(Code)
+		Runtime["held"].Delete(Code)
 }
 
 ; Starts the watcher of a runtime that still runs: a configuration read again
