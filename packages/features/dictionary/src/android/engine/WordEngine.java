@@ -99,6 +99,7 @@ public final class WordEngine {
 	private final Homophones homophones;
 	private final int minWordLength;
 	private final int minLengthJoined;
+	private final int homophoneAhead;
 	/** What two mistakes cost besides each of them, and from how many letters they are looked for. */
 	private final int costAdded;
 	private final int costSecond;
@@ -168,6 +169,7 @@ public final class WordEngine {
 		costSecondBefore = rules.number("correction.cost_second_before");
 		minLengthTwo = rules.number("correction.min_length_two");
 		minWordLength = rules.number("correction.min_word_length");
+		homophoneAhead = rules.number("correction.homophone_ahead");
 		minLengthJoined = rules.number("correction.min_length_joined");
 		minLengthAccent = rules.number("correction.min_length_accent");
 		foreignAccent = rules.number("correction.accent_foreign");
@@ -278,6 +280,14 @@ public final class WordEngine {
 		/** The class of each word around, or -1 while it is not known; null when the grammar is not asked. */
 		private int[] around;
 		private Shares shares = sentence;
+		/** Whether what the user types often is likelier here. */
+		private boolean countsUse = true;
+
+		/** The same place for whoever types: often typed is not right (« j’ai manger », « bon jour »). */
+		Place forAnyone() {
+			countsUse = false;
+			return this;
+		}
 
 		/** The place of a word being typed, which nothing follows yet. The start of a sentence says too little of its kind. */
 		Place(Vocabulary vocabulary, Context context, Map<String, Integer> learnedAfter, Shares shares) {
@@ -319,6 +329,7 @@ public final class WordEngine {
 		/** The same place when another word follows. */
 		Place followedBy(String following) {
 			Place place = new Place(vocabulary, before, learnedAfter);
+			place.countsUse = countsUse;
 			if (around == null) return place;
 			place.around = around.clone();
 			place.around[AFTER] = vocabulary.classOf(following);
@@ -328,6 +339,7 @@ public final class WordEngine {
 		/** The place that follows this one once a word stands there. */
 		Place after(Context context, String word) {
 			Place place = new Place(vocabulary, new Before(vocabulary, new Context(context.second, word, "")), user.after(word));
+			place.countsUse = countsUse;
 			place.next = next;
 			place.nextAnywhere = nextAnywhere;
 			place.previous = word;
@@ -382,6 +394,7 @@ public final class WordEngine {
 			int best = withoutContext(vocabulary.alone(place));
 			if (triple != null) best = Math.max(best, triple.scoreOf(place) - foreign);
 			if (pair != null) best = Math.max(best, pair.scoreOf(place) - lost - foreign);
+			if (!countsUse) return best;
 			int extra = user.extraOf(word);
 			return withPair(learnedAfter.get(word), extra < 0 ? best : best + gain + extra);
 		}
@@ -797,7 +810,16 @@ public final class WordEngine {
 
 	/** Whether a lower-case word exists for this user. */
 	public boolean knows(String word) {
-		if (user.knows(word) || names.contains(word)) return true;
+		return user.knows(word) || names.contains(word) || isListed(word);
+	}
+
+	/** Whether the user alone writes a lower-case word, often enough to be one. */
+	private boolean isOwn(String word) {
+		return user.knows(word) && !isListed(word);
+	}
+
+	/** Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one. */
+	public boolean isListed(String word) {
 		// The word lists write « coeur »: « cœur » is the same word, better written.
 		String apart = word.replace("œ", "oe").replace("æ", "ae");
 		for (Vocabulary vocabulary : guards) {
@@ -922,7 +944,11 @@ public final class WordEngine {
 		if (shape == Letters.Shape.MIXED || (inside && capitalNouns == 0)) return null;
 		List<Place> places = new ArrayList<Place>();
 		Map<String, Integer> learnedAfter = user.after(context.second);
-		for (Vocabulary vocabulary : languages) places.add(new Place(vocabulary, context, learnedAfter, next));
+		boolean isListed = isListed(typed);
+		for (Vocabulary vocabulary : languages) {
+			Place place = new Place(vocabulary, context, learnedAfter, next);
+			places.add(isListed ? place.forAnyone() : place);
+		}
 
 		boolean known = knows(typed);
 		if (typed.indexOf(Letters.APOSTROPHE) >= 0) return known || inside ? null : joined(places, typed, shape, strength);
@@ -936,11 +962,16 @@ public final class WordEngine {
 			|| (inside && (typed.length() < capitalNouns || isPossessive(typed)))
 			// Short capitals are initials more often than a mistake.
 			|| shape == Letters.Shape.UPPER;
+		if (accented != null && known && typed.length() > 1 && next != null && shape == Letters.Shape.LOWER) {
+			// « tu mange » is « tu manges » rather than « mangé »: the accents are not the only ending left out.
+			Correction form = outOfPlace(places, context, typed, next, touches, strength);
+			if (form != null && formScore(places, form.text) > formScore(places, letters.toLower(accented)) + leastMargin(places, form.text, "form", strength)) return form;
+		}
 		if (accented != null && (known || rest)) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 		if (user.isKept(typed)) return null;
 		if (rest) {
-			boolean isDoubtful = known && next != null && shape == Letters.Shape.LOWER && !names.contains(typed) && !user.knows(typed);
-			return isDoubtful ? outOfPlace(places, context, typed, touches, strength) : null;
+			boolean isDoubtful = known && next != null && shape == Letters.Shape.LOWER && !names.contains(typed) && (isListed || !user.knows(typed));
+			return isDoubtful ? outOfPlace(places, context, typed, next, touches, strength) : null;
 		}
 
 		if (isSound(typed)) return null;
@@ -977,28 +1008,28 @@ public final class WordEngine {
 		boolean isWord = end != null && !end.isEmpty() && letters.shape(context.typed) == Letters.Shape.LOWER
 			&& end.indexOf(Letters.APOSTROPHE) < 0 && Character.isLetter(start.charAt(0)) && start.indexOf(Letters.APOSTROPHE) < 0;
 		if (!isWord || start.length() + end.length() < minLengthJoined || user.isKept(end) || user.isKept(start)) return null;
-		if (names.contains(start) || names.contains(end) || user.knows(end) || user.knows(start)) return null;
+		if (names.contains(start) || names.contains(end) || isOwn(end) || isOwn(start)) return null;
 		String whole = start + end;
 		Context before = context.ofPrevious();
 		Map<String, Integer> learnedAfter = user.after(before.second);
 		Correction best = null;
-		int ahead = rules.number("correction.margin_joined", strength) - 1;
+		int most = 0;
 		for (Vocabulary vocabulary : languages) {
 			int joined = vocabulary.placeOf(whole);
 			if (joined < 0 || vocabulary.isOnlyName(whole)) continue;
-			Place place = new Place(vocabulary, before, learnedAfter, next);
+			Place place = new Place(vocabulary, before, learnedAfter, next).forAnyone();
 			int apart = NEVER;
 			for (Vocabulary other : languages) {
 				int first = other.placeOf(start);
 				int second = other.placeOf(end);
-				Place there = new Place(other, before, learnedAfter, next);
+				Place there = new Place(other, before, learnedAfter, next).forAnyone();
 				int one = first < 0 ? strangerScore(start) : there.followedBy(end).score(first);
 				int two = second < 0 ? strangerScore(end) : there.after(before, start).score(second);
 				apart = Math.max(apart, one + two - CERTAIN_SCORE);
 			}
 			int gained = place.score(joined) - apart;
-			if (gained <= ahead) continue;
-			ahead = gained;
+			if (gained < margin(vocabulary, "joined", strength) || gained <= most) continue;
+			most = gained;
 			best = new Correction(vocabulary.shown(joined), Kind.JOIN);
 		}
 		return best;
@@ -1007,6 +1038,15 @@ public final class WordEngine {
 	/** What a word no text shows scores: much less when no dictionary has it either. */
 	private int strangerScore(String word) {
 		return knows(word) ? minScore : 0;
+	}
+
+	/** The words one is written for, by the group of the reasons why. */
+	private Set<String> alike(Vocabulary vocabulary, String group, Context context, String typed) {
+		if (group.equals(MIXED)) return homophones.mixed(vocabulary, typed);
+		if (group.equals(HOMOPHONE)) return homophones.endings(vocabulary, typed);
+		if (group.equals(CHOSEN)) return homophones.chosen(vocabulary, typed);
+		boolean isBrief = typed.length() < minLengthAccent;
+		return isBrief || group.equals(ELIDED) ? Collections.<String>emptySet() : homophones.after(context, group, vocabulary, typed);
 	}
 
 	private void compareAll(Place place, String typed, Iterable<String> words, boolean areForms, Contest contest) {
@@ -1033,7 +1073,8 @@ public final class WordEngine {
 	private static final String CHOSEN = "chosen";
 
 	/** A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ». */
-	private Correction outOfPlace(List<Place> places, Context context, String typed, float[] touches, Rules.Strength strength) {
+	private Correction outOfPlace(List<Place> places, Context context, String typed, String next, float[] touches,
+			Rules.Strength strength) {
 		int own = NEVER;
 		int ownForm = NEVER;
 		Contest contest = new Contest();
@@ -1050,25 +1091,36 @@ public final class WordEngine {
 			// A dictionary may list a word no text shows (« je ne dais pas »).
 			own = ownForm = strangerScore(typed);
 		}
-		int least = Math.max(own, contest.score == NEVER ? NEVER : contest.score - rules.number("correction.homophone_ahead"));
-		for (String group : new String[] { MIXED, ELIDED, HOMOPHONE, CHOSEN }) {
+		int least = Math.max(own, contest.score == NEVER ? NEVER : contest.score - homophoneAhead);
+		for (String group : new String[] { MIXED, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }) {
 			Contest alike = new Contest();
 			for (Place place : places) {
 				Contest found = new Contest();
 				Vocabulary vocabulary = place.vocabulary;
 				if (group.equals(ELIDED)) compareElided(place, context, typed, found);
-				Set<String> others = group.equals(ELIDED) ? Collections.<String>emptySet() : group.equals(MIXED) ? homophones.mixed(vocabulary, typed)
-					: group.equals(HOMOPHONE) ? homophones.endings(vocabulary, typed) : homophones.chosen(vocabulary, typed);
-				boolean areForms = group.equals(HOMOPHONE) || group.equals(CHOSEN);
-				compareAll(place, typed, others, areForms, found);
+				boolean areForms = !group.equals(MIXED) && !group.equals(ELIDED);
+				compareAll(place, typed, alike(vocabulary, group, context, typed), areForms, found);
 				if (found.kind == null || found.score - (areForms ? ownForm : own) < margin(vocabulary, group, strength)) continue;
 				alike.add(found.word, found.shown, found.kind, areForms ? place.score(vocabulary.placeOf(found.word)) : found.score);
 			}
 			if (alike.kind != null && alike.score >= least) return new Correction(alike.shown, alike.kind);
 		}
-		if (contest.kind == null || contest.score - own < realMargin(places, contest.word, strength)) return null;
+		// « tu es à » is a sentence cut short more often than « tu es là ».
+		if (typed.length() == 1 && Context.START.equals(next)) return null;
+		if (contest.kind == null || contest.score - own < leastMargin(places, contest.word, "real", strength)) return null;
 		if (contest.second != NEVER && contest.score - contest.second < rules.number("correction.margin", strength)) return null;
 		return new Correction(contest.shown, contest.kind);
+	}
+
+	/** The best score of a word as a form of another one, in any language; NEVER for two words. */
+	private int formScore(List<Place> places, String shown) {
+		int best = NEVER;
+		String word = letters.toLower(shown);
+		for (Place place : places) {
+			int known = word == null ? -1 : place.vocabulary.placeOf(word);
+			if (known >= 0) best = Math.max(best, place.scoreAsForm(known));
+		}
+		return best;
 	}
 
 	/** How much likelier another word must be here than one that exists: what its language says, else all of them. */
@@ -1081,9 +1133,11 @@ public final class WordEngine {
 		return rules.has(own, strength) ? rules.number(own, strength) : rules.number("correction." + name, strength);
 	}
 
-	private int realMargin(List<Place> places, String word, Rules.Strength strength) {
+	/** The least of a margin among the languages that have a word. */
+	private int leastMargin(List<Place> places, String shown, String group, Rules.Strength strength) {
 		int least = Integer.MAX_VALUE;
-		for (Place place : places) if (place.vocabulary.placeOf(word) >= 0) least = Math.min(least, margin(place.vocabulary, "real", strength));
+		String word = letters.toLower(shown);
+		for (Place place : places) if (place.vocabulary.placeOf(word) >= 0) least = Math.min(least, margin(place.vocabulary, group, strength));
 		return least;
 	}
 
