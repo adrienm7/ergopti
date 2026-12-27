@@ -389,6 +389,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the jump pattern matches only its capture group, everything around it being lookbehind and lookahead, so match[0] equals match[1]"
+		},
+		{
+			"file": "{tools}/mutation/shell-lane.cjs",
+			"source": "const probe = spawnSync(program, args, { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "only probe.status and the template literal of probe.stderr are read, and a Buffer in a template literal decodes as UTF-8 as spawnSync would, so the status and the error text are the same"
 		}
 	]
 }
