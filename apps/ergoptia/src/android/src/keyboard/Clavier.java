@@ -1175,7 +1175,7 @@ public class Clavier
 			return;
 		}
 		EditorInfo a = getCurrentInputEditorInfo();
-		int act = a == null ? 0 : a.imeOptions & EditorInfo.IME_MASK_ACTION;
+		int act = Enter.action(a);
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
@@ -1189,9 +1189,7 @@ public class Clavier
 		}
 		last = null;
 		InputConnection c = getCurrentInputConnection();
-		if (
-			c != null && !no && act != EditorInfo.IME_ACTION_NONE && act != EditorInfo.IME_ACTION_UNSPECIFIED
-		) c.performEditorAction(act);
+		if (c != null && act != 0) c.performEditorAction(act);
 		else if (multi) put(0, "\n");
 		else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
 		// Most of these fields send or search, and what was sent must not come back.
@@ -1408,6 +1406,12 @@ public class Clavier
 	}
 
 	private void drawable() {
+		// A page over the keys has its own Enter.
+		view.enters(
+			typing == null && Store.prefs(this).getBoolean(Enter.ON, true)
+				? Enter.of(getCurrentInputEditorInfo())
+				: Enter.LINE
+		);
 		// The search of a page takes letters one by one.
 		view.drawable = !secret && !numbers && prose && typing == null && Drawn.on(Store.prefs(this));
 	}

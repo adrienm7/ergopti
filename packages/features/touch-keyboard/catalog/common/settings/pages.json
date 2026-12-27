@@ -332,6 +332,13 @@
 						"step": 1
 					},
 					{
+						"type": "switch",
+						"id": "enterSign",
+						"label": "Entrée montre ce qu’elle fait",
+						"help": "Envoyer, rechercher, champ suivant… Là où elle envoie, un appui long va à la ligne",
+						"default": true
+					},
+					{
 						"type": "slider",
 						"id": "space",
 						"label": "Espace entre les touches",

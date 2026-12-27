@@ -306,6 +306,15 @@ final class KeyboardView extends View {
 		worldBox = new RectF(),
 		hideBox = new RectF(),
 		quietBox = new RectF();
+	/** What Enter does in this field. */
+	private Enter enter = Enter.LINE;
+
+	void enters(Enter how) {
+		if (how.icon.equals(enter.icon) && how.lineHeld == enter.lineHeld) return;
+		enter = how;
+		invalidate();
+	}
+
 	/** Whether the text is left as it is typed, until the keyboard closes; and whether the bar has the button for it. */
 	boolean quiet;
 	static final String QUIET = "quiet";
@@ -557,6 +566,7 @@ final class KeyboardView extends View {
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
 		if (other != null) return Gestes.name(other);
+		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		String v = value(k, level()),
 			s = layout.show(v);
@@ -1069,7 +1079,8 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead;
+		String state =
+			shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead + "," + enter.icon;
 		Picture[] l = recorded.get(state);
 		if (l != null) return l;
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
@@ -1281,7 +1292,13 @@ final class KeyboardView extends View {
 			text(c, Modifiers.label(k.kind), x, y, Modifiers.size(p, 14 * dp * scale, room), room, ink, false);
 		} else Icons.draw(
 			c,
-			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
+			k.kind == Board.ALT
+				? thirdIcon()
+				: kind < 0
+					? Layers.icon(other)
+					: kind == Board.ENTER && other == null
+						? enter.icon
+						: icon(kind),
 			x,
 			y,
 			Math.min(w, Math.min(r.height() * (k.h < 1 ? .8f : .5f), 24 * dp)),
@@ -2098,6 +2115,15 @@ final class KeyboardView extends View {
 					f.done = true;
 					buzz(HapticFeedbackConstants.LONG_PRESS);
 					invalidate();
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
+		} else if (kind == Board.ENTER && enter.lineHeld) {
+			f.hold = new Runnable() {
+				public void run() {
+					f.done = true;
+					buzz(HapticFeedbackConstants.LONG_PRESS);
+					host.act("newline");
 				}
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
