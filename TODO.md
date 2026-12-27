@@ -32,7 +32,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `settings` (branch `mutation/settings-end`, 27 December): the 20 Linux survivors, `obsolete_parents.lua`,
+      `outdated.lua`, `legacy_folder_rows.lua` and `keys.lua` are settled; the last two `keys.lua` facts were
+      checked outside the tool, which gives its large constant tables no test (`STATEMENT_LINES` in
+      `tools/mutation/lua-lane.cjs`). Left: part of the macOS survivors and of the files of the lot page never
+      judged; `migrate.lua`, `respell.lua` and `script_config_authority.lua` wait for `hotstrings-windows`. No
+      score of the whole lot since these tests. No bug found. Resume with the command of the lot page.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
