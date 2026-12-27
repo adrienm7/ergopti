@@ -163,7 +163,7 @@
 			"source": "Scan := RegExMatch(Sc, \"^SC0([0-9A-F]{2})$\", &Found) ? String(Integer(\"0x\" . Found[1])) : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+			"reason": "the text is only looked up among the scan codes of the system layout, which are all decimal numbers: neither text is ever one of them"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
@@ -269,31 +269,7 @@
 			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
 			"original": "!_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
 			"replacement": "(false)",
-			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
-			"original": "!_KeyCombinationChordIsCurrent(Owner)",
-			"replacement": "(false)",
-			"reason": "the critical section just below asks the same again before anything is written, with no call between: tried with a pause during the reading of the time",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if (_KeyCombinationChordWaiting != \"\") {",
-			"original": "(_KeyCombinationChordWaiting != \"\")",
-			"replacement": "(true)",
-			"reason": "with no key waiting the policy selects nothing for an empty name and the flush below sends nothing: tried with a third key",
+			"reason": "with the batch over, Taken is the table of that batch, which nobody reads any more, and the line that stops the look asks again whether the batch is current",
 			"occurrence": 1
 		},
 		{
@@ -301,7 +277,7 @@
 			"source": "IsNumber(Delay) ? Delay + 0 : Delay, Symmetric ? 1 : 0)",
 			"original": "+",
 			"replacement": "-",
-			"reason": "both turn the text of a number into that number",
+			"reason": "both turn the text of a number into that number; only a delay of -0.0 keeps its sign, and it is refused either way: the sign shows in the logged refusal alone",
 			"occurrence": 1
 		},
 		{
@@ -429,7 +405,7 @@
 			"source": "Outcome := { rows: 0 }",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"reason": "the plan writes the number of rows before the commit can answer true, and nothing reads it after a refusal",
 			"occurrence": 1
 		},
 		{
@@ -437,20 +413,12 @@
 			"source": "Stored := Cache.Get(Section, 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"reason": "the default only answers for an absent section, and only a Map is read from it",
 			"occurrence": 1
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
 			"source": "_KeyCombinationBuildChordCopyPlan(Path, Outcome, AllowedFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "_KeyCombinationChordEndWait(Owner := 0) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
@@ -493,7 +461,7 @@
 			"source": "if (First != Second && Policy.Choose(First, Second, 0)) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"reason": "the schema refuses a delay below 1 ms, so two keys 1 ms apart are within it as two keys struck together are",
 			"occurrence": 1
 		},
 		{
@@ -530,22 +498,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
-			"original": "Queue.Length > 0 && Queue[1] == \"key:\" . First",
-			"replacement": "(true)",
-			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
 			"source": "Raw := Trim(TOML_StripInlineComment(Row.Raw), \" `t\")",
 			"original": "\" `t\"",
 			"replacement": "\"\"",
@@ -566,14 +518,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if (_KeyCombinationChordWaiting != \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "with no key waiting the policy selects nothing for an empty name and the flush below sends nothing: tried with a third key",
 			"occurrence": 1
 		},
 		{
@@ -602,18 +546,10 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "the queue is only replaced with its owner, and a batch that is over is thrown away whole: tried with a pause and with another batch",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
 			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"reason": "with the batch over, Taken is the table of that batch, which nobody reads any more, and the line that stops the look asks again whether the batch is current",
 			"occurrence": 1
 		},
 		{
@@ -637,40 +573,8 @@
 			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
 			"original": "!_KeyCombinationChordIsCurrent(Owner)",
 			"replacement": "(false)",
-			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
-			"occurrence": 12
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 12
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 13
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
-			"original": "!_KeyCombinationChordIsCurrent(Owner)",
-			"replacement": "(false)",
 			"reason": "the sender of the key asks the same first: tried with a pause at each step",
-			"occurrence": 14
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 14
+			"occurrence": 12
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -678,6 +582,14 @@
 			"original": "!_KeyCombinationChordIsCurrent(Owner)",
 			"replacement": "(false)",
 			"reason": "the same is asked again after the next reading, before anything is done",
+			"occurrence": 13
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
 			"occurrence": 15
 		},
 		{
@@ -686,31 +598,7 @@
 			"original": "!_KeyCombinationChordIsCurrent(Owner)",
 			"replacement": "(false)",
 			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
-			"occurrence": 17
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
-			"original": "!_KeyCombinationChordIsCurrent(Owner)",
-			"replacement": "(false)",
-			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
-			"occurrence": 18
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
-			"original": "!_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
-			"replacement": "(false)",
-			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if (_KeyCombinationChordWaiting != \"\") {",
-			"original": "(_KeyCombinationChordWaiting != \"\")",
-			"replacement": "(true)",
-			"reason": "with no key waiting the flush sends nothing: only the keyboard and the time are read for nothing",
-			"occurrence": 2
+			"occurrence": 16
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
@@ -734,30 +622,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if (_KeyCombinationChordWaiting != \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "with no key waiting the flush sends nothing: only the keyboard and the time are read for nothing",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "_KeyCombinationChordBusy := true",
-			"original": "_KeyCombinationChordBusy := true",
-			"replacement": "",
-			"reason": "the criterion asked a few lines above has already turned it on",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
-			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
 			"occurrence": 2
 		},
 		{
@@ -813,7 +677,7 @@
 			"source": "if !IsObject(Owner)",
 			"original": "!IsObject(Owner)",
 			"replacement": "(false)",
-			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
+			"reason": "with no batch the queue is empty, so the loop runs no turn, and the settling that follows does nothing without a current owner",
 			"occurrence": 6
 		},
 		{
@@ -857,6 +721,14 @@
 			"occurrence": 9
 		},
 		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(Owner)",
+			"original": "!IsObject(Owner)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "with no batch no key is taken, and _KeyCombinationChordDecide refuses the owner 0 before anything is done, with the same empty answer"
+		},
+		{
 			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
 			"source": "if !TapHoldSyntheticKeyDown(\"LCtrl\", Companion)",
 			"original": "!",
@@ -870,22 +742,6 @@
 			"original": "!Ok",
 			"replacement": "(true)",
 			"reason": "the kind of a failure is read only when the release failed",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
-			"original": "!TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
-			"replacement": "(false)",
-			"reason": "an owner of before a pause has nothing to hand back, and the same question is asked again before LCtrl is pressed: tried with a pause between the two",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if _TapCopyCheckRetire(Pending) && _TapCopyGenerationCurrent(Generation)",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
 			"occurrence": 1
 		},
 		{
@@ -1069,7 +925,7 @@
 			"source": "if (GuardMs < 250)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "at exactly 250 the assignment writes 250 again",
+			"reason": "at exactly 250 the assignment writes 250 again: the same number, only written 250 instead of 250.0 in a debug line, and only for a delay of 250/1100 s, which is no whole number of milliseconds",
 			"occurrence": 1
 		},
 		{
@@ -1077,7 +933,7 @@
 			"source": "if (LimitMs < 250)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "at exactly 250 the assignment writes 250 again",
+			"reason": "at exactly 250 the assignment writes 250 again: the same number, only written 250 instead of 250.0 in a debug line, and only for a delay of 250/1100 s, which is no whole number of milliseconds",
 			"occurrence": 1
 		},
 		{
@@ -1370,22 +1226,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !TapHoldOwnerCurrent(Parent) || Companion.Epoch != Parent.Epoch",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "an owner of before a pause has nothing to hand back, and the same question is asked again before LCtrl is pressed: tried with a pause between the two",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -1485,15 +1325,7 @@
 			"source": "if !_TapCopyCheckCurrent(Pending)",
 			"original": "!_TapCopyCheckCurrent(Pending)",
 			"replacement": "(false)",
-			"reason": "the two checks follow each other with no call that can replace the record between them, and ending a record that is no longer the one under way does nothing: tried with a copy superseded while the focus is read",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if _TapCopyCheckRetire(Pending) && _TapCopyGenerationCurrent(Generation)",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
+			"reason": "the lines below refuse as well: with the same place the critical section asks again, with another one the log line asks for the generation; at most a record no timer holds any more is cleared earlier",
 			"occurrence": 2
 		},
 		{
@@ -1605,7 +1437,7 @@
 			"source": "if _TapCopyGenerationCurrent(Generation)",
 			"original": "_TapCopyGenerationCurrent(Generation)",
 			"replacement": "(true)",
-			"reason": "nothing is called between the claim of the generation and this line, so it is still current",
+			"reason": "nothing is called between the claim of the generation and this line: only a thread breaking in between the two could tell them apart, by one log line, and no test can place one there",
 			"occurrence": 2
 		},
 		{
@@ -1622,14 +1454,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "the value is never read: the table only answers Has",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
 			"occurrence": 2
 		},
 		{
@@ -1653,7 +1477,7 @@
 			"source": "if !_TapCopyCheckCurrent(Pending)",
 			"original": "!_TapCopyCheckCurrent(Pending)",
 			"replacement": "(false)",
-			"reason": "the two checks follow each other with no call that can replace the record between them, and ending a record that is no longer the one under way does nothing: tried with a copy superseded while the focus is read",
+			"reason": "the same question is asked again just below, before the copy is sent: only the counters of a record no timer holds any more have changed",
 			"occurrence": 3
 		},
 		{
@@ -1695,22 +1519,6 @@
 			"replacement": "false",
 			"reason": "the value is never read: the table only answers Has",
 			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !_TapCopyCheckRetire(Pending) || !_TapCopyGenerationCurrent(Generation)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "nothing is called between the last check and this line, so the record is still the one under way and its generation current: both halves always agree",
-			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "if !_TapCopyCheckCurrent(Pending)",
-			"original": "!_TapCopyCheckCurrent(Pending)",
-			"replacement": "(false)",
-			"reason": "nothing is called since the same check a few lines above",
-			"occurrence": 4
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
@@ -1925,13 +1733,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
-			"source": "Parts := \"\"",
-			"original": "Parts := \"\"",
-			"replacement": "",
-			"reason": "AutoHotkey appends to a variable without a value as to an empty one: the first chord or segment is written the same, tried with one and several"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
 			"source": "Path := \"\"",
 			"original": "Path := \"\"",
 			"replacement": "",
@@ -1957,20 +1758,6 @@
 			"original": "\"implicit\"",
 			"replacement": "\"\"",
 			"reason": "a parent a header only passes through is told apart from a value and from a table, and is recorded: the word itself is compared with nothing"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
-			"source": "Result := _KL_Reject(Map(\"ok\", true, \"errors\", [], \"layers\", Map(), \"written\", Map()),",
-			"original": "\"layers\"",
-			"replacement": "\"\"",
-			"reason": "the rejection this map is built for writes both fields again before anyone reads them: read back after a load of a locked file"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
-			"source": "Result := _KL_Reject(Map(\"ok\", true, \"errors\", [], \"layers\", Map(), \"written\", Map()),",
-			"original": "\"ok\"",
-			"replacement": "\"\"",
-			"reason": "the rejection this map is built for writes both fields again before anyone reads them: read back after a load of a locked file"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
@@ -2236,7 +2023,7 @@
 			"source": "prev := last.Has(Slot) ? last[Slot] : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a slot never pressed reads as last pressed when Windows started, 0 or 1 ms: both are far outside the 80 ms window of any press"
+			"reason": "a slot never pressed reads as last pressed at 0 or 1 ms of a clock that wraps every 49.7 days: the two differ for a first press in one single millisecond of that time, which no test can choose"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/slot_roles.ahk",
@@ -2460,13 +2247,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
-			"source": "if SendKey == \"\"",
-			"original": "SendKey == \"\"",
-			"replacement": "(false)",
-			"reason": "GetKeyVK answers 0 for an empty name, and the next line gives up on it with the same answer"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
 			"source": "if StrLen(EndKey) != 1",
 			"original": "StrLen(EndKey) != 1",
 			"replacement": "(false)",
@@ -2485,13 +2265,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the end key is longer than one character here, so an empty name never equals it, and no key is named « mutated »"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
-			"source": "if SendKey == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "GetKeyVK answers 0 for an empty name, and the next line gives up on it with the same answer; it does so for the name « mutated » too"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/tap_keys.ahk",
@@ -2576,6 +2349,13 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "global _WS_LoadFailed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "until the initialization, which sets it again, the target path is empty and every save is refused for that before this is read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "_WS_StateEpoch += 1",
 			"original": "1",
 			"replacement": "2",
@@ -2608,14 +2388,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "if !(_WS_Disabled is Map) || !(_WS_Custom is Array) {",
-			"original": "!(_WS_Disabled is Map) || !(_WS_Custom is Array)",
-			"replacement": "(false)",
-			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "End := NextLine ? NextLine + 1 : Length + 1",
 			"original": "1",
 			"replacement": "2",
@@ -2632,18 +2404,10 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "try LoggerError(\"WrapSymbols\", \"Refusing to save malformed live wrap-symbol state.\")",
-			"original": "LoggerError(\"WrapSymbols\", \"Refusing to save malformed live wrap-symbol state.\")",
-			"replacement": "",
-			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"reason": "the pair of statements it guards calls nothing, and the finally restores the level read by the earlier claim of the same function",
+			"reason": "a thread that runs between the two lines finishes before the second one, so it finds the new pairs published and leaves no save waiting on the counter; a save interrupted by this start resumes after both, and the finally restores the level the first claim of the function read",
 			"occurrence": 2
 		},
 		{
@@ -2651,7 +2415,7 @@
 			"source": "Published := false",
 			"original": "Published := false",
 			"replacement": "",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"reason": "this one is in the catch: a call that throws assigned nothing, so the variable still holds the false it started with",
 			"occurrence": 2
 		},
 		{
@@ -2672,14 +2436,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "if !(_WS_Disabled is Map) || !(_WS_Custom is Array) {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "if !(LeftChar is String) || !(RightChar is String)",
 			"original": "||",
 			"replacement": "&&",
@@ -2696,25 +2452,10 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "this guard repeats the receipt check above it, which already refuses live state that is not a Map and an Array, and nothing in between changes that state",
-			"occurrence": 56
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "if (Content != \"\") {",
 			"original": "(Content != \"\")",
 			"replacement": "(true)",
 			"reason": "an empty text does not parse, and the try around the parser leaves the same empty root"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "try LocalSequence := ++WriteSequence",
-			"original": "++",
-			"replacement": "--",
-			"reason": "the sequence only has to give each staging file its own name"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2770,7 +2511,7 @@
 			"source": "Authorized := false",
 			"original": "Authorized := false",
 			"replacement": "",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+			"reason": "the call assigns it before it is read, and an error of the call leaves the function through the finally"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2805,7 +2546,7 @@
 			"source": "Replaced := false",
 			"original": "Replaced := false",
 			"replacement": "",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2819,7 +2560,7 @@
 			"source": "Written := false",
 			"original": "Written := false",
 			"replacement": "",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2882,7 +2623,7 @@
 			"source": "Authorized := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns"
+			"reason": "the call assigns it before it is read, and an error of the call leaves the function through the finally"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2956,14 +2697,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "only the presence of the key in the map is asked, never its value",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "if Type(Text) != \"String\" || Text == \"\" || !_CapsWordAutoOffActive(Generation)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "a value that is no text, or an empty one, holds no delimiter either: the shared rule below answers false for both",
 			"occurrence": 1
 		},
 		{
@@ -3155,7 +2888,7 @@
 			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
 			"original": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
 			"replacement": "",
-			"reason": "Shift and AltGr never make a shortcut of a key, so whether AltGr is in this list changes no answer: tried with and without the AltGr prefix"
+			"reason": "Shift and AltGr never make a shortcut of a key; the modifiers of an earlier key can only be inherited by a deletion, the one key that replaces another, and a deletion stays one under any modifier"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
@@ -3226,13 +2959,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the shared validation empties the reason first, before anything reads this default"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "if Type(Text) != \"String\" || Text == \"\" || !_CapsWordAutoOffActive(Generation)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an empty text holds no delimiter, and neither does this word: both are left alone either way"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
@@ -3321,6 +3047,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "only an object there means a listener: any string means nobody listens, and the callback is read only with a watch"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both"
 		}
 	]
 }
