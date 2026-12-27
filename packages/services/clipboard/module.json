@@ -9,6 +9,7 @@
 		"windows": true,
 		"macos": true,
 		"linux": true,
+		"android": true,
 		"web": "A web page reaches the clipboard through the browser, and only on a user's gesture."
 	},
 	"where": [
@@ -27,6 +28,10 @@
 		{
 			"task": "Let another macOS function borrow the clipboard",
 			"path": "src/macos/borrowers.lua"
+		},
+		{
+			"task": "Change what the history of copies keeps on the phones",
+			"path": "catalog/common/clipboard.json"
 		}
 	]
 }

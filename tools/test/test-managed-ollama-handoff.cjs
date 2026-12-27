@@ -25,6 +25,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const YAML = require('yaml');
 const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
+const { checkRetriedUploads, checkToolchainPaths } = require('./lib/ollama-upload-checks.cjs');
 const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { roleLot } = require('../ci/verdicts/macos-stage-roles.cjs');
 
@@ -573,6 +574,12 @@ assert.ok(
 );
 controls += 4;
 
+controls += checkRetriedUploads({ steps: e2e.steps, hand, qualifiedUpload, root: ROOT });
+
+const refusedUpload = checkToolchainPaths(producerTree, withScratch, CONTEXT).then((count) => {
+	controls += count;
+});
+
 // A run listing is read one page of API_PAGE_SIZE at a time: GitHub answered
 // 502 for every jobs page of 70 or more jobs of a three-OS dispatch.
 const paging = (async () => {
@@ -617,7 +624,7 @@ const paging = (async () => {
 	controls++;
 })();
 
-paging.then(
+Promise.all([paging, refusedUpload]).then(
 	() =>
 		console.log(
 			`PASS: managed Ollama build handoff — ${controls} admission, refusal and wiring controls.`

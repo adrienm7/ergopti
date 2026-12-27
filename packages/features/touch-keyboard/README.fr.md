@@ -1,0 +1,68 @@
+<!-- packages/features/touch-keyboard/README.fr.md -->
+
+# @ergopti/touch-keyboard
+
+<!-- translates: 41f0364990e8 -->
+
+Ce que les claviers de téléphone partagent : les emojis et les mots qui les trouvent, les formes du clavier, ses
+couleurs et ses thèmes, et les réglages proposés.
+
+## Rôle
+
+<!-- translates: 7b7adfd77e2c -->
+
+Un clavier de téléphone sur Android et un autre sur iOS sont deux programmes, dans deux langages, qui doivent
+proposer la même chose. Ce que chacun écrirait de son côté, ce sont des données, et elles sont ici une seule fois. Le
+dessin, le toucher et le texte restent dans chaque application.
+
+Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces applications.
+
+## API publique
+
+<!-- translates: 3925ec8170b7 -->
+
+Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
+n’est téléchargé ni modifié sur le téléphone.
+
+## Données
+
+<!-- translates: 39b972399d39 -->
+
+- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
+  première ligne donne les versions.
+- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
+  autres mots qui le trouvent, sans accents ni majuscules.
+- `emoji/license.txt` : la licence des deux, que chaque application emporte.
+- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
+  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
+- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
+  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
+- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
+  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
+- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
+  activée tant que l’utilisateur n’a rien choisi.
+- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
+  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
+
+## Tests
+
+<!-- translates: 2471a345caac -->
+
+Le test du module se lance depuis la racine du dépôt :
+
+```sh
+npm run test:touch-keyboard-data
+```
+
+Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
+
+## Comment ajouter…
+
+<!-- translates: ef2e10003f70 -->
+
+- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de
+  l’application Android, puis le lancer. Il écrit les deux fichiers.
+- Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui
+  le lit avec une autre.
+- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la
+  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite.
