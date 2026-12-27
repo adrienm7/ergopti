@@ -159,7 +159,8 @@ _SQRD_Hints() {
 				Map("key", Key, "label", Label)), "the line of " . Key)
 		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("f", A_TickCount))
 		AssertContains(_SQRD_Tooltip(), ShortcutSequencesPathLabel(["primary_k", "f"]), "the list follows at once")
-		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("a", A_TickCount))
+		; Canceled rather than finished: a fired action would outlive this test.
+		_ShortcutSequencesApply(Runtime, Runtime["engine"].Cancel())
 		AssertFalse(Runtime["hints_shown"])
 		AssertEqual("", _SQRD_Tooltip(), "the list goes away with the sequence")
 		AssertEqual("", Runtime["capture"], "and the keys are no longer captured")
