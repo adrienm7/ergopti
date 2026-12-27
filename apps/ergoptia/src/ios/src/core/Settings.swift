@@ -33,6 +33,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	public enum Kind: String, Decodable, Sendable {
 		case `switch`, choice, slider, text
+		/// A button, which holds nothing.
+		case action
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -48,7 +50,12 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public struct Row: Decodable, Identifiable, Sendable {
 		public let id: String
 		public let type: Kind
-		public let `default`: Value
+		/// Nil for a button.
+		public let `default`: Value?
+		/// The setting whose value this one takes until the user chooses.
+		let follows: String?
+		/// The settings a button puts back.
+		public let restores: [String]?
 		public let label: String
 		public let help: String?
 		/// The choices, and how each is called.
@@ -99,12 +106,15 @@ public struct SettingsCatalog: Decodable, Sendable {
 public struct Settings: Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
+	private static let mostRecent = 10
 
 	private struct Saved: Codable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
+		var forgotten: Date?
+		var recent: [String]?
 	}
 
 	/// A hotstring of the user's own.
@@ -135,13 +145,19 @@ public struct Settings: Sendable {
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
-			guard let row = rows[id] else { preconditionFailure("no setting \(id)") }
-			return saved.values[id] ?? row.default
+			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
+			return saved.values[id] ?? row.follows.map { self[$0] } ?? usual
 		}
 		set {
 			guard let row = rows[id], row.accepts(newValue) else { preconditionFailure("setting \(id): \(newValue)") }
-			saved.values[id] = newValue == row.default ? nil : newValue
+			saved.values[id] = newValue == row.default && row.follows == nil ? nil : newValue
 		}
+	}
+
+	/// Puts a setting back as it was at first.
+	public mutating func restore(_ id: String) {
+		precondition(rows[id] != nil, "no setting \(id)")
+		saved.values[id] = nil
 	}
 
 	/// Whether a row says something with the other settings as they are.
@@ -170,8 +186,14 @@ public struct Settings: Sendable {
 
 	public var layout: String {
 		get { saved.layout ?? Settings.usualLayout }
-		set { saved.layout = newValue }
+		set {
+			saved.recent = [newValue] + recentLayouts.filter { $0 != newValue }.prefix(Settings.mostRecent - 1)
+			saved.layout = newValue
+		}
 	}
+
+	/// The layouts used, the last one first.
+	public var recentLayouts: [String] { saved.recent ?? [layout] }
 
 	public var hotstrings: [Own] {
 		get { saved.hotstrings ?? [] }
@@ -183,6 +205,12 @@ public struct Settings: Sendable {
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 
-	/// Everything as it was at first.
-	public mutating func reset() { saved = Saved(values: [:], families: [:]) }
+	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.
+	public var forgotten: Date? {
+		get { saved.forgotten }
+		set { saved.forgotten = newValue }
+	}
+
+	/// Everything as it was at first; the words forgotten stay so.
+	public mutating func reset() { saved = Saved(values: [:], families: [:], forgotten: saved.forgotten) }
 }

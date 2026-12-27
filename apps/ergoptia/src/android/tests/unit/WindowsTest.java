@@ -51,6 +51,39 @@ public class WindowsTest extends Options {
 		settle(a);
 	}
 
+	/** The list of layouts of the settings closes on the layout touched, which the keyboard then uses. */
+	@Test
+	public void layoutOfTheSettings() throws Exception {
+		open(1170);
+		a = page();
+		a.list();
+		settle(a);
+		android.app.AlertDialog d = dialog();
+		Chooser c = chooser(d.getWindow().getDecorView());
+		EditText search = KeptTest.edit(c);
+		search.setText("bépo");
+		settle(a);
+		Store.Item wanted = c.listed().get(0);
+		c.measure(
+			View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(1500, View.MeasureSpec.EXACTLY)
+		);
+		c.layout(0, 0, 1170, 1500);
+		((ViewGroup) KeptTest.list(c).getChildAt(0)).getChildAt(0).performClick();
+		settle(a);
+		Assert.assertFalse("the list closed", d.isShowing());
+		Assert.assertEquals(wanted.id, p.getString("layout", ""));
+	}
+
+	private static Chooser chooser(View w) {
+		if (w instanceof Chooser) return (Chooser) w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			Chooser c = chooser(((ViewGroup) w).getChildAt(i));
+			if (c != null) return c;
+		}
+		return null;
+	}
+
 	static final int YES = DialogInterface.BUTTON_POSITIVE,
 		NO = DialogInterface.BUTTON_NEGATIVE,
 		OTHER = DialogInterface.BUTTON_NEUTRAL;
@@ -257,6 +290,85 @@ public class WindowsTest extends Options {
 	void loaded() throws Exception {
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 		settle(a);
+	}
+
+	/** A keyboard that counts how often it closes itself. */
+	static class Closing extends K {
+
+		int closed;
+
+		@Override
+		public void requestHideSelf(int flags) {
+			closed++;
+		}
+	}
+
+	/** The field one second later, when it is another one. */
+	private Fake late;
+
+	/** How often the keyboard has closed itself, once the screen has turned and the field that comes is this one. */
+	private int turned(Fake before, Fake after) {
+		Closing c = (Closing) k;
+		c.closed = 0;
+		k.f = before;
+		Assert.assertTrue("it stays while the page is made anew", k.onShowInputRequested(0, true));
+		k.f = after;
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		k.f = late == null ? after : late;
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		late = null;
+		return c.closed;
+	}
+
+	/** A field that does not tell the text before its cursor; mute, it tells nothing at all, as one whose page is gone. */
+	private Fake silent(boolean mute) {
+		Fake f = new Fake(new View(k)) {
+			@Override
+			public CharSequence getTextBeforeCursor(int n, int flags) {
+				return null;
+			}
+		};
+		f.mute = mute;
+		return f;
+	}
+
+	/** A field that can say where its cursor is, and does when its page is on the screen. */
+	private Fake placed(boolean seen) {
+		return new Fake(new View(k)) {
+			@Override
+			public boolean requestCursorUpdates(int mode) {
+				if (seen) k.onUpdateCursorAnchorInfo(new android.view.inputmethod.CursorAnchorInfo.Builder().build());
+				return true;
+			}
+		};
+	}
+
+	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
+	@Test
+	public void theKeysStayForAFieldAlone() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		Fake alive = new Fake(new View(k)),
+			gone = silent(true);
+		k.f = alive;
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("a page that turns by itself", 0, turned(alive, alive));
+		// It answers what its text is, but it is no longer on the screen: it does not say where its cursor is.
+		Assert.assertEquals("a page left behind", 1, turned(alive, placed(false)));
+		Assert.assertEquals("a page on the screen", 0, turned(gone, placed(true)));
+		Assert.assertEquals("a page made anew", 0, turned(gone, alive));
+		Assert.assertEquals("the application left", 1, turned(gone, gone));
+		late = alive;
+		Assert.assertEquals("a slow application", 0, turned(gone, gone));
+		Assert.assertEquals("no field at all", 1, turned(null, null));
+		Fake little = silent(false);
+		Assert.assertEquals("a field that tells its text otherwise", 0, turned(little, little));
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		Assert.assertEquals("a terminal", 0, turned(gone, gone));
+		// Asked for by an application, nothing is judged.
+		k.f = null;
+		Assert.assertTrue(k.onShowInputRequested(0, false));
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(0, ((Closing) k).closed);
 	}
 
 	/** Languages turned on and off quickly end as the user left them. */

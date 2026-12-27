@@ -167,6 +167,7 @@ _TKWJ_Messages(State) {
 	AssertEqual(t("keepawake.library.import"), Picked[1])
 	_KALMessage(State.Page, Map("action", "add_image", "preset", "one", "source", "file"))
 	AssertEqual("cancelled", _TKWH_Payload(State.Page.Scripts[2], "onImage")["reason"])
+	AssertEqual(1, State.VisionStarts, "an image asks for the screen vision, which the harness never starts")
 	AssertEqual("closed", _KALMessage(State.Page, Map("action", "close")))
 	AssertEqual(2, State.Page.Scripts.Length)
 	_KALMessage(State.Page, Map())

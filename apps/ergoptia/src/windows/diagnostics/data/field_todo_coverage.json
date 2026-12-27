@@ -375,6 +375,12 @@
 			"not_testable": "Needs a person at the PC: the three hosts and the window's choices; the rules pass in the live check backspace-restore-rules."
 		},
 		{
+			"id": "magic_key_space",
+			"title": "Space after the magic key: added, taken back by a sign, Backspace and Enter",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Word, Edge, Notepad, a chat and Windows Terminal typed into."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],

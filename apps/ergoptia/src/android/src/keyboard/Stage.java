@@ -1,5 +1,8 @@
 package keyboard;
 
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.graphics.Outline;
 import android.graphics.Rect;
@@ -43,7 +46,7 @@ final class Stage extends FrameLayout {
 	private final float dp;
 	private Palette colors;
 	private Stand stand;
-	/** Where a finger is taking the floating keyboard, in pixels; null while none moves it. */
+	/** Where a finger left the floating keyboard it resized, in pixels, until the next layout; or null. */
 	private float[] held;
 	private int wide, tall;
 	private String dressed = "";
@@ -278,12 +281,32 @@ final class Stage extends FrameLayout {
 		return room <= 0 ? Stand.END / 2 : Math.round((Math.max(0, Math.min(room, at)) * Stand.END) / room);
 	}
 
-	/** Moves the keyboard, or its lower right corner. */
+	/** How far past an edge the keyboard follows the finger, in dp, and how long it takes to come back. */
+	private static final int SOFT = 14,
+		BACK_MS = 120;
+
+	/** The way back from past an edge. */
+	private Animator back;
+
+	/** Past an edge the keyboard follows less and less, and never further than SOFT. */
+	private float soft(float at, float room) {
+		float over = at < 0 ? -at : at - room,
+			most = SOFT * dp;
+		if (over <= 0) return at;
+		float bent = (most * over) / (over + 2 * most);
+		return at < 0 ? -bent : room + bent;
+	}
+
+	/**
+	 * Moves the keyboard, or its lower right corner. Under the finger the keyboard is one picture that slides or stretches:
+	 * nothing is measured, laid out or drawn again, and Android hears of nothing. The rest is done once, when it is let go.
+	 */
 	private final class Drag implements OnTouchListener {
 
 		private final boolean sizes;
-		private float x, y, left, top;
+		private float x, y, left, top, roomX, roomY;
 		private int fromWide, fromTall, high;
+		private boolean on;
 
 		Drag(boolean sizes) {
 			this.sizes = sizes;
@@ -293,49 +316,87 @@ final class Stage extends FrameLayout {
 		public boolean onTouch(View v, MotionEvent e) {
 			switch (e.getActionMasked()) {
 				case MotionEvent.ACTION_DOWN:
+					if (back != null) back.cancel();
+					panel.setTranslationX(0);
+					panel.setTranslationY(0);
 					x = e.getRawX();
 					y = e.getRawY();
 					left = panel.getLeft() - getPaddingLeft();
 					top = panel.getTop();
+					roomX = roomX();
+					roomY = roomY();
 					fromWide = wide;
 					fromTall = tall;
 					high = Math.max(1, panel.getHeight());
-					held = new float[] { left, top };
+					on = true;
+					picture(true);
 					return true;
 				case MotionEvent.ACTION_MOVE:
-					if (held == null) return true;
+					if (!on) return true;
 					float dx = e.getRawX() - x,
 						dy = e.getRawY() - y;
-					if (sizes) size(fromWide + dx / dp, fromTall * (1 + dy / high));
+					if (sizes) stretch(dx, dy);
 					else {
-						held[0] = Math.max(0, Math.min(roomX(), left + dx));
-						held[1] = Math.max(0, Math.min(roomY(), top + dy));
+						panel.setTranslationX(soft(left + dx, roomX) - left);
+						panel.setTranslationY(soft(top + dy, roomY) - top);
 					}
-					requestLayout();
 					return true;
 				case MotionEvent.ACTION_UP:
 				case MotionEvent.ACTION_CANCEL:
-					settle();
+					if (on) release();
+					on = false;
 					return true;
 				default:
 					return true;
 			}
 		}
+
+		private void stretch(float dx, float dy) {
+			size(fromWide + dx / dp, fromTall * (1 + dy / high));
+			float rows = keys.rows();
+			panel.setPivotX(0);
+			panel.setPivotY(0);
+			panel.setScaleX(Math.min(free(getWidth()), wide * dp) / panel.getWidth());
+			panel.setScaleY((high - rows + (rows * tall) / fromTall) / high);
+		}
+
+		private void release() {
+			picture(false);
+			if (sizes) {
+				panel.setScaleX(1);
+				panel.setScaleY(1);
+				held = new float[] { left, top };
+			} else {
+				float atX = left + panel.getTranslationX(),
+					atY = top + panel.getTranslationY(),
+					toX = Math.max(0, Math.min(roomX, atX)),
+					toY = Math.max(0, Math.min(roomY, atY));
+				stand.keep(share(toX, roomX), share(toY, roomY), wide, tall);
+				// The next layout puts it there: what is left to slide is what it went past the edge.
+				panel.setTranslationX(atX - toX);
+				panel.setTranslationY(atY - toY);
+				back = ObjectAnimator.ofPropertyValuesHolder(
+					panel,
+					PropertyValuesHolder.ofFloat(TRANSLATION_X, 0),
+					PropertyValuesHolder.ofFloat(TRANSLATION_Y, 0)
+				);
+				back.setDuration(BACK_MS);
+				back.start();
+			}
+			requestLayout();
+		}
+	}
+
+	/** One picture of the keyboard, kept by the screen's own memory while it moves; nothing blinks in it meanwhile. */
+	private void picture(boolean yes) {
+		panel.setLayerType(yes ? LAYER_TYPE_HARDWARE : LAYER_TYPE_NONE, null);
+		keys.carried = yes;
+		if (!yes) keys.invalidate();
 	}
 
 	private void size(float width, float keys) {
 		wide = Math.round(Math.max(Stand.LEAST, Math.min(Math.min(Stand.MOST, free(getWidth()) / dp), width)));
 		tall = Math.round(Math.max(Stand.KEYS_LEAST, Math.min(Stand.KEYS_MOST, keys)));
-	}
-
-	/** Remembers where and how big the keyboard is now. */
-	private void settle() {
-		if (held == null) return;
-		int x = share(held[0], roomX()),
-			y = share(held[1], roomY());
-		held = null;
-		stand.keep(x, y, wide, tall);
-		requestLayout();
 	}
 
 	/** The same without a finger that slides: a screen reader offers one action per direction. */
@@ -425,6 +486,11 @@ final class Stage extends FrameLayout {
 			y = Math.max(0, y);
 		}
 		panel.layout(from + x, y, from + x + pw, y + ph);
+		if (held != null) {
+			// Resized: the place is a share of the room the new size leaves.
+			stand.keep(share(held[0], roomX()), share(held[1], roomY()), wide, tall);
+			held = null;
+		}
 		if (beside.getVisibility() == GONE) return;
 		// The buttons stay next to the keys, where the thumb is, however wide the screen.
 		int at = from + (where.equals(Stand.LEFT) ? pw : x - px(Stand.BESIDE));

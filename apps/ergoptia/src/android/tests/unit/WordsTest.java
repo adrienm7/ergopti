@@ -374,6 +374,8 @@ public class WordsTest extends Bench {
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
 		write("zor★");
+		eq("Zorblax ");
+		k.back();
 		eq("Zorblax");
 		k.back();
 		eq("zor");
@@ -418,7 +420,7 @@ public class WordsTest extends Bench {
 		Assert.assertFalse(((java.util.List) g("toolBoxes")).isEmpty());
 		k.value("★");
 		shot(fr, "x");
-		eq("bonjour");
+		eq("bonjour ");
 	}
 
 	@Test

@@ -456,6 +456,8 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 						PreviousBoundary, Effect, Owner["Hwnd"], Owner.Get("UndoRoute", "terminal"),
 						Owner.Has("Longer") ? Owner["Longer"].Letters : "")
 			}
+			if TrailingText == "" && Owner.Get("MagicKeySpace", false)
+				MagicKeySpace_Note()
 			_HSE_MirrorCanonicalEffectToLlm(Effect)
 		} catch {
 			HSE_Buffer := PreviousBuffer
@@ -942,6 +944,8 @@ _HSE_CommitNotepadOwner(Owner) {
 	if Owner.Get("UndoTriggerUnits", 0)
 		_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer, PreviousBoundary, Effect,
 			Owner["Hwnd"], "notepad", Owner.Has("Longer") ? Owner["Longer"].Letters : "")
+	if Owner.Get("MagicKeySpace", false)
+		MagicKeySpace_Note()
 	Owner["Effect"] := Effect
 	Owner["CommitBuffer"] := HSE_Buffer
 	Owner["CommitContextGeneration"] := _PrefixInputContextGeneration
@@ -1676,6 +1680,9 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						: _HSE_ExpansionPlan(Spec, Replacement, EndChar, HSE_TypoNbspStripped,
 								ForceConsumeEndChar, CascadePlan, EndCharOnScreen)
 				Replacement := Plan["text"]
+				MagicSpace := MagicKeySpace_After(Spec, EndChar, Plan["tail"], Replacement, OnlyText)
+				Replacement .= MagicSpace
+				Plan["buffer_suffix"] .= MagicSpace
 				EraseUnits := _HSE_ExpansionStripUnits(Spec.Length + CascadeUnits, EndChar, HSE_TypoNbspStripped)
 				; An action entry's plan knows nothing of a chain.
 				BSCount := Plan["erase"] + (IsObject(EntryAction) and Plan["erase"] ? LongerErase : 0)
@@ -1730,6 +1737,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["OutputIsFinal"] := OutputIsFinal
 					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
+					DeferredOwner["MagicKeySpace"] := MagicSpace != ""
 					DeferredOwner["Longer"] := { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters }
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
@@ -1760,6 +1768,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"OutputIsFinal", OutputIsFinal,
 									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
+									"MagicKeySpace", MagicSpace != "",
 									"Longer", { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters },
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
@@ -1902,6 +1911,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									ExpansionEffect, LongerLetters)
 							_HSE_RememberUndo(Spec, BufferBeforeFire, BoundaryBeforeFire, ExpansionEffect,
 									CascadeUnits, OutputHost, LongerLetters)
+							if MagicSpace != ""
+									MagicKeySpace_Note()
 					} finally {
 							Critical(_BufferCrit)
 					}

@@ -40,7 +40,7 @@ _ClockStep_Readings() {
 		"no modules", "OSError (5) at ProcessLoadedModules [K32EnumProcessModules] |",
 		"modules 512", "512: 65537 66048 | GetCurrentProcess():p K32EnumProcessModules(p-1,p[4096],u0x1000,u&0)",
 		"modules 513", "513: 65537 66049 | GetCurrentProcess():p K32EnumProcessModules(p-1,p[4096],u0x1000,u&0) K32EnumProcessModules(p-1,p[4104],u0x1008,u&0)",
-		"name", "module.dll | GetCurrentProcess():p K32GetModuleBaseNameW(p-1,p0x10001,p[520],u0x104)",
+		"name", "module.dll | GetCurrentProcess():p K32GetModuleBaseNameW(p-1,p0x4001,p[520],u0x104)",
 		"no name", "OSError (5) at ProcessModuleBaseName [K32GetModuleBaseNameW] |",
 		"age", "20000000 | GetCurrentProcess():p GetProcessTimes(p-1,p[8],p[8],p[8],p[8]) GetSystemTimePreciseAsFileTime(p[8])",
 		"no age", "OSError (5) at ProcessAgeMs [GetProcessTimes] |"]

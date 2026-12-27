@@ -10,7 +10,7 @@ final class TypistTests: XCTestCase {
 	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }
@@ -18,11 +18,11 @@ final class TypistTests: XCTestCase {
 	func testAHotstringIsWrittenAndTakenBack() throws {
 		let typist = try typist()
 		type("bjr★", typist)
-		XCTAssertEqual(field.before, "bonjour")
-		typist.back()
-		XCTAssertEqual(field.before, "bjr")
-		typist.back()
-		XCTAssertEqual(field.before, "bj", "the second one only erases")
+		XCTAssertEqual(field.before, "bonjour ")
+		for left in ["bonjour", "bjr", "bj"] {
+			typist.back()
+			XCTAssertEqual(field.before, left, "the space, then the hotstring, then one character")
+		}
 	}
 
 	func testAWordIsCorrectedThenKeptOnceTakenBack() throws {
@@ -186,5 +186,39 @@ final class TypistTests: XCTestCase {
 		let second = try typist(learned: words.learned)
 		type("ergop", second)
 		XCTAssertTrue(second.tips().contains { $0.label == "ergoptix" })
+	}
+
+	/// The star or Space ends the word with one the user types often, when they chose so; Backspace gives it back.
+	func testAKeyTakesTheFirstLearnedWord() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois zorblax") }
+		let learned = words.learned
+		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+			let typist = try self.typist(learned: learned)
+			typist.options.taker = taker
+			field.before = ""
+			type(text, typist)
+			return typist
+		}
+		_ = try written("zor★", .tap)
+		XCTAssertEqual(field.before, "zorr", "the star repeats the letter")
+		let typist = try written("Zor★", .star)
+		XCTAssertEqual(field.before, "Zorblax")
+		typist.back()
+		XCTAssertEqual(field.before, "Zor")
+		_ = try written("zor vert ", .space)
+		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
+		_ = try written("bjr★", .star)
+		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+	}
+
+	func testTheNextWordIsOfferedUnlessTurnedOff() throws {
+		let typist = try typist()
+		field.before = "je suis "
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word })
+		typist.options.offersNext = false
+		XCTAssertFalse(typist.tips().contains { $0.kind == .word })
+		field.before = "je sui"
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word }, "the end of a word is still offered")
 	}
 }

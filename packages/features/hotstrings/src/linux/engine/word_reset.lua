@@ -78,13 +78,14 @@ local REMINDER_PATH = KEY.HOTSTRINGS_REMINDER_MODE
 -- The boolean leaves of [hotstrings] this module owns, each a runtime field of
 -- the same name, and the full feature path of each.
 local SWITCHES = { LEAF.CLICK_RESETS_WORD, LEAF.ARROW_RESETS_WORD, LEAF.SHORTCUT_RESETS_WORD, LEAF.TAP_HOLD_RESETS_WORD,
-	LEAF.BACKSPACE_RESTORE_ENABLED }
+	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED }
 local SWITCH_PATH = {
 	[LEAF.CLICK_RESETS_WORD] = KEY.HOTSTRINGS_CLICK_RESETS_WORD,
 	[LEAF.ARROW_RESETS_WORD] = KEY.HOTSTRINGS_ARROW_RESETS_WORD,
 	[LEAF.SHORTCUT_RESETS_WORD] = KEY.HOTSTRINGS_SHORTCUT_RESETS_WORD,
 	[LEAF.TAP_HOLD_RESETS_WORD] = KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD,
 	[LEAF.BACKSPACE_RESTORE_ENABLED] = KEY.HOTSTRINGS_BACKSPACE_RESTORE_ENABLED,
+	[LEAF.MAGIC_KEY_SPACE_ENABLED] = KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED,
 }
 
 -- The caret keys arrow_resets_word governs, by the hook's control-key name.
@@ -162,7 +163,8 @@ end
 --- @param mark function|nil Cleanup ownership visitor.
 --- @return table settings `{ idle_seconds, cascade_max_arrows, click_resets_word,
 ---   arrow_resets_word, shortcut_resets_word, tap_hold_resets_word,
----   backspace_restore_enabled, backspace_restore_window_ms, reminder_mode }`.
+---   backspace_restore_enabled, backspace_restore_window_ms, magic_key_space_enabled,
+---   reminder_mode }`.
 local function resolve_settings(document, mark)
 	local section = ConfigOutdated.settings_table(document.hotstrings, { "hotstrings" }, Logger)
 	local idle = section and section.idle_reset_seconds
@@ -336,6 +338,11 @@ function M.tap_hold_resets_word()
 	return M.current().tap_hold_resets_word
 end
 
+--- @return boolean Whether a space follows a hotstring the magic key expanded.
+function M.magic_key_space_enabled()
+	return M.current()[LEAF.MAGIC_KEY_SPACE_ENABLED]
+end
+
 --- @return boolean Whether a Backspace right after an expansion undoes it.
 function M.backspace_restore_enabled()
 	return M.current()[LEAF.BACKSPACE_RESTORE_ENABLED]
@@ -485,6 +492,19 @@ end
 --- @return boolean committed
 function M.toggle_backspace_restore_enabled()
 	return M.set_backspace_restore_enabled(not M.backspace_restore_enabled())
+end
+
+--- Sets whether a space follows a hotstring the magic key expanded.
+--- @param enabled boolean
+--- @return boolean committed
+function M.set_magic_key_space_enabled(enabled)
+	return set_switch(LEAF.MAGIC_KEY_SPACE_ENABLED, enabled)
+end
+
+--- Flips the space after a hotstring the magic key expanded.
+--- @return boolean committed
+function M.toggle_magic_key_space_enabled()
+	return M.set_magic_key_space_enabled(not M.magic_key_space_enabled())
 end
 
 --- Sets what a text typed by hand although a hotstring produces it does.

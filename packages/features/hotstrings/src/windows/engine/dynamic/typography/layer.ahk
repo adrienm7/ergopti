@@ -190,6 +190,21 @@ TypographyLayer_Spec(Char) {
 	}
 }
 
+/**
+ * What typography makes of a character typed after a given text, for a caller that
+ * makes the edit itself (magic_key_space.ahk).
+ * @param {String} Char The character typed.
+ * @param {String} Before The text it follows.
+ * @returns {Object|String} Typography_Typed's {Kind, Erase, Insert, Undoable}, or "".
+ */
+TypographyLayer_EditOf(Char, Before) {
+	global _TypographyLayer, HSE_StartIsWordBoundary
+	Layer := _TypographyLayer
+	if !IsObject(Layer) || !IsObject(Layer.Engine) || A_IsSuspended || !_TypographyLayer_Admits(Layer)
+		return ""
+	return Typography_Typed(Layer.Engine, Char, Before, HSE_StartIsWordBoundary)
+}
+
 ; Whether the window and the field in front take typography.
 _TypographyLayer_Admits(Layer) {
 	global HSE_PersonalOnly
