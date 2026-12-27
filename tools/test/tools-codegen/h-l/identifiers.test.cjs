@@ -51,6 +51,7 @@ const SHARED_GROUPS = [
 const LUA_ONLY = [
 	'bytecode_package',
 	'linux_stage',
+	'linux_archive',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
