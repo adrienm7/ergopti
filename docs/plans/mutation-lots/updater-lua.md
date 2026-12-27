@@ -23,82 +23,40 @@ node tools/mutation/run.cjs tools/mutation/modules/updater-lua.mutation.json \
 `--shard=1/16` gives a first estimate. A new test only re-judges survivors; a
 changed source re-judges its whole file.
 
-## State
+## State on 27 December, morning (Paris)
 
-28 files measured, 9591 mutants, 708 survivors open.
-`updater-lua.survivors.tsv` lists every survivor of each file's last run
-(`survived` and `uncovered` are open, `equivalent-recorded` has its reason in
-the configuration).
+Branch in use: `mutation/updater-lua-end`. The configuration now runs the package tests of both
+lanes (it only named the drivers' folders). Every file of the two driver lanes has tests aimed at
+its survivors; the authors' own runs leave only mutants they judged unobservable, except
+`{ergoptia.macos}/updater/ui/changelog/init.lua` (1,216 mutants, being written). The `node` lane
+(`common/data/*.js`) is not started.
 
-Two files had tests added after their last full run, so their figures are lower
-bounds: `manager.lua` (the AppImage stage release tests) and `restarter.lua`
-(`test_restarter_rollback.lua`, refused watcher and relay, stuck rollback).
+Fixed, each with a test seen red first:
 
-| File                                                       | Mutants |    Score | Open | Measure                       |
-| ---------------------------------------------------------- | ------: | -------: | ---: | ----------------------------- |
-| `{updater.package}/src/common/engine/boot_ready_token.lua` |     142 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/channels.lua`         |     500 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_notice.lua`     |      77 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_result.lua`     |     193 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_session.lua`    |     358 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/install_budget.lua`   |      94 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/last_check.lua`       |      38 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/list_cache.lua`       |      55 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/minimum_system.lua`   |      96 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/rate_limit.lua`       |      37 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_assets.lua`   |     211 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_install.lua`  |     754 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_parser.lua`   |     236 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_sources.lua`  |     323 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/repository_url.lua`   |      89 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/schedule.lua`         |     347 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/transfer_budget.lua`  |     176 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/version_core.lua`     |     186 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/version_label.lua`    |      63 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/appimage_update.lua`   |     503 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/asset_signature.lua`   |     307 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/config_backup.lua`     |     260 |  98.08 % |    5 | last tool run                 |
-| `{updater.package}/src/linux/engine/manager.lua`           |    3092 |  84.48 % |  480 | tests added after, not re-run |
-| `{updater.package}/src/linux/engine/ownership_receipt.lua` |     448 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/restarter.lua`         |     580 |  80.34 % |  114 | tests added after, not re-run |
-| `{updater.package}/src/linux/engine/signature_gate.lua`    |     120 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/version.lua`           |      65 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/macos/engine/config_backup.lua`     |     241 |  54.77 % |  109 | last tool run                 |
+- Linux Flatpak: a restart retried after a refused dispatch obeyed the marker of the first and left
+  no daemon; each dispatch now names its own report and abandon marker.
+- Linux AppImage: cancel, channel change or cache clear while the swap was queued deleted the
+  staged file.
+- Linux: « Update now » while paused left a download window that blocked every later one.
+- A macOS test whose stand-in application lived three seconds failed on a loaded machine.
 
-## Files never measured
+For the maintainer, left as they are:
 
-- `{ergoptia.linux}/updater/ui/changelog/bridge.lua`
-- `{ergoptia.linux}/updater/ui/download_window/bridge.lua`
-- `{ergoptia.linux}/updater/ui/download_window/install_progress.lua`
-- `{ergoptia.linux}/updater/ui/menu_about.lua`
-- `{ergoptia.linux}/updater/ui/update_check.lua`
-- `{ergoptia.macos}/updater/ui/changelog/init.lua`
-- `{ergoptia.macos}/updater/ui/download_window/init.lua`
-- `{ergoptia.macos}/updater/ui/download_window/javascript.lua`
-- `{ergoptia.macos}/updater/ui/download_window/pending_queue.lua`
-- `{ergoptia.macos}/updater/ui/menu_about.lua`
-- `{ergoptia.macos}/updater/ui/update_check.lua`
-- `{updater.package}/src/common/data/schedule.js`
-- `{updater.package}/src/common/data/version.js`
-- `{updater.package}/src/common/engine/config_backup/binding.lua`
-- `{updater.package}/src/common/engine/config_backup/core.lua`
-- `{updater.package}/src/linux/engine/archive_output.lua`
-- `{updater.package}/src/linux/engine/archive_tar_feeder.lua`
-- `{updater.package}/src/linux/engine/archive_transfer.lua`
-- `{updater.package}/src/linux/engine/boot_ready.lua`
-- `{updater.package}/src/linux/engine/host_system.lua`
-- `{updater.package}/src/linux/engine/install_origin.lua`
-- `{updater.package}/src/linux/engine/installer.lua`
-- `{updater.package}/src/linux/engine/public_names.lua`
-- `{updater.package}/src/macos/adapters/host_system.lua`
-- `{updater.package}/src/macos/adapters/update_launcher.lua`
-- `{updater.package}/src/macos/engine/auto_check.lua`
-- `{updater.package}/src/macos/engine/boot_ready.lua`
-- `{updater.package}/src/macos/engine/channel.lua`
-- `{updater.package}/src/macos/engine/feed_handoff.lua`
-- `{updater.package}/src/macos/engine/init.lua`
-- `{updater.package}/src/macos/engine/release_installer.lua`
-- `{updater.package}/src/macos/engine/relocation_leftover.lua`
+- the update-check window gets no pause predicate, so it updates a paused script while the menu row
+  refuses;
+- `macos/engine/auto_check.lua` `read_response()` would raise on a nil HTTP answer; the transport
+  never passes one;
+- `ui/download_window/init.lua`: `format_size` has no caller; a reused window keeps the previous
+  model name, hidden in the mode that shows it;
+- `linux/engine/archive_transfer.lua`: an answer after its deadline is reported as a cancellation;
+- `common/engine/config_backup/core.lua`: a folder entry with no name raises a raw error.
+
+Left: review the equivalents claimed for the macOS files, `archive_output.lua` and the Linux
+`updater/ui` (the others are reviewed), list them all in the configuration, run it with
+`--check-equivalents`, run the quality ratchet on the whole tree, remove this page and its list.
+
+The tool is committed on `dev`; `nearest-killers.cjs` on the `coordination` branch makes a Lua run
+much faster (`node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs ...`).
 
 ## Decisions taken
 
