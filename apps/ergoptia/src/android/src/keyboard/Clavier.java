@@ -232,6 +232,7 @@ public class Clavier
 		changed = false;
 		fond.refresh(view.colors.back);
 		frame.setBackgroundColor(view.colors.back);
+		dressBar();
 		words.keys(view.neighbours());
 		auto();
 		tips();
@@ -256,18 +257,22 @@ public class Clavier
 	static final String SIGNS_BELOW = "signsBelow";
 	/** Whether Android told how high its band is: from then on it always tells. Its version 14 draws it and tells nothing. */
 	private boolean banded;
-	/** The line of the gestures and the band, as Android last told them. */
-	private int line, band;
+	/** The line of the gestures or the bar of buttons, below or beside the keys, and the band, as Android last told them. */
+	private int line, band, left, right;
 	/** The view of its two signs in our window, or null. */
 	private View drawn;
 
 	/** Leaves the keys above what Android draws, and takes its two signs into our bar, which makes the keyboard less high. */
 	@android.annotation.TargetApi(30)
 	private void around(android.view.WindowInsets w) {
-		line = w.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+		android.graphics.Insets bar = w.getInsets(android.view.WindowInsets.Type.navigationBars());
+		line = bar.bottom;
+		left = bar.left;
+		right = bar.right;
 		band = w.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
 		banded |= band > 0;
 		signs();
+		beside();
 		surroundings =
 			"Android " +
 			android.os.Build.VERSION.SDK_INT +
@@ -275,14 +280,49 @@ public class Clavier
 			line +
 			", bande " +
 			band +
+			", côtés " +
+			left +
+			" et " +
+			right +
 			", " +
 			names(getWindow().getWindow().getDecorView());
 	}
 
-	/** The room of what Android draws under the keys: the line of the gestures alone, once its two signs are hidden. */
+	/**
+	 * The room of what Android draws under the keys. Its two signs leave it the line of the gestures alone, and at once: the
+	 * keys used to move down when Android gave the band back, under the finger that typed the first word.
+	 */
 	private int room() {
-		if (banded) return Math.max(line, band);
-		return view.signs ? line : under(line);
+		if (view.signs) return line;
+		return banded ? Math.max(line, band) : under(line);
+	}
+
+	/** On its side, a phone with three buttons has them beside the keys. */
+	private void beside() {
+		if (stage != null) stage.beside(left, right);
+		dressBar();
+	}
+
+	/**
+	 * The bar of Android continues the keyboard, with signs that show on it. Beside the keys it has no color of its own:
+	 * Android would draw a strip as high as the screen, and give that height to the window. Nor has it under a floating
+	 * keyboard, around which the application is seen.
+	 */
+	private void dressBar() {
+		android.view.Window w = getWindow().getWindow();
+		boolean aside = left > 0 || right > 0 || (stage != null && stage.floats()),
+			dark = Palette.contrast(Palette.WHITE, view.colors.back) < Palette.contrast(Palette.BLACK, view.colors.back);
+		w.setNavigationBarColor(aside ? 0 : view.colors.back);
+		if (Build.VERSION.SDK_INT >= 29) w.setNavigationBarContrastEnforced(false);
+		if (Build.VERSION.SDK_INT >= 30) {
+			int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+			android.view.WindowInsetsController c = w.getInsetsController();
+			if (c != null) c.setSystemBarsAppearance(dark ? light : 0, light);
+			return;
+		}
+		int light = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+		View d = w.getDecorView();
+		d.setSystemUiVisibility(dark ? d.getSystemUiVisibility() | light : d.getSystemUiVisibility() & ~light);
 	}
 
 	/**
@@ -410,6 +450,7 @@ public class Clavier
 	@Override
 	public void setInputView(View v) {
 		super.setInputView((stage = new Stage(this, v, view, this)));
+		stage.beside(left, right);
 	}
 
 	@Override

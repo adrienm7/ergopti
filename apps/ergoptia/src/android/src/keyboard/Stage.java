@@ -94,6 +94,19 @@ final class Stage extends FrameLayout {
 		requestLayout();
 	}
 
+	/** What the bar of Android takes at the left and at the right, on a phone on its side. */
+	void beside(int left, int right) {
+		if (left == getPaddingLeft() && right == getPaddingRight()) return;
+		setPadding(left, 0, right, 0);
+		dressed = "";
+		refresh();
+	}
+
+	/** The width the keyboard may take. */
+	private int free(int width) {
+		return width - getPaddingLeft() - getPaddingRight();
+	}
+
 	void alone(boolean yes) {
 		if (yes == alone) return;
 		alone = yes;
@@ -104,13 +117,14 @@ final class Stage extends FrameLayout {
 		return alone ? Stand.FULL : stand.where();
 	}
 
-	private boolean floats() {
-		return !alone && stand.floats();
+	/** Whether it floats; not known before its first measure, which tells the screen. */
+	boolean floats() {
+		return !alone && stand != null && stand.floats();
 	}
 
 	/** The place on this screen. */
 	Stand stand() {
-		return stand(getWidth());
+		return stand(free(getWidth()));
 	}
 
 	/** The place on a screen this wide. */
@@ -139,7 +153,8 @@ final class Stage extends FrameLayout {
 			full = where().equals(Stand.FULL);
 		grip.setVisibility(floats ? VISIBLE : GONE);
 		beside.setVisibility(floats || full ? GONE : VISIBLE);
-		setBackgroundColor(floats || full ? 0 : colors.back);
+		boolean bare = full && getPaddingLeft() + getPaddingRight() == 0;
+		setBackgroundColor(floats || bare ? 0 : colors.back);
 		panel.setClipToOutline(floats);
 		panel.setElevation(floats ? RAISED * dp : 0);
 		panel.setBackgroundColor(floats ? colors.back : 0);
@@ -153,6 +168,7 @@ final class Stage extends FrameLayout {
 			if (window != null) window
 				.getWindow()
 				.setBackgroundDrawable(new ColorDrawable(floats ? 0 : getContext().getColor(R.color.page)));
+			if (window != null && floats) window.getWindow().setNavigationBarColor(0);
 		}
 	}
 
@@ -231,7 +247,7 @@ final class Stage extends FrameLayout {
 	// ----- A floating keyboard under the finger -----
 
 	private float roomX() {
-		return Math.max(0, getWidth() - panel.getWidth());
+		return Math.max(0, free(getWidth()) - panel.getWidth());
 	}
 
 	private float roomY() {
@@ -259,7 +275,7 @@ final class Stage extends FrameLayout {
 				case MotionEvent.ACTION_DOWN:
 					x = e.getRawX();
 					y = e.getRawY();
-					left = panel.getLeft();
+					left = panel.getLeft() - getPaddingLeft();
 					top = panel.getTop();
 					fromWide = wide;
 					fromTall = tall;
@@ -288,7 +304,7 @@ final class Stage extends FrameLayout {
 	}
 
 	private void size(float width, float keys) {
-		wide = Math.round(Math.max(Stand.LEAST, Math.min(Math.min(Stand.MOST, getWidth() / dp), width)));
+		wide = Math.round(Math.max(Stand.LEAST, Math.min(Math.min(Stand.MOST, free(getWidth()) / dp), width)));
 		tall = Math.round(Math.max(Stand.KEYS_LEAST, Math.min(Stand.KEYS_MOST, keys)));
 	}
 
@@ -346,7 +362,8 @@ final class Stage extends FrameLayout {
 
 	@Override
 	protected void onMeasure(int ws, int hs) {
-		int w = MeasureSpec.getSize(ws);
+		int screen = MeasureSpec.getSize(ws),
+			w = free(screen);
 		Stand s = stand(w);
 		boolean floats = floats();
 		keys.stand(where(), floats ? tall / 100f : 1);
@@ -359,19 +376,20 @@ final class Stage extends FrameLayout {
 				MeasureSpec.makeMeasureSpec(px(Stand.BESIDE), MeasureSpec.EXACTLY),
 				MeasureSpec.makeMeasureSpec(panel.getMeasuredHeight(), MeasureSpec.EXACTLY)
 			);
-			setMeasuredDimension(w, panel.getMeasuredHeight());
+			setMeasuredDimension(screen, panel.getMeasuredHeight());
 			return;
 		}
 		// The window covers the screen, so that the keyboard can go anywhere; only its own area takes the touches.
-		int screen = getResources().getDisplayMetrics().heightPixels,
-			h = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? screen : MeasureSpec.getSize(hs);
+		int tallest = getResources().getDisplayMetrics().heightPixels,
+			h = MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED ? tallest : MeasureSpec.getSize(hs);
 		measureChild(panel, ws, MeasureSpec.makeMeasureSpec(h, MeasureSpec.AT_MOST));
-		setMeasuredDimension(w, h);
+		setMeasuredDimension(screen, h);
 	}
 
 	@Override
 	protected void onLayout(boolean changed, int l, int t, int r, int b) {
-		int w = r - l,
+		int w = free(r - l),
+			from = getPaddingLeft(),
 			h = b - t,
 			pw = panel.getMeasuredWidth(),
 			ph = panel.getMeasuredHeight();
@@ -386,16 +404,16 @@ final class Stage extends FrameLayout {
 			x = Math.max(0, x);
 			y = Math.max(0, y);
 		}
-		panel.layout(x, y, x + pw, y + ph);
+		panel.layout(from + x, y, from + x + pw, y + ph);
 		if (beside.getVisibility() == GONE) return;
 		// The buttons stay next to the keys, where the thumb is, however wide the screen.
-		int from = where.equals(Stand.LEFT) ? pw : x - px(Stand.BESIDE);
-		beside.layout(from, 0, from + px(Stand.BESIDE), h);
+		int at = from + (where.equals(Stand.LEFT) ? pw : x - px(Stand.BESIDE));
+		beside.layout(at, 0, at + px(Stand.BESIDE), h);
 	}
 
 	/** Around a floating keyboard, the application keeps its whole height and takes the touches. */
 	void insets(InputMethodService.Insets o) {
-		if (stand == null || !floats()) return;
+		if (!floats()) return;
 		int[] at = new int[2];
 		getLocationInWindow(at);
 		o.contentTopInsets = o.visibleTopInsets = at[1] + getHeight();

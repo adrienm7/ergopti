@@ -31,12 +31,99 @@ public class SignsTest extends Bench {
 	}
 
 	private void tells() {
+		tells(Insets.of(0, 0, 0, LINE), 0);
+	}
+
+	private void tells(Insets bar, int band) {
 		fr.dispatchApplyWindowInsets(
 			new WindowInsets.Builder()
-				.setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, LINE))
-				.setInsets(WindowInsets.Type.captionBar(), Insets.NONE)
+				.setInsets(WindowInsets.Type.navigationBars(), bar)
+				.setInsets(WindowInsets.Type.captionBar(), Insets.of(0, 0, 0, band))
 				.build()
 		);
+	}
+
+	/** Android 15 tells of its band, then gives it back: the keys that moved down meanwhile took the letters of another row. */
+	@Test
+	public void theKeysHaveTheirPlaceFromTheFirstMeasure() {
+		start(1080);
+		adds();
+		tells(Insets.of(0, 0, 0, LINE), 2 * LINE);
+		int first = fr.getPaddingBottom();
+		tells(Insets.of(0, 0, 0, LINE), 0);
+		Assert.assertEquals(LINE, first);
+		Assert.assertEquals(first, fr.getPaddingBottom());
+	}
+
+	private Stage stage() throws Exception {
+		Stage s = new Stage(k, fr, v, k);
+		java.lang.reflect.Field f = Clavier.class.getDeclaredField("stage");
+		f.setAccessible(true);
+		f.set(k, s);
+		return s;
+	}
+
+	private void place(Stage s) {
+		s.measure(
+			View.MeasureSpec.makeMeasureSpec(WIDE, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.AT_MOST)
+		);
+		s.layout(0, 0, s.getMeasuredWidth(), s.getMeasuredHeight());
+	}
+
+	private static final int WIDE = 900,
+		BUTTONS = 48;
+
+	/** Where the keys begin and end in the window, in pixels. */
+	private int[] keys(Stage s) {
+		int x = 0;
+		for (View w = v; w != s; w = (View) w.getParent()) x += w.getLeft();
+		return new int[] { x, x + v.getWidth() };
+	}
+
+	@Test
+	public void theButtonsBesideTheKeysCoverNone() throws Exception {
+		start(WIDE);
+		Stage s = stage();
+		for (String where : Stand.PLACES) {
+			Store.prefs(k)
+				.edit()
+				.putString(Stand.WHERE + Stand.NARROW, where)
+				.putString(Stand.WHERE + Stand.WIDE, where)
+				.commit();
+			s.refresh();
+			for (Insets bar : new Insets[] { Insets.of(0, 0, BUTTONS, 0), Insets.of(BUTTONS, 0, 0, 0) }) {
+				tells(bar, 0);
+				place(s);
+				int[] at = keys(s);
+				Assert.assertTrue(where + bar + at[0], at[0] >= bar.left);
+				Assert.assertTrue(where + bar + at[1], at[1] <= WIDE - bar.right);
+				if (where.equals(Stand.FULL)) Assert.assertEquals(WIDE - BUTTONS, at[1] - at[0]);
+				if (!where.equals(Stand.FLOAT)) Assert.assertEquals(where, v.getHeight(), s.getHeight());
+			}
+		}
+	}
+
+	private int appearance() {
+		return (
+			k.getWindow().getWindow().getInsetsController().getSystemBarsAppearance() &
+			android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+		);
+	}
+
+	/** The bar of Android has the color of the keyboard, and signs that show on it; none beside the keys. */
+	@Test
+	public void theBarOfAndroidContinuesTheKeyboard() {
+		start(1080);
+		for (String theme : new String[] { "light", "dark", "petrol" }) {
+			Store.prefs(k).edit().putString("theme", theme).commit();
+			k.onStartInputView(k.i, false);
+			tells();
+			Assert.assertEquals(theme, v.colors.back, k.getWindow().getWindow().getNavigationBarColor());
+			Assert.assertEquals(theme, theme.equals("light"), appearance() != 0);
+		}
+		tells(Insets.of(0, 0, BUTTONS, 0), 0);
+		Assert.assertEquals(0, k.getWindow().getWindow().getNavigationBarColor());
 	}
 
 	private boolean draws() {
