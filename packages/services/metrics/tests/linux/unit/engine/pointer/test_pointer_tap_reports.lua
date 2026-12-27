@@ -72,6 +72,10 @@ helpers.describe("tap-to-click: what is logged", function()
 			world.tick(15000)
 			helpers.assert_contains(World.said(lines, "warn"), "unknown: no schema")
 			world.tick(20000)
+			world.setting = { known = true, enabled = false, map = "lrm", source = "kde" }
+			world.tick(25000)
+			world.tick(30000)
+			helpers.assert_eq(select(2, World.said(lines, "info"):gsub("off, lrm", "")), 1, "off is told once")
 			helpers.assert_eq(select(2, World.said(lines, "warn"):gsub("no schema", "")), 1)
 			World.assert_tag(lines, "keystats.pointer_metrics")
 		end)
@@ -103,6 +107,18 @@ helpers.describe("tap-to-click: what is logged", function()
 		end)
 	end)
 
+	helpers.it("tap-log: a tap alone moves nothing", function()
+		with_pad(function(tracker, _)
+			local tapped
+			TapTrace.replay(function(...)
+				local delta = tracker.observe(...)
+				if delta and delta.clicks > 0 then tapped = delta end
+				return delta
+			end, (split()), PAD)
+			helpers.assert_eq({ tapped.clicks, tapped.scrolls, tapped.distance }, { 1, 0, 0 })
+		end)
+	end)
+
 	helpers.it("tap-log: a setting answer that does not say whether it is known is refused", function()
 		with_pad(function(_, world)
 			for _, answer in ipairs({ { enabled = true }, "on" }) do
@@ -126,6 +142,14 @@ helpers.describe("tap-to-click: when the setting is read again", function()
 			helpers.assert_eq(world.tick(105000), true)
 			helpers.assert_eq(world.tick(160000), true, "a minute after the last contact is still in use")
 			helpers.assert_eq(world.tick(170000), false)
+		end)
+	end)
+
+	helpers.it("tap-due: a pad left alone for more than a minute costs nothing", function()
+		with_pad(function(_, world)
+			world.now = 100000
+			world.tap()
+			helpers.assert_eq(world.tick(160001), false)
 		end)
 	end)
 
