@@ -61,17 +61,16 @@ page for the keyboard yet: [network connections](../network-connections.md) hold
 Read in the code: a search sends its words, the user's own key for the site, the language
 and the country. Before that, the page proposes the last words written, four at most, and sends
 them only when the user starts the search. Imgflip receives no word: its list is searched on the phone.
-Word files come from our GitHub releases; nothing typed is sent for them.
 There is no advertising and no statistics.
 
 ## Permissions
 
-| Permission                                             | Why                                                                          | When it is asked                  |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------- |
-| `INTERNET`, `ACCESS_NETWORK_STATE`                     | Words of the chosen languages, GIF search; wait for Wi-Fi when data is saved | Never: Android grants them        |
-| `RECORD_AUDIO`                                         | Dictation                                                                    | When the user turns dictation on  |
-| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                    | When the user turns the option on |
-| `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                     | When the user turns the option on |
+| Permission                                             | Why                       | When it is asked                  |
+| ------------------------------------------------------ | ------------------------- | --------------------------------- |
+| `INTERNET`                                             | GIF search                | Never: Android grants it          |
+| `RECORD_AUDIO`                                         | Dictation                 | When the user turns dictation on  |
+| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot | When the user turns the option on |
+| `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones  | When the user turns the option on |
 
 ## The store page
 

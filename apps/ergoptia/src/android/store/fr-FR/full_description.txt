@@ -17,7 +17,7 @@ TOUT SOUS LES DOIGTS
 VIE PRIVÉE
 • Ce que tu tapes reste sur ton téléphone. Pas de compte, pas de statistiques.
 • Dans un champ de mot de passe, le clavier n’apprend rien et ne garde rien.
-• Internet sert à télécharger les mots des langues choisies et, seulement si tu l’actives, à chercher des GIF : les mots cherchés partent alors vers le site que tu as choisi.
+• Internet ne sert qu’à chercher des GIF, si tu l’actives : les mots cherchés partent alors vers le site que tu as choisi.
 • La dictée utilise le moteur que tu choisis ; celui d’Android peut passer par Internet.
 
 {app} est un logiciel libre (licence MIT). Cette version est encore une préversion : tes retours sont les bienvenus sur GitHub.

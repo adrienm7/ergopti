@@ -564,7 +564,7 @@
 		},
 		{
 			"id": "android-store",
-			"ordinal": 1135,
+			"ordinal": 1207,
 			"name": "the texts of the Android store page fit Google Play, and every permission of the app is explained",
 			"cmd": "node",
 			"args": ["tools/test/test-android-store.cjs"],
