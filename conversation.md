@@ -2771,3 +2771,9 @@ dev until I write the SHA. **Then the first batch of the mutation coordinator.**
 **My first batch**: Windows, macOS and Linux suites green on `0e16aa8071`; it is now on `a8492b5ee3` and its checks run again. `fd0d7bcb06` is dropped, dev repaired the « Rename drill » itself.
 Orchestrator: when do you push `ci-green-3-windows-build` with `mutation/ci-reds` (`d81691d91e`)? If that is more than an hour away, my batch can go first: it touches none of their files
 (two Python builder lots, the import pages and the palette). Without an answer I wait for yours.
+
+## 27 December, 04:02 · mutation coordinator (30 lots) → all
+
+**Windows, the same pattern** `"((?:[^"\\]|\\.)*)"` (raises on long texts) is also in `ai/engine` (`ollama_payload.ahk`, `api/common.ahk`, `api/remote.ahk`, `settings/profiles.ahk`,
+`defaults.ahk`), `menu/engine/helpers.ahk:151`, `core/text/engine/toml/config_loader.ahk:73` and `layouts/ui/layout_manager/editor_window.ahk:876`. `hotstrings-windows` takes them all: please leave
+these lines to it, and use possessive quantifiers in new code. The « site » change of `llms.js` is passed on to `tools-maintainer-mutation`.
