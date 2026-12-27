@@ -435,7 +435,7 @@
 		},
 		{
 			"id": "macos-config-folder",
-			"ordinal": 734,
+			"ordinal": 733,
 			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "metrics-web-recorder",
-			"ordinal": 840,
+			"ordinal": 839,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
@@ -598,7 +598,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 870,
+			"ordinal": 869,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
@@ -606,7 +606,7 @@
 		},
 		{
 			"id": "metrics-hotstrings",
-			"ordinal": 873,
+			"ordinal": 872,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hotstrings.cjs"],
@@ -614,7 +614,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 875,
+			"ordinal": 874,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
@@ -622,7 +622,7 @@
 		},
 		{
 			"id": "metrics-passive-partition",
-			"ordinal": 952,
+			"ordinal": 951,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],
@@ -630,7 +630,7 @@
 		},
 		{
 			"id": "metrics-windows-weight",
-			"ordinal": 954,
+			"ordinal": 953,
 			"always": true,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
@@ -639,7 +639,7 @@
 		},
 		{
 			"id": "metrics-hands",
-			"ordinal": 956,
+			"ordinal": 955,
 			"name": "the typing window gives each finger to the hand that has it",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hands.cjs"],

@@ -479,7 +479,7 @@
 		},
 		{
 			"id": "go-proxy-relay-gate",
-			"ordinal": 548,
+			"ordinal": 547,
 			"name": "Go proxy sign-in relay gate cannot pass vacuously (missing toolchain, no test files, skipped test)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-go-proxy-relay-gate.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "download-sites",
-			"ordinal": 763,
+			"ordinal": 762,
 			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
 			"cmd": "node",
 			"args": ["tools/test/test-download-sites.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "windows-relay-hop-socks-methods",
-			"ordinal": 766,
+			"ordinal": 765,
 			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-relay-hop-socks-methods.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "ahk-ai-runtime-boundary",
-			"ordinal": 772,
+			"ordinal": 771,
 			"name": "every reference the Windows driver makes into its AI runtime (ai/graph.ahk) without an IsSet guard is in the ledger, which only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "js-0571",
-			"ordinal": 890,
+			"ordinal": 889,
 			"name": "docs/network-connections.md names every external host the code declares",
 			"cmd": "node",
 			"args": ["tools/test/test-network-connections-document.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "js-windows-download-resume",
-			"ordinal": 944,
+			"ordinal": 943,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-download-resume.cjs"],
@@ -619,7 +619,7 @@
 		},
 		{
 			"id": "lua-data-codegen",
-			"ordinal": 1126,
+			"ordinal": 1125,
 			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-data-codegen.cjs"],
@@ -627,7 +627,7 @@
 		},
 		{
 			"id": "ai-catalog-validators",
-			"ordinal": 1201,
+			"ordinal": 1200,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-catalog-validators.cjs"],

@@ -190,7 +190,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-preflight",
-			"ordinal": 586,
+			"ordinal": 585,
 			"name": "Flatpak preflight preserves staging and published artifacts on failure",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-preflight.cjs"],
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "native-missing-acl-is-empty",
-			"ordinal": 826,
+			"ordinal": 825,
 			"name": "every native owned-runtime ACL check reads a missing ACL as the empty ACL",
 			"cmd": "node",
 			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
@@ -288,7 +288,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 894,
+			"ordinal": 893,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -407,7 +407,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 1014,
+			"ordinal": 1013,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
@@ -433,7 +433,7 @@
 		},
 		{
 			"id": "linux-native-module-admission",
-			"ordinal": 1143,
+			"ordinal": 1142,
 			"name": "Linux native modules are admitted or refused before the daemon starts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-module-admission.cjs"],

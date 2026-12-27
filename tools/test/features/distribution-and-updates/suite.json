@@ -628,7 +628,7 @@
 		},
 		{
 			"id": "js-managed-pyobjc",
-			"ordinal": 558,
+			"ordinal": 557,
 			"name": "the App Cloner's PyObjC wheels are pinned, verified, installed offline into the managed Python and imported",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-managed-pyobjc.cjs"],
@@ -653,7 +653,7 @@
 		},
 		{
 			"id": "js-macos-owned-runtime-code-hash-rule",
-			"ordinal": 591,
+			"ordinal": 590,
 			"name": "macOS owned runtime install and report paths admit the helper's code hashes through one rule",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-owned-runtime-code-hash-rule.cjs"],
@@ -661,7 +661,7 @@
 		},
 		{
 			"id": "js-macos-build-scripts-bash32",
-			"ordinal": 598,
+			"ordinal": 597,
 			"name": "the macOS app build and the scripts it starts use only Bash 3.2 cd options",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-build-scripts-bash32.cjs"],
@@ -669,7 +669,7 @@
 		},
 		{
 			"id": "js-field-report-redact",
-			"ordinal": 600,
+			"ordinal": 599,
 			"name": "a field report names neither the user nor the machine: every collector redacts its folder before the commit and the pre-commit hook refuses an added line naming this machine",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-report-redact.cjs"],
@@ -686,7 +686,7 @@
 		},
 		{
 			"id": "js-field-todo-summary",
-			"ordinal": 606,
+			"ordinal": 605,
 			"name": "one macOS field report gives every TODO « To confirm on the Mac » point its verdict, and says why a point cannot be tested",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-todo-summary.cjs"],
@@ -704,7 +704,7 @@
 		},
 		{
 			"id": "update-asset-signature",
-			"ordinal": 684,
+			"ordinal": 683,
 			"name": "update asset signatures sign and verify the canonical record, refuse enforcement without a key and reach both release lanes with the signing secret",
 			"cmd": "node",
 			"args": ["tools/test/test-update-asset-signature.cjs"],
@@ -712,7 +712,7 @@
 		},
 		{
 			"id": "linux-appimage-container-path",
-			"ordinal": 692,
+			"ordinal": 691,
 			"name": "the oldest-LTS AppImage container fronts the runner's node executable alone on its PATH, so no runner program is staged",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-appimage-container-path.cjs"],
@@ -728,7 +728,7 @@
 		},
 		{
 			"id": "macos-app-icon-shape",
-			"ordinal": 716,
+			"ordinal": 715,
 			"name": "macOS app icon is built from the shaped master so macOS 26 shows it in its own rounded shape",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-app-icon-shape.cjs"],
@@ -744,7 +744,7 @@
 		},
 		{
 			"id": "shipped-av-surface",
-			"ordinal": 751,
+			"ordinal": 750,
 			"name": "no file the Windows, macOS or Linux packages ship carries an encoded executable, a dropper or loader pattern, or a temp-staged script outside its reasoned allow-list",
 			"cmd": "node",
 			"args": ["tools/test/test-shipped-av-surface.cjs"],
@@ -794,7 +794,7 @@
 		},
 		{
 			"id": "site-layout-library",
-			"ordinal": 901,
+			"ordinal": 900,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
 			"args": ["tools/test/test-site-layout-library.cjs"],
@@ -810,7 +810,7 @@
 		},
 		{
 			"id": "minimum-system",
-			"ordinal": 935,
+			"ordinal": 934,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
 			"args": ["tools/test/test-minimum-system.cjs"],
@@ -834,7 +834,7 @@
 		},
 		{
 			"id": "js-prior-release-retry",
-			"ordinal": 1132,
+			"ordinal": 1131,
 			"name": "the upgrade check starts the prior release again for its own log refusal only, from a new profile",
 			"cmd": "node",
 			"args": ["tools/test/test-prior-release-retry.cjs"],

@@ -278,7 +278,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-module-cache",
-			"ordinal": 611,
+			"ordinal": 610,
 			"name": "the Linux Build job caches the flatpak-builder state directory the Flatpak packager uses",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-module-cache.cjs"],
@@ -295,7 +295,7 @@
 		},
 		{
 			"id": "js-0519",
-			"ordinal": 658,
+			"ordinal": 657,
 			"name": "a managed phase worker keeps its published closure status under a late owner TERM",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-managed-phase-late-term.cjs"],
@@ -303,7 +303,7 @@
 		},
 		{
 			"id": "macos-tis-cache-probe",
-			"ordinal": 676,
+			"ordinal": 675,
 			"name": "the macOS TIS current-source cache probe stays a manual workflow on the hosted images of the refusals, runs every run-loop mode the probe accepts in its own process, uploads its evidence on failure and is run by no other workflow",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-tis-cache-probe.cjs"],
@@ -426,7 +426,7 @@
 		{
 			"id": "checkout-climbs",
 			"always": true,
-			"ordinal": 941,
+			"ordinal": 940,
 			"name": "every climb from an application script to the checkout counts the right number of folders",
 			"cmd": "node",
 			"args": ["tools/test/test-checkout-climbs.cjs"],
@@ -451,7 +451,7 @@
 		{
 			"id": "check-scans",
 			"always": true,
-			"ordinal": 969,
+			"ordinal": 968,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
