@@ -47,6 +47,7 @@ return {
 	"tests.unit.metrics.engine.privacy.transfer.test_ports",
 	"tests.unit.metrics.engine.privacy.vault.test_cipher_ports",
 	"tests.unit.metrics.engine.privacy.vault.test_migration_rows",
+	"tests.unit.metrics.engine.privacy.vault.test_overlapping_provisions",
 	"tests.unit.metrics.engine.privacy.vault.test_pass_bookkeeping",
 	"tests.unit.metrics.engine.privacy.vault.test_vault_device_key",
 	"tests.unit.metrics.engine.privacy.vault.test_vault_files",
