@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local Letters = require("dictionary.engine.words.letters")
+local Letters = require("dictionary.engine.words.data.letters")
 local Distant = require("dictionary.engine.words.distant")
 local Contest = require("dictionary.engine.words.contest")
 local U = require("dictionary.engine.words.util")

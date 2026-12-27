@@ -10,7 +10,7 @@
 --- Java's LinkedHashSet does.
 --- ==============================================================================
 
-local Rules = require("dictionary.engine.words.rules")
+local Rules = require("dictionary.engine.words.data.rules")
 
 local M = {}
 local Homophones = {}

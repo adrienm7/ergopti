@@ -11,7 +11,7 @@
 
 local Text = require("dictionary.engine.words.text")
 local Context = require("dictionary.engine.words.context")
-local Vocabulary = require("dictionary.engine.words.vocabulary")
+local Vocabulary = require("dictionary.engine.words.data.vocabulary")
 local U = require("dictionary.engine.words.util")
 
 local M = {}

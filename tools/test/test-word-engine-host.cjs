@@ -1,0 +1,79 @@
+// tools/test/test-word-engine-host.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Windows Word Engine Host Replay
+ * DESCRIPTION:
+ * Holds what a driver asks the words service (host.lua) to its record
+ * (word_host_vectors.json), on Lua 5.4 and LuaJIT as macOS and Linux run it,
+ * and holds a built words host (words_host.c, beside the export host of the
+ * layout editor: the shipped executable on Windows, its gcc build elsewhere)
+ * to the same requests and to the shared cases of the word engines
+ * (context.cases.json): every recorded case goes through the host's replay
+ * request, in its sandbox, and the first answer that differs fails.
+ * test-word-context.cjs asks the same host every drawn question too when
+ * WORDS_HOST names it and Java is there to answer them.
+ *
+ * USAGE: npm run test:word-engine-host [-- --host <executable>]
+ * Without --host, the one the Windows build just made, else the committed one, which
+ * only Windows runs; until the Windows build has made one, the interpreters answer alone.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repoPaths = require('../lib/repo-paths.cjs');
+const { replayLines } = require('./lib/word-cases.cjs');
+const { askHost, checkHostVectors } = require('./lib/word-replay-lua.cjs');
+
+const PACKAGE = repoPaths.abs('dictionary.package');
+const CATALOG = path.join(PACKAGE, 'catalog');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
+/** The host the Windows build just made, else the one committed. */
+const BUILT = [
+	path.join(WINDOWS, 'build', 'native', 'lua_export', 'words_host.exe'),
+	path.join(WINDOWS, 'vendor', 'words_host.exe')
+];
+const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
+
+/** Replays the recorded cases through the host and compares each answer with its record. */
+async function main() {
+	const at = process.argv.indexOf('--host');
+	if (at > 0) assert.ok(process.argv[at + 1], 'usage: --host <executable>');
+	const host =
+		at > 0 ? path.resolve(process.argv[at + 1]) : BUILT.find((file) => fs.existsSync(file));
+	const built = Boolean(host) && fs.existsSync(host);
+	assert.ok(built || at < 0, `word engine host: ${host} does not exist`);
+	const asked = await checkHostVectors(built ? host : null);
+	console.log(
+		`word engine host: the requests of a driver answered as recorded by ${asked.join(', ')}.`
+	);
+	if (!built) {
+		console.log(
+			'word engine host: not committed yet; the Windows build qualifies it before it is.'
+		);
+		return;
+	}
+	const vectors = JSON.parse(read(PACKAGE, 'tests', 'android', 'unit', 'context.cases.json'));
+	const sources = JSON.parse(read(CATALOG, 'languages', 'context_sources.json')).languages;
+	const names = sources.map((s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`);
+	const lines = replayLines(vectors);
+	const answers = await askHost(host, lines, names);
+	let compared = 0;
+	lines.forEach(({ where, expected }, i) => {
+		if (expected === undefined) return;
+		assert.equal(answers[i], expected, `word engine host: ${where}`);
+		compared++;
+	});
+	assert.ok(compared > 80, 'cases compared');
+	console.log(`word engine host: ${compared} recorded cases answered as recorded.`);
+}
+
+main().catch((error) => {
+	console.error(error.message);
+	process.exitCode = 1;
+});

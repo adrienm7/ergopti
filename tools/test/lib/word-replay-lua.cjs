@@ -6,8 +6,9 @@
  * DESCRIPTION:
  * Asks the Lua word engine of macOS (Lua 5.4) and Linux (LuaJIT) the lines
  * test-word-context.cjs asks the Java engine, and fails on the first answer
- * that differs from Java's, recorded or not. CI has both interpreters;
- * elsewhere a missing one is said and skipped.
+ * that differs from Java's, recorded or not, and so does the Windows word
+ * engine host when WORDS_HOST names a build of it. CI has both
+ * interpreters; elsewhere a missing one is said and skipped.
  * ==============================================================================
  */
 
@@ -15,11 +16,14 @@
 
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
+const SHARED = repoPaths.abs('ergoptia.shared');
+const CATALOG = path.join(PACKAGE, 'catalog');
 
 /** The Lua engine of macOS (Lua 5.4) and Linux (LuaJIT), with the names their interpreters go by. */
 const LUA_ENGINES = [
@@ -77,8 +81,10 @@ function startWith(command, args, input) {
  */
 async function replayLua(lines, args, answers) {
 	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
-	await Promise.all(
-		LUA_ENGINES.map(async (engine) => {
+	const host = process.env.WORDS_HOST;
+	await Promise.all([
+		host && replayHost(host, lines, args.slice(1), answers),
+		...LUA_ENGINES.map(async (engine) => {
 			const command = luaCommand(engine);
 			if (!command) {
 				assert.ok(
@@ -91,16 +97,76 @@ async function replayLua(lines, args, answers) {
 				return;
 			}
 			const lua = (
-				await startWith(
-					command,
-					[LUA_REPLAY, ...LUA_FOLDERS, repoPaths.abs('ergoptia.shared'), ...args],
-					input
-				)
+				await startWith(command, [LUA_REPLAY, 'cases', ...LUA_FOLDERS, SHARED, ...args], input)
 			).split('\n');
 			lines.forEach(({ where }, i) => assert.equal(lua[i], answers[i], `${engine.name}: ${where}`));
 			console.log(`word context: Java and ${engine.name} answer ${lines.length} lines alike.`);
 		})
+	]);
+}
+
+/**
+ * Asks lines of ReplayContextCases to a built word engine host, in its sandbox: the shared modules mounted for the
+ * drivers, the catalog as its data.
+ * @param {string} host The host's executable.
+ * @param {{line: string}[]} lines The lines.
+ * @param {string[]} names The languages, « fr=french ».
+ * @returns {Promise<string[]>} One answer for each line.
+ */
+async function askHost(host, lines, names) {
+	const input = [
+		`replay-open\t${names.join(',')}`,
+		...lines.map(({ line }) => `replay\t${line}`)
+	].join('\n');
+	const [opened, ...answers] = (await startWith(host, [SHARED, CATALOG], `${input}\n`)).split('\n');
+	assert.equal(opened, 'ok', `word engine host: ${opened}`);
+	return answers;
+}
+
+/**
+ * Asks the requests of word_host_vectors.json to the Lua of each interpreter here, and to a built host when one is
+ * given, and compares every answer with its record.
+ * @param {string|null} host The host's executable, or null.
+ * @returns {Promise<string[]>} Who answered.
+ */
+async function checkHostVectors(host) {
+	const vectors = JSON.parse(
+		fs.readFileSync(path.join(PACKAGE, 'tests', 'common', 'unit', 'word_host_vectors.json'), 'utf8')
 	);
+	const input = `${vectors.steps.map(({ ask }) => ask).join('\n')}\n`;
+	const askers = LUA_ENGINES.map((engine) => ({ name: engine.name, command: luaCommand(engine) }))
+		.filter(({ command }) => command)
+		.map(({ name, command }) => ({
+			name,
+			run: () => startWith(command, [LUA_REPLAY, 'host', ...LUA_FOLDERS, SHARED, CATALOG], input)
+		}));
+	if (host)
+		askers.push({
+			name: 'the word engine host',
+			run: () => startWith(host, [SHARED, CATALOG], input)
+		});
+	// Windows runs the host, macOS and Linux the interpreters: CI has them where its drivers do.
+	const interpreters = askers.length;
+	assert.ok(
+		interpreters === LUA_ENGINES.length || !process.env.CI || process.platform === 'win32',
+		'word engine host: CI needs Lua 5.4 and LuaJIT'
+	);
+	for (const { name, run } of askers) {
+		const answers = (await run()).split('\n');
+		vectors.steps.forEach(({ ask, answer }, i) =>
+			assert.equal(answers[i], answer, `${name}: « ${ask.split('\t')[0]} », step ${i + 1}`)
+		);
+	}
+	return askers.map(({ name }) => name);
+}
+
+/** Holds the word engine host to Java on every line, recorded or not. */
+async function replayHost(host, lines, names, answers) {
+	const answered = await askHost(host, lines, names);
+	lines.forEach(({ where }, i) =>
+		assert.equal(answered[i], answers[i], `word engine host: ${where}`)
+	);
+	console.log(`word context: Java and the word engine host answer ${lines.length} lines alike.`);
 }
 
 /**
@@ -130,4 +196,4 @@ function regressionLines() {
 	);
 }
 
-module.exports = { regressionLines, replayLua };
+module.exports = { askHost, checkHostVectors, regressionLines, replayLua };

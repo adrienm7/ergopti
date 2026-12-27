@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/keys.lua
+--- _shared/dictionary/engine/words/data/keys.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Keys Nearby (Shared)
@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local Letters = require("dictionary.engine.words.letters")
+local Letters = require("dictionary.engine.words.data.letters")
 
 local M = {}
 local Keys = {}

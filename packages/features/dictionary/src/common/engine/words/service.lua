@@ -1,0 +1,172 @@
+--- _shared/dictionary/engine/words/service.lua
+
+--- ==============================================================================
+--- MODULE: Words In Context, What A Computer Asks (Shared)
+--- DESCRIPTION:
+--- The one entry the computers' drivers call: macOS and Linux in their own
+--- Lua, Windows through its word engine host. It holds the languages loaded,
+--- the words the user's typing taught and the keys of the layout in use, and
+--- answers in the terms of a text before the cursor:
+--- 1. at an end of word, what replaces the word just typed (a sign typed for a
+---    letter, a word a mistake away, two words that a space cut in two), and
+---    how many characters it erases;
+--- 2. while a word is typed or after a space, the words to offer;
+--- 3. what a finished word teaches, and that the user took a correction back.
+--- A language loads in slices: the caller gives the function that lets typing
+--- go on between two of them (a coroutine's yield), so typing never waits.
+--- ==============================================================================
+
+local Text = require("dictionary.engine.words.text")
+local Letters = require("dictionary.engine.words.data.letters")
+local Rules = require("dictionary.engine.words.data.rules")
+local Context = require("dictionary.engine.words.context")
+local Vocabulary = require("dictionary.engine.words.data.vocabulary")
+local UserWords = require("dictionary.engine.words.user_words")
+local Engine = require("dictionary.engine.words.engine")
+
+local M = {}
+local Service = {}
+Service.__index = Service
+
+--- How much of the text before the cursor the engine reads: its last words.
+local BEFORE_MOST = 120
+
+--- @param opts table { charset = text of charset.txt, rules = text of context.toml, keys = Keys, saved = text of
+---   UserWords:save() or nil, min_times = integer or nil }
+--- @return table
+function M.new(opts)
+	assert(type(opts.charset) == "string" and type(opts.rules) == "string", "words service: charset and rules")
+	assert(type(opts.keys) == "table", "words service: the keys of the layout in use")
+	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys }, Service)
+	self.letters = Letters.new(opts.charset)
+	self.rules = Rules.new(opts.rules)
+	self.user = UserWords.new(self.letters, self.rules)
+	if opts.saved and opts.saved ~= "" then self.user:load(opts.saved) end
+	if opts.min_times then self.user:set_min_times(opts.min_times) end
+	return self
+end
+
+--- Loads one language from the text of its dictionary and of its words in context.
+--- @param code string fr, en…
+--- @param step function|nil Called now and then while it loads, to let typing go on.
+function Service:add_language(code, dictionary, context, step)
+	local vocabulary = Vocabulary.new(dictionary, context, self.letters, step)
+	if vocabulary.language ~= code then error("words of " .. vocabulary.language .. " given for " .. code, 2) end
+	self.languages[code] = vocabulary
+	self.engine = nil
+end
+
+--- Forgets a language no longer written.
+function Service:remove_language(code)
+	self.languages[code] = nil
+	self.engine = nil
+end
+
+--- The languages words are offered in, and those typed besides: a word of any of them is never corrected.
+function Service:set_languages(offered, typed)
+	self.offered, self.typed = offered, typed
+	self.engine = nil
+end
+
+--- The keys of the layout in use changed.
+function Service:set_keys(keys)
+	self.keys = keys
+	if self.engine then self.engine:set_neighbors(keys) end
+end
+
+--- The engine of the languages in use, or nil while one of them is not loaded.
+function Service:engine_now()
+	if self.engine then return self.engine end
+	local offered, guards = {}, {}
+	for _, code in ipairs(self.offered) do
+		local vocabulary = self.languages[code]
+		if not vocabulary then return nil end
+		offered[#offered + 1] = vocabulary
+		guards[#guards + 1] = vocabulary
+	end
+	for _, code in ipairs(self.typed) do
+		local vocabulary = self.languages[code]
+		-- A typed language without its words could hide a real word: nothing is corrected then.
+		if not vocabulary then return nil end
+		guards[#guards + 1] = vocabulary
+	end
+	if #offered == 0 then return nil end
+	self.engine = Engine.new(self.letters, self.rules, offered, guards, self.keys, self.user)
+	return self.engine
+end
+
+local function tail(before)
+	if #before <= BEFORE_MOST then return before end
+	local at = #before - BEFORE_MOST + 1
+	-- Never in the middle of a character.
+	while at <= #before and before:byte(at) >= 0x80 and before:byte(at) < 0xC0 do at = at + 1 end
+	return before:sub(at)
+end
+
+function Service:context_of(before)
+	local first = self.offered[1]
+	return Context.of(tail(before), self.rules:elisions(first), self.rules:shortened(first), self.letters)
+end
+
+--- What replaces the word that ends the text, now that an end of word follows it, or nil.
+--- @param before string The text before the cursor, without the end of word just typed.
+--- @param strength string quiet, normal or eager.
+--- @return table|nil { text, erase = characters before the cursor it takes the place of, kind, word = what was typed }
+function Service:correct(before, strength)
+	local engine = self:engine_now()
+	if not engine then return nil end
+	before = tail(before)
+	local context = self:context_of(before)
+	if context.typed == "" then return nil end
+	local token = before:match("[^%s]+$") or ""
+	local mended = engine:mend(before, nil, strength, nil)
+	if mended then return { text = mended.text, erase = Text.length(token), kind = mended.kind, word = token } end
+	local made = engine:correct(context, nil, nil, strength, nil, {})
+	if made then
+		return { text = made.text, erase = Text.length(context.typed), kind = made.kind, word = context.typed }
+	end
+	local joined = engine:join(context, nil, strength)
+	if joined then
+		local both = before:match("([^%s]+%s[^%s]+)$")
+		if both then return { text = joined.text, erase = Text.length(both), kind = joined.kind, word = both } end
+	end
+	return nil
+end
+
+--- The words to offer at the cursor: the endings of the word typed, or the next word after a space.
+--- @return table The texts, best first.
+function Service:suggest(before, strength, count)
+	local engine = self:engine_now()
+	if not engine then return {} end
+	local texts = {}
+	for _, offer in ipairs(engine:suggest(self:context_of(before), strength, count)) do texts[#texts + 1] = offer.text end
+	return texts
+end
+
+--- Learns the word that ends the text: to call at an end of word, never in a private field.
+function Service:learn(before)
+	local context = self:context_of(before)
+	if context.typed ~= "" then self.user:learn(context, context.typed) end
+end
+
+--- The user took back a correction: the word typed is a word from now on.
+function Service:keep(word)
+	self.user:keep(word)
+end
+
+--- Forgets one learned word, or every one.
+function Service:forget(word)
+	if word then self.user:forget(word) else self.user:clear() end
+end
+
+--- The learned words, for the user to read.
+function Service:learned()
+	return self.user:list()
+end
+
+--- What the user's typing taught, as text to keep on this device.
+function Service:save()
+	return self.user:save()
+end
+
+return M
