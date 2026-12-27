@@ -97,6 +97,7 @@ helpers.describe("keystats records what is open in one order", function()
 		local records = w.upserts("open_walk")
 		local order = {}
 		for app in records[#records][1]:gmatch('"app":"(%a+)"') do order[#order + 1] = app end
+		helpers.assert_true(#order > 0, "the record names the applications still open")
 		helpers.assert_eq(order, { "browser", "chat", "mail", "notes", "zed" })
 	end)
 end)
