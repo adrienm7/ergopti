@@ -610,7 +610,7 @@
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The second test, to < 0: to is searched from the place of the score sum, found or not, so it is -1 or at least that place; it is 0 only if from is 0 too, where the score sum stands and results.push cannot, so to is never 0.",
+			"reason": "The second test, to < 0: to is searched from the place of the score sum. When the sum is found, to is -1 or after it, never 0, since results.push cannot stand where the sum does; when it is not, from < 0 has already thrown the same error.",
 			"occurrence": 2
 		},
 		{
@@ -618,15 +618,8 @@
 			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The second test, to < 0: to is searched from the place of the score sum, found or not, so it is -1 or at least that place; it is 0 only if from is 0 too, where the score sum stands and results.push cannot, so to is never 0.",
+			"reason": "The second test, to < 0: to is searched from the place of the score sum. When the sum is found, to is -1 or after it, never 0, since results.push cannot stand where the sum does; when it is not, from < 0 has already thrown the same error.",
 			"occurrence": 2
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "for (const line of lines.slice(header + 1)) {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A table row never has exactly this many cells where it matters."
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
@@ -634,49 +627,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "A missing cell and this text are both refused by the next test."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"original": "cells[1] === 'Weight' || cells[1] === ''",
-			"replacement": "false",
-			"reason": "A header row is refused by the number test that follows."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A header row is refused by the number test that follows.",
-			"occurrence": 1
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"original": "'Weight'",
-			"replacement": "''",
-			"reason": "A header row is refused by the number test that follows."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A header row is refused by the number test that follows."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "A header row is refused by the number test that follows."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "if (i >= 3) row[name] = Number(cells[i]);",
-			"original": "i >= 3",
-			"replacement": "true",
-			"reason": "Earlier cells are never numbers, so the extra condition changes nothing."
 		},
 		{
 			"file": "{tools}/dev/field-report/field-log-scrub.py",
