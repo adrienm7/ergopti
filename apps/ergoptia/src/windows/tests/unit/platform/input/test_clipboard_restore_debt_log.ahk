@@ -13,24 +13,47 @@ _MWD_Blocked(Lines) {
 	return _MWT_Count(Lines, "[WARNING] [Clipboard]", "Restore debt from registry_case is still blocked after attempt")
 }
 
-_MWD_RefusedRestoreIsSaidSparsely() {
-	_CBT_Isolate(_Body)
-	_Body() {
+; Windows wakes readers (clipboard history, remote desktop, managers) after any write,
+; also that of an earlier case. An attempt that meets one is counted and restores
+; nothing, rightly: a CI machine counted 18 restores for 20 attempts on 2026-12-27. The
+; case is then played again, and one round without a reader must restore each time.
+_MWD_RefusedRestoreIsSaidSparsely(Attempt) {
+	Rounds := 3
+	loop Rounds {
 		State := _CBT_DebtState(false)
+		_CBT_Isolate(_Body)
+		if State.Restores == 20
+			break
+	}
+	AssertEqual(20, State.Restores, "every attempt tries to restore")
+	_Body() {
 		Lines := _MWT_Logged(() => _CBT_Debt(State))
 		AssertEqual(1, _MWD_Blocked(Lines), "the first refusal is said")
 		Lines := _MWT_Logged(_Retry.Bind(18))
 		AssertEqual(0, _MWD_Blocked(Lines), "attempts 2 to 19 are silent")
 		Lines := _MWT_Logged(_Retry.Bind(1))
 		AssertEqual(1, _MWT_Count(Lines, "still blocked after attempt 20;"), "the twentieth is said")
-		AssertEqual(20, State.Restores)
 	}
 	_Retry(Times) {
 		loop Times
+			Attempt.Call()
+	}
+}
+Test("clipboard debt reports: a refused restore is said once in twenty (debt-reports)", _MWD_RefusedRestoreIsSaidSparsely.Bind(() => CB_RetryRestoreDebt()))
+
+_MWD_ReaderCrossesTwoAttempts() {
+	Calls := 0
+	_MWD_RefusedRestoreIsSaidSparsely(_Attempt)
+	AssertEqual(2 * 19, Calls, "the round a reader crossed is played again, once")
+	_Attempt() {
+		Calls += 1
+		if Calls == 5 || Calls == 6
+			_CBT_WhileOtherWindowHolds((*) => CB_RetryRestoreDebt())
+		else
 			CB_RetryRestoreDebt()
 	}
 }
-Test("clipboard debt reports: a refused restore is said once in twenty (debt-reports)", _MWD_RefusedRestoreIsSaidSparsely)
+Test("clipboard debt reports: a reader that holds the clipboard for two attempts changes no count (debt-reports)", _MWD_ReaderCrossesTwoAttempts)
 
 _MWD_LockedClipboardIsSaidSparsely() {
 	_CBT_Isolate(_Body)
