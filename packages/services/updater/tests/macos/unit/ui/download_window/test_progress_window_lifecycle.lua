@@ -81,7 +81,9 @@ helpers.describe("progress window: creation", function()
 				text("mlx.install_title"), text("mlx.install_subtitle")))
 		end)
 	end)
+end)
 
+helpers.describe("progress window: refused kinds and model names", function()
 	helpers.it("refuses a call without a known kind", function()
 		with_window(function(Window, world, lines)
 			for _, opts in ipairs({ false, "kind", {}, { kind = 7 }, { kind = "other" } }) do
@@ -93,7 +95,9 @@ helpers.describe("progress window: creation", function()
 			helpers.assert_eq(#world.views, 0)
 		end)
 	end)
+end)
 
+helpers.describe("progress window: what a new window receives", function()
 	helpers.it("names the model from a table, a repository or nothing", function()
 		for _, case in ipairs({ { { name = "a" }, "a" }, { { repo = "r" }, "r" }, { 7, "inconnu" },
 			{ false, "inconnu" } }) do
@@ -110,7 +114,9 @@ helpers.describe("progress window: creation", function()
 			helpers.assert_eq(sent[1], 'setKind("mlx_install","a\\"b\\\\c","d\\u000d\\u000a\\u0001e",1)')
 		end)
 	end)
+end)
 
+helpers.describe("progress window: a window that cannot open", function()
 	helpers.it("opens nothing without a geometry", function()
 		with_window(function(Window, world, lines)
 			world.no_geometry = true
