@@ -70,7 +70,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
-- `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
 - `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). `?instance=` repaired: `09722c96`. Still to come: rest of `included()`, Lua order, AHK continuation sections.
@@ -112,6 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-linux`: `03a84669d9` on GitHub, dev merged (`03ef5797bf`), final measure running; 209 equivalents, second reading asked; third bug (gestures switch without a TOML writer left clicks blocked).
 - `tools-build-python-a`: `d2006faf9f` on GitHub, hook green; equivalents being tried again, signing lines left. A push killed for lack of memory passes with `taskset -c 0,1 git push`.
 - `keyboard-macos-engine`: `aba2373e52` on GitHub; 32 of 89 older equivalents were false: 17 tests, 15 through four missing guards of `init.lua` around a quit (`cdecd846e6`, local, pushed next; no production path found today). Last judgment started again at about 07:00 on that code, 2 h to 2 h 30.
+- `tools-diagnostics-rest`: `07369547ee` on GitHub; Node part 100 % proven again on a fresh install (5,225 mutants: 5,091 killed, 4 timeouts, 130 equivalents). Left: two Lua files, final SHA.
 
 ## Branches
 
