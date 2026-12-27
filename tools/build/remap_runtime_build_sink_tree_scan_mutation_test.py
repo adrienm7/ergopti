@@ -10,7 +10,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from remap_runtime_build_signing_mutation_support import BUILD, SigningCase, put
+from remap_runtime_build_signing_mutation_support import BUILD, PRODUCTS, SigningCase, put
 from remap_runtime_build_sink_checks_mutation_test import Clock
 
 
@@ -20,18 +20,13 @@ class Case(SigningCase):
         self.addCleanup(patcher.stop)
         patcher.start()
 
-    def after_a_seal(self, change):
-        """Apply a change once, after the first signature the signer writes."""
-        done = []
+    def after_the_last_seal(self, change):
+        """Apply a change to a bundle's signature once nothing rewrites it any more."""
 
         def once():
-            seals = sorted(self.tree.rglob("CodeResources"))
-            if seals and not done:
-                done.append(True)
-                change(seals[0])
+            change(self.tree / PRODUCTS[1][0] / "Contents/_CodeSignature/CodeResources")
 
-        for name in ("signing_0_0_sign", "signing_0_1_sign"):
-            self.hooks[name] = once
+        self.hooks["signing_1_1_sign"] = once
 
     def prepared(self):
         self.assertEqual(self.sign().signing.status, "prepared_signed_snapshot", self.log)
@@ -57,11 +52,11 @@ class Entries(Case):
         self.refused("signed_inventory")
 
     def test_a_signature_folder_left_private_is_refused(self):
-        self.after_a_seal(lambda seal: seal.parent.chmod(0o700))
+        self.after_the_last_seal(lambda seal: seal.parent.chmod(0o700))
         self.refused("signed_inventory")
 
     def test_a_signature_left_unreadable_to_others_is_refused(self):
-        self.after_a_seal(lambda seal: seal.chmod(0o600))
+        self.after_the_last_seal(lambda seal: seal.chmod(0o600))
         self.refused("signed_inventory")
 
 
@@ -104,6 +99,17 @@ class Limits(Case):
     def test_a_tree_of_exactly_the_size_limit_is_accepted(self):
         _, size = self.measured()
         self.limit(MAX_TOTAL_BYTES=size)
+        self.prepared()
+
+    def test_one_byte_above_the_size_limit_is_refused(self):
+        _, size = self.measured()
+        self.limit(MAX_TOTAL_BYTES=size - 1)
+        self.refused("signed_inventory")
+
+    def test_a_file_of_exactly_the_file_limit_is_accepted(self):
+        # Larger than every program and seal, so the limit is this file's size.
+        put(next(self.stage.rglob("ordinary.txt")), b"r" * 100000, 0o644)
+        self.limit(MAX_FILE_BYTES=100000)
         self.prepared()
 
 
