@@ -1592,12 +1592,16 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_admission.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_confirm.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_custody.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_page.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_payload.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_payload_choices.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_picks.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_reentry.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_reopen.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_reset.ahk"] := true
@@ -3317,12 +3321,16 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_admission.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_confirm.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_custody.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_page.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload_choices.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_picks.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reentry.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reopen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reset.ahk
