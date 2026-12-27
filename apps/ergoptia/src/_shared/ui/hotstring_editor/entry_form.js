@@ -301,3 +301,14 @@ function saveEntry(andNew) {
 	if (bothOn) askAboutTaken(entry.trigger, taken, save);
 	else save();
 }
+
+/** Says how the entry expands, naming the magic key when it expands at once. */
+function updateAutoDesc() {
+	document.getElementById('desc-auto').innerHTML = document.getElementById('cb-auto').checked
+		? (
+				_t('editor.hotstrings.desc_auto_on') ||
+				'Expands immediately (ideal for triggers ending with %s).'
+			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
+		: _t('editor.hotstrings.desc_auto_off') ||
+			'Requires Space or Enter to expand (recommended for autocorrect).';
+}

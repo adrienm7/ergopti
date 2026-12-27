@@ -429,21 +429,7 @@ function updateCbDescs() {
 			'The result can trigger other hotstrings in a chain.';
 }
 
-/** Says how the entry expands, naming the magic key when it expands at once. */
-function updateAutoDesc() {
-	document.getElementById('desc-auto').innerHTML = document.getElementById('cb-auto').checked
-		? (
-				_t('editor.hotstrings.desc_auto_on') ||
-				'Expands immediately (ideal for triggers ending with %s).'
-			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
-		: _t('editor.hotstrings.desc_auto_off') ||
-			'Requires Space or Enter to expand (recommended for autocorrect).';
-}
-
-/**
- * Shows the configured magic key on the button that inserts it and in the
- * description of the form, since the host may change it while the form is open.
- */
+/** Shows the configured magic key on its button and in the form, which may be open. */
 function updateHints() {
 	const mb = document.getElementById('magic-btn');
 	if (mb) mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
@@ -2705,8 +2691,5 @@ document.addEventListener('DOMContentLoaded', function () {
 	toLua('ready', {});
 });
 
-// A host that seeds only the locale (Windows) fetches its strings after the page is
-// ready: a form opened before they arrived would keep its descriptions in English.
-document.addEventListener('i18n:applied', function () {
-	if (D) updateCbDescs();
-});
+// A host that seeds only the locale (Windows) fetches the strings after the page is ready.
+document.addEventListener('i18n:applied', () => D && updateCbDescs());
