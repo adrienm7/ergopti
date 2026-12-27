@@ -103,6 +103,9 @@ helpers.describe("Linux personal shortcuts: creation and reports", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Linux personal shortcuts: folders and reloads", function()
 	helpers.it("(mutation-personal) a file at the root needs no folder", function()
 		with_folder(function()
 			local written = {}
