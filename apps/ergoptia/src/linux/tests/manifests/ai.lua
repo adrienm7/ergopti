@@ -284,4 +284,5 @@ return {
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_listing_reports_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_probes_behaviour",
 	"tests.unit.ai.engine.settings.choices.test_profile_delete_keeps_unreadable",
+	"tests.unit.ai.ui.test_ai_menu_exclusion_refusals",
 }
