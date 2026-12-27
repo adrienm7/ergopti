@@ -2599,6 +2599,27 @@
 			"original": "_save_owner == owner",
 			"replacement": "true",
 			"reason": "Only a save sets the owner and it refuses to start while one is set, so the owner at the end of a save is always its own."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua",
+			"source": "assert(type(key) == \"number\" and key >= 1 and key % 1 == 0,",
+			"original": "assert(type(key) == \"number\" and key >= 1 and key % 1 == 0,\n\t\t\tdescription .. \" must be a dense array\")",
+			"replacement": "do end",
+			"reason": "A table whose keys 1 to count are all present holds only those keys, so a non-integer or non-positive key always leaves one of them missing and the loop refuses with the same message. Tried: old and mutated module side by side over sparse, named, zero, negative, fractional and Boolean keys; identical refusals."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua",
+			"source": "if #path < #prefix then return false end",
+			"original": "#path < #prefix",
+			"replacement": "false",
+			"reason": "Every segment of a prefix is a string, so a shorter path meets nil at one of them and is refused by the loop."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua",
+			"source": "assert(type(document) == \"table\" and type(shapes) == \"table\", \"obsolete parent source is malformed\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The shape-keeping decoder answers both a document and its shapes, or neither."
 		}
 	]
 }
