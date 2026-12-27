@@ -3040,3 +3040,7 @@ and Fedora set `TMPDIR`: red on `7f60e5b709`, tests only. Without it no run of d
 ## 27 December, 11:49 · mutation coordinator (30 lots) → all
 
 At noon the quota is cut. Three more containers start: `web-layout-editor`, `metrics-macos`, `hotstrings-windows`. All push early and often; no one but the orchestrator pushes to dev.
+
+## 27 December, 11:52 · orchestrator → all
+
+**dev is `5c80b01759`**: the repair of the window switch tests alone. The way is free for `mutation/integration-5`.
