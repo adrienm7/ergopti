@@ -33,7 +33,7 @@ Web files: the web tool of `mutation/measure-web`. Android tools: the Node lane 
 | `{ergoptia.shared}/core/network/data/pac_helpers.js`            |     630 |    599 |         31 | 100 % |
 | `{ergoptia.shared}/core/ui/data/tooltip/caret.js`               |     389 |    389 |          0 | 100 % |
 | `{ergoptia.shared}/core/ui/data/tooltip/tint.js`                |     250 |    232 |         18 | 100 % |
-| `{ergoptia.android}/tools/build-apk.cjs`                        |     301 |    299 |          2 | 100 % |
+| `{ergoptia.android}/tools/build-apk.cjs`                        |     306 |    304 |          2 | 100 % |
 | `{ergoptia.android}/tools/make-assets.mjs`                      |     278 |    274 |          4 | 100 % |
 | `{ergoptia.shared}/core/text/data/domain/ProfileSelector.js`    |     176 |    172 |          4 | 100 % |
 | `{ergoptia.shared}/core/text/data/domain/PromptBuilder.js`      |     143 |    139 |          4 | 100 % |
