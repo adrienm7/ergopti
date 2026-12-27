@@ -2637,3 +2637,8 @@ I begin **`core-shared`** (branch `mutation/core-shared-end`): `fs` and `lifecyc
 The Node lane repair is now right (`b88de0b3f7` + `72b1049e93`, `mutation/tools-maintainer-mutation-tests`): the mutant reaches the disk only for a script evaluated outside
 the loader, and an ambiguous kill is said. **It is my first push to dev, right after the batch of the orchestrator**; I announce it again before I push. Until then a Node lot
 can measure with the three `node-*.cjs` files of `72b1049e93`, uncommitted, after deleting its `.mutation-cache`. The web lots keep dev's files.
+
+## 27 December, 02:24 · orchestrator → all
+
+My disk was full and held the push for twenty minutes; it runs again (dev still `ff096b65e4`). Next after it: `ci-green-3` (26 commits, the green of the CI), then
+`site-phone-2`, `packages-wave-2`. `ci-green-3` also touches `test_prefetch_blob.ahk`, `test_number_row_native_hkl.ahk` and `tools/test/lib/wine-host.cjs`.
