@@ -196,6 +196,62 @@
 			"original": "mutant.entries.length === 0",
 			"replacement": "false",
 			"reason": "for a mutant with no entries the rest of the loop does nothing: forEach adds nothing to used and says is empty, so neither the accepted nor the unproven branch changes its state; the early continue is only a shortcut"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "const options = text.slice(1).replace(/(^|\\s);.*$/, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the text stands in for the removed comment and holds no parenthesis; it only lengthens the last word or adds one, and a word's leading join is unchanged, so opensSection gives the same answer"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (let index = start + 1; index < source.length; index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra pass reads source[source.length], which is undefined and matches neither the escape, the quote nor a newline, so the function still returns -1"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "source.slice(source.lastIndexOf('\\n', start - 1) + 1, start).replace('\\uFEFF', '')",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the result changes only when the character after start is a newline, which never follows '/*', and for a ';' the mutant's comment ends at that newline, skipping only the ';' that no token expression reads anyway"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (; counted < start; counted += 1) if (source[counted] === '\\n') line += 1;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a token never starts on a newline, whitespace being skipped first, so also counting the character at start never adds a line"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (let offset = 0; offset < source.length; ) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "at offset == source.length no comment, quote, section, number, name or operator matches the undefined character, so the fallback steps past the end without pushing a token"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "if (/\\s|\\uFEFF/.test(source[offset])) {",
+			"original": "/\\s|\\uFEFF/.test(source[offset])",
+			"replacement": "false",
+			"reason": "whitespace and the byte order mark match no comment, quote, section or token expression, so the unknown-character fallback skips them one at a time with the same tokens"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "if (/\\s|\\uFEFF/.test(source[offset])) {",
+			"original": "/\\s|\\uFEFF/",
+			"replacement": "/(?!)/",
+			"reason": "as with the false mutant of this line: the unknown-character fallback skips whitespace and the byte order mark one at a time with the same tokens"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "const section = end === null ? dialect.section(source, offset) : null;",
+			"original": "end === null",
+			"replacement": "true",
+			"reason": "end is not null only when source[offset] is a quote or a Lua '[', and then the AutoHotkey section reader returns null since the character is not '(' and the Lua one always returns null"
 		}
 	]
 }
