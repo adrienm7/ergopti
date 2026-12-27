@@ -259,6 +259,87 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text, the same text for a whole report and the same SyntaxError for a cut one"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "it only raises the maxBuffer of the Git output read by runGit; telling 256 MiB from 257 MiB needs a Git command printing more than 256 MiB, millions of status rows no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "it only raises the maxBuffer of the Git output from 256 MiB to about 256.25 MiB; seeing it needs more than 256 MiB of Git output, which no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "it only raises the maxBuffer of the Git output from 256 MiB to about 256.25 MiB; seeing it needs more than 256 MiB of Git output, which no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "encoding: 'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "with an empty encoding spawnSync still writes the string input as UTF-8, and the only output read is the template literal of stderr, where a Buffer decodes as UTF-8 to the same text; the status is unchanged"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const last = names.at(-1) || '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "last is only tested against ERROR_NAME and compared with 'ok', and neither '' nor 'mutated' matches either"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (!ASSERT_NAME.test(names[0] || '')) return [];",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the assert name pattern matches neither '' nor 'mutated', so the fallback gives the same false"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (key === 'source' || key === 'loc' || key.endsWith('Comments')) continue;",
+			"original": "'loc'",
+			"replacement": "''",
+			"reason": "no node has a '' key, and a Babel loc has no string type, so the type filter of the next line drops it anyway"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (key === 'source' || key === 'loc' || key.endsWith('Comments')) continue;",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the mutant lets comment nodes be visited, but they have no handler, no callee or arguments and no typed children, so they add no mutant and change no kept flag"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const wording = node.arguments && node.callee ? wordingArguments(node) : [];",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "in Babel's tree a node has arguments exactly when it has a callee (call, new, optional call), so both operators agree; a scan of 13,414 JavaScript files found no node with only one of them"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const starts = [0];",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the bisection keeps low at 0 and only reads starts[middle] with middle at least 1, so starts[0] is never read"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "return mutants.sort((left, right) => left.start - right.start || right.end - left.end);",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "the visit is pre-order and a child lies inside its parent, so mutants with the same start are pushed widest first and a stable sort keeps that order with either comparator; a scan of 13,414 JavaScript files found no sorted list that differs"
 		}
 	]
 }
