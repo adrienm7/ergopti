@@ -26,7 +26,8 @@ rows = [
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés" },
-	{ id = "split_row", type = "text", default_of = "arrangements.rows.hands", label = "Rangée du bas, clavier coupé" },
+	{ id = "split_row", type = "text", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
+	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "padOrder" },
 	{ id = "padHeight" },
 ]

@@ -21,6 +21,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		static let letter = (share: CGFloat(0.46), most: CGFloat(25))
 		static let symbol = (share: CGFloat(0.5), most: CGFloat(24))
 		static let command: CGFloat = 14
+		/// Of a key lower than the others, a sign takes more.
+		static let lowSymbol: CGFloat = 0.8
 		static let name: CGFloat = 13
 		static let star: CGFloat = 22
 		static let corner = (share: CGFloat(0.24), least: CGFloat(11))
@@ -223,7 +225,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func symbolSize(_ frame: CGRect) -> CGFloat {
-		min(frame.width - Size.margin, frame.height * Size.symbol.share, Size.symbol.most)
+		let share = frame.height < rowHeight * Size.lowSymbol - look.lines ? Size.lowSymbol : Size.symbol.share
+		return min(frame.width - Size.margin, frame.height * share, Size.symbol.most)
 	}
 
 	private func drawSymbol(_ name: String, in frame: CGRect, _ ink: Tone) {

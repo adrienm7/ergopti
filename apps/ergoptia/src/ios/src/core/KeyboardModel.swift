@@ -40,6 +40,8 @@ public final class KeyboardModel {
 	/// The quickest second press on Shift that keeps it.
 	private static let lockSeconds = 0.35
 	private static let wordJump = 40
+	/// From this width a screen counts as open, in points: an iPad, or a phone on its side.
+	public static let wide = 580.0
 
 	public private(set) var settings: Settings
 	public let typist: Typist
@@ -96,6 +98,7 @@ public final class KeyboardModel {
 		shape.before = settings.text("before")
 		shape.beyond = settings.text("beyond")
 		shape.zero = settings.text("zero")
+		shape.center = settings.text("center")
 		shape.needsGlobe = needsGlobe
 		shape.row = settings.text(isSplit ? "split_row" : "row")
 		func drawn(_ gap: Float) -> Board {

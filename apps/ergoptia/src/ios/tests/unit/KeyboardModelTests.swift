@@ -95,6 +95,30 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(last, [.alt, .shift, .star, .space, .back, .word, .enter])
 	}
 
+	/// Between the hands stand the keys that erase and move, without those iOS lacks, and none covers another.
+	func testAWideScreenHasKeysBetweenTheHands() throws {
+		let model = try model()
+		model.setWide(true)
+		let board = model.board
+		let center = board.keys.filter { $0.x > board.width * 0.3 && $0.x + $0.width < board.width * 0.7 && ![.space, .text, .character].contains($0.kind) }
+		XCTAssertEqual(
+			center.map(\.kind), [.undo, .left, .up, .down, .right, .wordLeft, .wordRight, .word, .deleteWord, .back, .delete])
+		for (i, a) in board.keys.enumerated() {
+			for b in board.keys.dropFirst(i + 1) {
+				let isApart = a.x + a.width <= b.x + 0.01 || b.x + b.width <= a.x + 0.01 || a.y + a.height <= b.y + 0.01
+					|| b.y + b.height <= a.y + 0.01
+				XCTAssertTrue(isApart, "\(a) covers \(b)")
+			}
+		}
+	}
+
+	/// Without the key that erases between them, the last row has it again.
+	func testTheLastRowErasesWhenTheCenterDoesNot() throws {
+		let model = try model { $0["center"] = .text("") }
+		model.setWide(true)
+		XCTAssertEqual(model.board.keys.filter { $0.kind == .back }.count, 1)
+	}
+
 	func testTheDigitsGoUnderTheLettersWhenAsked() throws {
 		let board = try model { $0["digitsBelow"] = .flag(true) }.board
 		XCTAssertEqual(Set(board.keys.filter { $0.y == 4 }.compactMap(\.text)), Set((0...9).map(String.init)))

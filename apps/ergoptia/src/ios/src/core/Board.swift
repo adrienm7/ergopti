@@ -53,6 +53,8 @@ public struct Board: Sendable {
 		public var beyond = ""
 		/// What stands beside the digits: « layout= » and the key of the layout, thumb keys, or nothing.
 		public var zero = ""
+		/// The keys between the two hands: rows of thumb keys from top to bottom, « / » between them.
+		public var center = ""
 		/// Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
 		public var needsGlobe = false
 
@@ -428,6 +430,77 @@ public struct Board: Sendable {
 		return board
 	}
 
+	// ======= Between the hands =======
+
+	/// A row of the keys between the hands: « * » and a number make it higher or lower than a key, « - » leaves it free.
+	private struct CenterRow {
+		private static let free = "-"
+		private static let heights: ClosedRange<Float> = 0.5...3
+
+		let cells: [ThumbRow.Cell]
+		let height: Float
+
+		init(_ text: Substring) {
+			let sides = text.split(separator: "*", maxSplits: 1)
+			height = sides.count > 1 ? min(max(Float(sides[1]) ?? 1, CenterRow.heights.lowerBound), CenterRow.heights.upperBound) : 1
+			cells = sides[0] == CenterRow.free ? [] : Array(ThumbRow(String(sides[0])).parts.joined())
+		}
+
+		var width: Float { cells.reduce(0) { $0 + $1.width } }
+	}
+
+	private static func centerRows(_ text: String) -> [CenterRow] { text.split(separator: "/").map(CenterRow.init) }
+
+	/// The least width between the hands worth a key.
+	private static let leastCenter: Float = 0.5
+
+	/// Puts the user's keys between the hands, each row in the middle of the space its neighbors leave.
+	private mutating func putCenter(_ text: String) {
+		var rows = Board.centerRows(text)
+		// Free rows at the top give way first, so that the others keep their place beside the letters.
+		while let first = rows.first, first.cells.isEmpty, rows.reduce(0, { $0 + $1.height }) > height + 0.01 { rows.removeFirst() }
+		let scale = min(1, height / max(1, rows.reduce(0) { $0 + $1.height }))
+		let hands = keys
+		var y: Float = 0
+		for row in rows {
+			let high = row.height * scale
+			let free = Board.widestSpace(hands, y, y + high)
+			let room = free.upperBound - free.lowerBound
+			if room >= Board.leastCenter, !row.cells.isEmpty {
+				let unit = min(1, room / row.width)
+				var x = free.lowerBound + (room - unit * row.width) / 2
+				for cell in row.cells {
+					put(cell, x: x, y: y, width: cell.width * unit, height: high)
+					x += cell.width * unit
+				}
+			}
+			y += high
+		}
+	}
+
+	/// The widest space without a key between two heights.
+	private static func widestSpace(_ keys: [Key], _ top: Float, _ bottom: Float) -> Range<Float> {
+		let row = keys.filter { $0.y < bottom - 0.01 && $0.y + $0.height > top + 0.01 }.sorted { $0.x < $1.x }
+		var best: Range<Float> = 0..<0
+		var end = row.first.map { $0.x + $0.width } ?? 0
+		for key in row {
+			if key.x - end > best.upperBound - best.lowerBound { best = end..<key.x }
+			end = max(end, key.x + key.width)
+		}
+		return best
+	}
+
+	private mutating func put(_ cell: ThumbRow.Cell, x: Float, y: Float, width: Float, height: Float) {
+		let kinds: [KeyKind] = cell.isPair ? [.up, .down] : [cell.kind]
+		for (i, kind) in kinds.enumerated() {
+			var key = Key(kind: kind, code: nil, text: cell.text, x: x, y: y, width: width)
+			key.height = height / Float(kinds.count)
+			key.y += Float(i) * key.height
+			key.label = cell.label
+			keys.append(key)
+		}
+	}
+
 	// ======= Last rows =======
 
 	/// The letters whose key the drawn keyboard lacks: under the thumbs of a split one, or beyond its columns.
@@ -459,6 +532,12 @@ public struct Board: Sendable {
 		if parts.allSatisfy(\.isEmpty) { parts = [[.init(kind: .space, width: 4), .init(kind: .back, width: 1)]] }
 		func has(_ kind: KeyKind) -> Bool { row.has(kind) || keys.contains { $0.kind == kind } }
 		if !has(.star) { parts[0].insert(.init(kind: .star, width: 1.2), at: min(1, parts[0].count)) }
+		let center = shape.gap > 0 ? Board.centerRows(shape.center).flatMap(\.cells) : []
+		if !has(.back), !center.contains(where: { $0.kind == .back }) {
+			let last = parts.count - 1
+			let place = parts[last].lastIndex { $0.kind == .enter } ?? parts[last].count
+			parts[last].insert(.init(kind: .back, width: 1), at: place)
+		}
 		if !has(.enter) { parts[parts.count - 1].append(.init(kind: .enter, width: 1.4)) }
 		if !shape.hasDigits, !hasPage { parts[0].insert(.init(kind: .page, width: 1.2), at: 0) }
 		if shape.needsGlobe, !has(.globe) { parts[0].insert(.init(kind: .globe, width: 1.1), at: 0) }
@@ -476,6 +555,7 @@ public struct Board: Sendable {
 			putPart(Array(parts.joined()), from: 0, width, isEven: row.isEven, isCentered: true)
 		}
 		height += 1
+		if shape.gap > 0 { putCenter(shape.center) }
 	}
 
 	/// Shares a width between keys, by the width of each or evenly around Space.
@@ -485,8 +565,8 @@ public struct Board: Sendable {
 		let widths = isEven ? Board.evenWidths(cells, width, isCentered) : Board.ownWidths(cells, width)
 		var x = from
 		for (cell, width) in zip(cells, widths) {
-			put(cell.kind, x, width, text: cell.text)
-			keys[keys.count - 1].label = cell.label
+			put(cell, x: x, y: height, width: width, height: 1)
+			self.width = max(self.width, x + width)
 			x += width
 		}
 	}

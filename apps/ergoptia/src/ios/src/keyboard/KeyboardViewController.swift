@@ -7,8 +7,6 @@ import UIKit
 /// The keyboard as iOS starts it: gives the model the text of the app, and the screen what the model says.
 final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
 	private static let mostClips = 50
-	/// From this width a screen counts as open: an iPad, or a phone on its side.
-	private static let wide: CGFloat = 580
 
 	/// The field of the app, as the model writes in it.
 	/// iOS calls a keyboard on its main thread alone, which the shared code cannot know.
@@ -162,7 +160,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
-		let isWide = view.bounds.width >= KeyboardViewController.wide
+		let isWide = view.bounds.width >= KeyboardModel.wide
 		if isWide != wasWide {
 			wasWide = isWide
 			model.setWide(isWide)
