@@ -60,6 +60,14 @@ _IHCM_Starts() {
 }
 Test("capture AltGr: only an AltGr the layout really has is followed", _IHCM_Starts)
 
+; AutoHotkey itself is asked here: for an empty name, it may answer the key
+; Windows gives to place 0.
+_IHCM_NoAltGr() {
+	Hook := _IHCM_Hook()
+	AssertEqual("0 none ", _SIHO_CustomModifierCapture(Hook, "SC138", "") . " " . Hook.OnEnd . " " . Hook.Options)
+}
+Test("capture AltGr: a layout that names no AltGr key follows none", _IHCM_NoAltGr)
+
 _IHCM_FollowsThePresses() {
 	Hook := _IHCM_Hook(), Receipt := _IHCM_Follow(Hook), Before := Critical("Off")
 	try {
