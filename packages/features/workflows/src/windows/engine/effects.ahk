@@ -253,7 +253,8 @@ _WorkflowAppFront(App, Done) {
 		return Done.Call(true, false)
 	Front := StrLower(WMGetFocused()["process"])
 	Wanted := StrLower(App)
-	Done.Call(true, Front != "" && (Front == _WorkflowProcessName(Wanted) || InStr(Front, Wanted, true) > 0))
+	; An unread front process is "", which neither equals nor holds a name.
+	Done.Call(true, Front == _WorkflowProcessName(Wanted) || InStr(Front, Wanted) > 0)
 }
 
 _WorkflowClipboardGet(Done) {
@@ -409,7 +410,6 @@ _WorkflowDefaultEffectPorts() {
 ; The screen vision service, started once by its owner (AutoClickVision).
 _WorkflowVisionReady() {
 	AutoClickVision()
-	return true
 }
 
 ; The front window, as the auto-clicker scans it.
@@ -433,7 +433,7 @@ _WorkflowCapture(Mode, Done) {
 		return ScreenVisionCaptureRegion(Map("x", Bounds["left"], "y", Bounds["top"],
 			"width", Bounds["right"] - Bounds["left"], "height", Bounds["bottom"] - Bounds["top"]), AsCapture)
 	}
-	if !RegionSelect((Rect, Reason := "") => IsObject(Rect) ? ScreenVisionCaptureRegion(Rect, AsCapture)
+	if !RegionSelect((Rect, *) => IsObject(Rect) ? ScreenVisionCaptureRegion(Rect, AsCapture)
 			: Done.Call(0, "capture_refused"))
 		Done.Call(0, "capture_refused")
 }
@@ -668,7 +668,6 @@ WorkflowsRunEntryAction(Fields, Ports := 0) {
 	Executors := Map("run_workflow", Given.Get("run_workflow", WorkflowsRun),
 		"execute", Given.Get("execute", (Action) => GestureInvokeAction(Action)),
 		"parameter_spec", Given.Get("parameter_spec", GestureActionParameterSpec))
-	Refusal := ""
 	Ran := HSE_ActionEntryDispatch(Fields, Executors, &Refusal)
 	if !Ran
 		LoggerWarn(WORKFLOW_LOG, "The action '{1}' of a hotstring did not run: {2}.", Fields["action"],
