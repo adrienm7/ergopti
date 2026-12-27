@@ -11,7 +11,8 @@
 
 local helpers = require("tests.helpers")
 
-local OWNED = { "metrics.engine.privacy.text_migration", "core.logger.engine.logger", "core.events.timer_scheduler",
+local OWNED = { "metrics.engine.privacy.text_migration", "metrics.engine.journal.purge_ledger",
+	"core.logger.engine.logger", "core.events.timer_scheduler",
 	"metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.text_cipher", "metrics.engine.privacy.vault",
 	"metrics.engine.journal.log_manager", "core.fs.adapters.ledger_rewrite_files",
 	"metrics.engine.journal.ledger_rewrite" }
@@ -73,6 +74,8 @@ local function with_mac(scenario)
 			if not mac.ledger then return nil end
 			return { path = "/ledger", is_idle = function() return true end }
 		end }
+		-- Its own modules need the bridge, which this scenario does not play
+		package.loaded["metrics.engine.journal.purge_ledger"] = { is_running = function() return false end }
 		package.loaded["core.fs.adapters.ledger_rewrite_files"] = {
 			identity = function() return mac.file end, new = function() return {} end,
 		}
