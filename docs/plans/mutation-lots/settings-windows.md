@@ -6,6 +6,42 @@ the `settings`, `onboarding`, `apps` and `dictionary` folders of the Windows
 driver and the Windows sources of the apps, dictionary and i18n packages:
 46 files, 28121 mutants.
 
+## State on 27 December: start here
+
+The work went on on `mutation/keyboard-macos-runtime-tests`, after its commit `7faae9b63a`. The sections below are older, but for « Traps ».
+
+**No official score yet.** The 323 open mutants were settled by hand under Wine: killed by a new test, or proven equivalent. The measure of
+`settings/engine/io.ahk` was stopped by the quota while it judged; no verdict of it is kept.
+
+| Source                                                                                                                       | State                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `registry.ahk`, `shortcuts.ahk`, `feature_io.ahk`                                                                            | every open mutant settled, equivalents read twice                                 |
+| `gesture_registration.ahk`, `finish.ahk`, `cleanup.ahk`, `cloner_core.ahk`, `i18n.ahk`                                       | every open mutant settled, equivalents read once; 44 of `finish.ahk` never judged |
+| `scope.ahk`, `send_input_parameter.ahk`, `registry_cache.ahk`                                                                | tests on the doubtful parts, equivalents read twice, never measured in full       |
+| `webview.ahk`, `answers.ahk`, `start_at_login.ahk`                                                                           | every mutant tried, half tried, a third tried                                     |
+| `encryptor_core.ahk`, `bundled_apps.ahk`, `picker.ahk`, `layer.ahk`, `dictionary.ahk`, `locale.ahk`, `paths_editor/init.ahk` | tests on chosen mutants, never measured                                           |
+| `io.ahk`, `write_lease.ahk` and the six files of `migration/` never measured                                                 | **nothing done: first, they write and move the user's settings**                  |
+
+Left, in this order:
+
+1. Measure `io.ahk` and `migration/`, then the other files, with the repaired tool: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`, not
+   committed. The first coverage takes about 80 minutes on four busy cores.
+2. Refute the entries of `settings-windows.to-review.json` (152, `onboarding`, `apps`, `dictionary`, `i18n` and `cleanup.ahk`), then move the true ones to the
+   configuration. Each names one mutant. The second reading of the first 76 refuted four and found a bug.
+3. Mutants known to be open: `registry_cache.ahk` lines 187, 194, 199 and 200 (they need a compiled driver, or a program folder without its TOML parser);
+   `start_at_login.ahk` line 22; `encryptor_core.ahk`, `Body <= 0` and `Source := Buffer(0)`; `picker.ahk`, the two conditions that read a version.
+4. The final run with `--check-equivalents` and no budget.
+
+Seen, not fixed (read in the code, not reproduced):
+
+- `settings/engine/io.ahk` near line 1666 compares the magic key with its default without its case: a full save could leave out « Ù » when the default is « ù »;
+- the Encryptor does not wipe the decrypted text from memory when the file cannot be published;
+- `start_at_login.ahk`: at the root of a drive the working folder is `X:`, the current folder of that drive, not its root;
+- the wizard's page gets no answer when a gesture reservation is lost during the launch (`_Onboarding_StartGestureAuto` throws).
+
+Fixed on the way, each with a test seen red first: a registry delete under an unknown root raised; a lone half of a character swallowed the next one in « send text »;
+the cleanup window failed without a word; the magic key kept its old label when only its case changed; a login shortcut whose program is gone broke the search for conflicts.
+
 ## Command
 
 ```bash

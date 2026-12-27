@@ -53,29 +53,29 @@ session that writes the tests measures them too.
 
 Most of their mutants are killed; the page lists what is left.
 
-| Lot                                           | Tests              | What is left                                                                                | Start from     |
-| --------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- | -------------- |
-| [core-windows-b](core-windows-b.md)           | windows            | 44 files of `network` and `ui` never judged, 18,712 mutants                                 | `dev`          |
-| [core-windows](core-windows.md)               | windows            | 3,482 mutants without a verdict, 882 to confirm                                             | `dev`          |
-| [hotstrings-macos](hotstrings-macos.md)       | macos              | 43 files never measured in full, 12,680 mutants; 170 open                                   | `dev`          |
-| [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
-| [updater-lua](updater-lua.md)                 | linux and macos    | 32 files never measured, about 25,000 mutants with the rest; 708 open                       | `dev`          |
-| [tap-hold](tap-hold.md)                       | linux and macos    | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
-| [ai-windows-engine](ai-windows-engine.md)     | windows            | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
-| [ai-windows-ui](ai-windows-ui.md)             | windows            | about 800 open, 15 files to run again                                                       | `dev`          |
-| [ai-linux](ai-linux.md)                       | linux              | 361 open, 9 files never measured                                                            | `dev`          |
-| [settings-windows](settings-windows.md)       | windows            | 323 open, 22 files never judged by the repaired tool                                        | `dev`          |
-| [settings](settings.md)                       | linux and macos    | see the page                                                                                | `dev`          |
-| [diagnostics-windows](diagnostics-windows.md) | windows            | 85.2 % on one mutant in sixteen; the rest to measure                                        | `dev`          |
-| [layouts-windows](layouts-windows.md)         | windows            | 4,315 not run, 594 not judged, 45 open                                                      | `dev`          |
-| [updater-windows](updater-windows.md)         | windows            | about 190 open, `shell_runner.ahk` to finish                                                | `dev`          |
-| [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
-| [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
-| [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
-| [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                 | **its branch** |
-| [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
-| [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
-| [swift](swift.md)                             | swift              | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
+| Lot                                           | Tests              | What is left                                                                                          | Start from     |
+| --------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- | -------------- |
+| [core-windows-b](core-windows-b.md)           | windows            | 44 files of `network` and `ui` never judged, 18,712 mutants                                           | `dev`          |
+| [core-windows](core-windows.md)               | windows            | 3,482 mutants without a verdict, 882 to confirm                                                       | `dev`          |
+| [hotstrings-macos](hotstrings-macos.md)       | macos              | 43 files never measured in full, 12,680 mutants; 170 open                                             | `dev`          |
+| [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all             | `dev`          |
+| [updater-lua](updater-lua.md)                 | linux and macos    | 32 files never measured, about 25,000 mutants with the rest; 708 open                                 | `dev`          |
+| [tap-hold](tap-hold.md)                       | linux and macos    | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                              | `dev`          |
+| [ai-windows-engine](ai-windows-engine.md)     | windows            | 582 open at most, 1,971 without a verdict                                                             | `dev`          |
+| [ai-windows-ui](ai-windows-ui.md)             | windows            | about 800 open, 15 files to run again                                                                 | `dev`          |
+| [ai-linux](ai-linux.md)                       | linux              | 361 open, 9 files never measured                                                                      | `dev`          |
+| [settings-windows](settings-windows.md)       | windows            | the 323 open are settled by hand; `io.ahk` and the migrations never judged, 152 equivalents to refute | `dev`          |
+| [settings](settings.md)                       | linux and macos    | see the page                                                                                          | `dev`          |
+| [diagnostics-windows](diagnostics-windows.md) | windows            | 85.2 % on one mutant in sixteen; the rest to measure                                                  | `dev`          |
+| [layouts-windows](layouts-windows.md)         | windows            | 4,315 not run, 594 not judged, 45 open                                                                | `dev`          |
+| [updater-windows](updater-windows.md)         | windows            | about 190 open, `shell_runner.ahk` to finish                                                          | `dev`          |
+| [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                                      | `dev`          |
+| [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                                     | `dev`          |
+| [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                            | `dev`          |
+| [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                           | **its branch** |
+| [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                                 | **its branch** |
+| [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                                 | **its branch** |
+| [swift](swift.md)                             | swift              | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes**           | **its branch** |
 
 « `dev` »: the work done so far is already there; create `mutation/<lot>-end` from the
 latest `origin/dev`. « **its branch** »: `origin/mutation/<lot>` holds work `dev` does

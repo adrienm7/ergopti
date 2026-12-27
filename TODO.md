@@ -50,6 +50,15 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] **`keyboard-macos-runtime`** (100 % of 11,278 mutants before the engine lot was merged into it, 217 equivalents read
+        twice). Left: judge again the 1,461 mutants that merge touched and meet the equivalents with every test
+        (`run.cjs tools/mutation/modules/keyboard-macos-runtime.mutation.json --check-equivalents`); bring in the two commits of
+        `mutation/keyboard-windows-tests` on `generator.lua` (`96084d500d`, `e4f139e575`);
+        then fix macOS: with two keys holding the navigation layer, releasing the first turns it off at once, while Windows
+        and Linux keep it until the second. To check: `shortcuts/engine/script_control.lua` never reads the AI switch.
+  - [ ] **`settings-windows`** (no official score: the 323 open mutants are settled by hand). Left: measure `io.ahk` and the
+        migrations first, refute 152 equivalents, four faults seen and not fixed. All in
+        [its page](docs/plans/mutation-lots/settings-windows.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
