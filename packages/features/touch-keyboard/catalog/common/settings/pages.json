@@ -327,6 +327,13 @@
 						"label": "Ignorer la paume",
 						"help": "Et la main qui tient le bord de l’écran. Selon les téléphones",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "walk",
+						"label": "Viser plus large en marchant",
+						"help": "Gain faible, mesuré sur des appuis simulés : 10,7 % de lettres fausses au lieu de 11,6 %. Lit le capteur de mouvement sans rien garder",
+						"default": false
 					}
 				]
 			},

@@ -20,7 +20,7 @@ has none.
 - `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
   carried, and `FeelRows` tries both in the settings.
 - `FieldKeys`: « / », « @ » and « .com » beside Space where the field asks for them, and what a long press on a digit gives;
-  `Palm`: what is no finger, from the size of the touch.
+  `Palm`: what is no finger, from the size of the touch; `Walk`: whether the user walks, to aim wider, off at first.
 - `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.
 - `Dictee`: the dictation with an engine of the phone; `Dictated` tells the signs and the orders said aloud (their names are
   `dictation.json` of the touch-keyboard package), `Speech` puts them in the field, `Offline` says what works without the network.

@@ -165,6 +165,7 @@ gifSafe = "see gifs"
 [skipped.later]
 # Possible, and not written yet.
 starSpace = "the space after what the star wrote"
+walk = "aiming wider while the user walks"
 fieldKeys = "the keys of a site or of an address"
 backSpeed = "the speed of a held Backspace"
 backWords = "Backspace held that goes on by words"

@@ -78,11 +78,12 @@ Figures are those of the source.
   errors when the keyboard knows (ContextType,
   <https://mynkgoel.github.io/pdfs/contexttype.pdf>).
 - Correcting for the movements of a walk: 45.2 % fewer errors left (WalkType,
-  <https://mynkgoel.github.io/pdfs/WalkType.pdf>). Not done, measured on 2026-12-27 with touches made up on our Ergopti keys
+  <https://mynkgoel.github.io/pdfs/WalkType.pdf>). Ours is an option, off at first, that aims wider while
+  the phone shakes as in a walk (`Walk`), because it was measured on 2026-12-27 with touches made up on our Ergopti keys
   (four series of eight French sentences, no correction of words). With a finger that misses by 0.4 key, areas that reach 45 % instead
   of 30 % leave 10.7 % of wrong letters instead of 11.6 %, but they add some at rest (3.2 % against 2.9 %). With a sway of a quarter
   of a key at each step, knowing it exactly only goes from 8.7 % to 7.6 %, and a sensor would know it less. No public data
-  of touches made while walking came with it: such data is what would reopen the question.
+  of touches made while walking came with it: such data would tell whether to turn the option on, or to follow the sway.
 
 ### Prediction
 

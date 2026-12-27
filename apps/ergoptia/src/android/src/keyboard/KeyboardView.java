@@ -388,6 +388,7 @@ final class KeyboardView extends View {
 		host = h;
 		aims = new Aims(c);
 		feel = new Feel(this);
+		walk = new Walk(c);
 		dp = getResources().getDisplayMetrics().density;
 		setClickable(true);
 		setHapticFeedbackEnabled(true);
@@ -2294,7 +2295,7 @@ final class KeyboardView extends View {
 		Board.Key middle = aims.ready() && !still ? middle(x, y) : null;
 		if (middle != null) return middle;
 		Board.Key near = nearest(x, y);
-		int reach = prefs().getInt("reach", REACH);
+		int reach = walk.reach(prefs().getInt("reach", REACH));
 		if (near == null || still || reach == 0 || near.kind != Board.CHAR || likely.isEmpty()) return near;
 		Board.Key best = near;
 		float most = Float.NEGATIVE_INFINITY,
@@ -2375,6 +2376,13 @@ final class KeyboardView extends View {
 
 	/** What the hand and the ear get for a key. */
 	final Feel feel;
+	final Walk walk;
+
+	@Override
+	protected void onWindowVisibilityChanged(int seen) {
+		super.onWindowVisibilityChanged(seen);
+		walk.read(seen == VISIBLE && !still && prefs().getBoolean(Walk.ON, false));
+	}
 
 	void buzz(int kind) {
 		feel.at(kind == HapticFeedbackConstants.LONG_PRESS ? Feel.Touch.HOLD : Feel.Touch.LETTER);
