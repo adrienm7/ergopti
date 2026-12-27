@@ -767,7 +767,6 @@ end
 
 -- The keymap's Backspace tracker uses the same composed-text boundaries.
 local cursor_steps = require("keyboard.engine.composed_text").count
-M._cursor_steps = cursor_steps
 
 --- Asynchronous text-transform engine.
 --- Copies the current selection, applies the callback, pastes the result, then
