@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/letters.lua
+--- _shared/dictionary/engine/words/data/letters.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Letters (Shared)

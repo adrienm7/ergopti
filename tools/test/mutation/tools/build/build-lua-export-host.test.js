@@ -26,6 +26,9 @@ const HOST_C = `${NATIVE}/ergopti_lua_export.c`;
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const ARCHIVE = 'archive bytes';
 const FINGERPRINT = sha(`${sha(ARCHIVE)}\n${sha('host source')}\n`);
+const WORDS_C = `${NATIVE}/words_host.c`;
+const WORDS_FINGERPRINT = sha(`${sha(ARCHIVE)}\n${sha('words source')}\n`);
+const WORDS_TEST = repoPaths.abs('tools.test', 'test-word-engine-host.cjs');
 const LICENSE = 'Title\n\nCopyright X\n\npermission\n';
 const LUA_H = '/*\n* Copyright X\n*\n* permission\n*/\n';
 const PIN = {
@@ -45,6 +48,7 @@ function host(over = {}) {
 	const fs = fakeFs({
 		[`${NATIVE}/ergopti_lua_export.pin.json`]: JSON.stringify(over.pin || PIN),
 		[HOST_C]: 'host source',
+		[WORDS_C]: 'words source',
 		'/in/lua.tar.gz': ARCHIVE,
 		'/repo/LICENSE': `${LICENSE}\n\n`,
 		'/out/lua-5.4.0/src/lua.h': LUA_H,
@@ -65,13 +69,15 @@ function host(over = {}) {
 		calls.push([command, args, options]);
 		const answer = over.spawn && over.spawn(command, args);
 		if (answer) return answer;
-		if (args[0] === '--identity')
+		if (args[0] === '--identity') {
+			const fingerprint = command === '/out/words_host' ? WORDS_FINGERPRINT : FINGERPRINT;
 			return {
 				status: 0,
 				stdout: JSON.stringify(
-					over.identity || { lua_release: PIN.lua_release, source_fingerprint: FINGERPRINT }
+					over.identity || { lua_release: PIN.lua_release, source_fingerprint: fingerprint }
 				)
 			};
+		}
 		if (command.endsWith('_test')) return { status: 0, stdout: 'self-test ok\n' };
 		return { status: 0, stdout: command === '/fake/node' ? 'layout ok\n' : '' };
 	};
@@ -173,11 +179,28 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 			],
 			['/out/ergopti_lua_export_test', ['/repo/shared', '/out/scratch']],
 			['/out/ergopti_lua_export', ['--identity']],
-			['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']]
+			['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']],
+			[
+				'gcc',
+				[
+					...strict,
+					`-DWORDS_HOST_FINGERPRINT=${WORDS_FINGERPRINT}`,
+					`-I${src}`,
+					WORDS_C,
+					...objects,
+					'-lm',
+					'-o',
+					'/out/words_host'
+				]
+			],
+			['/out/words_host', ['--identity']],
+			['/fake/node', [WORDS_TEST, '--host', '/out/words_host']]
 		]
 	);
-	for (const [, , options] of h.calls.slice(0, -1)) assert.deepEqual(options, { encoding: 'utf8' });
-	assert.deepEqual(h.calls.at(-1)[2], {
+	const exports = h.calls.findIndex(([command]) => command === '/fake/node');
+	for (const [at, [, , options]] of h.calls.entries())
+		if (at !== exports) assert.deepEqual(options, { encoding: 'utf8' });
+	assert.deepEqual(h.calls[exports][2], {
 		encoding: 'utf8',
 		env: { KEEP: '1', ERGOPTI_LUA_EXPORT_HOST: '/out/ergopti_lua_export' }
 	});
@@ -185,9 +208,10 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 		['mkdir', '/out/objects', { recursive: true }],
 		['mkdir', '/out/scratch', undefined]
 	]);
-	assert.deepEqual(h.process.out, ['self-test ok\n', 'layout ok\n']);
+	assert.deepEqual(h.process.out, ['self-test ok\n', 'layout ok\n', 'layout ok\n']);
 	assert.deepEqual(h.console.logs, [
-		`build-lua-export-host: /out/ergopti_lua_export (Lua 5.4.0, fingerprint ${FINGERPRINT})`
+		`build-lua-export-host: /out/ergopti_lua_export (Lua 5.4.0, fingerprint ${FINGERPRINT})`,
+		`build-lua-export-host: /out/words_host (Lua 5.4.0, fingerprint ${WORDS_FINGERPRINT})`
 	]);
 });
 
@@ -248,4 +272,17 @@ test('a built identity that differs is refused', () => {
 		{ lua_release: PIN.lua_release, source_fingerprint: 'no' }
 	])
 		refuses({ identity }, `the built identity is refused: ${JSON.stringify(identity)}`);
+});
+
+test('a built words host identity that differs is refused', () => {
+	const other = { lua_release: PIN.lua_release, source_fingerprint: FINGERPRINT };
+	refuses(
+		{
+			spawn: (command, args) =>
+				command === '/out/words_host' && args[0] === '--identity'
+					? { status: 0, stdout: JSON.stringify(other) }
+					: null
+		},
+		`the built words host identity is refused: ${JSON.stringify(other)}`
+	);
 });

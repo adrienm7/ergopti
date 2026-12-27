@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/word_file.lua
+--- _shared/dictionary/engine/words/data/word_file.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Word Files (Shared)
@@ -16,6 +16,10 @@ local M = {}
 local sub, find = string.sub, string.find
 local floor = math.floor
 local less = Text.less
+--- How many lines are read between two calls of the step a caller gives.
+local LINES_SLICE = 8192
+--- How many bytes written in hexadecimal are read between two calls of that step.
+local HEX_SLICE = 4096
 
 function M.header(file, name)
 	local sought = "\n@" .. name
@@ -35,7 +39,7 @@ function M.section(file, name, next_name)
 end
 
 --- The sorted lines « key TAB rest » of a section.
-function M.lines(file, from, to)
+function M.lines(file, from, to, step)
 	local starts = {}
 	local n = 0
 	local at = from
@@ -43,6 +47,7 @@ function M.lines(file, from, to)
 		n = n + 1
 		starts[n] = at
 		at = find(file, "\n", at, true) + 1
+		if step and n % LINES_SLICE == 0 then step() end
 	end
 	return { text = file, starts = starts }
 end
@@ -67,9 +72,15 @@ function M.line_end(text, from)
 end
 
 --- The bytes written as two hexadecimal digits each, in as many lines as wanted.
-function M.hexadecimal(file, from, to)
+function M.hexadecimal(file, from, to, step)
 	local digits = sub(file, from, to):gsub("\n", "")
-	return (digits:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
+	local parts = {}
+	for at = 1, #digits, 2 * HEX_SLICE do
+		local piece = sub(digits, at, at + 2 * HEX_SLICE - 1)
+		parts[#parts + 1] = piece:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end)
+		if step then step() end
+	end
+	return table.concat(parts)
 end
 
 return M

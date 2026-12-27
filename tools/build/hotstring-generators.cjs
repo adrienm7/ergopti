@@ -60,7 +60,7 @@ const HOTSTRING_GENERATORS = [
 	// The Unicode classes the word engine of the computers reads a text by.
 	{
 		script: 'codegen/dictionary/codegen-word-unicode.cjs',
-		outputs: ['{dictionary.package}/_generated/common/engine/words/unicode_classes.lua']
+		outputs: ['{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua']
 	}
 ];
 

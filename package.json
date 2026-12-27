@@ -972,6 +972,8 @@
 		"test:hotstring-trigger-conflicts": "node ./tools/test/test-hotstring-trigger-conflicts.cjs",
 		"test:dictionaries": "node ./tools/test/test-dictionaries.cjs",
 		"test:word-context": "node ./tools/test/test-word-context.cjs",
+		"test:word-engine-host": "node ./tools/test/test-word-engine-host.cjs",
+		"test:windows-words-host-identity": "node ./tools/test/test-windows-words-host-identity.cjs",
 		"test:word-grammar": "node ./tools/test/test-word-grammar.cjs",
 		"test:menu-titles-single-key": "node ./tools/test/test-menu-titles-single-key.cjs",
 		"test:menu-labels-single-source": "node ./tools/test/test-menu-labels-single-source.cjs",

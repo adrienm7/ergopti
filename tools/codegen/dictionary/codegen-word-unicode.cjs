@@ -27,6 +27,7 @@ const TARGET = repoPaths.abs(
 	'common',
 	'engine',
 	'words',
+	'data',
 	'unicode_classes.lua'
 );
 const BMP = 0x10000;
@@ -81,7 +82,7 @@ function render() {
 		(unit) =>
 			JAVA_SPACE_CONTROLS.includes(unit) || (separator.test(of(unit)) && !NO_BREAK_SPACES.has(unit))
 	);
-	return `--- _shared/dictionary/engine/words/unicode_classes.lua
+	return `--- _shared/dictionary/engine/words/data/unicode_classes.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Unicode Classes (Shared)

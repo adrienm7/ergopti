@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/vocabulary.lua
+--- _shared/dictionary/engine/words/data/vocabulary.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, One Language (Shared)
@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local WordFile = require("dictionary.engine.words.word_file")
+local WordFile = require("dictionary.engine.words.data.word_file")
 
 local M = {}
 local Vocabulary = {}
@@ -74,8 +74,11 @@ local function number(self, word, score, display)
 	if display then self.shown[place] = display end
 end
 
+--- How many words or places are handled between two calls of the step a caller gives: about a millisecond's work.
+local SLICE = 512
+
 --- Numbers the words of the lines « score, separator, words ».
-local function place_all(self, file, from, to, separator)
+local function place_all(self, file, from, to, separator, step)
 	local letters = self.letters
 	local at = from
 	while at <= to do
@@ -91,16 +94,18 @@ local function place_all(self, file, from, to, separator)
 				if not lower then error("no word: « " .. word .. " »", 3) end
 				number(self, lower, score, lower ~= word and word or nil)
 			end
+			if self.count % SLICE == 0 then step() end
 		end
 		at = stop + 2
 	end
 end
 
 --- The folded spelling of every word, by place, and the letters the words use, in the order of charset.txt.
-local function folds_of(self)
+local function folds_of(self, step)
 	local letters = self.letters
 	local used, plain = {}, {}
 	for place = 0, self.count - 1 do
+		if place % SLICE == 0 then step() end
 		local word = self.words[place + 1]
 		for c in word:gmatch("[^\128-\191][\128-\191]*") do used[c] = true end
 		local fold = letters:fold(word)
@@ -116,9 +121,10 @@ end
 
 --- How many letters each fold shares with the next one, a byte each, and the least of each block of them: the words
 --- that start alike are skipped together without comparing their letters (Distant).
-local function shared_of(folds)
+local function shared_of(folds, step)
 	local shared, least = {}, {}
 	for i = 1, #folds - 1 do
+		if i % SLICE == 0 then step() end
 		local a, b = folds[i], folds[i + 1]
 		local n = math.min(#a, #b, 255)
 		local same = 0
@@ -130,21 +136,49 @@ local function shared_of(folds)
 	return table.concat(shared), least
 end
 
+--- The places of the words in the order of their folds, those alike by their place: runs are merged two by two, as
+--- Java's Vocabulary does, so that the order is the same and a pause can come between two slices.
+local function sorted(plain, count, step)
+	local from, to = {}, {}
+	for i = 1, count do from[i] = i - 1 end
+	local run = 1
+	while run < count do
+		local done = 0
+		for start = 1, count, 2 * run do
+			local middle = math.min(start + run, count + 1)
+			local stop = math.min(middle + run, count + 1)
+			local left, right = start, middle
+			for i = start, stop - 1 do
+				-- Folds hold a to z alone, which every locale and LuaJIT order as their bytes; the order is checked after.
+				if right == stop or (left < middle and plain[from[left] + 1] <= plain[from[right] + 1]) then
+					to[i] = from[left]
+					left = left + 1
+				else
+					to[i] = from[right]
+					right = right + 1
+				end
+			end
+			done = done + stop - start
+			if done >= SLICE then
+				step()
+				done = 0
+			end
+		end
+		from, to = to, from
+		run = run * 2
+	end
+	return from
+end
+
 --- Sorts the words by their folded spelling, those alike by their place.
-local function sort_by_fold(self)
-	local plain, alphabet = folds_of(self)
+local function sort_by_fold(self, step)
+	local plain, alphabet = folds_of(self, step)
 	self.alphabet = alphabet
-	local order = {}
-	for i = 1, self.count do order[i] = i - 1 end
-	-- Folds hold a to z alone, which every locale and LuaJIT order as their bytes; the order is checked below.
-	table.sort(order, function(a, b)
-		local fa, fb = plain[a + 1], plain[b + 1]
-		if fa ~= fb then return fa < fb end
-		return a < b
-	end)
+	local order = sorted(plain, self.count, step)
 	local folds, by_fold, highest = {}, {}, {}
 	local alone = self.alone
 	for i = 1, #order do
+		if i % SLICE == 0 then step() end
 		local place = order[i]
 		folds[i] = plain[place + 1]
 		by_fold[i] = place
@@ -154,15 +188,18 @@ local function sort_by_fold(self)
 	end
 	for block = 1, floor(#order / BLOCK) + 1 do highest[block] = highest[block] or 0 end
 	self.folds, self.by_fold, self.highest = folds, by_fold, highest
-	self.shared, self.shared_least = shared_of(folds)
+	self.shared, self.shared_least = shared_of(folds, step)
 end
 
 --- Reads one language.
 --- @param dictionary string The content of <language>.txt.
 --- @param context string The content of context.txt.
 --- @param letters table Letters.
+--- @param step function|nil Called about every millisecond of work, to let the caller pause there (a coroutine's
+---   yield): typing goes on while a language loads.
 --- @return table
-function M.new(dictionary, context, letters)
+function M.new(dictionary, context, letters, step)
+	step = step or function() end
 	local self = setmetatable({
 		letters = letters, words = {}, alone = {}, index = {}, shown = {}, count = 0, followers = {},
 	}, Vocabulary)
@@ -175,21 +212,24 @@ function M.new(dictionary, context, letters)
 		error("word data of another format", 2)
 	end
 	local from, to = WordFile.section(context, "words", "pairs")
-	place_all(self, context, from, to, ":")
+	place_all(self, context, from, to, ":", step)
 	self.predicted = self.count
 	from, to = WordFile.section(dictionary, "frequent", "lexicon")
-	place_all(self, dictionary, from, to, "\t")
-	self.classes = WordFile.hexadecimal(context, WordFile.section(context, "classes", "grammar"))
+	place_all(self, dictionary, from, to, "\t", step)
+	local classes_from, classes_to = WordFile.section(context, "classes", "grammar")
+	self.classes = WordFile.hexadecimal(context, classes_from, classes_to, step)
 	if #self.classes ~= self.count then
 		error(#self.classes .. " classes for " .. self.count .. " words of " .. self.language, 2)
 	end
-	self.grammar = WordFile.hexadecimal(context, WordFile.section(context, "grammar", "end"))
+	local grammar_from, grammar_to = WordFile.section(context, "grammar", "end")
+	self.grammar = WordFile.hexadecimal(context, grammar_from, grammar_to, step)
 	self.class_count = side(#self.grammar)
-	self.pairs = WordFile.lines(context, WordFile.section(context, "pairs", "triples"))
-	self.triples = WordFile.lines(context, WordFile.section(context, "triples", "classes"))
-	self.lexicon = WordFile.lines(dictionary, WordFile.section(dictionary, "lexicon", "accents"))
-	self.accents = WordFile.lines(dictionary, WordFile.section(dictionary, "accents", "completions"))
-	sort_by_fold(self)
+	for _, part in ipairs({ { "pairs", context, "pairs", "triples" }, { "triples", context, "triples", "classes" },
+		{ "lexicon", dictionary, "lexicon", "accents" }, { "accents", dictionary, "accents", "completions" } }) do
+		local first, last = WordFile.section(part[2], part[3], part[4])
+		self[part[1]] = WordFile.lines(part[2], first, last, step)
+	end
+	sort_by_fold(self, step)
 	return self
 end
 
