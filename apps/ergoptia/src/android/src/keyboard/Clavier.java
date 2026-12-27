@@ -1768,8 +1768,8 @@ public class Clavier
 	}
 
 	/** What a finished word should have been, unless the user sent that word away; or null. */
-	private String mended(String before) {
-		String s = words.correct(before);
+	private String mended(String before, String next) {
+		String s = words.correct(before, next);
 		return s == null || !learned().offers(s) ? null : s;
 	}
 
@@ -1806,7 +1806,12 @@ public class Clavier
 	static final String[] CORRECTS = Shared.Choices.CORRECT_ID,
 		CORRECT_NAMES = Shared.Choices.CORRECT_NAME;
 	/** What ends a word to correct; an apostrophe joins it to the next one, and an at sign makes an address. */
-	private static final String ENDS = " .,;:!?…)»\u00a0\u202f";
+	private static final String ENDS = " .,;:!?…)»\u00a0\u202f",
+		/** Those that end its sentence, and those that only cut it: both tell what the word was. */
+		CLOSES = ".;:!?…",
+		CUTS = ",)»",
+		/** A space comes before some of them in French. */
+		SPACES = " \u00a0\u202f";
 	/** The words given back by Backspace in this field: never corrected twice. */
 	private final java.util.Set<String> refused = new java.util.HashSet<String>();
 	private Hotstrings.Edit corrected;
@@ -1818,8 +1823,8 @@ public class Clavier
 	private String doubtful(String before) {
 		String w = words.word(before);
 		if (!knownWords || !prose || w.isEmpty() || refused.contains(w) || name(w)) return "";
-		// Typed often, but only because its accents were never given back.
-		if (learned().owns(w) && !words.lacksAccents(w)) return "";
+		// Typed often, a word no language has is the user's own; one they have may still be wrong here, « j’ai manger ».
+		if (learned().owns(w) && !words.lists(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
 		// Part of a code, of an address or of a path: not a word.
 		if (
@@ -1837,8 +1842,8 @@ public class Clavier
 	}
 
 	/** What the end of the word will write instead of `w`, or null. */
-	private String correction(String before, String w) {
-		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before);
+	private String correction(String before, String w, String next) {
+		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before, next);
 	}
 
 	/** A word of the end of the text: what stands there, what the keys typed, and what it becomes. */
@@ -1864,6 +1869,8 @@ public class Clavier
 	private static final class Mend {
 
 		final java.util.LinkedList<Part> parts = new java.util.LinkedList<Part>();
+		/** How many of the words that had ended are among them. */
+		int again;
 
 		private String text(boolean after) {
 			StringBuilder b = new StringBuilder();
@@ -1906,50 +1913,111 @@ public class Clavier
 		return s.isEmpty() ? null : s;
 	}
 
+	/** What a sign tells of the word it ends. */
+	private static String told(String sign) {
+		return CLOSES.contains(sign) ? Predictor.END : CUTS.contains(sign) ? Predictor.CUT : Predictor.OPEN;
+	}
+
 	/** What the end of this text becomes, or null when nothing changes. */
-	private Mend mend(String before) {
+	private Mend mend(String before, String next) {
 		if (!corrects().equals(CORRECTS[0])) return null;
 		String w = doubtful(before),
-			good = correction(before, w),
-			stood = words.word(before),
+			stood = words.word(before);
+		if (stood.isEmpty()) return null;
+		Mend m = new Mend();
+		Part whole = w.isEmpty() ? null : joined(before, w, next);
+		if (whole != null) {
+			m.parts.add(whole);
+			m.again = 1;
+			return again(m, before, next);
+		}
+		String good = correction(before, w, next),
 			spelled = w.isEmpty() ? null : spelling(before, " ", hot().match(before, " ")),
 			typed = stood;
-		if (stood.isEmpty()) return null;
 		if (spelled != null) {
 			// A list of mistakes is surer than a guess, but the words around tell the accents better than a list does.
 			boolean accents = Words.fold(spelled).equals(Words.fold(stood));
 			if (good == null || !accents) good = spelled;
 			if (!accents) typed = spelled;
 		}
-		Mend m = new Mend();
 		m.parts.add(new Part(lead(before, stood), stood, typed, good == null ? stood : good));
-		String left = before;
-		for (Part x : ended) {
-			Part next = m.parts.getFirst();
-			int at = left.length() - next.stood.length() - next.lead.length() - 1;
-			if (at < 1 || left.charAt(at) != ' ') break;
-			left = left.substring(0, at);
-			if (!words.word(left).equals(x.good) || doubtful(left).isEmpty() || refused.contains(x.typed)) break;
-			String first = next.lead.isEmpty() ? next.good : next.lead,
-				better = words.correctBefore(left, x.typed, first);
-			if (better == null || better.equals(x.good) || !learned().offers(better)) break;
-			m.parts.addFirst(new Part(lead(left, x.good), x.good, x.typed, better));
-		}
+		again(m, before, next);
 		return m.parts.size() > 1 || good != null ? m : null;
 	}
 
+	/** How many of the words expected after another one are likely there. */
+	private static final int LIKELY = 20;
+
+	/** The last two words as the one that a space cut, « bon jour », when nothing else parts them; or null. */
+	private Part joined(String before, String w, String next) {
+		if (ended.isEmpty() || !lead(before, w).isEmpty()) return null;
+		Part x = ended.getFirst();
+		String left = parted(before, w);
+		if (left == null || !words.word(left).equals(x.good) || doubtful(left).isEmpty()) return null;
+		String start = left.substring(0, left.length() - x.good.length());
+		// « un pru de » was « un peu de », not « un prude »: the word corrected first already expects this one.
+		if (
+			!x.good.equals(x.typed) && words.expected(start + x.good + " ", LIKELY).containsKey(Hotstrings.lower(w))
+		) return null;
+		String typed = x.typed + " " + w,
+			good = refused.contains(typed) || learned().parts(typed) ? null : words.joined(start + typed, x.typed, next);
+		return good == null || !learned().offers(good) ? null : new Part(lead(left, x.good), x.good + " " + w, typed, good);
+	}
+
+	/** The text before its last words and the one space that parts them from the others; null when it is not one. */
+	private static String parted(String text, String last) {
+		int at = text.length() - last.length() - 1;
+		return at < 1 || text.charAt(at) != ' ' ? null : text.substring(0, at);
+	}
+
+	/** Judges the words that had ended, now that more is known of what follows them: `next` when `m` holds no word yet. */
+	private Mend again(Mend m, String before, String next) {
+		String left = before;
+		for (Part x : ended.subList(m.again, ended.size())) {
+			Part after = m.parts.isEmpty() ? null : m.parts.getFirst();
+			if (after != null) left = parted(left, after.lead + after.stood);
+			if (
+				left == null || !words.word(left).equals(x.good) || doubtful(left).isEmpty() || refused.contains(x.typed)
+			) break;
+			String first = after == null ? next : after.lead.isEmpty() ? after.good : after.lead,
+				better = words.correctBefore(left, x.typed, first);
+			if (better == null || better.equals(x.good) || !learned().offers(better)) break;
+			m.parts.addFirst(new Part(lead(left, x.good), x.good, x.typed, better));
+			m.again++;
+		}
+		return m;
+	}
+
+	/** A sign after a space, « j’ai manger ! »: the word before was judged without knowing that its sentence ended. */
+	private Mend late(String before, String next) {
+		if (next == null || !corrects().equals(CORRECTS[0])) return null;
+		Mend m = again(new Mend(), before, next);
+		return m.parts.isEmpty() ? null : m;
+	}
+
 	private boolean correct(String before, String ch) {
-		if (ENDS.indexOf(ch) < 0) return false;
+		String gap = ch.length() > 1 && SPACES.indexOf(ch.charAt(0)) >= 0 ? ch.substring(0, 1) : "",
+			sign = ch.substring(gap.length());
+		if (!ENDS.contains(sign)) return false;
+		int n = before.length();
+		boolean spaced = gap.isEmpty() && n > 1 && SPACES.indexOf(before.charAt(n - 1)) >= 0;
+		if (spaced) gap = before.substring(n - 1);
 		// In the bar of a browser, a dot or a slash goes on with an address.
-		Mend m = siteField && !ch.equals(" ") ? null : mend(before);
+		Mend m =
+			siteField && !ch.equals(" ")
+				? null
+				: spaced
+					? late(before.substring(0, n - 1), told(sign))
+					: mend(before, told(sign));
 		if (m == null) {
 			String w = words.word(before);
 			if (!w.isEmpty()) end(new Part("", w, w, w));
 			return false;
 		}
+		String text = spaced ? before.substring(0, n - 1) : before;
 		Hotstrings.Edit e = new Hotstrings.Edit();
-		e.insert = m.to() + ch;
-		e.restore = m.from() + ch;
+		e.insert = m.to() + gap + sign;
+		e.restore = m.from() + gap + sign;
 		android.text.SpannableString marked = new android.text.SpannableString(e.insert);
 		int at = 0;
 		for (Part p : m.parts) {
@@ -1957,15 +2025,14 @@ public class Clavier
 			if (p.changes()) mark(marked, at, p.good, p.typed);
 			at += p.good.length() + 1;
 		}
-		java.util.List<Part> older = new ArrayList<Part>(
-			ended.subList(Math.min(ended.size(), m.parts.size() - 1), ended.size())
-		);
-		put(m.from().length(), marked);
+		java.util.List<Part> older = new ArrayList<Part>(ended.subList(m.again, ended.size()));
+		put(m.from().length() + (spaced ? 1 : 0), marked);
 		for (int i = older.size() - 1; i >= 0; i--) end(older.get(i));
-		for (Part p : m.parts) end(p);
+		// Joined, its halves are no words any more: nothing judges them again.
+		for (Part p : m.parts) end(p.typed.indexOf(' ') < 0 ? p : new Part(p.lead, p.good, p.good, p.good));
 		Part last = m.parts.getLast();
 		if (last.changes()) view.aims.mended(last.typed, last.good, view.placed(), layout);
-		if (studies()) learn(before.substring(0, before.length() - m.from().length()) + m.to());
+		if (studies()) learn(text.substring(0, text.length() - m.from().length()) + m.to());
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();
@@ -1999,7 +2066,8 @@ public class Clavier
 	private void refuse(Mend m) {
 		for (Part p : m.parts)
 			if (p.changes()) {
-				if (p == m.parts.getLast()) refuse(p.stood);
+				if (p.typed.indexOf(' ') >= 0) refuse(p.typed);
+				else if (p == m.parts.getLast()) refuse(p.stood);
 				else refused.add(p.typed);
 			}
 	}
@@ -2018,6 +2086,10 @@ public class Clavier
 	private void refuse(String w) {
 		refused.add(w);
 		if (!studies()) return;
+		if (w.indexOf(' ') >= 0) {
+			learned().part(w);
+			return;
+		}
 		learned().keep(w);
 		words.keep(w);
 	}
@@ -2032,7 +2104,7 @@ public class Clavier
 		if (how.equals(CORRECTS[2]) || !usable(learnedWords)) return;
 		// The words before wait for Space: judging them again at each letter costs a third of a key.
 		final String w = doubtful(b),
-			good = w.length() < SHORTEST ? null : mended(b);
+			good = w.length() < SHORTEST ? null : mended(b, Predictor.OPEN);
 		if (good == null) return;
 		Tip t = new Tip("", good, null) {
 			public void run() {

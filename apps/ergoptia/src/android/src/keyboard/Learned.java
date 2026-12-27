@@ -302,6 +302,15 @@ final class Learned {
 		if (kept.add(Hotstrings.lower(word))) dirty = true;
 	}
 
+	/** The user parted two words again that a correction had joined: they stay two. */
+	synchronized void part(String both) {
+		if (prefs().getBoolean(ON, true) && kept.add(Hotstrings.lower(both))) dirty = true;
+	}
+
+	synchronized boolean parts(String both) {
+		return kept.contains(Hotstrings.lower(both));
+	}
+
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
 	synchronized List<String> suggest(String typed, int max) {
 		if (!prefs().getBoolean(ON, true)) return new ArrayList<String>();
