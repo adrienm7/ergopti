@@ -492,6 +492,12 @@
 			"not_testable": "Needs real IBM and Google accounts and their token services, which no run may use."
 		},
 		{
+			"id": "held_click_elevated",
+			"title": "A click held by a gesture, released in front of an elevated window",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a click held by a touchpad gesture, then an elevated window put in front through an administrator prompt."
+		},
+		{
 			"id": "incremental_swipes",
 			"title": "Windows incremental swipes (raw touchpad reader)",
 			"checks": [],
