@@ -28,7 +28,8 @@ const {
 	CATALOG,
 	LANGUAGES,
 	SHARED_ID,
-	STYLE
+	STYLE,
+	BOARD
 } = require('./lib/mutation-android-tools-assets.cjs');
 
 const DEAD = '\u0001';
@@ -80,24 +81,62 @@ plant(`${APP}/out/assets/stale.txt`, 'from the last build');
 const before = box.snapshot();
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
-assert.equal(made.stdout, '4 layouts, 1 hotstrings on by default.\n');
+assert.equal(made.stdout, '5 layouts, 1 hotstrings on by default.\n');
 
 // ===============================
 // ======= 1/ The layouts ========
 // ===============================
 
-const layout = (id) => JSON.parse(asset(`layouts/${id}.json`));
+/** The lines of a pack: a name, then a layout. */
+const lines = (letter) =>
+	asset(`layouts/${letter}.txt`)
+		.trimEnd()
+		.split('\n')
+		.map((line) => line.split('\t'));
+assert.deepEqual(
+	lines('t').map(([id]) => id),
+	['three', 'two'],
+	'That of a system comes before those of the library: reading ends at the one sought'
+);
+/** What layout() of Packs.java reads: the parts of a layout, its lists, then their values. */
+const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
+const text = (id) => lines(id[0]).find(([name]) => name === id)[1];
+const layout = (id) => {
+	const [name, language, ...lists] = text(id).split(PART);
+	const [rows, dead] = lists.map((list) =>
+		list ? list.split(LIST).map((v) => v.split(VALUE)) : []
+	);
+	return { name, language, rows, dead };
+};
 assert.deepEqual(layout('one.a-b_1'), {
-	name: 'One',
-	language: 'fr',
-	source: 'Library · MIT',
-	rows: { KeyQ: ['q', null, `${DEAD}circ`, null], KeyW: ['', null] },
-	dead: { circ: { a: 'â', [`${DEAD}circ`]: '^', x: `${DEAD}again` } }
+	...{ name: 'One', language: 'fr' },
+	rows: [
+		['KeyQ', 'q', NOTHING, `${DEAD}circ`, NOTHING],
+		['KeyW', '', NOTHING, NOTHING, NOTHING]
+	],
+	dead: [['circ', 'a', 'â', `${DEAD}circ`, '^', 'x', `${DEAD}again`]]
 });
-assert.deepEqual(layout('two'), { name: 'Two', source: 'Bare', rows: {}, dead: {} });
-assert.equal(layout('three').source, 'Référence système');
-assert.equal(layout('four').source, 'Ergopti');
+assert.deepEqual(layout('two'), { name: 'Two', language: '', rows: [], dead: [] });
+/** The signs that open a group of letters to guess, and a part of a letter. */
+const [GROUP, SIGNAL] = ['\u0002', '\u0003'];
+const { columns, rows: high, row, most, guess } = BOARD;
+assert.deepEqual(JSON.parse(text('big-one')), {
+	...{ name: 'Big one', language: 'fr', source: 'Two thumbs' },
+	rows: {
+		k0: ['a', null, '1', null],
+		k0n: ['b', null, null, null],
+		k0s: [null, null, '2', null],
+		k1: [`${GROUP}cd`, null, null, null],
+		k2: [`${SIGNAL}.`, null, `${SIGNAL}-`, null]
+	},
+	dead: {},
+	board: {
+		...{ columns, rows: high, row, most, guess },
+		keys: [{ x: 0 }, { x: 1 }, { x: 2 }, { x: 3, does: 'space' }]
+	}
+});
 assert.deepEqual(JSON.parse(asset('index.json')), [
+	['big-one', 'Big one', 'fr', 'Two thumbs'],
 	['one.a-b_1', 'One', 'fr', 'Library · MIT'],
 	['two', 'Two', '', 'Bare'],
 	['three', 'Three', 'en', 'Référence système'],
@@ -107,6 +146,27 @@ assert.deepEqual(JSON.parse(asset('boards.json')), {
 	iso: ['KeyA 1 2 0', 'KeyB 3.5 4 4'],
 	empty: []
 });
+
+/** The weights of the pen, as Pen.java reads them: two texts, the size between the layers, then each layer. */
+const pen = fs.readFileSync(box.at(`${APP}/out/assets/pen.bin`));
+const real = (value) => {
+	const bytes = Buffer.alloc(4);
+	bytes.writeFloatBE(value);
+	return [...bytes];
+};
+assert.deepEqual(
+	[...pen],
+	[
+		...[0, 3, ...Buffer.from('aé')],
+		...[0, 2, ...Buffer.from('12')],
+		...[0, 0, 0, 2],
+		...[0.5, 1, 2, 3].flatMap(real),
+		...[1, 2],
+		...[4, 5].flatMap(real),
+		3
+	]
+);
+assert.equal(box.read(`${APP}/out/pen.tsv`), '1\t5 5\t21\na\t0 0 1 1;2 2\téa');
 
 // ===============================
 // ======= 2/ The words ==========

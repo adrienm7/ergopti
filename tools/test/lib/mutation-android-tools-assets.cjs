@@ -24,6 +24,7 @@ const HOTSTRINGS = `${FEATURES}/hotstrings`;
 // The sandbox names its folders by path id.
 const SHARED_ID = 'ergoptia.shared';
 const BUILD_ID = 'tools.build';
+const CODEGEN_ID = 'tools.codegen';
 
 const CATALOGUE = `export const defaultSelection = (index, preset) => new Set(index.presets[preset]);
 export const catalogueHotstrings = (index, families, selection) =>
@@ -69,6 +70,35 @@ module.exports = {
 	})
 };
 `;
+/** A net that likes the last letters best, and shapes of two letters. */
+const PEN_NET = `module.exports = {
+	featuresOf: (strokes) => strokes.flat(),
+	Net: {
+		of: ({ letters, digits }) => ({
+			middle: (features) => features,
+			scores: () => [...(letters + digits)].map((_, i) => i),
+			setOf: (i) => (i < letters.length ? [0, letters.length] : [letters.length])
+		})
+	}
+};
+`;
+const PEN_SHAPES = "module.exports = { a: ['0 0 1 1', '2 2'], 1: ['5 5'] };\n";
+const PEN = {
+	...{ letters: 'aé', digits: '12' },
+	first: { bias: [0.5, 1], scales: [2, 3], weights: Buffer.from([1, 2]).toString('base64') },
+	second: { bias: [4], scales: [5], weights: Buffer.from([3]).toString('base64') }
+};
+/** A board of big keys with one key of each kind: a letter with slides, letters to guess, a signal, an action. */
+const BOARD = {
+	...{ id: 'big-one', name: 'Big one', hint: 'Two thumbs', languages: ['fr', 'en'] },
+	...{ columns: 2, rows: 2, row: 60, most: 3, guess: true },
+	keys: [
+		{ x: 0, tap: 'a', slides: { n: 'b' }, numbers: { tap: '1', s: '2' } },
+		{ x: 1, tap: 'cd', slides: {}, numbers: {} },
+		{ x: 2, signal: '.', other: '-' },
+		{ x: 3, does: 'space' }
+	]
+};
 const DICTIONARY = (word) =>
 	`@words\\n${word}\\n@end\\n@completions\\ndrop ${word}\\ndrop more\\n@end\\n@next\\nkept\\n@end\\n`;
 
@@ -110,6 +140,11 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
 	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
 	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
+	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
+	json(`${TOUCH}/pen.json`, PEN);
+	json(`${TOUCH}/boards/board-one.json`, BOARD);
+	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });
 
 	const index = {
 		options: { tag: 'engine' },
@@ -150,4 +185,4 @@ function assetsSandbox({ offered, presets, families, data }) {
 	return { ...box, make, asset };
 }
 
-module.exports = { assetsSandbox, item, APP, CATALOG, LANGUAGES, SHARED_ID, STYLE };
+module.exports = { assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES, SHARED_ID, STYLE };
