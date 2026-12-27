@@ -55,6 +55,21 @@ local function cases()
 		end)
 	end)
 
+	helpers.it("tells the hotstrings of the text a one-shot typed, and only of that", function()
+		running(function(s, world, said)
+			local told, answer = {}, { ok = true }
+			assert(World.restart(s, { on_text_injected = function(text) told[#told + 1] = text end }))
+			World.with_modules({ ["hotstrings.engine.injector"] = { inject = function() return answer end } }, function()
+				helpers.assert_eq(world.tap({ type_text = "Æ" }), true)
+				helpers.assert_eq(told, { "Æ" })
+				answer = true
+				helpers.assert_eq(world.tap({ type_text = "Œ" }), false, "an answer that says nothing of the device")
+			end)
+			helpers.assert_eq(told, { "Æ" })
+			helpers.assert_eq(said[#said], "error The one-shot Shift could not type its result: true.")
+		end)
+	end)
+
 	helpers.it("announces no tap once stopped or paused", function()
 		for _, stop in ipairs({ "_reset_for_test", "set_paused" }) do
 			running(function(s, world, said)

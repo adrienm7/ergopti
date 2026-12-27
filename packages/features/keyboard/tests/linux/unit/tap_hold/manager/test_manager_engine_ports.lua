@@ -54,7 +54,7 @@ local function question_cases()
 	end)
 
 	helpers.it("gives the pair engine the native hook's waiting input, whole or not at all", function()
-		World.session({ action_names = { "copy" } }, function(s, world)
+		World.session({ config = pair_config(false), action_names = NAMES }, function(s, world)
 			local expected = {}
 			for _, name in ipairs(RECEIVERS) do expected[name] = rawget(s.hook, name) end
 			helpers.assert_eq(world.pair.receivers, expected)
@@ -68,11 +68,15 @@ local function question_cases()
 			local other = {}
 			for name, port in pairs(native) do other[name] = port end
 			World.with_modules({ ["platform.input.keyboard_hook"] = native }, function()
+				world.pair = nil
 				assert(World.restart(s, { keyboard_hook = other }))
-				helpers.assert_nil(world.pair.receivers, "another hook")
-				package.loaded["platform.input.keyboard_hook"] = nil
+				helpers.assert_nil(assert(world.pair, "the pairs are joined").receivers, "another hook")
+				world.pair, package.loaded["platform.input.keyboard_hook"] = nil, nil
 				assert(World.restart(s, {}))
-				helpers.assert_nil(world.pair.receivers, "no native hook loaded")
+				helpers.assert_nil(assert(world.pair, "the pairs are joined").receivers, "no native hook loaded")
+				package.loaded["platform.input.keyboard_hook"] = native
+				assert(World.restart(s, {}))
+				helpers.assert_eq(world.pair.receivers, expected)
 			end)
 		end)
 	end)
