@@ -682,6 +682,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_recommended_actions.ahk"] := true
 		Names["unit/gestures/engine/test_restart_result_zero_is_success.ahk"] := true
 		Names["unit/gestures/engine/test_restart_worker_device_tree.ahk"] := true
+		Names["unit/gestures/engine/test_restart_worker_script.ahk"] := true
 		Names["unit/gestures/engine/test_setup_tutorial_window.ahk"] := true
 		Names["unit/gestures/engine/test_sticky_and_navigation_actions.ahk"] := true
 		Names["unit/gestures/engine/test_swipe_slot_menu.ahk"] := true
@@ -2387,6 +2388,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_recommended_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_result_zero_is_success.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_worker_device_tree.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_restart_worker_script.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_setup_tutorial_window.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_sticky_and_navigation_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_swipe_slot_menu.ahk
