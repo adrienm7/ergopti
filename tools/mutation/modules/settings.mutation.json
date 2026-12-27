@@ -2483,6 +2483,122 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/owned_programs.lua",
+			"source": "assert(value:sub(1, 1) == \"/\" and not value:find(\"\\0\", 1, true), \"invalid \" .. M.PREFIX_ENV)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The line has just required a leading slash, so the first byte is never a NUL and a search from the second finds the same."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/owned_programs.lua",
+			"source": "assert(value:sub(1, 1) == \"/\" and not value:find(\"\\0\", 1, true), \"invalid \" .. M.PREFIX_ENV)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character, so LuaJIT finds the same byte with or without the plain flag."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if type(configured) ~= \"string\" or configured:sub(1, 1) ~= \"/\" or configured:find(\"\\0\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The line refuses a value without a leading slash first, so a search for NUL from the second byte finds the same."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if type(configured) ~= \"string\" or configured:sub(1, 1) ~= \"/\" or configured:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character, so LuaJIT finds the same byte with or without the plain flag."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "return configured ~= \"\" and configured or M.default_config_dir()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value starts with a slash and is not made of slashes alone, so what is left without its trailing ones is neither empty nor any text without a slash."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if type(path) ~= \"string\" or path:find(\"\\0\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A path whose first byte is NUL does not start with a slash and is refused by the next test anyway."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if type(path) ~= \"string\" or path:find(\"\\0\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character, so LuaJIT finds the same byte with or without the plain flag."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if path:find(\"\\0\", 1, true) then return nil, \"the logs folder must not contain NUL\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character, so LuaJIT finds the same byte with or without the plain flag."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/paths.lua",
+			"source": "if logs_dir ~= nil then append(LOGS_DIR_STORAGE_KEY, logs, M.default_logs_dir()) end",
+			"original": "logs_dir ~= nil",
+			"replacement": "true",
+			"reason": "Without a logs folder the value is nil, which equals neither the empty text nor the default, and storing nil under a key of the new table stores nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua",
+			"source": "transaction.release()",
+			"original": "transaction.release()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A recovery either reverted the commit, which forgets its inverse, or retried a debt, which holds none: the transaction has nothing left to forget there."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/global_scope.lua",
+			"source": "if not owner.pending() then",
+			"original": "not owner.pending()",
+			"replacement": "false",
+			"reason": "An owner that is not pending has no debt and is not busy, so its retry answers settled at once and the request runs in the same call."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "if not alias or not native_name or not M.retry_edit(key) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The alias table and the native owner table have the same keys, so both are missing or neither is."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/dir_picker.lua",
+			"source": "if normalized == \"\" then return config_paths.default_config_dir() end",
+			"original": "normalized == \"\"",
+			"replacement": "false",
+			"reason": "An empty value and a value made of slashes alone have already returned, so what is left without its trailing slashes is never empty."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/dir_picker.lua",
+			"source": "if normalized == \"\" then return config_paths.default_config_dir() end",
+			"original": "config_paths.default_config_dir()",
+			"replacement": "nil",
+			"reason": "An empty value and a value made of slashes alone have already returned, so this return is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/menu/configuration.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "A renderer that failed to load or is not a table is refused by the parent admission, which then builds nothing, as with no renderer."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/ui/paths_editor/bridge.lua",
+			"source": "if _save_owner == owner then _save_owner = nil end",
+			"original": "_save_owner == owner",
+			"replacement": "true",
+			"reason": "Only a save sets the owner and it refuses to start while one is set, so the owner at the end of a save is always its own."
 		}
 	]
 }
