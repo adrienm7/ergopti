@@ -488,20 +488,15 @@ of 2026-12-27; each line of faults starts by a test that fails.
 
 Faults others are blamed for, and we deserve too:
 
-- [ ] **High.** No bubble with the letter in a password. (privacy; Android; S)
-- [ ] **High.** Backspace takes back a correction only where it was made: not after the cursor has moved. (Android; S)
-- [ ] **High.** A site, a file or the start of an address keeps its letters: what the dot corrected comes back when a letter
-      follows at once; no hotstring inside `#subject`, `@name`, a path. (all; S)
-- [ ] **High.** The space after a picked word is only lent; none is doubled in the middle of a text. (Android, iOS; S)
-- [ ] **High.** No capital after « etc. », « p. ex. » and the like, nor where it was refused; one after « « ». The words offered
-      follow Shift, and have no capital after « : », « ; » and « … ». (Android, iOS; S)
-- [ ] **High.** Shift: two taps lock it over an automatic capital too, and it counts when a letter overlaps it. (Android; S)
-- [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and after an apostrophe. (Gboard, Typewise;
-      Android, iOS; S)
-- [ ] **Medium.** Backspace gives back the two spaces of a period; no period from spaces nor hotstring where the field asks for no
-      help. (Android, iOS; S)
-- [ ] **Medium.** Dictation: no space after « ( », an apostrophe or a hyphen; it goes on after a pause; « virgule » as a sign.
-      (Android; M)
+- [ ] **High.** A site, a file or the start of an address keeps its letters: done on Android (`Token`). (iOS, then the computers, whose
+      dot corrects too; S)
+- [ ] **High.** The space after a picked word is only lent: done on Android (`Apart`); left: before « ? ! : ; » the language of the
+      sentence should decide, not that of the settings. (Android, iOS; S)
+- [ ] **High.** No capital after « etc. » nor where it was refused, one after « « »: done on Android (`Capitals`). Left: the words
+      offered follow Shift, and have no capital after « : », « ; », « … » and an abbreviation. (engine; Android, iOS; S)
+- [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and an apostrophe: done on Android. (iOS; S)
+- [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
+- [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
 - [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
 - [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
 

@@ -24,6 +24,15 @@ final class Token {
 		return false;
 	}
 
+	/** Whether a text ends with a number in groups, as a phone number: two spaces after it are no period. */
+	static boolean number(String text) {
+		return GROUPS.matcher(text).find();
+	}
+
+	private static final java.util.regex.Pattern GROUPS = java.util.regex.Pattern.compile(
+		"\\d[ \\u00a0\\u202f.-]\\d{2,4}$"
+	);
+
 	/**
 	 * Whether the sign that has just ended a word was a part of a name after all: a letter follows it at once, as in
 	 * « monsite.fr », « rapport.pdf » or « prenom.nom@ ».

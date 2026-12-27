@@ -62,36 +62,36 @@ public class MannersTest {
 			"z.B. ",
 		}) {
 			Assert.assertTrue(s, Capitals.midway(s));
-			Assert.assertFalse(s, new Capitals().opens(s, true));
+			Assert.assertFalse(s, new Capitals().opens(s, true, true));
 		}
 		for (String s : new String[] { "", "Fini. ", "Fini ! ", "un secrétaire. ", "le chef. ", "M. ", "12. ", "fetc. " }) {
 			Assert.assertFalse(s, Capitals.midway(s));
-			Assert.assertTrue(s, new Capitals().opens(s, true));
+			Assert.assertTrue(s, new Capitals().opens(s, true, true));
 		}
 	}
 
 	@Test
 	public void aFrenchQuoteOpensItsSentence() {
 		for (String s : new String[] { "« ", "«\u00a0", "Il dit : «\u202f", "Fini. « " })
-			Assert.assertTrue(s, new Capitals().opens(s, false));
+			Assert.assertTrue(s, new Capitals().opens(s, false, true));
 		for (String s : new String[] { "le « ", "etc. « ", "un mot ", "a.« ", "" })
-			Assert.assertFalse(s, new Capitals().opens(s, false));
+			Assert.assertFalse(s, new Capitals().opens(s, false, true));
 	}
 
 	@Test
 	public void aSmallLetterChosenOnceStaysSmallThere() {
 		Capitals c = new Capitals();
-		Assert.assertTrue(c.opens("Fini. ", true));
-		c.typed("Fini. ", "a");
-		Assert.assertFalse(c.opens("Fini. ", true));
-		Assert.assertTrue("elsewhere", c.opens("Encore. ", true));
-		c.typed("Encore. ", "B");
-		Assert.assertTrue("a capital is no refusal", c.opens("Encore. ", true));
-		c.opens("Fini. ", true);
-		c.typed("Fini. ", "3");
-		Assert.assertTrue("nor is a digit", c.opens("Fini. ", true));
-		c.typed("Fini. ", "a");
+		Assert.assertTrue(c.opens("Fini. ", true, true));
+		c.typed("a", "Fini. ");
+		Assert.assertFalse(c.opens("Fini. ", true, true));
+		Assert.assertTrue("elsewhere", c.opens("Encore. ", true, true));
+		c.typed("B", "Encore. ");
+		Assert.assertTrue("a capital is no refusal", c.opens("Encore. ", true, true));
+		c.opens("Fini. ", true, true);
+		c.typed("3", "Fini. ");
+		Assert.assertTrue("nor is a digit", c.opens("Fini. ", true, true));
+		c.typed("a", "Fini. ");
 		c.forget();
-		Assert.assertTrue("another field", c.opens("Fini. ", true));
+		Assert.assertTrue("another field", c.opens("Fini. ", true, true));
 	}
 }

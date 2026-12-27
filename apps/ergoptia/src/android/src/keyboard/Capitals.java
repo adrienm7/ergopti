@@ -18,15 +18,16 @@ final class Capitals {
 	 *
 	 * @param before The line before the cursor.
 	 * @param android What the application answered.
+	 * @param sentences Whether the field wants a capital at the start of a sentence.
 	 */
-	boolean opens(String before, boolean android) {
-		boolean up = !before.equals(refused) && (android ? !midway(before) : quoted(before));
+	boolean opens(String before, boolean android, boolean sentences) {
+		boolean up = !before.equals(refused) && (android ? !midway(before) : sentences && quoted(before));
 		raised = up ? before : null;
 		return up;
 	}
 
 	/** A letter was typed: a small one where the keyboard had raised it stays small there. */
-	void typed(String before, String letter) {
+	void typed(String letter, String before) {
 		if (!before.equals(raised) || !Character.isLetter(letter.codePointAt(0))) return;
 		refused = letter.equals(Hotstrings.lower(letter)) ? before : null;
 		raised = null;
