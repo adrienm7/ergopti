@@ -15,6 +15,7 @@
  *    writes what it enters beside the parent's log. Tests of one file often share
  *    the answer of one child, so its entries count for all of them, and such a
  *    file is measured in a process of its own.
+ * 3. A test that fails here judges nothing: it is kept for the lane's report.
  * ==============================================================================
  */
 
@@ -27,6 +28,7 @@ const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { childInclude, forgetChildren, tellChildren, TOLD } = require('./ahk-child.cjs');
 const { runTests } = require('./ahk-process.cjs');
+const { RedTests } = require('./ahk-red.cjs');
 const { isTest } = require('./ahk-runner.cjs');
 
 const RECEIVER = 'MutationReached';
@@ -225,6 +227,7 @@ class Coverage {
 		this.tests = new Map();
 		this.loading = new Set();
 		this.failing = new Map();
+		this.red = new RedTests();
 		this.places = new Map();
 	}
 
@@ -277,14 +280,23 @@ class Coverage {
 			});
 		for (const file of files) {
 			const tests = this.cache.get(own(file)).map((test) => ({ ...test, file }));
-			for (const test of this.cache.get(`${own(file)}:failing`) || [])
-				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
 			this.all.push(...tests);
+			for (const test of this.cache.get(`${own(file)}:failing`) || []) {
+				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
+				this.noteRed(file, test);
+			}
 			for (const source of wanted) {
 				const shared = this.cache.get(pair(file, source));
 				if (shared.hash === source.hash) this.read(source, tests, shared);
 			}
 		}
+	}
+
+	/** Notes a test of a measured file that fails without any mutant. */
+	noteRed(file, test) {
+		const passing = this.all.filter((entry) => entry.file === file).map((entry) => entry.test);
+		const total = new Set([...passing, ...(this.failing.get(file) || []), test]).size;
+		this.red.note(file, test, total);
 	}
 
 	/** Takes over what was kept of a test file under the whole state of what runs beside it. */
@@ -344,7 +356,14 @@ class Coverage {
 		const children = new Set();
 		let names = null;
 		do {
-			const { results, reached, outside } = await this.record(worker, runner, files, names);
+			const { results, reached, outside, output } = await this.record(worker, runner, files, names);
+			if (results.length === 0 && !isEmpty(files, output)) {
+				// Alone, each file says whether it is the one that stops the process.
+				if (files.length > 1) return this.runApart(batch, worker);
+				const said = output.slice(-QUOTED_OUTPUT);
+				throw new Error(`the coverage of ${files[0]} ran nothing without any mutant:\n${said}`);
+			}
+			if (results.length === 0) console.log(`  windows: ${files[0]} registers no test of its own`);
 			// What a helper file enters as it loads can change any test beside it.
 			const helpers = [...reached.files].filter(([file]) => !files.includes(file));
 			for (const id of [reached.loading, ...helpers.map(([, ids]) => ids)].flat()) loading.add(id);
@@ -390,15 +409,9 @@ class Coverage {
 				env: { [REACHED]: wine.windowsPath(log) }
 			}
 		);
-		if (results.length === 0) {
-			const said = output.slice(-QUOTED_OUTPUT);
-			if (!isEmpty(files, output))
-				throw new Error(`the coverage of ${files[0]} ran nothing:\n${said}`);
-			console.log(`  windows: ${files[0]} registers no test of its own`);
-		}
 		const written = readLogs(folder, path.basename(log));
 		fs.rmSync(folder, { recursive: true, force: true });
-		return { results, ...written };
+		return { results, output, ...written };
 	}
 
 	/** The place of a test file the runner names: its module may keep it. */

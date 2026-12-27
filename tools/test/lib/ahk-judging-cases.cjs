@@ -270,7 +270,9 @@ function checkSilentTest() {
 	const { log } = console;
 	console.log = (line) => said.push(line);
 	try {
-		new AhkLane({ quick: false, suite: '' }).tell([{ file: 'a.ahk', test: 'silent' }], new Map());
+		const coverage = { noteRed: () => {} };
+		const lane = new AhkLane({ quick: false, suite: '', coverage });
+		lane.tell([{ file: 'a.ahk', test: 'silent' }], new Map());
 	} finally {
 		console.log = log;
 	}
