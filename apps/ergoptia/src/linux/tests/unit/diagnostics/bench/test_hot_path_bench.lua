@@ -62,6 +62,23 @@ local function joined(...)
 	return all
 end
 
+helpers.describe("hot path bench: its files", function()
+	helpers.it("closes every file of the checkout it reads", function()
+		tree = tree or Spawned.tree(Fixture.files())
+		local result = Spawned.run({
+			script = SCRIPT,
+			args = { tree.root, "1" },
+			setup = Fixture.setup("") .. "\n" .. OpenHandles.setup(tree.root),
+		})
+		helpers.assert_eq(result.status, 0, result.err)
+		local open = {}
+		for line in result.out:gmatch("[^\n]+") do
+			if line:match("^OPEN ") or line == OpenHandles.CHECKED then open[#open + 1] = line end
+		end
+		helpers.assert_eq(open, { OpenHandles.CHECKED })
+	end)
+end)
+
 helpers.describe("hot path bench", function()
 	helpers.it("prints the medians of seven samples of every section", function()
 		local result = probe("")
@@ -118,21 +135,6 @@ helpers.describe("hot path bench", function()
 		local result = probe("NO_SHIM = true", "1")
 		helpers.assert_eq(result.status, 0, result.err)
 		helpers.assert_eq(lines(result.out, "utf8"), {})
-	end)
-
-	helpers.it("closes every file of the checkout it reads", function()
-		tree = tree or Spawned.tree(Fixture.files())
-		local result = Spawned.run({
-			script = SCRIPT,
-			args = { tree.root, "1" },
-			setup = Fixture.setup("") .. "\n" .. OpenHandles.setup(tree.root),
-		})
-		helpers.assert_eq(result.status, 0, result.err)
-		local open = {}
-		for line in result.out:gmatch("[^\n]+") do
-			if line:match("^OPEN ") or line == OpenHandles.CHECKED then open[#open + 1] = line end
-		end
-		helpers.assert_eq(open, { OpenHandles.CHECKED })
 	end)
 
 	helpers.it("needs the checkout to measure", function()
