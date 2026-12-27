@@ -2204,6 +2204,10 @@
 			"computer": {
 				"alt": "Le clavier avec une rangée de plus en haut : Échap, Tab, Ctrl, Alt et des flèches.",
 				"caption": "La rangée pour un terminal"
+			},
+			"thumbs": {
+				"alt": "Le clavier avec ses lettres en haut, les chiffres sous la barre d’espace et le mot « bonjour » tout en bas.",
+				"caption": "Les lettres remontées vers les pouces"
 			}
 		},
 		"layouts": {

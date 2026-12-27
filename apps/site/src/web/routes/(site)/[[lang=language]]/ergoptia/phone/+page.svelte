@@ -95,8 +95,9 @@
 	title={t('phone.adjust.title')}
 	lead={t('phone.adjust.lead')}
 >
-	<PhonePictures pictures={show('themes', 'list', 'computer')} />
+	<PhonePictures pictures={show('themes', 'list')} />
 	<Ideas path="phone.adjust.items" ids={ADJUST} pairs />
+	<PhonePictures pictures={show('thumbs', 'computer')} />
 </Section>
 
 <Section

@@ -2204,6 +2204,10 @@
 			"computer": {
 				"alt": "The keyboard with one more row at the top: Esc, Tab, Ctrl, Alt and arrows.",
 				"caption": "The row for a terminal"
+			},
+			"thumbs": {
+				"alt": "The keyboard with its letters at the top, the digits below the space bar and the word “bonjour” at the very bottom.",
+				"caption": "Letters raised to the thumbs"
 			}
 		},
 		"layouts": {
