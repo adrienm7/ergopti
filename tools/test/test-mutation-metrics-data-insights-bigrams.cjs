@@ -77,7 +77,9 @@ test('a scissor crosses two rows with the shorter finger below', () => {
 		['s1', '0,00 %'],
 		['4d', '0,00 %'],
 		['qz', '0,00 %'],
-		['qs', '0,00 %']
+		['qs', '0,00 %'],
+		// The index finger is shorter than the middle one.
+		['3f', '100,00 %']
 	])
 		assert.equal(drawn({ [pair]: 2 }).text('ergo_scissor_pct'), expected, pair);
 	const page = drawn({ a3: 5 });
