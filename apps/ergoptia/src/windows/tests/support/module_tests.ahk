@@ -640,6 +640,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_binding_identity.ahk"] := true
 		Names["unit/gestures/engine/test_clear_boot_marker.ahk"] := true
 		Names["unit/gestures/engine/test_config_reports.ahk"] := true
+		Names["unit/gestures/engine/test_confirm_guards.ahk"] := true
 		Names["unit/gestures/engine/test_confirmed_action_reports.ahk"] := true
 		Names["unit/gestures/engine/test_cycle_candidates.ahk"] := true
 		Names["unit/gestures/engine/test_cycle_pause_owner.ahk"] := true
@@ -2337,6 +2338,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_binding_identity.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_clear_boot_marker.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_config_reports.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_confirm_guards.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_confirmed_action_reports.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_cycle_candidates.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_cycle_pause_owner.ahk
