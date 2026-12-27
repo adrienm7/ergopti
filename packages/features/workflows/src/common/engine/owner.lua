@@ -134,7 +134,8 @@ function M.new(ports)
 		if reason then return done({ ok = false, reason = reason }) end
 		local id = fields.id
 		parents[id], children[effect] = workflow.id, id
-		local started = owner.start(id, { on_end = function(outcome)
+		-- A store that cannot be read raises: the child's records must not outlive it.
+		local called, started = pcall(owner.start, id, { on_end = function(outcome)
 			parents[id] = nil
 			-- Cancelled by its parent, which is ending already.
 			if children[effect] == nil then return end
@@ -143,8 +144,12 @@ function M.new(ports)
 			if outcome.op == "aborted" then runner.abort(workflow.id) return end
 			done({ ok = outcome.op == "done", reason = RUN_REASON.step_failed })
 		end })
-		if started then return end
+		if called and started then return end
 		parents[id], children[effect] = nil, nil
+		if not called then
+			listeners[id] = nil
+			Logger.error(LOG, "Workflow %s could not be started by a step: %s.", id, tostring(started))
+		end
 		done({ ok = false, reason = RUN_REASON.step_failed })
 	end
 
@@ -207,9 +212,7 @@ function M.new(ports)
 			return false
 		end
 		listeners[id] = listener
-		local started = runner.start(workflow)
-		if not started then listeners[id] = nil end
-		return started
+		return runner.start(workflow)
 	end
 
 	--- Test-runs a workflow the editor holds, saved or not: it is checked by
@@ -223,9 +226,7 @@ function M.new(ports)
 		if not result.ok then return false, { reason = result.reason, path = result.path } end
 		if runner.is_running(workflow.id) then return false end
 		listeners[workflow.id] = listener
-		local started = runner.start(workflow)
-		if not started then listeners[workflow.id] = nil end
-		return started
+		return runner.start(workflow)
 	end
 
 	--- The run_workflow action: a decoded parameter { id }.

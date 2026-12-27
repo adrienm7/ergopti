@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Rediger en hotstring — Del « %s »",
 	"editor.hotstrings.empty_hint": "Ingen hotstrings definert. Klikk + Seksjon for å komme i gang. ☰ dra for å omorganisere — klikk tittelen for å endre navn",
 	"editor.hotstrings.entry_modal_title_new": "Ny hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Ingenting ble lagret: filen personal_hotstrings.toml er ikke gyldig. Rett den i et tekstredigeringsprogram, lukk deretter dette vinduet og åpne det på nytt.",
+	"editor.hotstrings.err_file_line": "⚠ Ingenting ble lagret: linje {1} i personal_hotstrings.toml er ikke gyldig. Rett den i et tekstredigeringsprogram, lukk deretter dette vinduet og åpne det på nytt.",
 	"editor.hotstrings.err_write": "⚠ Skrivefeil i personal_hotstrings.toml. Lukk alle programmer som har filen åpen, og prøv igjen.",
 	"editor.hotstrings.kbd_help": "↩ = ny linje\n⌘ + ↩ = lagre\n⇧ + ⌘ + ↩ = lagre + ny hotstring",
 	"editor.hotstrings.meta_desc": "Personlige hotstrings",

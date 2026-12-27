@@ -1,8 +1,53 @@
 {
 	"name": "@ergopti/dictionary",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
-	"license": "MIT",
-	"main": "src/common/engine/init.lua"
+	"description": "Word lists of seven languages with frequencies: check a word, restore its accents, complete it, or list the words that usually follow. Offline, no dependency.",
+	"keywords": [
+		"dictionary",
+		"word-list",
+		"word-frequency",
+		"autocomplete",
+		"next-word",
+		"accents",
+		"spelling",
+		"french",
+		"german",
+		"spanish"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/dictionary#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/dictionary"
+	},
+	"license": "MIT AND CC-BY-SA-4.0",
+	"type": "commonjs",
+	"main": "src/common/engine/init.lua",
+	"files": [
+		"src/node",
+		"catalog/common/dictionaries",
+		"catalog/languages",
+		"!catalog/languages/context.toml",
+		"!catalog/languages/*/typed_as_is.txt",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }

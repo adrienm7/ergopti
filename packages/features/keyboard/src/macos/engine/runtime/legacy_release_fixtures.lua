@@ -385,14 +385,10 @@ local function build_tap_hold_combo_rule(
 	if #hold_to > 0 and #tap_to > 0 and not deep_equal(tap_to, hold_to) then
 		manipulator.to = deep_copy(hold_to)
 		manipulator.to_if_alone = deep_copy(tap_to)
-		if hold_action.karabiner_to_after_key_up then
-			manipulator.to_after_key_up = deep_copy(hold_action.karabiner_to_after_key_up)
-		end
+		manipulator.to_after_key_up = deep_copy(hold_action.karabiner_to_after_key_up)
 	elseif #hold_to > 0 then
 		manipulator.to = deep_copy(hold_to)
-		if hold_action.karabiner_to_after_key_up then
-			manipulator.to_after_key_up = deep_copy(hold_action.karabiner_to_after_key_up)
-		end
+		manipulator.to_after_key_up = deep_copy(hold_action.karabiner_to_after_key_up)
 	else
 		manipulator.to = deep_copy(tap_to)
 	end
@@ -420,7 +416,7 @@ local function legacy_chord_from(combo_def, combo_symmetric)
 		end
 		if next(options) then from.simultaneous_options = options end
 	end
-	if combo_def.from.modifiers then from.modifiers = deep_copy(combo_def.from.modifiers) end
+	from.modifiers = deep_copy(combo_def.from.modifiers)
 	return from
 end
 
@@ -445,9 +441,6 @@ local function modifier_consuming_chord_from(combo_def, combo_symmetric)
 	if type(from.modifiers) == "table" then
 		for key, value in pairs(from.modifiers) do modifiers[key] = deep_copy(value) end
 		modifiers.optional = { "any" }
-		if not from.modifiers.mandatory and #mandatory > 0 then
-			modifiers.mandatory = mandatory
-		end
 	end
 	from.modifiers = modifiers
 	return from
@@ -462,10 +455,8 @@ local function build_chord_rule(release, combo_def, combo_action, combo_symmetri
 	else
 		from = legacy_chord_from(combo_def, combo_symmetric)
 	end
-	local manipulator = { type = "basic", from = from, to = deep_copy(combo_to) }
-	if combo_action.karabiner_to_after_key_up then
-		manipulator.to_after_key_up = deep_copy(combo_action.karabiner_to_after_key_up)
-	end
+	local manipulator = { type = "basic", from = from, to = deep_copy(combo_to),
+		to_after_key_up = deep_copy(combo_action.karabiner_to_after_key_up) }
 	return {
 		description = string.format("%s: %s [chord]", combo_def.label, combo_action.label),
 		manipulators = { manipulator },
@@ -537,7 +528,7 @@ local function build_normal_rules(release, state, combo_symmetric, context)
 	local tap_hold_keys = deep_copy(context.tap_hold_keys)
 	local mod_combos = deep_copy(context.mod_combos)
 	local action_index = build_action_index(actions)
-	local none_action = action_index.none or { id = "none", label = "none", karabiner_to = {} }
+	local none_action = action_index.none or { label = "none", karabiner_to = {} }
 	local rules = { deep_copy(context.capsword) }
 	local key_held_modifiers = {}
 
@@ -550,9 +541,7 @@ local function build_normal_rules(release, state, combo_symmetric, context)
 				held_modifiers[#held_modifiers + 1] = event.key_code
 			end
 		end
-		if #held_modifiers > 0 then
-			key_held_modifiers[key_def.from.key_code] = held_modifiers
-		end
+		key_held_modifiers[key_def.from.key_code] = held_modifiers
 	end
 
 	for _, combo_def in ipairs(mod_combos) do
@@ -571,9 +560,9 @@ local function build_normal_rules(release, state, combo_symmetric, context)
 			local first_key = simultaneous and simultaneous[1] and simultaneous[1].key_code
 			local second_key = simultaneous and simultaneous[2] and simultaneous[2].key_code
 			if first_key and second_key then
-				local chord = build_chord_rule(release, combo_def, combo_action, combo_symmetric)
-				if chord then rules[#rules + 1] = chord end
-				local tap_hold = build_tap_hold_combo_rule(
+				-- Either rule is nil when its slots are empty, which adds nothing.
+				rules[#rules + 1] = build_chord_rule(release, combo_def, combo_action, combo_symmetric)
+				rules[#rules + 1] = build_tap_hold_combo_rule(
 					combo_def,
 					tap_action,
 					hold_action,
@@ -581,7 +570,6 @@ local function build_normal_rules(release, state, combo_symmetric, context)
 					second_key,
 					key_held_modifiers[first_key]
 				)
-				if tap_hold then rules[#rules + 1] = tap_hold end
 			end
 		end
 	end
@@ -593,15 +581,13 @@ local function build_normal_rules(release, state, combo_symmetric, context)
 		local config = state.tap_hold_config[key_def.id] or {}
 		local tap_action = action_index[config.tap or "none"] or none_action
 		local hold_action = action_index[config.hold or "none"] or none_action
-		local timeout_ms = tonumber(config.timeout_ms)
-		if timeout_ms and timeout_ms <= 0 then timeout_ms = nil end
 		rules[#rules + 1] = build_tap_hold_rule(
 			release,
 			key_def,
 			tap_action,
 			hold_action,
 			action_index,
-			timeout_ms,
+			tonumber(config.timeout_ms),
 			context.physical_log_path
 		)
 	end
@@ -611,13 +597,13 @@ end
 local function compare_graph(actual, expected, logical_to_physical, physical_to_logical)
 	if type(expected) == "string" and expected:sub(1, #LAYOUT_MARKER_PREFIX) == LAYOUT_MARKER_PREFIX then
 		if type(actual) ~= "string" or not CANONICAL_LAYOUT_KEY_CODES[actual] then return false end
-		local logical_char = expected:sub(#LAYOUT_MARKER_PREFIX + 1)
-		local learned_physical = logical_to_physical[logical_char]
+		-- The whole marker names the logical character: it is only compared.
+		local learned_physical = logical_to_physical[expected]
 		local learned_logical = physical_to_logical[actual]
 		if learned_physical and learned_physical ~= actual then return false end
-		if learned_logical and learned_logical ~= logical_char then return false end
-		logical_to_physical[logical_char] = actual
-		physical_to_logical[actual] = logical_char
+		if learned_logical and learned_logical ~= expected then return false end
+		logical_to_physical[expected] = actual
+		physical_to_logical[actual] = expected
 		return true
 	end
 	if type(actual) ~= type(expected) then return false end

@@ -2,24 +2,212 @@
 
 Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`. Tests: macos. Rules: [README.md](README.md).
 
-## Work to do
+## Under way
 
-State at 16:23 UTC: 2,430 of 11,399 mutants judged (21 %), score 63.2 % on those, 895 survivors, 0 of them reached by no test. A file marked « N of M » is partly measured (an even 1/8 sample, plus what full runs reached), « all » is complete. « not measured » has no verdict at all. Run the file again before writing against it: only `keyboard-macos-engine.survivors.tsv` lists the survivors known so far.
+**Last pushed SHA the hook accepted: `886384550e8e5528fe1de874c666993867dcc10c`.** One Windows test was red there under Wine, `test_duration_transaction.ahk`; it is red on ff096b65e4 too, and dev corrects it (57f8b571a6). 244 Windows test files were left to the Windows CI.
 
-| File                                | Measured       |  Score | Survivors | No test reaches |
-| ----------------------------------- | -------------- | -----: | --------: | --------------: |
-| `init.lua`                          | 1,172 of 9,370 | 55.1 % |       526 |               0 |
-| `layers/nav_layer.lua`              | 249 of 1,020   | 70.7 % |        73 |               0 |
-| `layers/script_chord_rules.lua`     | all            | 83.3 % |        42 |               0 |
-| `layers/scope_layer.lua`            | all            | 74.1 % |        50 |               0 |
-| `layers/nav_layer_save.lua`         | all            | 57.7 % |        63 |               0 |
-| `composed_text.lua`                 | all            | 56.8 % |        64 |               0 |
-| `capsword_auto_off.lua`             | all            | 63.2 % |        35 |               0 |
-| `layers/script_chord_catalogue.lua` | all            | 81.4 % |        11 |               0 |
-| `capsword_reports.lua`              | all            | 81.8 % |         8 |               0 |
-| `network_download.lua`              | all            | 74.2 % |         8 |               0 |
-| `capsword_output.lua`               | all            | 44.0 % |        14 |               0 |
-| `keys/capslock_chord_evidence.lua`  | all            | 92.3 % |         1 |               0 |
+Corrections of the shipped code, each in its own commit with a test seen red first (`git log --grep='^fix(keyboard)' ff096b65e4..`):
+
+1. put config.toml back when an edit fails
+2. keep settings usable when tap_hold.toml is held
+3. resume the remap after a layout change
+4. refuse a resume that a quit overtakes
+5. give settings back after a write that raised
+6. say why Karabiner could not be switched off
+7. count only the key combinations that are set
+8. ignore a layout change once Ergopti is quitting
+9. end a regeneration whose lease token raises
+10. recover a lease lost while a new layout settles
+
+State on 27 December, 06:28 (Paris). Branch `mutation/keyboard-macos-engine-tests`.
+
+### Official measurement, equivalents judged too, on 886384550e
+
+- The eleven other files: 100.00 %, 1621 mutants, {"killed": 1598, "equivalent": 20, "timeout": 3}.
+- `init.lua`, shard 8 of 8: {"killed": 1006, "equivalent": 71, "survived": 3}.
+- `init.lua`, shard 7 of 8: {"killed": 994, "equivalent": 86}.
+- `init.lua`, shard 6 of 8: {"killed": 998, "equivalent": 79, "survived": 3}.
+- `init.lua`, shard 5 of 8: {"killed": 988, "equivalent": 88, "survived": 3, "invalid": 1}.
+- `init.lua`, shard 4 of 8: not finished.
+- `init.lua`, shard 3 of 8: not finished.
+- `init.lua`, shard 2 of 8: not finished.
+- `init.lua`, shard 1 of 8: not finished.
+
+Survivors so far: lines 981, 1155, 1189 (twice) and 2563 are equivalents, now in the configuration; line 7486 is dead code, to remove in the last edit of `init.lua`; lines 846, 1191 and 1326 are to study. That last edit throws the verdicts away: the eight shards are judged once more after it.
+
+### How to resume
+
+```bash
+node -r <path>/nearest-killers.cjs tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json \
+  --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=5 --report=init-<i>.json
+```
+
+- `nearest-killers.cjs` stands at the root of the branch `coordination`. It only changes the order of the tests: 20 mutants of shard 8 judged again without it gave 20 times the same verdict. A shard takes 10 to 20 minutes with it, days without it.
+- To go fast, give each writer a copy of the configuration outside the checkout, reduced to the test files that reach its lines.
+- An edit of `init.lua` throws away all its verdicts: correct its bugs together, last.
+- Before each commit, `VERIFY_CHANGE_SCOPE=<file of the changed paths, NUL-separated>` with `node tools/test/test-code-quality-ratchet.cjs` and `node tools/test/test-product-name-literals.cjs`: a `describe` body of more than 80 lines and an export no other file names are refused.
+
+### Bugs
+
+- Corrected: a settings edit whose rules could not be deployed left `config.toml` at the refused values; a `tap_hold.toml` held by another program locked every keyboard setting until the next launch.
+- Corrected, each with its test: a settings write that raised could leave the refused values on the disk; a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded; a refused disable could be explained by « ready »; the log counted combinations never set; a layout change during a quit could bind shortcuts again.
+- Corrected too: a lease lost while a new layout settles never came back; a lease token that raised left a regeneration unanswered.
+- Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
+- Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
+- Removed: the navigation inventory of the remap bridge and its observer, dead since the physical shortcuts editor went (maintainer decision of 2026-12-01).
+- To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
+
+Three readers who had written none of the equivalents tried to refute each of them (27 December): 23 fell and have a test or left with dead code. The run with `--check-equivalents` over the whole lot is still to do. An `occurrence` only fits a run of the whole file.
+
+### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
+
+**Agent 1: enable and disable, legacy rules, setters (init.lua 296-361, 3289-3444, 3676-4219, 4938-5701)**
+
+**Done**
+
+- Tests for every function of the part, in `enable_transaction/`: test*enabled*{requests*refused,publication_once,late_answers},
+  test_disable*{after*installer,refused,file_recovery}, test_enable*{refused,file_recovery}, test_legacy_rules_refusals, test_setting_accessors,
+  test_remap_state_readers, test_owned_runtime_requests, test_recommended_refusals; support in
+  `tests/support/keyboard/{enabled_state_world,remap_setting_cases}.lua`.
+- Measured by the lane with this folder's tests only: 1,836 mutants, 1,693 killed, 143 listed equivalent, 0 alive, 0 not run. By part (killed + equivalent):
+  296-361 65 + 10; legacy rules 3289-3444 138 + 4; readers 3676-3742 71 + 0; M.set_enabled 3743-4219 760 + 72; setters 4938-5701 659 + 57.
+- The equivalents are in a1.equivalents.json, « occurrence » counted over the whole init.lua. The lane left them out; a screening
+  saw each survive, --check-equivalents was not run. A run limited by LINES counts occurrences among its own lines only, so entries can miss their mutant
+  there: a1_renum.cjs renumbers them for such a run.
+
+- The six equivalents a second reader refuted (424, 425, 426, 468, 478, 484) are killed by test_enable_saved_twice.lua and test_enabled_outcome_lines.lua
+  (one-process screening, not the lane). a1.equivalents.json still lists them and the removed navigation inventory: the lot's configuration is right, not it.
+
+**Left**
+
+- The lane's full run.
+
+**For a successor**
+
+- The commit hook regenerates the two test counts of apps/site; the working copy keeps the measured ones, so they always show as modified: never add them.
+- The screening: `a1.go.sh <name> <from-to[,..]> <earlier tsv or -> <test file names>` writes `a1q/<name>.tsv`; it runs
+  only the cases that reach the line, in one process, 1 s a mutant instead of 10 to 30. Any part of init.lua can use it.
+- Suspected defect: a1.bugs.md.
+
+### Regeneration and layout changes: `init.lua` 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901
+
+**Agent 2: regeneration and layout changes (init.lua 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901)**
+
+Tests: packages/features/keyboard/tests/macos/unit/engine/regeneration/ (10 files), fixture
+apps/ergoptia/src/macos/tests/support/keyboard/regeneration_fixture.lua.
+
+Commits cdd1b464f1..38558ed86f on lot-a2; nothing uncommitted.
+
+Measured on the committed tests, quick harness over the mutants of the tool's own lister (1,782):
+| Lines | Mutants | Killed | Equivalent | Alive |
+| 362-431 | 63 | 61 | 2 | 0 |
+| 494-643 | 121 | 110 | 11 | 0 |
+| 1180-1540 | 468 | 408 | 60 | 0 |
+| 2846-3191 | 422 | 370 | 52 | 0 |
+| 6340-6901 | 708 | 661 | 47 | 0 |
+Confirmed with the official tool on 362-431 and 494-643 only (171 killed of 184, the 13 others are the listed equivalents).
+Left: the official run over the other lines with the whole test list; put a2.equivalents.json in the lot's configuration.
+Trap: a run limited with LINES renumbers the "occurrence" of an equivalent, so a listed one can show as a survivor there.
+Good to know: some mutants of 1278, 1334-1337, 6443 and 6594 are killed only by existing files
+(layout/test_activation_layout_barrier_layout_fenced_activation_intent.lua, layout/test_virtual_keyboard_choice_source.lua,
+enable_transaction/test_bulk_owner_snapshots.lua): keep them in the test list. Two small suspected bugs: a2.bugs.md.
+
+Second round: the six refuted equivalents (review ids 85, 86, 276, 312, 313, 332) are killed by
+regeneration/test_layout_reentry.lua (quick harness, 6/6).
+
+### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
+
+**Agent 3: lease and guardian recovery (engine/init.lua 432-493, 644-1179, 1541-2845)**
+
+All tests are committed on lot-a3 (last commit 6dde3cae72), green, quality 0. Nothing is under way.
+
+**Third pass (review of the equivalents)**
+
+- Bug fixed in begin_lease_recovery with test_loss_during_layout_change.lua (1a59b118ed): a lease lost while a layout settles is recovered.
+- test_guardian_wait_reentry.lua kills 594, 600, 601, 612 and 685. 677, 686 and 699 are equivalent, new reasons in review/A.reworded.json.
+- a3.equivalents.json is out of date: the lot's configuration is the reference.
+
+**Second pass (the 198 alive of the report, 221 lines in a3q/left.json, plus 17 mutants of 1162-1179: 238 mutants)**
+
+- Screened in process, not by the real tool: 96 killed (51 were already dead, 45 by new cases), 140 listed equivalent with a proof,
+  2 alive (line 2638, see below). No mutant of the part is left without a verdict.
+- New file test_recovery_crossed_events.lua; cases added to test_guardian_leftovers, test_lease_activation_refusals and \_intents.
+
+**Measured with the real tool in the first pass only**
+
+- 960-1160: 203/248 killed; 2409-2560: 188/210 killed. The second pass was not measured with it.
+
+**A successor must know**
+
+- a3.equivalents.json now has 251 entries: the 111 already in the lot's configuration, then 140 new ones. --check-equivalents has judged none.
+  `occurrence` counts over the whole file: use them on a run of the whole file only.
+- Line 2638 (`recovery.waiting_for_guardian = true` in schedule_guardian_status_poll) is NOT equivalent on the fixed engine of 03f38b4c19: the fix
+  reads that flag. a3.test_guardian_poll_attempt.lua kills it. It is red on the old engine of this worktree, so it is not
+  committed: add it on the lot's branch, in tests/macos/unit/engine/guardian_recovery/test_guardian_poll_attempt.lua.
+- The 547 cases of the eleven files pass on the fixed engine (in process). The proofs were written against the old one; the fix only touches
+  defer_lease_recovery_for_layout.
+
+### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
+
+**Agent 4, lifecycle (init.lua 1-295, 3192-3288, 3445-3675, 6902-7880; 1,635 mutants)**
+
+- Done: every function of the part. 17 test files in packages/features/keyboard/tests/macos/unit/engine/lifecycle_resources/
+  over apps/ergoptia/src/macos/tests/support/keyboard/remap_lifecycle.lua (one recording port per collaborator).
+- Verdicts: 1,530 killed, 105 alive and listed equivalent in a4.equivalents.json, by a pre-screen in one
+  process (a4x/quick.lua), NOT by the official tool. The official tool has judged with the final files only lines
+  190, 3199, 6953-6956 and 7730-7745: 44 killed of 44.
+- Left: the official run over all the lines, with the equivalents in the configuration; decide the suspected bug (a4.bugs.md).
+- Successor: 34 of the equivalents are progress log lines. The pre-commit hook regenerates two site JSON files that count test
+  files, which changes the tool's data digest and so its cached verdicts.
+
+### Bulk settings, backups, restore: `init.lua` 4220-4937, 5702-6339
+
+**Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants): finished**
+
+Every mutant judged with the settings_edit tests: 1,864 killed, 34 alive, all 34 listed as equivalent in a5.equivalents.json.
+
+- 4220-4267 + 5702-5734 + 6013-6078: 139 / 140. 4268-4600: 334 / 339. 4601-4937: 459 / 461. 6079-6339: 216 / 222. 5735-6012: 716 / 736.
+- The older tests that reach these lines (a5.full list: enable*transaction, guardian_recovery/test_bulk*\*, two of rules) kill none of
+  the 28 non-log equivalents either. The 6 debug lines were not run against them. The full list of the lot was not run.
+
+Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (17 files). Support: tests/support/keyboard/
+settings_edit_fixture.lua and navigation_inventory_fixture.lua.
+
+To know
+
+- Bugs: a5.bugs.md; 1 and 2 are fixed on lot-fix, 3 is open.
+- desk.force and Fixture.upvalue reach private state for guards no public call can trip today.
+
+### Every other file of the lot
+
+**Agent 6: layers and small modules (every file of the lot but init.lua)**
+
+Done, committed (a18ef37c31..9fd0cc0fba, branch lot-a6). Nothing under way, nothing left alive.
+
+Last run over the eleven files together, short test list (own files and nine existing ones), 2,029 of 2,029 judged:
+1,983 killed, 46 listed equivalent, 0 alive, 0 not run. 223 of the verdicts were kept from earlier runs.
+
+| File                              | Killed | Equivalent |
+| --------------------------------- | -----: | ---------: |
+| layers/nav_layer.lua              |    986 |         34 |
+| layers/script_chord_rules.lua     |    248 |          4 |
+| layers/scope_layer.lua            |    190 |          3 |
+| layers/nav_layer_save.lua         |    149 |          0 |
+| composed_text.lua                 |    144 |          4 |
+| capsword_auto_off.lua             |     95 |          0 |
+| layers/script_chord_catalogue.lua |     59 |          0 |
+| capsword_reports.lua              |     44 |          0 |
+| network_download.lua              |     30 |          1 |
+| capsword_output.lua               |     25 |          0 |
+| keys/capslock_chord_evidence.lua  |     13 |          0 |
+
+Left to the coordinator: copy a6.equivalents.json (46 entries) into the lot's configuration, then the full list with
+--check-equivalents (not run here: the listed equivalents were left out of the last run, all 46 having survived an earlier one).
+Suspected bug: a6.bugs.md (one, low priority).
+
+For a successor: tests/support/keyboard/recorded_module.lua loads a module against doubles and a recorded logger;
+nav_layer_world.lua scripts the files and the loader of nav_layer.lua before it loads, so a malformed
+layer can be stated; scope_layer_fixture.lua is a disk in memory under the real writer.
 
 ### How it was measured
 

@@ -325,7 +325,6 @@ M._emit_activity_keystroke = emit_activity_keystroke
 --- Schedules the next keep-awake tick at a random interval.
 --- Each tick moves the mouse slightly around the recorded origin, then returns.
 schedule_awake_tick = function(generation)
-	generation = generation or _awake_generation
 	if awake_timer and cancel_awake_tick_timer() ~= true then return false end
 
 	-- math.random(m, n) requires integer bounds in Lua 5.4; the tick bounds come from

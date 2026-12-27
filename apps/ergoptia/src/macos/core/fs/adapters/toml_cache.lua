@@ -66,7 +66,9 @@ local LOG    = "core.fs.adapters.toml_cache"
 --- Version 7 requires the exact source bytes instead of a colliding 32-bit hash.
 --- Version 8 carries an entry's `conflicts` tag, which version 7 lost.
 --- Version 9 keeps a whole float a float, which version 8 read back as an integer.
-local CACHE_VERSION = 9
+--- Version 10 holds the entries whose texts are written '…' or '''…''', which the
+--- parser of version 9 skipped, and drops a priority out of range, which it kept.
+local CACHE_VERSION = 10
 
 --- Read granularity for collecting complete source bytes. Equality is byte-exact;
 --- neither timestamps nor a fixed-width digest can certify the parsed document.

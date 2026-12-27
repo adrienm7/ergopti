@@ -83,7 +83,11 @@
 				"{tools}/diagnostics/hs274_accessibility_auth.py",
 				"{tools}/diagnostics/macos_engine.py",
 				"{tools}/diagnostics/application_logs.py",
-				"{tools}/diagnostics/journal_native_append_receipt.py"
+				"{tools}/diagnostics/journal_native_append_receipt.py",
+				"{tools}/diagnostics/macos_native_helper.py",
+				"{tools}/diagnostics/macos_pty_process_group_native.py",
+				"{tools}/diagnostics/hs274_baseline_contract.py",
+				"{tools}/diagnostics/hs274_helper_environment.py"
 			],
 			"tests": [
 				"{tools}/diagnostics/**/*_test.py",
@@ -100,7 +104,6 @@
 				"{tools.test}/macos_managed_ollama_cleanup_test.py",
 				"{tools.test}/macos_managed_ollama_pull_caller_test.py",
 				"{tools.test}/managed_ollama_go_evidence_test.py",
-				"{tools.test}/test-apple-shortcuts-cold-cli-probe.cjs",
 				"{tools.test}/test-apple-shortcuts-installed-target.cjs",
 				"{tools.test}/test-automation-query-ci-publisher.cjs",
 				"{tools.test}/test-ci-full-default.cjs",
@@ -137,6 +140,2410 @@
 				"{tools.test}/test_keyboard_geometry_xctest_receipt.py",
 				"{tools.test}/test-macos-journal-native-receipt.cjs"
 			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "if any(part in (\"\", \".\", \"..\") or \"\\x00\" in part for part in parts):",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "An absolute pathlib path drops every single dot component, so this member can never appear."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "if path.name in (\"\", \".\", \"..\") or \"\\x00\" in path.name:",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "An absolute pathlib path drops every single dot component, so this member can never appear."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "while len(raw) <= 65536:",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The reading loop stops at the same bytes, since its last request asks for nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "or len(raw) > 65536",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The bytes must also equal a size already checked to be within the bound."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "if fd is not None:",
+			"original": "fd is not None",
+			"replacement": "True",
+			"reason": "The descriptor is missing only while another error is pending, which replaces the closing error."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "code = compile(raw, str(path), \"exec\", dont_inherit=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The compiling module enables no future feature, so there is no flag to inherit."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "module.__loader__ = None",
+			"original": "module.__loader__ = None",
+			"replacement": "pass",
+			"reason": "A module object created this way already has this attribute set to None."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "module.__spec__ = None",
+			"original": "module.__spec__ = None",
+			"replacement": "pass",
+			"reason": "A module object created this way already has this attribute set to None."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "output.flush()",
+			"original": "output.flush()",
+			"replacement": "pass",
+			"reason": "Leaving the writer context flushes the same bytes before the file is examined."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py",
+			"source": "\"reason\": \"metadata_refused\",",
+			"original": "\"metadata_refused\"",
+			"replacement": "\"\"",
+			"reason": "Every path to the published packet overwrites this initial reason."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/installed_target_reader.py",
+			"source": "raise ValueError(\"duplicate plist key\")",
+			"original": "\"duplicate plist key\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the parsing clause, which answers the same refusal whatever the text."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/installed_target_reader.py",
+			"source": "require(len(raw) == held.st_size and 0 < len(raw) <= LIMIT, reason + \"_bound\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The length equals a size already checked to be positive."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/installed_target_reader.py",
+			"source": "and value not in (\".\", \"..\"),",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "The declared name must start with a letter or digit, so a dot name can never reach this clause."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/installed_target_reader.py",
+			"source": "and value not in (\".\", \"..\"),",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "The declared name must start with a letter or digit, so a dot name can never reach this clause."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_installed_target/run_controls.py",
+			"source": "result = unittest.TextTestRunner(verbosity=2, resultclass=ObservedResult).run(suite)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The text runner prints the same report for any verbosity above one."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "if tail not in [b\"\".join(expected[:count]) for count in range(4)]:",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The expected list is shorter than the range, so a larger slice yields the same candidate values."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "for count in range(5):",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The expected list is shorter than the range, so a larger slice yields the same candidate values."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "if observation is not None:",
+			"original": "observation is not None",
+			"replacement": "True",
+			"reason": "The summary of a missing observation is itself missing, and the loop had not stored any other one."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "\"metadata_failure\": \"pending\",",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "Every path to the published observation overwrites this pending value first."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "or stdout_bytes < 0",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both conjoined clauses are always false for a kernel size, so the whole condition keeps its value."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "or type(stderr_bytes) is not int",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both conjoined clauses are always false for a kernel size, so the whole condition keeps its value."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "or stderr_bytes < 0",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both conjoined clauses are always false for a kernel size, so the whole condition keeps its value."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "_, preflight = permission_preflight_summary(err.read(LIMIT + 1), role)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An oversized stream is refused by the same size check whether one or two bytes past the bound are read."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "raw, errors = out.read(LIMIT + 1), err.read(LIMIT + 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "An oversized stream is refused by the same size check whether one or two bytes past the bound are read."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "raw, errors = out.read(LIMIT + 1), err.read(LIMIT + 1)",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "An oversized stream is refused by the same size check whether one or two bytes past the bound are read."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "raw, errors = out.read(LIMIT + 1), err.read(LIMIT + 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "An oversized stream is refused by the same size check whether one or two bytes past the bound are read."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "return checkpoint_summary(stream.read(LIMIT + 1), role)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The checkpoint of a stream at or past the bound is invalid whether its last bytes are read or not."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "return checkpoint_summary(stream.read(LIMIT + 1), role)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The checkpoint of a stream at or past the bound is invalid whether its last bytes are read or not."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "require((opened.st_dev, opened.st_ino) == (before.st_dev, before.st_ino))",
+			"original": "require((opened.st_dev, opened.st_ino) == (before.st_dev, before.st_ino))",
+			"replacement": "pass",
+			"reason": "The later comparison of the path identity with the opened file identity refuses the same swapped file."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "require(type(raw) is bytes and 0 < len(raw) <= 4096)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An empty answer then fails the newline requirement with the same refusal."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "\"catalogue_retrieval_attempted\": False,",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 3,
+			"reason": "The final block overwrites this flag before the observation is written."
+		},
+		{
+			"file": "{tools}/diagnostics/apple_shortcuts_probe/run_probe.py",
+			"source": "failure = True",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "The flag is reassigned by the successful path and by the failure handler before it can be returned."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-core.py",
+			"source": "\"x\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-provider.py",
+			"source": "with (output / \"hs274-provider.json\").open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as receipt:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-remap.py",
+			"source": "with path.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-remap.py",
+			"source": "with (output / \"hs274-remap.json\").open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as receipt:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_baseline.py",
+			"source": "output = path.read_text(encoding=\"utf-8\") if path.is_file() else \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default holds a complete marker line, so no baseline is read either way."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_hammerspoon.py",
+			"source": "previous = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An observed time is an unsigned decimal, so the first one exceeds either negative start."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_hammerspoon.py",
+			"source": "spec = importlib.util.spec_from_file_location(\"hs274_native_lifecycle\", path)",
+			"original": "\"hs274_native_lifecycle\"",
+			"replacement": "\"\"",
+			"reason": "The loaded supervisor module is never registered or looked up by this name."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_helper_environment.py",
+			"source": "json.dumps(config), encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "For a text file opened for writing, newline='' and newline='\\n' both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_helper_environment.py",
+			"source": "json.dumps(report, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "For a text file opened for writing, newline='' and newline='\\n' both write every line feed untranslated.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_modifiers.py",
+			"source": "expected = [(12, 56, True), (10, 49, True), (11, 49, True), (12, 56, False)] * 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "zip stops at the shorter list of expected edges, so the longer sequence yields the same pairs."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_modifiers.py",
+			"source": "for event, (kind, code, shifted) in zip(events[16:24], expected):",
+			"original": "24",
+			"replacement": "25",
+			"reason": "zip stops at the shorter list of expected edges, so the longer sequence yields the same pairs."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_modifiers.py",
+			"source": "events[16:20], ((56, True), (60, True), (56, True), (60, False))",
+			"original": "20",
+			"replacement": "21",
+			"reason": "zip stops at the shorter list of expected edges, so the longer sequence yields the same pairs."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_native_build.py",
+			"source": "data = stream.read(maximum + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A read that returns more than the examined size is refused whether it may be one or two bytes past the bound."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_native_build.py",
+			"source": "output.flush()",
+			"original": "output.flush()",
+			"replacement": "pass",
+			"reason": "The child writes through its own descriptor and nothing is buffered in the parent, so this flush writes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_native_build.py",
+			"source": "errors.flush()",
+			"original": "errors.flush()",
+			"replacement": "pass",
+			"reason": "The child writes through its own descriptor and nothing is buffered in the parent, so this flush writes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_native_build.py",
+			"source": "stream.flush()",
+			"original": "stream.flush()",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The child writes through its own descriptor and nothing is buffered in the parent, so this flush writes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_native_build.py",
+			"source": "operation.debt = True",
+			"original": "operation.debt = True",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "The stream closer already sets the debt for every failure it returns."
+		},
+		{
+			"file": "{tools}/diagnostics/hs274_raw_patch.py",
+			"source": "return source.replace(before, after, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The anchor was just checked to occur exactly once, so a second replacement has nothing to match."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_delayed_timer_probe.py",
+			"source": "self.snapshot = None",
+			"original": "self.snapshot = None",
+			"replacement": "pass",
+			"reason": "Only restore reads the snapshot, behind the attempted flag that is set after enable has assigned it."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_karabiner_config_probe.py",
+			"source": "first = value[:NATIVE_FAILURE_INPUT_LIMIT].splitlines()[0] if value else \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty string and the placeholder both match no public message or stage, so the same fixed answer follows."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_karabiner_config_probe.py",
+			"source": "first = re.sub(r\"^.*:[0-9]+: \", \"\", first, count=1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern is anchored at the start without the multiline flag, so it can match at most once whatever the count."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_karabiner_config_probe.py",
+			"source": "rule.get(\"description\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A rule without a description is refused by the same tag error whether the default is empty or any untagged word."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_karabiner_config_probe.py",
+			"source": "if str(row.get(\"name\", \"\")).startswith((\"ergopti_mode_\", \"ergopti_revoked_\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default starts with a managed condition prefix, so a nameless row is never counted as foreign."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "raw = handle.read(limit + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Reading one byte more past the limit changes neither the over-limit refusal nor the bytes of an accepted receipt."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "base = roots[0].parent",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both module roots are siblings, so either one has the same parent folder."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "folders.sort()",
+			"original": "folders.sort()",
+			"replacement": "pass",
+			"reason": "The collected entries are sorted again by their relative path before hashing, so the walk order is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "self.attempted_value = None",
+			"original": "self.attempted_value = None",
+			"replacement": "pass",
+			"reason": "Only restore reads the attempted value, behind the mutated flag that is set just before the value is assigned."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "\"-- Owned native feature startup bootstrap; no full driver startup.\\n\"",
+			"original": "\"-- Owned native feature startup bootstrap; no full driver startup.\\n\"",
+			"replacement": "\"\"",
+			"reason": "The removed text is a Lua comment line of the startup file, which the runtime ignores."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "\"process_retired\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "Every path returning this summary first overwrites the retirement flag with true; the others raise."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap_probe.py",
+			"source": "\"preference_restored\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "Every path returning this summary first overwrites the restoration flag with true; the others raise."
+		},
+		{
+			"file": "{tools}/diagnostics/hs_script_scope_probe.py",
+			"source": "keys.add(row[\"key\"])",
+			"original": "keys.add(row[\"key\"])",
+			"replacement": "pass",
+			"reason": "Each row key must equal its indexed alias, which differs per row, so the set of seen keys can never reject a row."
+		},
+		{
+			"file": "{tools}/diagnostics/keyboard_geometry_xctest_receipt.py",
+			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/linux_update_proof.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No module of the inserted folder shares a name with one beside the script, so its position on sys.path changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/linux_update_proof.py",
+			"source": "failures += result.returncode != 0",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The counter is only tested for truth, and a sum of non-positive terms is zero exactly when no update failed."
+		},
+		{
+			"file": "{tools}/diagnostics/local_github.py",
+			"source": "host = self.headers.get(\"Host\", \"\").split(\":\")[0]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The missing Host header is only compared with three host names, which neither placeholder equals."
+		},
+		{
+			"file": "{tools}/diagnostics/local_github.py",
+			"source": "server.socket = context.wrap_socket(server.socket, server_side=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The wrapped socket only listens, and SSLSocket.accept always wraps the accepted socket as the server side whatever this flag says."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"replacement": "pass",
+			"reason": "macos_engine, imported on the lines above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "macos_engine, imported on the lines above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "macos_engine, imported on the lines above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "\"lib\"",
+			"replacement": "\"\"",
+			"reason": "macos_engine, imported on the lines above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "\"_generated\"",
+			"replacement": "\"\"",
+			"reason": "macos_engine, imported on the lines above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "for path in sorted(logs.glob(\"*.log\")) if logs.is_dir() else []:",
+			"original": "logs.is_dir()",
+			"replacement": "True",
+			"reason": "Globbing a path that is not a folder yields nothing, and the only input on which is_dir raises instead (an unreadable parent) already raises in the caller's own logs.is_dir() before this function."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "int(line.strip().split(None, 1)[0])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the first field of the split is read, and it is the same whether the split stops after one field or two."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "[\"gh\", \"api\", f\"repos/{repository}/releases/tags/{quote(tag, safe='')}\"],",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "Every letter of the replacement is already unreserved in URL quoting, so the set of characters quote leaves unescaped is unchanged."
+		},
+		{
+			"file": "{tools}/diagnostics/macos-release-launch.py",
+			"source": "log = launcher_log.read_text(encoding=\"utf-8\") if launcher_log.exists() else \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The absent log's placeholder is only searched for FATAL:, which neither string contains."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_action_picker_pool.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No earlier import path entry provides the generated module, so inserting at index 1 resolves the same file."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_app_relocation.py",
+			"source": "self.own_folder_existed = True",
+			"original": "self.own_folder_existed = True",
+			"replacement": "pass",
+			"reason": "leave() reads the value only when copy_is_ours is true, and enter() assigns it just before setting that flag."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_app_relocation.py",
+			"source": "self.own_folder_existed = True",
+			"original": "True",
+			"replacement": "False",
+			"reason": "leave() reads the value only when copy_is_ours is true, and enter() assigns it just before setting that flag."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_app_relocation.py",
+			"source": "self.link.symlink_to(self.folder, target_is_directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "target_is_directory is ignored outside Windows, and this relocation runs on macOS only."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_app_relocation.py",
+			"source": "return Path(command[: -len(\"/\" + LAUNCHER_RELATIVE)])",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The slice then keeps one trailing slash, which Path drops."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_app_relocation.py",
+			"source": "return Path(command[: -len(\"/\" + LAUNCHER_RELATIVE)])",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The slice then keeps one trailing slash, which Path drops."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Native receiver capture bytes are not bounded\",",
+			"original": "\"Native receiver capture bytes are not bounded\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "available = output is not None and errors is not None",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Both captures are set, or both cleared, together, so either one alone tells whether they are available."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "errors.split(b\"APPKIT_POLICY/1 \", 1)[0]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the part before the first marker is used, whatever the split limit."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"receiver_observation\": \"unavailable\",",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Every path that publishes the packet first overwrites this field, in the observation or in its handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"receiver_state\": \"unavailable\",",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Every path that publishes the packet first overwrites this field, in the observation or in its handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "candidate[\"mode\"] == (2 if role == \"denied\" else 1), \"Sender mode and role differ\"",
+			"original": "\"Sender mode and role differ\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Sender diagnostic lost its acquired receiver\",",
+			"original": "\"Sender diagnostic lost its acquired receiver\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "packet[\"native_terminal\"] = None",
+			"original": "packet[\"native_terminal\"] = None",
+			"replacement": "pass",
+			"reason": "The terminal is assigned by the last statement of the observation, so it is still None when the handler runs."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Sender diagnostic publication was refused\",",
+			"original": "\"Sender diagnostic publication was refused\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "_validate_command_timeout(self.first_timeout)",
+			"original": "_validate_command_timeout(self.first_timeout)",
+			"replacement": "pass",
+			"reason": "The record call that follows validates the same first timeout, and only a tampered private attribute could make it invalid."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Invalid native evidence phase\",",
+			"original": "\"Invalid native evidence phase\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Invalid native evidence status\",",
+			"original": "\"Invalid native evidence status\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Native evidence group bound exceeded\",",
+			"original": "\"Native evidence group bound exceeded\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "key in self.case_names and type(value) is bool, \"Unadmitted native receipt fact\"",
+			"original": "\"Unadmitted native receipt fact\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Invalid native command label\",",
+			"original": "\"Invalid native command label\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "len(kinds) <= 5 and all(kind in allowed_debt for kind in kinds),",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The set holds distinct names and only five are allowed, so six names always fail the membership test."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Unadmitted native cleanup debt\",",
+			"original": "\"Unadmitted native cleanup debt\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Native terminal observation cannot claim acceptance or closure\",",
+			"original": "\"Native terminal observation cannot claim acceptance or closure\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Native terminal evidence lost its exact unreaped group\",",
+			"original": "\"Native terminal evidence lost its exact unreaped group\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Sender observation cannot claim acceptance or closure\",",
+			"original": "\"Sender observation cannot claim acceptance or closure\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Sender observation lost its exact unreaped receiver\",",
+			"original": "\"Sender observation lost its exact unreaped receiver\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "require(len(data) <= 4096, \"Native phase packet exceeds its safe bound\")",
+			"original": "\"Native phase packet exceeds its safe bound\"",
+			"replacement": "\"\"",
+			"reason": "record catches every refusal of its own checks, keeps only the failed flag and never publishes the text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if timeout_started_ns is not None:",
+			"original": "timeout_started_ns is not None",
+			"replacement": "True",
+			"reason": "Without a start time the telemetry block only raises inside its own handler and retains nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "self.root = root",
+			"original": "self.root = root",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The origin server never reads its root attribute."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "self.server.timeout = 0.1",
+			"original": "self.server.timeout = 0.1",
+			"replacement": "pass",
+			"reason": "server.timeout only bounds handle_request, and this server only runs serve_forever."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "self.server.timeout = 0.1",
+			"original": "0.1",
+			"replacement": "1.1",
+			"reason": "server.timeout only bounds handle_request, and this server only runs serve_forever."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "return source, host, Path(brew).absolute().parent.parent.resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The resolved path was proved to exist by the checks just above, so strict resolution cannot differ."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "(root / \"sandbox.sb\").write_text(sandbox_profile(root), encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "(root / \"sandbox-symlink\").symlink_to(canary, target_is_directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "symlink_to ignores target_is_directory on macOS and Linux."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "brew_sandbox_profile(root), encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "fact = {\"schema\": 1, \"control\": \"unadmitted\", \"state\": \"unavailable\"}",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Both the success and the failure paths overwrite this initial state before it is printed."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Unadmitted post-failure control\",",
+			"original": "\"Unadmitted post-failure control\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Post-failure receiver reservation differs\",",
+			"original": "\"Post-failure receiver reservation differs\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "fact = {\"schema\": 1, \"control\": fact[\"control\"], \"state\": \"unavailable\"}",
+			"original": "fact = {\"schema\": 1, \"control\": fact[\"control\"], \"state\": \"unavailable\"}",
+			"replacement": "pass",
+			"reason": "The state is only changed by the last statement of the observation, so it still reads unavailable in the handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "0 < len(value) <= 4096",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An empty selection also fails the trailing newline requirement that follows."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "compiler, linker, sdk = (path.resolve(strict=True) for path in (compiler, linker, sdk))",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The resolved path was proved to exist by the checks just above, so strict resolution cannot differ."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if type(value) is not bytes or len(value) > 192:",
+			"original": "192",
+			"replacement": "193",
+			"reason": "The longest AppKit line the producer pattern admits has 143 characters, so this bound never decides a result."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if matched[6] is not None and (",
+			"original": "6",
+			"replacement": "7",
+			"reason": "Both policy labels belong to one optional group, so they are present or absent together."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if matched[6] is not None:",
+			"original": "6",
+			"replacement": "7",
+			"reason": "Both policy labels belong to one optional group, so they are present or absent together."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not hasattr(os, \"O_NOFOLLOW\") or not hasattr(os, \"O_DIRECTORY\"):",
+			"original": "not hasattr(os, \"O_NOFOLLOW\") or not hasattr(os, \"O_DIRECTORY\")",
+			"replacement": "False",
+			"reason": "On a host without either flag, building the open flags raises AttributeError, which returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not hasattr(os, \"O_NOFOLLOW\") or not hasattr(os, \"O_DIRECTORY\"):",
+			"original": "or",
+			"replacement": "and",
+			"reason": "On a host without either flag, building the open flags raises AttributeError, which returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "or not 0 < info.st_size <= 192",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sizes 0, 1, 192 and 193 match no admitted line, so every variant of the bound returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "or not 0 < info.st_size <= 192",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Sizes 0, 1, 192 and 193 match no admitted line, so every variant of the bound returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "or not 0 < info.st_size <= 192",
+			"original": "192",
+			"replacement": "193",
+			"reason": "Sizes 0, 1, 192 and 193 match no admitted line, so every variant of the bound returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "value = os.read(descriptor, 129) if info.st_size <= 128 else os.read(descriptor, 193)",
+			"original": "193",
+			"replacement": "194",
+			"reason": "No admitted line has 129 characters, and a changed size is refused by the length comparison whatever the read limit."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value) != info.st_size or len(value) > 192:",
+			"original": "192",
+			"replacement": "193",
+			"reason": "The longest AppKit line the producer pattern admits has 143 characters, so this bound never decides a result."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not digits or not digits.isdigit() or len(encoded) > 11:",
+			"original": "not digits or not digits.isdigit() or len(encoded) > 11",
+			"replacement": "False",
+			"reason": "Anything these checks refuse is also refused by int or by the canonical spelling comparison, within the same handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not digits or not digits.isdigit() or len(encoded) > 11:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Anything these checks refuse is also refused by int or by the canonical spelling comparison, within the same handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not digits or not digits.isdigit() or len(encoded) > 11:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Anything these checks refuse is also refused by int or by the canonical spelling comparison, within the same handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not digits or not digits.isdigit() or len(encoded) > 11:",
+			"original": "11",
+			"replacement": "12",
+			"reason": "Anything these checks refuse is also refused by int or by the canonical spelling comparison, within the same handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not isinstance(value, str) or len(value) > 256:",
+			"original": "256",
+			"replacement": "257",
+			"reason": "appleevent_sender_fact admits at most 208 characters, so no admitted line reaches this bound."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "value.encode(\"ascii\")",
+			"original": "value.encode(\"ascii\")",
+			"replacement": "pass",
+			"reason": "Every later comparison is with ASCII literals or a canonical integer spelling, so non-ASCII text is refused anyway."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "raise ValueError(\"Unadmitted integer\")",
+			"original": "\"Unadmitted integer\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "raise ValueError(\"Unadmitted length\")",
+			"original": "\"Unadmitted length\"",
+			"replacement": "\"\"",
+			"reason": "The refusal is caught by the surrounding handler, which discards its text."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value.splitlines(keepends=True)) == 3:",
+			"original": "True",
+			"replacement": "False",
+			"reason": "Only the number of lines is counted, and keeping their ends does not change it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value) > 256:",
+			"original": "len(value) > 256",
+			"replacement": "False",
+			"reason": "appleevent_sender_fact admits at most 208 characters, so no admitted line reaches this bound."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value) > 256:",
+			"original": "256",
+			"replacement": "257",
+			"reason": "appleevent_sender_fact admits at most 208 characters, so no admitted line reaches this bound."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if isinstance(value, str) and len(value) <= 1536:",
+			"original": "1536",
+			"replacement": "1537",
+			"reason": "An admitted four-line frame stays well under 1536 characters, so both sides of the bound refuse it alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value.splitlines(keepends=True)) == 4:",
+			"original": "True",
+			"replacement": "False",
+			"reason": "Only the number of lines is counted, and keeping their ends does not change it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not isinstance(value, str) or len(value) > 1536:",
+			"original": "1536",
+			"replacement": "1537",
+			"reason": "An admitted four-line frame stays well under 1536 characters, so both sides of the bound refuse it alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(lines) != 4:",
+			"original": "len(lines) != 4",
+			"replacement": "False",
+			"reason": "With fewer or more than four lines, one of the two following admissions refuses the frame anyway."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if phase != lines[2] or not identity:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The nested split either returns lines[2] with a filled identity or the whole text with none, so both conditions agree."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "removed.write_text(policy.replace(deny, \"\"), encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "\"Library\",",
+			"original": "\"Library\"",
+			"replacement": "\"\"",
+			"reason": "Library is also created as a parent of the tap folders listed after it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "(prefix / \"Library/Homebrew\").symlink_to(host / \"Library/Homebrew\", target_is_directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "symlink_to ignores target_is_directory on macOS and Linux."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "version.startswith(\"Homebrew \") and len(version) > len(\"Homebrew \"),",
+			"original": "\"Homebrew \"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The stripped version starts with \"Homebrew \" only when something follows the space, so the length test never decides."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "executable.parent.mkdir(parents=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "The folder's parents already exist, or are created here anyway, so the flag or call changes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "newline=\"\\n\",",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "bad_c.parent.mkdir()",
+			"original": "bad_c.parent.mkdir()",
+			"replacement": "pass",
+			"reason": "The folder's parents already exist, or are created here anyway, so the flag or call changes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "wrong_root.mkdir()",
+			"original": "wrong_root.mkdir()",
+			"replacement": "pass",
+			"reason": "The folder's parents already exist, or are created here anyway, so the flag or call changes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "retired = False",
+			"original": "retired = False",
+			"replacement": "pass",
+			"reason": "retired is already false there, and only its truth is tested."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if type(value) is not bytes or len(value) > 192:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The longest AppKit line the producer pattern admits has 143 characters, so this bound never decides a result."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "or not 0 < info.st_size <= 192",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Sizes 0, 1, 192 and 193 match no admitted line, so every variant of the bound returns the same empty fact."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value) != info.st_size or len(value) > 192:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The longest AppKit line the producer pattern admits has 143 characters, so this bound never decides a result."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not isinstance(value, str) or len(value) > 256:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "appleevent_sender_fact admits at most 208 characters, so no admitted line reaches this bound."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if len(value) > 256:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "appleevent_sender_fact admits at most 208 characters, so no admitted line reaches this bound."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if isinstance(value, str) and len(value) <= 1536:",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "An admitted four-line frame stays well under 1536 characters, so both sides of the bound refuse it alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "if not isinstance(value, str) or len(value) > 1536:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An admitted four-line frame stays well under 1536 characters, so both sides of the bound refuse it alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_brew_archive_acceptance.py",
+			"source": "version.startswith(\"Homebrew \") and len(version) > len(\"Homebrew \"),",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The stripped version starts with \"Homebrew \" only when something follows the space, so the length test never decides."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"replacement": "pass",
+			"reason": "macos_engine, imported on the line above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "macos_engine, imported on the line above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "macos_engine, imported on the line above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "\"lib\"",
+			"replacement": "\"\"",
+			"reason": "macos_engine, imported on the line above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "\"_generated\"",
+			"replacement": "\"\"",
+			"reason": "macos_engine, imported on the line above, already puts the generated-paths folder first on sys.path, so this insert changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "if not any(item[\"native\"] and item[\"exec_denied\"] for item in observations):",
+			"original": "and",
+			"replacement": "or",
+			"reason": "exec_denied is true exactly when native is, because a native runtime whose execution is not denied raises before it is recorded."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "expected_sha = os.environ.get(\"GITHUB_SHA\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent or unusable source SHA fails the 40-hex check with either placeholder and is never quoted."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_cold_bootstrap.py",
+			"source": "\"host_files_preserved\": False,",
+			"original": "False",
+			"replacement": "True",
+			"reason": "The report is written only after this value has been set to true, and every earlier exit discards the report."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_helper_registration.py",
+			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "For a text file newline='' and newline='\\n' both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "path.parent.mkdir(parents=True, exist_ok=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "Every scenario that links has already created its home through seed_personal_files, so the parent's own parent exists."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "path.symlink_to(target, target_is_directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "target_is_directory is ignored outside Windows, and this gate seeds macOS homes only."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "repo.mkdir(parents=True, exist_ok=True)",
+			"original": "repo.mkdir(parents=True, exist_ok=True)",
+			"replacement": "pass",
+			"reason": "Without the folder shutil.move falls back to a copy that creates it, leaving the same files, modes and times."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "repo.mkdir(parents=True, exist_ok=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "Without the folder shutil.move falls back to a copy that creates it, leaving the same files, modes and times."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "observation.get(\"boot_log\", \"\"), observation.get(\"native_child_pid\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent boot log holds no scripting state row with either placeholder."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "launcher = observation.get(\"launcher_log\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent launcher log holds neither a fatal word nor the configured marker with either placeholder."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "if LUA_FATAL not in observation.get(\"boot_log\", \"\"):",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent boot log lacks the Lua fatal marker with either placeholder."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "driver_log = observation.get(\"driver_log\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An absent driver log holds no helper resolution or refusal with either placeholder."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "sorted((output / \"driver-logs\").glob(\"*.log\")) if (output / \"driver-logs\").is_dir() else []",
+			"original": "(output / \"driver-logs\").is_dir()",
+			"replacement": "True",
+			"reason": "Globbing an absent driver-logs folder yields nothing, so the guard never changes what is printed."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "sorted((output / \"driver-logs\").glob(\"*.log\")) if (output / \"driver-logs\").is_dir() else []",
+			"original": "\"driver-logs\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Globbing an absent driver-logs folder yields nothing, so the guard never changes what is printed."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_launch_gate.py",
+			"source": "return \"scenarios=\" + json.dumps(list(PROFILES[profile]), separators=(\",\", \":\"))",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "Only a list of names is serialized, so the key separator is never written."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_layout_manager_pool.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No earlier import path entry provides the generated module, so inserting at index 1 resolves the same file."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "if type(code) is str and len(code) <= 64 and code in accepted",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The longest accepted failure code has 40 characters, so no code of 64 or 65 characters passes the membership test."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "if type(code) is str and len(code) <= 64 and code in accepted",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The longest accepted failure code has 40 characters, so no code of 64 or 65 characters passes the membership test."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "+ \" \".join(",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "Every generated PAC statement ends with \";\", so the JavaScript engine that consumes the file needs no space between them."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "closed = request.connection.recv(1) == b\"\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the emptiness of the read is kept, which one- and two-byte reads of a closing peer report alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "api_binary.parent.mkdir(parents=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "Building the payload just above already created the bundle's Contents folder, so only MacOS is missing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "frameworks.mkdir()",
+			"original": "frameworks.mkdir()",
+			"replacement": "pass",
+			"reason": "copytree creates the missing Frameworks folder itself, inside the private work tree that close removes."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "self.close_connection = True",
+			"original": "self.close_connection = True",
+			"replacement": "pass",
+			"reason": "Sending the \"Connection: close\" header just above already sets close_connection on the handler."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "self.prepare_phase = \"complete\"",
+			"original": "self.prepare_phase = \"complete\"",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "prepare sets the phase to \"complete\" twice in a row with nothing between, so either assignment alone leaves the same state."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "self.prepare_phase = \"complete\"",
+			"original": "\"complete\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "prepare sets the phase to \"complete\" twice in a row with nothing between, so either assignment alone leaves the same state."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_managed_ollama_receiving.py",
+			"source": "self.prepare_phase = \"complete\"",
+			"original": "self.prepare_phase = \"complete\"",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "prepare sets the phase to \"complete\" twice in a row with nothing between, so either assignment alone leaves the same state."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No earlier import path entry provides the generated module, so inserting at index 1 resolves the same file."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "filtered = expected_snapshot(60000, 120000, filtered=True)",
+			"original": "120000",
+			"replacement": "120001",
+			"reason": "This duration is read by no row or table of a filtered or empty snapshot, so the expected value is identical."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "\"snapshot\": expected_snapshot(120000, 240000, filtered=True),",
+			"original": "240000",
+			"replacement": "240001",
+			"reason": "This duration is read by no row or table of a filtered or empty snapshot, so the expected value is identical."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "120000,",
+			"original": "120000",
+			"replacement": "120001",
+			"occurrence": 1,
+			"reason": "This duration is read by no row or table of a filtered or empty snapshot, so the expected value is identical."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "240000,",
+			"original": "240000",
+			"replacement": "240001",
+			"occurrence": 1,
+			"reason": "This duration is read by no row or table of a filtered or empty snapshot, so the expected value is identical."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_metrics_apps_page.py",
+			"source": "240000,",
+			"original": "240000",
+			"replacement": "240001",
+			"occurrence": 2,
+			"reason": "This duration is read by no row or table of a filtered or empty snapshot, so the expected value is identical."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_native_helper.py",
+			"source": "Path(output).write_text(json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_owned_process.py",
+			"source": "0 < written < ctypes.sizeof(storage) and written % ctypes.sizeof(ctypes.c_int) == 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The written byte count must also be a multiple of four, so the one value the two bounds treat differently, 1, is refused either way."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_owned_process.py",
+			"source": "with os.fdopen(descriptor, \"w\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_owned_process.py",
+			"source": "closed = False",
+			"original": "False",
+			"replacement": "True",
+			"reason": "closed is read only after the assignment in the try succeeded, because any failure before it raises first."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_pty_process_group_native.py",
+			"source": "with path.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python performs no newline translation when writing with newline=\"\" or newline=\"\\n\", on any system."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_pty_process_group_native.py",
+			"source": "return result",
+			"original": "result",
+			"replacement": "None",
+			"occurrence": 1,
+			"reason": "The value returned is that of os.killpg, which is always None."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_pty_process_group_native.py",
+			"source": "return result",
+			"original": "result",
+			"replacement": "None",
+			"occurrence": 2,
+			"reason": "The value returned is that of os.close, which is always None."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_pty_process_group_native.py",
+			"source": "failure is None and len(rows) == 2 and all(row[\"state\"] == \"passed\" for row in rows),",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The loop always appends two rows and leaves failure None exactly when both passed, so all three conditions agree."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_pty_process_group_native.py",
+			"source": "failure is None and len(rows) == 2 and all(row[\"state\"] == \"passed\" for row in rows),",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The loop always appends two rows and leaves failure None exactly when both passed, so all three conditions agree."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_qualified_outgoing_worker.py",
+			"source": "super().__init__(reason)",
+			"original": "super().__init__(reason)",
+			"replacement": "pass",
+			"reason": "The exception already keeps the positional reason as its argument, so its text is unchanged."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_qualified_outgoing_worker.py",
+			"source": "value._qualified = False",
+			"original": "value._qualified = False",
+			"replacement": "pass",
+			"reason": "The method that reads this flag also requires an open output descriptor, which is absent whenever the flag is reset."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_qualified_outgoing_worker.py",
+			"source": "value._qualified = False",
+			"original": "False",
+			"replacement": "True",
+			"reason": "The method that reads this flag also requires an open output descriptor, which is absent whenever the flag is reset."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_qualified_outgoing_worker.py",
+			"source": "self._qualified = False",
+			"original": "self._qualified = False",
+			"replacement": "pass",
+			"reason": "The method that reads this flag also requires an open output descriptor, which is absent whenever the flag is reset."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_qualified_outgoing_worker.py",
+			"source": "self._qualified = False",
+			"original": "False",
+			"replacement": "True",
+			"reason": "The method that reads this flag also requires an open output descriptor, which is absent whenever the flag is reset."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "SERVER_DIAGNOSTIC_PHASE = \"entry\"",
+			"original": "\"entry\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Every command-line entry resets the phase, and a phase outside the closed set is reported as entry."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "spec = importlib.util.spec_from_file_location(\"sparkle_bsd_layout\", source)",
+			"original": "\"sparkle_bsd_layout\"",
+			"replacement": "\"\"",
+			"reason": "The private module name is never looked up, and the sibling file loads the same under either name."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "if trace is None:",
+			"original": "trace is None",
+			"replacement": "False",
+			"reason": "Without a traceback the following attribute read raises, and the enclosing handler returns the same False."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.close_connection = True",
+			"original": "self.close_connection = True",
+			"replacement": "pass",
+			"reason": "The server speaks HTTP/1.0, so parse_request has already set close_connection and no request can unset it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.close_connection = True",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The server speaks HTTP/1.0, so parse_request has already set close_connection and no request can unset it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.connection.settimeout(5)",
+			"original": "self.connection.settimeout(5)",
+			"replacement": "pass",
+			"reason": "The handler's timeout attribute already gave the accepted socket the same five second timeout in setup()."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "payload = stream.read(100_000_001)",
+			"original": "100_000_001",
+			"replacement": "100000002",
+			"reason": "The file was capped at 100,000,000 bytes by fstat, so reading one byte further only changes the length of an already refused payload."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.server_name, self.server_port = self.server_address[:2]",
+			"original": "2",
+			"replacement": "3",
+			"reason": "An IPv4 server address has exactly two members."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_handler_admitted = False",
+			"original": "self.active_handler_admitted = False",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "Nothing reads this state before process_request sets it again for the first accepted socket."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_handler_admitted = False",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 1,
+			"reason": "Nothing reads this state before process_request sets it again for the first accepted socket."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_attempted = False",
+			"original": "self.active_stop_attempted = False",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "Nothing reads this state before process_request sets it again for the first accepted socket."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_attempted = False",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 1,
+			"reason": "Nothing reads this state before process_request sets it again for the first accepted socket."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_acknowledged = None",
+			"original": "self.active_stop_acknowledged = None",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "Nothing reads this state before process_request sets it again for the first accepted socket."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "if self.active_request is request:",
+			"original": "self.active_request is request",
+			"replacement": "True",
+			"reason": "An acknowledgment is only read while the same request is active, so recording one for a request already gone changes no verdict."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "if self.stop_failure is None:",
+			"original": "self.stop_failure is None",
+			"replacement": "True",
+			"reason": "The retained refusal is only tested against None, so keeping a later one instead of the first changes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_handler_admitted = False",
+			"original": "self.active_handler_admitted = False",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The constructor and the previous request's finally clause already left this value."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_attempted = False",
+			"original": "self.active_stop_attempted = False",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "An attempted stop also sets stopping, after which no other request is handled and a repeated stop finds nothing that reads it."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_acknowledged = None",
+			"original": "self.active_stop_acknowledged = None",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The constructor and the previous request's finally clause already left this value."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_handler_admitted = False",
+			"original": "self.active_handler_admitted = False",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "The value is only read while a request is active, and process_request resets it before making one active."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_handler_admitted = False",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 3,
+			"reason": "The value is only read while a request is active, and process_request resets it before making one active."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "self.active_stop_acknowledged = None",
+			"original": "self.active_stop_acknowledged = None",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "The value is only read while a request is active, and process_request resets it before making one active."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "if sys.exc_info()[0] is None:",
+			"original": "0",
+			"replacement": "1",
+			"reason": "exc_info's type and value are None together."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "sys.stdout.reconfigure(newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "For a text stream newline='' and newline='\\n' both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_sparkle_archive_fixture.py",
+			"source": "sys.stderr.reconfigure(newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "For a text stream newline='' and newline='\\n' both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas.py",
+			"source": "SOURCE_PREFIX = os.path.dirname(rel(MACOS_SOURCES)) + \"/\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "Every identity key lies under the sources folder or under the tools folder, so the trailing slash changes no prefix match."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas.py",
+			"source": "destination.parent.mkdir(parents=True)",
+			"original": "destination.parent.mkdir(parents=True)",
+			"replacement": "pass",
+			"reason": "The following copytree creates the same missing parent folders itself."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas.py",
+			"source": "\"status\": \"error\",",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Every path to the written report either replaces this status with the observation receipt or with the error update."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "all(abs(a - b) < 0.015 for a, b in zip(rgb(prefix_style), (0.98, 0.88, 0.22))),",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No double lies exactly at this tolerance from the compared constant, so < and <= judge every value alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "abs(prefix_style[\"color\"].get(\"alpha\", 1) - 1) < 0.01,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No double lies exactly at this tolerance from the compared constant, so < and <= judge every value alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "abs(attributes[\"font\"][\"size\"] - 14) < 0.01,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No double lies exactly at this tolerance from the compared constant, so < and <= judge every value alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "abs(attributes[\"color\"].get(\"alpha\", 1) - 1) < 0.01, \"native role is not opaque\"",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No double lies exactly at this tolerance from the compared constant, so < and <= judge every value alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "require(0.5 <= sx <= 4 and abs(sx - sy) < 0.03, \"native pixel/point geometry differs\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No difference of two scales of this magnitude equals 0.03 exactly, so < and <= judge every frame alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "require(0.5 <= sx <= 4 and abs(sx - sy) < 0.03, \"native glyph pixel/point geometry differs\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No difference of two scales of this magnitude equals 0.03 exactly, so < and <= judge every frame alike."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "decoded.load()",
+			"original": "decoded.load()",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "The following convert call loads the same image and raises the same errors."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "decoded.load()",
+			"original": "decoded.load()",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The following convert call loads the same image and raises the same errors."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "normal_width = case[\"glyph_widths\"][0] * sx",
+			"original": "normal_width = case[\"glyph_widths\"][0] * sx",
+			"replacement": "pass",
+			"reason": "The name still holds the same expression, assigned by the earlier selected-row branch of the same call."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Pixel channels are 8-bit integers and none divided by 255 equals the 0.04045 threshold."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "ink, best, edge = 0, 0.0, False",
+			"original": "0.0",
+			"replacement": "1.0",
+			"reason": "A contrast ratio is never below 1 and the best one is read only once some ink pixel replaced the start value."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "if any(abs(v - b) > GLYPH_INK_DELTA for v, b in zip(pixel[:3], background[:3])):",
+			"original": "3",
+			"replacement": "4",
+			"occurrence": 1,
+			"reason": "zip stops at the three background channels, so a longer pixel slice compares the same values."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tooltip_canvas_observer.py",
+			"source": "if any(abs(v - b) > GLYPH_INK_DELTA for v, b in zip(pixel[:3], background[:3])):",
+			"original": "3",
+			"replacement": "4",
+			"occurrence": 2,
+			"reason": "zip stops at the three background channels, so a longer pixel slice compares the same values."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tsm_refusal.py",
+			"source": "in_agent = False",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 1,
+			"reason": "No agent field is stored before a phase line, and each phase line resets the flag before any field."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tsm_refusal.py",
+			"source": "def evaluate(transcript, snapshot=\"\", receipts=None):",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default snapshot holds a phase line, so the parsed agent list is empty either way."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tsm_refusal.py",
+			"source": "elif unanswered and lines.index(unanswered[0][\"line\"]) < lines.index(refusals[0][\"line\"]):",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A line matching the unanswered pattern is never also recorded as a refusal, so the two indices always differ."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_tsm_refusal.py",
+			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A newline of empty string and of line feed both write every line feed untranslated."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.py",
+			"source": "receipt.update(",
+			"original": "receipt.update(\n            source_revision=source_revision,\n            ucc_userdata_gc=\"unmeasured; controllers deliberately retained\",\n        )",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "The finally block applies the same update before the receipt is written or returned and nothing reads these keys in between."
+		},
+		{
+			"file": "{tools}/diagnostics/macos_webview_binding.py",
+			"source": "ucc_userdata_gc=\"unmeasured; controllers deliberately retained\",",
+			"original": "\"unmeasured; controllers deliberately retained\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The finally block overwrites this value with the same text before the receipt is written or returned."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "path = Path(path).resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "A missing or looping path raises the same exception class from the following stat or read, so only the named file could differ."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "path = Path(path).resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "A missing or looping path raises the same exception class from the following stat or read, so only the named file could differ."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "scratch = Path(args.scratch).resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A missing or looping path raises the same exception class from the following stat or read, so only the named file could differ."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise ValueError(\"Duplicate native receipt key\")",
+			"original": "\"Duplicate native receipt key\"",
+			"replacement": "\"\"",
+			"reason": "The duplicate-key error is caught by the same reader, which answers no receipt whatever the text."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "payload = incoming.read(asset[\"size\"] + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Reading two bytes past the pinned size refuses the same oversized downloads and keeps the same accepted bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Native tool did not physically retire successfully\")",
+			"original": "\"Native tool did not physically retire successfully\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Official archive size differs\")",
+			"original": "\"Official archive size differs\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Independent fixture applications were not observed ready\")",
+			"original": "\"Independent fixture applications were not observed ready\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Native source changed before runtime acquisition\")",
+			"original": "\"Native source changed before runtime acquisition\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Native runtime or source was revoked before physical receipt\")",
+			"original": "\"Native runtime or source was revoked before physical receipt\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_native_probe.py",
+			"source": "raise RuntimeError(\"Native observation deadline retains cleanup authority\")",
+			"original": "\"Native observation deadline retains cleanup authority\"",
+			"replacement": "\"\"",
+			"reason": "The exception is caught by the run itself, which records its class name only, so this text is never seen."
+		},
+		{
+			"file": "{tools}/diagnostics/native_global_switcher/run_owner_controls.py",
+			"source": "census = tests.decode(\"utf-8\").split(\"local cases = {\", 1)[-1].split(\"\\n}\", 1)[0]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "Only the part before the first closing brace is kept, so a larger split count returns the same first part."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/run_native.py",
+			"source": "and 0 < len(token) <= 4096",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An empty token also fails the following pattern, which needs at least one character."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/run_native.py",
+			"source": "return decode_receipt(os.read(descriptor, BYTE_LIMIT + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The same byte bound is checked afterwards, so reading one byte further refuses and accepts the same files."
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/run_native.py",
+			"source": "raw = handle.read(1048577)",
+			"original": "1048577",
+			"replacement": "1048578",
+			"reason": "The same byte bound is checked afterwards, so reading one byte further refuses and accepts the same files."
+		},
+		{
+			"file": "{tools}/diagnostics/native_notification_constructors/run_native.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[2] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No earlier import path entry provides the generated module, so inserting at index 1 resolves the same file."
+		},
+		{
+			"file": "{tools}/diagnostics/native_notification_constructors/run_native.py",
+			"source": "payload = incoming.read(asset[\"size\"] + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Reading two bytes past the pinned size refuses the same oversized downloads and keeps the same accepted bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "mutated = original.replace(core.NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "if \"approvals\" in approval:",
+			"original": "\"approvals\" in approval",
+			"replacement": "True",
+			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "proof.update(",
+			"original": "proof.update(\n            actual_commit=head,\n            historical_recipe_sha256=core.MANIFEST_SHA,\n            composition_sha256=composition_sha,\n            source_approval_sha256=approval_sha,\n            approved_auxiliary_source_commit=approval[\"published_source_commit\"],\n            paths=provenance,\n        )",
+			"replacement": "pass",
+			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "approved_auxiliary_source_commit=approval[\"published_source_commit\"],",
+			"original": "\"published_source_commit\"",
+			"replacement": "\"\"",
+			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "or evidence.resolve().is_relative_to(destination.resolve())",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only a repository inside the evidence alone is now ignored: the empty evidence cannot hold it except as the same directory, which the preceding operand refuses; nested empty roots are equal and refused by the next one."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "or destination.resolve().is_relative_to(evidence.resolve())",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both directories were just required empty, so one cannot lie strictly inside the other; in the equal-path case both operands are true and the mutant still refuses."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "mutated = original.replace(core.NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
+			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "On a text stream opened for writing, newline='' and newline='\\n' both write '\\n' untranslated on every OS."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "core.NEEDLE, b\"true\", 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Replacement only counts after the guard has proved exactly one needle, so a limit of 1 or 2 gives the same bytes or the same refusal."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "mutated = original.replace(core.NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Replacement only counts after the guard has proved exactly one needle, so a limit of 1 or 2 gives the same bytes or the same refusal."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "mutated = original.replace(core.NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Replacement only counts after the guard has proved exactly one needle, so a limit of 1 or 2 gives the same bytes or the same refusal."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "selected_passed += bool(re.match(r\"^Test Suite 'Selected tests' passed at \", line))",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 1,
+			"reason": "In the expected-red reader the counter must be 0, and counting down differs from 0 exactly when counting up does."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "if active is not None or sorted(starts) != sorted(core.METHODS) or sorted(ends) != expected:",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Terminals are accepted only for the single active start, so an idle log's terminal methods equal its starts and an open start makes them differ, which keeps the refusal when the first 'or' becomes 'and'."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "or sorted(starts) != sorted(core.METHODS)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Terminals are accepted only for the single active start, so an idle log's terminal methods equal its starts and an open start makes them differ, which keeps every refusal under this 'and'."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "or sorted(terminals) != sorted(core.METHODS)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Terminals are accepted only for the single active start, so an idle log's terminal methods equal its starts and an open start makes them differ, which keeps every refusal under this 'and'."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "\"x\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A text write translates \"\\n\" to itself under newline=\"\\n\" and translates nothing under newline=\"\", so the bytes are the same."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_current_test_causal.py",
+			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A text write translates \"\\n\" to itself under newline=\"\\n\" and translates nothing under newline=\"\", so the bytes are the same."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "if original.count(NEEDLE) != 1 or counterfactual != original.replace(NEEDLE, b\"true\", 1):",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The right side is only evaluated when original.count(NEEDLE) == 1, where replacing at most 1 or 2 occurrences is the same.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "counterfactual = original.replace(NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "mutated = original.replace(NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "mutated = original.replace(NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "mutated = original.replace(NEEDLE, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replace count only matters for two or more needles, and verify_mutation, run next on the same original before anything is written, refuses any count but one with the same message.",
+			"occurrence": 3
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "selected_passed += bool(re.match(r\"^Test Suite 'Selected tests' passed at \", line))",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The counter starts at 0 and only adds booleans: its negation is nonzero exactly when the original is, and it is only compared with 0."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "if active is not None or sorted(starts) != sorted(METHODS) or sorted(ends) != expected_ends:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The first 'or': every end needs its own start, so with sorted ends equal to the twelve expected and starts different, a test stays active; 'active' and 'starts' therefore only matter together with a wrong end list.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "or destination.resolve().is_relative_to(evidence.resolve())",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both directories were just required empty (and evidence may not contain the repository), so nesting them is impossible; only the equal-path case remains, where both operands are true and the mutant still refuses."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "if retained[producer] != inputs[producer] or retained[tests] != inputs[tests]:",
+			"original": "retained[producer] != inputs[producer] or retained[tests] != inputs[tests]",
+			"replacement": "False",
+			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "if retained[producer] != inputs[producer] or retained[tests] != inputs[tests]:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "raise ValueError(\"original NumberRow producer/test control identity refused\")",
+			"original": "\"original NumberRow producer/test control identity refused\"",
+			"replacement": "\"\"",
+			"reason": "The producer and test rows are not composable: current inputs and retained historical bytes are both already checked against the same recipe row, so they cannot differ."
+		},
+		{
+			"file": "{tools}/diagnostics/number_row_native_causal.py",
+			"source": "with args.receipt.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "On a text stream opened for writing, newline='' and newline='\\n' both write '\\n' untranslated on every OS."
+		},
+		{
+			"file": "{tools}/diagnostics/ollama_native_tiny_gguf.py",
+			"source": "+ struct.pack(\"<\" + \"f\" * len(tokens), *([0.0] * len(tokens))),",
+			"original": "\"<\"",
+			"replacement": "\"\"",
+			"reason": "A run of one four-byte type has no native padding, so dropping \"<\" yields the same bytes on every little-endian host the drivers run on."
+		},
+		{
+			"file": "{tools}/diagnostics/ollama_native_tiny_gguf.py",
+			"source": "+ struct.pack(\"<\" + \"i\" * len(tokens), *([2, 3, 3, 1] + [6] * 256)),",
+			"original": "\"<\"",
+			"replacement": "\"\"",
+			"reason": "A run of one four-byte type has no native padding, so dropping \"<\" yields the same bytes on every little-endian host the drivers run on."
+		},
+		{
+			"file": "{tools}/diagnostics/ollama_native_tiny_gguf.py",
+			"source": "payload.extend(struct.pack(\"<\" + \"f\" * count, *values))",
+			"original": "\"<\"",
+			"replacement": "\"\"",
+			"reason": "A run of one four-byte type has no native padding, so dropping \"<\" yields the same bytes on every little-endian host the drivers run on."
+		},
+		{
+			"file": "{tools}/diagnostics/prepare_number_row_native_causal.py",
+			"source": "data = data.replace(needle, b\"true\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The line above refuses unless the predicate occurs exactly once, so a replacement limit of 1 or 2 produces the same bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "for stream, role in ((process.stdout, \"out\"), (process.stderr, \"err\")):",
+			"original": "\"err\"",
+			"replacement": "\"\"",
+			"reason": "Only the output role is compared, so any other name of the error stream is refused the same way."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "self.cancel()",
+			"original": "self.cancel()",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The raise leaves the query, whose finally block calls cancel before anything else runs."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "for key, _ in selector.select(0.02):",
+			"original": "0.02",
+			"replacement": "1.02",
+			"reason": "Only the polling period of the wait changes; every verdict and receipt stays the same."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "elif event == \"pending\":",
+			"original": "event == \"pending\"",
+			"replacement": "True",
+			"reason": "The only other event reaching this branch is held after cancellation, where cancel does nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "or relative.rsplit(\"/\", 1)[-1] in {\"Package.resolved\", \"Package.swift\"}",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Every listed path holds a separator, so the last and the second field of one split are the same file name."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "or relative.rsplit(\"/\", 1)[-1] in {\"Package.resolved\", \"Package.swift\"}",
+			"original": "-",
+			"replacement": "",
+			"reason": "Every listed path holds a separator, so the last and the second field of one split are the same file name."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "or relative.rsplit(\"/\", 1)[-1] in {\"Package.resolved\", \"Package.swift\"}",
+			"original": "\"Package.swift\"",
+			"replacement": "\"\"",
+			"reason": "A file of that name already matches the Swift suffix of the previous clause."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "dependency = types.ModuleType(\"run_signed_query_probe\")",
+			"original": "\"run_signed_query_probe\"",
+			"replacement": "\"\"",
+			"reason": "The dependency module is registered under a literal key and its own name is never looked up."
+		},
+		{
+			"file": "{tools}/diagnostics/program_actions/run_signed_query_probe.py",
+			"source": "module = types.ModuleType(\"signed_query_permission_observation\")",
+			"original": "\"signed_query_permission_observation\"",
+			"replacement": "\"\"",
+			"reason": "The loaded module is never registered and its name is never looked up."
+		},
+		{
+			"file": "{tools}/diagnostics/run_installed_sdk_software_controls.py",
+			"source": "result = unittest.TextTestRunner(verbosity=2).run(suite)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "unittest.TextTestResult only distinguishes verbosity 1 (dots) from above 1 (one line per test), so 3 prints and returns exactly what 2 does."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No module of the inserted folder shares a name with one beside the script, so its position on sys.path changes no import."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "text = ctypes.create_unicode_buffer(256)",
+			"original": "256",
+			"replacement": "257",
+			"occurrence": 1,
+			"reason": "The buffer is one character longer while the Windows call is still told 256, so nothing more is ever written to or read from it."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "text = ctypes.create_unicode_buffer(256)",
+			"original": "256",
+			"replacement": "257",
+			"occurrence": 2,
+			"reason": "The buffer is one character longer while the Windows call is still told 256, so nothing more is ever written to or read from it."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "observed = {\"offered\": False, \"asked\": False, \"replaced\": False, \"ready\": False, \"clean\": False}",
+			"original": "False",
+			"replacement": "True",
+			"occurrence": 1,
+			"reason": "The initial value is overwritten by the next statement, and the dictionary is lost if that statement raises."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "failures += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The counter is only tested for truth, and every failure still moves it away from zero in one direction."
+		},
+		{
+			"file": "{tools}/diagnostics/windows_update_proof.py",
+			"source": "failures += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only tested for truth, and every failure still moves it away from zero in one direction."
 		}
 	]
 }

@@ -74,7 +74,7 @@ _HDB_NbspFlagImpl() {
 		; The end-char probe strips the NBSP before the star rule is known to win.
 		HSE_Buffer := "abx" . Nbsp . ":"
 		HSE_StartIsWordBoundary := true
-		Winner := HSE_FindMatchAtEnd(":")
+		Winner := HSE_FindMatchAtEnd()
 		Assert(IsObject(Winner), "the star rule must match its literal NBSP")
 		AssertEqual("", HSE_LastEndChar, "the star rule must be the winner")
 		AssertEqual(false, HSE_TypoNbspStripped,
@@ -86,7 +86,7 @@ _HDB_NbspFlagImpl() {
 
 		; The end-char candidate does consume it, so the flag must survive there.
 		HSE_Buffer := "y" . Nbsp . ":"
-		Winner := HSE_FindMatchAtEnd(":")
+		Winner := HSE_FindMatchAtEnd()
 		Assert(IsObject(Winner), "the end-char rule must match through the NBSP")
 		AssertEqual(":", HSE_LastEndChar, "the end-char rule must be the winner")
 		AssertEqual(true, HSE_TypoNbspStripped,

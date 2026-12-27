@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Editar un hotstring — Sección « %s »",
 	"editor.hotstrings.empty_hint": "No hay hotstrings definidos. Haga clic en + Sección para comenzar. ☰ arrastrar para reordenar — hacer clic en el título para renombrar",
 	"editor.hotstrings.entry_modal_title_new": "Nuevo hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ No se ha guardado nada: el archivo personal_hotstrings.toml no es válido. Corrígelo en un editor de texto, luego cierra esta ventana y vuelve a abrirla.",
+	"editor.hotstrings.err_file_line": "⚠ No se ha guardado nada: la línea {1} de personal_hotstrings.toml no es válida. Corrígela en un editor de texto, luego cierra esta ventana y vuelve a abrirla.",
 	"editor.hotstrings.err_write": "⚠ Error de escritura en personal_hotstrings.toml. Cierra cualquier programa que tenga el archivo abierto y vuelve a intentarlo.",
 	"editor.hotstrings.kbd_help": "↩ = nueva línea\n⌘ + ↩ = guardar\n⇧ + ⌘ + ↩ = guardar + nuevo hotstring",
 	"editor.hotstrings.meta_desc": "Hotstrings personales",

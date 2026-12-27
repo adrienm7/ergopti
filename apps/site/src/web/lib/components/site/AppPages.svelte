@@ -8,7 +8,17 @@
 	import { ROUTES, isAt } from '#lib/navigation.js';
 
 	const { t, link } = pageTranslator();
-	const PAGES = ['app', 'expansion', 'keys', 'actions', 'ai', 'statistics', 'settings', 'help'];
+	const PAGES = [
+		'app',
+		'expansion',
+		'keys',
+		'actions',
+		'ai',
+		'statistics',
+		'phone',
+		'settings',
+		'help'
+	];
 	const name = (id) => t(id === 'app' ? 'products.app' : `${id}.name`);
 </script>
 

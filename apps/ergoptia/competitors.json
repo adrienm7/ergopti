@@ -1542,7 +1542,7 @@
 					"key": "elevated-windows",
 					"support": "partial",
 					"fact": "Elevated windows are not seen by a non-elevated hook, and users work around it with UI Access.",
-					"source": "https://deadlydog.github.io/Prevent-Admin-apps-from-blocking-AutoHotkey-by-using-UI-Access/"
+					"source": "https://blog.danskingdom.com/Prevent-Admin-apps-from-blocking-AutoHotkey-by-using-UI-Access/"
 				},
 				{
 					"key": "per-device-rules",

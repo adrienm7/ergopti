@@ -11,6 +11,8 @@
 ; FEATURES & RATIONALE:
 ; 1. A value that cannot be read is reported and its default applies, so a mistake
 ;    in one field never switches the others off.
+; 2. The user's file is read as a document (HomeRowSections), never as flat rows:
+;    [home_row.keys], keys.KeyF under [home_row] and an inline table are one table.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -56,7 +58,10 @@ _HomeRowReadValues(Stored, Board, Report) {
 				Values[Name] := Value
 			else
 				Report.Call("home_row.one_shot_hand", "it must be left, right or both")
-		} else if (Name != "preset" && Name != "keys" && Name != "hands") {
+		} else if (Name == "keys" || Name == "hands") {
+			; A table is a section of its own here, so this one is not a table.
+			Report.Call("home_row." . Name, "it must be a table of keys")
+		} else if (Name != "preset") {
 			Report.Call("home_row." . Name, "no home row setting has this name")
 		}
 	}
@@ -99,8 +104,8 @@ HomeRowPresetKeys(Board, Preset) {
 
 ; The modifier of each home row key: the user's own table, else a preset's.
 ; Settings gets "keys", and "preset", "" when the keys are the user's own.
-_HomeRowReadKeys(Settings, Sections, Board, System, Report) {
-	Preset := Sections.Get("home_row", Map()).Get("preset", "")
+_HomeRowReadKeys(Settings, Stored, Sections, Board, System, Report) {
+	Preset := Stored.Get("preset", "")
 	if (Preset != "" && !Board["presets"].Has(Preset)) {
 		Report.Call("home_row.preset", "no order has this name")
 		Preset := ""
@@ -126,16 +131,38 @@ _HomeRowReadKeys(Settings, Sections, Board, System, Report) {
 	Settings["keys"] := Keys, Settings["preset"] := ""
 }
 
-; Reads the home row settings of a parsed tap_hold.toml.
-; @param Sections {Map} ParseTomlFile's sections of the user's file.
+; The home row tables of a decoded tap_hold.toml, however the file spells them.
+; @param Document {Map} TOML_ParseDocument's.
+; @returns {Map} "home_row", its values, and "home_row.keys" and "home_row.hands"
+;          for the ones that are tables; empty when the file has no home row.
+HomeRowSections(Document) {
+	Sections := Map()
+	if !Document.Has("home_row")
+		return Sections
+	Root := _ConfigTomlNativeValue(Document["home_row"])
+	Sections["home_row"] := Root
+	if (Root is Map)
+		for Name in ["keys", "hands"]
+			if (Root.Get(Name, "") is Map)
+				Sections["home_row." . Name] := Root.Delete(Name)
+	return Sections
+}
+
+; Reads the home row settings of a tap_hold.toml.
+; @param Sections {Map} HomeRowSections' result.
 ; @param Board {Map} ParseTomlFile's sections of the shared home_row.toml.
 ; @param System {String} "windows", "linux" or "macos", for the order it starts with.
 ; @param Report {Func} Report(Path, Detail) for a value left out.
 ; @returns {Map} The fields of [defaults], plus "keys", "hands" and "preset".
 HomeRowReadSettings(Sections, Board, System, Report) {
-	Settings := _HomeRowReadValues(Sections.Get("home_row", Map()), Board, Report)
+	Stored := Sections.Get("home_row", Map())
+	if !(Stored is Map) {
+		Report.Call("home_row", "it must be a table")
+		Stored := Map()
+	}
+	Settings := _HomeRowReadValues(Stored, Board, Report)
 	Settings["hands"] := _HomeRowReadHands(Sections.Get("home_row.hands", Map()), Board, Report)
-	_HomeRowReadKeys(Settings, Sections, Board, System, Report)
+	_HomeRowReadKeys(Settings, Stored, Sections, Board, System, Report)
 	return Settings
 }
 

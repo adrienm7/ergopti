@@ -379,7 +379,7 @@ fi
 
 # A uv older than --system-certs reads the system trust store through the
 # setting it replaced.
-if ! "$UV_BIN" --help 2>/dev/null | grep -q -- "--system-certs"; then
+if ! grep -q -- "--system-certs" <<< "$("$UV_BIN" --help 2>/dev/null)"; then
 	export UV_NATIVE_TLS=1
 fi
 

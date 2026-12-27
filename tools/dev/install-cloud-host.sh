@@ -73,7 +73,8 @@ fetch() {
 
 install_packages() {
 	local packages=(
-		wine wine64 xvfb unzip
+		# fonts-wine holds Marlett, the marks of a menu, which every Windows has.
+		wine wine64 fonts-wine xvfb unzip
 		lua5.4 luajit lua-luv lua-filesystem lua-posix lua-lgi
 		libsecret-tools sqlite3 libxml2-utils p7zip-full iproute2 python3-venv
 		# The native X11 and network gates of the Linux driver, as ci-linux.yml installs them.

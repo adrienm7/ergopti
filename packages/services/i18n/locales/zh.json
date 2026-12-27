@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "编辑 hotstring — 分区 « %s »",
 	"editor.hotstrings.empty_hint": "未定义热字符串。点击 + 分区开始。☰ 拖动以重新排序 — 点击标题以重命名",
 	"editor.hotstrings.entry_modal_title_new": "新建热字符串",
+	"editor.hotstrings.err_file_invalid": "⚠ 未保存任何内容：文件 personal_hotstrings.toml 无效。请在文本编辑器中修正该文件，然后关闭此窗口并重新打开。",
+	"editor.hotstrings.err_file_line": "⚠ 未保存任何内容：personal_hotstrings.toml 的第 {1} 行无效。请在文本编辑器中修正该行，然后关闭此窗口并重新打开。",
 	"editor.hotstrings.err_write": "⚠ 写入 personal_hotstrings.toml 时出错。请关闭打开该文件的程序，然后重试。",
 	"editor.hotstrings.kbd_help": "↩ = 换行\n⌘ + ↩ = 保存\n⇧ + ⌘ + ↩ = 保存 + 新热字符串",
 	"editor.hotstrings.meta_desc": "个人热字符串",

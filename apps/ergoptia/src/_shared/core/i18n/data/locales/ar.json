@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "تعديل hotstring — القسم « %s »",
 	"editor.hotstrings.empty_hint": "لا توجد سلاسل نصية. انقر + قسم للبدء. ☰ اسحب لإعادة الترتيب — انقر على العنوان لإعادة التسمية",
 	"editor.hotstrings.entry_modal_title_new": "سلسلة نصية جديدة",
+	"editor.hotstrings.err_file_invalid": "⚠ لم يُحفظ شيء: الملف personal_hotstrings.toml غير صالح. صحّحه في محرر نصوص، ثم أغلق هذه النافذة وافتحها من جديد.",
+	"editor.hotstrings.err_file_line": "⚠ لم يُحفظ شيء: السطر {1} من personal_hotstrings.toml غير صالح. صحّحه في محرر نصوص، ثم أغلق هذه النافذة وافتحها من جديد.",
 	"editor.hotstrings.err_write": "⚠ خطأ في الكتابة إلى personal_hotstrings.toml. أغلق أي برنامج يفتح الملف، ثم أعد المحاولة.",
 	"editor.hotstrings.kbd_help": "↩ = سطر جديد\n⌘ + ↩ = حفظ\n⇧ + ⌘ + ↩ = حفظ + سلسلة نصية جديدة",
 	"editor.hotstrings.meta_desc": "سلاسل نصية شخصية",

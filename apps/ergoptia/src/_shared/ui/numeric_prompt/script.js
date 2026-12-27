@@ -76,7 +76,6 @@ function receive_prompt(request) {
 
 	const range = document.getElementById('range-hint');
 	if (range) range.textContent = typeof request.range === 'string' ? request.range : '';
-	showError('');
 }
 
 /** Sends the text as typed; the host reads it and answers a refusal with show_refusal. */

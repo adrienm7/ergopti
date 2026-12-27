@@ -86,6 +86,7 @@ const NAMES = [
 	...LANES.flatMap((lane) => ['tail_', 'unit_scope_', 'unit_rows_'].map((part) => part + lane)),
 	'complete',
 	'android',
+	'ios',
 	'common_site',
 	'common_scope',
 	'common_checks',
@@ -151,6 +152,7 @@ function complete() {
 		'macOS lane skipped: not selected.',
 		`Linux lane runs: ${reason}.`,
 		`Android app runs: ${reason}.`,
+		`iOS keyboard runs: ${reason}.`,
 		`Common site chain runs: ${reason}.`
 	]);
 	assert.equal(result.summary.length, 1);

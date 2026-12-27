@@ -208,8 +208,10 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           GHP="$RUNNER_TEMP/gh-pages"
           test ! -e "$GHP"
-          if git ls-remote --exit-code origin gh-pages > /dev/null 2>&1; then
-              git fetch --depth=1 origin gh-pages
+          # An unreachable host is no missing branch: only an empty answer starts a new one.
+          head=$(bash "$GITHUB_WORKSPACE/tools/ci/runner/retry-network.sh" git ls-remote origin refs/heads/gh-pages)
+          if [ -n "$head" ]; then
+              bash "$GITHUB_WORKSPACE/tools/ci/runner/retry-network.sh" git fetch --depth=1 origin gh-pages
               git worktree add -b gh-pages "$GHP" FETCH_HEAD
           else
               git worktree add --orphan -b gh-pages "$GHP"

@@ -2,7 +2,7 @@
 type: post
 slug: keeping-shortcuts-on-the-left
 locale: fr
-translates: '2d1e092eeea0'
+translates: 'bbc7370d52df'
 title: Garder Ctrl+Z, X, C et V sous la main gauche
 summary: Sur QWERTY, annuler, couper, copier et coller se font de la main gauche, et la droite reste sur la souris. Colemak et Ergo-L les y laissent, Halmak les déplace, Ergopti et Hands Down ont trouvé d’autres solutions. Garder ces raccourcis réduit la liberté de placer les lettres, et nous le mesurons.
 description: Comment Colemak, Halmak, Ergo-L, Hands Down et Ergopti traitent les raccourcis Ctrl+Z, X, C et V, ce que chacun y perd, et comment nous les notons.
@@ -15,12 +15,12 @@ keywords:
   - raccourcis à une main
 ---
 
-La plupart des gens tiennent la souris de la main droite. Sur QWERTY et sur
-AZERTY, cela s’accorde bien avec les raccourcis les plus courants : Ctrl+Z, X, C
-et V sont tous en bas à gauche, sous la main gauche. On sélectionne un mot à la
-souris, on appuie sur Ctrl+C de la main gauche, on se déplace, puis on appuie
-sur Ctrl+V. Une nouvelle disposition qui déplace ces lettres casse cette
-habitude, et les créateurs y ont répondu de façons très différentes.
+La plupart des gens tiennent la souris de la main droite. Sur QWERTY et sur AZERTY, cela
+s’accorde bien avec les raccourcis les plus courants : Ctrl+Z, X, C et V sont tous du
+côté gauche, sous la main gauche. On sélectionne un mot à la souris, on appuie sur
+Ctrl+C de la main gauche, on se déplace, puis on appuie sur Ctrl+V. Une nouvelle
+disposition qui déplace ces lettres casse cette habitude, et les créateurs y ont répondu
+de façons très différentes.
 
 ## Pourquoi la main gauche compte
 
@@ -77,12 +77,12 @@ main](post:generated-or-hand-made-layouts) le montre bien.
 ## Ergo-L : à gauche, mais pas forcément à la même place
 
 Ergo-L est une disposition pour le français et l’anglais. D’après sa page de
-présentation, les raccourcis usuels Ctrl-Q, A, S, Z, X, C et V sont devenus
-« indispensables » quand la main droite tient la souris. Elle rappelle que
-Dvorak a été achevée bien avant la généralisation de la bureautique, et ne tient
-donc pas compte de ces raccourcis. Ergo-L suit l’approche de Colemak et de
-Workman, en s’autorisant un écart. La lettre `C` a été déplacé pour améliorer les
-enchaînements de lettres, mais Ctrl+C se fait toujours de la seule main gauche.
+présentation, les raccourcis usuels Ctrl-Q, A, S, Z, X, C et V sont devenus «
+indispensables » quand la main droite tient la souris. Elle rappelle que Dvorak a été
+achevée bien avant la généralisation de la bureautique, et ne tient donc pas compte de
+ces raccourcis. Ergo-L suit l’approche de Colemak et de Workman, en s’autorisant un
+écart. La lettre `C` a été déplacée pour améliorer les enchaînements de lettres, mais
+Ctrl+C se fait toujours de la seule main gauche.
 
 C’est une voie intermédiaire. La règle n’est pas « la même touche que sur
 QWERTY »{en: same key as QWERTY}, mais « toujours sous la main
@@ -108,14 +108,14 @@ dès le début, et l’a résolu en dupliquant ces raccourcis sur les voyelles
 accentuées. Ctrl+X, Ctrl+C, Ctrl+V et Ctrl+Z restent à gauche : ils se tapent
 avec Ctrl+Ê, Ctrl+É, Ctrl+À et Ctrl+È, tous sous la main gauche.
 
-Deux autres possibilités s’y ajoutent. La version d’Ergopti pour ErgoDox suggère
-des touches Copier, Coller, Couper et Alt+Tab sur le bord gauche, car ces
-claviers peuvent placer Maj, Verr. Maj et Tab sous les pouces. Sur un clavier
-ISO standard, l’application [Ergoptia](page:ergoptia) s’appuie sur le
-[tap-hold](term:tap-hold), où un appui bref et un appui long font deux choses.
-Un appui bref sur Maj gauche envoie Copier, sur Ctrl gauche Coller et sur Alt le
-raccourci Alt+Tab, tandis que maintenir ces touches leur laisse leur rôle
-habituel.
+Deux autres possibilités s’y ajoutent. La version d’Ergopti pour ErgoDox suggère des
+touches Copier, Coller, Couper et Alt+Tab sur le bord gauche, car ces claviers peuvent
+placer Maj, Verr. Maj et Tab sous les pouces. Sur un clavier ISO standard, l’application
+[Ergoptia](page:ergoptia) s’appuie sur le [tap-hold](term:tap-hold), où un appui bref et
+un appui long font deux choses. Un appui bref sur Maj gauche envoie Copier. Sur Windows
+et Linux {{data:platforms.ergoptia.linux.badge}}, Ctrl gauche envoie Coller et Tab
+revient à la fenêtre précédente, comme Alt+Tab. Sur un Mac, c’est Fn qui envoie Coller.
+Maintenues, Maj et Ctrl gardent leur rôle habituel.
 
 ## Comment nous notons les raccourcis
 

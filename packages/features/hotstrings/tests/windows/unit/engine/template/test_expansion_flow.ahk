@@ -168,6 +168,9 @@ _TEF_RenderRefusalKeepsTheTrigger() {
 	Sources := Map("url", _TEF_Source.Bind(Log, "url", Map("reason", "no_browser_url")))
 	Expansion := _TEF_Start("{url}", Log, _TEF_Ports(Log, Sources))
 	AssertEqual("refused:no_browser_url", Expansion.Outcome, "a provider's honest reason is the refusal")
+	Log := _TEF_Log()
+	_HUI_With([[HsTplRender, (*) => Map("ok", false, "reason", "output_too_long")]], () => _TEF_Start("long", Log, _TEF_Ports(Log)))
+	AssertContains(_TEF_Join(Log) . "|", "|notice:[hotstring_template.refusal.output_too_long] |", "a refusal of the whole text names no variable")
 }
 Test("hotstring template expansion: a refusal leaves the trigger and commits nothing (template-expansion)",
 	_TEF_RenderRefusalKeepsTheTrigger)
@@ -218,6 +221,12 @@ _TEF_DispatchHandsTheSpecOver() {
 		Log.Armed[1].Call()
 		AssertEqual("capture|secure|reset|burst:{Backspace 2}2026`n|commit:0", _TEF_Join(Log),
 			"a held Enter is not on screen: only the trigger is erased, Enter follows the text")
+		Log := _TEF_Log()
+		_HsTplPortsOverride := _TEF_Ports(Log)
+		HSE_TypoNbspStripped := true
+		HsTplDispatch(Spec, "!", false, true)
+		Log.Armed[1].Call()
+		AssertContains(_TEF_Join(Log), "burst:{Backspace 4}2026{!}|", "the no-break space before the trigger goes too")
 	} finally {
 		_HsTplPortsOverride := PreviousPorts
 		HSE_TypoNbspStripped := PreviousNbsp

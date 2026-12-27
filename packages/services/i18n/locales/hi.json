@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "hotstring संपादित करें — अनुभाग « %s »",
 	"editor.hotstrings.empty_hint": "कोई hotstring परिभाषित नहीं। शुरुआत करने के लिए + अनुभाग पर क्लिक करें। ☰ पुनः क्रमित करने के लिए खींचें — शीर्षक का नाम बदलने के लिए क्लिक करें",
 	"editor.hotstrings.entry_modal_title_new": "नया hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ कुछ भी सहेजा नहीं गया: फ़ाइल personal_hotstrings.toml मान्य नहीं है। उसे किसी टेक्स्ट एडिटर में ठीक करें, फिर यह विंडो बंद करके दोबारा खोलें।",
+	"editor.hotstrings.err_file_line": "⚠ कुछ भी सहेजा नहीं गया: personal_hotstrings.toml की पंक्ति {1} मान्य नहीं है। उसे किसी टेक्स्ट एडिटर में ठीक करें, फिर यह विंडो बंद करके दोबारा खोलें।",
 	"editor.hotstrings.err_write": "⚠ personal_hotstrings.toml में लेखन त्रुटि। जिस भी प्रोग्राम में फ़ाइल खुली है उसे बंद करें, फिर से कोशिश करें।",
 	"editor.hotstrings.kbd_help": "↩ = नई पंक्ति\n⌘ + ↩ = सहेजें\n⇧ + ⌘ + ↩ = सहेजें + नया hotstring",
 	"editor.hotstrings.meta_desc": "व्यक्तिगत hotstring",

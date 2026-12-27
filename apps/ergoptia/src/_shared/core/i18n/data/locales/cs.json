@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Upravit hotstring — Sekce « %s »",
 	"editor.hotstrings.empty_hint": "Žádné hotstring nejsou definovány. Klikněte na + Sekce pro začátek. ☰ přetáhnout pro přeřazení — klikněte na název pro přejmenování",
 	"editor.hotstrings.entry_modal_title_new": "Nový hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Nic nebylo uloženo: soubor personal_hotstrings.toml není platný. Opravte ho v textovém editoru, pak toto okno zavřete a znovu otevřete.",
+	"editor.hotstrings.err_file_line": "⚠ Nic nebylo uloženo: řádek {1} souboru personal_hotstrings.toml není platný. Opravte ho v textovém editoru, pak toto okno zavřete a znovu otevřete.",
 	"editor.hotstrings.err_write": "⚠ Chyba zápisu do personal_hotstrings.toml. Zavřete programy, které mají soubor otevřený, a zkuste to znovu.",
 	"editor.hotstrings.kbd_help": "↩ = nový řádek\n⌘ + ↩ = uložit\n⇧ + ⌘ + ↩ = uložit + nový hotstring",
 	"editor.hotstrings.meta_desc": "Osobní hotstring",

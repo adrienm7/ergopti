@@ -47,7 +47,7 @@ _HsTplTitleCase(Source) {
 	Out := ""
 	AtStart := true
 	for Character in HsTplChars(Source) {
-		if InStr(HSTPL_WHITESPACE . "-", Character, true) {
+		if InStr(HSTPL_WHITESPACE . "-", Character) {
 			Out .= Character
 			AtStart := true
 		} else if AtStart {
@@ -93,7 +93,8 @@ _HsTplUrlDecode(Source) {
 	Index := 0
 	while (Index < Size) {
 		Byte := NumGet(Bytes, Index, "UChar")
-		if (Byte == 0x25 && Index + 2 < Size && _HsTplIsHexByte(NumGet(Bytes, Index + 1, "UChar"))
+		; The byte that ends the text is no digit: a cut code stops there.
+		if (Byte == 0x25 && _HsTplIsHexByte(NumGet(Bytes, Index + 1, "UChar"))
 			&& _HsTplIsHexByte(NumGet(Bytes, Index + 2, "UChar"))) {
 			Byte := Integer("0x" . Chr(NumGet(Bytes, Index + 1, "UChar")) . Chr(NumGet(Bytes, Index + 2, "UChar")))
 			Index += 3
@@ -171,7 +172,7 @@ _HsTplFilterFamilies() {
 ; @param {Object} Context lang (the driver language) and mark ("dot" when the value is a calculation's).
 ; @param {String} Reason Set to a render refusal when the filter could not finish.
 ; @returns {String} The new text ("" with Reason set on a refusal).
-HsTplFilterApply(Registry, Filter, Value, Context, &Reason := "") {
+HsTplFilterApply(Registry, Filter, Value, Context, &Reason := unset) {
 	static Families := _HsTplFilterFamilies()
 	Reason := ""
 	Name := Filter.name
@@ -183,12 +184,8 @@ HsTplFilterApply(Registry, Filter, Value, Context, &Reason := "") {
 		return StrLower(Value)
 	if (Name == "title")
 		return _HsTplTitleCase(Value)
-	if (Name == "capitalize") {
-		Characters := HsTplChars(Value)
-		if (Characters.Length == 0)
-			return Value
-		return StrUpper(Characters[1]) . HsTplJoin(Characters, 2, Characters.Length)
-	}
+	if (Name == "capitalize")
+		return StrUpper(SubStr(Value, 1, 1)) . SubStr(Value, 2)
 	if (Name == "trim")
 		return HsTplTrim(Value)
 	if (Name == "squash")
@@ -201,10 +198,8 @@ HsTplFilterApply(Registry, Filter, Value, Context, &Reason := "") {
 	}
 	if (Name == "lines") {
 		Lines := HsTplLines(Value)
-		Kept := ""
-		Loop Min(Filter.n, Lines.Length)
-			Kept .= (A_Index > 1 ? "`n" : "") . Lines[A_Index]
-		return Kept
+		Lines.Length := Min(Filter.n, Lines.Length)
+		return HsTplJoinWith(Lines, "`n")
 	}
 	if (Name == "word")
 		return _HsTplNthWord(Value, Filter.n)
@@ -241,14 +236,10 @@ HsTplFilterApply(Registry, Filter, Value, Context, &Reason := "") {
 		return _HsTplBetween(Value, Filter.first, Filter.second)
 	if (Name == "truncate") {
 		Characters := HsTplChars(Value)
-		if (Characters.Length <= Filter.n)
-			return Value
-		return HsTplJoin(Characters, 1, Filter.n)
+		return HsTplJoin(Characters, 1, Min(Filter.n, Characters.Length))
 	}
-	if (Name == "pad") {
-		Missing := Filter.n - HsTplLength(Value)
-		return Missing > 0 ? HsTplRepeat(Filter.text, Missing) . Value : Value
-	}
+	if (Name == "pad")
+		return HsTplRepeat(Filter.text, Filter.n - HsTplLength(Value)) . Value
 	if (Name == "prefix")
 		return Value != "" ? Filter.text . Value : Value
 	if (Name == "suffix")

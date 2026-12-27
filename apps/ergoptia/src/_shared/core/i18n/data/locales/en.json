@@ -2010,6 +2010,8 @@
 	"editor.hotstrings.edit_entry_title": "Edit a hotstring — Section « %s »",
 	"editor.hotstrings.empty_hint": "No hotstrings defined. Click + Section to get started. ☰ drag to reorder — click the title to rename",
 	"editor.hotstrings.entry_modal_title_new": "New hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Nothing was saved: the file personal_hotstrings.toml is not valid. Correct it in a text editor, then close this window and open it again.",
+	"editor.hotstrings.err_file_line": "⚠ Nothing was saved: line {1} of personal_hotstrings.toml is not valid. Correct it in a text editor, then close this window and open it again.",
 	"editor.hotstrings.err_write": "⚠ Write error in personal_hotstrings.toml. Close any program that has the file open, then try again.",
 	"editor.hotstrings.kbd_help": "↩ = new line\n⌘ + ↩ = save\n⇧ + ⌘ + ↩ = save + new hotstring",
 	"editor.hotstrings.meta_desc": "Personal hotstrings",

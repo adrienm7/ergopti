@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Edytuj hotstring — Sekcja « %s »",
 	"editor.hotstrings.empty_hint": "Nie zdefiniowano hotstring'ów. Kliknij + Sekcja, aby zacząć. ☰ przeciągnij, aby zmienić kolejność — kliknij tytuł, aby zmienić nazwę",
 	"editor.hotstrings.entry_modal_title_new": "Nowy hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Nic nie zapisano: plik personal_hotstrings.toml jest nieprawidłowy. Popraw go w edytorze tekstu, a następnie zamknij to okno i otwórz je ponownie.",
+	"editor.hotstrings.err_file_line": "⚠ Nic nie zapisano: wiersz {1} pliku personal_hotstrings.toml jest nieprawidłowy. Popraw go w edytorze tekstu, a następnie zamknij to okno i otwórz je ponownie.",
 	"editor.hotstrings.err_write": "⚠ Błąd zapisu w personal_hotstrings.toml. Zamknij programy, które mają otwarty ten plik, a następnie spróbuj ponownie.",
 	"editor.hotstrings.kbd_help": "↩ = nowa linia\n⌘ + ↩ = zapisz\n⇧ + ⌘ + ↩ = zapisz + nowy hotstring",
 	"editor.hotstrings.meta_desc": "Osobiste hotstring'i",

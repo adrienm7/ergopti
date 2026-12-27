@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "ערוך hotstring — סעיף « %s »",
 	"editor.hotstrings.empty_hint": "אין hotstrings מוגדרים. לחץ על + סעיף כדי להתחיל. ☰ גרור לסידור מחדש — לחץ על הכותרת לשינוי שם",
 	"editor.hotstrings.entry_modal_title_new": "Hotstring חדש",
+	"editor.hotstrings.err_file_invalid": "⚠ דבר לא נשמר: הקובץ personal_hotstrings.toml אינו תקין. תקנו אותו בעורך טקסט, ואז סגרו את החלון הזה ופתחו אותו שוב.",
+	"editor.hotstrings.err_file_line": "⚠ דבר לא נשמר: שורה {1} בקובץ personal_hotstrings.toml אינה תקינה. תקנו אותה בעורך טקסט, ואז סגרו את החלון הזה ופתחו אותו שוב.",
 	"editor.hotstrings.err_write": "⚠ שגיאת כתיבה ב-personal_hotstrings.toml. סגרו כל תוכנה שהקובץ פתוח בה ונסו שוב.",
 	"editor.hotstrings.kbd_help": "↩ = שורה חדשה\n⌘ + ↩ = שמור\n⇧ + ⌘ + ↩ = שמור + hotstring חדש",
 	"editor.hotstrings.meta_desc": "Hotstrings אישיים",

@@ -286,7 +286,7 @@ helpers.describe("Ergopti extension hotstrings: no-follow user source discovery"
 				local handle = assert(io.open(category.path, "r"))
 				local _, masks = (handle:read("*a"):match("%[%[english_words%]%](\n.-)\n\n")):gsub("\n", "")
 				handle:close()
-				helpers.assert_eq(category.count - masks, 34)
+				helpers.assert_eq(category.count - masks, 36)
 				helpers.assert_eq(Config.personal_file_sources(), {}, "native no-follow discovery grants no descriptor for the link")
 				engine:reset(); engine:on_char("h")
 				local shipped = engine:on_char("c")
