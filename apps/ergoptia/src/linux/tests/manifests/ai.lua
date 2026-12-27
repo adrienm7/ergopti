@@ -280,4 +280,5 @@ return {
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_repeated_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_moments_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_withdrawn_behaviour",
+	"tests.unit.ai.engine.remote.api_remote.test_api_remote_delivery_behaviour",
 }
