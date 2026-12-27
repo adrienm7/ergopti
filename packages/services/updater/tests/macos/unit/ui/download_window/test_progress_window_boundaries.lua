@@ -11,23 +11,11 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.updater.ui.download_window.progress_window_world")
 
 local with_window, texts = World.with_window, World.texts
+local download = World.download
 
---- Opens a download and runs one case `seconds` later.
-local function download(seconds, case)
-	with_window(function(Window, world, lines)
-		world.open("ollama_model", { model = "m" })
-		world.now = world.now + seconds
-		case(Window, world, lines)
-	end)
-end
-
---- The update(...) script of one call.
+--- The update(...) script of one call on the current session.
 local function reading(Window, world, ...)
-	world.sent()
-	Window.update(1, ...)
-	for _, code in ipairs(world.sent()) do
-		if code:sub(1, 7) == "update(" then return code end
-	end
+	return World.reading(Window, world, 1, ...)
 end
 
 --- The file count a line or a watcher count leaves on screen.

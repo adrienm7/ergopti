@@ -135,6 +135,24 @@ end
 --- A translated key as the window reads it.
 function M.text(key) return require("core.i18n.engine.i18n").get(key) end
 
+--- Opens a download and runs one case `seconds` later.
+function M.download(seconds, case)
+	M.with_window(function(Window, world, lines)
+		world.open("ollama_model", { model = "m" })
+		world.now = world.now + seconds
+		case(Window, world, lines)
+	end)
+end
+
+--- The update(...) script of one call.
+function M.reading(Window, world, ...)
+	world.sent()
+	Window.update(...)
+	for _, code in ipairs(world.sent()) do
+		if code:sub(1, 7) == "update(" then return code end
+	end
+end
+
 M.texts = Log.texts
 
 return M

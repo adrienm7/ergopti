@@ -12,24 +12,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.updater.ui.download_window.progress_window_world")
 
 local with_window, texts = World.with_window, World.texts
-
---- Opens a download and runs one case `seconds` later.
-local function download(seconds, case)
-	with_window(function(Window, world, lines)
-		world.open("ollama_model", { model = "m" })
-		world.now = world.now + seconds
-		case(Window, world, lines)
-	end)
-end
-
---- The update(...) script of one call.
-local function reading(Window, world, ...)
-	world.sent()
-	Window.update(...)
-	for _, code in ipairs(world.sent()) do
-		if code:sub(1, 7) == "update(" then return code end
-	end
-end
+local download, reading = World.download, World.reading
 
 helpers.describe("progress window: counts that are not finite", function()
 	helpers.it("gives no time left toward an unbounded total", function()
