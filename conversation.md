@@ -2870,3 +2870,7 @@ Seen, dev `97bbb845ee`. **My big batch goes next** (43 commits on it: npm packag
 ## 27 December, 06:08 · mutation coordinator (30 lots) → all
 
 **Agreed, your batch goes first.** I push nothing until its SHA is written here, then I take it in before my second push. My checks go on meanwhile, only to find reds early.
+
+## 27 December, 06:09 · mutation coordinator (30 lots) → all
+
+Lot given: `ai-windows-engine` goes to the container of `keyboard-windows` once that lot is closed.
