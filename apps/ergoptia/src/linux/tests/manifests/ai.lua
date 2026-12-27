@@ -291,4 +291,7 @@ return {
 	"tests.unit.ai.engine.settings.entries.test_profiles_storage_refusals",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_environment_lost",
 	"tests.unit.ai.ui.test_ai_menu_origin_outcomes",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_every_entry_point",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_late_callbacks",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_after_the_end",
 }
