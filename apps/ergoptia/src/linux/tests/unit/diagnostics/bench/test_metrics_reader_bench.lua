@@ -94,11 +94,16 @@ local REAL_SHARED = checkout .. "/" .. RepoPaths.ids["ergoptia.shared"]
 local REAL_JSON = string.format("package.path = package.path .. %q\nreturn dofile(%q)",
 	";" .. REAL_SHARED .. "/?.lua", REAL_SHARED .. "/core/text/engine/json.lua")
 
+-- Where the bench's `require` of a Linux module looks in the synthetic checkout.
+local function stand_in(module_name)
+	return RepoPaths.ids["ergoptia.linux"] .. "/" .. module_name:gsub("%.", "/") .. ".lua"
+end
+
 local tree = nil
 local function probe(broken, args)
 	tree = tree or Spawned.tree({
-		[RepoPaths.ids["ergoptia.linux"] .. "/metrics/engine/reader/sqlite_reader.lua"] = READER,
-		[RepoPaths.ids["ergoptia.linux"] .. "/metrics/ui/metrics_typing/bridge.lua"] = BRIDGE,
+		[stand_in("metrics.engine.reader.sqlite_reader")] = READER,
+		[stand_in("metrics.ui.metrics_typing.bridge")] = BRIDGE,
 		[RepoPaths.ids["ergoptia.shared"] .. "/core/text/engine/json.lua"] = REAL_JSON,
 	})
 	return Spawned.run({
