@@ -2,6 +2,29 @@
 
 Same first step as the Python probes. Branch `mutation/tools-diagnostics-rest`. Tests: node + lua + per file. Rules: [README.md](README.md).
 
+## Progress (27 December, 02:35 UTC)
+
+Branch `mutation/tools-diagnostics-rest-tests`.
+
+- **Done, to be re-read:** `swift`, `item36`, `sdk_permission`, `owned_program` and
+  `native_pac_source` evidence (30 survivors, all reported equivalent); the ten
+  Lua fixtures of `hs_karabiner_config_native`, `hs274-context*`, `hs274-target`,
+  `hs274-hammerspoon`, `hs_delayed_timer_native`, `hs_native_bootstrap`,
+  `hs_script_scope_native`, `macos_cold_bootstrap` and `linux_update_proof` (41
+  reported equivalent, judged by applying each mutant by hand: the tool covers no
+  file outside a driver); `apple_shortcuts_probe/discover.js` (299 of 310 by hand).
+- **Under way:** the logger evidence files, the transports and receiving files,
+  the pool observers and fixtures.
+- **Left:** a second reader for every equivalent, the configuration (equivalents
+  and the new Lua tests), the final measurement.
+- **Unused scripts:** connected by a note in
+  `docs/memory/workflow-and-verification.md`; none is deleted.
+- **Bugs fixed:** `run-windows-group7-send.ps1` named a native folder that had
+  moved and stopped before any run.
+- **Resume:** run the tests with the Node lane files of `72b1049e93` in a separate
+  checkout, never committed; its survivors on `vm`-loaded scripts are provisional
+  until the third repair commit.
+
 ## Work to do
 
 Measured on 11 files: **96.5 %** (3816 mutants judged, 130 survivors, 5 no test reaches). Survivors: [tools-diagnostics-rest.survivors.tsv](tools-diagnostics-rest.survivors.tsv).
