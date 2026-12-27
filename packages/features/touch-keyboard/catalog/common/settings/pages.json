@@ -1138,6 +1138,17 @@
 					{
 						"type": "slot",
 						"slot": "stand"
+					},
+					{
+						"type": "slider",
+						"id": "floatSolid",
+						"label": "Opacité du clavier flottant",
+						"help": "Moins opaque, il laisse voir le texte en dessous",
+						"unit": " %",
+						"default": 100,
+						"min": 40,
+						"max": 100,
+						"step": 5
 					}
 				]
 			},

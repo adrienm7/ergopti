@@ -522,8 +522,7 @@ New, by use:
       word for Backspace. (iOS, Swype; Android; M)
 - [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)
 - [ ] **Low.** Coarse words never offered nor written instead of another; typed, a word like any other. (engine; all; S)
-- [ ] **Low.** Key of the password manager; order of the buttons of the bar; a color by language; sizes of an unfolded phone; opacity of
-      the floating keyboard. (HeliBoard, Samsung, Chrooma; Android; M)
+- [ ] **Low.** Key of the password manager; order of the buttons of the bar; a color by language; sizes of an unfolded phone. (HeliBoard, Samsung, Chrooma; Android; M)
 
 ## CI acceptance
 
