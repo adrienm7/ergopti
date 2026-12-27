@@ -215,29 +215,29 @@ class Drain(Coordinated):
             (operation or self.images)()
         return caught.exception
 
-    def fail(self, message):
+    def exploding(self, message):
         def raising():
             raise KeyError(message)
 
         return raising
 
     def test_a_refused_build_stops_the_later_acquisitions(self):
-        self.hooks["core_build"] = self.fail("core")
+        self.hooks["core_build"] = self.exploding("core")
         error = self.failed()
         self.assertEqual(error.args, ("core",))
         self.assertEqual([owner.name for owner in self.begun], ["core_build"])
         self.assertEqual(error._owned_phase_failures, ())
 
     def test_an_owner_registered_before_a_refused_acquisition_is_drained(self):
-        self.hooks["begin_core_build"] = self.fail("acquisition")
+        self.hooks["begin_core_build"] = self.exploding("acquisition")
         error = self.failed()
         self.assertEqual(error.args, ("acquisition",))
         self.assertIn("core_build", self.events)
         self.assertNotIn("core_architectures", self.events)
 
     def test_the_first_failure_is_kept_and_the_drain_failure_listed(self):
-        self.hooks["begin_core_build"] = self.fail("first")
-        self.hooks["core_build"] = self.fail("drain")
+        self.hooks["begin_core_build"] = self.exploding("first")
+        self.hooks["core_build"] = self.exploding("drain")
         error = self.failed()
         self.assertEqual(error.args, ("first",))
         self.assertEqual([failure.args for failure in error._owned_phase_failures], [("drain",)])
