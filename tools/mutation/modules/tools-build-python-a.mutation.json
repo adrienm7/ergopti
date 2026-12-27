@@ -49,5 +49,706 @@
 				"{tools.test}/test-updater-constants-single-source.cjs"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools}/build/remap_runtime_auth_transport.py",
+			"source": "if begin < 0:",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "begin is found at or after a call that itself starts at position 0 or later, so it can never be 0: both tests only ever see -1 or a positive index"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_auth_transport.py",
+			"source": "if begin < 0:",
+			"original": "0",
+			"replacement": "1",
+			"reason": "begin is found at or after a call that itself starts at position 0 or later, so it can never be 0: both tests only ever see -1 or a positive index"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_auth_transport.py",
+			"source": "\"console\",",
+			"original": "\"console\"",
+			"replacement": "\"\"",
+			"reason": "kind is only compared with \"receiver_uid\"; no other text reads it, so an empty string takes the same branch"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_auth_transport.py",
+			"source": "position += 1",
+			"original": "position += 1",
+			"replacement": "pass",
+			"occurrence": 3,
+			"reason": "only skips the second slash of //; in the line-comment state that slash is not a newline, so reading it again changes nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_auth_transport.py",
+			"source": "position += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 3,
+			"reason": "stepping back then forward rereads the first slash in the line-comment state, which ignores it, and the scan goes on identically"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_patch.py",
+			"source": "_deadline(absolute_deadline)",
+			"original": "_deadline(absolute_deadline)",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "between this reading and the next one only a dict copy and the decoding of pinned bytes run; the same refusal follows with no observable effect"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_patch.py",
+			"source": "data = stream.read(MAX_SOURCE_BYTES + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "st_size is bounded first and len(data) must equal it, so any read longer than the maximum is refused whether it is one or two bytes over"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_patch.py",
+			"source": "0 < len(root.parts) < len(path.parts)",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "an absolute root always has a part, and an equal part count with a different path can only index the anchor, which is never the checkout root"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_patch.py",
+			"source": "0 < len(root.parts) < len(path.parts)",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "an absolute root always has a part, and an equal part count with a different path can only index the anchor, which is never the checkout root"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_patch.py",
+			"source": "_canonical_directory(root)",
+			"original": "_canonical_directory(root)",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "_inventory, called on the next line with the same root, starts with this very check and raises the same refusal before any other effect"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "while chunk := stream.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "the value only sets how many bytes one read asks for; the digest and the collected member bytes are the same for any chunk size"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "while chunk := stream.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "the value only sets how many bytes one read asks for; the digest and the collected member bytes are the same for any chunk size"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "while chunk := content.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "the value only sets how many bytes one read asks for; the digest and the collected member bytes are the same for any chunk size"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "while chunk := content.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "the value only sets how many bytes one read asks for; the digest and the collected member bytes are the same for any chunk size"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "elif part != \".\":",
+			"original": "part != \".\"",
+			"replacement": "True",
+			"reason": "PurePosixPath never yields a \".\" component in parts, so the test is true for every part it is given"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "elif part != \".\":",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "PurePosixPath never yields a \".\" component in parts, so comparing with \"\" takes the same branch for every part"
+		},
+		{
+			"file": "{tools}/build/stage-macos-managed-ollama-catalogue.py",
+			"source": "byte_order = {b\"\\xcf\\xfa\\xed\\xfe\": \"<\", b\"\\xfe\\xed\\xfa\\xcf\": \">\"}.get(binary[:4])",
+			"original": "\"<\"",
+			"replacement": "\"\"",
+			"reason": "on the little-endian hosts that build the catalogue, native and \"<\" unpacking of three 32-bit words give the same values with no padding"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "status = source.read(65537)",
+			"original": "65537",
+			"replacement": "65538",
+			"reason": "the value only bounds how many bytes one read asks for; what is accumulated, the later bound and its refusal are identical"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "block = os.read(key.fd, 65536)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "the value only bounds how many bytes one read asks for; what is accumulated, the later bound and its refusal are identical"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "block = os.read(source_fd, 1048576)",
+			"original": "1048576",
+			"replacement": "1048577",
+			"reason": "the value only bounds how many bytes one read asks for; what is accumulated, the later bound and its refusal are identical"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "libc = ctypes.CDLL(None, use_errno=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "use_errno only keeps a ctypes copy of errno; nothing here reads it and both prctl failures are refused by their return value"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "native.restype = ctypes.c_int",
+			"original": "native.restype = ctypes.c_int",
+			"replacement": "pass",
+			"reason": "c_int is already the default result type of a ctypes function, so the call returns the same value"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if native(37, address, 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if native(37, address, 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if native(37, address, 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if enabled is not None and native(36, int(enabled), 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if enabled is not None and native(36, int(enabled), 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if enabled is not None and native(36, int(enabled), 0, 0, 0) != 0:",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "PR_GET_CHILD_SUBREAPER and PR_SET_CHILD_SUBREAPER ignore the third to fifth prctl arguments, so the kernel does the same whatever they hold"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "inherited = tuple(dict.fromkeys(inherited))",
+			"original": "inherited = tuple(dict.fromkeys(inherited))",
+			"replacement": "pass",
+			"reason": "Popen puts pass_fds in a set and the directory check is idempotent, so a repeated descriptor changes nothing"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "observed.si_status if observed.si_code == os.CLD_EXITED else -observed.si_status",
+			"original": "observed.si_code == os.CLD_EXITED",
+			"replacement": "True",
+			"reason": "status is only compared with 0, and si_status is zero exactly when the child exited with 0, so the sign and the CLD_EXITED test never change the verdict"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "observed.si_status if observed.si_code == os.CLD_EXITED else -observed.si_status",
+			"original": "observed.si_code == os.CLD_EXITED",
+			"replacement": "False",
+			"reason": "status is only compared with 0, and si_status is zero exactly when the child exited with 0, so the sign and the CLD_EXITED test never change the verdict"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "observed.si_status if observed.si_code == os.CLD_EXITED else -observed.si_status",
+			"original": "==",
+			"replacement": "!=",
+			"reason": "status is only compared with 0, and si_status is zero exactly when the child exited with 0, so the sign and the CLD_EXITED test never change the verdict"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "observed.si_status if observed.si_code == os.CLD_EXITED else -observed.si_status",
+			"original": "-",
+			"replacement": "",
+			"reason": "status is only compared with 0, and si_status is zero exactly when the child exited with 0, so the sign and the CLD_EXITED test never change the verdict"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "reaped, _ = os.waitpid(pid, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the child was just reported terminal by waitid WNOWAIT and only this owner reaps it, so waitpid returns it at once with or without WNOHANG"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "reaped, wait_status = os.waitpid(process.pid, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the child was just reported terminal by waitid WNOWAIT and only this owner reaps it, so waitpid returns it at once with or without WNOHANG"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "reaped, _ = os.waitpid(pid, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the child was just reported terminal by waitid WNOWAIT and only this owner reaps it, so waitpid returns it at once with or without WNOHANG"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "raise RuntimeRefused(\"Native acquisition child retirement refused.\")",
+			"original": "\"Native acquisition child retirement refused.\"",
+			"replacement": "\"\"",
+			"reason": "raised only where primary is already set, and the handler prints its own fixed line, so this message is never seen"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if primary is None:",
+			"original": "primary is None",
+			"replacement": "False",
+			"occurrence": 4,
+			"reason": "the branch runs only after Popen or later code raised, which always sets primary first; this line can never decide or run anything"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "primary = error",
+			"original": "primary = error",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "the branch runs only after Popen or later code raised, which always sets primary first; this line can never decide or run anything"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if part in {\"\", \".\", \"..\"}:",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Path.parts never contains \".\" or an empty string, so only \"..\" can ever match and the set behaves the same"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "if primary is None:",
+			"original": "primary is None",
+			"replacement": "False",
+			"occurrence": 5,
+			"reason": "the descriptor is still held in finally only when the body raised, and every raise sets primary before finally, so this is never reached with primary empty"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "primary = RuntimeRefused(\"Native directory descriptor retirement refused.\")",
+			"original": "primary = RuntimeRefused(\"Native directory descriptor retirement refused.\")",
+			"replacement": "pass",
+			"reason": "the descriptor is still held in finally only when the body raised, and every raise sets primary before finally, so this is never reached with primary empty"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "primary = RuntimeRefused(\"Native directory descriptor retirement refused.\")",
+			"original": "\"Native directory descriptor retirement refused.\"",
+			"replacement": "\"\"",
+			"reason": "the descriptor is still held in finally only when the body raised, and every raise sets primary before finally, so this is never reached with primary empty"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "root_current()",
+			"original": "root_current()",
+			"replacement": "pass",
+			"occurrence": 6,
+			"reason": "owned_root runs this same check right after the yield with no code in between; a root swapped during inspection was run and is still refused"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "root_current()",
+			"original": "root_current()",
+			"replacement": "pass",
+			"occurrence": 7,
+			"reason": "owned_root runs this same check right after the yield with no code in between; a root swapped during inspection was run and is still refused"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "line[len(\"Protocols: \") :].split() for line in lines if line.startswith(\"Protocols: \")",
+			"original": "\"Protocols: \"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "a zero offset only adds the token of the label itself, which is never http, https or SSL, so every admission decision is the same"
+		},
+		{
+			"file": "{tools}/build/stage-linux-network-runtime.py",
+			"source": "line[len(\"Features: \") :].split() for line in lines if line.startswith(\"Features: \")",
+			"original": "\"Features: \"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "a zero offset only adds the token of the label itself, which is never http, https or SSL, so every admission decision is the same"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "if slot == 0 or 0x1000 <= slot <= 0x1005:",
+			"original": "0x1005",
+			"replacement": "4102",
+			"reason": "slot 0x1006 is not in the known set, so it was already refused \"signature\" when the index was read; no other value lies between"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"original": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"replacement": "pass",
+			"reason": "a hash table starting below that bound leaves no identifier between 44 and hash_start, so the next check refuses \"bounds\" all the same"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "at equality hash_start is 44, the identifier range is empty and the next check refuses \"bounds\" all the same"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"original": "*",
+			"replacement": "/",
+			"reason": "special / hash_size + 44 is a weaker bound; every table it lets through below the real one has no identifier range and is refused \"bounds\" next"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"original": "+",
+			"replacement": "-",
+			"reason": "special * hash_size - 44 is a weaker bound; every table it lets through below the real one is refused \"bounds\" by the identifier check"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(hashes >= special * hash_size + 44, \"bounds\")",
+			"original": "44",
+			"replacement": "45",
+			"reason": "hashes equal to the bound has an empty identifier range and is refused \"bounds\" by the next check, so asking for one more byte changes nothing"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "_require(size >= minimum, \"bounds\")",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "a command of exactly the minimum size holds no string offset with minimum <= string < size, so the next check refuses \"bounds\" all the same"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "elif command == 0x19:",
+			"original": "command == 0x19",
+			"replacement": "True",
+			"reason": "the earlier branches cover every other member of _COMMANDS and a command outside it is refused before this call, so only 0x19 arrives here"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "for left, right in zip(before, after, strict=True):",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 1,
+			"reason": "_compare requires len(before) == len(after) just above, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "for left, right in zip(before, after, strict=True):",
+			"original": "True",
+			"replacement": "False",
+			"occurrence": 2,
+			"reason": "compare_macho requires len(before) == len(after) just above, so a strict zip can never raise"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_macho.py",
+			"source": "previous = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "skips only byte 0 of the header comparison, which is 0xCF in both images because each was accepted by its thin magic"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_vhd_transport.py",
+			"source": "def tracked_dispatchers(source, *, weak=False):",
+			"original": "False",
+			"replacement": "True",
+			"reason": "tracked_dispatchers never reads its weak parameter and no caller passes it: the default has no effect"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_vhd_transport.py",
+			"source": "before = block[max(0, match.start() - 80) : match.start()]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "block begins with the two spaces of the method declaration, so dropping its first space from the look-behind cannot change any of the three call patterns"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_vhd_transport.py",
+			"source": "at += 1",
+			"original": "at += 1",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "the branch opens a line comment: without the step the second slash is read inside the comment, where only a newline matters"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_vhd_transport.py",
+			"source": "at += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 4,
+			"reason": "at stays on the first slash for one turn and the second slash is then read inside the line comment, where only a newline matters"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_producer.py",
+			"source": "return source.replace(before, after, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the line above requires exactly one occurrence in an exact str, so replacing at most one or at most two rewrites the same single place"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_artifact.py",
+			"source": "and all(part not in (\"\", \".\", \"..\") and len(part.encode(\"utf-8\")) <= 255 for part in parts)",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "PurePosixPath never yields a \".\" or empty part (it drops them), so that member of the refused tuple matches nothing whatever its spelling"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_artifact.py",
+			"source": "path = source if row.path == \".\" else source / row.path",
+			"original": "row.path == \".\"",
+			"replacement": "False",
+			"reason": "pathlib drops a \".\" segment: source / \".\" equals source, so both branches give the same path"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_artifact.py",
+			"source": "path = source if row.path == \".\" else source / row.path",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "when the comparison misses the root row, source / \".\" equals source in pathlib, so both branches give the same path"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "require(len(records) == 2 and records[-1] == b\"\", \"source is not one tracked leaf\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "the left side of the and already requires exactly two records, so records[1] is records[-1]"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "data = os.pread(descriptor, info.st_size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the read is compared with the Git blob and the held descriptor is re-checked: a file longer than its stat is refused whether one or two extra bytes were asked"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "root.is_absolute() and root.resolve(strict=True) == root, \"Lua build input is not canonical\"",
+			"original": "True",
+			"replacement": "False",
+			"reason": "the next statement resolves root/lua.tar.gz strictly through the same folder, so a missing or looping root raises the same error there"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "data = os.pread(descriptor, before[6] + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the bytes read must hash to the pinned archive: any byte past the stated size breaks the digest whether one or two extra were asked",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "expected = held.read(128 * 1024)",
+			"original": "128",
+			"replacement": "129",
+			"reason": "member.size was just required to be below 128 KiB and extractfile ends at that size, so a larger read limit returns the same bytes"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "expected = held.read(128 * 1024)",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "member.size was just required to be below 128 KiB and extractfile ends at that size, so a larger read limit returns the same bytes"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "and os.pread(header_fd, 128 * 1024, 0) == expected",
+			"original": "128",
+			"replacement": "129",
+			"reason": "the expected header is shorter than 128 KiB, so a longer file yields a read that differs from it under either limit"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "and os.pread(header_fd, 128 * 1024, 0) == expected",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "the expected header is shorter than 128 KiB, so a longer file yields a read that differs from it under either limit"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "data = os.pread(descriptor, size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "len(data) == size is required next, so asking for one or two bytes past the size accepts and refuses the same files"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "module_descriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the initial -1 becomes -2: the only reader is the module_descriptor >= 0 test, false for both"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "\"generated-report-module-not-git\",",
+			"original": "\"generated-report-module-not-git\"",
+			"replacement": "\"\"",
+			"reason": "git_blob of the module-map HeldSource is never read: it is not in sources, so no receipt carries it"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "module_descriptor = -1  # Ownership transferred to this same HeldSource.",
+			"original": "module_descriptor = -1",
+			"replacement": "pass",
+			"reason": "module_source is set on the same path just above and is closed first in finally, so module_descriptor is never read again whatever it holds"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "module_descriptor = -1  # Ownership transferred to this same HeldSource.",
+			"original": "-",
+			"replacement": "",
+			"reason": "module_source is set on the same path just above and is closed first in finally, so module_descriptor is never read again whatever it holds"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "module_descriptor = -1  # Ownership transferred to this same HeldSource.",
+			"original": "1",
+			"replacement": "2",
+			"reason": "module_source is set on the same path just above and is closed first in finally, so module_descriptor is never read again whatever it holds"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "data = os.pread(descriptor, before[6] + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "len(data) == before[6] is required next, so asking for one or two bytes past the size accepts and refuses the same leaves",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "type(primary) if primary is not None else None,",
+			"original": "primary is not None",
+			"replacement": "True",
+			"reason": "_ResourceDescriptorScope.__exit__ never reads its kind argument"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "type(primary) if primary is not None else None,",
+			"original": "primary is not None",
+			"replacement": "False",
+			"reason": "_ResourceDescriptorScope.__exit__ never reads its kind argument"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "type(primary) if primary is not None else None,",
+			"original": "is not",
+			"replacement": "is",
+			"reason": "_ResourceDescriptorScope.__exit__ never reads its kind argument"
+		},
+		{
+			"file": "{tools}/build/owned_runtime_product_build.py",
+			"source": "primary.__traceback__ if primary is not None else None,",
+			"original": "primary is not None",
+			"replacement": "False",
+			"reason": "_ResourceDescriptorScope.__exit__ never reads its trace argument"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "path.resolve(strict=True) == path and path.parent.resolve(strict=True) == path.parent,",
+			"original": "True",
+			"replacement": "False",
+			"reason": "the parent is only resolved after path.resolve(strict=True) succeeded, so it exists; if it vanished in between, the open fails with the same unavailable-input refusal",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "data = stream.read(limit + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the read length must equal opened.st_size, itself at most limit, so asking one or two bytes past the limit accepts and refuses the same files"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "rows.get(relative, (\"100644\", \"\"))[0],",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only element 0 of the default tuple is read, so its second element never reaches anything"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "rows.get(path, (\"100644\", \"\"))[0],",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only element 0 of the default tuple is read, so its second element never reaches anything"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "require(",
+			"original": "require(\n        len(rows) == 4533,\n        \"inventory\",\n        \"Actual official broker full staged source inventory differs\",\n    )",
+			"replacement": "pass",
+			"reason": "rows was just required to hold 4532 entries and not VHD_NATIVE_HEADER, so adding that key always makes 4533: the requirement cannot fail"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "\"inventory\",",
+			"original": "\"inventory\"",
+			"replacement": "\"\"",
+			"reason": "code of a refusal that cannot be raised: 4532 rows without the header plus that one key are always 4533",
+			"occurrence": 14
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "\"Actual official broker full staged source inventory differs\",",
+			"original": "\"Actual official broker full staged source inventory differs\"",
+			"replacement": "\"\"",
+			"reason": "message of a refusal that cannot be raised: 4532 rows without the header plus that one key are always 4533"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "require(len(recipe_paths) == 5, \"inventory\", \"Actual SDK recipe inventory differs\")",
+			"original": "require(len(recipe_paths) == 5, \"inventory\", \"Actual SDK recipe inventory differs\")",
+			"replacement": "pass",
+			"reason": "the set holds exactly four recipes and observer-project.yml is neither a /project.yml path nor the duktape recipe, so adding it always makes five"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "require(len(recipe_paths) == 5, \"inventory\", \"Actual SDK recipe inventory differs\")",
+			"original": "\"inventory\"",
+			"replacement": "\"\"",
+			"reason": "the set holds exactly four recipes and observer-project.yml is neither a /project.yml path nor the duktape recipe, so adding it always makes five"
+		},
+		{
+			"file": "{tools}/build/remap_runtime_source.py",
+			"source": "require(len(recipe_paths) == 5, \"inventory\", \"Actual SDK recipe inventory differs\")",
+			"original": "\"Actual SDK recipe inventory differs\"",
+			"replacement": "\"\"",
+			"reason": "the set holds exactly four recipes and observer-project.yml is neither a /project.yml path nor the duktape recipe, so adding it always makes five"
+		}
 	]
 }
