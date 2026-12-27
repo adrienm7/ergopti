@@ -99,6 +99,8 @@ helpers.describe("dynamic rules: a generation replaced in flight", function()
 					return true
 				end), false)
 				helpers.assert_eq(published, false)
+				-- A refresh replaced before its transaction body leaves the group as it is.
+				helpers.assert_eq(#World.calls(world, "disable_group"), method == "enable_group" and 1 or 0)
 			end)
 		end)
 	end
