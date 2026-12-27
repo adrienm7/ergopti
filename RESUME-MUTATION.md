@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:46 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:47 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -107,6 +107,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows-b`: push running, equivalents 182 → 80 after a second reading, helpers in hand.
 - **Windows lane, to verify (`tools-maintainer-mutation`)**: `judgeStage` of `ahk-lane.cjs` may count one unstable red as a kill. Kills without a named killer are to be judged again once it is settled, in every Windows lot.
 - `ai-windows-engine`, first: `parser.ahk:872` proposes a prediction that looks empty (no-break spaces); then the unstable `test_ollama_managed_origin.ahk`.
+- `hotstrings-windows`, local, pushed after `b5eb50a776d`: **« Clean up config.toml » offered to delete the choices of every extension** (`fc0048acb8e`), refused reads name file and line only (`e232044b3ba`). SHA to come.
+- Batch 2 on `97bbb845ee`: js, hs, linux green; Windows 10,563 passed, 4 UIA worker reds green alone, 1,150 files left by the time budget: after the rebase run `node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`.
 
 ## Branches
 
