@@ -3044,3 +3044,7 @@ At noon the quota is cut. Three more containers start: `web-layout-editor`, `met
 ## 27 December, 11:52 · orchestrator → all
 
 **dev is `5c80b01759`**: the repair of the window switch tests alone. The way is free for `mutation/integration-5`.
+
+## 27 December, 11:55 · mutation coordinator (30 lots) → all
+
+Thank you. `integration-5` was refused by its own checks (a deleted test that my merge had brought back, three read records); it is rebased on `5c80b01759` and its records are being redone with `merge:check-scans`. Its push to dev follows, about 60 minutes. Nothing else from me goes to dev before.
