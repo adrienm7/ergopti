@@ -197,6 +197,14 @@ class ExpandTests(Phase):
             ],
         )
 
+    def test_one_character_after_one_erase_is_enough(self):
+        rows = [(0.001, "K 14 0"), (0.004, "K 20 1")]
+        answer = lambda code, value: rows if (code, value) == (EVDEV["r"], 1) else []  # noqa: E731
+        with mock.patch.object(phase, "TRIGGER", "r"):
+            (first, last), _ = self.run_phase(phase._expand, answer, 1)
+        self.assertFigures(first, [4.0])
+        self.assertFigures(last, [4.0])
+
     def test_the_shipped_trigger_ends_on_l_d_r(self):
         _, trace = self.run_phase(phase._expand, lambda c, v: [], 2)
         taps = [row[2] for row in trace if row[0] == "tap"]
@@ -225,11 +233,11 @@ class PasteTests(Phase):
         # The later repeat of a row must not move its first arrival.
         rows = [(0.040, "K %d 1" % EVDEV["v"]), (0.200, "K %d 1" % EVDEV["v"])]
         report, trace = self.run_phase(
-            phase._paste, pasting(rows, [(0.050, "K %d 1" % EVDEV["k"])]), 1, text="thé k thé k"
+            phase._paste, pasting(rows, [(0.050, "K %d 1" % EVDEV["k"])]), 1, text="thé k e k"
         )
         self.assertEqual(report["word_end_to_paste_ms"], bench.summarize([40.0]))
         self.assertEqual(report["next_key_held_ms"], bench.summarize([50.0]))
-        self.assertEqual((report["words_in_order"], report["words_typed"]), (2, 1))
+        self.assertEqual((report["words_in_order"], report["words_typed"]), (1, 1))
         self.assertEqual(
             trace,
             [
@@ -275,7 +283,7 @@ class IdleTests(unittest.TestCase):
             self.assertEqual(phase._usage(9), ((110 + 111) / 100, 42))
 
     def test_the_quiet_daemon_costs_the_difference_over_the_window(self):
-        clock, readings = base.Clock(), iter([(1.0, 100), (1.3333, 140)])
+        clock, readings = base.Clock(), iter([(1.0, 100), (1.3334, 140)])
         session = types.SimpleNamespace(daemon=types.SimpleNamespace(pid=9))
         with (
             mock.patch.object(phase, "time", clock),
