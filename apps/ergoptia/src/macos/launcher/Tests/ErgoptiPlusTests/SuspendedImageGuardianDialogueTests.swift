@@ -52,7 +52,7 @@ final class SuspendedImageGuardianDialogueTests: XCTestCase {
 		let guardian = try scene.start()
 		XCTAssertEqual(guardian.next()?.hasPrefix(ready), true)
 		for kind in kinds { XCTAssertEqual(kill(guardian.process, kind), 0) }
-		usleep(200_000)
+		usleep(LauncherTimings.testGuardianSettle.microseconds)
 		try scene.release()
 		guardian.say("ACTIVATE\n")
 		XCTAssertEqual(guardian.rest(), ["V1 ACTIVE"] + suspendedImageRetired(5))
@@ -114,7 +114,7 @@ final class SuspendedImageGuardianDialogueTests: XCTestCase {
 	func testAnAdmissionThatEndedBeforeTheRequestArrivedIsToldAsLate() throws {
 		scene.request["remaining_ms"] = 100
 		let guardian = try LauncherRoleProcess([OwnedSuspendedImageGuardian.flag])
-		usleep(400_000)
+		usleep(LauncherTimings.testGuardianSettle.microseconds)
 		guardian.say(try scene.line())
 		assertRefused(ETIMEDOUT, guardian)
 	}
@@ -193,7 +193,7 @@ final class SuspendedImageGuardianDialogueTests: XCTestCase {
 				guardian.say(try scene.line())
 				XCTAssertEqual(guardian.next()?.hasPrefix(ready), true)
 			}
-			sleep(3)
+			for _ in 0..<30 { usleep(LauncherTimings.testCensusPoll.microseconds) }
 			if stage == "release" { guardian.say("CANCEL\n") }
 			guardian.hangUp()
 			_ = guardian.rest()
