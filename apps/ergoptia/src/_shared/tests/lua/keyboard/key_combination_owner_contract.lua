@@ -3,9 +3,10 @@
 --- ==============================================================================
 --- MODULE: Ordered Key Pair Owner Contract
 --- DESCRIPTION:
---- What the ordered-pair owner does with each press, repeat and release: a pair
---- that overlaps another, a release while the hold is taken, another key under
---- it, and its retirement while keys are down.
+--- What the ordered-pair owner does with each press, repeat and release: the
+--- shared corpus tap_hold/key_combination_owner_vectors.json, which the core
+--- replays too, then what the Lua owner promises beyond it (its options, its
+--- refusals and the retirement's token).
 --- ==============================================================================
 
 local Combos = require("tap_hold.engine.key_combinations")
@@ -35,6 +36,64 @@ local function rig(over)
 		return table.concat(parts, " "), answer.effects
 	end
 	return r
+end
+
+-- The pinned case count, as the core's replay pins it, so a truncated corpus fails.
+M.CASE_COUNT = 19
+
+local VALUES = { down = 1, up = 0, ["repeat"] = 2 }
+
+--- The owner's options of a corpus case: the corpus's own, the case's laid over.
+local function corpus_options(corpus, case)
+	local options = { revision = 1, generation = 2 }
+	for name, value in pairs(corpus.options) do options[name] = value end
+	for name, value in pairs(case.options or {}) do options[name] = value end
+	return options
+end
+
+--- Replays one case of the shared owner corpus.
+local function replay_case(helpers, corpus, case)
+	local r = rig(corpus_options(corpus, case))
+	local retirement
+	for index, step in ipairs(case.steps) do
+		local op, key, at, out, options = step[1], step[2], step[3], step[4], step[5] or {}
+		local where = string.format("%s step %d (%s at %s)", case.id, index, op, tostring(at))
+		if VALUES[op] then
+			local blocked
+			for _, first in ipairs(options.blocked_first or {}) do
+				blocked = blocked or {}
+				blocked[first] = true
+			end
+			helpers.assert_eq(r.send(key, VALUES[op], at, { source = options.source, blocked_first = blocked }), out, where)
+		elseif op == "activity" then
+			r.owner.activity()
+		elseif op == "retire" then
+			local effects, token = r.owner.retire()
+			retirement = token
+			local spelled = {}
+			for _, effect in ipairs(effects) do spelled[#spelled + 1] = effect.kind .. ":" .. effect.pair_id end
+			helpers.assert_eq(table.concat(spelled, " "), out, where)
+		else
+			helpers.assert_eq(op, "ack", where .. ": no op is named " .. tostring(op))
+			helpers.assert_eq(r.owner.ack_retirement(retirement, true), true, where)
+		end
+		for owned, expected in pairs(options.owns or {}) do
+			helpers.assert_eq(r.owner.owns(owned, "kb"), expected, where .. ": owns " .. owned)
+		end
+	end
+end
+
+local function corpus_cases(helpers)
+	local Json = require("core.text.engine.json")
+	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/tap_hold/key_combination_owner_vectors.json", "r"))
+	local corpus = assert(Json.decode(handle:read("*a")))
+	handle:close()
+	helpers.it("holds the pinned number of owner cases", function()
+		helpers.assert_eq(#corpus.cases, M.CASE_COUNT, "the owner corpus changed size: update CASE_COUNT with it")
+	end)
+	for _, case in ipairs(corpus.cases) do
+		helpers.it("(key-pair-owner-vector) " .. case.id, function() replay_case(helpers, corpus, case) end)
+	end
 end
 
 local function admission_cases(helpers)
@@ -71,79 +130,13 @@ local function admission_cases(helpers)
 	end)
 end
 
-local function pair_cases(helpers)
-	helpers.it("takes the pair at its second key and gives both effects back at its release", function()
+local function choice_cases(helpers)
+	helpers.it("spells an effect with its pair's binding, keys, source and slots", function()
 		local r = rig()
 		r.send("a", 1, 0)
-		local text, effects = r.send("b", 1, 10)
-		helpers.assert_eq(text, "taken take_first:a_then_b take_hold:a_then_b")
+		local _, effects = r.send("b", 1, 10)
 		helpers.assert_eq(effects[1], { kind = "take_first", pair_id = "a_then_b", binding = "combination__a_then_b",
 			first = "a", second = "b", source = "kb", tap = "copy", hold = "ctrl" })
-		helpers.assert_eq(r.owner.owns("b", "kb"), true)
-		helpers.assert_eq(r.owner.owns("a", "kb"), false)
-		helpers.assert_eq(r.send("b", 0, 60), "taken release_hold:a_then_b tap:a_then_b")
-		helpers.assert_eq(r.owner.owns("b", "kb"), false)
-		helpers.assert_eq(r.send("b", 1, 100), "taken take_first:a_then_b take_hold:a_then_b", "the pair again")
-	end)
-
-	helpers.it("judges the tap between the minimum and the second key's threshold", function()
-		for _, case in ipairs({ { 9, false }, { 10, true }, { 100, true }, { 101, false } }) do
-			local r = rig()
-			r.send("a", 1, 0); r.send("b", 1, 1000)
-			local want = "taken release_hold:a_then_b" .. (case[2] and " tap:a_then_b" or "")
-			helpers.assert_eq(r.send("b", 0, 1000 + case[1]), want, "held " .. case[1])
-		end
-	end)
-
-	helpers.it("drops the tap of a pair another key or release disturbed", function()
-		for index, disturb in ipairs({ { "c", 1 }, { "zz", 1 }, { "a", 0 }, { "a", 2 } }) do
-			local r = rig({ taps = { a_then_b = "copy" } })
-			r.send("a", 1, 0); r.send("b", 1, 10)
-			r.send(disturb[1], disturb[2], 20)
-			helpers.assert_eq(r.send("b", 0, 60), "taken release_hold:a_then_b", "case " .. index)
-		end
-		local r = rig()
-		r.send("a", 1, 0); r.send("b", 1, 10); r.owner.activity()
-		helpers.assert_eq(r.send("b", 0, 60), "taken release_hold:a_then_b")
-	end)
-
-	helpers.it("runs a pair with no hold at its second key, and again at each repeat", function()
-		local r = rig()
-		r.send("c", 1, 0)
-		helpers.assert_eq(r.send("b", 1, 10), "taken take_first:c_then_b tap:c_then_b")
-		helpers.assert_eq(r.send("b", 2, 40), "taken tap:c_then_b")
-		helpers.assert_eq(r.send("c", 2, 45), "passed")
-		helpers.assert_eq(r.send("b", 0, 60), "taken")
-		helpers.assert_eq(r.send("c", 0, 70), "passed")
-	end)
-
-	helpers.it("repeats nothing for a held pair, and swallows a second press of a key down", function()
-		local r = rig()
-		r.send("a", 1, 0)
-		helpers.assert_eq(r.send("a", 1, 5), "passed")
-		r.send("b", 1, 10)
-		helpers.assert_eq(r.send("b", 2, 40), "taken")
-		helpers.assert_eq(r.send("b", 1, 45), "taken")
-		helpers.assert_eq(r.send("b", 0, 50), "taken release_hold:a_then_b tap:a_then_b")
-		helpers.assert_eq(r.send("zz", 1, 60), "passed")
-	end)
-end
-
-local function choice_cases(helpers)
-	helpers.it("picks the first key pressed earliest, on any keyboard, unless it is blocked", function()
-		local r = rig()
-		r.send("c", 1, 0, { source = "other" }); r.send("a", 1, 5)
-		helpers.assert_eq(r.send("b", 1, 10), "taken take_first:c_then_b tap:c_then_b")
-		local first = rig()
-		first.send("a", 1, 0); first.send("c", 1, 5)
-		helpers.assert_eq(first.send("b", 1, 10), "taken take_first:a_then_b take_hold:a_then_b")
-		local blocked = rig()
-		blocked.send("a", 1, 0)
-		helpers.assert_eq(blocked.send("b", 1, 10, { blocked_first = { a = true } }), "passed")
-		helpers.assert_eq(rig({ enabled = 1 }).send("b", 1, 10), "passed")
-		local off = rig({ enabled = false })
-		off.send("a", 1, 0)
-		helpers.assert_eq(off.send("b", 1, 10), "passed")
 	end)
 
 	helpers.it("lets go of every held pair at its retirement, then answers nothing more", function()
@@ -165,11 +158,6 @@ local function choice_cases(helpers)
 		helpers.assert_eq(r.send("b", 1, 40), "passed", "retired for good")
 	end)
 
-	helpers.it("retires a pair with no hold with nothing to release", function()
-		local r = rig()
-		r.send("c", 1, 0); r.send("b", 1, 5)
-		helpers.assert_eq((r.owner.retire()), {})
-	end)
 end
 
 local function says(helpers, call, message, note)
@@ -190,10 +178,8 @@ local function message_cases(helpers)
 		says(helpers, function() Combos.new(options_of({ generation = false })) end, "physical source generation required")
 	end)
 
-	helpers.it("takes no pair that sets nothing, and consumes no refused event", function()
+	helpers.it("consumes no refused event", function()
 		local r = rig()
-		r.send("b", 1, 0)
-		helpers.assert_eq(r.send("a", 1, 5), "passed", "b then a sets nothing")
 		local answer = r.owner.process(3)
 		helpers.assert_eq({ answer.consumed, answer.refused, answer.effects }, { false, true, {} })
 	end)
@@ -283,7 +269,7 @@ end
 function M.register(helpers, driver)
 	helpers.describe("ordered key pair owner (" .. driver .. ") (key-pair-owner)", function()
 		admission_cases(helpers)
-		pair_cases(helpers)
+		corpus_cases(helpers)
 		choice_cases(helpers)
 		message_cases(helpers)
 		chord_cases(helpers)
