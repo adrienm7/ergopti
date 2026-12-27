@@ -119,7 +119,7 @@ __DRS_Heir() {
 		"alive", "1 | wait(h,0)",
 		"alive without wait1", "0 | code(h)",
 		"alive without wait1 raising", "raised Error no wait1 |",
-		"alive, wait broken", "raised OSError (6) Invalid handle. at WaitForSingleObject [The reload successor handle could not be waited on] | wait(h,0)",
+		"alive, wait broken", "raised OSError " . OSError(6).Message . " at WaitForSingleObject [The reload successor handle could not be waited on] | wait(h,0)",
 		"alive no more", "0{exit_code=3 handle=h}0 | wait(h,0) code(h) wait(h,0)",
 		"alive once closed", "0 |",
 		"alive once badly closed", "raised Error The reload successor handle close remains unacknowledged. |",
