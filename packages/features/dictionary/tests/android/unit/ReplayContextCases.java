@@ -120,6 +120,7 @@ public final class ReplayContextCases {
 			case "suggest":
 			case "correct":
 			case "next-letters":
+			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
@@ -128,6 +129,7 @@ public final class ReplayContextCases {
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
+				if (f[0].equals("alternatives")) return String.join("|", engine.alternatives(context, Integer.parseInt(f[7])));
 				List<String> texts = new ArrayList<>();
 				List<WordEngine.Suggestion> offers = f.length > 7 && !f[7].isEmpty()
 					? engine.suggest(context, strength, Integer.parseInt(f[7])) : engine.suggest(context, strength);

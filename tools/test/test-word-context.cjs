@@ -10,7 +10,8 @@
  *    no word that must never be offered;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
  *    gives the answer of every case (they become common cases once the
- *    desktop engines replay them too);
+ *    desktop engines replay them too), and so does the Swift engine of iOS
+ *    where a Swift toolchain is installed;
  * 3. the Java generated from learned.lua answers the stories of learned words that
  *    the drivers replay (learned_vectors.json);
  * 4. on sentences the data never learned from, the quality stays at least at
@@ -38,6 +39,7 @@ const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
 const JAVA_RELEASE = '8';
+const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
@@ -224,6 +226,106 @@ async function checkData() {
 	}
 }
 
+/** How many positions of each held-out text are asked about, and how the draw starts: always the same questions. */
+const DRAWN = 600;
+const DRAW_SEED = 7;
+/** How many other words a drawn question asks for. */
+const ALTERNATIVES = 6;
+const STRENGTHS = ['quiet', 'normal', 'eager'];
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+/** The mistakes put in a drawn word, the last one being none. */
+const MISTAKES = [
+	(text, at, letter) => text.slice(0, at) + letter + text.slice(at + 1),
+	(text, at) => text.slice(0, at) + text.slice(at + 1),
+	(text) => text.normalize('NFD').replace(/\p{M}/gu, ''),
+	(text) => text.replace(/ (?=\S+$)/, ''),
+	(text) => text
+];
+
+/**
+ * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
+ * alike far beyond the recorded cases, with words learned on the way.
+ * @returns {{line: string, where: string}[]} The lines, in the form of replayLines.
+ */
+function drawnLines() {
+	let state = DRAW_SEED;
+	const draw = (below) => {
+		state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
+		return (state >> 8) % below;
+	};
+	const [keyboard] = Object.keys(vectors.keyboards);
+	const all = sources.map(({ language }) => language);
+	const out = [{ line: 'forget-all', where: 'drawn' }];
+	const ask = (kind, languages, before, count = '') => {
+		const fields = [kind, languages.join(','), all.join(','), keyboard, STRENGTHS[draw(3)], before];
+		out.push({ line: [...fields, '', count].join('\t'), where: `drawn ${kind} « ${before} »` });
+	};
+	for (const source of sources) {
+		const others = all.filter((language) => language !== source.language);
+		const texts = [
+			[source.held_out, [source.language]],
+			...(source.spoken ? [[source.spoken, [source.language, ...others]]] : [])
+		];
+		for (const [held, languages] of texts) {
+			const sentences = read(expand(held.path))
+				.split('\n')
+				.filter((line) => line && !line.startsWith('#'));
+			for (let i = 0; i < DRAWN; i++) {
+				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
+				const start = sentence.slice(0, 1 + draw(sentence.length));
+				ask('suggest', languages, start);
+				ask('next-letters', languages, start);
+				const word = start + /^[\p{L}'’]*/u.exec(sentence.slice(start.length))[0];
+				const at = word.length - 1 - draw(Math.min(4, word.length));
+				const typed = MISTAKES[draw(MISTAKES.length)](word, at, LETTERS[draw(LETTERS.length)]);
+				ask('correct', languages, typed);
+				ask('alternatives', languages, typed, ALTERNATIVES);
+				const last = /\p{L}+$/u.exec(typed)?.[0];
+				if (last && draw(4) === 0) {
+					const line = ['learn', source.language, typed.slice(0, -last.length), last].join('\t');
+					out.push({ line, where: 'drawn' });
+				}
+			}
+		}
+	}
+	return [...out, { line: 'words', where: 'drawn words learned' }];
+}
+
+/**
+ * Replays the lines with the Swift engine and compares every answer with Java's, recorded or not.
+ * @param {{line: string, where: string}[]} lines The lines.
+ * @param {string[]} names The languages, as ReplayContextCases takes them.
+ * @param {string[]} answers The answers of the Java engine.
+ */
+function replaySwift(lines, names, answers) {
+	if (spawnSync('swift', ['--version']).error) {
+		console.log(
+			'word context: no Swift toolchain here, the iOS engine is replayed by the iOS job.'
+		);
+		return;
+	}
+	const build = [
+		'build',
+		'-c',
+		'release',
+		// Optimized, but every read past the end of a file ends the program, as on a phone's debug build.
+		...['-Xswiftc', '-assert-config', '-Xswiftc', 'Debug'],
+		'--package-path',
+		PACKAGE,
+		'--scratch-path',
+		SWIFT_BUILD
+	];
+	run('swift', build);
+	const program = path.join(
+		run('swift', [...build, '--show-bin-path']).trim(),
+		'ReplayContextCases'
+	);
+	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
+	const swift = run(program, [CATALOG, ...names], input).split('\n');
+	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
+	console.log(`word context: Java and Swift answer ${lines.length} lines alike.`);
+}
+
 /** Compiles the engine and checks the cases and the quality. */
 async function main() {
 	await checkData();
@@ -252,7 +354,8 @@ async function main() {
 		]);
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
-		const lines = replayLines();
+		const recorded = replayLines();
+		const lines = [...recorded, ...drawnLines()];
 		const names = sources.map(
 			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
 		);
@@ -262,12 +365,13 @@ async function main() {
 			`${lines.map(({ line }) => line).join('\n')}\n`
 		).split(/\r?\n/);
 		if (process.argv.includes('--print')) {
-			lines.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
+			recorded.forEach(({ where }, i) => console.log(`${where}  =>  ${answers[i]}`));
 			return;
 		}
 		lines.forEach(({ where, expected }, i) => {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
+		replaySwift(lines, names, answers);
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
 		checkLearned(jvm);
@@ -299,7 +403,9 @@ async function main() {
 				assert.ok(measured[figure] <= limit, `${name}: ${figure} ${measured[figure]} > ${limit}`);
 			}
 		});
-		console.log(`word context: data, ${lines.length} replayed lines and quality are as recorded.`);
+		console.log(
+			`word context: data, ${recorded.length} replayed lines and quality are as recorded.`
+		);
 	} finally {
 		fs.rmSync(classes, { recursive: true, force: true });
 	}
