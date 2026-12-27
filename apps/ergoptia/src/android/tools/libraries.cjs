@@ -54,20 +54,19 @@ const digest = (file) => crypto.createHash('sha256').update(fs.readFileSync(file
 /** Where a library is kept: its own file name, which holds its version. */
 const kept = ({ path: rel }) => path.join(folder(), path.posix.basename(rel));
 
-/**
- * Downloads one library, then checks it before it takes its name.
- * @param {{repository: string, path: string, sha256: string}} library An entry of the lock.
- * @throws {NetworkError} When no server answered.
- * @throws {Error} When the file is not the locked one.
- */
-function download(library) {
-	const url = `${LOCK.repositories[library.repository]}/${library.path}`;
-	const partial = `${kept(library)}.${process.pid}.part`;
+/** The same library on each server that has it: the second serves when the first one has had enough of us. */
+const addresses = ({ repository, path: rel }) =>
+	[LOCK.repositories[repository], LOCK.mirrors[repository]]
+		.filter(Boolean)
+		.map((server) => `${server}/${rel}`);
+
+/** Asks one server for a file; what went wrong, or null once it is there. */
+function ask(url, partial) {
 	// curl follows the proxy and the certificates of the host, which Node's fetch does not.
 	const result = spawnSync(
 		'curl',
 		[
-			...['-fsSL', '--retry', '4', '--retry-delay', '2', '--retry-all-errors'],
+			...['-fsSL', '--retry', '2', '--retry-delay', '2', '--retry-all-errors'],
 			...STALL,
 			...WHOLE,
 			...['-o', partial, url]
@@ -75,10 +74,27 @@ function download(library) {
 		{ encoding: 'utf8' }
 	);
 	if (result.error) throw result.error;
-	if (result.status !== 0) {
-		fs.rmSync(partial, { force: true });
-		throw new NetworkError(`${url}: ${result.stderr.trim()}`);
-	}
+	// A last try that was given up may leave no file, and say nothing of it.
+	if (result.status === 0 && fs.existsSync(partial)) return null;
+	fs.rmSync(partial, { force: true });
+	return `${url}: ${result.stderr.trim() || 'no file came'}`;
+}
+
+/**
+ * Downloads one library, then checks it before it takes its name.
+ * @param {{repository: string, path: string, sha256: string}} library An entry of the lock.
+ * @throws {NetworkError} When no server gave it.
+ * @throws {Error} When the file is not the locked one.
+ */
+function download(library) {
+	const partial = `${kept(library)}.${process.pid}.part`;
+	const refused = [];
+	const url = addresses(library).find((address) => {
+		const wrong = ask(address, partial);
+		if (wrong) refused.push(wrong);
+		return !wrong;
+	});
+	if (!url) throw new NetworkError(refused.join('\n'));
 	const found = digest(partial);
 	if (found !== library.sha256) {
 		fs.rmSync(partial);

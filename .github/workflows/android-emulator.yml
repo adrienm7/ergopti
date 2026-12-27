@@ -19,13 +19,14 @@ concurrency:
   group: android-emulator-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+
 jobs:
   build:
     name: Build the app and the probe
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,6 +87,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
+
+      # What the build has just downloaded: four phones asking again are refused
+      - name: Take the libraries
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ANDROID_LIBRARIES }}
+          key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
       - name: Take the app and the probe
         uses: actions/download-artifact@v4
