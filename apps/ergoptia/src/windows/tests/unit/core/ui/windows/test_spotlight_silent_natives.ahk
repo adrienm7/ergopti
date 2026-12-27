@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\..\fixtures\spotlight_recorded_natives.ahk
+#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
 
 ; A paint boundary that writes nothing to the variable of the named tool.
 class _SPSN_SilentPaint extends _SPSS_Paint {
@@ -76,17 +77,6 @@ _SPSN_EndedSession() {
 }
 Test("spotlight: a dismissed highlight holds no session (spotlight-silent-natives)", _SPSN_EndedSession)
 
-_SPSN_LaterDismissal() {
-	global _Spotlight_State
-	Saved := _Spotlight_State, Timer := _SPSS_Native()
-	_Spotlight_State := State := _SpotlightNewState()
-	try {
-		_SpotlightClaimStart(State, Timer), _SpotlightAbandonStart(State, 1), _SpotlightClaimStart(State, Timer)
-		_SpotlightPublishStart(State, 2, _SpotlightSessionNewReceipt(),
-			Map("StartX", 1, "StartY", 2, "StartedTick", 3, "DurationMs", 4), Timer)
-		AssertTrue(_SpotlightDismiss() == true, "a caller that names no highlight ends the one shown")
-		AssertEqual("idle", State["Phase"])
-	} finally _Spotlight_State := Saved
-}
 Test("spotlight: the second highlight is dismissed like the first (spotlight-silent-natives)",
-	(*) => _SPSS_NoDebt(_SPSN_LaterDismissal))
+	(*) => AssertChildReport(["second highlight put out", "1 idle 2 |"],
+		TestReportOfChild("fixtures\core\ui\spotlight_second_body.ahk")))
