@@ -72,9 +72,9 @@ local KARABINER_READY_FAILURE_RETRY_SEC   = KARABINER_READY_NOTIFY_COOLDOWN_SEC
 	+ KARABINER_READY_RETRY_EPSILON_SEC
 
 local _last_karabiner_ready_notify_at = 0
-local _pending_karabiner_ready_notify = false
 local _karabiner_ready_notify_timer   = nil
 local _karabiner_ready_retry_timer    = nil
+-- Generation whose banner still waits; nil when none does.
 local _pending_karabiner_ready_token  = nil
 local _karabiner_ready_notify_epoch   = 0
 local _karabiner_ready_timer_cleanup  = {}
@@ -241,14 +241,16 @@ local function stop_ready_timers(timers)
 	return all_stopped
 end
 
---- Arms a bounded retry after an async ready callback failure.
+--- Keeps the banner of a failed async callback and arms its bounded retry, unless
+--- a newer request or a stop replaced it while the callback was failing.
 --- @param expected_token string Exact generation that still owns the banner.
 --- @param epoch integer Notification lifecycle captured by the failed callback.
---- @return boolean scheduled
-local function arm_failed_ready_retry(expected_token, epoch)
-	if epoch ~= _karabiner_ready_notify_epoch then return false end
-	_pending_karabiner_ready_notify = true
+--- @param role string Failed callback, as the log names it.
+--- @param failure any Error the callback raised.
+local function retry_failed_ready(expected_token, epoch, role, failure)
+	if epoch ~= _karabiner_ready_notify_epoch then return end
 	_pending_karabiner_ready_token = expected_token
+	Logger.error(LOG, "Karabiner ready %s callback failed: %s.", role, tostring(failure))
 
 	local previous_retry = _karabiner_ready_retry_timer
 	_karabiner_ready_retry_timer = nil
@@ -270,33 +272,26 @@ local function arm_failed_ready_retry(expected_token, epoch)
 		local ok_retry, retry_err = xpcall(function()
 			M.flush_pending_ready_notification()
 		end, debug.traceback)
-		if not ok_retry and epoch == _karabiner_ready_notify_epoch then
-			_pending_karabiner_ready_notify = true
-			_pending_karabiner_ready_token = expected_token
-			Logger.error(LOG, "Karabiner ready notification retry callback failed: %s.",
-				tostring(retry_err))
-			arm_failed_ready_retry(expected_token, epoch)
+		if not ok_retry then
+			retry_failed_ready(expected_token, epoch, "notification retry", retry_err)
 		end
 	end
-	local ok_create, timer_or_err = pcall(function()
+	local ok_create, create_err = pcall(function()
 		retry_timer = hs.timer.doAfter(KARABINER_READY_FAILURE_RETRY_SEC, retry_callback)
-		return retry_timer
 	end)
 	if not ok_create or not retry_timer then
 		Logger.error(LOG, "Karabiner ready notification retry timer creation failed: %s.",
-			tostring(ok_create and "no timer returned" or timer_or_err))
-		return false
+			tostring(ok_create and "no timer returned" or create_err))
+		return
 	end
 	_karabiner_ready_retry_timer = retry_timer
 	retry_timer_published = true
 	if retry_fired_before_publication then retry_callback() end
-	return true
 end
 
 --- Dispatches the delayed ready notification with cooldown and retry handling.
 --- @param expected_token string Generation that earned the READY notification.
 local function notify_karabiner_ready(expected_token)
-	if type(expected_token) ~= "string" or expected_token == "" then return end
 	_karabiner_ready_notify_epoch = _karabiner_ready_notify_epoch + 1
 	local epoch = _karabiner_ready_notify_epoch
 	local previous_notify = _karabiner_ready_notify_timer
@@ -309,14 +304,12 @@ local function notify_karabiner_ready(expected_token)
 	stop_ready_timers(timers_to_stop)
 
 	if not is_hs_boot_ready() then
-		_pending_karabiner_ready_notify = true
 		_pending_karabiner_ready_token = expected_token
 		Logger.debug(LOG, "Karabiner ready notification deferred until boot completes.")
 		return
 	end
 
-	_pending_karabiner_ready_notify = false
-	_pending_karabiner_ready_token = expected_token
+	_pending_karabiner_ready_token = nil
 	local notify_timer
 	local notify_timer_published = false
 	local notify_fired_before_publication = false
@@ -327,7 +320,6 @@ local function notify_karabiner_ready(expected_token)
 			"success"
 		)
 		_last_karabiner_ready_notify_at = now
-		_pending_karabiner_ready_notify = false
 		_pending_karabiner_ready_token = nil
 		Logger.info(LOG, "Karabiner ready notification sent.")
 	end
@@ -337,20 +329,16 @@ local function notify_karabiner_ready(expected_token)
 			return
 		end
 		if epoch ~= _karabiner_ready_notify_epoch then return end
-		if notify_timer and _karabiner_ready_notify_timer ~= notify_timer then return end
-		if _karabiner_ready_notify_timer == notify_timer then
-			_karabiner_ready_notify_timer = nil
-		end
+		if _karabiner_ready_notify_timer ~= notify_timer then return end
+		_karabiner_ready_notify_timer = nil
 
 		local ok, err = xpcall(function()
 			if not is_hs_boot_ready() then
-				_pending_karabiner_ready_notify = true
 				_pending_karabiner_ready_token = expected_token
 				Logger.debug(LOG, "Karabiner ready notification postponed — boot not ready.")
 				return
 			end
 			if active_lease_token() ~= expected_token then
-				_pending_karabiner_ready_notify = false
 				_pending_karabiner_ready_token = nil
 				Logger.debug(LOG, "Karabiner ready notification cancelled — lease generation is no longer active.")
 				return
@@ -360,7 +348,6 @@ local function notify_karabiner_ready(expected_token)
 			if (now - _last_karabiner_ready_notify_at) < KARABINER_READY_NOTIFY_COOLDOWN_SEC then
 				Logger.debug(LOG, "Karabiner ready notification skipped (cooldown %.1fs) — will retry.",
 					KARABINER_READY_NOTIFY_COOLDOWN_SEC)
-				_pending_karabiner_ready_notify = true
 				_pending_karabiner_ready_token = expected_token
 				local previous_cooldown_retry = _karabiner_ready_retry_timer
 				_karabiner_ready_retry_timer = nil
@@ -385,17 +372,12 @@ local function notify_karabiner_ready(expected_token)
 					local ok_retry, retry_err = xpcall(function()
 						M.flush_pending_ready_notification()
 					end, debug.traceback)
-					if not ok_retry and epoch == _karabiner_ready_notify_epoch then
-						_pending_karabiner_ready_notify = true
-						_pending_karabiner_ready_token = expected_token
-						Logger.error(LOG, "Karabiner ready cooldown retry callback failed: %s.",
-							tostring(retry_err))
-						arm_failed_ready_retry(expected_token, epoch)
+					if not ok_retry then
+						retry_failed_ready(expected_token, epoch, "cooldown retry", retry_err)
 					end
 				end
-				local ok_retry_timer, retry_timer_or_err = pcall(function()
+				local ok_retry_timer, retry_timer_err = pcall(function()
 					retry_timer = hs.timer.doAfter(retry_delay, cooldown_retry_callback)
-					return retry_timer
 				end)
 				if ok_retry_timer and retry_timer then
 					_karabiner_ready_retry_timer = retry_timer
@@ -404,7 +386,7 @@ local function notify_karabiner_ready(expected_token)
 					return
 				end
 				Logger.error(LOG, "Karabiner ready cooldown retry timer creation failed: %s.",
-					tostring(ok_retry_timer and "no timer returned" or retry_timer_or_err))
+					tostring(ok_retry_timer and "no timer returned" or retry_timer_err))
 				Logger.warn(LOG, "Karabiner ready notification cooldown bypassed because retry scheduling failed.")
 				send_ready_notification(now)
 				return
@@ -412,17 +394,11 @@ local function notify_karabiner_ready(expected_token)
 
 			send_ready_notification(now)
 		end, debug.traceback)
-		if not ok and epoch == _karabiner_ready_notify_epoch then
-			_pending_karabiner_ready_notify = true
-			_pending_karabiner_ready_token = expected_token
-			Logger.error(LOG, "Karabiner ready notification callback failed: %s.", tostring(err))
-			arm_failed_ready_retry(expected_token, epoch)
-		end
+		if not ok then retry_failed_ready(expected_token, epoch, "notification", err) end
 	end
 
-	local ok_create, timer_or_err = pcall(function()
+	local ok_create, create_err = pcall(function()
 		notify_timer = hs.timer.doAfter(KARABINER_READY_NOTIFY_DELAY_SEC, delayed_notify_callback)
-		return notify_timer
 	end)
 	if ok_create and notify_timer then
 		_karabiner_ready_notify_timer = notify_timer
@@ -432,7 +408,7 @@ local function notify_karabiner_ready(expected_token)
 	end
 
 	Logger.error(LOG, "Karabiner ready notification delay timer creation failed: %s.",
-		tostring(ok_create and "no timer returned" or timer_or_err))
+		tostring(ok_create and "no timer returned" or create_err))
 	-- Timer allocation is a presentation failure, not a reason to lose an exact
 	-- READY completion. Re-run the same token/boot/cooldown gates synchronously.
 	notify_timer_published = true
@@ -451,10 +427,9 @@ end
 
 --- Flushes a ready notification deferred until root boot completion.
 function M.flush_pending_ready_notification()
-	if not _pending_karabiner_ready_notify or not is_hs_boot_ready() then return end
 	local token = _pending_karabiner_ready_token
+	if not token or not is_hs_boot_ready() then return end
 	Logger.debug(LOG, "Flushing pending Karabiner ready notification…")
-	_pending_karabiner_ready_notify = false
 	_pending_karabiner_ready_token = nil
 	notify_karabiner_ready(token)
 end
@@ -469,7 +444,6 @@ function M.stop()
 	local retry_timer = _karabiner_ready_retry_timer
 	_karabiner_ready_notify_timer = nil
 	_karabiner_ready_retry_timer = nil
-	_pending_karabiner_ready_notify = false
 	_pending_karabiner_ready_token = nil
 	local timers_to_stop = {}
 	append_ready_timer(timers_to_stop, notify_timer, "delay")

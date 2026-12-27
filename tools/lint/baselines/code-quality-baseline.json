@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4080,
-		"total": 17593,
-		"complex_function": 3020,
-		"dead_export": 453,
-		"long_function": 4876,
+		"total": 17582,
+		"complex_function": 3018,
+		"dead_export": 447,
+		"long_function": 4874,
 		"duplicate_block": 3300,
-		"long_file": 5636,
+		"long_file": 5635,
 		"import_cycle": 308
 	},
 	"files": {
@@ -8073,17 +8073,17 @@
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/ke_lifecycle.lua": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/ke_variables.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_file": 6,
 			"long_function": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
-			"complex_function": 9,
-			"long_file": 19,
-			"long_function": 4
+			"complex_function": 8,
+			"long_file": 18,
+			"long_function": 3
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_helper.lua": {
 			"complex_function": 1
@@ -8111,7 +8111,6 @@
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/launcher_identity_diagnostic.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/managed_rule_removal.lua": {
@@ -8120,12 +8119,11 @@
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/owner.lua": {
-			"dead_export": 4,
+			"dead_export": 1,
 			"long_file": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/vhid_update.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/system_switcher_input.lua": {

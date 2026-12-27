@@ -17,7 +17,6 @@ session that writes the tests measures them too.
 
 | Lot                                                       | Tests                                 | Files | Mutants |
 | --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
-| [keyboard-macos-adapters](keyboard-macos-adapters.md)     | macos                                 |    32 |  10,203 |
 | [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
 | [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                 |    26 |  11,546 |
 | [keyboard-linux](keyboard-linux.md)                       | linux                                 |    19 |   7,917 |
@@ -45,7 +44,7 @@ session that writes the tests measures them too.
 | [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
 
-353,451 mutants in all.
+343,248 mutants in all.
 
 ## Lots to finish
 

@@ -3027,7 +3027,7 @@
 			"app": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_contract.lua": {
-			"app": 8
+			"app": 7
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
 			"app": 1
