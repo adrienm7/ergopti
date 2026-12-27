@@ -646,6 +646,7 @@ public class Clavier
 		siteField = Mails.site(a);
 		prose = !mailField && (siteField || (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0);
 		spaces = prose && !siteField && a.inputType != InputType.TYPE_NULL;
+		searches = Enter.action(a) == EditorInfo.IME_ACTION_SEARCH;
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
 		capitals.forget();
@@ -929,8 +930,12 @@ public class Clavier
 		TIP_SPACE = "tipSpace";
 	/** Whether a word is followed by a space in this field: neither an address, nor code, nor a terminal. */
 	private boolean spaces;
+	/** Whether the field is for a search: what is looked for has neither a capital nor a period of its own. */
+	private boolean searches;
 	/** The line up to the cursor as our own space left it, while the next key may still take it back; or null. */
 	private String spaced;
+	/** The line up to the sign that took our space, while the next key may make a face of it; or null. */
+	private String faced;
 
 	/** Writes a text and the space after it, when this setting wants one there. */
 	private void apart(int remove, String text, String setting) {
@@ -1006,7 +1011,19 @@ public class Clavier
 				last = null;
 				return true;
 			}
-			if (Apart.takes(ch, spaced, Predictor.uses(this, "fr"))) put(1, "");
+			if (Apart.takes(ch, spaced, Predictor.uses(this, "fr"))) {
+				put(1, "");
+				faced = Apart.faced(before(), ch);
+			}
+		} else if (faced != null) {
+			boolean face = Apart.faces(faced, before(), ch);
+			String sign = faced.substring(faced.length() - 1);
+			faced = null;
+			// « hello » and « :) »: the colon was the eyes, and its space comes back.
+			if (face) {
+				put(1, " " + sign + ch);
+				return true;
+			}
 		}
 		if (typing != null || (numbers && !ch.equals("\n"))) {
 			put(0, ch);
@@ -1063,6 +1080,7 @@ public class Clavier
 				b.charAt(n - 1) == ' ' &&
 				Character.isLetterOrDigit(b.codePointBefore(n - 1)) &&
 				spaces &&
+				!searches &&
 				!quiet() &&
 				!Token.number(b.substring(0, n - 1)) &&
 				Store.prefs(this).getBoolean("point", true)
@@ -1863,7 +1881,8 @@ public class Clavier
 					new Tip("", e.text, null) {
 						public void run() {
 							last = null;
-							put(0, (apart ? " " : "") + e.text + " ");
+							// Its space is lent as after a word: a sign or another emoji needs none.
+							apart(0, (apart ? " " : "") + e.text, TIP_SPACE);
 							done();
 						}
 					}
@@ -2719,6 +2738,7 @@ public class Clavier
 			typing == null &&
 			!mailField &&
 			!siteField &&
+			!searches &&
 			!quiet() &&
 			a.inputType != 0 &&
 			Store.prefs(this).getBoolean("caps", true) &&

@@ -133,4 +133,69 @@ public class LeftAloneTest extends Bench {
 		k.back();
 		eq("la maisonet la maison ");
 	}
+
+	// ----- Emojis and searches -----
+
+	/** An emoji of the bar lends its space too: a sign takes it, Space does not double it. */
+	@Test
+	public void anEmojiForcesNoSpace() throws Exception {
+		open();
+		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+		for (String[] next : new String[][] {
+			{ ".", "." },
+			{ " ", " " },
+			{ "a", " a" },
+		}) {
+			Tip emoji = null;
+			String said = "";
+			// Some are offered as hotstrings instead, which take the place of the word.
+			for (String word : new String[] { "chat", "banane", "robot", "guitare", "avion" }) {
+				if (emoji != null) break;
+				said = "un " + word;
+				field(SENTENCES);
+				write(said);
+				for (Tip t : v.tips) if (t.left == null && Character.isSurrogate(t.label.charAt(0))) emoji = t;
+			}
+			Assert.assertNotNull(bar(), emoji);
+			emoji.run();
+			write(next[0]);
+			eq(said + " " + emoji.label + next[1]);
+		}
+	}
+
+	/** Without French, the colon takes the space of a picked word, but a face gives it back. */
+	@Test
+	public void aFaceKeepsItsDistance() throws Exception {
+		open();
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "fr", false)
+			.commit();
+		for (String[] c : new String[][] {
+			{ ":)", "hello :)" },
+			{ ";-)", "hello ;-)" },
+			{ ": )", "hello: )" },
+			{ ":a", "hello:a" },
+		}) {
+			field(SENTENCES);
+			java.lang.reflect.Method take = Clavier.class.getDeclaredMethod("take", int.class, String.class);
+			take.setAccessible(true);
+			take.invoke(k, 0, "hello");
+			eq("hello ");
+			write(c[0]);
+			eq(c[1]);
+		}
+	}
+
+	/** What one looks for is no sentence. */
+	@Test
+	public void aSearchHasNoCapitalNorPeriod() throws Exception {
+		open();
+		k.i.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH;
+		field(SENTENCES);
+		Assert.assertEquals(0, shiftAfter(""));
+		k.f.e.clear();
+		write("chat  ");
+		eq("chat  ");
+	}
 }

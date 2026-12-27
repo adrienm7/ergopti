@@ -29,6 +29,20 @@ final class Apart {
 		return !Character.isWhitespace(next) && (STICKS + FRENCH + NO_BREAK).indexOf(next) < 0;
 	}
 
+	/** The signs that are the eyes of a face, and those that end it. */
+	private static final String EYES = ":;",
+		FACES = ")(-DP";
+
+	/** What to remember once `key` has taken the place of our space: the line it will make, or null. */
+	static String faced(String before, String key) {
+		return EYES.contains(key) ? before + key : null;
+	}
+
+	/** Whether this key makes a face of the sign that took our space. */
+	static boolean faces(String faced, String before, String key) {
+		return before.equals(faced) && FACES.contains(key);
+	}
+
 	/** Whether the key typed right after our space takes its place. */
 	static boolean takes(String key, String before, boolean french) {
 		if (key.length() != 1) return false;

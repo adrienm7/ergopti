@@ -497,6 +497,8 @@ Faults others are blamed for, and we deserve too:
 - [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
 - [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
 - [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
+- [ ] **Low.** Little details left: a list whose first line decides for the next ones; no-break space before a unit, as an
+      option. (Android, iOS; S)
 - [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
 
 New, by use:
@@ -504,7 +506,7 @@ New, by use:
 - [ ] **High.** A sign typed over a selection goes on both sides: done on Android. Cases in `wrap_vectors.json`. (HeliBoard; iOS; S)
 - [ ] **High.** Backspace held erases words after a while; a slide on it selects words, back gives them back. (Gboard, SwiftKey; S)
 - [ ] **Medium.** Slide from ?123 to a sign, then the letters. (Gboard, iOS; Android; S)
-- [ ] **Medium.** Enter shows what it does (send, search, next); a long press gives a new line where it sends. (Android; S)
+- [ ] **Medium.** Enter shows what it does, and a long press gives a new line where it sends: done on Android. (iOS; S)
 - [ ] **Medium.** « / » and « .com » in the field of a site, « @ » in the one of an address. (iOS, Samsung; Android; S)
 - [ ] **Medium.** Force of the vibration, a tick for each step of the cursor, volume of the sounds. (Gboard, SwiftKey; Android; S)
 - [ ] **Medium.** Learned words: see, search, add, remove, export; a long press on a word unknown to all learns it. (SwiftKey,
