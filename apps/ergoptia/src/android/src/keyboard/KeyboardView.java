@@ -428,7 +428,7 @@ final class KeyboardView extends View {
 							press(k);
 						}
 					}
-				)
+				).holding(k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(), value(k, level()), host::value)
 			);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);
 		}
@@ -926,8 +926,11 @@ final class KeyboardView extends View {
 			if (units > 0) board = board(s, mode, shape, digits, row, last, between + 2 * units, between + 2 * units);
 			Center.draw(board, center, units);
 		}
-		if (!padded && big == null) Modifiers.row(board, s, mode);
-		if (!padded && big == null && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
+		if (!padded && big == null) {
+			board.free(s.getInt(BACK_GAP, 0) / 100f);
+			Modifiers.row(board, s, mode);
+			if (s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
+		}
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
 		aims.at(
 			layout.id +
@@ -983,9 +986,23 @@ final class KeyboardView extends View {
 
 	/** The colors of the theme; they need no size, so what stands behind the keys can ask for them first. */
 	private void colors(SharedPreferences s) {
-		colors = Palette.of(getContext());
+		colors = appColor == 0 ? Palette.of(getContext()) : Palette.of(getContext(), Palette.theme(s), appColor);
 		plain = s.getString("back", "").isEmpty();
 		around = plain ? colors.contrastOnBack() : Palette.WHITE;
+	}
+
+	/** The color of the application the keyboard writes in, or 0 to keep that of the theme. */
+	int appColor;
+	/** Whether the space bar tells the language of the sentence, by its name and its color. */
+	static final String LANGUAGE_CUE = "languageCue";
+	/** The language the space bar tells, or null. */
+	private String written;
+
+	/** The text is in this language now, or in none that it tells. */
+	void speaks(String language) {
+		if (java.util.Objects.equals(written, language)) return;
+		written = language;
+		invalidate();
 	}
 
 	private int see(int c) {
@@ -1331,7 +1348,8 @@ final class KeyboardView extends View {
 			if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 		} else if (k.kind == Board.SPACE && r.width() < NAMED * dp) Icons.draw(c, Icons.SPACE, x, y, 20 * dp, ink, false);
-		else if (k.kind == Board.SPACE) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
+		else if (k.kind == Board.SPACE && written == null) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
+		else if (k.kind == Board.SPACE) text(c, Languages.named(written), x, y, 13 * dp, w, colors.language(written), true);
 		else if (k.kind == Board.STAR && !how.equals("style") && !hit) star(c, r, Math.min(big, 22 * dp), fill, ink, how);
 		else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
 			c,
@@ -2084,9 +2102,23 @@ final class KeyboardView extends View {
 	static final int REACH = 30,
 		REACH_MAX = 60;
 
+	/** How much of a key stays empty between Backspace and the letter beside it, in percent. */
+	static final String BACK_GAP = "backGap";
+
+	/** Whether a touch falls in the space left empty beside Backspace, which means nothing. */
+	private boolean inGap(float x, float y) {
+		for (Board.Key k : board.keys) {
+			float right = side + k.x * unit,
+				top = keysTop + k.y * rowH;
+			if (k.freed > 0 && x < right && x >= right - k.freed * unit && y >= top && y < top + k.h * rowH) return true;
+		}
+		return false;
+	}
+
 	/** The key a touch means. In the heart of a key it is always that key; near an edge, the likelier letter wins. */
 	private Board.Key find(float x, float y) {
 		if (big() != null) return nearest(x, y);
+		if (inGap(x, y)) return null;
 		Board.Key middle = aims.ready() && !still ? middle(x, y) : null;
 		if (middle != null) return middle;
 		Board.Key near = nearest(x, y);
@@ -2594,26 +2626,31 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
-	private void hold(Finger f) {
-		if (f.done) return;
+	/** What a key writes, then what a long press on it offers. */
+	private Set<String> held(Board.Key k) {
 		Set<String> s = new LinkedHashSet<String>();
-		int lv = level();
-		String now = value(f.key, lv);
+		String now = value(k, level());
 		// A long press is a signal of its own there.
-		if (Way.is(now)) return;
+		if (Way.is(now)) return s;
 		if (Guess.is(now)) {
 			// Held, a group gives each of its letters for certain.
 			for (String letter : Guess.letters(now)) s.add(letter);
 			now = null;
 		}
 		if (now != null) s.add(now);
-		if (f.key.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
-			if (layout.at(f.key.code, l) != null && !Guess.is(layout.at(f.key.code, l))) s.add(layout.at(f.key.code, l));
+		if (k.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
+			if (layout.at(k.code, l) != null && !Guess.is(layout.at(k.code, l))) s.add(layout.at(k.code, l));
 		if (now != null) for (String a : ACCENTS)
 			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
 				String q = a.substring(i, i + 1);
 				s.add(now.equals(a.substring(0, 1)) ? q : Hotstrings.upper(q));
 			}
+		return s;
+	}
+
+	private void hold(Finger f) {
+		if (f.done) return;
+		Set<String> s = held(f.key);
 		if (s.size() < 2) return;
 		f.pick = new ArrayList<String>(s);
 		f.at = 1;

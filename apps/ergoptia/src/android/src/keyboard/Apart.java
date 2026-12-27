@@ -10,9 +10,11 @@ final class Apart {
 	private static final String GOES_ON = "([{«“‘¿¡'’-\u2010\u2011/\\@#_=\u00a0\u202f",
 		/** The signs that stick to the word before them. */
 		STICKS = ".,…)]}”’'-\u2010\u2011/",
-		/** Those before which French leaves a space. */
-		FRENCH = "!?;:»",
 		NO_BREAK = "\u00a0\u202f";
+
+	/** The signs before which French leaves a space, then those before which Canada does: « Oui! », but « Oui : ». */
+	static final String FRENCH = "!?;:»",
+		CANADIAN = ":»";
 
 	private Apart() {}
 
@@ -43,11 +45,15 @@ final class Apart {
 		return before.equals(faced) && FACES.contains(key);
 	}
 
-	/** Whether the key typed right after our space takes its place. */
-	static boolean takes(String key, String before, boolean french) {
+	/**
+	 * Whether the key typed right after our space takes its place.
+	 *
+	 * @param apart The signs that the language of the text parts from the word: Predictor.apartIn.
+	 */
+	static boolean takes(String key, String before, String apart) {
 		if (key.length() != 1) return false;
 		char c = key.charAt(0);
 		if (c == '"') return before.replace("\"", "").length() % 2 != before.length() % 2;
-		return STICKS.indexOf(c) >= 0 || NO_BREAK.indexOf(c) >= 0 || (!french && FRENCH.indexOf(c) >= 0);
+		return STICKS.indexOf(c) >= 0 || NO_BREAK.indexOf(c) >= 0 || (FRENCH.indexOf(c) >= 0 && apart.indexOf(c) < 0);
 	}
 }

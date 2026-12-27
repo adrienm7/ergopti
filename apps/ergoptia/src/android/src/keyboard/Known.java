@@ -219,6 +219,7 @@ final class Known {
 		BEGINNINGS.put(Practice.BEST, number(0, Integer.MAX_VALUE));
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
+		BEGINNINGS.put(Predictor.FIXES, YES);
 		BEGINNINGS.put("gif_", YES);
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);

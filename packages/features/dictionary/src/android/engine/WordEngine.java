@@ -958,6 +958,13 @@ public final class WordEngine {
 		return false;
 	}
 
+	/** The languages that have a lower-case word. */
+	public List<String> languagesOf(String word) {
+		List<String> known = new ArrayList<String>();
+		if (word != null) for (Vocabulary vocabulary : languages) if (vocabulary.knows(word)) known.add(vocabulary.language);
+		return known;
+	}
+
 	/** Whether a word is a known one as another country writes it: « realised », « colour ». */
 	private boolean isOtherSpelling(Vocabulary vocabulary, String word) {
 		for (String[] pair : spellings.get(vocabulary)) {

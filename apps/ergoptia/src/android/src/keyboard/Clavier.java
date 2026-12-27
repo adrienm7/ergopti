@@ -239,6 +239,11 @@ public class Clavier
 	private void refresh() {
 		sparing = battery.now();
 		view.calm = sparing;
+		int own = Store.prefs(this).getBoolean(AppColor.ON, false) ? AppColor.of(this, app) : 0;
+		if (own != view.appColor) {
+			view.appColor = own;
+			changed = true;
+		}
 		load();
 		hands();
 		view.requestLayout();
@@ -649,6 +654,8 @@ public class Clavier
 		searches = Enter.action(a) == EditorInfo.IME_ACTION_SEARCH;
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
+		erasures = 0;
+		undrawn = null;
 		capitals.forget();
 		mended.clear();
 		ended.clear();
@@ -1001,8 +1008,9 @@ public class Clavier
 				return true;
 			}
 		}
-		if (!p.getBoolean(Extras.FRENCH, false) || !words.french(before())) return false;
-		char tie = Extras.tie(before(), ch);
+		String apart = p.getBoolean(Extras.FRENCH, false) ? words.apartIn(before()) : "";
+		if (apart.isEmpty()) return false;
+		char tie = Extras.tie(before(), ch, apart);
 		if (tie == 0) return false;
 		if (ch.equals(" ")) {
 			put(0, "" + tie);
@@ -1038,7 +1046,7 @@ public class Clavier
 				last = null;
 				return true;
 			}
-			if (Apart.takes(ch, spaced, words.french(spaced))) {
+			if (Apart.takes(ch, spaced, words.apartIn(spaced))) {
 				put(1, "");
 				faced = Apart.faced(before(), ch);
 			}
@@ -1385,9 +1393,14 @@ public class Clavier
 		) {
 			put(last.insert.length(), last.restore);
 			if (last == corrected) refuse(undoing);
+			if (last == tracedAs) {
+				undrawn = traced;
+				undrawnAt = before();
+			}
 			last = null;
 		} else {
 			last = null;
+			insist(before());
 			if (before().endsWith(" ")) ended.clear();
 			words.erase();
 			view.aims.erase();
@@ -1594,6 +1607,8 @@ public class Clavier
 
 	/** The word just drawn, and what else the trace could be; null once the text went on. */
 	private String traced;
+	/** The drawn word that Backspace has just taken back, or null, and the text it left. */
+	private String undrawn, undrawnAt;
 	private Hotstrings.Edit tracedAs;
 	private List<String> others;
 
@@ -1610,6 +1625,12 @@ public class Clavier
 		drawing.own(learned().often(), named.names());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
+		// Erased, then drawn again at the same place: it was not that word.
+		if (b.equals(undrawnAt)) for (int i = 0; i < all.size(); i++) if (all.get(i).equalsIgnoreCase(undrawn)) {
+			all.add(all.remove(i));
+			break;
+		}
+		undrawn = null;
 		if (all.isEmpty()) {
 			said("Aucun mot reconnu");
 			return;
@@ -1642,6 +1663,21 @@ public class Clavier
 		if (view.shift == 2) return Hotstrings.upper(w);
 		int first = Character.charCount(w.codePointAt(0));
 		return Hotstrings.upper(w.substring(0, first)) + w.substring(first);
+	}
+
+	/** The last two words as one, where they make one. */
+	private void whole(List<Tip> l) {
+		final String b = before(),
+			one = words.whole(b);
+		if (one == null) return;
+		final int parts = b.length() - b.lastIndexOf(' ', b.lastIndexOf(' ') - 1) - 1;
+		l.add(
+			new Word(one) {
+				public void run() {
+					take(parts, one);
+				}
+			}
+		);
 	}
 
 	/** What else the word just drawn could be, first in the bar until the text goes on. */
@@ -1766,6 +1802,9 @@ public class Clavier
 		late = false;
 		hand.removeCallbacks(again);
 		offer();
+		view.speaks(
+			Store.prefs(this).getBoolean(KeyboardView.LANGUAGE_CUE, false) && !secret ? words.language(before()) : null
+		);
 		if (late) {
 			seen = null;
 			hand.postDelayed(again, AGAIN_MS);
@@ -1852,6 +1891,7 @@ public class Clavier
 				}
 			}
 		);
+		if (Store.prefs(this).getBoolean(Predictor.WHOLE, false)) whole(l);
 		if (drawn(l, most) || (guessing() && guessed(l)) || touched(l, most)) return;
 		if (mails) for (final String s : Mails.suggest(Store.prefs(this), Store.letters(this), w, mailField, most))
 			l.add(
@@ -2171,10 +2211,25 @@ public class Clavier
 	private final long[] pace = new long[24];
 	private int paced;
 
+	/** The last text a letter was erased from, and how many times: typed back twice, it is meant. */
+	private String erasedFrom = "";
+	private int erasures;
+	private static final int INSISTS = 2;
+
+	private void insist(String text) {
+		erasures = text.equals(erasedFrom) ? erasures + 1 : 1;
+		erasedFrom = text;
+	}
+
+	/** Whether the word that ends this text holds a letter the user erased and typed again, the same each time. */
+	private boolean insisted(String before, String w) {
+		return erasures >= INSISTS && erasedFrom.length() > before.length() - w.length() && before.startsWith(erasedFrom);
+	}
+
 	/** The end of the text that may be corrected, or an empty word. */
 	private String doubtful(String before) {
 		String w = words.word(before);
-		if (!knownWords || !prose || w.isEmpty() || refused.contains(w) || name(w)) return "";
+		if (!knownWords || !prose || w.isEmpty() || refused.contains(w) || name(w) || insisted(before, w)) return "";
 		if (Extras.spelled(pace, paced, w.length()) && Store.prefs(this).getBoolean(Extras.SLOW, false)) return "";
 		// Typed often, a word no language has is the user's own; one they have may still be wrong here, « j’ai manger ».
 		if (learned().owns(w) && !words.lists(w) && !words.lacksAccents(w)) return "";
@@ -2197,7 +2252,8 @@ public class Clavier
 
 	private String correcting() {
 		SharedPreferences p = Store.prefs(this);
-		return PerApp.get(p, app, PerApp.CORRECT, p.getString(CORRECT, CORRECTS[0]));
+		String how = PerApp.get(p, app, PerApp.CORRECT, p.getString(CORRECT, CORRECTS[0]));
+		return how.equals(CORRECTS[0]) && !words.fixes(before()) ? CORRECTS[1] : how;
 	}
 
 	/** What the end of the word will write instead of `w`, or null. */

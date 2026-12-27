@@ -489,8 +489,8 @@ of 2026-12-27; each line of faults starts by a test that fails.
 Faults others are blamed for, and we deserve too:
 
 - [ ] **High.** A site, a file or the start of an address keeps its letters: done on Android (`Token`). (iOS; check the computers; S)
-- [ ] **High.** The space after a picked word is only lent: done on Android (`Apart`); left: before « ? ! : ; » the language of the
-      sentence should decide, not that of the settings. (Android, iOS; S)
+- [ ] **High.** The space after a picked word is only lent, and before « ? ! : ; » the language of the sentence decides: done on
+      Android (`Apart`, `Predictor.apartIn`). (iOS; S)
 - [ ] **High.** No capital after « etc. » nor where it was refused, one after « « »: done on Android (`Capitals`). Left: the words
       offered follow Shift, and have no capital after « : », « ; », « … » and an abbreviation. (engine; Android, iOS; S)
 - [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and an apostrophe: done on Android. (iOS; S)
@@ -498,7 +498,8 @@ Faults others are blamed for, and we deserve too:
 - [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
 - [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
 - [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
-- [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
+- [ ] **Medium.** Correction by the languages the user writes, whatever the layout, and each on or off: done on Android (`wordsFix_`). (iOS; M)
+- [ ] **Low.** The spelling of the country (« colour », « Strasse », « Oui! » in Quebec): done on Android (`Region`). (iOS; S)
 
 New, by use:
 
@@ -512,16 +513,18 @@ New, by use:
       HeliBoard; Android, then the computers; M)
 - [ ] **Medium.** Search in the settings; simple and advanced; profiles (simple, complete, large keys, developer). (Android, iOS; M)
 - [ ] **Medium.** « Leave my text alone », a button in the bar: done on Android. (AnySoftKeyboard; iOS, then the computers; S)
-- [ ] **Low.** The same letter erased twice at the same place is trusted as typed. (all; M)
+- [ ] **Low.** The same letter erased twice at the same place is trusted as typed: done on Android. (iOS, computers; M)
 - [ ] **Medium.** b, n or v hit instead of Space, and the reverse, is a missed space. (all phones; engine; M)
-- [ ] **Medium.** TalkBack: a long press as an action of each key. (Android; M)
+- [ ] **Medium.** TalkBack: what a long press on a key offers is among its actions: done on Android. (iOS; M)
 - [ ] **Low.** Cursor: up and down from Space, faster when the finger is faster, a selection with Shift. (iOS, FUTO; Android; M)
 - [ ] **Low.** Pictures in the history of copies. (HeliBoard, FUTO; Android; M)
-- [ ] **Low.** Drawn words: a refused one comes last the second time; two joined into a compound; « c’est » in one move; a letter or a
+- [ ] **Low.** Drawn words: a refused one comes last the second time, and two that make one are offered as one (off): done on
+      Android. Left: « c’est » in one move; a letter or a
       word for Backspace. (iOS, Swype; Android; M)
 - [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)
-- [ ] **Low.** Coarse words never offered nor written instead of another; typed, a word like any other. (engine; all; S)
-- [ ] **Low.** Key of the password manager; order of the buttons of the bar; a color by language; sizes of an unfolded phone. (HeliBoard, Samsung, Chrooma; Android; M)
+- [ ] **Low.** Coarse words never offered nor written instead of another, unless asked for: done on Android. (iOS, computers; S)
+- [ ] **Low.** Key of the password manager; order of the buttons of the bar; sizes of an unfolded phone. The color of a language, that of
+      the application and the space before Backspace are done on Android, off. (HeliBoard, Samsung, Chrooma; Android; M)
 
 ## CI acceptance
 

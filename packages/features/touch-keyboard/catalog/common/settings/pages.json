@@ -496,6 +496,13 @@
 				"title": "Lettres",
 				"rows": [
 					{
+						"type": "switch",
+						"id": "languageCue",
+						"label": "Langue de la phrase sur Espace",
+						"help": "Son nom, dans une couleur propre à chaque langue, dès que les mots la disent",
+						"default": false
+					},
+					{
 						"type": "choice",
 						"id": "font",
 						"label": "Police",
@@ -798,6 +805,36 @@
 				]
 			},
 			{
+				"title": "Pays",
+				"help": "Pour les mots que le clavier écrit. Ce qui est tapé reste comme il est.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "wordsEnglish",
+						"label": "Anglais",
+						"help": "colour ou color, realise ou realize",
+						"choices": "choices.wordsEnglish",
+						"default": "phone"
+					},
+					{
+						"type": "choice",
+						"id": "wordsFrench",
+						"label": "Français",
+						"help": "Au Québec, pas d’espace avant ! ? ;",
+						"choices": "choices.wordsFrench",
+						"default": "phone"
+					},
+					{
+						"type": "choice",
+						"id": "wordsGerman",
+						"label": "Allemand",
+						"help": "Strasse ou Straße",
+						"choices": "choices.wordsGerman",
+						"default": "phone"
+					}
+				]
+			},
+			{
 				"title": "Mots et hotstrings",
 				"rows": [
 					{
@@ -828,6 +865,13 @@
 						"label": "Emojis du mot",
 						"help": "« chat » propose aussi 🐱",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "wordsWhole",
+						"label": "Proposer deux mots en un seul",
+						"help": "« Haus tür » propose Haustür, « porte monnaie » propose porte-monnaie",
+						"default": false
 					},
 					{
 						"type": "switch",
@@ -1243,6 +1287,17 @@
 					},
 					{
 						"type": "slider",
+						"id": "backGap",
+						"label": "Vide avant Effacer",
+						"help": "Une part de touche où un appui n’écrit rien et n’efface rien",
+						"unit": " %",
+						"default": 0,
+						"min": 0,
+						"max": 50,
+						"step": 5
+					},
+					{
+						"type": "slider",
 						"id": "below",
 						"label": "Marge sous le clavier",
 						"default": 4,
@@ -1441,6 +1496,13 @@
 					{
 						"type": "slot",
 						"slot": "accents"
+					},
+					{
+						"type": "switch",
+						"id": "appColor",
+						"label": "Couleur de l’application",
+						"help": "L’accent prend la couleur de l’icône de l’application où l’on écrit",
+						"default": false
 					},
 					{
 						"type": "choice",

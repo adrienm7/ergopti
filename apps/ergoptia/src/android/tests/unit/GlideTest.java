@@ -143,6 +143,24 @@ public class GlideTest extends Bench {
 		eq("temps");
 	}
 
+	/** Erased, then drawn again: the next guess comes first, and the refused one last. */
+	@Test
+	public void aRefusedWordIsNotDrawnAgain() throws Exception {
+		open();
+		v.shift = 0;
+		draw("maison");
+		eq("maison");
+		k.back();
+		eq("");
+		v.shift = 0;
+		draw("maison");
+		Assert.assertNotEquals("maison", k.f.e.toString());
+		k.f.e.clear();
+		v.shift = 0;
+		draw("maison");
+		eq("maison");
+	}
+
 	/** A word sent away is not written by drawing it either. */
 	@Test
 	public void aWordSentAwayIsNotDrawn() throws Exception {
