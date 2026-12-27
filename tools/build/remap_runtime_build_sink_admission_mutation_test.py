@@ -20,13 +20,20 @@ from remap_runtime_build_signing_mutation_support import BUILD, REPOSITORY
 
 COMPARATOR = BUILD.MACHO_RELATIVE
 PACKAGER = BUILD.PRODUCTION_RELATIVE
+FOLDER = Path(BUILD.ARTIFACT_RELATIVE).parent
+IDLE_SCRIPT = (FOLDER / "remap_runtime_idle_test.py").as_posix()
 CONTROLS = (
-    "tools/build/remap_runtime_idle_test.py",
-    "tools/build/fixtures/owned_runtime_idle_test.cpp",
-    "tools/build/remap_runtime_queue_test.py",
-    "tools/build/fixtures/owned_runtime_queue_test.cpp",
-    "tools/build/fixtures/owned_runtime_queue_ports.hpp",
-    "tools/build/fixtures/owned_runtime_dispatcher_test.cpp",
+    IDLE_SCRIPT,
+    (FOLDER / "remap_runtime_queue_test.py").as_posix(),
+    *(
+        (FOLDER / "fixtures" / name).as_posix()
+        for name in (
+            "owned_runtime_idle_test.cpp",
+            "owned_runtime_queue_test.cpp",
+            "owned_runtime_queue_ports.hpp",
+            "owned_runtime_dispatcher_test.cpp",
+        )
+    ),
 )
 PINNED = (BUILD.ARTIFACT_RELATIVE, COMPARATOR, PACKAGER, *CONTROLS)
 
@@ -43,7 +50,7 @@ class SinkCase(unittest.TestCase):
             leaf = self.repository / relative
             leaf.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPOSITORY / relative, leaf)
-        self.lua_build = self.repository / "build/macos/luasocket-build"
+        self.lua_build = self.repository.joinpath("build", "macos", "luasocket-build")
         self.deadline = time.monotonic() + 120
 
     def sink(self, lua_build=None):
@@ -86,7 +93,7 @@ class Admission(SinkCase):
     def test_another_lua_folder_than_the_bundle_one_is_refused_first(self):
         shutil.rmtree(self.repository)
         self.assertEqual(
-            self.refusal(lambda: self.sink(self.repository / "build/macos/other")),
+            self.refusal(lambda: self.sink(self.repository.joinpath("build", "macos", "other"))),
             ("unsafe_path", "Production Lua input must be the original bundle owner"),
         )
 
@@ -143,7 +150,7 @@ class IdleControls(SinkCase):
     def test_the_controls_run_once_against_the_pristine_tree(self):
         result, calls = self.run_controls(lambda: {"phase": "finished"})
         self.assertEqual(result, {"phase": "finished"})
-        script = str(self.repository / "tools/build/remap_runtime_idle_test.py")
+        script = str(self.repository / IDLE_SCRIPT)
         self.assertEqual(
             calls,
             [
@@ -172,7 +179,7 @@ class IdleControls(SinkCase):
                 self.setUp()
 
                 def phase(failing=failing):
-                    self.alter(self.repository / CONTROLS[1])
+                    self.alter(self.repository / CONTROLS[2])
                     if failing:
                         raise RuntimeError("child failed")
                     return {}

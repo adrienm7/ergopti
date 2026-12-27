@@ -42,7 +42,7 @@ class PackagingCase(SigningCase):
         self.image_changes = {}
         self.payload = None
         self.sink_class = lambda *arguments: BUILD._ProductionSink(
-            *arguments, self.repository / "build/macos/luasocket-build"
+            *arguments, self.repository.joinpath("build", "macos", "luasocket-build")
         )
 
     def factory(self):
@@ -127,7 +127,7 @@ class HandOver(PackagingCase):
             (
                 self.sink.source.root,
                 self.owner,
-                self.repository / "build/macos/luasocket-build",
+                self.repository.joinpath("build", "macos", "luasocket-build"),
                 self.record,
             ),
         )
