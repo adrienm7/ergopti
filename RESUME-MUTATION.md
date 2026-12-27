@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:11 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:17 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -48,7 +48,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
-- `entry-points`: push started again at 03:29 (`f756d2bac0`, 27 commits, about two hours), every red repaired one by one. `test_accented_shortcuts_emit_behaviour.ahk` was red once in the whole Windows suite and green alone twice: unstable under load, to watch on dev.
 - **« Purger » is complete on GitHub on both systems**: `metrics-macos-end` `b7b84cb351`, `metrics-windows-end` `324122e6c5`, hooks green, the trials for a real Mac and Windows listed in the pages of the lots. Based on `ff096b65e4`; the new dev is merged with the next tests. macOS measure: 10 files of 67 judged. Windows measure waits for `ahk-runner.cjs`.
 - `actions-workflows-windows` pushed `286dcdae86`: 93 to 100 % by file, five bugs fixed; sent back to finish its survivors and equivalents.
 - `swift` (`mutation/swift-end`, never to dev): tests of the second pass pushed, one more bug fixed (`ManagedOllamaConnection.line`, a read that cuts CR/LF); complete measure started at about 03:45, about five hours.
@@ -59,7 +58,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
-- `entry-points`: the push of 03:29 failed on one Linux test only, fixed; `18db6f9ffb` (28 commits) being pushed.
 - `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
 - `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
@@ -78,6 +76,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-hotstring-editor` on GitHub at `0e91f2b924`, every gate green; its equivalents are being read again, then the final measure. `web-packages`: `1005a38a64` being pushed (five equivalents, Android tools 99.09 %).
 - `gestures-linux` pushed `fca63a8d72`: 20 of 21 files measured, 89 to 100 %, 141 equivalents not yet checked again; `manager.lua` at 252 of 3,631. The tool does not see the coverage of a constant table under LuaJIT: false survivors in `combo_emitter`, killed by hand.
 - `shortcuts-lua`: `8b6e9ef613` on GitHub, six more commits in the hook since about 05:11; its container restarted three times.
+- `entry-points`: refused at 05:15 on one AHK test only, caused by its push worktree; every other gate was green; pushed again at 05:18 (about 50 minutes).
+- Trap: a `git worktree` has a `.git` file with an absolute Linux path that Wine cannot read (`test_entry_boot` red). Verify and push from a real clone.
 
 ## Branches
 
@@ -112,7 +112,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-dev-bench-tests` | 27/12 05:01 | 35 | `6d4861f1db` | chore(test): record what the tool behaviour tests read |
+| `mutation/tools-dev-bench-tests` | 27/12 05:03 | 36 | `5a4e3c3b61` | docs(repo): note the picker texts the drivers still send unread |
 | `mutation/tools-diagnostics-python-tests` | 27/12 04:48 | 42 | `00b4d239ef` | test(mutation): kill the owner module name rather than list it |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 04:18 | 42 | `49d975125c` | test(tools): record what the checks read with the split diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
