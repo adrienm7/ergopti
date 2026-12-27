@@ -10,7 +10,7 @@ import { phonePictures } from '#lib/server/phone-pictures.server.js';
 /** The pictures of the page, by the names Pictures.java gives them. */
 const SCENES = [
 	...['star', 'azerty', 'bepo', 'altgr', 'hands'],
-	...['side', 'accents', 'glued', 'themes', 'list', 'computer', 'thumbs'],
+	...['side', 'floating', 'accents', 'glued', 'themes', 'list', 'computer', 'thumbs'],
 	...['sum', 'physical', 'drawn', 'start']
 ];
 

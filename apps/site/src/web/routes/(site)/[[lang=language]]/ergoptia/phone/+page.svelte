@@ -16,12 +16,12 @@
 	const { t, list, link } = pageTranslator();
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
-	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo', 'sum', 'case'];
+	const HOTSTRINGS = ['ready', 'qu', 'own', 'space', 'undo', 'sum', 'case'];
 	const HANDS = ['center', 'joined', 'apart', 'one'];
 	const WORDS = ['accents', 'glued', 'next', 'end', 'slips', 'sound', 'names', 'underline', 'back'];
 	const ADJUST = [
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
-		...['touch', 'aims', 'drawn', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']
+		...['touch', 'aims', 'drawn', 'gestures', 'emojis', 'colors', 'flat', 'battery', 'bluetooth']
 	];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches', 'names'];
 	const LISTS = ['file', 'site', 'off'];
@@ -86,7 +86,7 @@
 >
 	<PhonePictures pictures={show('hands')} wide />
 	<Ideas path="phone.hands.items" ids={HANDS} pairs />
-	<PhonePictures pictures={show('side')} />
+	<PhonePictures pictures={show('side', 'floating')} />
 </Section>
 
 <Section
@@ -230,6 +230,7 @@
 		.guide p {
 			color: var(--muted);
 			margin-block-start: 0.5rem;
+			max-inline-size: 38rem;
 		}
 
 		.where strong {

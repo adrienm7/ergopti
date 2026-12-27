@@ -160,7 +160,7 @@ for (const id of ['barBelow', 'digitsBelow'])
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
 for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
 	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
-for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller'])
+for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller', 'starSpace'])
 	assert.equal(named(settings, id).default, true, `${id} is on at first`);
 assert.match(source('Names'), /getBoolean\(CONTACTS, false\)/, 'no contact is read at first');
 assert.deepEqual(
@@ -215,6 +215,21 @@ if (android('tests', 'unit', 'Bench.java').includes('getProperty("ergopti.words"
 		'the pictures have no words'
 	);
 
+// A new kind of file to download would need its words in the privacy part.
+assert.deepEqual(
+	classes.filter((file) => /new Downloads\(/.test(source(path.basename(file, '.java')))),
+	['EmojiStyle.java', 'Languages.java'],
+	'the app downloads the words of the languages and the emojis, nothing else'
+);
+const emojiStyles = shared(
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common',
+	'emoji',
+	'styles.json'
+);
+
 const folder = repoPaths.abs('site_img', 'phone');
 const scenes = Object.keys(texts.en.phone.pictures).sort();
 assert.deepEqual(
@@ -241,6 +256,10 @@ for (const [code, words] of Object.entries(texts)) {
 	if (code === 'fr')
 		for (const name of corrected)
 			assert.ok(phone.help.items.corrected.answer.includes(name.toLowerCase()), name);
+	assert.ok(
+		phone.adjust.items.emojis.text.includes(words.site.numbers[emojiStyles.sets.length]),
+		`${code}: the app has ${emojiStyles.sets.length} styles of emojis`
+	);
 	const said = words.site.numbers[shapes];
 	assert.ok(
 		phone.adjust.items.shapes.title.toLowerCase().startsWith(said),
