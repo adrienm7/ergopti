@@ -15,6 +15,10 @@ keys are. On Android the search is `Glide.java`, the words are `Drawn.java`.
    costs, and a frequent word costs less.
 4. Among the ten best, the words the engine expects after the text before gain.
 
+The words the user types often and the names, once they are turned on, are two small
+trees of their own, made again when their list changes and never written to a file. A
+name that is also a word comes after it: « rose », then « Rose ».
+
 A letter with an accent may be drawn on its own key or on that of the plain letter,
 a doubled letter is one place, and an apostrophe is not drawn.
 
@@ -38,7 +42,8 @@ Set 5 is not filtered: some of its swipes are not the word asked for. The text b
 adds about one point (85.7 to 86.7 % on « dev »).
 
 `GlideTest.java` replays 300 of these traces, none used to choose a figure, with French
-and English at once: 83.7 % first, 92.8 % among three. This floor only rises.
+and English at once: 83.7 % first, 92.8 % among three. This floor only rises. With 330
+common names beside the words the two figures were the same.
 
 ## What it costs
 
@@ -48,4 +53,4 @@ search took 9 ms on average on a shared computer. **Not measured on a phone.**
 ## What is not known yet
 
 - No public trace was drawn on Ergopti or BÉPO, nor on a keyboard cut in two.
-- The words of the user and the names are not drawn yet.
+- Names of which many are also words, or an address book of thousands.

@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,11 +29,50 @@ final class Drawn {
 	private static final float EXPECTS = .12f;
 	private static final int AT_ALL = 5;
 	/** The score of a word no text of the frequencies holds. */
-	private static final byte RARE = 5;
+	private static final byte RARE = 5,
+		/** Those of a word the user types often, and of a name. */
+		OFTEN = 45,
+		NAME = 25;
 
 	private final Context c;
 	private final Glide glide = new Glide();
 	private FutureTask<Glide.Tree[]> trees;
+
+	/** Words that come from the user: a tree of small letters, and how each is written. */
+	private static final class Own {
+
+		/** The list they were made from, to know when another one came. */
+		final Object from;
+		final Glide.Tree tree;
+		final Map<String, String> written = new HashMap<String, String>();
+
+		Own(Object from, Iterable<String> words, byte score) {
+			this.from = from;
+			for (String w : words) {
+				String l = Hotstrings.lower(w);
+				// The first one is the most used.
+				if (!written.containsKey(l)) written.put(l, w);
+			}
+			String[] all = written.keySet().toArray(new String[0]);
+			Arrays.sort(all);
+			byte[] scores = new byte[all.length];
+			Arrays.fill(scores, score);
+			tree = new Glide.Tree(all, scores);
+		}
+	}
+
+	private Own typed, named;
+
+	/** What the user types often and the names it may offer; made again only when they changed. */
+	void own(List<String> often, Names names) {
+		if (typed == null || !typed.from.equals(often)) typed = new Own(often, often, OFTEN);
+		if (named == null || named.from != names) named = new Own(names, names.each(), NAME);
+	}
+
+	/** Keeps none of them in memory. */
+	void disown() {
+		typed = named = null;
+	}
 
 	Drawn(Context c) {
 		this.c = c;
@@ -46,6 +86,7 @@ final class Drawn {
 	void refresh(boolean changed) {
 		if (!on(Store.prefs(c))) {
 			trees = null;
+			disown();
 			return;
 		}
 		if (trees != null && !changed) return;
@@ -69,7 +110,13 @@ final class Drawn {
 		List<String> r = new ArrayList<String>();
 		if (trees == null) return r;
 		final Map<String, Float> costs = new HashMap<String, Float>();
-		for (Glide.Found f : glide.find(x, y, n, keys, MOST, Store.waited(trees))) {
+		Glide.Tree[] of = Store.waited(trees);
+		if (typed != null) {
+			of = Arrays.copyOf(of, of.length + 2);
+			of[of.length - 2] = typed.tree;
+			of[of.length - 1] = named.tree;
+		}
+		for (Glide.Found f : glide.find(x, y, n, keys, MOST, of)) {
 			r.add(f.word);
 			costs.put(f.word, f.cost);
 		}
@@ -88,6 +135,18 @@ final class Drawn {
 				}
 			}
 		);
+		return typed == null ? r : written(r, words);
+	}
+
+	/** With their capitals: a name is written as one, after the word it also is, if any: « pierre », then « Pierre ». */
+	private List<String> written(List<String> found, Predictor words) {
+		List<String> r = new ArrayList<String>();
+		for (String w : found) {
+			String t = typed.written.get(w),
+				n = named.written.get(w);
+			if (words.knows(w) || (t == null && n == null)) r.add(w);
+			for (String own : new String[] { t, n }) if (own != null && !r.contains(own)) r.add(own);
+		}
 		return r;
 	}
 

@@ -331,6 +331,11 @@ final class Learned {
 		return r;
 	}
 
+	/** The same for what is drawn over the keys: none once the user turned the learning off. */
+	List<String> often() {
+		return prefs().getBoolean(ON, true) ? known() : new ArrayList<String>();
+	}
+
 	/** Whether a word may be offered: the user has not sent it away. */
 	synchronized boolean offers(String word) {
 		return banned.isEmpty() || !banned.contains(Hotstrings.lower(word));

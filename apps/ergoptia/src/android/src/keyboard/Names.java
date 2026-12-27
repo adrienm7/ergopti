@@ -77,6 +77,24 @@ final class Names {
 		as.put(w, n == null ? 1 : n + 1);
 	}
 
+	/** Every name, those that most contacts bear first among the same letters. */
+	List<String> each() {
+		List<String> r = new ArrayList<String>();
+		for (final Map<String, Integer> as : all.values()) {
+			List<String> same = new ArrayList<String>(as.keySet());
+			Collections.sort(
+				same,
+				new Comparator<String>() {
+					public int compare(String a, String b) {
+						return as.get(b).compareTo(as.get(a));
+					}
+				}
+			);
+			r.addAll(same);
+		}
+		return r;
+	}
+
 	/** Whether this is a name, whatever its case and its accents. */
 	boolean has(String word) {
 		return !all.isEmpty() && all.containsKey(Words.fold(word));

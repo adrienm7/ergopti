@@ -152,6 +152,60 @@ public class GlideTest extends Bench {
 		Assert.assertFalse(k.f.e.toString(), k.f.e.toString().equalsIgnoreCase("maison"));
 	}
 
+	private void names(String... all) throws Exception {
+		Names n = new Names();
+		for (String s : all) n.add(s);
+		((Names.Reader) f(k, "named")).ended(null, n);
+	}
+
+	/** The words of the user that no dictionary holds are drawn as well, until the learning is turned off. */
+	@Test
+	public void aWordTypedOftenIsDrawn() throws Exception {
+		open();
+		v.shift = 0;
+		draw("zorblax");
+		Assert.assertNotEquals("zorblax", k.f.e.toString());
+		k.f.e.clear();
+		for (int i = 0; i < 2; i++) k.learned().typed("zorblax");
+		v.shift = 0;
+		draw("zorblax");
+		eq("zorblax");
+		Store.prefs(k).edit().putBoolean(Learned.ON, false).commit();
+		k.f.e.clear();
+		v.shift = 0;
+		draw("zorblax");
+		Assert.assertNotEquals("zorblax", k.f.e.toString());
+	}
+
+	/** A name comes with its capital, and leaves with the choice that brought it. */
+	@Test
+	public void aNameIsDrawnAsItIsWritten() throws Exception {
+		open();
+		v.shift = 0;
+		names("Jean-Luc Kowalczyk", "Rose");
+		draw("kowalczyk");
+		eq("Kowalczyk");
+		k.f.e.clear();
+		v.shift = 0;
+		draw("jeanluc");
+		eq("Jean-Luc");
+		// A name that is a word too: the word first, then the name.
+		k.f.e.clear();
+		v.shift = 0;
+		draw("rose");
+		eq("rose");
+		Assert.assertEquals("Rose", v.tips.get(0).label);
+		Assert.assertNotNull(f(f(k, "drawing"), Drawn.class, "named"));
+		Store.prefs(k).edit().putBoolean(Names.CONTACTS, true).commit();
+		Assert.assertNull("not kept", f(f(k, "drawing"), Drawn.class, "named"));
+	}
+
+	private static Object f(Object o, Class<?> of, String name) throws Exception {
+		java.lang.reflect.Field f = of.getDeclaredField(name);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
 	/** A slow finger leaves hundreds of points, and Android gives several of them at once. */
 	@Test
 	public void everyPointOfALongTraceCounts() throws Exception {

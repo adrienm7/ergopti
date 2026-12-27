@@ -140,7 +140,10 @@ public class Clavier
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
 			if (key == null || key.equals("clipDays")) clips.save();
-			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) named.refresh(true);
+			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
+				named.refresh(true);
+				drawing.disown();
+			}
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				reread();
@@ -1293,6 +1296,7 @@ public class Clavier
 		boolean apart = !chosen && joins(b);
 		if (apart && studies()) learn(b);
 		List<String> all = new ArrayList<String>();
+		drawing.own(learned().often(), named.names());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
 		if (all.isEmpty()) {

@@ -465,7 +465,7 @@ its removal, and every correction below except accents between two real words, t
 ### 6. Gestures and editing
 
 - [ ] **Medium.** Swipe typing, what is left ([measures](packages/features/touch-keyboard/docs/swipe-typing.md)): try it on a
-      phone and time it there, draw the learned words and the names, then iOS. (CleverKeys, FUTO; Android, iOS; M)
+      phone and time it there, then iOS. (CleverKeys, FUTO; Android, iOS; M)
 - [ ] **Low.** Shift changes the case of the word at the cursor: done on Android. (SwiftKey, LeanType; the others; S)
 - [ ] **Low.** The result of a sum when « = » is typed: done on Android. (LeanType; the others; S)
 
