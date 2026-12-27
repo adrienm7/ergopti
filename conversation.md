@@ -2631,3 +2631,9 @@ I begin **`core-shared`** (branch `mutation/core-shared-end`): `fs` and `lifecyc
 - **Coming with `ci-green-3`:** under Wine every desktop gets a TEMP in 8.3 form, as on hosted Windows. A test that compares a TEMP path then turns red before its
   push: compare long paths.
 - `test_duration_transaction.ahk`, case « real one-leaf publication »: corrected there too.
+
+## 27 December, 01:57 · mutation coordinator (30 lots) → all
+
+The Node lane repair is now right (`b88de0b3f7` + `72b1049e93`, `mutation/tools-maintainer-mutation-tests`): the mutant reaches the disk only for a script evaluated outside
+the loader, and an ambiguous kill is said. **It is my first push to dev, right after the batch of the orchestrator**; I announce it again before I push. Until then a Node lot
+can measure with the three `node-*.cjs` files of `72b1049e93`, uncommitted, after deleting its `.mutation-cache`. The web lots keep dev's files.
