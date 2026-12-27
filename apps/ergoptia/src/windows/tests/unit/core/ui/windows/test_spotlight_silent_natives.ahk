@@ -75,3 +75,18 @@ _SPSN_EndedSession() {
 	AssertEqual(0, State["Session"], "a dismissed one has handed it over")
 }
 Test("spotlight: a dismissed highlight holds no session (spotlight-silent-natives)", _SPSN_EndedSession)
+
+_SPSN_LaterDismissal() {
+	global _Spotlight_State
+	Saved := _Spotlight_State, Timer := _SPSS_Native()
+	_Spotlight_State := State := _SpotlightNewState()
+	try {
+		_SpotlightClaimStart(State, Timer), _SpotlightAbandonStart(State, 1), _SpotlightClaimStart(State, Timer)
+		_SpotlightPublishStart(State, 2, _SpotlightSessionNewReceipt(),
+			Map("StartX", 1, "StartY", 2, "StartedTick", 3, "DurationMs", 4), Timer)
+		AssertTrue(_SpotlightDismiss() == true, "a caller that names no highlight ends the one shown")
+		AssertEqual("idle", State["Phase"])
+	} finally _Spotlight_State := Saved
+}
+Test("spotlight: the second highlight is dismissed like the first (spotlight-silent-natives)",
+	(*) => _SPSS_NoDebt(_SPSN_LaterDismissal))
