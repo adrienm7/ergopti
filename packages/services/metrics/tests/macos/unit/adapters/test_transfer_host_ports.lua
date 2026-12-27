@@ -49,7 +49,8 @@ local function with_host(body)
 			world.bytes = count
 			return world.random
 		end }
-		package.loaded["core.fs.engine.dir"] = { entries = function() return { "a" } end }
+		package.loaded["core.fs.engine.dir"] = { entries = function() return { "a" } end,
+			try_entries = function() return { "a" }, world.listed end }
 		package.loaded["metrics.engine.transfer.transfer_service"] = { owner = function(build)
 			world.build = build
 			return {
@@ -155,10 +156,11 @@ helpers.describe("transfer host programs", function()
 			end)
 			hs.fs.attributes = previous
 			if not ok then error(err, 0) end
-			world.status = "absent"
-			helpers.assert_eq(ports.list("/x"), {})
-			world.status = "present"
-			helpers.assert_eq(ports.list("/x"), { "a" })
+			for _, case in ipairs({ { "absent", nil, {}, true }, { "error", nil, {}, false },
+				{ "present", true, { "a" }, true }, { "present", false, { "a" }, false } }) do
+				world.status, world.listed = case[1], case[2]
+				helpers.assert_eq({ ports.list("/x") }, { case[3], case[4] }, "a refused folder is no empty one")
+			end
 		end)
 	end)
 end)

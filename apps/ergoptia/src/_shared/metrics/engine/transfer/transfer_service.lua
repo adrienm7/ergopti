@@ -25,7 +25,8 @@ local HOST_PORTS = {
 ---     warn = function(title, body): tells without waiting for the user, as nobody asked for it now,
 ---   wanted, reload, read_mark, write_mark, now_ms = the ports of vault_keeper.lua,
 ---   config_dir = function() -> string,
----   list = function(folder) -> table: the names in a folder, empty when it does not exist,
+---   list = function(folder) -> table, listed: the names in a folder, none when it does not exist, and
+---   listed false when it exists but the disk refused to list it,
 ---   size = function(path) -> number|nil: a regular file's bytes,
 ---   read_state, write_state, clock = the ports of backup_job.lua,
 ---   is_sealed = function() -> boolean: every stored row is, is_sealing = function() -> boolean: the next one is, date = function() -> "YYYY-MM-DD" }
@@ -44,28 +45,31 @@ function M.new(host)
 	assert(type(dialogs.warn) == "function", "the transfer service needs the dialog warn")
 	local function metrics_dir() return (host.metrics_dir():gsub("/+$", "")) end
 
-	--- Every device folder that holds a ledger, this device's included.
+	--- Every device folder that holds a ledger, this device's included, and
+	--- whether the disk let all of them be listed.
 	local function devices()
 		local found = {}
-		for _, id in ipairs(host.list(metrics_dir() .. "/by_device")) do
+		local ids, listed = host.list(metrics_dir() .. "/by_device")
+		for _, id in ipairs(ids) do
 			local folder = metrics_dir() .. "/by_device/" .. id
 			local bytes = host.size(folder .. "/data.sql")
 			if bytes and host.size(folder .. "/device.json") then
 				found[#found + 1] = { id = id, folder = folder, bytes = bytes }
 			end
 		end
-		return found
+		return found, listed
 	end
 
-	--- The user's own hotstring files.
+	--- The user's own hotstring files, and whether the disk let them be listed.
 	local function hotstrings()
 		local folder, found = (host.config_dir():gsub("/+$", "")) .. "/hotstrings", {}
-		for _, name in ipairs(host.list(folder)) do
+		local names, listed = host.list(folder)
+		for _, name in ipairs(names) do
 			if name:sub(-5) == ".toml" and name:sub(1, 1) ~= "." and not name:find("%c") and host.size(folder .. "/" .. name) then
 				found[#found + 1] = { name = name, path = folder .. "/" .. name }
 			end
 		end
-		return found
+		return found, listed
 	end
 
 	local backup = Backup.new({

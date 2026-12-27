@@ -78,13 +78,14 @@ local function replace_system(machine)
 		metrics_dir = function() return machine.root .. "/config/metrics" end,
 		get_config_dir = function() return machine.root .. "/config/" end,
 	}
-	package.loaded["core.fs.engine.dir"] = { entries = function(folder)
+	local function entries(folder)
 		local names = {}
 		local pipe = io.popen("ls -a " .. quote(folder))
 		for name in pipe:lines() do names[#names + 1] = name end
 		pipe:close()
-		return names
-	end }
+		return names, true
+	end
+	package.loaded["core.fs.engine.dir"] = { entries = entries, try_entries = entries }
 	package.loaded["core.fs.adapters.json_codec"] = require("core.text.engine.json")
 end
 

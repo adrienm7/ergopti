@@ -147,9 +147,9 @@ local function build(changed)
 		dialogs = dialogs(changed),
 		config_dir = Paths.config,
 		list = function(folder)
-			local names = {}
-			for _, entry in ipairs(ledger_ports.list(folder) or {}) do names[#names + 1] = entry.name end
-			return names
+			local names, entries = {}, ledger_ports.list(folder)
+			for _, entry in ipairs(entries or {}) do names[#names + 1] = entry.name end
+			return names, entries ~= nil
 		end,
 		size = ledger_ports.size,
 		read_state = function() return FileHead.read(Paths.state(STATE_FILE)) end,

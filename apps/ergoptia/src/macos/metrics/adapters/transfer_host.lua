@@ -160,8 +160,10 @@ local function build(changed)
 		dialogs = dialogs(changed),
 		config_dir = Paths.get_config_dir,
 		list = function(folder)
-			if FileSystem.directory_status(folder) ~= "present" then return {} end
-			return Dir.entries(folder)
+			local status = FileSystem.directory_status(folder)
+			if status ~= "present" then return {}, status == "absent" end
+			local names, listed = Dir.try_entries(folder)
+			return names, listed
 		end,
 		size = size,
 		read_state = function() return FileHead.read(state_path()) end,

@@ -123,18 +123,21 @@ local function add_ledger(args, device)
 end
 
 --- The arguments of COPY_SCRIPT.
+--- @return table args, boolean whole False when the disk refused to list a folder.
 local function copy_arguments(ports, folder)
 	-- The key first: a ledger copied without it could be opened by nobody
 	local args = { destination(folder), "0", ports.vault_path(), "metrics/vault.key", "-" }
-	for _, device in ipairs(ports.devices()) do
+	local devices, devices_listed = ports.devices()
+	for _, device in ipairs(devices) do
 		if File.is_device_folder(device.id) then add_ledger(args, device) end
 	end
-	for _, file in ipairs(ports.hotstrings()) do
+	local hotstrings, hotstrings_listed = ports.hotstrings()
+	for _, file in ipairs(hotstrings) do
 		args[#args + 1] = file.path
 		args[#args + 1] = "hotstrings/" .. file.name
 		args[#args + 1] = "-"
 	end
-	return args
+	return args, devices_listed ~= false and hotstrings_listed ~= false
 end
 
 --- Why nothing may be copied now, or nil.
@@ -178,7 +181,10 @@ local function copy_now(ports, job, on_done)
 	end
 	local refused = refusal(ports, job, folder)
 	if refused then return finish({}, refused) end
-	run_copy(ports, job, copy_arguments(ports, folder), function(copied, reason)
+	local args, whole = copy_arguments(ports, folder)
+	run_copy(ports, job, args, function(copied, reason)
+		-- What could not be listed is missing from the copy, which is then still due
+		if not reason and not whole then reason = COPY_FAILED .. File.UNREADABLE_FOLDER end
 		-- A folder chosen meanwhile has not received this copy
 		if not reason and remembered(ports, job).folder == folder
 			and not remember(ports, job, { copied_at = ports.clock() }) then reason = COPY_FAILED .. "state" end
@@ -240,8 +246,8 @@ end
 ---   read_state = function() -> string|nil, write_state = function(text) -> boolean: a small file of this computer,
 ---   json = { decode, encode }, clock = function() -> number: the time in seconds,
 ---   vault_state = function() -> string, is_sealed = function() -> boolean: no stored row is left in clear,
----   vault_path = function() -> string, devices = function() -> { id, folder, bytes } as transfer_job.lua's,
----   hotstrings = function() -> { { name, path } }: the *.toml files of <config>/hotstrings,
+---   vault_path = function() -> string, devices = as transfer_job.lua's,
+---   hotstrings = function() -> { { name, path } }, listed: the *.toml files of <config>/hotstrings, listed as devices,
 ---   tell_stale = function(): tells the user the copy still holds the history a purge erased,
 ---   tool, run, log = as transfer_job.lua's }
 --- @return table job { folder, set_folder, now, daily, purged, owes_refresh, retry_refresh }

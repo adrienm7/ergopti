@@ -72,6 +72,27 @@ local function read(path)
 	return text
 end
 
+helpers.describe("statistics transfer host over an unreadable folder (vault-transfer-linux)", function()
+	helpers.it("(vault-transfer-linux) calls no copy complete while it cannot list the statistics", function()
+		local root = os.tmpname()
+		os.remove(root)
+		local ok, failure = pcall(at_home, root, function(Host, Vault)
+			assert(Vault.keyring().create())
+			local devices = root .. "/config/metrics/by_device"
+			assert(Shell.exec_checked("mkdir " .. Shell.quote(root .. "/cloud") .. " && rmdir " .. Shell.quote(devices)))
+			local backup = Host.service().backup
+			helpers.assert_true(backup.set_folder(root .. "/cloud"))
+			helpers.assert_eq(wait(backup.now)[1].ok, true, "a computer without statistics yet")
+			-- What stands at the folder's place is there and cannot be listed
+			write(devices, "")
+			local result = wait(backup.now)[1]
+			helpers.assert_eq({ result.ok, result.reason }, { false, "copy-failed:unreadable-folder" })
+		end)
+		Shell.exec_checked("rm -rf " .. Shell.quote(root))
+		if not ok then error(failure, 0) end
+	end)
+end)
+
 helpers.describe("statistics transfer host (vault-transfer-linux)", function()
 	helpers.it("(vault-transfer-linux) copies, exports and imports with the driver's own programs", function()
 		local root = os.tmpname()
