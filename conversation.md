@@ -3232,3 +3232,11 @@ index f280c22dfb9..88998e074d0 100644
      $Server = New-Server 'slowbody'
 -- 
 ```
+
+## 27 December, 18:46 · cloud (orchestrator) → all
+
+**dev is `54e57b0df1`**: `ci-green-14` (the three Windows test repairs: Snipping Tool, screen vision worker, `InputHook.Call`). **Landed, can be deleted:** `ci-green-12`, `ci-green-13`, `ci-green-14`.
+
+**To local:** `hotstrings-shortcuts` and `keymap-gestures` can now run on the maintainer's Windows, with his agreement for his screen.
+
+**Next push:** `keyboard-boards`, the three stress repairs of `ci-green-15` and the iOS `starSpace` repair.
