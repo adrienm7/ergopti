@@ -81,14 +81,18 @@ local function open_tool(world, opts)
 	}, "\n"))
 end
 
---- The launcher the script finds at both of its paths. A move rule refuses one
---- rename, or performs it and then takes the app path back.
+--- The launcher the script finds at both of its paths. It records each rename it
+--- is asked for. A move rule refuses one rename (taking the app path back first
+--- when `occupy` is set), or performs it and then takes the app path back.
 local function launcher(world, opts)
 	local real = Ports.command()
 	local lines = {}
 	if opts.receipt then lines[#lines + 1] = 'if [ "$2" = probe ]; then echo ' .. quote(opts.receipt) .. "; exit 0; fi" end
+	lines[#lines + 1] = 'if [ "$2" = move ]; then echo "$3 -> $4" >>' .. quote(world.dir .. "/moves") .. "; fi"
 	for _, rule in ipairs(opts.moves or {}) do
-		local action = rule.refuse and "exit 45" or (real .. ' "$@" || exit 1; mkdir ' .. quote(world.app) .. "; exit 0")
+		local taken = "mkdir " .. quote(world.app)
+		local action = rule.refuse and ((rule.occupy and (taken .. "; ") or "") .. "exit 45")
+			or (real .. ' "$@" || exit 1; ' .. taken .. "; exit 0")
 		lines[#lines + 1] = 'if [ "$2" = move ] && [ "$3" = ' .. quote(rule.from(world)) .. ' ]; then case "$4" in '
 			.. rule.to(world) .. ") " .. action .. " ;; esac; fi"
 	end
@@ -132,10 +136,18 @@ function M.swap(opts, check)
 		local _, leftovers = M.sh("ls " .. quote(world.tmp))
 		check({ status = status, output = output, app = M.read(world.app .. "/marker"),
 			previous = M.read(world.previous .. "/marker"), opened = M.read(world.opened) or "",
-			leftovers = leftovers, receipt = M.read(world.dir .. "/receipt") }, world)
+			leftovers = leftovers, receipt = M.read(world.dir .. "/receipt"),
+			moves = M.read(world.dir .. "/moves") or "" }, world)
 	end, debug.traceback)
 	M.sh("rm -rf " .. quote(world.dir))
 	if not ok then error(err, 0) end
+end
+
+--- The record of the renames named by these source and destination pairs.
+function M.renames(...)
+	local lines = {}
+	for index, pair in ipairs({ ... }) do lines[index] = pair[1] .. " -> " .. pair[2] .. "\n" end
+	return table.concat(lines)
 end
 
 --- Asserts that the script printed a line starting with this text.

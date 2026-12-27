@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.unit.updater.engine.release_swap_world")
 
-local swap, printed = World.swap, World.printed
+local swap, printed, renames = World.swap, World.printed, World.renames
 
 local function app(world) return world.app end
 local function staged(world) return world.staged end
@@ -20,8 +20,8 @@ local function to_app(world) return "'" .. world.app .. "'" end
 local function to_failed(world) return "'" .. world.app .. ".failed-'*" end
 
 --- A rename of the script, named by its source and destination.
-local function move(from, to, refuse)
-	return { from = from, to = to, refuse = refuse }
+local function move(from, to, refuse, occupy)
+	return { from = from, to = to, refuse = refuse, occupy = occupy }
 end
 
 local function occupied(world)
@@ -80,6 +80,15 @@ helpers.describe("release swap: a path taken back or a refused rename", function
 			printed(result, occupied(world))
 			helpers.assert_eq(result.previous, "installed")
 			helpers.assert_eq(result.opened, "")
+			helpers.assert_eq(result.moves, renames({ world.app, world.previous }), "nothing is renamed after it")
+		end)
+	end)
+
+	helpers.it("renames nothing more once a refused publication leaves the path taken", function()
+		swap({ moves = { move(staged, to_app, true, true) } }, function(result, world)
+			helpers.assert_eq(result.status, 8, result.output)
+			printed(result, occupied(world))
+			helpers.assert_eq(result.moves, renames({ world.app, world.previous }, { world.staged, world.app }))
 		end)
 	end)
 
@@ -103,6 +112,7 @@ helpers.describe("release swap: a path taken back or a refused rename", function
 					.. world.previous .. ".", 1, true) ~= nil, result.output)
 				helpers.assert_eq(result.app, "chosen")
 				helpers.assert_eq(result.previous, "installed")
+				helpers.assert_eq(result.moves, renames({ world.app, world.previous }, { world.staged, world.app }))
 			end)
 	end)
 
