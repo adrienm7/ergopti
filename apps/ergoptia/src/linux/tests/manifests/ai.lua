@@ -233,6 +233,8 @@ return {
 	"tests.unit.ai.ui.test_local_server_rows_probes_outcomes",
 	"tests.unit.ai.ui.test_model_browser_page_actions_outcomes",
 	"tests.unit.ai.ui.test_model_browser_payload_outcomes",
+	"tests.unit.ai.ui.test_model_browser_probe_outcomes",
+	"tests.unit.ai.ui.test_model_browser_rows_outcomes",
 	"tests.unit.ai.ui.test_model_browser_supersession_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_log_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_opening_outcomes",
