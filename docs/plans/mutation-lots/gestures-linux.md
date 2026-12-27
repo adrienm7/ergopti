@@ -4,18 +4,29 @@ Touchpad and mouse gestures. Branch `mutation/gestures-linux`. Tests: linux. Rul
 
 ## Progress (branch `mutation/gestures-linux-tests`)
 
-Updated on 2026-12-27 at 01:25 Paris. **No file has an official score yet**: the first full run has
-started (7,994 mutants). All tests are written and committed; what remains is that run, the tests for
-what it leaves alive, and the equivalents.
+Updated on 2026-12-27 at 02:22 Paris. All tests are written, committed and pushed. The first full
+measurement runs file by file, smallest first. Measured before any equivalent is recorded:
 
-| Part                                      | Mutants left alive by a private runner                                                        |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| windows, pointer, workspaces              | 15 of 890, all judged equivalent                                                              |
-| emitting                                  | 22 of 1,084, all judged equivalent                                                            |
-| menu, conflicts, scope, binding source    | 21 of 660, all judged equivalent                                                              |
-| touchpad input                            | 84 of 1,729, all judged equivalent                                                            |
-| `manager.lua`, bindings and configuration | 192 of 1,966, mostly the master switch transaction, scope state and the parameter transaction |
-| `manager.lua`, reading and running        | partial: up to 290 of 1,300, before the last tests                                            |
+| File                                   |    Score | Alive |
+| -------------------------------------- | -------: | ----: |
+| `linux/engine/absolute_motion.lua`     |  88.89 % |     3 |
+| `linux/engine/program_owner.lua`       |  93.10 % |     2 |
+| `linux/adapters/pointer_actions.lua`   | 100.00 % |     0 |
+| `linux/engine/terminal_chords.lua`     | 100.00 % |     0 |
+| `linux/engine/neutral_modifiers.lua`   | 100.00 % |     0 |
+| `linux/engine/binding_source.lua`      | 100.00 % |     0 |
+| `linux/engine/slot_report.lua`         | 100.00 % |     0 |
+| `linux/engine/scope.lua`               |  97.66 % |     3 |
+| `linux/engine/incremental_tracker.lua` |  94.44 % |     9 |
+| `linux/engine/pointer_spotlight.lua`   |  99.07 % |     1 |
+| `linux/adapters/pointer_warp.lua`      |  98.21 % |     2 |
+| `linux/adapters/window_placement.lua`  |  96.08 % |     8 |
+| `linux/gestures/ui/conflicts.lua`      |  95.51 % |     8 |
+| `linux/gestures/ui/menu/gestures.lua`  |  96.67 % |    10 |
+
+`absolute_motion.lua` got one more test after its measure. The files not listed are still to
+measure; `manager.lua` is last. The survivors of the measured files are on the lines the writers
+judged equivalent (to be read once more, then recorded in the configuration with their reasons).
 
 Bugs found and fixed, each with a test:
 
