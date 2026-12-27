@@ -153,6 +153,9 @@ public abstract class Bench {
 	public void noRelease() throws Exception {
 		brought();
 		for (String name : new String[] { "running", "waiting" }) ((java.util.Map<?, ?>) kept(name)).clear();
+		java.lang.reflect.Field tries = Languages.class.getDeclaredField("tries");
+		tries.setAccessible(true);
+		tries.setInt(null, 0);
 		Web.net = usual;
 		Languages.list = null;
 	}
