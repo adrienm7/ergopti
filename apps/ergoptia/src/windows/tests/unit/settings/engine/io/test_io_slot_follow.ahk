@@ -132,6 +132,40 @@ _TIOK_BrokerKeepsOtherHotkeys(Scope) {
 _TIOK_Case("a broker restart touches only the Win slots' hotkeys",
 	Map("primary_shift_v", "none", "meta_capslock", "none"), _TIOK_BrokerKeepsOtherHotkeys)
 
+; However config.toml spells [shortcuts.keyboard], the broker is told the same slots.
+_TIOK_BrokerReadsEverySpelling(Scope) {
+	global ConfigurationFile
+	Saved := ConfigurationFile
+	Path := A_Temp . "\io_slot_spelling_" . A_TickCount . ".toml"
+	try {
+		StarSlotState()["initialized"] := true
+		ConfigurationFile := Path
+		for Text in ['[shortcuts.keyboard]`nmeta_a = "tab_next"`n', '[shortcuts]`nkeyboard.meta_a = "tab_next"`n',
+			'shortcuts.keyboard.meta_a = "tab_next"`n', '[shortcuts]`nkeyboard = { meta_a = "tab_next" }`n'] {
+			FileOpen(Path, "w", "UTF-8-RAW").Write(Text)
+			Told := 0
+			AssertTrue(KeyboardShortcutsFollowBroker((Record, Present) => (Told := Present, true)))
+			AssertEqual("tab_next", Told.Get("meta_a", ""), Text)
+			AssertEqual(1, Told.Count, Text)
+		}
+		FileOpen(Path, "w", "UTF-8-RAW").Write("[gestures]`n")
+		AssertTrue(KeyboardShortcutsFollowBroker((Record, Present) => (Told := Present, true)))
+		AssertEqual(0, Told.Count, "a file without the table stores no slot")
+		FileOpen(Path, "w", "UTF-8-RAW").Write("[shortcuts]`nkeyboard..meta_a = 1`n")
+		Told := 0
+		AssertFalse(KeyboardShortcutsFollowBroker((Record, Present) => (Told := Present, true)))
+		AssertEqual(0, Told, "a file that cannot be decoded changes nothing")
+		FileDelete(Path)
+		AssertTrue(KeyboardShortcutsFollowBroker((Record, Present) => (Told := Present, true)))
+		AssertEqual(0, Told.Count, "nor does a missing file store a slot")
+	} finally {
+		ConfigurationFile := Saved
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+}
+_TIOK_Case("the broker reads every spelling of the stored slots", Map(), _TIOK_BrokerReadsEverySpelling)
+
 _TIOK_PhysicalOwnerFollows(Scope) {
 	Seen := []
 	Slot := PhysicalSlots.PREFIX . "io_probe"

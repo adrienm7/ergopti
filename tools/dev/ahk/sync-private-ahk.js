@@ -2,13 +2,15 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 
+import { refusal, stripPersonalSection } from './personal-section.js';
+
 const { app } = createRequire(import.meta.url)('../../lib/product/identifiers.cjs');
 
 // Sync the private AHK file to the public repo location.
 // Reads the path from "apps/ergoptia/src/windows/.local_ahk_path" (gitignored).
 // If the file does not exist, this script is a no-op.
-// The subsequent remove_ahk_personal_configuration.js step strips the personal
-// section (2/ PERSONAL SHORTCUTS) before the file is committed.
+// The personal section (2/ PERSONAL SHORTCUTS) is stripped before anything is
+// written, and nothing is written when it cannot be delimited for certain.
 
 const overrideFile = path.join('apps', 'ergoptia', 'src', 'windows', '.local_ahk_path');
 
@@ -42,49 +44,27 @@ function canonicalAhkContent(content) {
 	return '\uFEFF' + normalizeAhkText(content);
 }
 
-function stripForComparison(content) {
-	content = normalizeAhkText(content);
-	// Remove date line if present
-	content = content.replace(/^; (Created|Last modified) on .*(\r?\n)/, '');
-
-	// Repère les blocs comme dans remove_ahk_personal_configuration.js
-	const section2Re =
-		/(?:^; ={5,}\s*\n){2,}; ={3,} 2\/ PERSONAL SHORTCUTS ={3,}\s*\n(?:^; ={5,}\s*\n){2,}/m;
-	const section3Re =
-		/(?:^; ={5,}\s*\n){2,}; ={3,} 3\/ LAYOUT MODIFICATION ={3,}\s*\n(?:^; ={5,}\s*\n){2,}/m;
-
-	const start2Match = content.match(section2Re);
-	const start3Match = content.match(section3Re);
-	if (!start2Match || !start3Match) {
-		return content.trim();
-	}
-	const start2Index = start2Match.index;
-	const start2Block = start2Match[0];
-	const after2Slice = content.slice(start2Index + start2Block.length);
-
-	// Capture tout jusqu'à et incluant #InputLevel et lignes vides après
-	const after2Match = after2Slice.match(/^([\s\S]*?\n#InputLevel[^\n]*\n(?:\s*\n)*)/m);
-	const extra2 = after2Match ? after2Match[0] : '';
-
-	const start3Index = content.match(section3Re).index;
-	const endBlock = start3Match[0];
-
-	const before = content.slice(0, start2Index);
-	const after = content.slice(start3Index + endBlock.length);
-
-	// On retire tout ce qu'il y a entre les deux blocs (hors commentaires/#InputLevel)
-	return (before + start2Block + extra2 + endBlock + after).trim();
+// The date line and the outer blank lines are not a change of the source.
+function forComparison(content) {
+	return content.replace(/^; (Created|Last modified) on .*(\r?\n)/, '').trim();
 }
 
-const privateContent = normalizeAhkText(fs.readFileSync(privatePath, 'utf8'));
-let privateForCompare = stripForComparison(privateContent);
+const privateResult = stripPersonalSection(normalizeAhkText(fs.readFileSync(privatePath, 'utf8')));
+if (privateResult.problems.length) {
+	console.error(refusal(privatePath, privateResult.problems));
+	process.exit(1);
+}
+const privateContent = privateResult.content;
+const privateForCompare = forComparison(privateContent);
 
 let publicForCompare = '';
 let publicContent = '';
 const publicExists = fs.existsSync(publicPath);
 if (publicExists) {
 	publicContent = fs.readFileSync(publicPath, 'utf8');
-	publicForCompare = stripForComparison(publicContent);
+	// The public file is compared as it stands: a section left unstripped in
+	// it must count as a change, so that the stripped text replaces it.
+	publicForCompare = forComparison(normalizeAhkText(publicContent));
 }
 
 if (publicExists && privateForCompare === publicForCompare) {

@@ -86,9 +86,9 @@ _DateLongFrNow() {
 _DateLongFrWithClock(ClockFn) {
 	instant := ClockFn.Call()
 	parts := StrSplit(FormatTime(instant, "d|M|yyyy"), "|")
-	day_num := parts[1] + 0
-	month_num := parts[2] + 0
-	year_num := parts[3] + 0
+	day_num := Integer(parts[1])
+	month_num := Integer(parts[2])
+	year_num := Integer(parts[3])
 	; Zeller's congruence produces 0=Saturday, 1=Sunday, ..., 6=Friday.
 	; Convert it to A_WDay's 1=Sunday, ..., 7=Saturday convention without
 	; consulting the live clock again.
@@ -221,13 +221,12 @@ _DynHS_RegisterAll() {
 	if Features["hotstrings"]["dynamic"][ConfigLeaf.PHONE_PREFIXES]["enabled"] {
 		IntlPhone := _DynHS_InternationalPhone(Phone)
 		; Mirrors HS: phone[1:2]+★, +33+phone[1:2], phone[1:4], +33 and the national digits of phone[1:4], phone[2:5], fphone[1:5]
-		MK := ScriptInformation["MagicKey"]
 		; The first-boot example number is no one's number: completing it while
 		; typing turned « 6000 » into « 0600000000 ». Only its explicit magic-key
 		; trigger stays (_DynHS_CompletesPhone).
 		Completes := _DynHS_CompletesPhone(Phone)
 		if StrLen(Phone) >= 2 {
-			CreateHotstring("*C", SubStr(Phone, 1, 2) . MK, (*) => Phone, _DynPrivateOpts)
+			CreateHotstring("*C", SubStr(Phone, 1, 2) . ScriptInformation["MagicKey"], (*) => Phone, _DynPrivateOpts)
 			if Completes
 				CreateHotstring("*C", "+33" . SubStr(Phone, 1, 2), (*) => IntlPhone, _DynPrivateOpts)
 		}

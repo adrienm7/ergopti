@@ -34,7 +34,7 @@ public class StoredTest extends Bench {
 	}
 
 	File prepared() {
-		return new File(k.getCodeCacheDir(), "words-fr.bin");
+		return Languages.prepared(k, Languages.stored(k, "fr"));
 	}
 
 	/** The words prepared at the first start, cut, scrambled or impossible to write: they are read again, the same. */

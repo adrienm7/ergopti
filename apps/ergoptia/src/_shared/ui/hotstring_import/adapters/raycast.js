@@ -21,7 +21,9 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('raycast', (body, ctx) => {
+	// Looked up by what the file says: no name an object inherits may answer.
 	const MODIFIERS = {
+		__proto__: null,
 		uppercase: 'upper',
 		lowercase: 'lower',
 		trim: 'trim',

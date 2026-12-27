@@ -68,6 +68,9 @@ local _install_epoch = 0
 local _timer_owner = nil
 local _stop_waiters = {}
 local _stop_failure_detail = nil
+-- A stop could not cancel the wizard's timer; told only if it still runs once
+-- the installer has settled.
+local _stop_timer_refused = false
 local run_wizard_step
 local cancel_install_cleanup_retry
 local schedule_install_cleanup_retry
@@ -113,6 +116,9 @@ local INSTALL_CLEANUP_RETRY_DELAY_SEC = 0.25
 local INSTALL_CLEANUP_MAX_RETRIES = 3
 local WIZARD_TIMER_MAX_ATTEMPTS = 3
 
+-- What the caller of an install reads when M.stop ended it.
+local INSTALL_STOPPED_DETAIL = "Installer cancelled."
+
 
 --- File-existence test that does not pull in lfs (not available in HS by default).
 --- @param path string Absolute path to test.
@@ -127,10 +133,10 @@ end
 --- Surfaces a user notification, falling back to a no-op if lib.notifications
 --- is not loaded in this deployment.
 --- @param message string Single-line French text shown to the user.
---- @param kind string|nil "info" | "success" | "warning" | "error".
+--- @param kind string "info" | "success" | "warning" | "error".
 local function notify(message, kind)
 	if not Notifications then return end
-	pcall(function() Notifications.notify(message, nil, kind or "info") end)
+	pcall(function() Notifications.notify(message, nil, kind) end)
 end
 
 
@@ -409,6 +415,7 @@ local function complete_stop_waiters(ok_result, detail)
 	local waiters = _stop_waiters
 	_stop_waiters = {}
 	_stop_failure_detail = nil
+	_stop_timer_refused = false
 	for _, callback in ipairs(waiters) do
 		local ok, err = xpcall(function()
 			callback(ok_result == true, detail)
@@ -420,16 +427,17 @@ local function complete_stop_waiters(ok_result, detail)
 end
 
 --- Delivers successful stop continuations only after every owner settles.
---- @return boolean settled True only when no exact owner remains.
 local function complete_stop_waiters_if_settled()
-	if M._install_owner ~= nil then return false end
+	if M._install_owner ~= nil then return end
 	if _stop_failure_detail then
 		complete_stop_waiters(false, _stop_failure_detail)
-		return false
+		return
 	end
-	if _timer_owner ~= nil then return false end
+	if _timer_owner ~= nil then
+		if _stop_timer_refused then complete_stop_waiters(false, "onboarding-stop-incomplete") end
+		return
+	end
 	complete_stop_waiters(true, "onboarding-stopped")
-	return true
 end
 
 --- Builds an attempt-unique staging path beside the published cache file.
@@ -466,7 +474,6 @@ local function remove_owned_partial(owner, path, context)
 	end, debug.traceback)
 	local absent = call_ok and removed_or_err ~= true and error_code == 2
 	if not call_ok or (removed_or_err ~= true and not absent) then
-		owner.unique_partial = path
 		owner.cleanup_debt.partial = path
 		Logger.error(LOG, "%s: exact installer partial cleanup failed for '%s': %s.",
 			context, path, tostring(call_ok and remove_err or removed_or_err))
@@ -490,7 +497,6 @@ local function detach_owned_mount(owner, mount_point, context)
 		if owner.cleanup_debt.mount_point == mount_point then owner.cleanup_debt.mount_point = nil end
 		return true
 	end
-	owner.mount_point = mount_point
 	local call_ok, output_or_err, succeeded = xpcall(function()
 		return hs.execute("/usr/bin/hdiutil detach "
 			.. text_utils.shell_quote(mount_point) .. " 2>/dev/null")
@@ -514,8 +520,8 @@ end
 --- @return boolean settled
 local function settle_install_artifacts(owner, context)
 	if next(owner.tasks) ~= nil then
-		if owner.mount_point then owner.cleanup_debt.mount_point = owner.mount_point end
-		if owner.unique_partial then owner.cleanup_debt.partial = owner.unique_partial end
+		owner.cleanup_debt.mount_point = owner.mount_point
+		owner.cleanup_debt.partial = owner.unique_partial
 		refresh_install_owner(owner)
 		return false
 	end
@@ -540,7 +546,7 @@ end
 local function fail_install_cleanup(owner, detail)
 	if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then
 		finish_install_owner(owner, owner.cleanup_debt.callback, false,
-			owner.cleanup_debt.cancel_detail or "Installer cancelled.")
+			INSTALL_STOPPED_DETAIL)
 	end
 	complete_stop_waiters(false, detail)
 end
@@ -569,7 +575,6 @@ cancel_install_cleanup_retry = function(owner, context)
 				return TimerScheduler.cancel(retry_owner.handle)
 			end, debug.traceback)
 			if ok and result == true then
-				retry_owner.handle = nil
 				retry_owners[retry_owner] = nil
 			else
 				settled = false
@@ -601,7 +606,7 @@ local function settle_stopped_install_owner(owner, context)
 	end
 	if owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true then
 		finish_install_owner(owner, owner.cleanup_debt.callback, false,
-			owner.cleanup_debt.cancel_detail or "Installer cancelled.")
+			INSTALL_STOPPED_DETAIL)
 	end
 	complete_stop_waiters_if_settled()
 	return refresh_install_owner(owner)
@@ -642,9 +647,7 @@ local function request_install_task_termination(owner, task, context)
 		-- native call reveals that it refused or raised.
 		_stop_failure_detail = "onboarding-task-termination-refused"
 	end
-	local pending_delivery = decision.delivery
-	decision.delivery = nil
-	if pending_delivery then pending_delivery() end
+	if decision.delivery then decision.delivery() end
 	if accepted then
 		Logger.debug(LOG, "%s: termination signal accepted for installer stage '%s'; awaiting exact exit.",
 			context, tostring(stage))
@@ -678,15 +681,14 @@ end
 --- Arms one bounded retry/deadline owner for task and artifact cleanup debt.
 --- @param owner table Installer lifecycle owner.
 --- @param context string Cleanup reason.
---- @return boolean committed
 schedule_install_cleanup_retry = function(owner, context)
-	if M._install_owner ~= owner then return false end
-	if owner.cleanup_debt.retry_timer_owner then return true end
+	if M._install_owner ~= owner then return end
+	if owner.cleanup_debt.retry_timer_owner then return end
 	if owner.cleanup_debt.retry_attempts >= INSTALL_CLEANUP_MAX_RETRIES then
 		Logger.error(LOG, "%s: installer cleanup deadline reached after %d retry attempt(s).",
 			context, owner.cleanup_debt.retry_attempts)
 		fail_install_cleanup(owner, "onboarding-cleanup-timeout")
-		return false
+		return
 	end
 	owner.cleanup_debt.retry_attempts = owner.cleanup_debt.retry_attempts + 1
 
@@ -700,8 +702,6 @@ schedule_install_cleanup_retry = function(owner, context)
 		return TimerScheduler.after(INSTALL_CLEANUP_RETRY_DELAY_SEC, function()
 			if owner.cleanup_debt.retry_timer_owner ~= retry_owner
 				or retry_owner.committed ~= true then return end
-			owner.cleanup_debt.retry_timer_owner = nil
-			retry_owner.committed = false
 			cancel_install_cleanup_retry(owner, context .. " retry delivery")
 			complete_stop_waiters_if_settled()
 			run_install_cleanup_retry(owner, context)
@@ -709,25 +709,22 @@ schedule_install_cleanup_retry = function(owner, context)
 	end, debug.traceback)
 	if timer_ok then retry_owner.handle = handle_or_err end
 	if not timer_ok or committed ~= true then
-		if owner.cleanup_debt.retry_timer_owner == retry_owner then
-			owner.cleanup_debt.retry_timer_owner = nil
-		end
 		cancel_install_cleanup_retry(owner, context .. " acquisition rollback")
 		local detail = handle_or_err
 		if timer_ok then detail = committed end
 		Logger.error(LOG, "%s: installer cleanup retry timer was not committed: %s.",
 			context, tostring(detail))
 		if owner.cleanup_debt.retry_attempts < INSTALL_CLEANUP_MAX_RETRIES then
-			return schedule_install_cleanup_retry(owner, context)
+			schedule_install_cleanup_retry(owner, context)
+			return
 		end
 		fail_install_cleanup(owner, "onboarding-cleanup-timer-refused")
-		return false
+		return
 	end
 	retry_owner.committed = true
 	Logger.debug(LOG, "%s: installer cleanup retry %d/%d armed in %.2fs.",
 		context, owner.cleanup_debt.retry_attempts,
 		INSTALL_CLEANUP_MAX_RETRIES, INSTALL_CLEANUP_RETRY_DELAY_SEC)
-	return true
 end
 
 --- Pins one exact task before start and treats only literal true as commitment.
@@ -737,16 +734,15 @@ end
 --- @param label string Native task label.
 --- @param callback function Failure callback.
 --- @param start_gate table Completion publication gate.
---- @return boolean committed
 local function start_owned_task(owner, task, stage, label, callback, start_gate)
 	if not task then
 		if start_gate then start_gate.refuse() end
 		callback(false, "Failed to create " .. stage .. " task.")
-		return false
+		return
 	end
 	if not install_owner_is_current(owner) then
 		if start_gate then start_gate.refuse() end
-		return false
+		return
 	end
 	owner.stage = stage
 	owner.tasks[task] = stage
@@ -757,10 +753,9 @@ local function start_owned_task(owner, task, stage, label, callback, start_gate)
 		M._active_tasks[task] = nil
 		release_install_task(owner, task)
 		callback(false, "Failed to start " .. stage .. " task.")
-		return false
+		return
 	end
 	if start_gate then start_gate.commit() end
-	return true
 end
 
 --- Latches one exact native task completion before it may advance the pipeline.
@@ -785,27 +780,23 @@ local function latch_install_task_completion(owner, stage, callback)
 			return
 		end
 		gate.completed = true
-		local callback_ok, callback_result = xpcall(function()
-			return callback(rc, stdout, stderr)
+		local callback_ok, callback_err = xpcall(function()
+			callback(rc, stdout, stderr)
 		end, debug.traceback)
 		if not callback_ok then
 			Logger.error(LOG, "%s completion failed for installer epoch %s: %s.",
-				tostring(stage), tostring(owner.epoch), tostring(callback_result))
-			return nil
+				tostring(stage), tostring(owner.epoch), tostring(callback_err))
 		end
-		return callback_result
 	end
 	function gate.commit()
 		if gate.completed then return end
 		gate.committed = true
 		local pending = gate.pending
-		gate.pending = nil
-		if pending then return deliver(pending.rc, pending.stdout, pending.stderr) end
+		if pending then deliver(pending.rc, pending.stdout, pending.stderr) end
 	end
 	function gate.refuse()
 		gate.committed = false
 		gate.completed = true
-		gate.pending = nil
 	end
 	local function guarded_callback(rc, stdout, stderr)
 		if gate.completed then
@@ -826,7 +817,7 @@ local function latch_install_task_completion(owner, stage, callback)
 		local decision = task and owner.cleanup_debt.termination_decisions[task] or nil
 		if decision and decision.in_progress == true then
 			if decision.delivery == nil then
-				decision.delivery = function() return deliver(rc, stdout, stderr) end
+				decision.delivery = function() deliver(rc, stdout, stderr) end
 			else
 				Logger.warn(LOG,
 					"Duplicate synchronous %s termination completion ignored for installer epoch %s.",
@@ -834,7 +825,7 @@ local function latch_install_task_completion(owner, stage, callback)
 			end
 			return
 		end
-		return deliver(rc, stdout, stderr)
+		deliver(rc, stdout, stderr)
 	end
 	return gate, guarded_callback
 end
@@ -941,7 +932,7 @@ local function mount_dmg_async(owner, dmg_path, callback)
 				end
 			end
 			if not install_owner_is_current(owner) then
-				if mount_point then owner.mount_point = mount_point end
+				owner.mount_point = mount_point
 				settle_stopped_install_owner(owner, "stale mount completion")
 				return
 			end
@@ -1087,6 +1078,7 @@ end
 --- Ensures the DMG is present in the cache and matches the manifest SHA-256.
 --- If the cached file is missing or the hash mismatches, downloads fresh and
 --- re-verifies. Calls callback(true) only when the cache file is verified good.
+--- Refused while the same install still runs a task or holds a file or a volume.
 --- @param manifest table
 --- @param cache_path string
 --- @param callback function fun(ok: boolean, err: string|nil)
@@ -1095,6 +1087,12 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 	owner = owner or M._install_owner
 	if not install_owner_is_current(owner) then
 		callback(false, "Installer authority is unavailable.")
+		return false
+	end
+	-- One owner names one partial and one volume: a second fetch would take the
+	-- first one's place, and its file would stay in the cache for good.
+	if next(owner.tasks) ~= nil or owner.unique_partial ~= nil or owner.mount_point ~= nil then
+		callback(false, "The installer is already fetching or installing.")
 		return false
 	end
 
@@ -1198,7 +1196,6 @@ function M.install_karabiner_elements(callback)
 		unique_partial = nil,
 		cleanup_debt = {
 			callback = callback,
-			cancel_detail = nil,
 			cancel_requested = false,
 			detached_mounts = {},
 			mount_point = nil,
@@ -1391,14 +1388,12 @@ end
 --- Invokes one wizard callback with a traceback in the Ergopti file logger.
 --- @param label string Stable callback label.
 --- @param callback function|nil Callback to invoke.
---- @return boolean ok True when the callback completed.
 local function invoke_wizard_callback(label, callback)
-	if type(callback) ~= "function" then return true end
+	if type(callback) ~= "function" then return end
 	local ok, err = xpcall(callback, debug.traceback)
 	if not ok then
 		Logger.error(LOG, "%s callback failed: %s.", label, tostring(err))
 	end
-	return ok
 end
 
 --- Acquires one exact recurring or one-shot timer transaction.
@@ -1436,12 +1431,10 @@ local function arm_owned_timer_once(method, delay, epoch, label, callback)
 				return
 			end
 			if owner.epoch ~= _wizard_epoch then
-				owner.committed = false
 				cancel_timer_owner_bounded(owner, label .. " stale epoch")
 				return
 			end
 			if method == "after" then
-				owner.committed = false
 				cancel_timer_owner_bounded(owner, label .. " completion")
 			end
 			invoke_wizard_callback(label, function() callback(owner) end)
@@ -1452,7 +1445,6 @@ local function arm_owned_timer_once(method, delay, epoch, label, callback)
 	owner.acquiring = false
 
 	if not schedule_ok or committed ~= true or type(candidate) ~= "table" then
-		owner.committed = false
 		cancel_timer_owner_bounded(owner, label .. " acquisition rollback")
 		Logger.error(LOG, "%s: onboarding timer acquisition failed — %s.",
 			label, tostring(handle_or_err))
@@ -1486,9 +1478,7 @@ end
 --- @param label string Stable operation label.
 --- @return boolean committed True only when the continuation is owned.
 local function schedule_wizard_step(delay, epoch, label)
-	return arm_owned_timer("after", delay, epoch, label, function()
-		if epoch == _wizard_epoch then run_wizard_step(epoch) end
-	end)
+	return arm_owned_timer("after", delay, epoch, label, function() run_wizard_step(epoch) end)
 end
 
 --- Polls a predicate until it becomes true or the global timeout elapses.
@@ -1496,7 +1486,6 @@ end
 --- @param on_done function fun()
 --- @param on_timeout function|nil fun()
 --- @param epoch number Wizard lifecycle epoch.
---- @return boolean committed True only when the recurring timer was armed.
 local function poll_until(predicate, on_done, on_timeout, epoch)
 	local started = os.time()
 	local terminal = false
@@ -1510,7 +1499,6 @@ local function poll_until(predicate, on_done, on_timeout, epoch)
 			return
 		end
 		terminal = true
-		owner.committed = false
 		cancel_timer_owner_bounded(owner, "poll_until terminal")
 		if epoch == _wizard_epoch then invoke_wizard_callback("poll_until terminal", callback) end
 	end
@@ -1536,10 +1524,8 @@ local function poll_until(predicate, on_done, on_timeout, epoch)
 		end
 	end)
 	if committed ~= true and epoch == _wizard_epoch then
-		terminal = true
 		invoke_wizard_callback("poll_until acquisition failure", on_timeout)
 	end
-	return committed
 end
 
 --- Revokes installer authority before terminating every exact native task.
@@ -1559,7 +1545,6 @@ function M.stop(on_done)
 	local install_owner = M._install_owner
 	if install_owner then
 		install_owner.cleanup_debt.cancel_requested = true
-		install_owner.cleanup_debt.cancel_detail = "Installer cancelled."
 		if install_owner.terminal ~= true then install_owner.stage = "stopping" end
 		local tasks = {}
 		for task in pairs(install_owner.tasks) do tasks[#tasks + 1] = task end
@@ -1576,13 +1561,11 @@ function M.stop(on_done)
 	end
 	local timer_settled = true
 	if _timer_owner then
-		local owner = _timer_owner
-		owner.committed = false
-		timer_settled = cancel_timer_owner_bounded(owner, "M.stop")
+		timer_settled = cancel_timer_owner_bounded(_timer_owner, "M.stop")
 	end
 	local settled = installer_settled and timer_settled
 	if joins_settlement and timer_settled ~= true then
-		_stop_failure_detail = "onboarding-stop-incomplete"
+		_stop_timer_refused = true
 	end
 	if settled then
 		complete_stop_waiters_if_settled()
@@ -1605,11 +1588,9 @@ function M.stop(on_done)
 end
 
 --- Builds a French-language summary of the missing pieces from a health report.
---- Returns nil when nothing is missing.
 --- @param report table
---- @return string|nil
+--- @return string
 local function summarize_missing(report)
-	if report.all_ok then return nil end
 	local lines = {}
 	if not report.ke_installed     then table.insert(lines, i18n.get("karabiner.onboarding.missing.ke_not_installed")) end
 	if not report.grabber_present  then table.insert(lines, i18n.get("karabiner.onboarding.missing.grabber_absent")) end
@@ -1629,7 +1610,7 @@ run_wizard_step = function(epoch)
 	end
 
 	Logger.start(LOG, "Onboarding wizard step…")
-	local summary = summarize_missing(report) or ""
+	local summary = summarize_missing(report)
 
 	-- Decide which step to run based on the first missing dependency in order
 	-- of the install pipeline (app → sysext → daemon running).
@@ -1730,9 +1711,7 @@ function M.run_first_run_wizard()
 	_wizard_epoch = _wizard_epoch + 1
 	local epoch = _wizard_epoch
 	if _timer_owner then
-		local owner = _timer_owner
-		owner.committed = false
-		if cancel_timer_owner_bounded(owner, "run_first_run_wizard replacement") ~= true then
+		if cancel_timer_owner_bounded(_timer_owner, "run_first_run_wizard replacement") ~= true then
 			return false
 		end
 	end

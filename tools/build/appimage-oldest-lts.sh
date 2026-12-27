@@ -181,7 +181,10 @@ container_smoke() {
 	# own tray library. stalonetray and xwininfo replay the catalogue's tray check.
 	apt_install fuse3 xvfb xauth dbus iproute2 python3 python3-gi gir1.2-glib-2.0 \
 		libgtk-3-0 stalonetray x11-utils xdotool
-	if ldconfig -p | grep -q 'libayatana-appindicator3\.so\.1 '; then
+	# Each refusal below reads its command apart: a failed one must stop the smoke.
+	local libraries
+	libraries="$(ldconfig -p)"
+	if grep -q 'libayatana-appindicator3\.so\.1 ' <<< "$libraries"; then
 		echo "ENVIRONMENT: the smoke host must not provide libayatana-appindicator3" >&2
 		return 2
 	fi
@@ -196,11 +199,15 @@ container_smoke() {
 user_smoke() {
 	local appimage="$1" work bus ready host app status alive
 	# Offline means no interface but loopback, and loopback down.
-	if ip -o link show | grep -v ': lo:' | grep -q . || ip -o link show lo | grep -q 'state UP'; then
+	local links loopback groups
+	links="$(ip -o link show)"
+	loopback="$(ip -o link show lo)"
+	if grep -qv ': lo:' <<< "$links" || grep -q 'state UP' <<< "$loopback"; then
 		echo "ENVIRONMENT: the smoke must run without any network" >&2
 		return 2
 	fi
-	if id -nG | tr ' ' '\n' | grep -qx input; then
+	groups="$(id -nG)"
+	if grep -qx input <<< "${groups// /$'\n'}"; then
 		echo "ENVIRONMENT: the smoke user must be outside the input group" >&2
 		return 2
 	fi
@@ -290,7 +297,7 @@ xembed_smoke() {
 	# The window is titled with the application's display name.
 	status_window="$(xwininfo -root -children 2>/dev/null |
 		awk -v title="\"$ERGOPTI_APP_DISPLAY_NAME\": (" 'index($0, title) { print $1; exit }')"
-	if [ -z "$status_window" ] || ! xwininfo -id "$status_window" | grep -q 'Map State: IsViewable'; then
+	if [ -z "$status_window" ] || ! grep -q 'Map State: IsViewable' <<< "$(xwininfo -id "$status_window")"; then
 		kill "$app" 2>/dev/null || true
 		echo "[ERR] No status window: the catalogue would screenshot the bare tray icon." >&2
 		return 1

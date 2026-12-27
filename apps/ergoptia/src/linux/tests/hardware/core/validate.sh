@@ -97,7 +97,7 @@ else
 fi
 
 for group in input uinput; do
-	if id -nG | tr ' ' '\n' | grep -qx "$group"; then
+	if grep -qx "$group" <<< "$(id -nG | tr ' ' '\n')"; then
 		ok "member of group '$group'"
 	else
 		no "NOT a member of group '$group' — group membership is read at login, so log out after adding it"
@@ -206,8 +206,8 @@ fi
 # is a property of GNOME rather than a fault here, so it is reported not failed.
 if [ "$SERVER" != "none" ]; then
 	if command -v gdbus >/dev/null 2>&1 &&
-		gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus \
-			-m org.freedesktop.DBus.ListNames 2>/dev/null | grep -q StatusNotifierWatcher; then
+		grep -q StatusNotifierWatcher <<< "$(gdbus call --session -d org.freedesktop.DBus \
+			-o /org/freedesktop/DBus -m org.freedesktop.DBus.ListNames 2>/dev/null)"; then
 		ok "a StatusNotifierWatcher is running — the tray icon has a host"
 	else
 		skip "no StatusNotifierWatcher — on GNOME install the AppIndicator extension; on dwm/i3 run snixembed"

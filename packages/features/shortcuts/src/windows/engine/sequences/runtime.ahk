@@ -544,8 +544,12 @@ _ShortcutSequencesOnCaptureDown(Capture, VK, SC) {
 _ShortcutSequencesOnCaptureUp(Capture, VK, SC) {
 	global SHORTCUT_SEQUENCES_RUNTIME
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
-	if Runtime != ""
-		Runtime["held"].Delete(Format("vk{:x}sc{:x}", VK, SC))
+	if Runtime == ""
+		return
+	; The keys of the first chord come up with no press seen by the capture.
+	Code := Format("vk{:x}sc{:x}", VK, SC)
+	if Runtime["held"].Has(Code)
+		Runtime["held"].Delete(Code)
 }
 
 ; Starts the watcher of a runtime that still runs: a configuration read again
@@ -566,6 +570,14 @@ _ShortcutSequencesStartWatcher(Runtime) {
 	Watcher.Start()
 }
 
+; A key seen while paused ends what was held: its release may be the one that
+; goes by unwatched, as the pause shortcut's own modifier does.
+_ShortcutSequencesForgetModifiers(Runtime) {
+	Runtime["modifier_down"] := ""
+	Runtime["modifier_clean"] := false
+	Runtime["chord"].DownAt.Clear()
+}
+
 ; A physical modifier with a tap-hold tap or a tap dance of its own is never a lone tap.
 _ShortcutSequencesTapHoldTaps(Name) {
 	global SHORTCUT_SEQUENCES_TAP_HOLD_IDS
@@ -579,8 +591,12 @@ _ShortcutSequencesTapHoldTaps(Name) {
 _ShortcutSequencesOnWatchDown(Watcher, VK, SC) {
 	global SHORTCUT_SEQUENCES_RUNTIME, SHORTCUT_SEQUENCES_MODIFIER_ROLES
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
-	if Runtime == "" || A_IsSuspended
+	if Runtime == ""
 		return
+	if A_IsSuspended {
+		_ShortcutSequencesForgetModifiers(Runtime)
+		return
+	}
 	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))
 	Id := _ShortcutSequencesPhysicalId(Name, SC)
 	if Id != ""
@@ -602,8 +618,12 @@ _ShortcutSequencesOnWatchDown(Watcher, VK, SC) {
 _ShortcutSequencesOnWatchUp(Watcher, VK, SC) {
 	global SHORTCUT_SEQUENCES_RUNTIME, SHORTCUT_SEQUENCES_MODIFIER_ROLES
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
-	if Runtime == "" || A_IsSuspended
+	if Runtime == ""
 		return
+	if A_IsSuspended {
+		_ShortcutSequencesForgetModifiers(Runtime)
+		return
+	}
 	Name := GetKeyName(Format("vk{:x}sc{:x}", VK, SC))
 	Id := _ShortcutSequencesPhysicalId(Name, SC)
 	if Id != ""

@@ -96,5 +96,6 @@ Ce qui est sûr, c’est que ce travail se mesure et se déplace.
    repos](article:what-are-home-row-mods). Ils demandent quelques semaines d’habitude.
 5. **Utiliser les pouces**, si le clavier leur offre [plusieurs touches](term:thumb-cluster).
 
-[Ergoptia](page:ergoptia) apporte la deuxième et la troisième solution par logiciel, sur un clavier ordinaire. Le
-[Comparer](page:lab-compare) du Lab montre la charge de chaque doigt pour n’importe quelle disposition.
+[Ergoptia](page:ergoptia) apporte la deuxième, la troisième et la quatrième solution par
+logiciel, sur un clavier ordinaire. Le [Comparer](page:lab-compare) du Lab montre la
+charge de chaque doigt pour n’importe quelle disposition.

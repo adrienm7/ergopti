@@ -50,7 +50,7 @@ PersonalScopeAdmit(Inventory, Selected, &Reason) {
 			Reason := "duplicate-source"
 			return false
 		}
-		Ids[Id] := true
+		Ids[Id] := Id
 		if Id == Selected["source"]["id"]
 			Found := Record
 	}

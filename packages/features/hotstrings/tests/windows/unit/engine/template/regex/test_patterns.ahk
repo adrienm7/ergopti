@@ -109,7 +109,7 @@ _TRP_Escapes() {
 		AssertExact("<" . Mark . ">", _TRP_Find("[\" . Mark . "]", "a" . Mark . "b"), "between brackets too")
 	}
 	_TRP_FindAll(["a\nb", "a`nb", "<a`nb>", "a\tb", "a`tb", "<a`tb>", "a\rb", "a`rb", "<a`rb>", "\n", "n", "<>", "\t", "t", "<>", "\r", "r", "<>",
-		"\😀", "😀", "refused", "\é", "é", "refused", "\", "\", "refused", "a\", "a", "refused", "\dx", "1x", "<1x>", "\Dx", "ax", "<ax>",
+		"\😀", "😀", "refused", "\é", "é", "refused", "\", "\", "refused", "?*", "a", "refused", "+{2}", "a", "refused", "a\", "a", "refused", "\dx", "1x", "<1x>", "\Dx", "ax", "<ax>",
 		".", "`n", "<>", ".", "`r", "<`r>", ".", "a", "<a>", "a.c", "a`nc abc", "<abc>", "..", "😀é", "<😀é>", "[😀-😂]", "a😁", "<😁>",
 		"é", "É", "<>", "[a-z]", "A", "<>", "abc", "xABCabc", "<abc>", "]", "a]", "<]>", "}", "a}", "<}>", "{", "a{", "<{>"])
 }
@@ -155,7 +155,7 @@ _TRP_NothingAtAll() {
 		"a bad escape in a class", _HsTplRegexClass(Chars("\q]"), 1), "a bad end of range", _HsTplRegexClass(Chars("a-\q]"), 1),
 		"a range backwards", _HsTplRegexClass(Chars("b-a]"), 1), "a bad class", _HsTplRegexAtom(Chars("[a"), &Index), "a bad escape", _HsTplRegexAtom(Chars("\q"), &Index := 1),
 		"nothing to repeat", _HsTplRegexAtom(Chars("*"), &Index := 1), "a repeated start", _HsTplRegexQuantify({ t: "bol" }, Chars("*"), &Index := 1, 5),
-		"too many", _HsTplRegexQuantify({ t: "any" }, Chars("{6}"), &Index := 1, 5), "lazy", _HsTplRegexQuantify({ t: "any" }, Chars("*?"), &Index := 1, 5),
+		"too many", _HsTplRegexQuantify({ t: "any" }, Chars("{6}"), &Index := 1, 5), "lazy", _HsTplRegexQuantify({ t: "any" }, Chars("*?"), &Index := 1, 5), "possessive", _HsTplRegexQuantify({ t: "any" }, Chars("*+"), &Index := 1, 5),
 		"twice", _HsTplRegexQuantify({ t: "any" }, Chars("*{2}"), &Index := 1, 5))
 		AssertExact("", Answer, Name)
 	Number := _HsTplRegexNumber(Chars("a120b"), 2)

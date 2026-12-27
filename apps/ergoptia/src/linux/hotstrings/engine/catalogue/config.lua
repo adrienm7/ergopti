@@ -60,6 +60,9 @@ local ConfigKeys = require("settings.engine.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"
+local InstalledExtensions = require("hotstrings.engine.catalogue.installed_extensions")({
+	Paths = Paths, Loader = Loader, Logger = Logger,
+})
 local _personal_sources = {}
 local _personal_adoptions = {}
 
@@ -1182,22 +1185,9 @@ end
 -- =========================================
 -- =========================================
 
---- The extensions installed on this machine, as the shared scanner reports them.
---- A root or pack the scanner refuses is logged and left out, so one broken
---- third-party folder never costs the reload every other hotstring.
+--- The extensions installed on this machine that the current load can use.
 --- @return table Array of extension records (toml_files, bound_files, …).
-function M.discover_extensions()
-	if type(Paths.extension_roots) ~= "function" then return {} end
-	return Extensions.scan(Paths.extension_roots(), {
-		list_dirs  = Loader.list_subdirs,
-		list_files = Loader.find_toml_files,
-		read_file  = Loader.read_file,
-		on_error   = function(where, err)
-			Logger.error(LOG, "Extension %s is left out: %s.",
-				tostring(where.path or (where.id and ("'" .. where.id .. "'")) or where.root), tostring(err))
-		end,
-	})
-end
+function M.discover_extensions() return InstalledExtensions:discover() end
 
 --- The extension packs installed on this machine, as loader entries.
 ---
@@ -1620,6 +1610,9 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		canonical_magic_key = _canonical_magic_key,
 		defer_source_snapshots = true,
 	}, _prepared_personal_sources, inverse_sources)
+	if catalogue.committed ~= true and InstalledExtensions:leave_out(catalogue.failed) then
+		return load_all_internal(personal_owner, cold_boot, inverse_sources)
+	end
 	_parse_errors = tonumber(catalogue.errors) or 0
 	if catalogue.committed ~= true then
 		Logger.error(LOG,
@@ -1733,6 +1726,7 @@ end
 
 --- Loads a catalogue without borrowing a transaction's inverse source receipt.
 function M.load_all(personal_owner, cold_boot)
+	InstalledExtensions:judge_again()
 	return load_all_internal(personal_owner, cold_boot, nil)
 end
 
@@ -2666,6 +2660,7 @@ function M.restore_configuration(owner, snapshot)
 	_choices, _overrides, _resolve_cache = copy_choices(snapshot.choices), copy_overrides(snapshot.overrides), {}
 	_override_source = { status = snapshot.override_source.status, content = snapshot.override_source.content }
 	_magic_key, _canonical_magic_key = snapshot.magic_key, snapshot.canonical_magic_key
+	InstalledExtensions:judge_again()
 	local _, committed = load_all_internal(nil, nil, _scope_inverse_sources)
 	return committed == true
 end

@@ -131,7 +131,7 @@ _ParseExtTomlSections(FilePath) {
 				_ParseExtTomlSectionsCache[FilePath] := Result
 				return Result
 		}
-		Content := ReadTomlFile(FilePath)
+		Content := HotstringsFileText(FilePath)
 		Q := Chr(34)
 		SectionDescs := Map()
 		SectionOrder := []
@@ -148,9 +148,10 @@ _ParseExtTomlSections(FilePath) {
 				}
 				if !InMetaSections
 						continue
-				if RegExMatch(Trimmed, '^([A-Za-z0-9_]+)\s*=\s*"((?:[^"\\]|\\.)*)"', &KM) {
+				if RegExMatch(Trimmed, '^([A-Za-z0-9_]+)\s*=\s*"((?:[^"\\]++|\\.)*+)"', &KM) {
 						SectionKey := StrLower(KM[1])
-						SectionDescs[SectionKey] := KM[2]
+						; A description TOML refuses leaves the section its name.
+						try SectionDescs[SectionKey] := UnescapeTomlString(KM[2])
 						SectionOrder.Push(SectionKey)
 				}
 		}

@@ -48,7 +48,7 @@
 			return this.count;
 		}
 		released(nowMs) {
-			if (this.id !== null) this.lastMs = nowMs;
+			this.lastMs = nowMs;
 		}
 		interrupt() {
 			this.id = null;
@@ -135,9 +135,7 @@
 			return this.problemList;
 		}
 		firstSteps() {
-			return [...this.first.values()]
-				.map((entry) => ({ ...entry }))
-				.sort((a, b) => (a.step < b.step ? -1 : 1));
+			return [...this.first.keys()].sort().map((step) => ({ ...this.first.get(step) }));
 		}
 		isHooked(step) {
 			return (
@@ -156,15 +154,16 @@
 		hints(app) {
 			if (this.node === null) return [];
 			const list = [];
-			for (const [step, child] of this.node.children) {
+			for (const step of [...this.node.children.keys()].sort()) {
+				const child = this.node.children.get(step);
 				if (!live(child, app)) continue;
+				// A longer one that also applies here is refused as a prefix clash.
 				const done = pick(child.bindings, app);
-				if (done && child.children.size === 0)
-					list.push({ step, action: done.action, trigger: done.trigger });
+				if (done) list.push({ step, action: done.action, trigger: done.trigger });
 				else
 					list.push({ step, prefix: [DATA.sequence_kind, ...child.display].join(DATA.separator) });
 			}
-			return list.sort((a, b) => (a.step < b.step ? -1 : 1));
+			return list;
 		}
 		pathDisplay() {
 			return this.node ? this.node.display : [];
@@ -218,15 +217,13 @@
 				run.last = Math.max(run.last, binding.count);
 				run.swallow = run.swallow || binding.swallow;
 			}
-			return run.last > 0 ? run : null;
+			return run.last ? run : null;
 		}
 		/** One tap of a step bound to repeated taps (engine.lua tap). */
 		tap(run, step, nowMs, decision) {
 			const held = this.deferred || this.due;
-			if (held && held.step !== step) {
-				this.endRun(decision);
-				this.counter.interrupt();
-			}
+			// The counter starts over by itself on another step.
+			if (held && held.step !== step) this.endRun(decision);
 			const count = this.counter.tap(step, nowMs);
 			const binding = run.byCount.get(count);
 			const deadline = nowMs + this.counter.windowMs;
@@ -261,7 +258,7 @@
 			const child = this.node.children.get(step);
 			if (live(child, app)) {
 				const done = pick(child.bindings, app);
-				if (!done || child.children.size > 0) return this.waitAt(child, nowMs, decision);
+				if (!done) return this.waitAt(child, nowMs, decision);
 				this.resetSequence();
 				return Object.assign(decision, { consume: true, fire: done });
 			}

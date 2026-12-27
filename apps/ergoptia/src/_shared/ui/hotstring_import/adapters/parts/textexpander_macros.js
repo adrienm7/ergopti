@@ -21,7 +21,9 @@
 HOTSTRING_IMPORT.registerSyntax('textexpander', (body, ctx) => {
 	const DATE = '%[YymdeHIMSAaBbhp]';
 	const ADJUST_UNITS = { Y: 'y', M: 'm', D: 'd', h: 'h', m: 'min', s: 's' };
+	// Looked up by what the file says: no name an object inherits may answer.
 	const KEYS = {
+		__proto__: null,
 		enter: 'enter',
 		return: 'enter',
 		tab: 'tab',

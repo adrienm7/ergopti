@@ -25,7 +25,9 @@
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('beeftext', (body, ctx) => {
 	const UNITS = { y: 'y', M: 'm', w: 'w', d: 'd', h: 'h', m: 'min', s: 's' };
+	// Looked up by what the file says: no name an object inherits may answer.
 	const KEYS = {
+		__proto__: null,
 		enter: 'enter',
 		return: 'enter',
 		tab: 'tab',

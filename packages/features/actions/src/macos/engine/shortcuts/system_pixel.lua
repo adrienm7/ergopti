@@ -54,7 +54,6 @@ local DEFAULT_ACTION_PARENT = "shortcut_bindings"
 -- retains the exact task of whichever scope owns it until its completion
 -- callback proves settlement.
 local _current_operation = nil
-local _next_operation_id = 0
 local _pixel_scopes = {}
 
 --- Resolves one parent-scoped admission state.
@@ -123,7 +122,7 @@ local function finish_operation(operation)
 		and operation.acquiring ~= true then
 		operation.authorized = false
 		if remove_temp_capture(operation) ~= true then return false end
-		_current_operation = nil
+		if _current_operation == operation then _current_operation = nil end
 	end
 	return _current_operation ~= operation
 end
@@ -184,13 +183,11 @@ drain_terminal = function(operation, slot)
 		return true
 	end
 
-	slot.callback_active = true
 	operation.scope.terminal_depth = operation.scope.terminal_depth + 1
 	local callback_ok, callback_result = xpcall(function()
 		return slot.on_terminal(table.unpack(terminal, 1, terminal.n))
 	end, debug.traceback)
 	operation.scope.terminal_depth = operation.scope.terminal_depth - 1
-	slot.callback_active = false
 	release_task_slot(operation, slot)
 	if not callback_ok then
 		Logger.error(LOG, "%s terminal handler raised: %s.", tostring(slot.label),
@@ -399,9 +396,7 @@ local function begin_operation(scope, label)
 		Logger.warn(LOG, "%s refused while prior pixel work remains owned.", tostring(label))
 		return nil
 	end
-	_next_operation_id = _next_operation_id + 1
 	local operation = {
-		id = _next_operation_id,
 		label = label,
 		scope = scope,
 		generation = scope.generation,

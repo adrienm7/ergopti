@@ -180,7 +180,7 @@ end
 --- @param preferred string|nil The value of $TERMINAL.
 --- @return table|nil terminal One row of TERMINALS.
 function M.resolve_terminal(has_command, preferred)
-	if type(preferred) == "string" and preferred ~= "" then
+	if type(preferred) == "string" then
 		local name = require("core.fs.engine.native_path").basename(preferred)
 		for _, terminal in ipairs(M.TERMINALS) do
 			if terminal.binary == name and has_command(terminal.binary) then return terminal end
@@ -298,9 +298,7 @@ function M.run_command(fields, max_typed)
 	-- A child that settled during admission has already reported itself
 	if not finished then
 		_handles[token] = handle
-		if type(handle.on_settled) == "function" then
-			pcall(handle.on_settled, function() _handles[token] = nil; publish_settled() end)
-		end
+		pcall(handle.on_settled, function() _handles[token] = nil; publish_settled() end)
 	end
 	Logger.info(LOG, "Started the command of a run_command binding.")
 	return true

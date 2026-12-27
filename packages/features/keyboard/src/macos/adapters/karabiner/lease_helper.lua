@@ -91,9 +91,6 @@ end
 --- @param expected_inode string Inode exported by the running launcher.
 --- @return boolean valid
 local function is_helper_executable(override, bundled, expected_device, expected_inode)
-	if type(override) ~= "string" or override == "" or type(bundled) ~= "string" or bundled == "" then
-		return false
-	end
 	if basename(override) ~= HELPER_BASENAME or basename(bundled) ~= HELPER_BASENAME then return false end
 	if not hs or type(hs.fs) ~= "table"
 		or type(hs.fs.attributes) ~= "function"
