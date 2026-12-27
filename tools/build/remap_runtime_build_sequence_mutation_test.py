@@ -72,6 +72,11 @@ class Sequence(Shipping):
         expected = self.framed()
         self.assertEqual(self.before_images()[: len(expected)], expected)
 
+    def test_the_image_builder_captures_for_the_same_owner(self):
+        self.shipping(prepare=True)
+        captured = [event for event in self.events if event.startswith("capture ")]
+        self.assertEqual(captured, ["capture " + label for label, _, _ in BUILD.TARGETS])
+
     def test_without_shipping_nothing_is_consulted(self):
         self.compile()
         self.assertNotIn("sink", self.events)

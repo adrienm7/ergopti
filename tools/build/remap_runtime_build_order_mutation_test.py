@@ -6,6 +6,7 @@ Covers: Images, Coordination.
 
 import contextlib
 import io
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -59,7 +60,7 @@ class Cuts:
                 self.setUp()
                 self.hooks["plist_core"] = lambda: self.rewriting(self.victim(victim))()
                 self.refused("source_identity", self.images)
-                self.assertNotIn("console_architectures", self.events)
+                self.assertNotIn(self.next_step(victim), self.events)
 
     def victim(self, kind):
         return {
@@ -86,6 +87,10 @@ class Cuts:
 
 
 class Images(Cuts, images.PlainCase):
+    def next_step(self, victim):
+        # The plain path has nothing else to run before the next generation.
+        return "console_architectures" if victim == "input" else "console_generate"
+
     def test_every_command_is_the_fixed_one(self):
         self.images()
         tools = self.native()
@@ -107,6 +112,40 @@ class Images(Cuts, images.PlainCase):
 
 
 class Coordination(Cuts, images.Coordinated):
+    def next_step(self, victim):
+        return "console_build"
+
+    def test_an_input_edited_by_a_generator_stops_before_the_compiler(self):
+        source = lambda: self.stage / next(iter(self.expected))
+        self.hooks["duktape_generate"] = lambda: source().write_bytes(b"other")
+        self.refused("source_identity", self.images)
+        self.assertEqual(self.events, ["duktape_generate"])
+
+    def test_the_shipping_owner_is_consulted_between_any_two_commands(self):
+        self.images(images.Sink(self.events))
+        commands = [
+            at
+            for at, event in enumerate(self.events)
+            if event != "sink" and not event.startswith("capture ")
+        ]
+        for first, second in zip(commands, commands[1:]):
+            self.assertIn("sink", self.events[first:second], self.events)
+
+    def test_an_acquisition_refused_before_registration_closes_its_span(self):
+        def begin(*arguments):
+            raise BUILD.BASE.NativeBuildError("phase_exit", "x")
+
+        with patch.object(BUILD, "_BEGIN_PHASE", begin):
+            with BUILD._observe_compilation(self.owner):
+                self.refused("phase_exit", self.images)
+        journal = (self.owner / "owned-compilation-boundaries.jsonl").read_text()
+        ends = [
+            (row["event"], row["code"])
+            for row in map(json.loads, journal.splitlines())
+            if row["phase"] == "core_build" and row["event"] != "enter"
+        ]
+        self.assertEqual(ends, [("refused", "phase_exit")])
+
     def test_an_edited_input_comes_before_the_tool_inventory(self):
         real = self.write_stage
 

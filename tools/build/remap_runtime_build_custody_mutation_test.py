@@ -72,7 +72,7 @@ class FactoryProvider(Case):
             self.factory.names(), ["capture_dependencies", "load_fixed", "capture_dependencies"]
         )
         self.assertEqual(self.factory.calls[0][1], self.base)
-        self.assertIs(self.factory.calls[1][2], self.row)
+        self.assertEqual(self.factory.calls[1][1:], ("four_target_actual_owned_identity", self.row))
 
     def test_the_provider_must_be_listed_exactly_once(self):
         for rows in ([], [self.row, self.row]):
