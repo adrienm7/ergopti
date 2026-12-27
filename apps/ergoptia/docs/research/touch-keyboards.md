@@ -7,7 +7,8 @@ listed in the section « Android and iOS keyboard » of [TODO.md](../../../../TO
 this note keeps the facts behind it: who does what, under which license, and
 which language data may be shipped. The open source keyboards were read in a
 checkout of the day (commit given); the closed ones through their help pages and
-published papers.
+published papers. What users say of them in the stores and the forums, the small rules and the options are in
+[keyboard reviews](keyboard-reviews.md).
 
 ## License rule
 

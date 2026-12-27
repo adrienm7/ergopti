@@ -480,6 +480,57 @@ its removal, and every correction below except accents between two real words, t
 - [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape: done on Android. (HeliBoard,
       Unexpected Keyboard; iOS; S)
 
+### 8. What users of the other keyboards say
+
+From about 4,000 reviews and comments: counts, sources, rules and options in
+[keyboard reviews](apps/ergoptia/docs/research/keyboard-reviews.md). Everything useful is to be done, in this order. Read in the code
+of 2026-12-27; each line of faults starts by a test that fails.
+
+Faults others are blamed for, and we deserve too:
+
+- [ ] **High.** No bubble with the letter in a password. (privacy; Android; S)
+- [ ] **High.** Backspace takes back a correction only where it was made: not after the cursor has moved. (Android; S)
+- [ ] **High.** A site, a file or the start of an address keeps its letters: what the dot corrected comes back when a letter
+      follows at once; no hotstring inside `#subject`, `@name`, a path. (all; S)
+- [ ] **High.** The space after a picked word is only lent; none is doubled in the middle of a text. (Android, iOS; S)
+- [ ] **High.** No capital after « etc. », « p. ex. » and the like, nor where it was refused; one after « « ». The words offered
+      follow Shift, and have no capital after « : », « ; » and « … ». (Android, iOS; S)
+- [ ] **High.** Shift: two taps lock it over an automatic capital too, and it counts when a letter overlaps it. (Android; S)
+- [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and after an apostrophe. (Gboard, Typewise;
+      Android, iOS; S)
+- [ ] **Medium.** Backspace gives back the two spaces of a period; no period from spaces nor hotstring where the field asks for no
+      help. (Android, iOS; S)
+- [ ] **Medium.** Dictation: no space after « ( », an apostrophe or a hyphen; it goes on after a pause; « virgule » as a sign.
+      (Android; M)
+- [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
+- [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
+
+New, by use:
+
+- [ ] **High.** A sign typed over a selection goes on both sides, with the pairs of the computers (`wrap_symbols.json`); the text stays
+      selected. Cases in `wrap_vectors.json`. (HeliBoard; Android, iOS; S)
+- [ ] **High.** Backspace held erases words after a while; a slide on it selects words, back gives them back. (Gboard, SwiftKey; S)
+- [ ] **Medium.** Slide from ?123 to a sign, then the letters. (Gboard, iOS; Android; S)
+- [ ] **Medium.** Enter shows what it does (send, search, next); a long press gives a new line where it sends. (Android; S)
+- [ ] **Medium.** « / » and « .com » in the field of a site, « @ » in the one of an address. (iOS, Samsung; Android; S)
+- [ ] **Medium.** Force of the vibration, a tick for each step of the cursor, volume of the sounds. (Gboard, SwiftKey; Android; S)
+- [ ] **Medium.** Learned words: see, search, add, remove, export; a long press on a word unknown to all learns it. (SwiftKey,
+      HeliBoard; Android, then the computers; M)
+- [ ] **Medium.** Search in the settings; simple and advanced; profiles (simple, complete, large keys, developer). (Android, iOS; M)
+- [ ] **Medium.** « Leave my text alone »: one key stops corrections and capitals until the keyboard closes. (AnySoftKeyboard; all; S)
+- [ ] **Medium.** Slow typing, or the same letter erased twice, is trusted as typed. (Windows Phone; all; M)
+- [ ] **Medium.** b, n or v hit instead of Space, and the reverse, is a missed space. (all phones; engine; M)
+- [ ] **Medium.** TalkBack: a long press as an action of each key. (Android; M)
+- [ ] **Low.** No-break space before « ? ! : ; » in a French sentence, off at first. (nobody describes one; Android, iOS; S)
+- [ ] **Low.** Cursor: up and down from Space, faster when the finger is faster, a selection with Shift. (iOS, FUTO; Android; M)
+- [ ] **Low.** Pictures in the history of copies; links without their trackers. (HeliBoard, FUTO; Android; M)
+- [ ] **Low.** Drawn words: a refused one comes last the second time; two joined into a compound; « c’est » in one move; a letter or a
+      word for Backspace. (iOS, Swype; Android; M)
+- [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)
+- [ ] **Low.** Coarse words never offered nor written instead of another; typed, a word like any other. (engine; all; S)
+- [ ] **Low.** Key of the password manager; order of the buttons of the bar; a color by language; sizes of an unfolded phone; opacity of
+      the floating keyboard. (HeliBoard, Samsung, Chrooma; Android; M)
+
 ## CI acceptance
 
 Each closes on a named green hosted or native run, recorded here. Closed on 2026-12-09: the first `main` pushes after
