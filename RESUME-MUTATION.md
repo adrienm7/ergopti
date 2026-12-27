@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 03:21 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:27 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -75,7 +75,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
-| `mutation/actions-macos-engine-tests` | 27/12 02:06 | 70 | `9bdc097b1b` | test(actions): serve several dispatch cases from one world |
+| `mutation/actions-macos-engine-tests` | 27/12 02:47 | 75 | `831bfa527d` | fix(actions): leave its timer to a search that takes over |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 02:51 | 69 | `1891710583` | docs(actions): record the second round shortcut action scores |
 | `mutation/actions-workflows-lua-tests` | 27/12 02:32 | 76 | `8b0e3cc895` | chore(test): record what two checks read for the closed mutation lot |
 | `mutation/actions-workflows-windows-tests` | 27/12 02:05 | 57 | `2737e24997` | test(actions): read the whole radio worker script |
@@ -90,23 +90,24 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 02:27 | 53 | `c0e4e14970` | test(keyboard): fence a stopped CapsWord tap from the next watcher |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 02:41 | 56 | `bed6907997` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 27/12 02:51 | 49 | `ff923fb890` | test(keyboard): check the send level after each step of a chord wait |
-| `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/metrics-linux-end` | 27/12 02:19 | 58 | `bb8eead574` | chore(tools): record the simpler code of the lot in the baseline |
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 01:50 | 273 | `324122e6c5` | docs(metrics): list what to try on a real Windows computer |
-| `mutation/shortcuts-lua-tests` | 27/12 02:07 | 51 | `876591ceee` | docs(shortcuts): record the first official mutation scores |
+| `mutation/shortcuts-lua-tests` | 27/12 02:42 | 57 | `8567c0f519` | test(shortcuts): refuse a physical event with an unknown modifier |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
 | `mutation/swift-end` | 27/12 03:01 | 165 | `f9a3b2fb3d` | test(launcher): pin which session the Console asks about |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 03:00 | 61 | `4692b672db` | docs(tools): record the runtime builders scores and fixes |
+| `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-diagnostics-python-tests` | 27/12 03:01 | 34 | `afb0ac8119` | test(diagnostics): cover more refusals of the diagnostic scripts |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 02:35 | 3 | `f405f906fb` | test(tools): record what the send probe check reads |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 02:34 | 71 | `65d036ae4f` | docs(tools): record the layout editor lot's first scores |
 | `mutation/web-metrics-tests` | 27/12 02:29 | 109 | `f974df0e43` | fix(metrics): keep the Chinese distance note in short sentences |
-| `mutation/web-packages-tests` | 27/12 02:00 | 40 | `f78ff2ba22` | test(tools): register the remaining web package checks |
+| `mutation/web-packages-tests` | 27/12 03:18 | 41 | `6136864bd8` | docs(repo): record the state of the web packages mutation lot |
