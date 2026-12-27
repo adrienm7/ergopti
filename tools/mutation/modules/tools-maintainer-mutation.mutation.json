@@ -252,6 +252,13 @@
 			"original": "end === null",
 			"replacement": "true",
 			"reason": "end is not null only when source[offset] is a quote or a Lua '[', and then the AutoHotkey section reader returns null since the character is not '(' and the Lua one always returns null"
+		},
+		{
+			"file": "{tools}/mutation/node-coverage.cjs",
+			"source": "const text = fs.readFileSync(file, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text, the same text for a whole report and the same SyntaxError for a cut one"
 		}
 	]
 }
