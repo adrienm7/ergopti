@@ -309,7 +309,11 @@ final class KeyboardView extends View {
 	private final RectF nameBox = new RectF(),
 		gearBox = new RectF(),
 		worldBox = new RectF(),
-		hideBox = new RectF();
+		hideBox = new RectF(),
+		quietBox = new RectF();
+	/** Whether the text is left as it is typed, until the keyboard closes; and whether the bar has the button for it. */
+	boolean quiet;
+	static final String QUIET = "quiet";
 	/** The button that hides the keyboard is the one of every day: at the corner, wider, with the color of a command. */
 	private static final int HIDE_WIDTH = 54,
 		/** The other buttons at the ends of the bar: as wide as a key, but for a finger at least, and never as wide as it. */
@@ -490,6 +494,17 @@ final class KeyboardView extends View {
 				new Runnable() {
 					public void run() {
 						host.settings();
+					}
+				}
+			)
+		);
+		if (!quietBox.isEmpty()) l.add(
+			part(
+				"Laisser mon texte tranquille, " + (quiet ? "activé" : "désactivé"),
+				quietBox,
+				new Runnable() {
+					public void run() {
+						host.act(QUIET);
 					}
 				}
 			)
@@ -1485,6 +1500,7 @@ final class KeyboardView extends View {
 		gearBox.setEmpty();
 		worldBox.setEmpty();
 		hideBox.setEmpty();
+		quietBox.setEmpty();
 		if (bar == 0) return;
 		float top = barTop + 5 * dp,
 			bottom = barTop + bar - 3 * dp,
@@ -1509,6 +1525,19 @@ final class KeyboardView extends View {
 		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
 		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", false),
 			all = !typing || shownTools;
+		// What can be done to a selection takes the whole bar.
+		boolean changes = !tips.isEmpty() && tips.get(0).change;
+		float words = SHOWN * (TIP_LEAST + 30) * dp;
+		// Beside the words too; on the narrowest screens three of them come first, and the arrow leads to it.
+		boolean room = all || quiet || restTo - restFrom - 2 * (button + 5 * dp) >= words;
+		if (room && !changes && !padded() && !discreet && !still && prefs().getBoolean(QUIET, true)) {
+			end(quietBox, button, top, bottom, first);
+			if (quiet) {
+				p.setColor(colors.accent);
+				c.drawRoundRect(quietBox, round, round, p);
+			}
+			icon(c, Icons.QUIET, quietBox, quiet ? colors.accentInk : colors.contrastOnBack());
+		}
 		moreBox.setEmpty();
 		if (geared && all) {
 			end(gearBox, button, top, bottom, first);
@@ -1525,9 +1554,7 @@ final class KeyboardView extends View {
 		// The emojis stay in reach while the words take the bar, unless a narrow screen would then hide one of these.
 		emojiBox.setEmpty();
 		gifBox.setEmpty();
-		// What can be done to a selection takes the whole bar.
-		boolean changes = !tips.isEmpty() && tips.get(0).change;
-		float spared = SHOWN * (TIP_LEAST + 30) * dp + button;
+		float spared = words + button;
 		if (
 			!changes &&
 			typing &&
@@ -1538,7 +1565,8 @@ final class KeyboardView extends View {
 		) {
 			end(emojiBox, button, top, bottom, false);
 			icon(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
-			if (Web.on(prefs()) && restTo - restFrom >= spared) {
+			// Who turned the GIF on wants them near: two words stay beside them.
+			if (Web.on(prefs()) && restTo - restFrom >= spared - words / SHOWN) {
 				end(gifBox, button, top, bottom, false);
 				icon(c, Icons.GIF, gifBox, colors.contrastOnBack());
 			}
@@ -2237,6 +2265,10 @@ final class KeyboardView extends View {
 			}
 			if (hideBox.contains(x, y)) {
 				host.tool(HIDE_TOOL);
+				return;
+			}
+			if (quietBox.contains(x, y)) {
+				host.act(QUIET);
 				return;
 			}
 			if (worldBox.contains(x, y)) {
