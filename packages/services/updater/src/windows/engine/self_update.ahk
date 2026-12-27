@@ -2041,7 +2041,7 @@ _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha
 		}
 	} catch {
 		for Name in Published
-			try EnvSet(Name, "")
+			try EnvSet(Name)
 		throw
 	}
 	return {
@@ -2067,11 +2067,13 @@ _Updater_BindCurlCaptureTransport(Transport, Capture) {
 	EnvSet(Name, Capture.Path)
 }
 
+; Removes the names too: they are never reused, and empty ones would pile up in
+; the environment of every later process until Windows PowerShell refuses it.
 _Updater_ClearStagingTransport(Transport) {
 	if (Type(Transport) != "Object" or !Transport.HasOwnProp("Environment"))
 		return
 	for Pair in Transport.Environment
-		try EnvSet(Pair.Name, "")
+		try EnvSet(Pair.Name)
 }
 
 _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe, Tag, StagingEpoch, Release, Request, Observation, AuthenticatedSize) {
