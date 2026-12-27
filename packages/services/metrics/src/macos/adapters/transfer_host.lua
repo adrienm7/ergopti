@@ -188,10 +188,11 @@ M.PROGRAMS = PROGRAMS
 
 --- Removes the work folders a killed process left: each may hold a copy of the
 --- ledger and the password file. Only one instance runs, so none is in use when
---- the engine first attaches.
+--- the engine first attaches. A cache the disk refuses is still asked, so that the
+--- listing logs why those private files may stay.
 local function remove_left_work()
 	local folder = Paths.cache_dir()
-	if FileSystem.directory_status(folder) ~= "present" then return end
+	if FileSystem.directory_status(folder) == "absent" then return end
 	for _, name in ipairs(require("core.fs.engine.dir").entries(folder)) do
 		if name:sub(1, 9) == "transfer-" then remove_work(Paths.cache_dir() .. "/" .. name) end
 	end
