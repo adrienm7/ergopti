@@ -69,8 +69,8 @@ test('versions-tabs does not swallow another failure', async () => {
 
 const BRAND = products.app.display_name;
 const TITLES = {
-	unused: `${BRAND} — Unused configuration keys`,
-	api: `${BRAND} — Cloud API settings`
+	unused: `${BRAND} — Unused settings`,
+	api: `${BRAND} — API endpoint`
 };
 
 /** A driver whose two windows are titled `titles`. */
@@ -78,36 +78,20 @@ const titleWorld = (titles) => ({
 	script: { run: { window_titles: `unused=${titles.unused} api=${titles.api}` } }
 });
 
-/** The titles a sound driver shows, read from its own answer to a wrong one. */
-async function shippedTitles() {
-	const read = async (titles) =>
-		(await runCheck('window-titles', titleWorld(titles))).verdict.detail;
-	const first = await read({ unused: 'x', api: 'y' });
-	const unused = /expected "(.*)"$/.exec(first)[1];
-	const second = await read({ unused, api: 'y' });
-	return { unused, api: /expected "(.*)"$/.exec(second)[1] };
-}
-
 test('window-titles names the brand once, before each title', async () => {
-	const shipped = await shippedTitles();
-	assert.ok(shipped.unused.startsWith(`${BRAND} — `), shipped.unused);
-	assert.ok(shipped.api.startsWith(`${BRAND} — `), shipped.api);
-	await assertPass(
-		'window-titles',
-		titleWorld(shipped),
-		`"${shipped.unused}" and "${shipped.api}"`
-	);
+	await assertPass('window-titles', titleWorld(TITLES), `"${TITLES.unused}" and "${TITLES.api}"`);
 });
 
-test('window-titles names the window whose title differs', async () => {
-	const shipped = await shippedTitles();
-	await assertVerdict(
-		'window-titles',
-		titleWorld({ unused: shipped.unused, api: `${BRAND} — ${shipped.api}` }),
-		'FAIL',
-		`api: the window is titled "${BRAND} — ${shipped.api}", expected "${shipped.api}"`
-	);
-});
+for (const name of ['unused', 'api'])
+	test(`window-titles names the ${name} window when its title differs`, async () => {
+		const wrong = `${BRAND} — ${TITLES[name]}`;
+		await assertVerdict(
+			'window-titles',
+			titleWorld({ ...TITLES, [name]: wrong }),
+			'FAIL',
+			`${name}: the window is titled "${wrong}", expected "${TITLES[name]}"`
+		);
+	});
 
 const pickerWorld = (tap, hold) => ({ script: { run: { open_window: [tap, hold] } } });
 const window_ = (title) => `title=${title} class=Picker`;
