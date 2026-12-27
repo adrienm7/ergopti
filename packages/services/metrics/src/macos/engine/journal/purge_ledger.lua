@@ -122,6 +122,14 @@ local function settle(status, reason)
 	return status
 end
 
+--- Cleans the files that feed data.sql. An error raised there is a refusal: it
+--- would leave a rewrite half prepared, which every later ingest trips over.
+--- @return boolean cleaned
+local function clean_sources(owner, purges)
+	local ran, cleaned = pcall(Sources.clean, owner.paths, purges, require("core.timing.host_zone"))
+	return ran and cleaned
+end
+
 --- Prepares the rewrite: the sources first, then the copy of the ledger.
 --- @return boolean started False when there is nothing left to do or it was refused.
 --- @return string|nil status
@@ -129,7 +137,7 @@ local function start(owner, mark, purges)
 	_job = { owner = owner, mark = mark }
 	local migration = package.loaded["metrics.engine.privacy.text_migration"]
 	if migration then migration.forget_rewrite() end
-	if not Sources.clean(owner.paths, purges, require("core.timing.host_zone")) then
+	if not clean_sources(owner, purges) then
 		return false, settle("refused", "a journal file could not be cleaned")
 	end
 	if not owner.cache(forget_resume) then return false, settle("refused", "the cache could not be changed") end
@@ -228,7 +236,7 @@ end
 function M.clean_pending_sources(owner)
 	local mark = purge_mark(owner.db)
 	if _job or type(mark) ~= "string" or _refused == mark or is_recorded(owner.db, mark) then return end
-	if not Sources.clean(owner.paths, known_purges(owner.db), require("core.timing.host_zone")) then
+	if not clean_sources(owner, known_purges(owner.db)) then
 		Logger.warn(LOG, "A journal file keeps purged text; the rewrite of the history file retries.")
 	end
 end

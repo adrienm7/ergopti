@@ -59,6 +59,14 @@ helpers.describe("a purge the cache holds", function()
 		end)
 	end)
 
+	helpers.it("needs no vault pass to have run", function()
+		Ports.with(function(ledger, world)
+			package.loaded["metrics.engine.privacy.text_migration"] = nil
+			helpers.assert_eq({ ledger.advance(world.writer), world.acts }, { "running", { "clean", "discard" } })
+			helpers.assert_nil(package.loaded["metrics.engine.privacy.text_migration"], "nothing is loaded for it")
+		end)
+	end)
+
 	helpers.it("ignores a purge row without its instants", function()
 		Ports.with(function(ledger, world)
 			local whole = { ts = "2026-12-26 11:00:00", utc = "2026-12-26 10:00:00", utc_offset_min = "60" }
@@ -103,7 +111,7 @@ helpers.describe("the rewrite of the history file", function()
 			ledger.advance(world.writer)
 			helpers.assert_eq(world.timers[1].canceled, true)
 			world.refuse_timer = false
-			ledger.advance(world.writer)
+			helpers.assert_eq(ledger.advance(world.writer), "running")
 			ledger.advance(world.writer)
 			helpers.assert_eq({ #world.timers, world.timers[2].canceled }, { 2, nil })
 		end)
@@ -143,6 +151,7 @@ end)
 helpers.describe("a refused rewrite", function()
 	local REFUSALS = {
 		{ "a source keeps its text", function(world) world.refuse_clean = true end, "journal file", 0 },
+		{ "cleaning a source raises", function(world) world.raise_clean = true end, "journal file", 0 },
 		{ "the cache refuses", function(world) world.refuse_sql = "UPDATE" end, "cache", 0 },
 		{ "a step raises", function(world) world.steps = { { raise = true } } end, "raised", 2 },
 		{ "the copy fails", function(world) world.steps = { { "failed", "disk full" } } end, "disk full", 2 },
@@ -158,7 +167,8 @@ helpers.describe("a refused rewrite", function()
 				helpers.assert_eq({ world.meta[RECORD], ledger.is_running(), world.count("discard") }, { nil, false, case[4] })
 				helpers.assert_true(logged(world, "error", case[3]), table.concat(world.logs, "\n"))
 				helpers.assert_true(not table.concat(world.logs):find("typed text", 1, true), "the log quotes an error")
-				world.refuse_clean, world.refuse_sql, world.refuse_tell, world.steps = nil, nil, nil, {}
+				world.refuse_clean, world.raise_clean, world.refuse_sql, world.refuse_tell = nil, nil, nil, nil
+				world.steps = {}
 				local cleaned = world.count("clean")
 				helpers.assert_eq({ ledger.advance(world.writer), world.count("clean") }, { "refused", cleaned })
 				world.mark = "2:9"

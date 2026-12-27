@@ -69,7 +69,12 @@ local function install(world)
 	package.loaded["metrics.engine.journal.purge_copy"] = {
 		tell = function(paths) note("tell " .. paths.data_sql_path) return not world.refuse_tell end }
 	package.loaded["metrics.engine.journal.purge_sources"] = {
-		clean = function(_, purges) note("clean") world.cleaned_of = purges return not world.refuse_clean end }
+		clean = function(_, purges)
+			note("clean")
+			if world.raise_clean then error("typed text", 0) end
+			world.cleaned_of = purges
+			return not world.refuse_clean
+		end }
 	package.loaded["core.fs.adapters.ledger_rewrite_files"] = {
 		identity = function() return not world.no_ledger and "1:1" or nil end,
 		new = function(path, is_idle, suffix)

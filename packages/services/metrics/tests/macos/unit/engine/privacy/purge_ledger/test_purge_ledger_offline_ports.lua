@@ -75,12 +75,14 @@ helpers.describe("the sources of a start", function()
 	end)
 
 	helpers.it("say in the log that a file keeps its text", function()
-		Ports.with(function(ledger, world)
-			world.refuse_clean = true
-			ledger.clean_pending_sources(world.writer)
-			helpers.assert_eq(#world.logs, 1)
-			helpers.assert_true(world.logs[1]:find("^warn .*keeps purged text") ~= nil, world.logs[1])
-		end)
+		for _, switch in ipairs({ "refuse_clean", "raise_clean" }) do
+			Ports.with(function(ledger, world)
+				world[switch] = true
+				ledger.clean_pending_sources(world.writer)
+				helpers.assert_eq(#world.logs, 1)
+				helpers.assert_true(world.logs[1]:find("^warn .*keeps purged text") ~= nil, world.logs[1])
+			end)
+		end
 	end)
 
 	helpers.it("are left alone without a pending purge, or while its rewrite runs or was refused", function()
