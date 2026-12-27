@@ -1,4 +1,4 @@
-// tools/prototypes/shared-core/sums/core/src/decimal.rs
+// packages/core/ergopti-core/src/common/decimal.rs
 
 //! ==============================================================================
 //! MODULE: Exact decimal numbers

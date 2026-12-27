@@ -43,9 +43,7 @@ const CATALOGUE = path.join(__dirname, 'shared-core', 'behaviors.json');
 const OUT_DIR = path.posix.join(rel('docs.plans'), 'shared-core');
 const APP_TREE = `${path.posix.dirname(rel('ergoptia.android'))}/`;
 const PACKAGES = `${rel('packages')}/`;
-/** A prototype replays vectors by hand: no CI runs it, so it guards nothing. */
 const TOOLS = `${rel('tools')}/`;
-const PROTOTYPES = `${TOOLS}prototypes/`;
 
 const LANGUAGES = Object.freeze({
 	'.java': 'Java',
@@ -69,7 +67,8 @@ const SYSTEM_LANGUAGES = Object.freeze({
 	linux: ['Lua'],
 	'macos+linux': ['Lua'],
 	windows: ['AutoHotkey'],
-	web: ['JavaScript']
+	web: ['JavaScript'],
+	'shared core': ['Rust']
 });
 /** A vector file with one of these names says what it is only with its folder. */
 const GENERIC_NAMES = new Set(['vectors.json', 'snapshots.json', 'settings.json', 'cases.json']);
@@ -269,10 +268,7 @@ function inventory() {
 		names
 			.filter(
 				(file) =>
-					(TEST_PATH.test(file) || file.startsWith(TOOLS)) &&
-					!file.startsWith(PROTOTYPES) &&
-					languageOf(file) &&
-					!mounts.has(file)
+					(TEST_PATH.test(file) || file.startsWith(TOOLS)) && languageOf(file) && !mounts.has(file)
 			)
 			.map((file) => [file, read(file)])
 	);

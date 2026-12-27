@@ -1,4 +1,4 @@
-// tools/prototypes/shared-core/sums/core/src/lib.rs
+// packages/core/ergopti-core/src/common/lib.rs
 
 //! ==============================================================================
 //! MODULE: Shared sums core
@@ -18,6 +18,7 @@
 
 mod decimal;
 #[cfg(feature = "jni")]
+#[path = "../android/jni.rs"]
 mod jni;
 
 use decimal::{Decimal, Rounding};

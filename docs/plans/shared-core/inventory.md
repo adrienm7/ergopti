@@ -11,27 +11,27 @@ when one of its tests names a shared vector file of the behavior.
 
 | Behavior                                                       | Lines | Languages                                | Per system                                                                                                                                     | Vector files | Guarded languages                         | Systems with no vector |
 | -------------------------------------------------------------- | ----: | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -----------: | ----------------------------------------- | ---------------------- |
-| « = » sums and the hotstrings calculator                       |   718 | AutoHotkey, Java, Lua, Swift             | android: Java 120; ios: Swift 109; macos+linux: Lua 200; windows: AutoHotkey 289                                                               |            2 | AutoHotkey, JavaScript, Lua               | android, ios           |
-| Word engine: correction, completion, prediction, learned words | 11656 | AutoHotkey, Java, Lua, Swift             | android: Java 4931; ios: Swift 2789; macos+linux: Lua 2392; windows: AutoHotkey 1544                                                           |            3 | AutoHotkey, Java, JavaScript, Lua, Swift  | none                   |
+| « = » sums and the hotstrings calculator                       |   718 | AutoHotkey, Java, Lua, Swift             | android: Java 120; ios: Swift 109; macos+linux: Lua 200; windows: AutoHotkey 289                                                               |            2 | AutoHotkey, Java, JavaScript, Lua         | ios                    |
+| Word engine: correction, completion, prediction, learned words | 11942 | AutoHotkey, Java, Lua, Swift             | android: Java 5217; ios: Swift 2789; macos+linux: Lua 2392; windows: AutoHotkey 1544                                                           |            3 | AutoHotkey, Java, JavaScript, Lua, Swift  | none                   |
 | Hotstrings: matching, expansion, undo                          | 84111 | AutoHotkey, Java, JavaScript, Lua, Swift | android: Java 306; ios: Swift 181; macos+linux: Lua 14539; macos: Lua 20220; linux: Lua 13250; windows: AutoHotkey 32624; web: JavaScript 2991 |           49 | AutoHotkey, Java, JavaScript, Lua, Python | ios                    |
 | Tap-hold and home-row decisions                                | 19686 | AutoHotkey, JavaScript, Lua              | macos+linux: Lua 4140; linux: Lua 6071; macos: Lua 1503; windows: AutoHotkey 6185; web: JavaScript 1787                                        |            8 | AutoHotkey, JavaScript, Lua               | none                   |
 | Glide typing (a word traced in one stroke)                     |   403 | Java, Swift                              | android: Java 236; ios: Swift 167                                                                                                              |            0 | none                                      | android, ios           |
 | Emoji search                                                   |  1188 | Java, JavaScript, Swift                  | android: Java 913; ios: Swift 153; web: JavaScript 122                                                                                         |            0 | none                                      | android, ios, web      |
 | Clipboard history of the phone keyboards                       |  1887 | Java, Swift                              | android: Java 1714; ios: Swift 173                                                                                                             |            0 | none                                      | android, ios           |
 | Casing and sentence start                                      |   408 | AutoHotkey, Lua, Swift                   | ios: Swift 48; macos+linux: Lua 177; windows: AutoHotkey 183                                                                                   |            2 | AutoHotkey, Java, JavaScript, Lua, Swift  | none                   |
-| Layouts: loading, keymaps, rows                                | 44651 | AutoHotkey, Java, JavaScript, Lua, Swift | android: Java 1101; ios: Swift 648; macos+linux: Lua 12674; linux: Lua 9956; macos: Lua 6182; windows: AutoHotkey 13076; web: JavaScript 1014  |           32 | AutoHotkey, JavaScript, Lua, Python       | android, ios           |
+| Layouts: loading, keymaps, rows                                | 44676 | AutoHotkey, Java, JavaScript, Lua, Swift | android: Java 1126; ios: Swift 648; macos+linux: Lua 12674; linux: Lua 9956; macos: Lua 6182; windows: AutoHotkey 13076; web: JavaScript 1014  |           32 | AutoHotkey, JavaScript, Lua, Python       | android, ios           |
 
-Total: 164708 lines over 9 behaviors.
+Total: 165019 lines over 9 behaviors.
 
 ## Data written in more than one place
 
-- Phone setting defaults: 104 settings have their default in
-  `pages.json`; Android reads 32 of them with the default typed again
-  in Java (0 disagree with the source) and 18 through a hand Java
+- Phone setting defaults: 111 settings have their default in
+  `pages.json`; Android reads 0 of them with the default typed again
+  in Java (0 disagree with the source) and 0 through a hand Java
   constant (another copy); iOS reads them from the file. In all,
   2 ids are read with two different defaults:
   `captures` (false / true), `last` ("" / "ergopti,azerty,bepo,ergol,qwerty").
-- Texts: 1400 texts of sixteen characters or more (messages, labels,
+- Texts: 1401 texts of sixteen characters or more (messages, labels,
   errors) are typed in two source files or more, 564 of them in two languages or more:
   AutoHotkey + Lua 516, Java + Swift 18, AutoHotkey + Python 6, AutoHotkey + JavaScript 5, Lua + Swift 5, AutoHotkey + JavaScript + Lua 4, AutoHotkey + Lua + Python 4, Lua + Python 3, JavaScript + Lua 2, Lua + Python + Swift 1.
 - Mounts: 2034 app files (61000847 bytes) are tracked copies of a

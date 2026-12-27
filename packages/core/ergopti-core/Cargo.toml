@@ -1,6 +1,6 @@
-# tools/prototypes/shared-core/sums/core/Cargo.toml
+# packages/core/ergopti-core/Cargo.toml
 #
-# The shared « = » sums core of the shared-core plan: one Rust crate, no
+# The shared core of the shared-core plan: one Rust crate, no
 # dependency, built as a C library for every system.
 
 [package]
@@ -11,7 +11,12 @@ license = "MIT"
 publish = false
 
 [lib]
+path = "src/common/lib.rs"
 crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[test]]
+name = "sum_vectors"
+path = "tests/common/unit/sum_vectors.rs"
 
 [features]
 # The JNI entry point of the Android library.

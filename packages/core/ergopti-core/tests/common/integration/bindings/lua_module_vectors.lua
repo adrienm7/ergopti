@@ -1,4 +1,4 @@
--- tools/prototypes/shared-core/sums/bindings/lua_module_vectors.lua
+-- packages/core/ergopti-core/tests/common/integration/bindings/lua_module_vectors.lua
 
 --- ==============================================================================
 --- MODULE: Sums core through the Lua 5.4 C module

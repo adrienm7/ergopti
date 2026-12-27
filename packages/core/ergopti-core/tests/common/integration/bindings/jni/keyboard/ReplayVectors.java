@@ -1,4 +1,4 @@
-// tools/prototypes/shared-core/sums/bindings/jni/keyboard/ReplayVectors.java
+// packages/core/ergopti-core/tests/common/integration/bindings/jni/keyboard/ReplayVectors.java
 
 package keyboard;
 

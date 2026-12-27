@@ -1481,7 +1481,8 @@
 		"{tools.test}/studio-semantic-html-allowlist.json",
 		"{github.workflows}/*.yml",
 		"{github}/actions/*/action.yml",
-		"{ergoptia.macos}/launcher/Tests/**/*.swift"
+		"{ergoptia.macos}/launcher/Tests/**/*.swift",
+		"{packages}/*/*/Cargo.toml"
 	],
 	"history": [
 		"{docs.audits}/**",

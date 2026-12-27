@@ -236,25 +236,30 @@ would not have prevented either: only one implementation and shared vectors do.
 
 Verdict: use (c) for data and rule tables, (a) for engines.
 
-## 4. The prototype: « = » sums
+## 4. The proof: « = » sums
 
-Files: `tools/prototypes/shared-core/sums/`.
+Files: the crate `packages/core/ergopti-core` (it began as a prototype under
+`tools/`, moved there once the maintainer chose Rust).
 
-- `core/`: the Rust crate (`ergopti_core`, no dependency). `src/lib.rs` is
+- `src/common/`: the Rust crate (`ergopti_core`, no dependency). `lib.rs` is
   the engine and the C entry point
   `ergopti_sum(text, length, separator, out, capacity)`: UTF-8 in and out, no
-  memory crossing the boundary. `src/decimal.rs` is the exact decimal
+  memory crossing the boundary. `decimal.rs` is the exact decimal
   arithmetic that matches Java's BigDecimal: exact sums and products, quotients
   to 16 digits rounded half to even, the result to 12 digits rounded half up.
-  `src/jni.rs` is the Android entry point, written against the JNI table, so
-  Android needs no C glue.
-- `bindings/`: one replay of `sum_vectors.json` per system (LuaJIT FFI, Lua 5.4
-  module, JNI with `SumCore.java` timed against `Sum.java`, WebAssembly, and
-  AutoHotkey `DllCall` with the repository's `wine-host`), plus the option (b)
-  benchmark.
-- `run.sh`: builds and replays everything and prints the figures. Run it as
-  `NDK=<ndk> LUAJ=<luaj jar> bash tools/prototypes/shared-core/sums/run.sh
---with-android`; add `--with-wine` as a user that is not root.
+- One adapter per system folder: `src/android/jni.rs` (the JNI entry, written
+  against the JNI table, so Android needs no C glue), `src/linux/index.lua`
+  (LuaJIT FFI), `src/macos/index.c` (Lua 5.4 module),
+  `src/windows/index.ahk` (`DllCall`), `src/web/index.mjs` (WebAssembly).
+- `tests/common/unit/`: the shared cases `sum_vectors.json` and the Rust test
+  that replays them (`npm run test:ergopti-core`, a JS check that needs cargo).
+- `tests/common/integration/`: one replay of the same cases through each
+  adapter (LuaJIT FFI, Lua 5.4 module, JNI with `SumCore.java` timed against
+  `Sum.java`, WebAssembly, AutoHotkey under Wine), the option (b) benchmark,
+  and `run-bindings.sh`, which builds and replays everything and prints the
+  figures: `NDK=<ndk> LUAJ=<luaj jar> bash
+packages/core/ergopti-core/tests/common/integration/run-bindings.sh
+--with-android`, plus `--with-wine` as a user that is not root.
 
 Rules the core fixes for every system, where the two ports differed or could
 differ:

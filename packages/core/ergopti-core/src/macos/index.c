@@ -1,4 +1,4 @@
-// tools/prototypes/shared-core/sums/bindings/lua_module.c
+// packages/core/ergopti-core/src/macos/index.c
 
 // ==============================================================================
 // MODULE: Sums core as a Lua 5.4 C module (macOS driver, Hammerspoon)
