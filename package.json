@@ -48,6 +48,7 @@
 		"test:compact-lua-payload": "node ./tools/test/test-compact-lua-payload.cjs",
 		"test:recompress-zip": "node ./tools/test/test-recompress-zip.cjs",
 		"test:ai-catalog-validators": "node ./tools/test/test-ai-catalog-validators.cjs",
+		"test:windows-group7-send-bindings": "node ./tools/test/test-windows-group7-send-bindings.cjs",
 		"test:package-size-budgets": "node ./tools/test/test-package-size-budgets.cjs",
 		"test:corpus-table-pack": "node ./tools/test/test-corpus-table-pack.cjs",
 		"test:linux-bundle-payload": "node ./tools/test/test-linux-bundle-payload.cjs",
