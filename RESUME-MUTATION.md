@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:29 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:31 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -37,7 +37,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Purge texts (common, `fr.json`): none says every copy is erased, but `maintenance_confirm_purge` and `maintenance_purge_done` suggest it. Proposed, waiting for the maintainer: add to the confirmation « Les fichiers exportés et les copies laissées dans un ancien dossier ne sont pas effacés. » (21 languages).
 - At each integration that removes a lot page and its TSV: `npm run -s test:code-quality-ratchet` on the whole tree (`dead_export` reads the TSV words).
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
-- `shortcuts-windows` pushed `3f13dc42`, six Windows bugs fixed, measure of the rest running. `test_driver_pid_single_source.ahk` was red once in the whole suite and green alone: watch it when the batch goes to dev.
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
 - At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
@@ -82,6 +81,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
 - `entry-points`: the push of 03:29 failed on one Linux test only, fixed; `18db6f9ffb` (28 commits) being pushed.
 - `keyboard-macos-engine`: local head `886384550e`, 11 commits ahead of GitHub (`6a54fc7a5e`), in the hook since 02:56. Official measure slow: small files 791 of 1,621, `init.lua` 68 of 7,991 in 95 minutes; asked for reduced test lists first, then slices of `init.lua` for freed containers.
+- `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
+- Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
 
 ## Branches
 
