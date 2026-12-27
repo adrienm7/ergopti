@@ -1731,6 +1731,101 @@
 			"replacement": "and",
 			"reason": "a candidate that raised leaves a message whose enabled field is nil, never the boolean in force, so the later test refuses it",
 			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "for y = 0, sh - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the extra rows read past the last pixel, so they only assign nil to places of the result that do not exist"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "while f > 1 do f = f / 2 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a factor of 1 halved once is doubled straight back, so the same factors are powers of two"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if math.abs(scale * 100 - percent) > 1e-6 then return nil end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "an exact difference of 1e-6 needs a scale of 1e-8, read as 0 percent; the registry of display scales holds none, so ratio refuses it either way"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if p ~= q and math.abs(factor * q - p) < 1e-9 then return { p, q } end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "factor * q - p is a multiple of far less than 1e-9 apart from p (at least 1 for registered scales), so it never equals it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "return numerator / math.sqrt((window_variance * 1.0) * prepared.variance)",
+			"original": "*",
+			"replacement": "/",
+			"occurrence": 1,
+			"reason": "multiplying and dividing a number by 1.0 give the same float"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if options.capture_scale ~= nil and options.display_scale ~= nil then",
+			"original": "options.capture_scale ~= nil and options.display_scale ~= nil",
+			"replacement": "true",
+			"reason": "ratio refuses a missing scale with nil, which leaves the attempts empty as the guard does"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if options.capture_scale ~= nil and options.display_scale ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "ratio refuses a missing scale with nil, which leaves the attempts empty as the guard does"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if levels == 0 then",
+			"original": "levels == 0",
+			"replacement": "false",
+			"reason": "with no halving the coarse pass scores the full image, and its best candidate is the position the exhaustive search returns"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "local key = levels .. \":\" .. small_template.width .. \":\" .. small_template.height",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "a cache serves the scales of one template, whose halved sides grow or shrink together, so joined sides only coincide when both are equal"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "local key = levels .. \":\" .. small_template.width .. \":\" .. small_template.height",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "a cache serves the scales of one template, whose halved sides grow or shrink together, so joined sides only coincide when both are equal"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if a.score ~= b.score then return a.score > b.score end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the line runs only when the two scores differ"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if a.y ~= b.y then return a.y < b.y end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the line runs only when the two rows differ"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "or (score == best.score and (y < best.y or (y == best.y and x < best.x)))) then",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "an equal x on an equal row is the same position, whose match has the same fields"
 		}
 	]
 }
