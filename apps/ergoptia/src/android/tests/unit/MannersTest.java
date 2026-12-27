@@ -1,0 +1,97 @@
+package keyboard;
+
+import org.junit.Assert;
+import org.junit.Test;
+
+/** What the keyboard must not write, raise or correct although it could: the small rules, one by one. */
+public class MannersTest {
+
+	@Test
+	public void namesOfSitesFilesAndUsersAreTold() {
+		for (String s : new String[] {
+			"monsite.fr",
+			"rapport.p",
+			"www.ergopti",
+			"#lundi",
+			"@jean",
+			"/start",
+			"https://x",
+			"C:\\temp",
+			"mon_fichier",
+			"v1.2",
+		})
+			Assert.assertTrue(s, Token.named(s));
+		for (String s : new String[] {
+			"",
+			"#",
+			"/",
+			"bonjour",
+			"fin.",
+			"...a",
+			"et/ou",
+			"peut-être",
+			"l’eau",
+			"12:30",
+			"(a",
+		})
+			Assert.assertFalse(s, Token.named(s));
+	}
+
+	@Test
+	public void aLetterRightAfterTheDotGoesOnWithAName() {
+		Assert.assertTrue(Token.goesOn(".", "f"));
+		Assert.assertTrue(Token.goesOn(".", "é"));
+		Assert.assertTrue(Token.goesOn(".", "2"));
+		Assert.assertTrue(Token.goesOn(":", "/"));
+		Assert.assertTrue(Token.goesOn("?", "i"));
+		for (String s : new String[] { " ", ".", ")", "\n", "" }) Assert.assertFalse(s, Token.goesOn(".", s));
+		Assert.assertFalse(Token.goesOn(":", "f"));
+		Assert.assertFalse(Token.goesOn(",", "f"));
+	}
+
+	@Test
+	public void aDotThatEndsNothingRaisesNothing() {
+		for (String s : new String[] {
+			"du pain, etc. ",
+			"Etc. ",
+			"un fruit, p. ex. ",
+			"(e.g. ",
+			"cf. ",
+			"je ne sais pas... ",
+			"bon… ",
+			"z.B. ",
+		}) {
+			Assert.assertTrue(s, Capitals.midway(s));
+			Assert.assertFalse(s, new Capitals().opens(s, true));
+		}
+		for (String s : new String[] { "", "Fini. ", "Fini ! ", "un secrétaire. ", "le chef. ", "M. ", "12. ", "fetc. " }) {
+			Assert.assertFalse(s, Capitals.midway(s));
+			Assert.assertTrue(s, new Capitals().opens(s, true));
+		}
+	}
+
+	@Test
+	public void aFrenchQuoteOpensItsSentence() {
+		for (String s : new String[] { "« ", "«\u00a0", "Il dit : «\u202f", "Fini. « " })
+			Assert.assertTrue(s, new Capitals().opens(s, false));
+		for (String s : new String[] { "le « ", "etc. « ", "un mot ", "a.« ", "" })
+			Assert.assertFalse(s, new Capitals().opens(s, false));
+	}
+
+	@Test
+	public void aSmallLetterChosenOnceStaysSmallThere() {
+		Capitals c = new Capitals();
+		Assert.assertTrue(c.opens("Fini. ", true));
+		c.typed("Fini. ", "a");
+		Assert.assertFalse(c.opens("Fini. ", true));
+		Assert.assertTrue("elsewhere", c.opens("Encore. ", true));
+		c.typed("Encore. ", "B");
+		Assert.assertTrue("a capital is no refusal", c.opens("Encore. ", true));
+		c.opens("Fini. ", true);
+		c.typed("Fini. ", "3");
+		Assert.assertTrue("nor is a digit", c.opens("Fini. ", true));
+		c.typed("Fini. ", "a");
+		c.forget();
+		Assert.assertTrue("another field", c.opens("Fini. ", true));
+	}
+}
