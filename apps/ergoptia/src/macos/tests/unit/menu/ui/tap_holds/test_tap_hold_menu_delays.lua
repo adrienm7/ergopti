@@ -72,19 +72,20 @@ helpers.describe("the delay captions", function()
 	end)
 end)
 
-helpers.describe("the delay dialogs", function()
-	local CASES = {
-		{ row = "hold", value = "tap_hold_timeout", setter = "set_tap_hold_timeout", prompt = 'Hold \\"200\\" ms',
-			title = "Hold title", fallback = 200, typed = "5000", saved = 5000, label = "Tap/hold timeout",
-			debug = "Delay input dialog: ok=true" },
-		{ row = "sticky", value = "sticky_timeout", setter = "set_sticky_timeout", prompt = "Sticky prompt",
-			title = "Sticky title", fallback = 1000, typed = "0", saved = 0, label = "Sticky timeout",
-			debug = "Sticky delay input: ok=true" },
-		{ row = "together", value = "simultaneous_threshold", setter = "set_simultaneous_threshold",
-			prompt = "Window 50 ms", title = "Window title", fallback = 50, typed = "80", saved = 80,
-			label = "Simultaneous threshold", debug = "Simultaneous threshold input: ok=true" },
-	}
+--- The three typed delays and what each one asks and saves.
+local CASES = {
+	{ row = "hold", value = "tap_hold_timeout", setter = "set_tap_hold_timeout", prompt = 'Hold \\"200\\" ms',
+		title = "Hold title", fallback = 200, typed = "5000", saved = 5000, label = "Tap/hold timeout",
+		debug = "Delay input dialog: ok=true" },
+	{ row = "sticky", value = "sticky_timeout", setter = "set_sticky_timeout", prompt = "Sticky prompt",
+		title = "Sticky title", fallback = 1000, typed = "0", saved = 0, label = "Sticky timeout",
+		debug = "Sticky delay input: ok=true" },
+	{ row = "together", value = "simultaneous_threshold", setter = "set_simultaneous_threshold",
+		prompt = "Window 50 ms", title = "Window title", fallback = 50, typed = "80", saved = 80,
+		label = "Simultaneous threshold", debug = "Simultaneous threshold input: ok=true" },
+}
 
+helpers.describe("the delay dialogs", function()
 	for _, case in ipairs(CASES) do
 		helpers.it("asks for the " .. case.row .. " delay with its current value and saves the answer", function()
 			run(function(world)
@@ -151,6 +152,9 @@ helpers.describe("the delay dialogs", function()
 		end)
 	end
 
+end)
+
+helpers.describe("a blank delay answer", function()
 	helpers.it("takes a blank answer as the default delay", function()
 		run(function(world)
 			local manifest = require("menu.engine.manifest_reader")

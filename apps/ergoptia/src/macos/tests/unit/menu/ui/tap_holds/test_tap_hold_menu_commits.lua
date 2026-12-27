@@ -87,9 +87,9 @@ helpers.describe("a setting commit", function()
 	end)
 end)
 
-helpers.describe("a bulk command", function()
-	local COPY = "menu.tapholds.copy_tap_to_combo"
+local COPY = "menu.tapholds.copy_tap_to_combo"
 
+helpers.describe("a bulk command", function()
 	helpers.it("is reported done, with its count, once its terminal fires later", function()
 		run(function(world)
 			bulk(world, "copy_tap_actions_to_combos", { accepted = true })
@@ -148,6 +148,9 @@ helpers.describe("a bulk command", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("a refused or one-binding bulk command", function()
 	local REFUSALS = {
 		{ name = "its own reason", answer = { accepted = false, terminals = { { false, "script-paused" } } },
 			cause = "script-paused" },
