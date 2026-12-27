@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:32 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:33 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -47,11 +47,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine` pushed `2604d9ddfc`: both settings bugs fixed, complete macOS and Linux suites green. Bring it to dev BEFORE `keyboard-macos-runtime`.
 - `keyboard-macos-adapters`: `21e9562f` on GitHub; four fresh agents read all 484 equivalents again, wait for its final SHA.
 - Red on dev under Wine too, seen by four lots: `test_duration_transaction.ahk`, « real one-leaf publication preserves Boolean and future physical namespaces ». It is in the list of `ci-green-3`: check that its correction covers this case, not only hosted Windows.
-- « Purge »: `metrics-windows-end` on GitHub since 01:13 (`45e3a4dea7`, merge with dev); `metrics-macos-end` in its hook; the feature itself ready behind them in the container (`e87cc4331e`, `fc65160130`).
 - Still nothing new on GitHub at 01:27: `shortcuts-windows`, `hotstrings-windows`, `actions-workflows-windows`, `metrics-macos`, `gestures-linux`, `gestures-windows`, `keyboard-windows`.
 - `hotstrings-windows`: merge with dev done in the container (22 conflicts), second push started about 01:15 to 01:30; it changes the expectations of three TOML tests of dev (reason of a refusal, 64-bit integers), read that at integration. 131 proposed equivalents of 316 are being read again.
 - `actions-workflows-windows`: both `runner.ahk` faults fixed (`7ff63fbc7f`, `0b67d96100`), local. `shortcuts-windows` (69 commits, 6 bugs) and `gestures-linux` (35 commits) in their hook at 01:28.
 - `shortcuts-lua` pushed `072d0b5b`: tests for every file, 5 bugs fixed, official measure running. `web-layout-editor` pushed `44661e8631`: about 600 tests, 9 bugs fixed, measure starting; it adds a source, `layout_editor/editor_view.js`. `gestures-windows`: 35 commits, push restarted at 01:31.
+- « Purge »: both merges with dev on GitHub (`metrics-windows-end` `45e3a4dea7`, `metrics-macos-end` `f40df43ed4`). Feature commits next on the same branches: 8 for Windows, 20 for macOS. No measure yet; never tried on a real Mac or Windows.
+- **Question for the maintainer:** when the backup folder was changed before a purge, the copy left in the old folder keeps the erased history (three systems). Nothing is changed until they decide.
+- `gestures-linux` pushed `8553a5fa9d`: two Linux bugs fixed, measure running.
 
 ## Branches
 
@@ -71,6 +73,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-macos-runtime-tests` | 27/12 00:20 | 35 | `d82a0fc706` | chore(lint): record the code quality counts that fell |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
 | `mutation/shortcuts-lua-tests` | 27/12 00:55 | 50 | `072d0b5bd0` | docs(shortcuts): bring the state of the mutation lot up to date |
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
