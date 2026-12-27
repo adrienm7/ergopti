@@ -185,34 +185,42 @@ final class VHIDReportHelperEndTests: XCTestCase {
 
 	/// The launcher is lost between the capture of the stage and the look at the daemon.
 	func testALauncherLostAfterTheCaptureLeavesTheDaemonAlone() throws {
-		var questions: Int?
-		let users = fixture.system.surroundings.users, answer = fixture.system.surroundings.system.staticCode
-		let installer = fixture.system.installer
-		var proofs = 0
-		fixture.system.installer = { [unowned self] in
-			proofs += 1
-			// A third proof is the look at the daemon: the launcher is found again, so that the report would be heard.
-			if proofs == 3 { fixture.launcherSigner = fixture.signer }
-			return installer()
+		// A first run counts the questions about rights asked before the publisher is proven for the daemon.
+		func work(losingAt lost: Int?) throws -> (status: Int32, asked: Int, reached: Bool, heard: Data) {
+			var proofs = 0, questions = 0, asked = 0, reached = false, heard = Data()
+			let users = fixture.system.surroundings.users, installer = fixture.system.installer
+			fixture.system.installer = { [unowned self] in
+				proofs += 1
+				// The third proof is for the daemon: the launcher is found again, so that a report would be heard.
+				if proofs == 3 { asked = questions; fixture.launcherSigner = fixture.signer }
+				return installer()
+			}
+			fixture.system.surroundings.users = { [unowned self] in
+				if proofs == 2 {
+					questions += 1
+					if questions == lost { fixture.launcherSigner = Data("another".utf8) }
+				}
+				return users()
+			}
+			let waiting = try fixture.startDaemon(), ends = DispatchGroup()
+			DispatchQueue.global().async(group: ends) {
+				guard let end = try? waiting.accept() else { return }
+				reached = true; end.send(VHIDReportFixture.status([1, 1, 1, 1, 1])); _ = end.receive(14)
+			}
+			let status = try run(launcher: { $0.send(self.fixture.word(1)); heard = $0.receive(65) })
+			waiting.finish(); ends.wait()
+			return (status, asked, reached, heard)
 		}
-		fixture.system.surroundings.system.staticCode = { if proofs == 2 { questions = 0 }; return answer($0) }
-		fixture.system.surroundings.users = { [unowned self] in
-			questions = questions.map { $0 + 1 }
-			if questions == 2 { fixture.launcherSigner = Data("another".utf8) }
-			return users()
-		}
-		let waiting = try fixture.startDaemon(), ends = DispatchGroup()
-		var reached = false
-		DispatchQueue.global().async(group: ends) {
-			guard let end = try? waiting.accept() else { return }
-			reached = true; end.send(VHIDReportFixture.status([1, 1, 1, 1, 1])); _ = end.receive(14)
-		}
-		var heard = Data()
-		let status = try run(launcher: { $0.send(self.fixture.word(1)); heard = $0.receive(65) })
-		waiting.finish(); ends.wait()
-		XCTAssertEqual(status, 75)
-		XCTAssertFalse(reached)
-		XCTAssertEqual(heard, Data())
+		let whole = try work(losingAt: nil)
+		XCTAssertEqual(whole.status, 0)
+		XCTAssertTrue(whole.reached)
+		try renew()
+		// The last question before the daemon's publisher is the observer's own; the one before it ends the capture.
+		let result = try work(losingAt: whole.asked - 1)
+		XCTAssertEqual(result.status, 75)
+		XCTAssertFalse(result.reached)
+		XCTAssertEqual(result.heard, Data())
+		XCTAssertFalse(stageIsThere, "the stage was held before the loss, and is removed")
 	}
 
 	func testWithoutAClockForItsOwnWaitTheHelperLeavesAtOnce() throws {

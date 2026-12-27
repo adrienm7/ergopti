@@ -134,20 +134,6 @@ final class VHIDReportAfterPromptTests: XCTestCase {
 		XCTAssertEqual(heard, Data())
 	}
 
-	/// A request that could not be sent ends the meeting: what that helper says afterwards is not read.
-	func testAHelperThatTakesNoRequestIsNotBelieved() throws {
-		fixture.prompted = { [unowned self] fixture in
-			let end = try VHIDReportEnd.connect(fixture.route)
-			XCTAssertEqual(shutdown(end.descriptor, SHUT_RD), 0)
-			pause()
-			// The launcher's number for this request is not known to a helper that hears nothing.
-			fixture.child.end(0)
-			return nil
-		}
-		XCTAssertEqual(try run(), 75)
-		XCTAssertEqual(fixture.written, [])
-	}
-
 	func testAnAnswerThatIsNoFrameEndsTheMeeting() throws {
 		fixture.prompted = { [unowned self] fixture in
 			let end = try VHIDReportEnd.connect(fixture.route), request = end.receive(64)

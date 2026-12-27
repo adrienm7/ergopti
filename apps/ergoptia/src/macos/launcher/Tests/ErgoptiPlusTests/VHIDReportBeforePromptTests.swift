@@ -88,7 +88,13 @@ final class VHIDReportBeforePromptTests: XCTestCase {
 		try fixture.writeHelper("echo > '\(mark)'; echo '\(Fixture.reply)'")
 		let guest = fixture.system.report.guest
 		var looks = 0
-		fixture.system.report.guest = { looks += 1; return looks == 1 ? nil : guest($0) }
+		fixture.system.report.guest = { process in
+			looks += 1
+			guard looks == 1 else { return guest(process) }
+			// Long enough for a helper that was let run to have written its mark.
+			for _ in 0..<40 { usleep(LauncherTimings.testFastPoll.microseconds) }
+			return nil
+		}
 		XCTAssertEqual(try run(), 77)
 		XCTAssertEqual(fixture.scripts, [])
 		XCTAssertFalse(FileManager.default.fileExists(atPath: mark))
