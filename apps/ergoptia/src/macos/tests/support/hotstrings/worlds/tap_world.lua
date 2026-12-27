@@ -27,6 +27,76 @@ local function record_log(lines)
 	end
 end
 
+--- Adds what reads the engine's calls, log lines and typed text.
+--- @param w table The keymap world.
+local function add_observers(w)
+	--- Records every call of one function of a loaded module, which still runs.
+	function w.spy(name, field)
+		local module, calls = w.module(name), {}
+		local real = module[field]
+		module[field] = function(...)
+			calls[#calls + 1] = { ... }
+			return real(...)
+		end
+		return calls
+	end
+
+	--- Forgets the lines logged so far.
+	function w.forget_logs()
+		for index = #w.logs, 1, -1 do w.logs[index] = nil end
+	end
+
+	--- Whether any log line holds the text.
+	function w.logged(text)
+		for _, line in ipairs(w.logs) do
+			if line:find(text, 1, true) then return true end
+		end
+		return false
+	end
+
+	--- The text of the hotstrings the engine typed.
+	function w.typed()
+		local out = {}
+		for _, entry in ipairs(w.effects.emitted) do out[#out + 1] = entry.text end
+		return table.concat(out, "|")
+	end
+end
+
+--- Adds what hands events to the tap and starts the engine.
+--- @param w table The keymap world.
+local function add_drivers(w)
+	--- Hands one physical key-down to the tap, without running queued work.
+	--- @return boolean|nil consumed
+	--- @return table|nil events What the tap returns to Quartz with its answer.
+	function w.send(spec) return w.tap.fn(w.event(spec or {})) end
+
+	--- Answers the next provenance reads with what `answer` returns, or reads
+	--- them for real again when it is nil.
+	local real_classify = w.module("diagnostics.adapters.event_provenance").classify_with_fence
+	function w.classify(answer)
+		w.module("diagnostics.adapters.event_provenance").classify_with_fence = answer or real_classify
+	end
+
+	--- Starts the engine over a one-shot Shift double.
+	--- @return table shift The double; replace its functions to make one fail.
+	function w.start()
+		local shift = {}
+		for _, name in ipairs({ "claim_repeat", "key_down", "key_up", "forget_passed_key",
+			"finish", "reset", "arm" }) do
+			shift[name] = function() return false end
+		end
+		package.loaded["keyboard.adapters.one_shot_shift"] = { new = function() return shift end }
+		assert(w.keymap.start() == true, "the engine must start over the stub")
+		return shift
+	end
+
+	--- Declares a hotstring as a category file would.
+	function w.add(trigger, replacement, options)
+		w.keymap.add(trigger, replacement, options)
+		w.keymap.sort_mappings()
+	end
+end
+
 --- Builds the keymap over the stub.
 --- @param opts table|nil tests.support.keymap_world options.
 --- @return table world The keymap world, with hs, tap, logs and the helpers below.
@@ -60,68 +130,8 @@ function M.new(opts)
 		return event
 	end
 
-	--- Records every call of one function of a loaded module, which still runs.
-	function w.spy(name, field)
-		local module, calls = w.module(name), {}
-		local real = module[field]
-		module[field] = function(...)
-			calls[#calls + 1] = { ... }
-			return real(...)
-		end
-		return calls
-	end
-
-	--- Hands one physical key-down to the tap, without running queued work.
-	--- @return boolean|nil consumed
-	--- @return table|nil events What the tap returns to Quartz with its answer.
-	function w.send(spec) return w.tap.fn(w.event(spec or {})) end
-
-	--- Answers the next provenance reads with what `answer` returns, or reads
-	--- them for real again when it is nil.
-	local real_classify = w.module("diagnostics.adapters.event_provenance").classify_with_fence
-	function w.classify(answer)
-		w.module("diagnostics.adapters.event_provenance").classify_with_fence = answer or real_classify
-	end
-
-	--- Starts the engine over a one-shot Shift double.
-	--- @return table shift The double; replace its functions to make one fail.
-	function w.start()
-		local shift = {}
-		for _, name in ipairs({ "claim_repeat", "key_down", "key_up", "forget_passed_key",
-			"finish", "reset", "arm" }) do
-			shift[name] = function() return false end
-		end
-		package.loaded["keyboard.adapters.one_shot_shift"] = { new = function() return shift end }
-		assert(w.keymap.start() == true, "the engine must start over the stub")
-		return shift
-	end
-
-	--- Declares a hotstring as a category file would.
-	function w.add(trigger, replacement, options)
-		w.keymap.add(trigger, replacement, options)
-		w.keymap.sort_mappings()
-	end
-
-	--- Forgets the lines logged so far.
-	function w.forget_logs()
-		for index = #w.logs, 1, -1 do w.logs[index] = nil end
-	end
-
-	--- Whether any log line holds the text.
-	function w.logged(text)
-		for _, line in ipairs(w.logs) do
-			if line:find(text, 1, true) then return true end
-		end
-		return false
-	end
-
-	--- The text of the hotstrings the engine typed.
-	function w.typed()
-		local out = {}
-		for _, entry in ipairs(w.effects.emitted) do out[#out + 1] = entry.text end
-		return table.concat(out, "|")
-	end
-
+	add_observers(w)
+	add_drivers(w)
 	return w
 end
 
