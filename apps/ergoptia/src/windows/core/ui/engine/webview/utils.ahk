@@ -251,6 +251,7 @@ class WebViewHost {
 		ResetDone  := false
 		BuildActive := false
 		CloseRequested := false
+		Next       := 0      ; the window asked for while this one was closing, built after it
 		Epoch      := 0      ; invalidates deferred callbacks after close/reset
 		SafetyTimer := 0      ; BoundFunc for the safety flush; cancelled on teardown
 		Opts       := Map()  ; the caller's options; none until it gives them, so every read may ask
@@ -302,17 +303,23 @@ class WebViewHost {
 				Reused := false
 				PreviousCritical := Critical("On")
 				try {
+						Waits := false
 						if !AllowMultiple && WebViewHost._Instances.Has(AppId) {
 								Existing := WebViewHost._Instances[AppId]
-								if Existing.BuildActive || (!Existing.ResetDone && !Existing.CloseRequested) {
-										Reused := true
-								}
+								; Closed while its browser is created: it lives until the
+								; browser answers, and a second creation could be refused.
+								Waits := Existing.BuildActive && Existing.CloseRequested
+								if Waits && Existing._Awaited()
+										return Existing.Next
+								Reused := !Existing.ResetDone && !Existing.CloseRequested
 						}
 						if !Reused {
 								Host := WebViewHost()
 								Host.AppId := AppId
 								Host.Opts := Opts
-								if !AllowMultiple
+								if Waits
+										Existing.Next := Host
+								else if !AllowMultiple
 										WebViewHost._Instances[AppId] := Host
 						}
 				} finally Critical(PreviousCritical)
@@ -325,12 +332,32 @@ class WebViewHost {
 						return Existing
 				}
 
+				if Waits
+						return Host
+
 				; _Build retires this exact reservation on refusal, cancellation or
 				; failure. A late return cannot overwrite a replacement's ownership.
-				if !Host._Build()
+				if !WebViewHost._BuildInTurn(Host)
 						return Host.CloseRequested ? Host : ""
 				return Host
 		}
+
+		/**
+		 * Builds a window, then the one asked for while it was closing, if any.
+		 * @param {WebViewHost} Host The reserved window.
+		 * @returns {Boolean} Whether Host itself is built.
+		 */
+		static _BuildInTurn(Host) {
+				try {
+						return Host._Build()
+				} finally {
+						if Host._Awaited()
+								WebViewHost._BuildInTurn(Host.Next)
+				}
+		}
+
+		; Whether a window waits for this one to be gone, and is still wanted.
+		_Awaited() => IsObject(this.Next) && !this.Next.ResetDone
 
 		/**
 		 * Whether a window of an app is open or opening.
@@ -874,8 +901,12 @@ class WebViewHost {
 				this.Gui := 0
 				; Multiple hosts and late close events cannot unregister another owner.
 				if WebViewHost._Instances.Has(this.AppId)
-						&& WebViewHost._Instances[this.AppId] == this
-						WebViewHost._Instances.Delete(this.AppId)
+						&& WebViewHost._Instances[this.AppId] == this {
+						if this._Awaited()
+								WebViewHost._Instances[this.AppId] := this.Next
+						else
+								WebViewHost._Instances.Delete(this.AppId)
+				}
 				; Told once, however the window closed (its page, the title bar, a
 				; reload): an owner gives back what it held for the page.
 				if FirstClose && this.HasOwnProp("Opts") && this.Opts.Has("OnClosed")
