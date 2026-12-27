@@ -153,3 +153,18 @@ test('a sequence that is markup is written as text', () => {
 	const page = drawn({ '<j<': 3 }, { 0: '<', 38: 'j' });
 	assert.ok(page.html(TABLE).includes('<td>&lt;j&lt;</td>'));
 });
+
+test('a key that no finger types leaves the sequence out, wherever it stands', () => {
+	const layout = { 48: 'x', 0: 'a', 1: 's', 2: 'd' };
+	const page = drawn({ xas: 7, axs: 7, asx: 7, asd: 1 }, layout);
+	assert.equal(page.text('ergo_redir_pct'), '0,00 %');
+	assert.equal(card(page, 'ergo_trigram'), 'figures');
+});
+
+test('a page without the sequence table still shows the shares', () => {
+	for (const data of [{ ads: 1 }, {}]) {
+		const page = insightsPage({ data: { tg: counts(data) } });
+		page.page.elements.delete(TABLE);
+		assert.doesNotThrow(() => page.run('render_ergo_trigram_kpi()'));
+	}
+});
