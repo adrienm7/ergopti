@@ -33,6 +33,8 @@
  *       [--mutant-budget=<seconds>] (AutoHotkey lane: a mutant still alive after this
  *       time of tests is not judged further; the summary counts those by file)
  *       [--check-equivalents] (judge the listed equivalents too)
+ *       [--rejudge-unnamed] (AutoHotkey lane: judge again the kept kills that name
+ *       no test and were not replayed by a batch; the other kept verdicts stay)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -91,7 +93,7 @@ function parseArguments(argv) {
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
-		else if (['--list', '--quick', '--check-equivalents'].includes(argument))
+		else if (['--list', '--quick', '--check-equivalents', '--rejudge-unnamed'].includes(argument))
 			options[argument.slice(2)] = true;
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
@@ -179,13 +181,15 @@ async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
-	const record = (job, state, left, killer) => {
+	const record = (job, state, left, killer, named) => {
 		const { mutant, id, tests } = job;
 		if (state === 'survived') return;
 		settled.add(job);
-		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED });
-		if (state === 'killed')
-			cache.judged(id, state, killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]));
+		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED, killer: named });
+		if (state === 'killed') {
+			const judges = killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]);
+			cache.judged(id, state, judges, named);
+		}
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -197,8 +201,9 @@ async function settle(name, lane, todo, { cache, deadline }) {
 
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
 async function runLane(name, lane, mutants, context) {
-	const { cache, roots, each, deadline, quick } = context;
-	const todo = await settle(name, lane, pending(name, lane, mutants, cache), context);
+	const { cache, roots, each, deadline, quick, rejudge } = context;
+	const open = pending(name, lane, mutants, cache, rejudge);
+	const todo = await settle(name, lane, open, context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
 		const loads = lane.loads(batch.map(({ mutant }) => applyMutant(mutant.source, mutant)));
@@ -211,11 +216,14 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests, left, capped, killers } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests, left, capped });
+			const verdict = await judge(lane, job, worker, roots[worker]);
+			const { state, tests, left, capped, killers, killer } = verdict;
+			Object.assign(mutant, { state, tests, left, capped, killer });
 			// The other tests can still kill what a quick look let live.
-			if (state !== UNJUDGED && (!quick || state !== 'survived'))
-				cache.judged(id, state, killers || tests.map((file) => [file, lane.hashOf(file)]));
+			if (state !== UNJUDGED && (!quick || state !== 'survived')) {
+				const judges = killers || tests.map((file) => [file, lane.hashOf(file)]);
+				cache.judged(id, state, judges, killer);
+			}
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -251,6 +259,19 @@ function printSurvivors(alive) {
 		);
 }
 
+/** Names the test of each kill that has one, and counts the AutoHotkey kills without. */
+function printKills(mutants) {
+	const dead = mutants.filter(({ state }) => DEAD.includes(state));
+	for (const { file, line, operator, killer } of dead.filter(({ killer }) => killer))
+		console.log(`KILLED    ${file}:${line} ${operator} by ${killer.file} « ${killer.test} »`);
+	const unnamed = dead.filter(({ lanes, killer }) => lanes.includes('windows') && !killer);
+	if (unnamed.length > 0)
+		console.log(
+			`${unnamed.length} kept AutoHotkey kill(s) name no test: --rejudge-unnamed judges again ` +
+				'those no batch replayed'
+		);
+}
+
 /** Says what the verdicts leave open: those of earlier runs, equivalents not judged again, checks not run. */
 function printDoubts(alive, unchecked, kept) {
 	if (kept > 0)
@@ -272,6 +293,7 @@ function printDoubts(alive, unchecked, kept) {
 function report(mutants, total, stale, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
 	const unjudged = mutants.filter(({ state }) => state === UNJUDGED);
+	printKills(mutants);
 	printSurvivors([...alive, ...unjudged]);
 	const percent = (value) => (value === null ? 'n/a' : `${value.toFixed(2)} %`);
 	const files = {};
@@ -299,7 +321,10 @@ function report(mutants, total, stale, options) {
 			source: text,
 			tests: (tests || []).slice(0, REPORTED_TESTS)
 		});
-		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
+		const killed = mutants
+			.filter(({ killer }) => killer)
+			.map((mutant) => ({ ...named(mutant), killer: mutant.killer }));
+		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named), killed };
 		const content = { score: value, total, left, kept, states, files, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
@@ -351,6 +376,7 @@ async function main() {
 		each,
 		roots: sandboxes.roots,
 		quick: options.quick,
+		rejudge: options['rejudge-unnamed'],
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
 	};
 	try {

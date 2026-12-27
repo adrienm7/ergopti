@@ -40,12 +40,16 @@ test('a batch kill names its file and test', () => {
 	assert.deepEqual(batches.killer(result, 1), { judge: ['a.ahk', 'narrow'], named: KILLER });
 });
 
-/** What is judged again of three kept verdicts: a named kill, an unnamed one and a survivor. */
+/**
+ * What is judged again of four kept verdicts: a named kill, one of a process of its
+ * own without a name, a survivor and a kill a batch kept in its narrow state.
+ */
 function judgedAgain(namesKillers, rejudge) {
 	const known = {
 		1: { state: 'killed', tests: [['a.ahk', '1']], killer: KILLER },
 		2: { state: 'killed', tests: [['a.ahk', '1']] },
-		3: { state: 'survived', tests: [['a.ahk', '1']] }
+		3: { state: 'survived', tests: [['a.ahk', '1']] },
+		4: { state: 'killed', tests: [['a.ahk', 'narrow']] }
 	};
 	const mutants = Object.keys(known).map((start) => ({
 		lanes: ['windows'],
@@ -53,14 +57,19 @@ function judgedAgain(namesKillers, rejudge) {
 		hash: 'h',
 		start
 	}));
-	const lane = { namesKillers, select: () => ['a.ahk'], hashOf: () => '1' };
+	const lane = {
+		namesKillers,
+		select: () => ['a.ahk'],
+		hashOf: () => '1',
+		killStateOf: () => 'narrow'
+	};
 	const cache = { get: (id) => known[id.split(':')[3]] };
 	const todo = pending('windows', lane, mutants, cache, rejudge);
 	assert.deepEqual(mutants[0].killer, KILLER, 'a kept verdict keeps its name');
 	return todo.map(({ mutant }) => mutant.start);
 }
 
-test('only the kills without a named killer are judged again on request', () => {
+test('only the kills never confirmed are judged again on request', () => {
 	assert.deepEqual(judgedAgain(true, false), []);
 	assert.deepEqual(judgedAgain(true, true), ['2']);
 	assert.deepEqual(judgedAgain(undefined, true), [], 'a lane that names none keeps its verdicts');
