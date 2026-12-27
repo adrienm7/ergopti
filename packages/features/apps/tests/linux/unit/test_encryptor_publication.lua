@@ -190,6 +190,69 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 		end)
 	end)
 
+	helpers.it("names the private file it cannot write, with the system's reason", function()
+		for _, failing in ipairs({ "open", "close" }) do
+			scratch(function(dir)
+				local open = io.open
+				io.open = function(path, mode)
+					if not path:find("/password$") or mode ~= "wb" then return open(path, mode) end
+					if failing == "open" then return nil end
+					local file = open(path, mode)
+					return {
+						write = function(_, bytes) return file:write(bytes) end,
+						close = function() file:close() return nil, "No space left on device" end,
+					}
+				end
+				local ran, ok, reason = pcall(encrypt, dir)
+				io.open = open
+				helpers.assert_true(ran)
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(reason, "cannot write /")
+				helpers.assert_contains(reason, failing == "close" and "/password: No space left on device" or "/password")
+			end)
+		end
+	end)
+
+	helpers.it("refuses, without raising, when the system starts no command", function()
+		for _, case in ipairs({ { " %-d ", "private_folder_not_created" }, { "^umask$", "unreadable" } }) do
+			scratch(function(dir)
+				local popen = io.popen
+				io.popen = function(command, mode)
+					if command:find(case[1]) then return nil end
+					return popen(command, mode)
+				end
+				local ran, ok, reason = pcall(encrypt, dir)
+				io.popen = popen
+				helpers.assert_true(ran, tostring(ok))
+				assert_refused(dir, case[2], ok, reason)
+			end)
+		end
+	end)
+
+	-- The app's output reaches the desktop's journal: a program's complaint there
+	-- would name the user's files.
+	helpers.it("lets no program write on its error output", function()
+		scratch(function(dir)
+			local real = output_of("command -v openssl"):gsub("\n$", "")
+			local noisy = program(dir, "openssl", "echo openssl-noise >&2\nexec " .. quote(real) .. " \"$@\"")
+			local mktemp = program(dir, "mktemp", "echo mktemp-noise >&2\nexec /usr/bin/mktemp \"$@\"")
+			local script = dir .. "/.child.lua"
+			write(script, "package.path = " .. string.format("%q", package.path) .. "\n"
+				.. "local C = require('core.process.engine.system_commands')\n"
+				.. "C.path = function(n) return n == 'mktemp' and " .. string.format("%q", mktemp) .. " or '/usr/bin/' .. n end\n"
+				.. "local Core = require('apps.encryptor_core')\n"
+				.. "local f = Core.load_format() f.iterations = 1000\n"
+				.. "local d = " .. string.format("%q", dir) .. "\n"
+				.. "local o = " .. string.format("%q", noisy) .. "\n"
+				.. "print(Core.convert(f, 'encrypt', d .. '/plain', d .. '/box.enc', 'pw', o))\n"
+				.. "print(Core.convert(f, 'decrypt', d .. '/box.enc', d .. '/back', 'pw', o))\n")
+			local interpreter, index = arg[-1], -1
+			while arg[index - 1] do index = index - 1 interpreter = arg[index] end
+			local printed = output_of(helpers.program(interpreter:match("[^/]*$")) .. " " .. quote(script) .. " 2>&1")
+			helpers.assert_eq(printed, "true\tnil\ntrue\tnil\n")
+		end)
+	end)
+
 	helpers.it("creates the stages beside a destination given without a folder", function()
 		local templates = {}
 		scratch(function(dir)
