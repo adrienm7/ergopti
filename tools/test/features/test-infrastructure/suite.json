@@ -99,7 +99,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-bash-resolution.cjs"],
 			"repro": "npm run test:bash-resolution",
-			"requires": ["lua"]
+			"requires": ["lua", "sqlite3"]
 		},
 		{
 			"id": "js-0029",
@@ -431,7 +431,8 @@
 			"name": "Mac matrix stage roles preserve complete native qualification custody",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-stage-roles.cjs"],
-			"repro": "node tools/test/test-macos-stage-roles.cjs"
+			"repro": "node tools/test/test-macos-stage-roles.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0436",
@@ -439,7 +440,8 @@
 			"name": "Current Carbon fixture causal controls preserve historical source and exact native refusal",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-number-row-current-test-causal.cjs"],
-			"repro": "npm run test:number-row-current-test-causal"
+			"repro": "npm run test:number-row-current-test-causal",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0439",
@@ -911,7 +913,8 @@
 			"name": "a Go mutant woven behind the switch is listed, reached and judged as its own build would be",
 			"cmd": "node",
 			"args": ["tools/test/test-go-mutation.cjs"],
-			"repro": "node tools/test/test-go-mutation.cjs"
+			"repro": "node tools/test/test-go-mutation.cjs",
+			"requires": ["go"]
 		},
 		{
 			"id": "js-python-mutation",
@@ -1979,7 +1982,8 @@
 			"name": "the antivirus surface gate knows each executable header, refuses a malformed policy and reads the Linux bundle",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-av-surface-limits.cjs"],
-			"repro": "npm run test:ci-av-surface-limits"
+			"repro": "npm run test:ci-av-surface-limits",
+			"requires": ["python3"]
 		},
 		{
 			"id": "tools-ci-ci-playwright-command",
@@ -2027,7 +2031,8 @@
 			"name": "each macOS stage command writes exactly what the next job reads",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-macos-stage-command.cjs"],
-			"repro": "npm run test:ci-macos-stage-command"
+			"repro": "npm run test:ci-macos-stage-command",
+			"requires": ["python3"]
 		},
 		{
 			"id": "tools-ci-ci-macos-stage-refusals",

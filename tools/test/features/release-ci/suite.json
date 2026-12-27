@@ -16,7 +16,8 @@
 			"name": "native XI2 three-cookie CI preserves original family and source receipts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-xi2-cookie-ci-contract.cjs"],
-			"repro": "npm run test:linux-xi2-cookie-ci-contract"
+			"repro": "npm run test:linux-xi2-cookie-ci-contract",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0004",
@@ -72,7 +73,8 @@
 			"name": "Ubuntu CI dependencies retain signed archive scope and native failure status",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ubuntu-ci-acquisition.cjs"],
-			"repro": "npm run test:ubuntu-ci-acquisition"
+			"repro": "npm run test:ubuntu-ci-acquisition",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0126",
@@ -238,7 +240,8 @@
 			"name": "Native HTTP clock evidence retains source and command receiving boundaries",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-native-http-clock-evidence.cjs"],
-			"repro": "npm run test:native-http-clock-evidence"
+			"repro": "npm run test:native-http-clock-evidence",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0326",
@@ -537,7 +540,8 @@
 			"name": "the Python package runs on its own and converts as the repository does",
 			"cmd": "node",
 			"args": ["tools/test/test-package-python.cjs"],
-			"repro": "npm run test:package-python"
+			"repro": "npm run test:package-python",
+			"requires": ["python3"]
 		},
 		{
 			"id": "android-app",

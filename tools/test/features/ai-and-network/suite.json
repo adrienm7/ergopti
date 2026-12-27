@@ -177,7 +177,8 @@
 			"name": "MLX emitted downloader refuses failed system trust activation",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-mlx-download-trust-activation.cjs"],
-			"repro": "node tools/test/test-mlx-download-trust-activation.cjs"
+			"repro": "node tools/test/test-mlx-download-trust-activation.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0314",
@@ -185,7 +186,8 @@
 			"name": "managed native HTTP receives actual pipe closure and shared routing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-native-http-receiving.cjs"],
-			"repro": "node tools/test/test-macos-native-http-receiving.cjs"
+			"repro": "node tools/test/test-macos-native-http-receiving.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0315",
@@ -193,7 +195,8 @@
 			"name": "managed bootstrap admits pinned bytes before offline installation",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-managed-bootstrap-http.cjs"],
-			"repro": "node tools/test/test-macos-managed-bootstrap-http.cjs"
+			"repro": "node tools/test/test-macos-managed-bootstrap-http.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0316",
@@ -234,7 +237,8 @@
 			"name": "managed Ollama catalogue preserves native source and publication admission",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-managed-ollama-catalogue.cjs"],
-			"repro": "node tools/test/test-macos-managed-ollama-catalogue.cjs"
+			"repro": "node tools/test/test-macos-managed-ollama-catalogue.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0322",
@@ -242,7 +246,8 @@
 			"name": "native PAC source contract preserves ownership and exact full-URL binding",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-native-pac-source-contract.cjs"],
-			"repro": "node tools/test/test-native-pac-source-contract.cjs"
+			"repro": "node tools/test/test-native-pac-source-contract.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0323",
@@ -609,7 +614,8 @@
 			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
 			"cmd": "node",
 			"args": ["tools/test/run-python-network-tests.cjs"],
-			"repro": "npm run test:python-network-adapters"
+			"repro": "npm run test:python-network-adapters",
+			"requires": ["python3"]
 		},
 		{
 			"id": "lua-data-codegen",

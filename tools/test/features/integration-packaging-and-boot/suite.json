@@ -283,7 +283,8 @@
 			"name": "the owned runtime admits the embedded engine under its current and former folders, and the capture module only under the app's own",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-folder-native-copies.cjs"],
-			"repro": "node tools/test/test-macos-engine-folder-native-copies.cjs"
+			"repro": "node tools/test/test-macos-engine-folder-native-copies.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
@@ -410,7 +411,8 @@
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
-			"repro": "npm run test:compact-bundle-sources"
+			"repro": "npm run test:compact-bundle-sources",
+			"requires": ["python3"]
 		},
 		{
 			"id": "linux-public-names",
@@ -426,7 +428,8 @@
 			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],
-			"repro": "node tools/test/test-macos-applescripts.cjs"
+			"repro": "node tools/test/test-macos-applescripts.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "linux-native-module-admission",

@@ -461,7 +461,8 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-dev-app-script.cjs"],
 			"repro": "npm run test:macos-dev-app-script",
-			"platforms": ["linux", "darwin"]
+			"platforms": ["linux", "darwin"],
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0480",
@@ -479,7 +480,8 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-journal-native-receipt.cjs"],
 			"repro": "npm run test:macos-journal-native-receipt",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0483",
@@ -589,7 +591,8 @@
 			"name": "the Windows field report collector derives its field branch, names its base and commits its logs like the macOS one",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-field-report-contract.cjs"],
-			"repro": "npm run test:windows-field-report-contract"
+			"repro": "npm run test:windows-field-report-contract",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-field-log-scrub",
@@ -629,7 +632,8 @@
 			"name": "the App Cloner's PyObjC wheels are pinned, verified, installed offline into the managed Python and imported",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-managed-pyobjc.cjs"],
-			"repro": "node tools/test/test-managed-pyobjc.cjs"
+			"repro": "node tools/test/test-managed-pyobjc.cjs",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-app-cloner-managed-python",
@@ -695,7 +699,8 @@
 			"name": "a field report's collector-side probes and guided steps observe counts, name what they could not read and never pass without a gesture",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-guided.cjs"],
-			"repro": "npm run test:field-guided"
+			"repro": "npm run test:field-guided",
+			"requires": ["python3"]
 		},
 		{
 			"id": "update-asset-signature",

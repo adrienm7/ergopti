@@ -8,7 +8,8 @@
 			"name": "Windows bounded hook trace core retains exact ownership and loss receipts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/run-windows-hook-trace-core.cjs"],
-			"repro": "npm run test:windows-hook-trace-core"
+			"repro": "npm run test:windows-hook-trace-core",
+			"requires": ["cc"]
 		},
 		{
 			"id": "js-0426",

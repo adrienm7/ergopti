@@ -17,7 +17,8 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/run-nav-event-owner-portable.cjs"],
 			"repro": "node tools/test/run-nav-event-owner-portable.cjs",
-			"platforms": ["linux"]
+			"platforms": ["linux"],
+			"requires": ["cc"]
 		},
 		{
 			"id": "js-0421",
@@ -25,7 +26,8 @@
 			"name": "Windows captured-event route core executes independent event vectors",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/run-windows-replay-route-core.cjs"],
-			"repro": "node tools/test/run-windows-replay-route-core.cjs"
+			"repro": "node tools/test/run-windows-replay-route-core.cjs",
+			"requires": ["cc"]
 		},
 		{
 			"id": "js-0422",
@@ -33,7 +35,8 @@
 			"name": "Windows canonical output planner executes independent custody matrices",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/run-windows-terminal-output-plan.cjs"],
-			"repro": "node tools/test/run-windows-terminal-output-plan.cjs"
+			"repro": "node tools/test/run-windows-terminal-output-plan.cjs",
+			"requires": ["cc"]
 		},
 		{
 			"id": "js-0423",
@@ -519,7 +522,8 @@
 			"name": "installed Shortcuts target keeps 36 filesystem controls separate from native admission",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-apple-shortcuts-installed-target.cjs"],
-			"repro": "npm run test:apple-shortcuts-installed-target"
+			"repro": "npm run test:apple-shortcuts-installed-target",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0370",
