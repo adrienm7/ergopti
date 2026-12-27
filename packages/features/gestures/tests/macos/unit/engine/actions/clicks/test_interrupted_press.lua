@@ -206,8 +206,8 @@ helpers.describe("a pause that meets one refusal", function()
 		for _, side in ipairs({ "left", "right" }) do
 			Desk.run(function(Click, desk)
 				Click.toggle_right_click(OWNER)
-				desk.on["post:up"] = function()
-					desk.on["post:up"] = nil
+				desk.on["stop:2"] = function()
+					desk.on["stop:2"] = nil
 					if side == "left" then Click.toggle_left_click(OWNER) end
 				end
 				helpers.assert_eq(Click.force_cleanup(OWNER), side == "right")

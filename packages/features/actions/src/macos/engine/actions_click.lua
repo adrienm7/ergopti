@@ -57,6 +57,8 @@ local tap_cleanup_debt = {}
 local hold_acquisition_epochs = {}
 local hold_acquisitions = {}
 local active_hold_acquisition = nil
+-- True while a mouseUp is prepared or on its way: no new click can be taken
+local release_under_way = false
 
 
 
@@ -313,11 +315,25 @@ local function rollback_candidates(candidates)
 	return settled
 end
 
+--- Runs one step of a release while every new click is refused: the mouseUp it
+--- prepares or returns reaches Quartz after that click and would end it.
+--- @param step function
+--- @param ... any Its arguments.
+--- @return any ... What the step returns; what it raises is raised again.
+local function refusing_clicks(step, ...)
+	local outer = release_under_way
+	release_under_way = true
+	local result = table.pack(pcall(step, ...))
+	release_under_way = outer
+	if not result[1] then error(result[2], 0) end
+	return table.unpack(result, 2, result.n)
+end
+
 --- Opens one parent-scoped acquisition marker before any native candidate can
 --- start. force_cleanup() can therefore invalidate and settle candidates that
 --- have not reached the committed public owner slots yet.
 local function begin_hold_acquisition(parent)
-	if active_hold_acquisition ~= nil or hold_acquisitions[parent] ~= nil then return nil end
+	if release_under_way or active_hold_acquisition ~= nil or hold_acquisitions[parent] ~= nil then return nil end
 	local epoch = (hold_acquisition_epochs[parent] or 0) + 1
 	hold_acquisition_epochs[parent] = epoch
 	local attempt = {
@@ -524,7 +540,8 @@ local function construct_click_key_watcher(generation)
 		return false, (#ordered_events > 0 and ordered_events or nil)
 	end
 
-	local constructed, detail = construct_eventtap({ ev_types.keyDown, ev_types.flagsChanged }, callback)
+	local constructed, detail = construct_eventtap({ ev_types.keyDown, ev_types.flagsChanged },
+		function(e) return refusing_clicks(callback, e) end)
 	candidate = constructed
 	return candidate, detail
 end
@@ -622,7 +639,8 @@ local function construct_side_tap(side, generation, started_at)
 		return false
 	end
 
-	local constructed, detail = construct_eventtap({ ev_types.mouseMoved, mouse_up_type }, callback)
+	local constructed, detail = construct_eventtap({ ev_types.mouseMoved, mouse_up_type },
+		function(e) return refusing_clicks(callback, e) end)
 	candidate = constructed
 	return candidate, detail
 end
@@ -729,7 +747,7 @@ local function acquire_hold(side, parent, binding)
 		and parent or DEFAULT_ACTION_PARENT
 	local attempt = begin_hold_acquisition(scope_id)
 	if not attempt then
-		Logger.error(LOG, "Synthetic %s-click hold refused during another acquisition.", side)
+		Logger.error(LOG, "Synthetic %s-click hold refused during another acquisition or release.", side)
 		return false
 	end
 	attempt.side, attempt.binding = side, binding
@@ -896,7 +914,7 @@ local function release_hold(side, reason)
 	if not side_is_held(side) then return true end
 	local owner_parent = side_parent(side)
 	local _, mouse_up_type, label = side_event_types(side)
-	local up_event, construction_error = construct_mouse_event(
+	local up_event, construction_error = refusing_clicks(construct_mouse_event,
 		mouse_up_type, false, owner_parent or DEFAULT_ACTION_PARENT, "up")
 	if not up_event then
 		Logger.error(LOG, "Synthetic %s-Click release construction failed: %s.",
@@ -907,17 +925,19 @@ local function release_hold(side, reason)
 	-- The drag tap watches mouseUp itself; fence it before posting the release so
 	-- a refused stop cannot swallow or re-toggle the exact cleanup event
 	fence_side_tap(side)
-	local posted, post_error = post_mouse_event(up_event)
+	local posted, post_error = refusing_clicks(post_mouse_event, up_event)
 	if not posted then
 		Logger.error(LOG, "Synthetic %s-Click release post failed; held state retained: %s.",
 			label, tostring(post_error))
 		return false
 	end
 
+	-- Cleared before the stop: a click taken inside it writes its own owner here,
+	-- and a pause or a toggle releases a button only for its owner
 	set_side_held(side, false)
+	set_side_parent(side, nil)
 	local tap_settled = release_tap_handle(
 		side_tap(side), side .. " click-hold drag tap", owner_parent)
-	set_side_parent(side, nil)
 	local key_settled = true
 	if not leftClickHeld and not rightClickHeld then
 		key_settled = stop_click_key_watcher(owner_parent, true)

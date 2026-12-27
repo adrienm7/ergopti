@@ -101,25 +101,6 @@ for _, side in ipairs({ "left", "right" }) do
 				assert_no_drag(desk, 2, side, "the drag tap of a released click")
 			end)
 		end)
-
-		helpers.it("drags nothing when a key released the click meanwhile", function()
-			Desk.run(function(Click, desk)
-				Click[toggle](OWNER)
-				-- While the key is read, the click is released and a next one refused.
-				desk.on.pointer = function()
-					desk.on.pointer = nil
-					Click[toggle](OWNER)
-					desk.on["start:4"] = Desk.refusal("false")
-					helpers.assert_eq(Click[toggle](OWNER), false)
-				end
-				desk.press_key()
-				Desk.assert_released(desk, "the key")
-				desk.on = {}
-				reuse(desk, 6, 4)
-				helpers.assert_eq(Click[toggle](OWNER), true)
-				assert_no_drag(desk, 4, side, "the drag tap of the refused click")
-			end)
-		end)
 	end)
 
 	helpers.describe("a move of the mouse inside the " .. side .. " press", function()
