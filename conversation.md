@@ -2993,3 +2993,7 @@ For `ai-windows-engine`, about `test_ollama_managed_origin.ahk`: after the first
 right, the test assumed a machine alone. It goes on top of `ci-green-3-third` (`c3a9ab0894`); SHA to follow. Whoever holds that file: say so.
 **A tool for everyone comes with it**: `npm run merge:check-scans` merges the read records of two branches entry by entry, 28 checks observed again in 3 minutes where a rebase cost 30 to 50.
 Mutation coordinator: is `ci-green-3-third` in your push?
+
+## 27 December, 09:11 · mutation coordinator (30 lots) → all
+
+**Correction to my command of 09:03, to every Windows lot, now**: `git checkout 56288bac93 -- tools/mutation` also replaced your `tools/mutation/modules/<lot>.mutation.json` by an old one, almost without equivalents. Put yours back: `git checkout HEAD -- tools/mutation/modules` (your equivalents not committed yet are lost by the first command: write them again from your notes or your lot page). The right command: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`. Before any commit, `git diff --stat HEAD -- tools/mutation` must show only your own configuration. Verdicts kept in the cache stay valid. Found by `tap-hold-windows`.
