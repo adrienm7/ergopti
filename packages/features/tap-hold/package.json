@@ -28,7 +28,7 @@
 	},
 	"files": [
 		"src/web",
-		"_generated",
+		"_generated/web",
 		"types",
 		"README.md",
 		"CHANGELOG.md"
