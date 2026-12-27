@@ -1222,7 +1222,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1275,
+			"ordinal": 1279,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1230,7 +1230,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1278,
+			"ordinal": 1282,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1238,7 +1238,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1281,
+			"ordinal": 1285,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1246,7 +1246,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1284,
+			"ordinal": 1288,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1254,7 +1254,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1287,
+			"ordinal": 1291,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1262,7 +1262,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1291,
+			"ordinal": 1295,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],

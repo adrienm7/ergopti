@@ -212,8 +212,8 @@ Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
 
 Two branches that each took the next ordinal collide when integrated; the
 integrator keeps both and runs
-`node tools/dev/coordinator/renumber-suite-ordinals.cjs` (skill
-`coordinate-cloud-sessions`).
+`node tools/dev/coordinator/renumber-suite-ordinals.cjs`, then
+`npm run merge:check-scans` (skill `coordinate-cloud-sessions`).
 
 ## 5. Before committing
 
