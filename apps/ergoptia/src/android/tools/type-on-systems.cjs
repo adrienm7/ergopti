@@ -272,6 +272,9 @@ function start(install, folder) {
 	turnTo(Number(shell('getprop', 'ro.build.version.sdk')), TURNS[0]);
 	openField();
 	try {
+		until('The keyboard', shown);
+		// Nobody presses a key in the very moment the keyboard appears, and a slow phone would lose it
+		sleep(SETTLE_MS);
 		return until('The keyboard', shown);
 	} catch (error) {
 		console.log(`The probe says: ${ask('KEYBOARD', 'state')?.slice(0, 2000)}`);

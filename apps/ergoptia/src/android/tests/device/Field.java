@@ -28,8 +28,12 @@ public final class Field extends Activity {
 			new Answers.Source() {
 				public String answer(String what) {
 					if ("clear".equals(what)) field.setText("");
-					// What a touch on the field asks: an old Android forgets it while the keyboard is still starting.
-					if ("show".equals(what)) getSystemService(InputMethodManager.class).showSoftInput(field, 0);
+					// What a touch on the field does: an old Android forgets it while the keyboard is still starting, and
+					// the field may have lost the focus while the page was away.
+					if ("show".equals(what) && field.requestFocus()) getSystemService(InputMethodManager.class).showSoftInput(
+						field,
+						0
+					);
 					return field.getText().toString();
 				}
 			}
