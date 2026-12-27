@@ -29,8 +29,8 @@
 	"unpublished": {
 		"ios": {
 			"name": "iOS",
-			"en": "The iPhone and iPad keyboard is being written: there is nothing to download yet.",
-			"fr": "Le clavier pour iPhone et iPad est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+			"en": "The iOS keyboard is being written: there is nothing to download yet.",
+			"fr": "Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
 		}
 	},
 	"languages": [
