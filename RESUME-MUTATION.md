@@ -1,11 +1,11 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:57 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:05 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
 
-- The pre-push hook compares a new branch with all of dev, so the first push of `metrics-macos-end`, `metrics-windows-end`, and `hotstrings-windows-end` takes about an hour; at 23:57 on 26 December their merges with dev existed only in their containers. If those branches are missing here, redo the merge from `origin/mutation/<lot>`.
+- The pre-push hook compares a new branch with all of dev, so a first push takes about an hour.
 - The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
 - `swift` never goes to dev before the test on a real Mac.
 - `tools-build-node` starts after `keyboard-languages` has landed on dev.
@@ -46,8 +46,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine` pushed `2604d9ddfc`: both settings bugs fixed, complete macOS and Linux suites green. Bring it to dev BEFORE `keyboard-macos-runtime`.
 - `keyboard-macos-adapters`: `21e9562f` on GitHub; four fresh agents read all 484 equivalents again, wait for its final SHA.
 - Red on dev under Wine too, seen by four lots: `test_duration_transaction.ahk`, « real one-leaf publication preserves Boolean and future physical namespaces ». It is in the list of `ci-green-3`: check that its correction covers this case, not only hosted Windows.
-- Still nothing new on GitHub at 01:27: `shortcuts-windows`, `hotstrings-windows`, `actions-workflows-windows`, `metrics-macos`, `gestures-linux`, `gestures-windows`, `keyboard-windows`.
-- `hotstrings-windows`: merge with dev done in the container (22 conflicts), second push started about 01:15 to 01:30; it changes the expectations of three TOML tests of dev (reason of a refusal, 64-bit integers), read that at integration. 131 proposed equivalents of 316 are being read again.
 - `actions-workflows-windows`: both `runner.ahk` faults fixed (`7ff63fbc7f`, `0b67d96100`), local. `shortcuts-windows` (69 commits, 6 bugs) and `gestures-linux` (35 commits) in their hook at 01:28.
 - `shortcuts-lua` pushed `072d0b5b`: tests for every file, 5 bugs fixed, official measure running. `web-layout-editor` pushed `44661e8631`: about 600 tests, 9 bugs fixed, measure starting; it adds a source, `layout_editor/editor_view.js`. `gestures-windows`: 35 commits, push restarted at 01:31.
 - « Purge »: both merges with dev on GitHub (`metrics-windows-end` `45e3a4dea7`, `metrics-macos-end` `f40df43ed4`). Feature commits next on the same branches: 8 for Windows, 20 for macOS. No measure yet; never tried on a real Mac or Windows.
@@ -61,6 +59,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
 - `shortcuts-windows`: third push started 01:56 (70 commits, head `ae7b6f1a`, two refusals before). It saw `test_driver_pid_single_source.ahk` red in the whole Windows suite (« File not found », line 39) and green alone: depends on the order of the tests, to look at when the batch goes to dev.
 - **Node lane repair: read and accepted, first thing to bring to dev** (after the push of the other session): `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests`, as one squashed commit; redo `tools/data/check-scans.json` (`npm run record:check-scans`). Node lots may measure already with the three `node-*.cjs` files of `72b1049e93`, uncommitted.
+- `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
+- At 02:05, new work still only in the containers: `shortcuts-windows` (70 commits), `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 
 ## Branches
 
@@ -76,9 +76,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-macos-tests` | 27/12 01:44 | 18 | `ab4e866120` | test(gestures): split a sticky timer block and cover recognizer guards |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/hotstrings-windows-end` | 27/12 01:29 | 220 | `6b81b38f3e` | test(hotstrings): expect the reason of a refused configuration |
 | `mutation/keyboard-linux-tests` | 27/12 00:47 | 31 | `600525c8a3` | refactor(shortcuts): describe the workflow file dialogs in one table on Linux |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
-| `mutation/keyboard-macos-engine-tests` | 27/12 00:00 | 3 | `2604d9ddfc` | fix(keyboard): keep settings usable when tap_hold.toml is held |
+| `mutation/keyboard-macos-engine-tests` | 27/12 01:24 | 62 | `285ffd3e7c` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 01:19 | 43 | `edbda522ee` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
@@ -86,11 +87,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
 | `mutation/shortcuts-lua-tests` | 27/12 00:55 | 50 | `072d0b5bd0` | docs(shortcuts): bring the state of the mutation lot up to date |
 | `mutation/shortcuts-macos-tests` | 27/12 01:22 | 45 | `341f383a38` | test(shortcuts): split the pause observer cases under the function limit |
-| `mutation/swift-end` | 27/12 01:29 | 128 | `a4ba31fe7a` | test(launcher): pin the session supervisor at the edges of its waits |
+| `mutation/swift-end` | 27/12 02:02 | 138 | `c17f378c37` | test(launcher): pin the refusals at the edges of a bootstrap download |
 | `mutation/tap-hold-windows-tests` | 27/12 01:09 | 51 | `5a9f289688` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 01:48 | 53 | `0c7c43499b` | test(tools): refuse another claim or payload at the remap packaging sink |
+| `mutation/tools-build-python-a-tests` | 27/12 01:55 | 56 | `c9a2dfa662` | test(tools): take each image check before the next step runs |
 | `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
-| `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
+| `mutation/tools-diagnostics-python-tests` | 27/12 02:02 | 28 | `26c9578185` | docs(mutation): date the diagnostics Python lot state |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
