@@ -202,6 +202,7 @@ test('a converted layout shows its base layer, and undoing offers no approximati
 test('an approximate conversion that fails says why and keeps the file', async () => {
 	const page = await preserved((text) => text.replace('defaultIndex="0"', 'defaultIndex="1"'));
 	answer(page, '#le-convert');
+	assert.equal(page.message().kind, 'error');
 	page.run(
 		`LayoutSourceIO.approximateImport = () => { throw { code: 'file_unreadable', path: 'y' }; };`
 	);
