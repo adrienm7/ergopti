@@ -26,6 +26,7 @@ const path = require('node:path');
 const {
 	APP,
 	OUT,
+	SERVICE,
 	WAIT_MS,
 	adb,
 	choose,
@@ -106,10 +107,16 @@ function keep(name) {
 	}
 }
 
-/** What the application tells the keyboard beside its field, such as how recent its emojis are. */
+/**
+ * What the application tells the keyboard beside its field, such as how recent its emojis are: Android writes it in the
+ * report of the keyboard's service. No such line at all means that nothing was read, not that nothing was told.
+ */
 function told() {
-	const said = shell('dumpsys', 'input_method');
-	return [...new Set([...said.matchAll(/^\s*extras=(.*)$/gm)].map(([, extras]) => extras.trim()))];
+	const said = shell('dumpsys', 'activity', 'service', SERVICE);
+	const extras = [...said.matchAll(/extras=(.*)$/gm)].map(([, text]) => text.trim());
+	return extras.length > 0
+		? [...new Set(extras)].join(' ; ')
+		: 'nothing that the report of Android shows';
 }
 
 /** Types in one field and reads it. */
@@ -152,7 +159,8 @@ function main() {
 	fs.writeFileSync(path.join(SHOTS, 'logcat.txt'), log);
 	for (const { name, ok, seconds, why } of results)
 		console.log(`${ok ? 'ok' : 'RED'}  ${name}  ${seconds.toFixed(0)} s${why ? `  ${why}` : ''}`);
-	for (const { name, told: extras } of results) console.log(`${name} tells ${extras ?? 'nothing'}`);
+	for (const { name, told: extras } of results)
+		console.log(`${name} tells ${extras ?? 'nothing: it was not typed in'}`);
 	const crash = log.split('\n').filter((line) => line.includes('FATAL EXCEPTION'));
 	if (crash.length > 0) console.log(`${crash.length} crash(es), see logcat.txt`);
 	if (crash.length > 0 || results.some(({ ok }) => !ok)) process.exitCode = 1;
