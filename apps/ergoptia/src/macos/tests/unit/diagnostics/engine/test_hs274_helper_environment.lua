@@ -171,6 +171,9 @@ helpers.describe("HS-274 helper environment fixture", function()
 		end
 	end)
 
+end)
+
+helpers.describe("HS-274 helper environment fixture refusals", function()
 	helpers.it("refuses a helper that failed with its own identity and says why", function()
 		with_fixture({}, function(run)
 			accept(run, 1, "ready", "guardian is gone")
