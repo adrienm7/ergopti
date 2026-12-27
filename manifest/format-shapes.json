@@ -5561,6 +5561,7 @@
 				"pages.*[].rows[].choices": ["string"],
 				"pages.*[].rows[].default": ["boolean", "number", "string"],
 				"pages.*[].rows[].follows": ["string"],
+				"pages.*[].rows[].followsMode": ["boolean"],
 				"pages.*[].rows[].help": ["string"],
 				"pages.*[].rows[].id": ["string"],
 				"pages.*[].rows[].label": ["string"],
