@@ -42,6 +42,8 @@ const FIELD = 0.28;
 /** What tells whether Android means to bring the keyboard back to a page. */
 const BELIEFS =
 	/mLastImeShown|mInputShown|mShowRequested|mWindowVisible|mDecorViewVisible|mImeWindowVis|imeInputTarget|imeControlTarget|mServerVisible|mClientVisible|type=ime|mRequestedVisibleTypes|hasImeSurface/;
+/** The lines of its last requests worth keeping. */
+const HISTORY = 600;
 /** The page, the line under its field and their edges. */
 const PLAIN = 8;
 
@@ -98,11 +100,14 @@ function open(page) {
 /** What Android believes of the keyboard, for who looks for the cause of a loss. */
 const believed = [];
 function note(when) {
-	const lines = [
-		...shell('dumpsys', 'window').split('\n'),
-		...shell('dumpsys', 'input_method').split('\n')
-	].filter((line) => BELIEFS.test(line));
-	believed.push(`== ${when}`, ...lines);
+	const keyboards = shell('dumpsys', 'input_method').split('\n');
+	const lines = [...shell('dumpsys', 'window').split('\n'), ...keyboards];
+	believed.push(`== ${when}`, ...lines.filter((line) => BELIEFS.test(line)));
+	// The requests Android had last, with the window and the field of each
+	const history = keyboards.findIndex((line) =>
+		/StartInput ?History|mSoftInputShowHideHistory/.test(line)
+	);
+	if (history >= 0) believed.push(...keyboards.slice(history, history + HISTORY));
 }
 
 /** What each keyboard does; each says whether the keyboard was where it had to be. */
