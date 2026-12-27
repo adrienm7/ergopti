@@ -179,6 +179,92 @@ public class WordDataTest {
 		);
 	}
 
+	/** The keys of a keyboard that shows « , » beside « j », « . » beside « u » and « ' » beside « p »: « ; » is « , » with Shift. */
+	private static KeyNeighbours signs() {
+		java.util.ArrayList<KeyNeighbours.Key> keys = new java.util.ArrayList<>();
+		String[] rows = { "aieu.vsntrq", "êéàj,kmdlp'?" };
+		for (int row = 0; row < rows.length; row++) for (int i = 0; i < rows[row].length(); i++) {
+			String letter = rows[row].substring(i, i + 1);
+			KeyNeighbours.Key key = new KeyNeighbours.Key(letter, i + row / 2f, row, 1, 1);
+			keys.add(letter.equals(",") ? key.typing(";").aimed(0, 0) : key);
+		}
+		return new KeyNeighbours(keys);
+	}
+
+	private static String mended(WordEngine engine, String before, String next, float[] touches) {
+		WordEngine.Correction made = engine.mend(before, next, Rules.Strength.NORMAL, touches);
+		return made == null ? null : made.text;
+	}
+
+	/** A sign beside a letter was typed for it; one that was meant stays. */
+	@Test
+	public void signForLetter() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		french.setNeighbours(signs());
+		for (String[] g : new String[][] {
+			{ ";e", "suis", "Je" },
+			{ "alors ,e", "suis", "je" },
+			{ ";e", null, null },
+			{ ";e", Context.START, null },
+			{ "to.jours", null, "toujours" },
+			{ "To.jours", null, "Toujours" },
+			{ "'our", null, "Pour" },
+			{ "un cou'", null, "coup" },
+			{ "l'ami", null, null },
+			{ "’our", null, "Pour" },
+			{ "un cou’", null, "coup" },
+			{ "d?accord", null, "d'accord" },
+			{ "aujourd?hui", null, "aujourd’hui" },
+			{ "10 m?s", "est", null },
+			{ "me?s", "est", null },
+			{ "l?", "je", null },
+			{ "zz.", "je", null },
+			{ "l'.", "je", null },
+			{ "mang.", "je", null },
+			{ "mê.e", "si", null },
+			{ "mé.e", "si", null },
+			{ "ж,ж", "si", null },
+			{ "s;", Context.BREAK, null },
+			{ "zz'zz", "il", null },
+			{ "ж'ж", "il", null },
+			{ "жж.", "si", null },
+			{ "ж,ab", "si", null },
+			{ "ab,ж", "si", null },
+			{ "TO.JOURS", "si", "TOUJOURS" },
+			{ "to.jôurs", "si", null },
+			{ "en,eu", "de", null },
+			{ "dé,à", "vu", "déjà" },
+			{ "un p'n", "de", null },
+			{ "aujourd'hui", "il", null },
+			{ "'", "il", null },
+			{ "bonjour,", "je", null },
+			{ ",", "je", null },
+			{ "l'ami, l'e'e", "je", null },
+			{ "fin,il", "est", null },
+			{ "la v2.0", "est", null },
+			{ "MP3", "est", null },
+			{ "m,s", "est", null },
+			{ "tOu.Rs", "est", null },
+			{ "zzz,zzz", "est", null },
+			{ "", null, null },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], mended(french, g[0], g[1], null));
+		// The finger fell on the edge of « j », then in the middle of « , ».
+		Assert.assertEquals("Je", mended(french, "« ;e".substring(2), "suis", new float[] { 4.55f, 1.5f, 2.5f, 0.5f }));
+		Assert.assertThrows(IllegalArgumentException.class, () -> mended(french, ";e", "suis", new float[2]));
+	}
+
+	/** The words that several letters by key may write, by how likely they are here. */
+	@Test
+	public void ranked() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		Context at = Context.of("je suis ", rules().elisions("fr"), letters());
+		java.util.ArrayList<String> found = new java.util.ArrayList<>();
+		for (WordEngine.Suggestion s : french.rank(at, java.util.Arrays.asList("zzz", "banane", "allé", "un"), 2))
+			found.add(s.text);
+		Assert.assertEquals(java.util.Arrays.asList("un", "allé"), found);
+	}
+
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
 	@Test
 	public void typedOften() throws IOException {

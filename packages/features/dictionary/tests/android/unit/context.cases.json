@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -150,6 +150,98 @@
 			["n", 6.5, 2, 1, 1],
 			["m", 7.5, 2, 1, 1],
 			[" ", 3, 3, 4, 1]
+		],
+		"ergopti": [
+			["1", 0, 0, 1, 1],
+			["2", 1, 0, 1, 1],
+			["3", 2, 0, 1, 1],
+			["4", 3, 0, 1, 1],
+			["5", 4, 0, 1, 1],
+			["6", 5, 0, 1, 1],
+			["7", 6, 0, 1, 1],
+			["8", 7, 0, 1, 1],
+			["9", 8, 0, 1, 1],
+			["0", 9, 0, 1, 1],
+			["è", 0, 1, 1, 1],
+			["y", 1, 1, 1, 1],
+			["o", 2, 1, 1, 1],
+			["w", 3, 1, 1, 1],
+			["b", 4, 1, 1, 1],
+			["f", 5, 1, 1, 1],
+			["g", 6, 1, 1, 1],
+			["h", 7, 1, 1, 1],
+			["c", 8, 1, 1, 1],
+			["x", 9, 1, 1, 1],
+			["z", 10, 1, 1, 1],
+			["a", 0.25, 2, 1, 1],
+			["i", 1.25, 2, 1, 1],
+			["e", 2.25, 2, 1, 1],
+			["u", 3.25, 2, 1, 1],
+			[".", 4.25, 2, 1, 1, ":"],
+			["v", 5.25, 2, 1, 1],
+			["s", 6.25, 2, 1, 1],
+			["n", 7.25, 2, 1, 1],
+			["t", 8.25, 2, 1, 1],
+			["r", 9.25, 2, 1, 1],
+			["q", 10.25, 2, 1, 1],
+			["ê", 0.75, 3, 1, 1],
+			["é", 1.75, 3, 1, 1],
+			["à", 2.75, 3, 1, 1],
+			["j", 3.75, 3, 1, 1],
+			[",", 4.75, 3, 1, 1, ";"],
+			["k", 5.75, 3, 1, 1],
+			["m", 6.75, 3, 1, 1],
+			["d", 7.75, 3, 1, 1],
+			["l", 8.75, 3, 1, 1],
+			["p", 9.75, 3, 1, 1],
+			["'", 10.75, 3, 1, 1, "?"],
+			[" ", 3, 4, 5, 1]
+		],
+		"azerty_signs": [
+			["&", 0, 0, 1, 1, "1"],
+			["é", 1, 0, 1, 1, "2"],
+			["\"", 2, 0, 1, 1, "3"],
+			["'", 3, 0, 1, 1, "4"],
+			["(", 4, 0, 1, 1, "5"],
+			["-", 5, 0, 1, 1, "6"],
+			["è", 6, 0, 1, 1, "7"],
+			["_", 7, 0, 1, 1, "8"],
+			["ç", 8, 0, 1, 1, "9"],
+			["à", 9, 0, 1, 1, "0"],
+			[")", 10, 0, 1, 1, "°"],
+			["a", 0, 1, 1, 1],
+			["z", 1, 1, 1, 1],
+			["e", 2, 1, 1, 1],
+			["r", 3, 1, 1, 1],
+			["t", 4, 1, 1, 1],
+			["y", 5, 1, 1, 1],
+			["u", 6, 1, 1, 1],
+			["i", 7, 1, 1, 1],
+			["o", 8, 1, 1, 1],
+			["p", 9, 1, 1, 1],
+			["^", 10, 1, 1, 1, "¨"],
+			["q", 0.25, 2, 1, 1],
+			["s", 1.25, 2, 1, 1],
+			["d", 2.25, 2, 1, 1],
+			["f", 3.25, 2, 1, 1],
+			["g", 4.25, 2, 1, 1],
+			["h", 5.25, 2, 1, 1],
+			["j", 6.25, 2, 1, 1],
+			["k", 7.25, 2, 1, 1],
+			["l", 8.25, 2, 1, 1],
+			["m", 9.25, 2, 1, 1],
+			["ù", 10.25, 2, 1, 1, "%"],
+			["w", 0.75, 3, 1, 1],
+			["x", 1.75, 3, 1, 1],
+			["c", 2.75, 3, 1, 1],
+			["v", 3.75, 3, 1, 1],
+			["b", 4.75, 3, 1, 1],
+			["n", 5.75, 3, 1, 1],
+			[",", 6.75, 3, 1, 1, "?"],
+			[";", 7.75, 3, 1, 1, "."],
+			[":", 8.75, 3, 1, 1, "/"],
+			["!", 9.75, 3, 1, 1, "§"],
+			[" ", 3, 4, 5, 1]
 		]
 	},
 	"context": [
@@ -3235,6 +3327,221 @@
 			"language": "de",
 			"words": ["haus", "straße", "strasse"],
 			"answer": ["many", "haus 58", "straße 53", "strasse null"]
+		}
+	],
+	"mend": [
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": ";e",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": ";e",
+			"next": "suis",
+			"answer": ["edit", "Je"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "Aujourd’hui ;e",
+			"next": "suis",
+			"answer": ["edit", "Je"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "bon,our",
+			"answer": ["edit", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "erre.rs",
+			"answer": ["edit", "erreurs"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "fin,il",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "oui,je",
+			"next": "viens",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "l'ami",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "en 3D",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "du H2O",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "un MP3",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "la v2.0",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": ":)",
+			"next": "je",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": ":p",
+			"next": "je",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "marie@exemple.fr",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "exemple.fr",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "12,50€",
+			"next": "le",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "bonjour,",
+			"next": "je",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty_signs",
+			"strength": "normal",
+			"before": "bo,jour",
+			"answer": ["edit", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty_signs",
+			"strength": "normal",
+			"before": "(out",
+			"next": "est",
+			"answer": ["edit", "Tout"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty_signs",
+			"strength": "normal",
+			"before": "commen(",
+			"answer": ["edit", "comment"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": ".nder",
+			"next": "the",
+			"answer": ["edit", "Under"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "azerty_signs",
+			"strength": "normal",
+			"before": "u,d",
+			"next": "ich",
+			"answer": ["edit", "und"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "'our",
+			"answer": ["edit", "Pour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "un cou'",
+			"answer": ["edit", "coup"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "d'our",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "to.jours",
+			"answer": ["edit", "toujours"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "mo,",
+			"next": "ami",
+			"answer": []
 		}
 	]
 }

@@ -69,6 +69,8 @@ public final class WordEngine {
 	private final double[] likelihood = new double[CERTAIN_SCORE + 1];
 	private final Map<String, double[]> afterStart = new ConcurrentHashMap<String, double[]>();
 	private volatile KeyNeighbours neighbours;
+	/** What stands before an apostrophe as a word of its own, in every language. */
+	private final String[] elisions;
 
 	private final int step;
 	/** How much each witness counts when a word is corrected, between two forms of one word, and for the ends offered. */
@@ -128,6 +130,9 @@ public final class WordEngine {
 		this.guards = guards;
 		this.neighbours = neighbours;
 		this.user = user;
+		List<String> heads = new ArrayList<String>();
+		for (Vocabulary vocabulary : languages) heads.addAll(Arrays.asList(rules.elisions(vocabulary.language)));
+		elisions = heads.toArray(new String[0]);
 		for (Vocabulary vocabulary : guards) {
 			spellings.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".spellings"));
 			sounds.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".sounds"));
@@ -693,6 +698,27 @@ public final class WordEngine {
 		}
 	}
 
+	/**
+	 * Some words from the likeliest to the least here, for keys that each write several letters.
+	 *
+	 * @param candidates In lower case; those no language offers are left out.
+	 * @param count The most wanted.
+	 */
+	public List<Suggestion> rank(Context context, List<String> candidates, int count) {
+		Offers offers = new Offers();
+		Map<String, Integer> learnedAfter = user.after(context.second);
+		for (Vocabulary vocabulary : languages) {
+			Place place = new Place(vocabulary, context, learnedAfter);
+			for (String word : candidates) {
+				int known = vocabulary.placeOf(word);
+				if (known >= 0) offers.add(word, vocabulary.shown(known), place.score(known));
+			}
+		}
+		List<Suggestion> found = new ArrayList<Suggestion>();
+		for (Map.Entry<String, Suggestion> entry : offers.ranked()) if (found.size() < count) found.add(entry.getValue());
+		return found;
+	}
+
 	// ======= Next letter =======
 
 	/**
@@ -1069,6 +1095,127 @@ public final class WordEngine {
 			best = new Correction(vocabulary.shown(joined), Kind.JOIN);
 		}
 		return best;
+	}
+
+	// ======= A sign in the place of a letter =======
+
+	/**
+	 * What letters and one sign or digit among them should have been when the finger missed a letter for the sign's key:
+	 * « ;e » is « Je » where « ; » is beside « j »; or null. To ask before correct(), for what stands since the last space.
+	 *
+	 * @param before The text before the cursor, up to the last character of these.
+	 * @param next As correct() is told it.
+	 * @param touches As correct() is told them, for each character since the last space.
+	 * @return All that stands since the last space, written right.
+	 */
+	public Correction mend(String before, String next, Rules.Strength strength, float[] touches) {
+		int start = before.length();
+		while (start > 0 && !Character.isWhitespace(before.charAt(start - 1))) start--;
+		String token = before.substring(start);
+		if (touches != null && touches.length != 2 * token.length()) {
+			throw new IllegalArgumentException(touches.length / 2 + " touches for « " + token + " »");
+		}
+		int at = loneSign(token);
+		if (at < 0 && loneApostrophe(token) >= 0) {
+			// « pou' » is « pour », and « g'and » is « grand »: no word stands on both sides of it.
+			int mark = loneApostrophe(token);
+			String whole = letters.toLower(Context.of(before, elisions, letters).typed);
+			if (mark == 0 || (whole != null && whole.indexOf(Letters.APOSTROPHE) >= 0 && !knows(whole))) at = mark;
+		}
+		if (at < 0 || token.length() == 1) return null;
+		// « word, » ends with a sign that was meant, unless what it leaves is no word: « bonjou. ».
+		boolean isEnd = at == token.length() - 1 && ENDS.indexOf(token.charAt(at)) >= 0;
+		String left = letters.toLower(Context.of(before.substring(0, start + at), elisions, letters).typed);
+		if (isEnd && (left == null || left.isEmpty() || knows(left))) return null;
+		// « :s » is a smiley, and « ;e » says nothing before the word after it.
+		if (token.length() < minLengthAccent && (next == null || next.equals(Context.START) || next.equals(Context.BREAK))) return null;
+		KeyNeighbours near = neighbours;
+		char sign = token.charAt(at);
+		Contest contest = new Contest();
+		int apart = apart(before, start + at, next);
+		// « TO.JOURS » wants a capital; the only one of « .N » tells nothing.
+		Letters.Shape written = token.length() > 2 && letters.shape(token) == Letters.Shape.UPPER ? Letters.Shape.UPPER : Letters.Shape.LOWER;
+		for (char letter : near.around(sign).toCharArray()) {
+			if (!isWritten(letter)) continue;
+			String text = before.substring(0, start + at) + letters.write(String.valueOf(letter), written) + before.substring(start + at + 1);
+			compareMended(text, start, next, costOf(near, near.plain(sign), letter, touches, at), contest);
+		}
+		if (contest.kind == null || contest.score < minScore) return null;
+		if (contest.score - Math.max(0, Math.max(apart, contest.second)) < rules.number("correction.margin_sign", strength)) return null;
+		boolean isCapital = at == 0 && ((near.plain(sign) != sign && !isApostrophe(sign)) || Context.of(before.substring(0, start), elisions, letters).startsSentence());
+		return new Correction(isCapital ? letters.write(contest.shown, Letters.Shape.TITLE) : contest.shown, Kind.EDIT);
+	}
+
+	/** The signs that end a word, which is then seldom cut short. */
+	private static final String ENDS = ".,;:!?…)»\"";
+
+	private static boolean isApostrophe(char c) {
+		return c == '\'' || c == Letters.APOSTROPHE;
+	}
+
+	/** Whether a character is a part of a word. */
+	private static boolean isWritten(char c) {
+		return Character.isLetter(c) || isApostrophe(c);
+	}
+
+	/** Where the only character of a word that is no letter stands, or -1 when there is none, or several. */
+	private static int loneSign(String token) {
+		int found = -1;
+		for (int i = 0; i < token.length(); i++) {
+			if (isWritten(token.charAt(i))) continue;
+			if (found >= 0) return -1;
+			found = i;
+		}
+		return found;
+	}
+
+	private static int loneApostrophe(String token) {
+		int at = Math.max(token.indexOf('\''), token.indexOf(Letters.APOSTROPHE));
+		return at == Math.max(token.lastIndexOf('\''), token.lastIndexOf(Letters.APOSTROPHE)) ? at : -1;
+	}
+
+	/** How likely the sign was meant, both sides of it being words: « fin,il ». */
+	private int apart(String before, int at, String next) {
+		int start = at;
+		while (start > 0 && Character.isLetter(before.charAt(start - 1))) start--;
+		String left = letters.toLower(before.substring(start, at));
+		Context after = Context.of(before, elisions, letters);
+		String right = letters.toLower(after.typed);
+		if (left == null || right == null) return CERTAIN_SCORE;
+		int best = NEVER;
+		for (Vocabulary vocabulary : languages) {
+			int first = vocabulary.placeOf(left);
+			int second = vocabulary.placeOf(right);
+			if ((first < 0 && !left.isEmpty()) || (second < 0 && !right.isEmpty())) continue;
+			int one = left.isEmpty() ? CERTAIN_SCORE : vocabulary.alone(first);
+			int two = right.isEmpty() ? CERTAIN_SCORE
+				: new Place(vocabulary, after, Collections.<String, Integer>emptyMap(), next).score(second);
+			best = Math.max(best, one + two - CERTAIN_SCORE);
+		}
+		return best;
+	}
+
+	/** Adds to a contest the words that a text ends with, once a letter stands where the sign was. */
+	private void compareMended(String text, int start, String next, int cost, Contest contest) {
+		Context context = Context.of(text, elisions, letters);
+		String typed = letters.toLower(context.typed);
+		Letters.Shape shape = letters.shape(context.typed);
+		if (typed == null || typed.isEmpty() || shape == Letters.Shape.MIXED) return;
+		// « m/s » is no « m’s ».
+		if (typed.length() == 1 && isApostrophe(text.charAt(text.length() - 2))) return;
+		String head = text.substring(start, text.length() - context.typed.length());
+		String plain = letters.fold(typed);
+		for (Vocabulary vocabulary : languages) {
+			Place place = new Place(vocabulary, context, Collections.<String, Integer>emptyMap(), next);
+			byte[] bytes = Vocabulary.bytes(plain);
+			for (int i = vocabulary.firstFold(bytes); vocabulary.foldIs(i, bytes); i++) {
+				int word = vocabulary.placeAtFold(i);
+				String meant = vocabulary.word(word);
+				if (typed.indexOf(Letters.APOSTROPHE) >= 0 ? !typed.equals(meant) : !keepsAccents(typed, meant)) continue;
+				String shown = head + letters.write(vocabulary.shown(word), shape);
+				contest.add(shown, shown, Kind.EDIT, place.score(word) - cost);
+			}
+		}
 	}
 
 	/** What a word no text shows scores: much less when no dictionary has it either. */

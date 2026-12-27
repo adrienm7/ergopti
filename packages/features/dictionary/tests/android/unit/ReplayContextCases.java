@@ -57,10 +57,16 @@ public final class ReplayContextCases {
 		List<KeyNeighbours.Key> keys = new ArrayList<>();
 		for (String key : text.split(";")) {
 			String[] f = key.split(",");
-			keys.add(new KeyNeighbours.Key(f[0], Float.parseFloat(f[1]), Float.parseFloat(f[2]),
-				Float.parseFloat(f[3]), Float.parseFloat(f[4])));
+			KeyNeighbours.Key drawn = new KeyNeighbours.Key(character(f[0]), Float.parseFloat(f[1]), Float.parseFloat(f[2]),
+				Float.parseFloat(f[3]), Float.parseFloat(f[4]));
+			keys.add(f.length > 5 ? drawn.typing(character(f[5])) : drawn);
 		}
 		return new KeyNeighbours(keys);
+	}
+
+	/** A character, or « U+002C » for one that parts the fields. */
+	private static String character(String field) {
+		return field.startsWith("U+") ? String.valueOf((char) Integer.parseInt(field.substring(2), 16)) : field;
 	}
 
 	private List<Vocabulary> named(String list) {
@@ -133,15 +139,17 @@ public final class ReplayContextCases {
 				return "";
 			case "suggest":
 			case "correct":
+			case "mend":
 			case "join":
 			case "next-letters":
 			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
-				if (f[0].equals("correct") || f[0].equals("join")) {
+				if (f[0].equals("correct") || f[0].equals("mend") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
 					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
+						: f[0].equals("mend") ? engine.mend(f[5], next, strength, touches(f))
 						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}

@@ -46,6 +46,8 @@ const JAVA_RELEASE = '8';
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
 /** The least words of a kind of mistake for its figures to be held. */
 const ENOUGH = 100;
+/** The texts MeasureSigns must leave alone: right ones, without the space after a sign, and codes, prices and smileys. */
+const SIGNED_TEXTS = 3;
 const RAISE = process.argv.includes('--raise');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
@@ -80,13 +82,24 @@ const start = (command, args) =>
 		({ stdout }) => stdout
 	);
 
+/** A key as ReplayContextCases reads it; the characters that part its fields go by their number. */
+const keyText = (key) =>
+	key
+		.map((field) =>
+			String(field).replace(
+				/[,;]/g,
+				(sign) => `U+${sign.codePointAt(0).toString(16).padStart(4, '0')}`
+			)
+		)
+		.join(',');
+
 /**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @returns {{line: string, expected?: string, where: string}[]} The lines.
  */
 function replayLines() {
 	const lines = Object.entries(vectors.keyboards).map(([name, keys]) => ({
-		line: ['keyboard', name, keys.map((key) => key.join(',')).join(';')].join('\t'),
+		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
 		where: `keyboard ${name}`
 	}));
 	const question = (kind, c) =>
@@ -119,6 +132,7 @@ function replayLines() {
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],
+		['mend', 'mend'],
 		['join', 'join'],
 		['next_letters', 'next-letters']
 	]) {
@@ -253,6 +267,28 @@ function mistakeFigures(text) {
 }
 
 /**
+ * Reads the figures MeasureSigns prints for one language.
+ * @param {string} text Its output.
+ * @returns {Record<string, Record<string, number>>} By keyboard: the letters given back in the place of a sign, in
+ *     percent, and how many pieces of right text were changed.
+ */
+function signFigures(text) {
+	const found = {};
+	const back =
+		/^(\w+): \d+ signs in the place of a letter, .*; with the next word, repaired ([\d.]+) %, wrong ([\d.]+) %$/gm;
+	for (const [, keyboard, repaired, wrong] of text.matchAll(back)) {
+		const changed = [...text.matchAll(new RegExp(`^${keyboard}: \\d+ .*, changed (\\d+)$`, 'gm'))];
+		assert.equal(changed.length, SIGNED_TEXTS, `MeasureSigns: ${text.slice(-400)}`);
+		found[keyboard] = {
+			repaired: Number(repaired),
+			wrong: Number(wrong),
+			changed: changed.reduce((sum, [, count]) => sum + Number(count), 0)
+		};
+	}
+	return found;
+}
+
+/**
  * Compares figures with their record, and raises it when asked to.
  * @param {string} where The language and the kind.
  * @param {Record<string, number>} measured The figures.
@@ -376,6 +412,29 @@ async function checkQuality(jvm) {
 			() => measure('MeasureMistakes', text, path.join(TESTS, 'integration', 'confused_words.txt'))
 		])
 	);
+	const signs = await pooled(
+		sources.map(
+			(source) => () =>
+				measure(
+					'MeasureSigns',
+					{ source, held: source.held_out },
+					path.join(TESTS, 'integration', 'signs.txt')
+				)
+		)
+	);
+	const worseSigns = sources.flatMap(({ language }, i) => {
+		const measured = signFigures(signs[i]);
+		assert.deepEqual(Object.keys(measured), Object.keys(floors[language].signs), language);
+		return Object.entries(measured).flatMap(([keyboard, found]) =>
+			compare(
+				`${language}, signs on ${keyboard}`,
+				found,
+				floors[language].signs[keyboard],
+				(figure) => figure === 'repaired'
+			)
+		);
+	});
+	assert.deepEqual(worseSigns, [], 'signs worse than their record');
 	const worse = texts.flatMap(({ floor: name }, i) => {
 		const measured = figures(measures[2 * i]);
 		const mistakes = mistakeFigures(measures[2 * i + 1]);

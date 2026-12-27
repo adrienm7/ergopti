@@ -1,5 +1,5 @@
 {
-	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. mistakes holds each kind of typing mistake (MeasureMistakes.java): how many are repaired and how many become another wrong word, when the word ends, then (_next) once the next word is known; right is the right words changed, out of 1000. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
+	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. mistakes holds each kind of typing mistake (MeasureMistakes.java): how many are repaired and how many become another wrong word, when the word ends, then (_next) once the next word is known; then (_beyond) once a second word is known; right is the right words changed, out of 1000. signs holds the letters a finger missed for a sign or a digit (MeasureSigns.java), by keyboard: how many come back once the next word is known, and how many pieces of right text full of signs are changed. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
 	"fr": {
 		"at_least": {
 			"next_first": 21,
@@ -139,6 +139,23 @@
 				"wrong": 0.14,
 				"wrong_next": 1.83,
 				"wrong_beyond": 1.83
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 90.5,
+				"wrong": 0.1,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 82.2,
+				"wrong": 0.1,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 89.3,
+				"wrong": 0.2,
+				"changed": 0
 			}
 		}
 	},
@@ -416,6 +433,23 @@
 				"wrong_next": 0.4,
 				"wrong_beyond": 0.4
 			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 91.0,
+				"wrong": 0.0,
+				"changed": 1
+			},
+			"azerty": {
+				"repaired": 87.6,
+				"wrong": 0.0,
+				"changed": 2
+			},
+			"qwerty": {
+				"repaired": 89.5,
+				"wrong": 0.1,
+				"changed": 0
+			}
 		}
 	},
 	"de": {
@@ -550,6 +584,23 @@
 				"wrong_next": 0.47,
 				"wrong_beyond": 0.47
 			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 86.2,
+				"wrong": 0.5,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 78.6,
+				"wrong": 0.8,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 85.6,
+				"wrong": 0.5,
+				"changed": 0
+			}
 		}
 	},
 	"es": {
@@ -683,6 +734,23 @@
 				"wrong": 0.22,
 				"wrong_next": 0.44,
 				"wrong_beyond": 0.44
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 89.5,
+				"wrong": 0.4,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 82.1,
+				"wrong": 0.3,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 88.8,
+				"wrong": 0.4,
+				"changed": 0
 			}
 		}
 	},
@@ -826,6 +894,23 @@
 				"wrong_next": 0.35,
 				"wrong_beyond": 0.35
 			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 91.1,
+				"wrong": 0.3,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 83.5,
+				"wrong": 0.0,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 89.9,
+				"wrong": 0.1,
+				"changed": 0
+			}
 		}
 	},
 	"pt": {
@@ -960,6 +1045,23 @@
 				"wrong_next": 1.42,
 				"wrong_beyond": 1.42
 			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 89.3,
+				"wrong": 0.2,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 84.8,
+				"wrong": 0.2,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 88.2,
+				"wrong": 0.1,
+				"changed": 0
+			}
 		}
 	},
 	"nl": {
@@ -1085,6 +1187,23 @@
 				"wrong": 0.23,
 				"wrong_next": 0.54,
 				"wrong_beyond": 0.54
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 84.1,
+				"wrong": 0.3,
+				"changed": 0
+			},
+			"azerty": {
+				"repaired": 79.5,
+				"wrong": 0.1,
+				"changed": 0
+			},
+			"qwerty": {
+				"repaired": 85.7,
+				"wrong": 0.1,
+				"changed": 0
 			}
 		}
 	}

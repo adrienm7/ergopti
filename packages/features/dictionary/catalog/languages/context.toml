@@ -62,6 +62,9 @@ margin_homophone = { quiet = 60, normal = 45, eager = 34 }
 # Only who writes knows which of these two endings is right (« je suis arrivé »,
 # « je suis arrivée »), unless the words around leave no doubt.
 margin_chosen = { quiet = 75, normal = 60, eager = 50 }
+# How far ahead of the sign itself a word is that a finger missed by one key
+# (« ;e » for « je »): a sign typed on purpose, with its space forgotten, is usual.
+margin_sign = { quiet = 20, normal = 10, eager = 6 }
 # What a word left as typed needs besides, once two words stand after it.
 margin_beyond = { quiet = 5, normal = 3, eager = 2 }
 # The word before allows one ending alone (« vous avez manger » is « mangé »).
