@@ -167,11 +167,12 @@ class IdleControls(SinkCase):
     def test_a_control_altered_before_the_run_is_never_started(self):
         sink = self.sink()
         self.alter(self.repository / CONTROLS[0])
-        with patch.object(BUILD, "_observed_run_phase", lambda *_: self.fail("started")):
+        started = []
+        with patch.object(BUILD, "_observed_run_phase", lambda *arguments: started.append(1)):
             code, _ = self.refusal(
                 lambda: sink.core_idle_controls(Path("/pristine"), self.deadline)
             )
-        self.assertEqual(code, "source_identity")
+        self.assertEqual((code, started), ("source_identity", []))
 
     def test_a_control_altered_by_the_run_refuses_its_result_passed_or_failed(self):
         for failing in (False, True):

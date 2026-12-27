@@ -42,12 +42,15 @@ class PackagingCase(SigningCase):
         self.image_changes = {}
         self.payload = None
         self.payload_image = None
+        self.source_retired = False
         self.sink_class = lambda *arguments: BUILD._ProductionSink(
             *arguments, self.repository.joinpath("build", "macos", "luasocket-build")
         )
 
     def factory(self):
         def current_staged(image, deadline):
+            if self.source_retired:
+                raise SourceRefusal("retired")
             self.events.append("source")
 
         def capture_payload(image, deadline):
@@ -81,7 +84,7 @@ class PackagingCase(SigningCase):
         sink.production_module._package_live = self.package
         return sink
 
-    def produce(self):
+    def produce(self, expected="prepared_signed_snapshot"):
         """Sign, then package, and return the CompilationSigning."""
         deadline = time.monotonic() + 120
         screen = io.StringIO()
@@ -107,7 +110,8 @@ class PackagingCase(SigningCase):
             self.sink = sink
             result = sink.prepare(self.record, inputs, self.image, [], deadline)
         self.log = screen.getvalue()
-        self.assertEqual(result.signing.status, "prepared_signed_snapshot", self.log)
+        status = getattr(result.signing, "code", result.signing.status)
+        self.assertEqual(status, expected, self.log)
         return result
 
     def refused_packaging(self, code):
@@ -262,7 +266,8 @@ class Refusals(PackagingCase):
 
         with patch.object(BUILD._ProductionSink, "export_signed", impostor):
             self.refused_packaging("handoff_required")
-        self.assertEqual(self.packager_calls, [])
+        self.assertEqual((self.packager_calls, self.validated), ([], []))
+        self.assertIn("Original production signing scope absent or retired", self.log)
 
     def test_no_claim_at_all_is_refused_rather_than_used(self):
         export = BUILD._ProductionSink.export_signed
@@ -279,6 +284,74 @@ class Refusals(PackagingCase):
         with patch.object(BUILD._ProductionSink, "export_signed", without):
             self.refused_packaging("handoff_required")
         self.assertEqual(self.packager_calls, [])
+
+    def test_each_refusal_of_the_hand_over_says_why_on_the_log(self):
+        self.image_changes = {"root": "/elsewhere"}
+        self.refused_packaging("source_identity")
+        self.assertIn("Production source is not the original factory-issued image", self.log)
+        self.setUp()
+        self.PROFILE = BUILD.SDK_OWNED_SOURCE_PROFILE
+        self.payload_image = object()
+        self.refused_packaging("source_identity")
+        self.assertIn("Original SDK payload image detached", self.log)
+        self.setUp()
+        export = BUILD._ProductionSink.export_signed
+
+        def detached(sink, record, *arguments):
+            return export(sink, dict(record), *arguments)
+
+        with patch.object(BUILD._ProductionSink, "export_signed", detached):
+            self.refused_packaging("handoff_required")
+        self.assertIn("Detached production input cannot replace original live claim", self.log)
+
+    def test_a_source_retired_while_packaging_returns_refuses_both(self):
+        def retire(*_):
+            self.source_retired = True
+
+        self.during_package = retire
+        self.produce("source_retired")
+        self.assertEqual(self.sink.packaged.code, "source_retired", self.log)
+
+
+class AfterPackaging(PackagingCase):
+    def test_a_tree_changed_after_the_packager_still_refuses_the_signature(self):
+        export = BUILD._ProductionSink.export_signed
+
+        def tampering(sink, *arguments):
+            export(sink, *arguments)
+            self.rewrite(PRODUCTS[2][0])
+
+        with patch.object(BUILD._ProductionSink, "export_signed", tampering):
+            result = self.produce("signed_content")
+        self.assertEqual(result.preparation.status, "prepared_unsigned_snapshot")
+        self.assertIn("[owned-build] signing", self.log)
+
+    def test_an_input_changed_as_the_claim_is_dropped_refuses_the_signature(self):
+        held = {}
+
+        def change(sink, claim):
+            if claim is None and held.get(sink) is not None:
+                (self.source_root / "input.txt").write_bytes(b"edited")
+            held[sink] = claim
+
+        claim = property(lambda sink: held.get(sink), change)
+        with patch.object(BUILD._ProductionSink, "_distribution_claim", claim, create=True):
+            self.produce("source_identity")
+
+    def test_a_failure_without_a_code_is_an_inventory_refusal(self):
+        def broken(*_):
+            raise OSError("disk")
+
+        self.hooks["signing_identity"] = broken
+        result = self.produce("signed_inventory")
+        self.assertEqual(result.preparation.status, "prepared_unsigned_snapshot")
+
+    def test_an_expired_phase_is_reported_as_the_deadline(self):
+        def expired(*_):
+            raise BUILD.BASE.NativeBuildError("phase_deadline", "expired")
+
+        self.hooks["signing_identity"] = expired
+        self.produce("deadline")
 
 
 class Retirement(PackagingCase):
@@ -303,6 +376,7 @@ class Retirement(PackagingCase):
         self.assertIn(PRODUCTS[0][0], directories)
         self.assertEqual(kept["claim_inputs"], (self.record, self.inputs, self.image))
         self.assertIsNone(self.sink._distribution_claim)
+        self.sink._distribution_claim = kept["claim"]
         for name, code in (("retained", "handoff_required"), ("claim", "handoff_required")):
             call = kept[name] if name == "retained" else kept[name].current
             with self.subTest(name=name), self.assertRaises(BUILD.BASE.NativeBuildError) as caught:
