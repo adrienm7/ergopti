@@ -141,6 +141,22 @@ test('two changes alike are told apart in the report', { skip }, () => {
 	shop.write('a.lua', LUA);
 });
 
+test('a single verdict kept from an earlier run is said', { skip }, () => {
+	// A verdict of no judgment is not kept: one of the two is.
+	shop.scenario({ verdicts: { '1 -> nil': { state: 'not judged', left: 1 } } });
+	shop.write('a.lua', 'return 1\n');
+	run();
+	assert.match(run().said, /^1 verdicts were kept from earlier runs/m);
+	shop.write('a.lua', LUA);
+});
+
+test('the scores stand apart, and the report is written to be read', { skip }, () => {
+	shop.scenario();
+	const { said } = run();
+	assert.match(said, /to judge\n\n *100\.00 % {2}a\.lua/);
+	assert.ok(shop.read('out.report').startsWith('{\n\t"score": 100,'), shop.read('out.report'));
+});
+
 test('a lane is asked to load mutants by batches of four hundred', { skip }, () => {
 	shop.scenario();
 	// One mutant per number and one for the assignment holding them.
