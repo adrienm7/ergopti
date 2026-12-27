@@ -131,6 +131,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		keys.delegate = self
 		bar = TipsBar(
 			look: look, keepsEmojis: model.settings.flag("emojiStays"), recalls: model.settings.flag("tipInput"))
+		bar.isBelow = model.settings.flag("barBelow")
+		keys.lentWidth = TipsBar.lentWidth
 		bar.onTip = { [weak self] tip in
 			self?.model.take(tip)
 			self?.changed()
@@ -355,6 +357,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func showPage() {
 		let isPage = model.page == .emojis || model.page == .clips
 		keys.isHidden = isPage
+		bar.isBesideKeys = !isPage
 		if !isPage || pageView?.tag != model.page.tag {
 			pageView?.removeFromSuperview()
 			pageView = nil

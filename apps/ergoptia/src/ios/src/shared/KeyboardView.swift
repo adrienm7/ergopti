@@ -64,6 +64,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// The glow rests this long after the last touch: nothing is drawn while nobody types.
 	private static let glowRest = 60.0
 	private static let repeatDelay = 0.4
+	/// How far past its edge the bar lends its corner to the nearest key.
+	static let reach: CGFloat = 8
 	private static let repeatPeriod = 0.07
 	/// A slide this long, in key heights, opens a layer.
 	private static let slide: CGFloat = 0.6
@@ -102,6 +104,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	var look: Look { didSet { refresh() } }
 	var enableInputClicksWhenVisible: Bool { true }
+	/// The width, at the right, over which the keys also take the edge of the bar.
+	var lentWidth: CGFloat = 0
 
 	init(model: KeyboardModel, look: Look) {
 		self.model = model
@@ -421,6 +425,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	// ======= Touches =======
+
+	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+		let isLent = point.x > bounds.width - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
+		return isLent || super.point(inside: point, with: event)
+	}
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
 		touched = ProcessInfo.processInfo.systemUptime
