@@ -38,6 +38,7 @@ public class Clavier
 		Dictee.Host,
 		Lecture.Host,
 		Stage.Host,
+		Lexicon,
 		SharedPreferences.OnSharedPreferenceChangeListener
 {
 
@@ -68,7 +69,7 @@ public class Clavier
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
-	private Future<Learned> learnedWords;
+	private volatile Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
 	private Predictor words;
@@ -90,20 +91,22 @@ public class Clavier
 		words = new Predictor(this);
 		Languages.arrived = new Runnable() {
 			public void run() {
-				words();
+				reread();
 			}
 		};
-		words();
+		reread();
 		named = new Names.Reader(this);
 		named.refresh(false);
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
 		Web.clear(this);
+		Speller.lives(this);
 		plugged(getResources().getConfiguration());
 	}
 
 	@Override
 	public void onDestroy() {
 		Languages.arrived = null;
+		Speller.ends(this);
 		hand.removeCallbacks(again);
 		captures.close();
 		clips.stop();
@@ -124,12 +127,12 @@ public class Clavier
 		) {
 			changed = true;
 			// No key: everything was put back at once.
-			if (key == null || key.startsWith("words")) words();
+			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals("clipDays")) clips.save();
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) named.refresh(true);
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
-				words();
+				reread();
 			}
 			if (
 				key == null ||
@@ -165,8 +168,14 @@ public class Clavier
 	}
 
 	/** The learned words, waited for in the same way. */
-	private Learned learned() {
+	@Override
+	public Learned learned() {
 		return Store.waited(learnedWords);
+	}
+
+	@Override
+	public Names names() {
+		return named.names();
 	}
 
 	/** Whether a setting changed since the keys were made. */
@@ -1320,19 +1329,19 @@ public class Clavier
 
 	/** Whether this is a name and no word of a language: « Pierre » is both, and stays an ordinary word. */
 	private boolean name(String word) {
-		return named.names().has(word) && !words.knows(word);
+		return names().has(word) && !words.knows(word);
 	}
 
 	/** The names that begin like the word: first after a capital of the user's own, else behind the likeliest words. */
 	private void names(List<Tip> l, int first) {
-		if (named.names().isEmpty()) return;
+		if (names().isEmpty()) return;
 		final String w = Learned.last(current());
 		if (w.isEmpty()) return;
 		String b = before();
 		boolean capital = Character.isUpperCase(w.charAt(0)) && !words.starts(b);
 		int at = capital ? first : Math.min(l.size(), first + AHEAD),
 			left = MOST_NAMES;
-		for (final String s : named.names().suggest(w)) {
+		for (final String s : names().suggest(w)) {
 			if (left == 0) return;
 			if (offered(l, s) || words.knows(s) || !allowed(s)) continue;
 			left--;
@@ -1773,8 +1782,13 @@ public class Clavier
 		done();
 	}
 
+	@Override
+	public Predictor words() {
+		return words;
+	}
+
 	/** Reads the dictionaries again, for the languages the user chose. */
-	private void words() {
+	private void reread() {
 		Languages.sync(this);
 		words.load(
 			learnedWords,

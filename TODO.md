@@ -21,7 +21,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
       (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
-- [ ] **Keyboard, next:** Android's spell checker, a swipe action for each direction, the case of the word at the
+- [ ] **Keyboard, next:** a swipe action for each direction, the case of the word at the
       cursor, the result of a sum, separate sizes upright and on its side, swipe typing last.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
@@ -463,10 +463,6 @@ phone has tried it. The engine has: the next word, completion in context, severa
 its removal, and every correction below except accents between two real words, the word before, and what is shown.
 
 - [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
-
-### 4. Correction
-
-- [ ] **Low.** Android's spell checker, so that other apps underline mistakes with our dictionaries. (HeliBoard; Android; M)
 
 ### 6. Gestures and editing
 

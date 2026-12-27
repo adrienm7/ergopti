@@ -21,6 +21,7 @@ has none.
   per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
+- `Speller`: the spell checker of Android, over the words of the keyboard while it lives (`Lexicon`), or its own.
 - `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and

@@ -629,6 +629,23 @@
 				]
 			},
 			{
+				"title": "Correcteur d’Android",
+				"help": "Il souligne les fautes dans les autres applications, même avec un autre clavier, une fois choisi dans les réglages d’Android.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "speller",
+						"label": "Souligner les fautes",
+						"help": "Dans les langues choisies plus haut, avec les mots appris et les noms connus",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "speller"
+					}
+				]
+			},
+			{
 				"title": "Ce que je tape souvent",
 				"help": "Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes.",
 				"rows": [

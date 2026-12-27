@@ -53,6 +53,8 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
+	/** The languages whose words are read: one may be chosen, and still on its way. */
+	private volatile List<String> loaded = Collections.emptyList();
 	/** How many times the words were asked for: only the last reading counts. */
 	private int turns;
 	private Letters letters;
@@ -93,12 +95,14 @@ final class Predictor {
 		Rules r = new Rules(Store.asset(c, "words/context.toml"));
 		UserWords u = new UserWords(l, r);
 		List<Vocabulary> offered = new ArrayList<Vocabulary>();
-		List<String> cut = new ArrayList<String>();
+		List<String> cut = new ArrayList<String>(),
+			codes = new ArrayList<String>();
 		for (String[] g : Languages.ALL) {
 			File words = Languages.stored(c, g[0]);
 			if (words == null || !uses(c, g[0])) continue;
 			try {
 				offered.add(vocabulary(words, l));
+				codes.add(g[0]);
 				Collections.addAll(cut, r.elisions(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
@@ -116,6 +120,8 @@ final class Predictor {
 			read = null;
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, offered, keys, u);
+			loaded = codes;
+			notifyAll();
 		}
 	}
 
@@ -172,6 +178,19 @@ final class Predictor {
 		return engine != null;
 	}
 
+	/** Waits for the dictionaries, this long at most. Never called on the main thread. */
+	synchronized boolean waited(long ms) {
+		long until = android.os.SystemClock.elapsedRealtime() + ms;
+		try {
+			for (long left = ms; engine == null && left > 0; left = until - android.os.SystemClock.elapsedRealtime()) wait(
+				left
+			);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		return engine != null;
+	}
+
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
 		keys = new KeyNeighbours(drawn);
@@ -195,11 +214,12 @@ final class Predictor {
 	private ergopti.dictionary.Context context(String before) {
 		Read last = read;
 		if (last != null && last.text.equals(before)) return last.context;
-		read = last = new Read(
-			before,
-			ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters)
-		);
+		read = last = new Read(before, fresh(before));
 		return last.context;
+	}
+
+	private ergopti.dictionary.Context fresh(String before) {
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
 	}
 
 	private Rules.Strength strength() {
@@ -213,8 +233,11 @@ final class Predictor {
 
 	/** The word being typed at the end of a text, without « l’ » or « qu’ ». */
 	String word(String before) {
-		if (engine == null) return "";
-		int n = context(before).typed.length(),
+		return engine == null ? "" : word(before, context(before));
+	}
+
+	private static String word(String before, ergopti.dictionary.Context at) {
+		int n = at.typed.length(),
 			i = before.length();
 		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
 		return before.substring(i);
@@ -262,6 +285,39 @@ final class Predictor {
 
 	private static boolean ligated(String word) {
 		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
+	}
+
+	// ----- The text of an application, for the spell checker: on its own threads, and without keeping anything of it -----
+
+	/** Whether the words of this language are read. */
+	boolean speaks(String language) {
+		return loaded.contains(language);
+	}
+
+	/** The word that ends this text, without « l’ » or « qu’ ». */
+	String ending(String before) {
+		return engine == null ? "" : word(before, fresh(before));
+	}
+
+	boolean begins(String before) {
+		return engine != null && fresh(before).startsSentence();
+	}
+
+	/** What the word that ends this text should have been, or null. */
+	String judged(String before) {
+		if (engine == null) return null;
+		ergopti.dictionary.Context at = fresh(before);
+		String w = word(before, at);
+		if (ligated(w)) return ligature(w);
+		WordEngine.Correction k = engine.correct(at, strength(), null);
+		return k == null ? null : mark(k.text, before);
+	}
+
+	/** What else it could be. */
+	List<String> others(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		if (engine != null) for (String s : engine.alternatives(fresh(before), count)) r.add(mark(s, before));
+		return r;
 	}
 
 	/** The share of each letter to come. */

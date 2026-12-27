@@ -1788,6 +1788,7 @@ public final class Reglages
 		else if (slot.equals("microphone")) microphone();
 		else if (slot.equals("readers")) readers();
 		else if (slot.equals("autofill")) autofill();
+		else if (slot.equals("speller")) speller();
 		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
 		else if (slot.equals("between")) between();
@@ -1891,6 +1892,36 @@ public final class Reglages
 			new Act() {
 				void run() {
 					if (prefs.getBoolean("captures", false)) requestPermissions(Captures.asked(), PHOTOS);
+				}
+			}
+		);
+	}
+
+	/** The choice is made in Android, whose page of spell checkers has no address every phone knows. */
+	private void speller() {
+		String chosen = "";
+		if (android.os.Build.VERSION.SDK_INT >= 31) {
+			android.view.textservice.TextServicesManager all =
+				(android.view.textservice.TextServicesManager) getSystemService(TEXT_SERVICES_MANAGER_SERVICE);
+			// Some phones have no such service.
+			android.view.textservice.SpellCheckerInfo i = all == null ? null : all.getCurrentSpellCheckerInfo();
+			chosen = i != null && i.getPackageName().equals(getPackageName()) ? "Choisi" : "À choisir";
+		}
+		ui.link(
+			"Le choisir dans Android",
+			"Dans « Correcteur orthographique »",
+			chosen,
+			new Act() {
+				void run() {
+					Intent page = new Intent().setClassName(
+						"com.android.settings",
+						"com.android.settings.Settings$SpellCheckersSettingsActivity"
+					);
+					try {
+						startActivity(page);
+					} catch (android.content.ActivityNotFoundException | SecurityException e) {
+						startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
+					}
 				}
 			}
 		);
@@ -2104,7 +2135,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
