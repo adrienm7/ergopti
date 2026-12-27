@@ -33,6 +33,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      From `shortcuts-lua` (done, 100 %), by reading only: the page script
+      `_shared/ui/shortcut_sequences_engine.js` still blocks a sequence over a longer one of another
+      application, and `auto_click_matcher.ahk` still ignores a target no scale can search without saying why.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
