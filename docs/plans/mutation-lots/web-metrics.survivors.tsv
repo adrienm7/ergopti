@@ -7,87 +7,46 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	61	survived	statement	throw new Error('Metric lowercase mapping lost Unicode scalar alignment');	{}
 {lab.ui}/metrics_typing/data.js	159	survived	boolean	true	false
 {lab.ui}/metrics_typing/data.js	160	survived	boolean	true	false
-{lab.ui}/metrics_typing/data.js	185	survived	number	1	2
-{lab.ui}/metrics_typing/data.js	186	survived	number	1	2
+{lab.ui}/metrics_typing/data.js	185	survived-partial	number	1	2
+{lab.ui}/metrics_typing/data.js	186	survived-partial	number	1	2
 {lab.ui}/metrics_typing/data.js	283	survived	condition	previous_mode === APP_SELECTION_MODE.NONE	false
 {lab.ui}/metrics_typing/data.js	327	survived	condition	!app_state.did_apply_initial_reset	true
 {lab.ui}/metrics_typing/data.js	330	survived	condition	app_state.app_selection_mode === APP_SELECTION_MODE.UNINITIALIZED	false
 {lab.ui}/metrics_typing/data.js	350	survived	statement	ensure_live_refresh()	void 0
 {lab.ui}/metrics_typing/data.js	383	survived	condition	app_state.manifest_dates_sorted.length > 0	false
 {lab.ui}/metrics_typing/data.js	383	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	392	survived	condition	app_key === '_sys' || app_key === '_system'	false
-{lab.ui}/metrics_typing/data.js	392	survived	string	'_sys'	''
-{lab.ui}/metrics_typing/data.js	392	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	392	survived	string	'_system'	''
 {lab.ui}/metrics_typing/data.js	510	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	520	survived	arithmetic	+=	-=
 {lab.ui}/metrics_typing/data.js	520	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	520	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	527	survived	arithmetic	+	-
 {lab.ui}/metrics_typing/data.js	527	survived	string	'T12:00:00'	''
-{lab.ui}/metrics_typing/data.js	527	survived	arithmetic	*	/
-{lab.ui}/metrics_typing/data.js	527	survived	number	100	101
 {lab.ui}/metrics_typing/data.js	528	survived	arithmetic	+	-
 {lab.ui}/metrics_typing/data.js	528	survived	string	'T12:00:00'	''
-{lab.ui}/metrics_typing/data.js	528	survived	arithmetic	*	/
-{lab.ui}/metrics_typing/data.js	528	survived	number	100	101
-{lab.ui}/metrics_typing/data.js	531	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	531	survived	arithmetic	/	*
-{lab.ui}/metrics_typing/data.js	531	survived	number	60000	60001
 {lab.ui}/metrics_typing/data.js	532	survived	condition	!isNaN(day_wpm) && day_wpm > 0	true
 {lab.ui}/metrics_typing/data.js	532	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	532	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	532	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	533	survived	arithmetic	+	-
 {lab.ui}/metrics_typing/data.js	533	survived	string	'T12:00:00'	''
-{lab.ui}/metrics_typing/data.js	545	survived-partial	comparison	>	>=
+{lab.ui}/metrics_typing/data.js	545	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	561	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	571	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	571	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	574	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	574	survived	number	60000	60001
-{lab.ui}/metrics_typing/data.js	585	survived	statement	render_charts()	void 0
-{lab.ui}/metrics_typing/data.js	611	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/data.js	677	survived	string	'5000'	''
 {lab.ui}/metrics_typing/data.js	705	survived	condition	app_state.manifest_dates_sorted.length > 0	false
 {lab.ui}/metrics_typing/data.js	705	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	726	survived-partial	number	0	1
-{lab.ui}/metrics_typing/data.js	738	survived	condition	app_key === '_sys' || app_key === '_system'	false
-{lab.ui}/metrics_typing/data.js	738	survived	string	'_sys'	''
-{lab.ui}/metrics_typing/data.js	738	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	738	survived	string	'_system'	''
-{lab.ui}/metrics_typing/data.js	772	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	774	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	774	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	774	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	797	survived	number	160	161
-{lab.ui}/metrics_typing/data.js	799	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	799	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	799	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	810	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/data.js	816	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/data.js	836	survived-partial	number	2	3
 {lab.ui}/metrics_typing/data.js	840	survived-partial	number	0	1
 {lab.ui}/metrics_typing/data.js	840	survived-partial	number	0	1
 {lab.ui}/metrics_typing/data.js	840	survived-partial	number	0	1
-{lab.ui}/metrics_typing/data.js	847	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1049	survived-partial	string	'total'	''
-{lab.ui}/metrics_typing/data.js	1050	survived-partial	boolean	false	true
 {lab.ui}/metrics_typing/data.js	1076	survived	condition	show_hs	true
 {lab.ui}/metrics_typing/data.js	1092	survived	condition	total_count > 0	true
 {lab.ui}/metrics_typing/data.js	1092	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	1092	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1146	survived-partial	string	''	'mutated'
-{lab.ui}/metrics_typing/data.js	1192	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/data.js	1228	survived-partial	string	'count'	''
-{lab.ui}/metrics_typing/data.js	1229	survived-partial	boolean	false	true
-{lab.ui}/metrics_typing/data.js	1233	survived-partial	boolean	true	false
 {lab.ui}/metrics_typing/data.js	1234	survived-partial	boolean	true	false
-{lab.ui}/metrics_typing/data.js	1253	survived-partial	condition	typeof label === 'string' && label.length === 1	true
-{lab.ui}/metrics_typing/data.js	1253	survived-partial	logic	&&	||
-{lab.ui}/metrics_typing/data.js	1272	survived	string	'bg'	''
 {lab.ui}/metrics_typing/data.js	1277	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/data.js	1285	survived	string	'bg'	''
 {lab.ui}/metrics_typing/data.js	1303	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	1308	survived	condition	!kc_a || !kc_b	false
 {lab.ui}/metrics_typing/data.js	1308	survived	logic	||	&&
@@ -100,13 +59,8 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	1357	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	1358	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	1359	survived	logic	&&	||
-{lab.ui}/metrics_typing/data.js	1368	survived	condition	olm	true
-{lab.ui}/metrics_typing/data.js	1386	survived	boolean	false	true
-{lab.ui}/metrics_typing/data.js	1386	survived	boolean	true	false
 {lab.ui}/metrics_typing/data.js	1386	survived	string	'bg'	''
 {lab.ui}/metrics_typing/data.js	1391	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/data.js	1399	survived	boolean	false	true
-{lab.ui}/metrics_typing/data.js	1399	survived	boolean	true	false
 {lab.ui}/metrics_typing/data.js	1399	survived	string	'bg'	''
 {lab.ui}/metrics_typing/data.js	1404	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	1408	survived	number	0	1
@@ -127,26 +81,13 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	1662	survived	condition	!fa || !pa	false
 {lab.ui}/metrics_typing/data.js	1662	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	1664	survived	condition	!n	false
-{lab.ui}/metrics_typing/data.js	1669	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	1677	survived	condition	!finger || !pos	false
 {lab.ui}/metrics_typing/data.js	1677	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	1679	survived	condition	!home	false
 {lab.ui}/metrics_typing/data.js	1681	survived	condition	total === 0	false
-{lab.ui}/metrics_typing/data.js	1684	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1687	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1690	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1696	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1697	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1704	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1709	survived	number	1_000_000	1000001
 {lab.ui}/metrics_typing/data.js	1743	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1749	survived	number	1_000_000	1000001
 {lab.ui}/metrics_typing/data.js	1769	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	1780	survived	number	1_000_000	1000001
-{lab.ui}/metrics_typing/data.js	1813	survived	number	0.001	1.001
 {lab.ui}/metrics_typing/data.js	1815	survived	number	10	11
-{lab.ui}/metrics_typing/data.js	1933	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	1933	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	1933	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	1936	survived	boolean	false	true
 {lab.ui}/metrics_typing/data.js	1937	survived	boolean	false	true
@@ -170,10 +111,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	1983	survived	comparison	<	<=
 {lab.ui}/metrics_typing/data.js	2020	survived	condition	!kc_a || !kc_b	false
 {lab.ui}/metrics_typing/data.js	2020	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	2071	survived	condition	!container	false
-{lab.ui}/metrics_typing/data.js	2149	survived	condition	!f1 || !f2 || !f3	false
-{lab.ui}/metrics_typing/data.js	2149	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	2149	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	2163	survived	number	3	4
 {lab.ui}/metrics_typing/data.js	2167	survived	comparison	<	<=
 {lab.ui}/metrics_typing/data.js	2167	survived	comparison	>	>=
@@ -182,8 +119,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	2204	survived	condition	!kc1 || !kc2 || !kc3	false
 {lab.ui}/metrics_typing/data.js	2204	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	2204	survived	logic	||	&&
-{lab.ui}/metrics_typing/data.js	2250	survived	condition	!container	false
-{lab.ui}/metrics_typing/data.js	2382	survived	condition	!container	false
 {lab.ui}/metrics_typing/data.js	2554	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	2554	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2562	survived	comparison	>=	>
@@ -192,7 +127,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	2601	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	2601	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2609	survived	string	`</div>`	``
-{lab.ui}/metrics_typing/data.js	2687	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2694	survived	condition	inter_count > 0	true
 {lab.ui}/metrics_typing/data.js	2694	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	2694	survived	number	0	1
@@ -200,7 +134,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	2697	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	2697	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2697	survived	number	0	1
-{lab.ui}/metrics_typing/data.js	2699	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2718	survived	arithmetic	+	-
 {lab.ui}/metrics_typing/data.js	2723	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	2727	survived	condition	max_bucket > 0	true
@@ -213,24 +146,20 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	2806	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/data.js	2807	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/data.js	2816	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	2857	survived-partial	number	0	1
-{lab.ui}/metrics_typing/data.js	2863	survived-partial	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	2868	survived-partial	condition	!date_str	false
+{lab.ui}/metrics_typing/data.js	2857	survived	number	0	1
+{lab.ui}/metrics_typing/data.js	2863	survived	comparison	>	>=
+{lab.ui}/metrics_typing/data.js	2868	survived	condition	!date_str	false
 {lab.ui}/metrics_typing/data.js	2868	survived	return	'—'	undefined
 {lab.ui}/metrics_typing/data.js	2868	survived	string	'—'	''
-{lab.ui}/metrics_typing/data.js	2916	survived-partial	string	'letter'	''
-{lab.ui}/metrics_typing/data.js	2916	survived-partial	string	'ui_typing.charmix_letters'	''
-{lab.ui}/metrics_typing/data.js	2917	survived-partial	string	'digit'	''
-{lab.ui}/metrics_typing/data.js	2917	survived-partial	string	'ui_typing.charmix_digits'	''
-{lab.ui}/metrics_typing/data.js	2959	survived-partial	logic	&&	||
+{lab.ui}/metrics_typing/data.js	2959	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	2959	survived	comparison	>	>=
 {lab.ui}/metrics_typing/data.js	2997	survived-partial	string	'chars'	''
 {lab.ui}/metrics_typing/data.js	2998	survived-partial	boolean	false	true
-{lab.ui}/metrics_typing/data.js	3019	survived-partial	number	0	1
-{lab.ui}/metrics_typing/data.js	3024	survived-partial	arithmetic	+=	-=
-{lab.ui}/metrics_typing/data.js	3024	survived-partial	logic	||	&&
-{lab.ui}/metrics_typing/data.js	3024	survived-partial	number	0	1
-{lab.ui}/metrics_typing/data.js	3080	survived-partial	condition	top_vol	true
+{lab.ui}/metrics_typing/data.js	3019	survived	number	0	1
+{lab.ui}/metrics_typing/data.js	3024	survived	arithmetic	+=	-=
+{lab.ui}/metrics_typing/data.js	3024	survived	logic	||	&&
+{lab.ui}/metrics_typing/data.js	3024	survived	number	0	1
+{lab.ui}/metrics_typing/data.js	3080	survived	condition	top_vol	true
 {lab.ui}/metrics_typing/data.js	3082	survived	string	'—'	''
 {lab.ui}/metrics_typing/data.js	3123	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	3147	survived	condition	!container	false
@@ -307,7 +236,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/maintenance.js	177	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/state.js	531	survived	condition	UI_PAUSE_BUCKETS_MS.includes(pause_thresh)	false
 {lab.ui}/metrics_typing/state.js	534	survived	comparison	<=	<
-{lab.ui}/metrics_typing/state.js	549	survived	string	''	'mutated'
 {lab.ui}/metrics_apps/state.js	7	survived	number	1	2
 {lab.ui}/metrics_apps/state.js	8	survived	number	1	2
 {lab.ui}/metrics_apps/state.js	254	survived	number	0	1
@@ -323,9 +251,7 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_apps/state.js	515	survived	number	0	1
 {lab.ui}/metrics_apps/state.js	543	survived	number	5	6
 {lab.ui}/metrics_apps/state.js	548	survived	comparison	<	<=
-{lab.ui}/metrics_apps/state.js	548	survived	number	60	61
 {lab.ui}/metrics_apps/state.js	554	survived	number	5	6
-{lab.ui}/metrics_apps/state.js	559	survived	number	60	61
 {lab.ui}/metrics_apps/state.js	559	survived	comparison	>	>=
 {lab.ui}/metrics_apps/state.js	594	survived	comparison	>	>=
 {lab.ui}/metrics_apps/state.js	594	survived	comparison	>	>=
@@ -350,124 +276,112 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/table.js	303	survived-partial	number	0	1
 {lab.ui}/metrics_typing/table.js	321	survived	comparison	>=	>
 {lab.ui}/metrics_typing/table.js	325	survived	comparison	>=	>
-{lab.ui}/metrics_typing/table.js	365	survived	condition	!finger	false
-{lab.ui}/metrics_typing/table.js	367	survived	condition	!home	false
-{lab.ui}/metrics_typing/table.js	380	survived	condition	char_name.length === 1	true
-{lab.ui}/metrics_typing/table.js	380	survived	condition	char_name.length === 1	false
-{lab.ui}/metrics_typing/table.js	380	survived	comparison	===	!==
-{lab.ui}/metrics_typing/table.js	380	survived	number	1	2
-{lab.ui}/metrics_typing/table.js	390	survived	string	'[return]'	''
-{lab.ui}/metrics_typing/table.js	390	survived	string	'return'	''
-{lab.ui}/metrics_typing/table.js	391	survived	string	'[space]'	''
-{lab.ui}/metrics_typing/table.js	391	survived	string	'space'	''
-{lab.ui}/metrics_typing/table.js	416	survived	condition	km_map[name] !== undefined	true
+{lab.ui}/metrics_typing/table.js	365	survived-partial	condition	!finger	false
+{lab.ui}/metrics_typing/table.js	367	survived-partial	condition	!home	false
+{lab.ui}/metrics_typing/table.js	380	survived-partial	condition	char_name.length === 1	true
+{lab.ui}/metrics_typing/table.js	380	survived-partial	condition	char_name.length === 1	false
+{lab.ui}/metrics_typing/table.js	380	survived-partial	comparison	===	!==
+{lab.ui}/metrics_typing/table.js	380	survived-partial	number	1	2
 {lab.ui}/metrics_typing/table.js	438	survived	condition	!pos || !finger	false
 {lab.ui}/metrics_typing/table.js	438	survived	logic	||	&&
 {lab.ui}/metrics_typing/table.js	440	survived	condition	!home	false
 {lab.ui}/metrics_typing/table.js	451	survived	comparison	>	>=
 {lab.ui}/metrics_typing/table.js	479	survived	string	'2000'	''
-{lab.ui}/metrics_typing/table.js	487	survived	string	'mods'	''
-{lab.ui}/metrics_typing/table.js	511	survived	string	/^\[[^\]]+\]$/i	/(?!)/
-{lab.ui}/metrics_typing/table.js	512	survived	condition	!is_bracket_marker	true
-{lab.ui}/metrics_typing/table.js	512	survived	condition	!is_bracket_marker	false
-{lab.ui}/metrics_typing/table.js	512	survived	negation	!	
-{lab.ui}/metrics_typing/table.js	515	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	516	survived	return	cp < 32 || cp === 127 || cp === 0xfeff	undefined
-{lab.ui}/metrics_typing/table.js	516	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	516	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	516	survived	number	0xfeff	65280
-{lab.ui}/metrics_typing/table.js	518	survived	condition	has_ctrl	false
-{lab.ui}/metrics_typing/table.js	527	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	537	survived	arithmetic	+=	-=
-{lab.ui}/metrics_typing/table.js	537	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	537	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	588	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	609	survived	string	'c'	''
-{lab.ui}/metrics_typing/table.js	620	survived	condition	app_state.current_tab === 'c'	false
-{lab.ui}/metrics_typing/table.js	620	survived	string	'c'	''
-{lab.ui}/metrics_typing/table.js	623	survived	condition	!is_bracket && !is_ctrl_name && Array.from(k).length !== 1	false
-{lab.ui}/metrics_typing/table.js	623	survived	negation	!	
-{lab.ui}/metrics_typing/table.js	636	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	666	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	804	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	804	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	808	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	812	survived	condition	item.count > 0	true
-{lab.ui}/metrics_typing/table.js	812	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	817	survived	condition	g_man > 0	true
-{lab.ui}/metrics_typing/table.js	817	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	818	survived	condition	g_wpm_n > 0	true
-{lab.ui}/metrics_typing/table.js	818	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	819	survived	condition	g_acc_n > 0	true
-{lab.ui}/metrics_typing/table.js	819	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	840	survived	string	'presses'	''
-{lab.ui}/metrics_typing/table.js	844	survived	string	'table'	''
-{lab.ui}/metrics_typing/table.js	943	survived	number	1	2
-{lab.ui}/metrics_typing/table.js	948	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	987	survived	condition	!sc_key.includes('+')	false
-{lab.ui}/metrics_typing/table.js	987	survived	string	'+'	''
-{lab.ui}/metrics_typing/table.js	1012	survived	statement	Object.entries(kc_name_map).forEach(([kc_str, label]) => { kc_chars[kc_str] = label; })	void 0
-{lab.ui}/metrics_typing/table.js	1020	survived	number	1	2
-{lab.ui}/metrics_typing/table.js	1028	survived	condition	grand_total > 0	true
-{lab.ui}/metrics_typing/table.js	1028	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1028	survived	string	'0.00'	''
-{lab.ui}/metrics_typing/table.js	1062	survived	condition	mod_sorted.length > 0	true
-{lab.ui}/metrics_typing/table.js	1062	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1072	survived	condition	label_raw && label_raw.length === 1	true
-{lab.ui}/metrics_typing/table.js	1072	survived	logic	&&	||
-{lab.ui}/metrics_typing/table.js	1078	survived	condition	top3.length > 0	true
-{lab.ui}/metrics_typing/table.js	1078	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1118	survived	number	1.5	2.5
-{lab.ui}/metrics_typing/table.js	1133	survived	number	63	64
-{lab.ui}/metrics_typing/table.js	1133	survived	string	'right'	''
-{lab.ui}/metrics_typing/table.js	1299	survived	string	'text'	''
-{lab.ui}/metrics_typing/table.js	1321	survived	string	'base'	''
-{lab.ui}/metrics_typing/table.js	1435	survived	number	1	2
+{lab.ui}/metrics_typing/table.js	487	survived-partial	string	'mods'	''
+{lab.ui}/metrics_typing/table.js	513	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	513	survived	number	0xfeff	65280
+{lab.ui}/metrics_typing/table.js	523	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	533	survived	arithmetic	+=	-=
+{lab.ui}/metrics_typing/table.js	533	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	533	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	584	survived-partial	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	605	survived-partial	string	'c'	''
+{lab.ui}/metrics_typing/table.js	616	survived	condition	app_state.current_tab === 'c'	false
+{lab.ui}/metrics_typing/table.js	616	survived	string	'c'	''
+{lab.ui}/metrics_typing/table.js	619	survived	condition	!is_bracket && !is_ctrl_name && Array.from(k).length !== 1	false
+{lab.ui}/metrics_typing/table.js	619	survived	negation	!	
+{lab.ui}/metrics_typing/table.js	632	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	662	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	800	survived-partial	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	800	survived-partial	number	0	1
+{lab.ui}/metrics_typing/table.js	808	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	813	survived	condition	g_man > 0	true
+{lab.ui}/metrics_typing/table.js	813	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	814	survived	condition	g_wpm_n > 0	true
+{lab.ui}/metrics_typing/table.js	814	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	815	survived	condition	g_acc_n > 0	true
+{lab.ui}/metrics_typing/table.js	815	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	836	survived	string	'presses'	''
+{lab.ui}/metrics_typing/table.js	838	survived-partial	statement	render_media_keys()	void 0
+{lab.ui}/metrics_typing/table.js	840	survived-partial	string	'table'	''
+{lab.ui}/metrics_typing/table.js	939	survived-partial	number	1	2
+{lab.ui}/metrics_typing/table.js	944	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	968	survived	arithmetic	+=	-=
+{lab.ui}/metrics_typing/table.js	968	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	983	survived	condition	!sc_key.includes('+')	false
+{lab.ui}/metrics_typing/table.js	983	survived	string	'+'	''
+{lab.ui}/metrics_typing/table.js	1008	survived-partial	statement	Object.entries(kc_name_map).forEach(([kc_str, label]) => { kc_chars[kc_str] = label; })	void 0
+{lab.ui}/metrics_typing/table.js	1016	survived	number	1	2
+{lab.ui}/metrics_typing/table.js	1024	survived	condition	grand_total > 0	true
+{lab.ui}/metrics_typing/table.js	1024	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1024	survived	string	'0.00'	''
+{lab.ui}/metrics_typing/table.js	1058	survived	condition	mod_sorted.length > 0	true
+{lab.ui}/metrics_typing/table.js	1058	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1068	survived	condition	label_raw && Array.from(label_raw).length === 1	true
+{lab.ui}/metrics_typing/table.js	1068	survived	logic	&&	||
+{lab.ui}/metrics_typing/table.js	1074	survived	condition	top3.length > 0	true
+{lab.ui}/metrics_typing/table.js	1074	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1114	survived-partial	number	1.5	2.5
+{lab.ui}/metrics_typing/table.js	1129	survived-partial	number	63	64
+{lab.ui}/metrics_typing/table.js	1129	survived-partial	string	'right'	''
+{lab.ui}/metrics_typing/table.js	1295	survived	string	'text'	''
+{lab.ui}/metrics_typing/table.js	1431	survived-partial	number	1	2
+{lab.ui}/metrics_typing/table.js	1433	survived	comparison	>	>=
 {lab.ui}/metrics_typing/table.js	1437	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1441	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1478	survived	condition	this_col	true
-{lab.ui}/metrics_typing/table.js	1502	survived	condition	all_rows.length > 0	true
-{lab.ui}/metrics_typing/table.js	1502	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1474	survived	condition	this_col	true
+{lab.ui}/metrics_typing/table.js	1498	survived	condition	all_rows.length > 0	true
+{lab.ui}/metrics_typing/table.js	1498	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1527	survived	string	';'	''
+{lab.ui}/metrics_typing/table.js	1528	survived	string	';'	''
 {lab.ui}/metrics_typing/table.js	1531	survived	string	';'	''
 {lab.ui}/metrics_typing/table.js	1532	survived	string	';'	''
-{lab.ui}/metrics_typing/table.js	1535	survived	string	';'	''
-{lab.ui}/metrics_typing/table.js	1536	survived	string	';'	''
-{lab.ui}/metrics_typing/table.js	1616	survived	condition	!s.includes(candidate)	true
-{lab.ui}/metrics_typing/table.js	1623	survived	condition	!s.includes(candidate)	true
-{lab.ui}/metrics_typing/table.js	1634	survived	condition	app_state.render_timer	true
-{lab.ui}/metrics_typing/table.js	1647	survived	condition	app_state.search_query	true
-{lab.ui}/metrics_typing/table.js	1664	survived	condition	app_state.search_query	true
-{lab.ui}/metrics_typing/table.js	1695	survived	string	'sc_bg'	''
-{lab.ui}/metrics_typing/table.js	1695	survived	string	'sc_tg'	''
-{lab.ui}/metrics_typing/table.js	1695	survived	string	'sc_qg'	''
-{lab.ui}/metrics_typing/table.js	1695	survived	string	'sc_pg'	''
-{lab.ui}/metrics_typing/table.js	1724	survived	condition	item.key.length === 1	true
-{lab.ui}/metrics_typing/table.js	1724	survived	condition	item.key.length === 1	false
-{lab.ui}/metrics_typing/table.js	1724	survived	comparison	===	!==
-{lab.ui}/metrics_typing/table.js	1724	survived	number	1	2
-{lab.ui}/metrics_typing/table.js	1724	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	1724	survived	number	1	2
-{lab.ui}/metrics_typing/table.js	1725	survived	comparison	>=	>
-{lab.ui}/metrics_typing/table.js	1725	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	1725	survived	comparison	<	<=
-{lab.ui}/metrics_typing/table.js	1725	survived	number	32	33
-{lab.ui}/metrics_typing/table.js	1725	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	1733	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	1741	survived	comparison	>	>=
-{lab.ui}/metrics_typing/table.js	1779	survived	condition	is_nonprint	true
-{lab.ui}/metrics_typing/table.js	1779	survived	condition	is_nonprint	false
-{lab.ui}/metrics_typing/table.js	1780	survived	logic	??	&&
-{lab.ui}/metrics_typing/table.js	1781	survived	string	`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`	``
-{lab.ui}/metrics_typing/table.js	1781	survived	number	16	17
-{lab.ui}/metrics_typing/table.js	1781	survived	number	2	3
-{lab.ui}/metrics_typing/table.js	1781	survived	string	'0'	''
-{lab.ui}/metrics_typing/table.js	1805	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	1808	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	1810	survived	number	0	1
-{lab.ui}/metrics_typing/table.js	1819	survived	logic	||	&&
-{lab.ui}/metrics_typing/table.js	1840	survived	comparison	<	<=
-{lab.ui}/metrics_typing/table.js	1897	survived	logic	&&	||
-{lab.ui}/metrics_typing/table.js	1918	survived	string	''	'mutated'
+{lab.ui}/metrics_typing/table.js	1630	survived	condition	app_state.render_timer	true
+{lab.ui}/metrics_typing/table.js	1630	survived	condition	app_state.render_timer	false
+{lab.ui}/metrics_typing/table.js	1643	survived	condition	app_state.search_query	true
+{lab.ui}/metrics_typing/table.js	1660	survived	condition	app_state.search_query	true
+{lab.ui}/metrics_typing/table.js	1666	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	1667	survived	condition	typeof v_a === 'string'	true
+{lab.ui}/metrics_typing/table.js	1667	survived	condition	typeof v_a === 'string'	false
+{lab.ui}/metrics_typing/table.js	1691	survived	string	'sc_bg'	''
+{lab.ui}/metrics_typing/table.js	1691	survived	string	'sc_tg'	''
+{lab.ui}/metrics_typing/table.js	1691	survived	string	'sc_qg'	''
+{lab.ui}/metrics_typing/table.js	1691	survived	string	'sc_pg'	''
+{lab.ui}/metrics_typing/table.js	1720	survived	condition	item.key.length === 1	true
+{lab.ui}/metrics_typing/table.js	1720	survived	condition	item.key.length === 1	false
+{lab.ui}/metrics_typing/table.js	1720	survived	comparison	===	!==
+{lab.ui}/metrics_typing/table.js	1720	survived	number	1	2
+{lab.ui}/metrics_typing/table.js	1720	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	1720	survived	number	1	2
+{lab.ui}/metrics_typing/table.js	1721	survived	comparison	>=	>
+{lab.ui}/metrics_typing/table.js	1721	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	1721	survived	comparison	<	<=
+{lab.ui}/metrics_typing/table.js	1721	survived	number	32	33
+{lab.ui}/metrics_typing/table.js	1721	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	1729	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	1737	survived	comparison	>	>=
+{lab.ui}/metrics_typing/table.js	1775	survived	condition	is_nonprint	true
+{lab.ui}/metrics_typing/table.js	1775	survived	condition	is_nonprint	false
+{lab.ui}/metrics_typing/table.js	1776	survived	logic	??	&&
+{lab.ui}/metrics_typing/table.js	1777	survived	string	`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`	``
+{lab.ui}/metrics_typing/table.js	1777	survived	number	16	17
+{lab.ui}/metrics_typing/table.js	1777	survived	number	2	3
+{lab.ui}/metrics_typing/table.js	1777	survived	string	'0'	''
+{lab.ui}/metrics_typing/table.js	1780	survived	string	`<kbd class="shortcut-chip shortcut-key-control">${escape_html(label)}</kbd>`	``
+{lab.ui}/metrics_typing/table.js	1801	survived	number	0	1
+{lab.ui}/metrics_typing/table.js	1815	survived	logic	||	&&
+{lab.ui}/metrics_typing/table.js	1836	survived	comparison	<	<=
+{lab.ui}/metrics_typing/table.js	1893	survived	logic	&&	||
+{lab.ui}/metrics_typing/table.js	1914	survived	string	''	'mutated'
 {lab.ui}/metrics_apps/cards.js	54	survived	condition	time.focus_ms > 0	true
 {lab.ui}/metrics_apps/cards.js	54	survived	comparison	>	>=
 {lab.ui}/metrics_apps/cards.js	54	survived	number	0	1
@@ -481,17 +395,17 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_apps/cards.js	337	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/heatmap_win.js	294	survived	logic	&&	||
 {lab.ui}/metrics_apps/main.js	142	uncovered	string	'Général'	''
-{lab.ui}/metrics_typing/format.js	67	survived	condition	Number.isInteger(value)	false
+{lab.ui}/metrics_typing/format.js	67	survived-partial	condition	Number.isInteger(value)	false
 {lab.ui}/metrics_typing/format.js	89	survived	logic	||	&&
 {lab.ui}/metrics_typing/format.js	90	survived	condition	typeof num === 'string'	true
 {lab.ui}/metrics_typing/format.js	90	survived	condition	typeof num === 'string'	false
 {lab.ui}/metrics_typing/format.js	90	survived	comparison	===	!==
 {lab.ui}/metrics_typing/format.js	90	survived	string	'string'	''
-{lab.ui}/metrics_typing/format.js	113	survived	logic	||	&&
-{lab.ui}/metrics_typing/format.js	114	survived	condition	typeof num === 'string'	true
-{lab.ui}/metrics_typing/format.js	114	survived	condition	typeof num === 'string'	false
-{lab.ui}/metrics_typing/format.js	114	survived	comparison	===	!==
-{lab.ui}/metrics_typing/format.js	114	survived	string	'string'	''
+{lab.ui}/metrics_typing/format.js	113	survived-partial	logic	||	&&
+{lab.ui}/metrics_typing/format.js	114	survived-partial	condition	typeof num === 'string'	true
+{lab.ui}/metrics_typing/format.js	114	survived-partial	condition	typeof num === 'string'	false
+{lab.ui}/metrics_typing/format.js	114	survived-partial	comparison	===	!==
+{lab.ui}/metrics_typing/format.js	114	survived-partial	string	'string'	''
 {lab.ui}/metrics_typing/format.js	219	survived	condition	i >= 0	true
 {lab.ui}/metrics_typing/format.js	219	survived	number	999	1000
 {lab.ui}/metrics_typing/format.js	264	survived	condition	parts.length === 0	false
@@ -517,30 +431,25 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/find_bar.js	152	survived	logic	||	&&
 {lab.ui}/metrics_typing/find_bar.js	152	survived	comparison	>=	>
 {lab.ui}/metrics_typing/find_bar.js	155	survived	condition	!document.contains(current)	false
-{lab.ui}/metrics_typing/find_bar.js	181	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/find_bar.js	187	survived	sign	-	
 {lab.ui}/metrics_typing/find_bar.js	187	survived	number	1	2
 {lab.ui}/metrics_typing/find_bar.js	188	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/find_bar.js	201	survived	sign	-	
 {lab.ui}/metrics_typing/find_bar.js	201	survived	number	1	2
-{lab.ui}/metrics_typing/find_bar.js	212	survived	number	0	1
-{lab.ui}/metrics_typing/find_bar.js	213	survived	arithmetic	+	-
 {lab.ui}/metrics_typing/find_bar.js	219	survived	sign	-	
 {lab.ui}/metrics_typing/find_bar.js	219	survived	number	1	2
-{lab.ui}/metrics_typing/find_bar.js	224	survived	arithmetic	+	-
 {lab.ui}/metrics_apps/helpers.js	62	survived	condition	console && typeof console[fn] === 'function'	true
 {lab.ui}/metrics_apps/helpers.js	62	survived	logic	&&	||
 {lab.ui}/metrics_apps/helpers.js	168	survived	condition	CATEGORY_IDS.has(catName)	false
 {lab.ui}/metrics_apps/helpers.js	195	survived	comparison	>=	>
 {lab.ui}/metrics_apps/helpers.js	206	survived	number	0	1
 {lab.ui}/metrics_typing/modal.js	50	survived	arithmetic	+	-
-{lab.ui}/metrics_typing/modal.js	219	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/time_axis.js	86	survived	number	0	1
 {lab.ui}/metrics_typing/time_axis.js	123	survived	condition	typeof font_cfg === 'object'	true
-{lab.ui}/metrics_typing/hotstring_usage.js	36	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/hotstring_usage.js	37	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/hotstring_usage.js	44	survived	string	''	'mutated'
-{lab.ui}/metrics_typing/hotstring_usage.js	49	survived	boolean	false	true
+{lab.ui}/metrics_typing/hotstring_usage.js	36	survived-partial	string	''	'mutated'
+{lab.ui}/metrics_typing/hotstring_usage.js	37	survived-partial	string	''	'mutated'
+{lab.ui}/metrics_typing/hotstring_usage.js	44	survived-partial	string	''	'mutated'
+{lab.ui}/metrics_typing/hotstring_usage.js	49	survived-partial	boolean	false	true
 {lab.ui}/metrics_typing/hotstring_usage.js	102	survived	condition	_hotstring_usage.visible	true
 {lab.ui}/metrics_answer_parts.js	32	survived	comparison	>	>=
 {lab.ui}/metrics_typing/table_rows.js	28	survived	string	''	'mutated'

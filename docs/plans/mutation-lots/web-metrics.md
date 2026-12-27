@@ -136,9 +136,9 @@ None established by the measure; it only runs the existing checks.
 
 ## Status, 27 December, 05:00 (Paris)
 
-Official measure run on all 24 files without `--sample`: about 95.4 % (553 survivors
-of about 12,150 judged). It predates the last tests; the survivors are being judged
-again, and `web-metrics.survivors.tsv` is the last report.
+Official measure on all 24 files without `--sample`: 96.2 % (461 survivors and one
+uncovered mutant of 12,150 judged). `web-metrics.survivors.tsv` is that report; 409 of
+its rows have a reason in the equivalents file, 53 (`data.js` 47, `table.js` 6) not yet.
 
 `web-metrics.equivalents.tsv` gives a reason for each survivor judged so far, `data.js` included.
 A second reader made one short pass: most of `data.js` between lines 1600 and 2200,
