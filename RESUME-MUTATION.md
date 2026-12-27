@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:31 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:39 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -83,6 +83,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: local head `886384550e`, 11 commits ahead of GitHub (`6a54fc7a5e`), in the hook since 02:56. Official measure slow: small files 791 of 1,621, `init.lua` 68 of 7,991 in 95 minutes; asked for reduced test lists first, then slices of `init.lua` for freed containers.
 - `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
+- `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
 
 ## Branches
 
@@ -95,9 +96,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 04:03 | 45 | `879ac2c849` | docs(mutation): record the scores of eighteen gesture files |
-| `mutation/gestures-macos-tests` | 27/12 03:43 | 26 | `9fee7f37a5` | test(mutation): macOS gestures lot at 100 % on the full test list |
-| `mutation/gestures-windows-tests` | 27/12 03:57 | 54 | `8c1e2b43c9` | chore(site): refresh the generated test counts |
-| `mutation/gestures-windows-wip` | 27/12 03:57 | 54 | `8c1e2b43c9` | chore(site): refresh the generated test counts |
+| `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
+| `mutation/gestures-windows-tests` | 27/12 04:04 | 57 | `1b6ab9bc44` | test(gestures): list the settings and boot equivalents and update the lot page |
+| `mutation/gestures-windows-wip` | 27/12 04:04 | 57 | `1b6ab9bc44` | test(gestures): list the settings and boot equivalents and update the lot page |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
@@ -118,11 +119,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-diagnostics-python-tests` | 27/12 03:57 | 39 | `a9b4c54eb0` | test(diagnostics): cover more refusals of the diagnostic scripts |
-| `mutation/tools-diagnostics-rest-tests` | 27/12 02:35 | 3 | `f405f906fb` | test(tools): record what the send probe check reads |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 04:18 | 42 | `49d975125c` | test(tools): record what the checks read with the split diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 03:12 | 72 | `7c3b318a4e` | test(ui): hold the editor key legends and refusal words |
-| `mutation/web-metrics-tests` | 27/12 02:29 | 109 | `f974df0e43` | fix(metrics): keep the Chinese distance note in short sentences |
+| `mutation/web-layout-editor-tests` | 27/12 03:50 | 77 | `263c84c569` | docs(tools): record the second round of layout editor scores |
+| `mutation/web-metrics-tests` | 27/12 04:11 | 114 | `b1663fe920` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 03:18 | 41 | `6136864bd8` | docs(repo): record the state of the web packages mutation lot |
