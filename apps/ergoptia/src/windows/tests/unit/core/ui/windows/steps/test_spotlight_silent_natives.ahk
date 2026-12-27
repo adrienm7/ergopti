@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_spotlight_silent_natives.ahk
+﻿; tests/unit/core/ui/windows/steps/test_spotlight_silent_natives.ahk
 
 ; ==============================================================================
 ; MODULE: Spotlight Silent Native Tests
@@ -9,8 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\fixtures\spotlight_recorded_natives.ahk
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\fixtures\spotlight_recorded_natives.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; A paint boundary that writes nothing to the variable of the named tool.
 class _SPSN_SilentPaint extends _SPSS_Paint {

@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_caret_geometry_ties.ahk
+﻿; tests/unit/core/ui/windows/steps/test_caret_geometry_ties.ahk
 
 ; ==============================================================================
 ; MODULE: Caret Geometry Tie Tests

@@ -2485,7 +2485,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/terminal_output/test_attempt_and_packet_refusals.ahk
 #Include unit/core/ui/windows/terminal_output/test_route_and_record_refusals.ahk
 #Include unit/core/ui/windows/test_caret_geometry_boundaries.ahk
-#Include unit/core/ui/windows/test_caret_geometry_ties.ahk
+#Include unit/core/ui/windows/steps/test_caret_geometry_ties.ahk
 #Include unit/core/ui/windows/test_layered_window_renderer.ahk
 #Include unit/core/ui/windows/test_native_font_sizes.ahk
 #Include unit/core/ui/windows/test_native_text_scans.ahk
@@ -2547,7 +2547,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/test_choice_question.ahk
 #Include unit/core/ui/windows/test_folder_picker_receipts.ahk
 #Include unit/core/ui/windows/test_spotlight_session_states.ahk
-#Include unit/core/ui/windows/test_spotlight_silent_natives.ahk
+#Include unit/core/ui/windows/steps/test_spotlight_silent_natives.ahk
 #Include unit/core/ui/windows/test_tooltip_renderer_port.ahk
 #Include unit/core/ui/windows/test_tooltip_style_values.ahk
 #Include unit/core/ui/windows/steps/test_setting_editors_steps.ahk
