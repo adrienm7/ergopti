@@ -2424,6 +2424,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_ownership.ahk
 #Include unit/core/lifecycle/engine/test_boot_hotkey_window_states.ahk
 #Include unit/core/lifecycle/engine/test_bundle_paths_and_sweep.ahk
+#Include unit/core/lifecycle/engine/test_bundle_stamps.ahk
 #Include unit/core/lifecycle/engine/test_dev_source_bounds.ahk
 #Include unit/core/lifecycle/engine/test_driver_control_refusals.ahk
 #Include unit/core/lifecycle/engine/test_first_calls.ahk
