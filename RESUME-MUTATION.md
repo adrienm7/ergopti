@@ -7,7 +7,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 
 - The pre-push hook compares a new branch with all of dev, so a first push takes about an hour.
 - The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
-- `swift` never goes to dev before the test on a real Mac.
 - `tools-build-node` starts after `keyboard-languages` has landed on dev.
 - Not started: `web-packages`, `tools-dev-bench` (also: the documentation asks for `sudo`, which empties `gate-user.env`), `tools-diagnostics-rest`, `tools-build-node`, then the lots to finish of the README.
 - Bugs under way: modifier tap after a pause (`shortcuts-lua`, `shortcuts-macos`, `shortcuts-windows`); keyboard settings not restored or locked on macOS (`keyboard-macos-engine`).
@@ -17,7 +16,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
 - Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
-- `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
 - Commands without an absolute path: Linux `keep_awake.lua:130` (`shortcuts-lua`), Windows `user_actions.ahk:247` `chcp` (fixed by `actions-workflows-windows`, `0fc32306f0`, not pushed at 00:30). `test-absolute-command-paths.cjs` sees neither: it reads neither the text after `cmd /c` nor a script given to `sh -c` in an argument list. To extend with the tools lots.
 - **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
@@ -51,7 +49,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: `ahk-line-sampler.ahk`, `run-windows-group7-*.ps1`, `notepad-callers.*` are to CONNECT, not to delete (decision in the README of the lots).
 - `keyboard-macos-runtime` pushed `7d67ac92`: 9,651 killed of 11,554 (83.5 %), `config.lua` (1,471 mutants) still to measure, about 400 equivalents to have refuted by others. Trial merge with `285ffd3e7c`: 5,094 keyboard tests green, only conflict `code-quality-baseline.json` (`--shrink`).
 - **`web-imports-palette`: finished, read and accepted for dev, `968f8ba146`** (96.9 % raw, every one of its 217 survivors has a reason; 12 bugs fixed). Its page and TSV stay (the web tool has no `--check-equivalents`). At integration: 55 `package.json` aliases, `shared-ui/suite.json`, dev's side of `check-scans.json`. Its container takes `tools-build-node`, leaving `build-word-context.cjs`, `build-dictionaries.cjs`, `hotstring-generators.cjs` until `keyboard-languages` has landed.
-- `gestures-macos` pushed `54e4e4b3f0`: 100 % on its 19 files with a reduced list of tests, 265 equivalents each read by another agent; the run with the full list is going. Dev not merged yet, page kept.
 - `gestures-windows` on GitHub (`bec485e9`, all green), later commits go to its `-wip` branch.
 - **Node lane repair: NOT yet ready for dev.** `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests` still drop a script evaluated with `vm` under an absolute path (`scriptsOf` in `node-coverage.cjs` keeps only `file:` URLs): false survivors, real case `check-appimage-update.cjs:284`. A third commit is asked; then one squashed commit to dev, with the `check-scans` record made again.
 - `keyboard-linux` all on GitHub (`58c2c505ae`), seven fixes read and accepted (workflow editor `d1e8d79331`, struck key lost while saving `9f282e5b2f`, four memory leaks). Official measure continues: 4,323 killed of 4,332, about 3,340 to go; then it merges the new dev and closes.
@@ -74,6 +71,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - First batch, reds seen so far: only incomplete records, `npm run record:check-scans -- js-0171 corpus-replayed` after the squash.
 - `actions-workflows-windows` pushed `286dcdae86`: 93 to 100 % by file, five bugs fixed; sent back to finish its survivors and equivalents.
 - **SERIOUS, Windows only, being fixed by `hotstrings-windows`:** a personal hotstring or description of about 3,000 characters makes PCRE raise and every personal hotstring is lost. Its lot's files are fixed; it now also repairs `core/text/engine/toml/` (`loader.ahk`, `inline_tables.ahk`, `helpers.ahk`): `core-windows` must start after that commit. 22 of 192 equivalents refuted by the second reading.
+- `gestures-macos` pushed `9fee7f37a5`: **100 %** on its 19 files (6,267 mutants, 6,003 killed, 264 equivalents reviewed). It merges dev and removes its page; the SHA after that one goes to dev.
+- `swift` (`mutation/swift-end`, never to dev): tests of the second pass pushed, one more bug fixed (`ManagedOllamaConnection.line`, a read that cuts CR/LF); complete measure started at about 03:45, about five hours.
 
 ## Branches
 
@@ -103,7 +102,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-lua-tests` | 27/12 02:42 | 57 | `8567c0f519` | test(shortcuts): refuse a physical event with an unknown modifier |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
-| `mutation/swift-end` | 27/12 03:34 | 167 | `5655ddf074` | fix(launcher): accept a local model line whose ending arrives in two reads |
+| `mutation/swift-end` | 27/12 03:43 | 168 | `fdcba1afb6` | docs(mutation): record the second pass of the swift lot |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-node-tests` | 27/12 03:26 | 18 | `4b6e48c0ec` | test(tools): record what the word context tests read |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
