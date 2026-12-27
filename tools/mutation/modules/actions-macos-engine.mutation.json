@@ -159,5 +159,1875 @@
 				"{shortcuts}/tests/macos/unit/engine/star_slot/test_keyboard_transaction.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "return clean(value, 36) and #value == 36",
+			"original": "36",
+			"replacement": "37",
+			"occurrence": 1,
+			"reason": "The next test of the same expression requires exactly 36 bytes."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if type(raw) ~= \"string\" or #raw == 0 or #raw > M.MAX_BYTES then return nil, \"invalid_reply\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A text of no byte or of one byte holds no JSON object: the decoded value is refused with the same invalid_reply."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if entry.completed then entry.invalid = true; entry.reply = nil; cancel(entry); return end",
+			"original": "entry.invalid = true",
+			"replacement": "do end",
+			"reason": "No statement reads entry.invalid."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if entry.completed then entry.invalid = true; entry.reply = nil; cancel(entry); return end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No statement reads entry.invalid."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if entry.completed then entry.invalid = true; entry.reply = nil; cancel(entry); return end",
+			"original": "entry.reply = nil",
+			"replacement": "do end",
+			"reason": "cancel(entry) follows at once and marks the entry canceled: complete() returns before it reads the reply, at both of its checks."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "entry.constructing, entry.cancelled = false, true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The entry has no handle for ever, so settled() is false: complete() returns whatever these two flags say, and cancel() sets the second one itself."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The entry has no handle for ever, so complete() returns at settled() if not at this flag."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The entry has no handle for ever: complete() never reaches a check of this flag."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if generation ~= epoch or choices[key] ~= selected then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "generation and choices are replaced together by invalidate and discover, never alone, and a key holds its generation: both sides are true or false together."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if generation ~= epoch or choices[key] ~= selected then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "generation and choices are replaced together by invalidate and discover, never alone, and a key holds its generation: both sides are true or false together."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if entry.completed then entry.success = false; cancel(entry); return end",
+			"original": "entry.success = false",
+			"replacement": "do end",
+			"reason": "cancel(entry) follows at once and marks the entry canceled: complete() returns before it reads the success, at both of its checks."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "if entry.completed then entry.success = false; cancel(entry); return end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "cancel(entry) follows at once and marks the entry canceled: complete() returns before it reads the success, at both of its checks."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "entry.constructing, entry.cancelled = false, true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The entry has no handle for ever, so settled() is false: complete() returns whatever these two flags say, and cancel() sets the second one itself."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The entry has no handle for ever, so complete() returns at settled() if not at this flag."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts.lua",
+			"source": "entry.constructing, entry.cancelled = false, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The entry has no handle for ever: complete() never reaches a check of this flag."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "or not first.permissions:find(\"x\", 1, true) or hs.fs.pathToAbsolute(path) ~= path then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"x\" holds no pattern character: a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "pcall(done, not cancelled and unchanged and status == 0 and payload and 0 or 1, unchanged and payload or nil, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The two callbacks given as done only compare the code with 0."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "if not raw then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a process cancel() is only reached from fail() or line(), which drop its answer: terminate() needs the handle, returned once the process exists."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "local function fail() invalid = true; payload, buffer = nil, \"\"; cancel() end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "invalid is set by the same statement for ever: settled() is false whatever the buffer holds, and each later line is refused before it is read."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "if not text or not code or tostring(code) ~= text or code > (retired and 255 or 2147483647)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "text holds digits only, so code is nil exactly when text is nil: both sides are true or false together."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "local newline = buffer:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed is no pattern character: a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "if request.id then args[#args + 1] = request.id end",
+			"original": "request.id",
+			"replacement": "true",
+			"reason": "Appending a nil identifier to the arguments appends nothing."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "_active[handle] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is only read through next(), which answers the key whatever its value."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/apple_shortcuts_native.lua",
+			"source": "local pending = queued; queued = {}",
+			"original": "queued = {}",
+			"replacement": "do end",
+			"reason": "The queue is only filled while a start is dispatched, and a query starts once: it is never read again."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "return { x = 0, y = 0 }",
+			"original": "{ x = 0, y = 0 }",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "A result that is no table is replaced by the same zeros below."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "return type(result) == \"table\" and result or { x = 0, y = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The closure always returns a table, so this fallback is never taken."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "return type(result) == \"table\" and result or { x = 0, y = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The closure always returns a table, so this fallback is never taken."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "return type(result) == \"number\" and result or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The closure always returns a number, so this fallback is never taken."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "if not index or index ~= index or index < 1 or index >= math.huge or index % 1 ~= 0 then return empty end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Infinity is refused by the next test: its remainder is not a number, unequal to zero."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "if type(screens) ~= \"table\" then return empty end",
+			"original": "empty",
+			"replacement": "nil",
+			"reason": "The caller replaces nil by the same empty rectangle."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "if not screen then return empty end",
+			"original": "empty",
+			"replacement": "nil",
+			"reason": "The caller replaces nil by the same empty rectangle."
+		},
+		{
+			"file": "{actions}/src/macos/adapters/mouse_control.lua",
+			"source": "if type(frame) ~= \"table\" then return empty end",
+			"original": "empty",
+			"replacement": "nil",
+			"reason": "The caller replaces nil by the same empty rectangle."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _program_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The revision is private and only compared for equality with an earlier copy of itself; its first value is never shown."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "epoch = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is private and only compared for equality with an earlier copy; its first value is never shown."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "lifecycle.epoch = lifecycle.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The fence also closes admission, which every reader of the epoch checks beside it; only resume_after_cleanup reopens it, after its own increment, so an older epoch never matches again."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Only equality of epochs is read, and the epoch still only grows, so no earlier value comes back."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.transition = nil",
+			"original": "lifecycle.transition = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The epoch moves in the same call, so action_resume_is_current is false either way; admission is closed, and rollback_resume or the next resume replaces the transition. A pause during a resume was tried: same refusal, same later resume."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return lifecycle",
+			"original": "lifecycle",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The only caller, force_cleanup, ignores the returned value."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "and lifecycle.epoch == attempt.epoch",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The transition and the epoch always change in the same call (fence, resume, rollback), so one is stale exactly when the other is; the admission test that follows is unchanged."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return text_utils.percent_encode(tostring(value or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only caller passes a selection already checked to be a non-empty string."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(url) ~= \"string\" or url == \"\" then return end",
+			"original": "type(url) ~= \"string\" or url == \"\"",
+			"replacement": "false",
+			"reason": "Both callers pass a non-empty string: the open_url action after validate_action_parameter (https?:// required), the search after building it from a validated template. Empty, numeric and file values were tried and are refused before."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(url) ~= \"string\" or url == \"\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both callers pass a non-empty string (validated https?:// address), so neither half is ever true."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(url) ~= \"string\" or url == \"\" then return end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is always a validated http(s) address, never empty nor the replacement text."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if is_down then operation.mouse_down_owned = true end",
+			"original": "is_down",
+			"replacement": "true",
+			"reason": "The release is only posted while mouse_down_owned is already true: after the accepted press, or by the cleanup that tests it. Setting it again changes nothing; an accepted release clears it afterwards."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "mouse_settled = posted == true",
+			"original": "mouse_settled = posted == true",
+			"replacement": "do end",
+			"reason": "A refused release leaves mouse_down_owned true, which the final condition tests too, so the cleanup stays unsettled. Refused releases were tried: same retry, same answer."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local fn = type(fn_arg) == \"function\" and fn_arg or label_or_fn",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No registration passes a third argument, so fn_arg is always nil and the function is always the second argument, in the mutant too. The registry is private to the module."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local fn = type(fn_arg) == \"function\" and fn_arg or label_or_fn",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "No registration passes a third argument, so fn_arg is always nil and the function is always the second argument, in the mutant too. The registry is private to the module."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local fn = type(fn_arg) == \"function\" and fn_arg or label_or_fn",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No registration passes a third argument, so fn_arg is always nil and the function is always the second argument, in the mutant too. The registry is private to the module."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "operation.timer_token = nil",
+			"original": "operation.timer_token = nil",
+			"replacement": "do end",
+			"reason": "The next line drops the only reference to the operation, and nothing runs in between."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _search_capture_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality, and every step still gives each search or pause its own number. The first value is never shown."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _search_capture_authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "search_capture_is_current first requires a search in flight, and the search that sets it also sets this flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _search_cleanup_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only after a search has set it to false at its start."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if generation ~= _search_capture_generation then return end",
+			"original": "generation ~= _search_capture_generation",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Both callers run inside restore_search_clipboard, which has checked the generation; the raised mutation depth then refuses every search and cleanup until it returns, so it cannot move."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_dispatch and _search_dispatch.pending then return false, \"search transaction retirement pending\" end",
+			"original": "_search_dispatch and _search_dispatch.pending",
+			"replacement": "false",
+			"reason": "Unreachable refusal: restore_search_clipboard, the only caller, returns earlier while the dispatch is pending, a dispatch never becomes pending again, and the mutation depth refuses a new search meanwhile."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_dispatch and _search_dispatch.pending then return false, \"search transaction retirement pending\" end",
+			"original": "false, \"search transaction retirement pending\"",
+			"replacement": "nil",
+			"reason": "Unreachable refusal: restore_search_clipboard, the only caller, returns earlier while the dispatch is pending, a dispatch never becomes pending again, and the mutation depth refuses a new search meanwhile."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_dispatch and _search_dispatch.pending then return false, \"search transaction retirement pending\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable refusal: restore_search_clipboard, the only caller, returns earlier while the dispatch is pending, a dispatch never becomes pending again, and the mutation depth refuses a new search meanwhile."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_dispatch and _search_dispatch.pending then return false, \"search transaction retirement pending\" end",
+			"original": "\"search transaction retirement pending\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable refusal: restore_search_clipboard, the only caller, returns earlier while the dispatch is pending, a dispatch never becomes pending again, and the mutation depth refuses a new search meanwhile."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_authorized = false",
+			"original": "_search_capture_authorized = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "search_capture_is_current also requires a search in flight, false from the same call, and the next search sets the flag itself."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "search_capture_is_current also requires a search in flight, false from the same call, and the next search sets the flag itself."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_cleanup_requested = false",
+			"original": "_search_cleanup_requested = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Each search clears the flag at its start, before the only place that reads it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_cleanup_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Each search clears the flag at its start, before the only place that reads it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_generation = _search_capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Generations are only compared for equality, and every step still gives each search or pause its own number."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return true, nil, \"restored\"",
+			"original": "\"restored\"",
+			"replacement": "\"\"",
+			"reason": "The outcome is only compared with \"revoked\"."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local installing = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "During the installation the slot and its parent are still empty, so the parent test two lines below returns as well. A timer firing while it is created was tried in both slots."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if installing then return end",
+			"original": "installing",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "During the installation the slot and its parent are still empty, so the parent test two lines below returns as well. A timer firing while it is created was tried in both slots."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if generation ~= _search_capture_generation then return end",
+			"original": "generation ~= _search_capture_generation",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A stale capture is refused by the next line, which tests the generation too; a stale attempt to restore is refused by restore_search_clipboard and returns silently."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if slot == \"capture\" and not search_capture_is_current(parent, generation) then return end",
+			"original": "slot == \"capture\" and not search_capture_is_current(parent, generation)",
+			"replacement": "false",
+			"reason": "The capture callback starts with the same test of the current search and returns the same way; the other slot never enters this line."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if slot == \"capture\" and not search_capture_is_current(parent, generation) then return end",
+			"original": "\"capture\"",
+			"replacement": "\"\"",
+			"reason": "The capture callback starts with the same test of the current search and returns the same way."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_restore_retry_timer or _search_deferred_retry_armed then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the answer of queue_search_restore_retry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 14,
+			"reason": "No caller reads the answer of queue_search_restore_retry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 15,
+			"reason": "No caller reads the answer of queue_search_restore_retry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 51,
+			"reason": "No caller reads the answer of queue_search_restore_retry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not restored and generation == _search_capture_generation then queue_search_restore_retry(generation) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A refused restore leaves the generation unchanged and an accepted one moves it, so both halves always agree."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_cleanup_requested = true",
+			"original": "_search_cleanup_requested = true",
+			"replacement": "do end",
+			"reason": "force_cleanup has closed admission before, so the only reader gives the search up on the test of the current search in the same condition."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_cleanup_requested = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "force_cleanup has closed admission before, so the only reader gives the search up on the test of the current search in the same condition."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_generation = _search_capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Generations are only compared for equality, and every step still gives each search or pause its own number. The release of each search moves it already."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_authorized = false",
+			"original": "_search_capture_authorized = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Nothing can read the flag: no copy nor timer of this search exists yet, and a later gesture restores or releases it through the recovery flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_search_capture_authorized = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "Nothing can read the flag: no copy nor timer of this search exists yet, and a later gesture restores or releases it through the recovery flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "M.force_cleanup           = Click.force_cleanup",
+			"original": "M.force_cleanup           = Click.force_cleanup",
+			"replacement": "do end",
+			"reason": "The same chunk assigns M.force_cleanup again further down, before the module is returned; nothing calls it in between and the module is not published until then. Dead code."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _all_spaces_at    = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The time is read only when the cached layout is not nil, and the one place that fills the cache sets the time on the next line, so the initial value is never used."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local direction = steps > 0 and DesktopNavigation.NEXT or DesktopNavigation.PREVIOUS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "goto_space_or_walk is reached only for a jump: wrapping_space_step returns first for 0 and for one step, so the count is never 0."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local direction = steps > 0 and DesktopNavigation.NEXT or DesktopNavigation.PREVIOUS",
+			"original": "0",
+			"replacement": "1",
+			"reason": "goto_space_or_walk is reached only for a jump: wrapping_space_step returns first for 0 and for one step either way, so the count is at most -2 or at least 2 and never lies between 0 and 1."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return space_step(steps > 0 and DesktopNavigation.NEXT or DesktopNavigation.PREVIOUS)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "This branch runs only when the absolute number of steps is 1, so the count is never 0."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local _layer_request = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality with the value a write captured from it: its origin is never seen."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_layer_request = _layer_request + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The counter is only compared for equality with the value a write captured: counting down gives each write its own value too."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_layer_request = _layer_request + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only compared for equality with the value a write captured: counting by two gives each write its own value too."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not ke.set(KE_CAPSWORD_VARIABLE, KE_CAPSWORD_ACTIVE, finish_activation) then return end",
+			"original": "not",
+			"replacement": "",
+			"reason": "Only comments follow this return in the action: returning or falling through ends the same way. The write itself is the condition and still runs."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "local _next_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The identifiers are only keys compared with themselves: any first value gives distinct ones."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation is only compared with one copied from the same scope: its first value is arbitrary."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The identifiers are only keys compared with themselves: any step gives distinct ones."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The identifiers are only keys compared with themselves: any step gives distinct ones."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.kind == \"shell\" then return _shells[entry.id] == entry end",
+			"original": "entry.kind == \"shell\"",
+			"replacement": "true",
+			"reason": "An entry that is no timer is a process, and a forged token of another kind is not in the table of the processes: false either way."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only commit_after can bring an entry of another kind here, and it refuses a kind that is not \"timer\" right after."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if type(callback) ~= \"function\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what invoke returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "No caller reads what invoke returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "No caller reads what invoke returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if _timers[entry.id] == entry then _timers[entry.id] = nil end",
+			"original": "_timers[entry.id] == entry",
+			"replacement": "true",
+			"reason": "Identifiers are never reused, so the slot holds this entry or nothing; clearing nothing changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.released = true",
+			"original": "entry.released = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A released timer is out of _timers too, which entry_is_current reads next, and rollback_after answers true for a timer out of the table."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A released timer is out of _timers too, which entry_is_current reads next, and rollback_after answers true for a timer out of the table."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "entry.committed = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every reader of committed first checks that the timer is still in _timers, where a released one is not."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every reader of committed first checks that the timer is still in _timers, where a released one is not."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "or entry.scope.paused == true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The generation of a scope and its pause change together, and a resume waits until no entry is left: for a live entry the two conditions are one."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if not entry_is_current(entry) then return true end",
+			"original": "not entry_is_current(entry)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A released timer has no native timer, is not committed and is out of the table: the rest delivers nothing and releases nothing, and commit_after, the only reader of the answer, has just checked the entry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if not entry_is_current(entry) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A released timer has no native timer, is not committed and is out of the table: the rest delivers nothing and releases nothing, and commit_after, the only reader of the answer, has just checked the entry."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.acquiring == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "commit_after is the only reader of the answer and no token exists while its timer is being acquired."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "commit_after is the only reader of the answer and has just set delivery_committed, so this return is not its own."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.callback_active = false",
+			"original": "entry.callback_active = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The timer is released on the next line, and every reader of callback_active first checks that it is not."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.callback_active = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The timer is released on the next line, and every reader of callback_active first checks that it is not."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "entry.committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "discard is set on the line above and refuses the entry wherever committed is read: authorized, cleanup_debt and commit_after."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "discard is set on the line above and refuses the entry wherever committed is read: authorized, cleanup_debt and commit_after."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.acquiring == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a timer is acquired its scope counts an acquisition, for which settle_all answers false already, and no token exists for rollback_after."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "A handle is missing only in prepare_after, which ignores the answer; every token given out has one."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry_is_current(entry) then drain_timer(entry) end",
+			"original": "entry_is_current(entry)",
+			"replacement": "true",
+			"reason": "drain_timer returns at once for a timer that is no longer current."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.discard = true",
+			"original": "entry.discard = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "cancel_timer, called on the next line, sets it before it reads anything."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.discard = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "cancel_timer, called on the next line, sets it before it reads anything."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "or token.committed ~= true or not authorized(token) then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A held token that is not committed was canceled, so authorized refuses it by its discard."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if token.released == true then return true end",
+			"original": "token.released == true",
+			"replacement": "false",
+			"reason": "A released timer is not current, for which cancel_timer answers true as well."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if prepared ~= true then return false, nil end",
+			"original": "prepared ~= true",
+			"replacement": "false",
+			"reason": "A refused start has no token: commit_after(nil) and rollback_after(nil) are false and the same false, nil is returned."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "and (_shells[entry.id] == entry or _degraded_shells[entry.id] == entry)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A process is released only once it and its timers are settled: every step this guards then finds nothing left to do."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if _shells[entry.id] == entry then _shells[entry.id] = nil end",
+			"original": "_shells[entry.id] == entry",
+			"replacement": "true",
+			"reason": "Identifiers are never reused, so the slot holds this entry or nothing; clearing nothing changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if _degraded_shells[entry.id] == entry then _degraded_shells[entry.id] = nil end",
+			"original": "_degraded_shells[entry.id] == entry",
+			"replacement": "true",
+			"reason": "Identifiers are never reused, so the slot holds this entry or nothing; clearing nothing changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.released = true",
+			"original": "entry.released = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A released process is out of both tables, which every reader of released checks in the same condition."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A released process is out of both tables, which every reader of released checks in the same condition."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry[observer_field] == handle then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel_shell_timer is the only reader of the answer and none of its callers reads its own."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "cancel_shell_timer is the only reader of the answer and none of its callers reads its own."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "cancel_shell_timer is the only reader of the answer and none of its callers reads its own."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if handle == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "observed and ok and cancelled == true and entry[field] == nil",
+			"replacement": "nil",
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 3,
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return observed and ok and cancelled == true and entry[field] == nil",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "No caller reads what cancel_shell_timer returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.observing == true or type(entry.handle) ~= \"table\" then return end",
+			"original": "entry.observing == true or type(entry.handle) ~= \"table\"",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry, always with a table for a handle."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.observing == true or type(entry.handle) ~= \"table\" then return end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry, always with a table for a handle."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if entry.observing == true or type(entry.handle) ~= \"table\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry, always with a table for a handle."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.observing = true",
+			"original": "entry.observing = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry: nothing reads the field again."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.observing = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry: nothing reads the field again."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.observing = false",
+			"original": "entry.observing = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry: nothing reads the field again."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.observing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "observe_shell is called once per entry: nothing reads the field again."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.degraded = true",
+			"original": "entry.degraded = true",
+			"replacement": "do end",
+			"reason": "Nothing reads degraded."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.degraded = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing reads degraded."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.discard = true",
+			"original": "entry.discard = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "request_shell_termination, the only caller, has already set it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.discard = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "request_shell_termination, the only caller, has already set it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "entry.committed = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "request_shell_termination, the only caller, has already set it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "request_shell_termination, the only caller, has already set it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "entry.committed = false",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "discard is set on the line above and refuses the entry wherever committed is read: authorized and cleanup_debt."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "discard is set on the line above and refuses the entry wherever committed is read: authorized and cleanup_debt."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "entry.terminal_delivered = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "terminal_delivered is read once, while a start ends, where no deadline has run yet."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "terminal_delivered is read once, while a start ends, where no deadline has run yet."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 9,
+			"reason": "No caller reads what publish_shell_timeout returns."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "dispatching = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "committed is false for as long as dispatching is true, and the same condition requires it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "entry.terminal_delivered = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "terminal_delivered is read once, while a start ends, and this block needs that start to be over."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "terminal_delivered is read once, while a start ends, and this block needs that start to be over."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if ok and type(handle) == \"table\" then",
+			"original": "ok and type(handle) == \"table\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A handle that is no table is refused just below, by its type, and the process is released without reading it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if ok and type(handle) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "A handle that is no table is refused just below, by its type, and the process is released without reading it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "entry.terminal_delivered = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "terminal_delivered was read just above and is never read again for a start that is over."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "entry.terminal_delivered = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "terminal_delivered was read just above and is never read again for a start that is over."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if type(handle) ~= \"table\" then return false, nil end",
+			"original": "type(handle) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A handle that is no table is refused by start_shell on its type, and reading start from it raises or finds nothing inside a pcall: the start is refused the same."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if type(handle) ~= \"table\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "A handle that is no table is refused by start_shell on its type, and reading start from it raises or finds nothing inside a pcall: the start is refused the same."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if type(handle) ~= \"table\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A handle that is no table is refused by start_shell on its type, and reading start from it raises or finds nothing inside a pcall: the start is refused the same."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "local settled = scope.acquisitions == 0 and scope.callback_depth == 0",
+			"original": "and",
+			"replacement": "or",
+			"reason": "An acquisition or an action under way always has its own entry in this scope, whose cancel or stop answers false."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if settled ~= true or scope.acquisitions ~= 0 or scope.callback_depth ~= 0 then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "An acquisition or an action under way always has its own entry in this scope, whose cancel or stop answers false."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "if scope.paused ~= true then",
+			"original": "scope.paused ~= true",
+			"replacement": "true",
+			"reason": "Pausing twice only counts one more generation, and a paused scope has no entry of its own left to compare it with."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "scope.generation = scope.generation + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The pause is set on the next line and refuses the same entries; none survives until a resume, which waits for an empty scope."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The pause is set on the next line and refuses the same entries; none survives until a resume, which waits for an empty scope."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The pause is set on the next line and refuses the same entries; none survives until a resume, which waits for an empty scope."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "scope.generation = scope.generation + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A resume waits for an empty scope: no entry of the former generation is left to refuse."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "A resume waits for an empty scope: no entry of the former generation is left to refuse."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
+			"source": "scope.generation = scope.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A resume waits for an empty scope: no entry of the former generation is left to refuse."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local rightMouseTapCommitted  = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local rightMouseTapGeneration = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local leftMouseTapCommitted   = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local leftMouseTapGeneration  = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local click_key_watcher_committed  = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local click_key_watcher_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tap this flag or number describes is nil until it is published, and publishing writes the value: every reader checks the handle first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if not held then held_receipts[side] = nil end",
+			"original": "not held",
+			"replacement": "true",
+			"reason": "Both calls with held = true write held_receipts for the same side on the next line, before anything reads it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "leftMouseTapGeneration = leftMouseTapGeneration + 1",
+			"original": "leftMouseTapGeneration = leftMouseTapGeneration + 1",
+			"replacement": "do end",
+			"reason": "The next publication raises the generation by itself, so two published taps never share a number, even on a reused handle. Only a fence after a refused click could tell apart more, and no click is taken inside a release (release_under_way)."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "leftMouseTapGeneration = leftMouseTapGeneration + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "rightMouseTapGeneration = rightMouseTapGeneration + 1",
+			"original": "rightMouseTapGeneration = rightMouseTapGeneration + 1",
+			"replacement": "do end",
+			"reason": "The next publication raises the generation by itself, so two published taps never share a number, even on a reused handle. Only a fence after a refused click could tell apart more, and no click is taken inside a release (release_under_way)."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "rightMouseTapGeneration = rightMouseTapGeneration + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "click_key_watcher_parent = nil",
+			"original": "click_key_watcher_parent = nil",
+			"replacement": "do end",
+			"reason": "The owner of the key watcher is read only while the watcher exists, and publishing a watcher writes its owner."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local scope_id = type(parent) == \"string\" and parent ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only an owner literally named \"mutated\" would differ: the callers in this file pass an owner already normalized to a non-empty name, or nil, and the only owners are \"gestures\" and \"shortcut_bindings\"."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local epoch = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local epoch = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local epoch = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "and hold_acquisition_epochs[attempt.parent] == attempt.epoch",
+			"original": "and",
+			"replacement": "or",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1",
+			"replacement": "do end",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "click_key_watcher_generation = click_key_watcher_generation + 1",
+			"original": "click_key_watcher_generation = click_key_watcher_generation + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "click_key_watcher_generation = click_key_watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if rightMouseTap == item.handle then fence_side_tap(\"right\") end",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "Every reader of a side compares it with \"left\" only, so any other text means the right side; no log line takes the text from here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if leftMouseTap == nil and leftClickHeld ~= true",
+			"original": "leftMouseTap == nil and leftClickHeld ~= true\n\t\tand leftClickParent == parent",
+			"replacement": "false",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "and leftClickParent == parent then leftClickParent = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "and leftClickParent == parent then leftClickParent = nil end",
+			"original": "leftClickParent = nil",
+			"replacement": "do end",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if rightMouseTap == nil and rightClickHeld ~= true",
+			"original": "rightMouseTap == nil and rightClickHeld ~= true\n\t\tand rightClickParent == parent",
+			"replacement": "false",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "and rightClickParent == parent then rightClickParent = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "and rightClickParent == parent then rightClickParent = nil end",
+			"original": "rightClickParent = nil",
+			"replacement": "do end",
+			"reason": "The side is not held and has no tap here, and its parent is read only for a held side or an existing tap; the next publication writes it before any reader."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local scope_id = type(parent) == \"string\" and parent ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Only an owner literally named \"mutated\" would differ: the callers in this file pass an owner already normalized to a non-empty name, or nil, and the only owners are \"gestures\" and \"shortcut_bindings\"."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "click_key_watcher_generation = click_key_watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if not candidate then return true end",
+			"original": "not candidate",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Release_tap_handle answers true for a nil handle before it touches anything, as the early return does."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if not candidate then return true end",
+			"original": "not candidate",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Release_tap_handle answers true for a nil handle before it touches anything, as the early return does."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "or (release_right and side_parent(\"right\"))",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "Every reader of a side compares it with \"left\" only, so any other text means the right side; no log line takes the text from here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "build_release(ev_types.rightMouseUp, side_parent(\"right\") or DEFAULT_ACTION_PARENT)",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "Every reader of a side compares it with \"left\" only, so any other text means the right side; no log line takes the text from here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "set_side_parent(\"right\", nil)",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "Every reader of a side compares it with \"left\" only, so any other text means the right side; no log line takes the text from here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "return false, (#ordered_events > 0 and ordered_events or nil)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 4,
+			"reason": "The list holds at least one release here: a hand-over of no event is refused by SyntheticInput.prepare_mouse_handoff and returns earlier."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if hold_acquisitions[attempt.parent] == attempt then",
+			"original": "hold_acquisitions[attempt.parent] == attempt",
+			"replacement": "true",
+			"reason": "Acquisitions run one inside the other and a successor needs both slots empty, so when this attempt unwinds each slot holds this attempt or nothing: clearing it again changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if active_hold_acquisition == attempt then active_hold_acquisition = nil end",
+			"original": "active_hold_acquisition == attempt",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Acquisitions run one inside the other and a successor needs both slots empty, so when this attempt unwinds each slot holds this attempt or nothing: clearing it again changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[attempt.parent] =",
+			"original": "hold_acquisition_epochs[attempt.parent] =\n\t\t\t(hold_acquisition_epochs[attempt.parent] or 0) + 1",
+			"replacement": "do end",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[attempt.parent] or 0) + 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[attempt.parent] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[attempt.parent] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[attempt.parent] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if attempt.mouse_down_boundary ~= true and attempt.mouse_event ~= nil then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The boundary flag is raised only at the press, after the last call of this function: it is nil here, which differs from true and from false."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "attempt.mouse_event = nil",
+			"original": "attempt.mouse_event = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The attempt has just left both slots, and nothing reads its event afterwards."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local scope_id = type(parent) == \"string\" and parent ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "Only an owner literally named \"mutated\" would differ: the callers in this file pass an owner already normalized to a non-empty name, or nil, and the only owners are \"gestures\" and \"shortcut_bindings\"."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "key_generation = click_key_watcher_generation + 1",
+			"original": "key_generation = click_key_watcher_generation + 1",
+			"replacement": "do end",
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "key_generation = click_key_watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "local tap_generation = side_generation(side) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every publication raises the generation again after the fence of the previous one, so with this change the numbers still only go up and no two published taps share one, even when macOS gives the same handle again; a fenced tap is already refused by its lowered flag."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "attempt.mouse_event = nil",
+			"original": "attempt.mouse_event = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The only later reader, a pause inside the compensating release, skips the event because the boundary flag is raised."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if owns_new_key_watcher then stop_click_key_watcher(scope_id, true) end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This attempt published the watcher under this owner and no other click can be taken until it unwinds, so the owner check this argument skips never stops it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if hold_acquisitions[scope_id] == attempt then",
+			"original": "hold_acquisitions[scope_id] == attempt",
+			"replacement": "true",
+			"reason": "Acquisitions run one inside the other and a successor needs both slots empty, so when this attempt unwinds each slot holds this attempt or nothing: clearing it again changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "hold_acquisition_epochs[scope_id] =",
+			"original": "hold_acquisition_epochs[scope_id] =\n\t\t\t\t(hold_acquisition_epochs[scope_id] or 0) + 1",
+			"replacement": "do end",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[scope_id] or 0) + 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[scope_id] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[scope_id] or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "(hold_acquisition_epochs[scope_id] or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An attempt under way is recognized by its own table in active_hold_acquisition and hold_acquisitions, which are cleared wherever the epoch moves and never hold it again, so the epoch never decides alone."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if active_hold_acquisition == attempt then active_hold_acquisition = nil end",
+			"original": "active_hold_acquisition == attempt",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Acquisitions run one inside the other and a successor needs both slots empty, so when this attempt unwinds each slot holds this attempt or nothing: clearing it again changes nothing."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if not side_is_held(side) then return true end",
+			"original": "not side_is_held(side)",
+			"replacement": "false",
+			"reason": "Every caller checks that the side is held, or that it holds the receipt of a held side, just before the call."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions_click.lua",
+			"source": "if not side_is_held(side) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller checks that the side is held, or that it holds the receipt of a held side, just before the call."
+		},
+		{
+			"file": "{actions}/src/macos/engine/app_switch.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The caller reads the first value for its truth alone, and leaves at once."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if (run.acquiring or 0) > 0 or run.releasing then return false end",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "run.acquiring is a number from the creation of every run: the default is never taken."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if (run.acquiring or 0) > 0 or run.releasing then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "release() is local and none of its callers reads its answer."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "local absent = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value is only read when the removal was not confirmed, and that branch assigns it first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if not settled then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "release() is local and none of its callers reads its answer."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "run.release_pending = nil",
+			"original": "run.release_pending = nil",
+			"replacement": "do end",
+			"reason": "run() reads this field on the published run only, the next statement unpublishes this one, and every release() writes the field before it reads it."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "release() is local and none of its callers reads its answer."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "release(run, false, \"cancelled\")",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "release(run, false, \"cancelled\")",
+			"original": "\"cancelled\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if run.cancelled then return nil end",
+			"original": "run.cancelled",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Both callers test run.canceled before they read the answer, and nothing runs between: the path or nil makes no difference."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "release(run, false, \"cancelled\")",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "release(run, false, \"cancelled\")",
+			"original": "\"cancelled\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if run.cancelled then release(run, false, \"cancelled\"); return end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/apple_shortcut_action.lua",
+			"source": "if run.cancelled then release(run, false, \"cancelled\"); return end",
+			"original": "\"cancelled\"",
+			"replacement": "\"\"",
+			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
+		},
+		{
+			"file": "{actions}/src/macos/engine/system_actions.lua",
+			"source": "_mic_operation = nil",
+			"original": "_mic_operation = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The next statement that runs assigns _mic_operation again, and nothing reads it in between."
+		},
+		{
+			"file": "{actions}/src/macos/engine/system_actions.lua",
+			"source": "if _mic_operation == operation then _mic_operation = nil end",
+			"original": "_mic_operation == operation",
+			"replacement": "true",
+			"reason": "The callback returned earlier when the operation was replaced, and none can replace it since: a toggle is refused until the operation is canceled and AuxOwner.has_pending is false, which is true while this callback runs."
+		},
+		{
+			"file": "{actions}/src/macos/engine/system_actions.lua",
+			"source": "if _mic_operation == operation then operation.cancelled = true end",
+			"original": "_mic_operation == operation",
+			"replacement": "true",
+			"reason": "When the operation is no longer the current one, nothing reads its canceled flag: its own callback already returns on the first operand."
+		},
+		{
+			"file": "{actions}/src/macos/engine/user_actions.lua",
+			"source": "if result == false or type(result) ~= \"table\" then",
+			"original": "false",
+			"replacement": "true",
+			"reason": "true is no table either: the second test refuses it the same."
+		}
 	]
 }
