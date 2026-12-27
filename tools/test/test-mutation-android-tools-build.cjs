@@ -183,6 +183,9 @@ for (const name of TOOLS) {
 	fs.renameSync(at('bin', `${name}.gone`), at('bin', name));
 }
 refused([], { PATH: '' }, 'node is not installed', []);
+// Without a PATH there is no tool, whatever lies in a folder under the current one.
+box.plant('mutated/node', '#!/bin/sh\n', 0o755);
+refused([], { PATH: undefined }, 'node is not installed', []);
 refused([], { FAIL_TOOL: 'javac' }, 'javac failed (3)', ['node', 'aapt', 'javac']);
 refused([], { KILL_TOOL: 'aapt' }, 'aapt failed (SIGKILL)', ['node', 'aapt']);
 

@@ -104,3 +104,8 @@ packages/features/tap-hold/src/web/bindings.js	227	comparison	>	>=	a key with no
 packages/features/tap-hold/src/web/one_shot.js	117	string	'spent'	''	the stored state is only compared with 'shift' and tested with has(); differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
 packages/features/keyboard-web/src/web/caps_word.js	137	comparison	<	<=	min is 0 and 0 is in special, so value 0 passes either way
 packages/features/keyboard-web/src/web/caps_word.js	246	string	''	'mutated'	no delimiter of the catalogue is a letter of 'mutated', so that text ends nothing either way
+apps/ergoptia/src/android/tools/build-apk.cjs	48	string	'utf8'	''	an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text
+apps/ergoptia/src/android/tools/build-apk.cjs	130	sign	-		the logo is refused unless it has exactly two stars, so slice(-1) and slice(1) both keep the second
+apps/ergoptia/src/android/tools/make-assets.mjs	23	string	'utf8'	''	an empty encoding reads bytes: the template and JSON.parse decode them as UTF-8, and the dictionary is cut at ASCII marks before its two byte slices are joined as UTF-8 text
+apps/ergoptia/src/android/tools/make-assets.mjs	171	comparison	<	<=	the second test, to < 0: to is searched from the completions mark, so it is -1 or after it and never 0
+apps/ergoptia/src/android/tools/make-assets.mjs	171	number	0	1	the second test, to < 0: to is -1 or the place of an end mark after the completions mark, which is never 0
