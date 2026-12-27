@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.engine.remote_world")
+local Json = require("core.text.engine.json")
 
 local MESSAGES = { { role = "user", content = "u" } }
 local OPENAI = { id = "o", provider = "openai", model = "gpt-4o-mini", token = "k" }
@@ -63,6 +64,37 @@ helpers.describe("api_remote probes: a key test beside other requests", function
 				helpers.assert_eq(#done, 0)
 			end)
 		end
+	end)
+
+	helpers.it("gives way to a newer test of the same owner started by its second check", function()
+		for _, entry in ipairs({ JEV, OPENAI }) do
+			World.run(function(remote, world)
+				local on_new, new = World.sink()
+				local on_old, old = World.sink()
+				local sent = remote.test(entry, on_old, acting_at(2, function() remote.test(entry, on_new) end))
+				helpers.assert_eq(sent, false)
+				helpers.assert_eq(#world.posts, 1)
+				helpers.assert_eq(#world.cancels, 0, "the newer test is not canceled")
+				world.posts[1].callback({ ok = false, status = 401 })
+				helpers.assert_eq(#old, 0)
+				helpers.assert_eq(#new, 1)
+				helpers.assert_eq(new[1].n, 3, "no receipt without transport evidence")
+			end)
+		end
+	end)
+
+	helpers.it("passes a decision whose answers cannot be written back", function()
+		World.run(function(remote, world)
+			local on_done, done = World.sink()
+			remote.test(JEV, on_done)
+			local original = Json.encode
+			Json.encode = function() return nil end
+			local ok, err = pcall(world.posts[1].callback, { ok = true, status = 200, body = '{"answers":{"q":true}}' })
+			Json.encode = original
+			assert(ok, err)
+			helpers.assert_eq(done[1][1], true)
+			helpers.assert_eq(done[1][2], "")
+		end)
 	end)
 
 	helpers.it("takes nothing but a function for the authorization of a test", function()

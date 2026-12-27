@@ -3,8 +3,9 @@
 --- ==============================================================================
 --- MODULE: A Reply That Comes Twice
 --- DESCRIPTION:
---- The transport may call back again with a reply already handled: the text is
---- delivered once, nothing is sent again and nothing more is logged.
+--- The transport may call back again with a reply already handled, or with one of
+--- a request that is gone: the text is delivered once, nothing is sent again and
+--- nothing more is logged.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -55,6 +56,20 @@ helpers.describe("api_remote: a repeated reply", function()
 			helpers.assert_eq(#done, 0, "the second request still decides")
 			World.answer(world.posts[2], REPLY)
 			helpers.assert_eq(done[1][1], "Bonjour")
+		end)
+	end)
+
+	helpers.it("streams nothing of a chat forgotten by a reset into its successor", function()
+		World.run(function(remote, world)
+			local on_old, old = World.sink()
+			local on_done, done = World.sink()
+			remote.chat(OPENAI, nil, MESSAGES, nil, on_old, on_old)
+			remote._reset_for_test(world.refused_file)
+			remote.chat(OPENAI, nil, MESSAGES, nil, nil, on_done)
+			World.answer(world.posts[1], REPLY)
+			helpers.assert_eq(#old, 0)
+			World.answer(world.posts[2], REPLY)
+			helpers.assert_eq(#done, 1)
 		end)
 	end)
 
