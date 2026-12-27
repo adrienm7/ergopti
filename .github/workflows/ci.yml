@@ -710,8 +710,12 @@ jobs:
       - name: Test the iOS keyboard
         run: npm run test:ios
 
-      # Elsewhere the replay goes without Swift: here both engines answer the same questions.
-      - name: Hold the Swift engine to the Android one
+      # The computers' engine answers the same questions on the interpreters of macOS and Linux.
+      - name: Install Lua 5.4 and LuaJIT
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 luajit
+
+      # Elsewhere the replay goes without Swift: here every engine answers the same questions.
+      - name: Hold the Swift and Lua engines to the Android one
         run: npm run test:word-context
 
   # ─────────────────────────────────────────────────

@@ -33,6 +33,11 @@ const INPUTS = Object.freeze(
 		'{dictionary.package}/Package.swift',
 		'{dictionary.package}/src/ios/',
 		'{dictionary.package}/tests/ios/',
+		// The computers' engine is held to the same answers by the same check (test-word-context.cjs).
+		'{dictionary.package}/src/common/engine/words/',
+		'{dictionary.package}/_generated/common/engine/words/',
+		'{dictionary.package}/tests/common/integration/replay_context_cases.lua',
+		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.build}/ios.cjs',
 		'{tools.lib}/ios-app.cjs'
 	].map(expand)
