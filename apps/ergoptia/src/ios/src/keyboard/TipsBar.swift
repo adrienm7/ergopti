@@ -7,7 +7,7 @@ import UIKit
 final class TipsBar: UIView {
 	/// The least Apple asks for a target.
 	private static let target: CGFloat = 44
-	private static let inset: CGFloat = 6
+	static let inset: CGFloat = 6
 	private static let textSize: CGFloat = 16
 	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
 	private static let hideWidth: CGFloat = 54

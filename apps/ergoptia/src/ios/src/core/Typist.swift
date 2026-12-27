@@ -69,7 +69,15 @@ public final class Typist {
 		}
 
 		public var correction = Correction.auto
+		/// What writes the first learned word that the letters begin, besides a tap on it.
+		public enum Taker: String, Sendable {
+			case tap, star, space
+		}
+
 		public var tips = 3
+		public var taker = Taker.tap
+		/// Whether the bar offers the next word once one is finished.
+		public var offersNext = true
 		public var hasSpaceAfterTip = true
 		/// Whether a space follows a hotstring that the star wrote.
 		public var hasSpaceAfterStar = true
@@ -282,6 +290,7 @@ public final class Typist {
 			let spelled = edit.flatMap { spelling(line, key, $0) }
 			// The word was given back: its hotstring would write it again.
 			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
+			if edit == nil, take(line, with: key) { return }
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
 				put(edit.remove, edit.insert)
@@ -303,6 +312,23 @@ public final class Typist {
 		} else {
 			put(0, key)
 		}
+	}
+
+	/// Ends the word with the first learned one it begins, when the user chose this key for it.
+	private func take(_ line: String, with key: String) -> Bool {
+		guard options.learns, let words else { return false }
+		let end: String
+		switch (options.taker, key) {
+		case (.star, Hotstrings.magic): end = ""
+		// Space leaves a whole word alone.
+		case (.space, " ") where !words.knows(words.word(line)): end = key
+		default: return false
+		}
+		let typed = words.word(line)
+		guard let word = words.learned(from: line) else { return false }
+		put(typed.utf16.count, word + end)
+		last = Change(insert: word + end, restore: typed + end, mend: nil)
+		return true
 	}
 
 	/// Writes the space that follows a hotstring or a word of the bar, where one is missing.
@@ -581,7 +607,8 @@ public final class Typist {
 		let first = out.count
 		if let words {
 			let typed = words.word(line)
-			offer(words.suggest(line, max: options.tips).map { Tip(label: $0, kind: .word, removed: typed) })
+			let suggests = !typed.isEmpty || options.offersNext
+			offer(!suggests ? [] : words.suggest(line, max: options.tips).map { Tip(label: $0, kind: .word, removed: typed) })
 			// After a capital of the user's own, a name is what is meant.
 			let isCapital = typed.first?.isUppercase == true && !words.startsSentence(line)
 			offer(named(typed), at: isCapital ? first : min(out.count, first + Typist.ahead))

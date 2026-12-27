@@ -187,4 +187,38 @@ final class TypistTests: XCTestCase {
 		type("ergop", second)
 		XCTAssertTrue(second.tips().contains { $0.label == "ergoptix" })
 	}
+
+	/// The star or Space ends the word with one the user types often, when they chose so; Backspace gives it back.
+	func testAKeyTakesTheFirstLearnedWord() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois zorblax") }
+		let learned = words.learned
+		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+			let typist = try self.typist(learned: learned)
+			typist.options.taker = taker
+			field.before = ""
+			type(text, typist)
+			return typist
+		}
+		_ = try written("zor★", .tap)
+		XCTAssertEqual(field.before, "zorr", "the star repeats the letter")
+		let typist = try written("Zor★", .star)
+		XCTAssertEqual(field.before, "Zorblax")
+		typist.back()
+		XCTAssertEqual(field.before, "Zor")
+		_ = try written("zor vert ", .space)
+		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
+		_ = try written("bjr★", .star)
+		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+	}
+
+	func testTheNextWordIsOfferedUnlessTurnedOff() throws {
+		let typist = try typist()
+		field.before = "je suis "
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word })
+		typist.options.offersNext = false
+		XCTAssertFalse(typist.tips().contains { $0.kind == .word })
+		field.before = "je sui"
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word }, "the end of a word is still offered")
+	}
 }

@@ -123,6 +123,26 @@ final class KeyboardUITests: XCTestCase {
 		picture("preview")
 	}
 
+	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
+	func testNarrowsTheKeyboard() {
+		let page = app.descendants(matching: .any).matching(identifier: "page-size").firstMatch
+		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
+		page.tap()
+		let width = app.sliders["width"]
+		XCTAssertTrue(width.waitForExistence(timeout: KeyboardUITests.patience))
+		let whole = width.value as? String
+		width.adjust(toNormalizedSliderPosition: 0.3)
+		XCTAssertNotEqual(width.value as? String, whole)
+		app.buttons["preview"].tap()
+		picture("narrow")
+		app.buttons["preview"].tap()
+		let reset = app.buttons["slot:resetSize"]
+		for _ in 0..<6 where !reset.exists || !reset.isHittable { app.swipeUp() }
+		reset.tap()
+		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeDown() }
+		XCTAssertEqual(width.value as? String, whole)
+	}
+
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
 		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }

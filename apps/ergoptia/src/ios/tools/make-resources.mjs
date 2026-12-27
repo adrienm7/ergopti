@@ -172,6 +172,7 @@ function settings() {
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
+			action: () => row.default === undefined && (row.restores ?? []).every((id) => ids.has(id)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
