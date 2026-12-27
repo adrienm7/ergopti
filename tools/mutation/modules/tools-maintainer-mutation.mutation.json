@@ -126,5 +126,13 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools}/mutation/python-mutants.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "without an encoding spawnSync returns Buffers; JSON.parse reads a Buffer as UTF-8 text and the template literal of the refusal does the same with stderr, so the list and the message are the same characters"
+		}
+	]
 }
