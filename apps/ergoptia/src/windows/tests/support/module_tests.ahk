@@ -199,6 +199,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/api/test_runtime_activation.ahk"] := true
 		Names["unit/ai/api/test_semantic_config_budget.ahk"] := true
 		Names["unit/ai/api/test_semantic_config_identity.ahk"] := true
+		Names["unit/ai/api/test_sent_secrets_kept_out.ahk"] := true
 		Names["unit/ai/api/test_shared_vectors.ahk"] := true
 		Names["unit/ai/api/test_sync_target.ahk"] := true
 		Names["unit/ai/api/test_temperature_boundary.ahk"] := true
@@ -2148,6 +2149,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_runtime_activation.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_semantic_config_budget.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_semantic_config_identity.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_sent_secrets_kept_out.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_shared_vectors.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_sync_target.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_temperature_boundary.ahk

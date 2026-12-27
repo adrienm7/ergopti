@@ -25,6 +25,9 @@
 ---    folder such as "John Smith" or "José") are masked whole: a name may hold
 ---    spaces when that makes it end at a separator, a quote or the line end.
 ---    Under the configuration directory only the names the product ships stay.
+--- 6. A provider may repeat the secret of a request in its refusal: mask_sent()
+---    removes the secrets that request sent, whole or in pieces, and keeps the
+---    rest of the sentence. It lives in sent_secrets.lua.
 --- ==============================================================================
 
 local M = {}
@@ -556,5 +559,8 @@ function M.each_line(text, redact_line)
 		return safe
 	end))
 end
+
+-- What masks the secrets a request sent in the service's own answer
+M.mask_sent = require("diagnostics.engine.reports.sent_secrets").mask
 
 return M

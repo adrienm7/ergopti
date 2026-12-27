@@ -602,6 +602,12 @@ _LLMRemote_FailInfo(Reason, Status := 0, Message := "", NetworkReport := 0) {
     return Info
 }
 
+; Keeps with a reservation the credential its request carries, the only place the
+; answer's classifier can read it from: the provider may repeat it in a refusal.
+_LLMRemote_KeepSentSecret(Reservation, Resolved) {
+    Reservation["sent_secrets"] := [Resolved["Token"]]
+}
+
 _LLMRemote_FailReserved(req_id, reservation, on_fail, Reason := "dispatch") {
     if reservation.Has("proxy_deadline")
         SetTimer(reservation["proxy_deadline"], 0)
@@ -642,6 +648,7 @@ _LLMRemote_DispatchWinHttp(req_id, resolved, Url, Payload, on_success, on_fail,
         _LLMRemote_DeleteOwned(req_id, reservation)
         return true
     }
+    _LLMRemote_KeepSentSecret(reservation, resolved)
     try {
         http := CreateHttpFn.Call()
         reservation["transport"] := "winhttp"
@@ -838,6 +845,7 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
     if Remaining <= 0
         return _LLMRemote_FailReserved(req_id, reservation, on_fail, "timeout")
     timeout_ms := Remaining
+    _LLMRemote_KeepSentSecret(reservation, resolved)
     ; The managed request uses the Windows HTTP stack: it needs no curl binary.
     if !(Port is Map) || Port.Has("managed_settings")
         return _LLMRemote_DispatchManagedCurl(req_id, reservation, resolved, Url, Payload, Port)
@@ -1068,7 +1076,9 @@ _LLMRemote_ProxyDeadline(req_id, reservation, on_fail) {
 }
 
 ; Polls the curl child WITHOUT blocking the message loop. Mirrors _LLM_Ollama_PollCurl.
-_LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
+; Secrets holds what the request sent (_LLMRemote_KeepSentSecret), masked in the
+; provider's own message.
+_LLMRemoteClassifyTerminal(Format, Terminal, Model := "", Secrets := []) {
     global LLM_REMOTE_RAW_FORMATS
     if !_LLM_CurlTerminalOk(Terminal) {
         ; The readable body still goes through classification (never promotion:
@@ -1078,7 +1088,7 @@ _LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
         ; an answered non-2xx keeps the classifier's own reason.
         ReadBody := (Terminal.Has("body_read") && Terminal["body_read"]
             && Terminal.Has("body")) ? Terminal["body"] : ""
-        Result := _LLMRemoteClassifyResponse(Format, ReadBody, Model)
+        Result := _LLMRemoteClassifyResponse(Format, ReadBody, Model, Secrets)
         Result["terminal_ok"] := false
         ; A Backboard or decisions body is handed on whole, so a readable
         ; non-2xx one classifies as a completion: it is the provider's verdict
@@ -1088,7 +1098,7 @@ _LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
             Result["reason"] := "transport"
         return Result
     }
-    Result := _LLMRemoteClassifyResponse(Format, Terminal["body"], Model)
+    Result := _LLMRemoteClassifyResponse(Format, Terminal["body"], Model, Secrets)
     Result["terminal_ok"] := true
     return Result
 }
@@ -1118,7 +1128,7 @@ _LLMRemote_PollCurl(req_id, Port := 0) {
         fmt        := entry["format"]
         model_id   := entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : ""
         body := terminal["body"]
-        Classified := _LLMRemoteClassifyTerminal(fmt, terminal, model_id)
+        Classified := _LLMRemoteClassifyTerminal(fmt, terminal, model_id, entry.Get("sent_secrets", []))
         if !Classified["terminal_ok"] {
             try LoggerWarn("LLM.remote", "curl terminal failure req_id={1} exit={2} status={3} body_chars={4} reason={5} server_msg={6}.",
                 req_id, terminal["exit"], terminal["status"], StrLen(body), Classified["reason"], Classified["server_message"])
@@ -1326,7 +1336,7 @@ _LLMRemote_PollRequest(req_id) {
     ; answered response may hand its provider verdict to the classifier.
     Classified := _LLMRemoteClassifyTerminal(entryFormat,
         Map("exit", 0, "status", status, "body_read", (status is Integer) && status > 0, "body", body),
-        entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : "")
+        entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : "", entry.Get("sent_secrets", []))
     if !_LLMRemote_DeleteOwned(req_id, entry, true) || entry["cancelled"]
         return
     if !Classified["terminal_ok"] {
@@ -2408,7 +2418,7 @@ _LLMRemoteCompleteBody(Resolved, Body, &Added := "") {
 ; after ``content:null`` or an empty parts array would promote reasoning/metadata
 ; decoys that are not assistant output. Compatibility extraction is allowed only
 ; for valid JSON maps that carry no canonical container and no provider error.
-_LLMRemoteClassifyResponse(Format, Body, Model := "") {
+_LLMRemoteClassifyResponse(Format, Body, Model := "", Secrets := []) {
     global LLM_REMOTE_RAW_FORMATS
     Result := Map(
         "ok", false, "valid_json", false, "recognized", false,
@@ -2428,7 +2438,8 @@ _LLMRemoteClassifyResponse(Format, Body, Model := "") {
     }
     ; Provider error text for the user: error.message (OpenAI / Anthropic /
     ; Gemini shape), else a top-level message (Cerebras error shape). Content
-    ; decoys are never messages. Trimmed: a popup is not a log viewer.
+    ; decoys are never messages. Trimmed: a popup is not a log viewer. A provider
+    ; may repeat the key it refuses: it is masked before the message is kept.
     ServerMsg := ""
     if (Root.Has("error") && Root["error"] is Map && Root["error"].Has("message")
         && Root["error"]["message"] is String)
@@ -2437,6 +2448,7 @@ _LLMRemoteClassifyResponse(Format, Body, Model := "") {
         ServerMsg := Root["message"]
     else if (LLM_REMOTE_RAW_FORMATS.Has(Format) && Root.Has("detail") && Root["detail"] is String)
         ServerMsg := Root["detail"]
+    ServerMsg := Redact_MaskSent(ServerMsg, Secrets)
     if (StrLen(ServerMsg) > 200)
         ServerMsg := TextHeadWithinUnits(ServerMsg, 200) . "..."
     Result["server_message"] := ServerMsg

@@ -16,7 +16,8 @@
 ---    connectivity probe for the "Test" action.
 --- 2. The API key never reaches a command line or a log: it travels in a
 ---    header (or the Gemini URL), and the HTTP adapter hands both to curl on
----    stdin. Logged URLs are redacted.
+---    stdin. Logged URLs are redacted, and a key the provider repeats in its
+---    refusal is masked before the reason is kept (sent_secrets.lua).
 --- 3. Same chat() surface as api_ollama, so the prediction engine only chooses
 ---    which backend to call.
 --- 4. A provider's format decides what it serves (serves()): a chat request,
@@ -55,6 +56,7 @@ local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local UrlTemplate = require("ai.engine.api.url_template")
 local TokenExchange = require("ai.engine.api.token_exchange")
 local AccessTokens = require("ai.engine.api.access_tokens")
+local SentSecrets = require("ai.engine.api.sent_secrets")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.api.api_remote"
@@ -914,14 +916,18 @@ local function open_exchange(scope, on_done, admission)
 	return epoch, done, admission ~= nil and authorized or nil
 end
 
---- Why a request failed, with the provider's own explanation when it gives one.
+--- Why a request failed, with the provider's own explanation when it gives one,
+--- the secrets of the request masked in it.
 --- @param result any The HTTP adapter's result.
+--- @param url string The address of the request.
+--- @param headers table The headers of the request.
 --- @return string
-local function failure_detail(result)
+local function failure_detail(result, url, headers)
 	local status = type(result) == "table" and result.status or 0
 	local server = type(result) == "table" and M.server_message(result.error_body) or nil
-	if status ~= 0 then return string.format("HTTP %d%s", status, server and (": " .. server) or "") end
-	return tostring(type(result) == "table" and result.error or "transport failed")
+	local detail = status ~= 0 and string.format("HTTP %d%s", status, server and (": " .. server) or "")
+		or tostring(type(result) == "table" and result.error or "transport failed")
+	return SentSecrets.mask(detail, url, headers)
 end
 
 local NetworkFailure = require("core.network.engine.failure")
@@ -970,7 +976,7 @@ local function post_json(scope, epoch, url, headers, payload, fail, on_answer, a
 		if epoch ~= scope.epoch then return end
 		if authorized and not authorized() then return end
 		if type(result) ~= "table" or result.ok ~= true then
-			fail(failure_detail(result), failure_receipt(result))
+			fail(failure_detail(result, url, headers), failure_receipt(result))
 			return
 		end
 		-- The envelope is read losslessly, as the chat path's classifier reads it:
@@ -1097,7 +1103,7 @@ local function send_chat(scope, epoch, done, authorized, fail, refuse, deliver, 
 					return
 				end
 			end
-			fail(failure_detail(result), failure_receipt(result))
+			fail(failure_detail(result, request.url, request.headers), failure_receipt(result))
 			return
 		end
 		local classified = Classifier.classify(request.format, result.body)
