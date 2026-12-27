@@ -63,6 +63,8 @@ public final class WordEngine {
 	private final Set<String> names = new HashSet<String>();
 	/** For each language, how another country writes some letters inside a word, and how the dictionary does. */
 	private final Map<Vocabulary, String[][]> spellings = new HashMap<Vocabulary, String[][]>();
+	/** For each language, two ways to write one sound, without accents: « o », « au ». */
+	private final Map<Vocabulary, String[][]> sounds = new HashMap<Vocabulary, String[][]>();
 	/** The likelihood each score stands for. */
 	private final double[] likelihood = new double[CERTAIN_SCORE + 1];
 	private final Map<String, double[]> afterStart = new ConcurrentHashMap<String, double[]>();
@@ -90,6 +92,7 @@ public final class WordEngine {
 	private final int costOther;
 	private final int costUnfinished;
 	private final int costName;
+	private final int costSound;
 	private final int costApostrophe;
 	private final int costTouchSquare;
 	private final int minPartLength;
@@ -124,10 +127,8 @@ public final class WordEngine {
 		this.neighbours = neighbours;
 		this.user = user;
 		for (Vocabulary vocabulary : guards) {
-			String[] pairs = rules.texts("languages." + vocabulary.language + ".spellings");
-			String[][] split = new String[pairs.length][];
-			for (int i = 0; i < pairs.length; i++) split[i] = pairs[i].split(" ");
-			spellings.put(vocabulary, split);
+			spellings.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".spellings"));
+			sounds.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".sounds"));
 			names.addAll(Arrays.asList(rules.list("languages." + vocabulary.language + ".stock_names")));
 			names.addAll(Arrays.asList(rules.texts("languages." + vocabulary.language + ".abbreviations")));
 		}
@@ -156,6 +157,7 @@ public final class WordEngine {
 		costSwapped = rules.number("correction.cost_swapped");
 		costMissing = rules.number("correction.cost_missing");
 		costOther = rules.number("correction.cost_other");
+		costSound = rules.number("correction.cost_sound");
 		costName = rules.number("correction.cost_name");
 		costUnfinished = rules.number("correction.cost_unfinished");
 		costApostrophe = rules.number("correction.cost_apostrophe");
@@ -174,6 +176,13 @@ public final class WordEngine {
 		minScoreFar = rules.number("correction.min_score_far");
 		minScoreFarBefore = rules.number("correction.min_score_far_before");
 		minScore = rules.number("correction.min_score");
+	}
+
+	private static String[][] pairs(Rules rules, String key) {
+		String[] pairs = rules.texts(key);
+		String[][] split = new String[pairs.length][];
+		for (int i = 0; i < pairs.length; i++) split[i] = pairs[i].split(" ");
+		return split;
 	}
 
 	/** The layout or its shape changed. */
@@ -846,7 +855,7 @@ public final class WordEngine {
 
 		@Override
 		void take(String candidate, String display, Kind reason, int value) {
-			offers.add(candidate, display, value);
+			if (reason != null) offers.add(candidate, display, value);
 		}
 	}
 
@@ -1092,6 +1101,7 @@ public final class WordEngine {
 			if (isAlone) contest.refused = plain;
 			else compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
+			if (!isBrief) compareSounds(place, plain, shape != Letters.Shape.LOWER, contest);
 			compareSplits(place, context, typed, false, contest);
 			if (!isBrief || isAlone) compareUnfinished(place, typed, contest);
 		}
@@ -1322,10 +1332,46 @@ public final class WordEngine {
 			// A name is written with its capital: a word without one is no mistake for it. One with a capital may be
 			// another name, which no list has.
 			if (!capital && vocabulary.isOnlyName(vocabulary.word(word))) continue;
-			boolean isName = capital && capitalNouns == 0 && letters.shape(vocabulary.shown(word)) == Letters.Shape.TITLE;
+			if (isBareHead(vocabulary, word)) {
+				// No answer, but a doubt: « ll » may be « l’ » as well as « il ».
+				contest.add(typed, typed, null, place.score(word) - costs.costAt(slot));
+				continue;
+			}
 			if (letters.fold(vocabulary.word(word)).equals(contest.refused)) continue;
 			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT,
-				place.score(word) - costs.costAt(slot) - (isName ? costName : 0));
+				place.score(word) - costs.costAt(slot) - (isName(vocabulary, word, capital) ? costName : 0));
+		}
+	}
+
+	/** Whether a word typed with a capital could be this name; where every noun has one, a capital tells nothing. */
+	private boolean isName(Vocabulary vocabulary, int word, boolean capital) {
+		return capital && capitalNouns == 0 && letters.shape(vocabulary.shown(word)) == Letters.Shape.TITLE;
+	}
+
+	/** Whether these letters are only the start of another word most of the time: « qu » is « qu’ ». */
+	private static boolean isBareHead(Vocabulary vocabulary, int word) {
+		int head = vocabulary.placeOf(vocabulary.word(word) + Letters.APOSTROPHE);
+		return head >= 0 && vocabulary.alone(head) > vocabulary.alone(word);
+	}
+
+	/** The words that sound like these letters: « restorant », « farmacie ». */
+	private void compareSounds(Place place, String plain, boolean capital, Contest contest) {
+		Vocabulary vocabulary = place.vocabulary;
+		byte[] itself = Vocabulary.bytes(plain);
+		// « daß » is « dass », not « das »: these letters are a word already but for its accents.
+		if (vocabulary.foldIs(vocabulary.firstFold(itself), itself)) return;
+		for (String[] pair : sounds.get(vocabulary)) {
+			for (int way = 0; way < 2; way++) {
+				String heard = pair[way];
+				for (int at = plain.indexOf(heard); at >= 0; at = plain.indexOf(heard, at + 1)) {
+					byte[] meant = Vocabulary.bytes(plain.substring(0, at) + pair[1 - way] + plain.substring(at + heard.length()));
+					for (int i = vocabulary.firstFold(meant); vocabulary.foldIs(i, meant); i++) {
+						int word = vocabulary.placeAtFold(i);
+						if (isName(vocabulary, word, capital) || (!capital && vocabulary.isOnlyName(vocabulary.word(word)))) continue;
+						contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT, place.score(word) - costSound);
+					}
+				}
+			}
 		}
 	}
 

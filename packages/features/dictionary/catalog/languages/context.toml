@@ -113,6 +113,8 @@ cost_second = 18
 cost_second_before = 12
 # A letter too many among two mistakes, away from the keys around.
 cost_added = 20
+# A sound written another way (« restorant », « farmacie »).
+cost_sound = 12
 # A name nobody listed, typed for one that is (« Ganon », « Gabon »).
 cost_name = 10
 # A word stopped before its end (« bonj »): the longer word it starts competes
@@ -241,6 +243,7 @@ silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aie
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
+sounds = ["o au", "o eau", "au eau", "f ph", "s ss", "ss c", "s c", "k qu", "c qu", "c k", "an en", "am em", "in ain", "in ein", "ain ein", "e ai", "ai ei", "g j", "g gu", "z s", "i y", "t th", "sion tion", "x cs", "r rh", "eu oeu", "ill y", "ou ew", "ch sh"]
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
@@ -259,6 +262,7 @@ margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
 [languages.de]
@@ -283,6 +287,7 @@ margin_real = { quiet = 65, normal = 48, eager = 36 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]
+sounds = ["f v", "f ph", "ei ai", "s ss", "d t", "ie i", "k ck", "z tz", "eu au", "v w", "b p", "g k", "ks x", "chs x", "e a", "i y", "t th", "k c"]
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
 
 [languages.es]
@@ -299,6 +304,7 @@ margin_real = { quiet = 68, normal = 50, eager = 38 }
 margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
 silent_endings = ["- s", "o ó", "e é", "- n"]
+sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
 
 [languages.it]
@@ -311,6 +317,7 @@ ligature = false
 elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
+sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
 stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
 
 [languages.pt]
@@ -324,6 +331,7 @@ elisions = []
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
+sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
 
 [languages.nl]
@@ -340,4 +348,5 @@ margin_real = { quiet = 59, normal = 44, eager = 33 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["jou jouw", "hen hun", "zei zij", "wil wilt", "als dan", "vind vindt", "word wordt", "kan kun", "na naar", "dat die", "noch nog"]
 silent_endings = ["- t", "d dt", "- n", "- e"]
+sounds = ["ei ij", "au ou", "d t", "g ch", "f v", "s z", "c k", "ie i", "dt d", "dt t", "uw u", "k c", "e a", "sch s"]
 stock_names = ["boston", "john", "layla", "maria", "mary", "sami", "tom", "toms", "tatoeba", "yanni", "ziri"]

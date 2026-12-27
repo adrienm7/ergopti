@@ -1,7 +1,8 @@
 # packages/features/dictionary/tests/android/integration/confused_words.txt
 # Words people write one for the other, by language: MeasureMistakes puts one in
 # the place of another. « words »: sets of whole words; « endings »: sets of
-# endings nobody hears, a dash for none, and the least letters before them.
+# endings nobody hears, a dash for none, and the least letters before them;
+# « sounds »: letters, then what they are heard as, in words of five letters or more.
 # The rules of the engine are elsewhere (context.toml), on purpose: a set added
 # there must not change what is measured here.
 fr words a à|et est|on ont|son sont|ces ses|ce se|ça sa|ou où|la là|peu peux peut|leur leurs|quel quelle quels quelles|tout tous|sur sûr|du dû|mais mes|quand quant|voie voix vois voit|il ils|elle elles|dans d’en|ni n’y|si s’y
@@ -18,3 +19,10 @@ pt words a há à|e é|mas mais|mal mau|esta está|as às|nos nós|por pôr|se s
 pt endings 3 - s|ou o|m ão|a á|- m
 nl words jou jouw|me mijn|hun hen|zei zij|wil wilt|als dan|word wordt|vind vindt|kan kun|na naar|dat wat|die dat|nog noch|is eens|eens een
 nl endings 3 - t|d dt|- e|- n|de den
+fr sounds o au|eau o|ph f|ss s|c s|qu k|an en|en an|ain in|ai é|é ai|th t|y i|tion sion|è ai|g j
+en sounds ph f|ck k|ie ei|ei ie|c s|or er|ence ance|ance ence|ent ant|ible able|ea ee|gh f|wh w|tion sion|kn n
+de sounds v f|ph f|ß s|ai ei|ie i|ck k|tz z|äu eu|dt t|th t|ä e|d t
+es sounds v b|b v|c s|z s|h -|j g|g j|ll y|qu k|y i|x s
+it sounds cq q|qu cu|gn ni|sc s|cc c|zz z|gli li|h -
+pt sounds ss s|ç s|z s|ch x|x ch|j g|g j|ão am|h -|sc s|o u
+nl sounds ij ei|ei ij|ou au|au ou|ch g|v f|z s|ie i|d t|dt d

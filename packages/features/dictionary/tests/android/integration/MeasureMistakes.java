@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
 	private int wanted = 3000;
@@ -77,6 +77,8 @@ public final class MeasureMistakes {
 	private final List<List<String>> endings = new ArrayList<>();
 	/** The mistakes of the sentences themselves: « written right », then the next word when it matters. */
 	private final Set<String> writtenWrong = new HashSet<>();
+	/** Letters, then what they are heard as. */
+	private final List<List<String>> sounds = new ArrayList<>();
 	private int stem;
 	private Kind shown;
 	/** Whether the right words that change are printed. */
@@ -106,7 +108,7 @@ public final class MeasureMistakes {
 				stem = Integer.parseInt(sets.substring(0, sets.indexOf(' ')));
 				sets = sets.substring(sets.indexOf(' ') + 1);
 			}
-			for (String set : sets.split("\\|")) (parts[1].equals("words") ? confused : endings).add(Arrays.asList(set.split(" ")));
+			for (String set : sets.split("\\|")) (parts[1].equals("words") ? confused : parts[1].equals("sounds") ? sounds : endings).add(Arrays.asList(set.split(" ")));
 		}
 	}
 
@@ -219,6 +221,18 @@ public final class MeasureMistakes {
 		return out;
 	}
 
+	/** A word as someone writes what they hear, or null when each of its letters is heard as it is written. */
+	private String asHeard(String word, Random random) {
+		List<String> found = new ArrayList<>();
+		for (List<String> sound : sounds) {
+			for (int at = word.indexOf(sound.get(0)); at >= 0; at = word.indexOf(sound.get(0), at + 1)) {
+				String heard = sound.get(1).equals("-") ? "" : sound.get(1);
+				found.add(word.substring(0, at) + heard + word.substring(at + sound.get(0).length()));
+			}
+		}
+		return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
+	}
+
 	/** A question and its right answer. */
 	private static final class Case {
 		String before;
@@ -278,6 +292,11 @@ public final class MeasureMistakes {
 				break;
 			case TWO:
 				if (word.lower.length() < SHORTEST_TWO || !isLong) return null;
+				break;
+			case SOUND:
+				if (word.lower.length() < SHORTEST_TWO || !isLong) return null;
+				asTyped = asHeard(word.lower, random);
+				if (asTyped == null || vocabulary.knows(asTyped)) return null;
 				break;
 			case REAL:
 				if (word.lower.length() < 2) return null;

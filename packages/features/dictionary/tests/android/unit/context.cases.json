@@ -2108,7 +2108,7 @@
 			"strength": "normal",
 			"before": "desue",
 			"next": "que",
-			"answer": []
+			"answer": ["edit", "déçue"]
 		},
 		{
 			"languages": ["fr"],
@@ -2245,6 +2245,41 @@
 			"before": "dat is jou",
 			"next": "huis",
 			"answer": ["edit", "jouw"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le restorant",
+			"answer": ["edit", "restaurant"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "une farmacie",
+			"answer": ["edit", "pharmacie"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "un problaime",
+			"answer": ["edit", "problème"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "a fotograph",
+			"answer": ["edit", "photograph"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "el govierno",
+			"answer": ["edit", "gobierno"]
 		}
 	],
 	"join": [

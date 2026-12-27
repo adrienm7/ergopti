@@ -9,6 +9,7 @@
 - A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).
 - The end offered to a word being typed fits the words before it: four to seven keys more saved out of a hundred.
 - Twice as many words with two mistakes are repaired before the next word, and right words change less often.
+- A word written as it is heard is found: « restorant », « farmacie ».
 - British spellings are right in English, and « a » is known.
 - Words, pairs of words and e-mail addresses typed often: one Lua source decides what is learned,
   offered and forgotten, and the Windows and Android files are generated from it. The Android
