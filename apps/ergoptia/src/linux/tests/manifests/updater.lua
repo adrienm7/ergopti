@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.menu_about.test_menu_about_rows",
+	"tests.unit.updater.ui.menu_about.test_menu_about_item",
 	"tests.unit.updater.ui.update_check.test_changelog_releases",
 	"tests.unit.updater.ui.update_check.test_changelog_page",
 	"tests.unit.updater.ui.update_check.test_changelog_fetch",
