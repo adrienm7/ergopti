@@ -87,27 +87,6 @@ public class ExtrasTest extends Bench {
 	}
 
 	@Test
-	public void aLinkLosesWhatFollowsUs() throws Exception {
-		String[][] cases = {
-			{ "https://a.fr/x?utm_source=b&id=3&fbclid=9", "https://a.fr/x?id=3" },
-			{ "https://a.fr/x?utm_source=b#fin", "https://a.fr/x#fin" },
-			{ "https://a.fr/x?id=3", "https://a.fr/x?id=3" },
-			{ "https://a.fr/x", "https://a.fr/x" },
-			{ "voir https://a.fr/x?fbclid=9", "voir https://a.fr/x?fbclid=9" },
-			{ "https://a.fr/x?sid=1&signature=2", "https://a.fr/x?sid=1&signature=2" },
-			{ "ça va ?", "ça va ?" },
-		};
-		for (String[] c : cases) Assert.assertEquals(c[1], Extras.link(c[0]));
-		open();
-		k.paste(cases[0][0]);
-		eq(cases[0][0]);
-		set(Extras.LINKS, true);
-		field(SENTENCES);
-		k.paste(cases[0][0]);
-		eq(cases[0][1]);
-	}
-
-	@Test
 	public void whatWasCopiedIsLetGo() throws Exception {
 		open();
 		k.f.e.append("un mot");

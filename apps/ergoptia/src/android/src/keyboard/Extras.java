@@ -12,7 +12,6 @@ final class Extras {
 		UNITS = "unitSpace",
 		FRENCH = "frenchSpace",
 		COPY = "copyDrops",
-		LINKS = "cleanLinks",
 		SLOW = "trustSlow",
 		/** Whether Backspace after a drawn word erases it whole; on. */
 		GLIDE = "glideBack";
@@ -70,30 +69,6 @@ final class Extras {
 			: key.equals("?") || key.equals("!") || key.equals(";")
 				? NARROW
 				: 0;
-	}
-
-	// ----- Links -----
-
-	private static final Pattern LINK = Pattern.compile("https?://\\S+");
-
-	/** A link without what follows who opens it; any other text as it is. */
-	static String link(String text) {
-		int ask = text.indexOf('?');
-		if (ask < 0 || !LINK.matcher(text).matches()) return text;
-		int hash = text.indexOf('#', ask);
-		String end = hash < 0 ? "" : text.substring(hash);
-		StringBuilder kept = new StringBuilder();
-		for (String part : text.substring(ask + 1, hash < 0 ? text.length() : hash).split("&"))
-			if (!follows(part)) kept.append(kept.length() == 0 ? "?" : "&").append(part);
-		return text.substring(0, ask) + kept + end;
-	}
-
-	private static boolean follows(String part) {
-		int equal = part.indexOf('=');
-		String name = equal < 0 ? part : part.substring(0, equal);
-		for (String t : Shared.Typing.TRACKERS)
-			if (t.endsWith("*") ? name.startsWith(t.substring(0, t.length() - 1)) : name.equals(t)) return true;
-		return false;
 	}
 
 	// ----- Pace -----

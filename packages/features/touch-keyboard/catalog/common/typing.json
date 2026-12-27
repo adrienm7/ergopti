@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. midway: what does not end a sentence although it ends with a dot. units: what a no-break space ties to its number, when the user wants it. trackers: what a link carries to follow who opens it, « * » for any end.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. midway: what does not end a sentence although it ends with a dot. units: what a no-break space ties to its number, when the user wants it.",
 	"midway": [
 		"etc",
 		"cf",
@@ -79,25 +79,5 @@
 		"dB",
 		"px",
 		"pt"
-	],
-	"trackers": [
-		"utm_*",
-		"fbclid",
-		"gclid",
-		"dclid",
-		"msclkid",
-		"twclid",
-		"igshid",
-		"igsh",
-		"mc_cid",
-		"mc_eid",
-		"_hsenc",
-		"_hsmi",
-		"ref_src",
-		"ref_url",
-		"si",
-		"spm",
-		"yclid",
-		"wt_mc"
 	]
 }
