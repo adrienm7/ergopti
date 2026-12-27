@@ -37,8 +37,9 @@ Texts(*) {
 }
 Consumer(Kind, Emitter) => (World.Consumer := Kind(901, "none", Map(), Emitter), World.Handle := World.Consumer.Handle, World.Record := _LLM_TerminalOutputRecords[ObjPtr(World.Handle)])
 Service() => World.Consumer.Service()
-for Kind in [TerminalOutputConsumer, TerminalOutputPacketConsumer]
-	Run(Kind.Prototype.__Class . " whose emitter raises a text", () => (Consumer(Kind, Texts), Turns(Service, Service, Service, () => World.Consumer.Cancel())))
+; The consumer is a parameter here: a closure made in a loop would lose it.
+Blocks(Kind) => Run(Kind.Prototype.__Class . " whose emitter raises a text", () => (Consumer(Kind, Texts), Turns(Service, Service, Service, () => World.Consumer.Cancel())))
+Blocks(TerminalOutputConsumer), Blocks(TerminalOutputPacketConsumer)
 Sending(Receipt) => LLM_NavEventOwner_TerminalOutputPacketEmitter(World.Handle, Texts).Call(Receipt)
 Run("packets whose sender raises a text", () => (Consumer(TerminalOutputPacketConsumer, Sending), Turns(Service, Service)))
 Begin() => Given.Attempt := LLM_NavEventOwner_BeginTerminalOutputAttempt(World.Handle)
