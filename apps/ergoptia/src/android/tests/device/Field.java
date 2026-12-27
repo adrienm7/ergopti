@@ -1,0 +1,56 @@
+package probe;
+
+import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+
+/** An application of its own with one field, the same on every Android; it says what the field holds. */
+public class Field extends Activity {
+
+	private EditText field;
+	private BroadcastReceiver answers;
+
+	@Override
+	protected void onCreate(Bundle b) {
+		super.onCreate(b);
+		field = new EditText(this);
+		field.setGravity(Gravity.TOP);
+		// Recent systems draw the page under their bars; the text must stay readable in the pictures.
+		field.setFitsSystemWindows(true);
+		setContentView(field);
+		// A color no keyboard has: what shows it around a floating one belongs to this page.
+		getWindow().setNavigationBarColor(0xffffc107);
+		field.requestFocus();
+		answers = Answers.on(
+			this,
+			action(),
+			new Answers.Source() {
+				public String answer(String what) {
+					if ("clear".equals(what)) field.setText("");
+					// What a touch on the field does: an old Android forgets it while the keyboard is still starting, and
+					// the field may have lost the focus while the page was away.
+					if ("show".equals(what) && field.requestFocus()) getSystemService(InputMethodManager.class).showSoftInput(
+						field,
+						0
+					);
+					return field.getText().toString();
+				}
+			}
+		);
+	}
+
+	/** What this page answers to. */
+	String action() {
+		return "probe.FIELD";
+	}
+
+	/** Another bar of Android makes the page again: the former one must not answer for it. */
+	@Override
+	protected void onDestroy() {
+		unregisterReceiver(answers);
+		super.onDestroy();
+	}
+}

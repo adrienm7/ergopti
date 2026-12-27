@@ -214,4 +214,26 @@ public class CapturesTest {
 		look();
 		Assert.assertEquals(1, Photos.asked);
 	}
+
+	private static java.lang.ref.WeakReference<Captures> left() {
+		return new java.lang.ref.WeakReference<Captures>(
+			new Captures(
+				RuntimeEnvironment.getApplication(),
+				new Captures.Host() {
+					public void captured() {}
+				}
+			)
+		);
+	}
+
+	/** A keyboard left without its end was kept with its words by the threads it had asked for, one for each test. */
+	@Test
+	public void itsThreadsDoNotKeepTheKeyboard() throws Exception {
+		java.lang.ref.WeakReference<Captures> gone = left();
+		for (int i = 0; i < 50 && gone.get() != null; i++) {
+			System.gc();
+			Thread.sleep(20);
+		}
+		Assert.assertNull(gone.get());
+	}
 }

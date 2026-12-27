@@ -299,7 +299,7 @@ _ReqEx_Exchange(Worker) {
 
 	Input := Worker.Input
 	Expected := Map("schema_version", 1, "url", "http://nowhere.invalid/a?b", "method", "POST", "body", "",
-		"request_id", Request.CleanupDebtId, "response_path", Request.BodyPath, "header_path", Request.HeaderPath,
+		"request_id", Request.CleanupDebtId, "response_path", Request.BodyPath, "header_path", Request.HeaderPath, "progress_path", Worker.Folder . "progress.txt",
 		"policy_path", _SharedDir . "\core\network\data\proxy_policy.json", "defaults_path", _SharedDir . "\updater\data\defaults.json",
 		"route_path", _VendorDir . "\ergopti_network_routes.ps1", "max_response_bytes", 8388608, "max_header_bytes", 262144,
 		"connect_timeout_ms", 5000, "revocation_best_effort", 1, "fixed_proxy", "http://relay.invalid:8080",
@@ -547,6 +547,27 @@ _ReqEx_Aborts(Worker) {
 	AssertEqual(0, Request.Status, "a late answer is not published")
 }
 Test("managed request: an abort ends the child once", () => _ReqEx_In(_ReqEx_Aborts))
+
+; Ended at its deadline, the child answers nothing: the steps it noted are all that says
+; where it stood. Only its fixed words and their times are kept for the log.
+_ReqEx_Steps(Worker) {
+	for Row in [
+		["started 10:00:00.120`nloaded 10:00:00.480`n", "started 10:00:00.120, loaded 10:00:00.480"],
+		["http_send 23:59:59.999`n", "http_send 23:59:59.999"],
+		["started 10:00:00.120`nhttps://host/?key=1 10:00:00.480`n", ""],
+		["started 10:00:00.120 secret`n", ""],
+		["", ""],
+	] {
+		Request := _ReqEx_New(Worker)
+		Request.Send()
+		AssertEqual(Worker.Folder . "progress.txt", Worker.Input["progress_path"], "the child knows where to note them")
+		FileAppend(Row[1], Worker.Folder . "progress.txt", "UTF-8-RAW")
+		AssertTrue(Request.Abort())
+		AssertEqual(Row[2], Request.ManagedSteps)
+		AssertEqual("", DirExist(Worker.Folder), "and the file is gone with the others")
+	}
+}
+Test("managed request: a child ended at its deadline leaves the steps it noted", () => _ReqEx_In(_ReqEx_Steps))
 
 _ReqEx_RefusedAborts(Worker) {
 	global _HTTP_CURL_ABORT_DEBTS, _HTTP_CURL_ABORT_TIMER

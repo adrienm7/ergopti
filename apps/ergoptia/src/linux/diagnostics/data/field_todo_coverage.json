@@ -401,6 +401,12 @@
 			"not_testable": "A field run types no hotstring and times no Backspace against the undo window: a person expands a magic-key trigger and a Space-terminated one in a real editor and checks the text each Backspace leaves."
 		},
 		{
+			"id": "magic_key_space",
+			"title": "Space after the magic key: added, taken back by a sign, Backspace and Enter",
+			"checks": [],
+			"not_testable": "A field run types no hotstring: a person expands a magic-key trigger in a real editor, a browser and a chat, and reads what a comma, Space, Backspace and Enter leave."
+		},
+		{
 			"id": "small_native_units",
 			"title": "Daily note refusals logged and the Windows-only note settings’ reason (SNU-08, SNU-09)",
 			"checks": [],

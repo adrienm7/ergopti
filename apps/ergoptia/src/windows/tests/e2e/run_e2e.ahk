@@ -98,6 +98,8 @@ global _DriverDir := _AppDir . "\windows"
 #Include ../../core/text/engine/utils.ahk
 #Include ../../hotstrings/engine/matcher/engine.ahk
 #Include ../../hotstrings/engine/matcher/engine_main.ahk
+; The dispatcher asks it for the space after the magic key, off by default.
+#Include ../../hotstrings/engine/expander/magic_key_space.ahk
 ; The prefix watcher, the metrics and the field detector stay out of this
 ; harness: these are the parts of them every expansion calls.
 global _PrefixInputContextGeneration := 0, _PrefixDeferredGeneration := 0, _PrefixContentGeneration := 0

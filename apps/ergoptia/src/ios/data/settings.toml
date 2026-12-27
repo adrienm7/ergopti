@@ -7,7 +7,9 @@
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
-# needs = ["full_access"] says what iOS allows only then.
+# needs = ["full_access"] says what iOS allows only then. A row of type
+# « action » is a button: restores = the settings it puts back, and without
+# them it forgets the words learned.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -21,7 +23,7 @@ rows = [
 	{ id = "zero", type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
 	{ id = "last", type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
 	{ id = "middle", type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
-	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
+	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
 	{ id = "beyond", type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
@@ -38,11 +40,16 @@ title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
 	{ id = "height" },
+	{ id = "width" },
+	{ id = "hand" },
+	{ id = "side" },
+	{ id = "below" },
 	{ id = "space" },
 	{ id = "lines" },
 	{ id = "barHeight" },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
+	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
 ]
 
 [[pages]]
@@ -79,8 +86,10 @@ title = "Frappe"
 symbol = "hand.tap"
 rows = [
 	{ id = "caps" },
+	{ id = "shiftCase" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
+	{ id = "glideWords" },
 	{ id = "swipe" },
 	{ id = "glide" },
 	{ id = "hold" },
@@ -99,12 +108,17 @@ rows = [
 	{ id = "emojiTips" },
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
+	{ id = "starSpace" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "wordsBold" },
+	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
+	{ id = "learnNext" },
+	{ id = "learnTake" },
+	{ id = "slot:forget", type = "action", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 
 [[pages]]
@@ -142,6 +156,7 @@ gifSafe = "see gifs"
 # These have it in another form.
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
+"slot:contacts" = "nameContacts"
 
 [skipped.later]
 # Possible, and not written yet.
@@ -168,10 +183,7 @@ tipKey = "the ways to show the key that writes an offer"
 tipPlace = "the place of a single offer"
 tipAsKeys = "corners of the offers apart from those of the keys"
 tipRound = "see tipAsKeys"
-learnNext = "the next word is offered without a switch"
-learnTake = "taking an offer with the star or Space"
 "slot:learned" = "the list of the words learned"
-"slot:forget" = "forgetting them"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
 "slot:addresses" = "see mailLearn"
@@ -181,21 +193,13 @@ clipStyle = "the ways to show them"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"
-width = "a keyboard narrower than the screen"
-hand = "see width"
 "slot:between" = "the space between the hands"
-side = "the margin at both sides"
-below = "the margin under the keys"
-"slot:resetSize" = "putting the sizes back"
 "slot:stand" = "typing with one hand"
 "slot:accents" = "choosing the accent"
 "slot:ownColors" = "choosing every color"
 "slot:background" = "a picture behind the keys"
 veil = "see background"
 solid = "see background"
-"slot:contacts" = "iOS lends a keyboard the names of the contacts, which the word engine does not read yet"
-shiftCase = "changing the case of the word at the cursor"
-glideWords = "writing a word by drawing it over the keys"
 lowBattery = "doing less in the low power mode of iOS"
 sizesApart = "sizes of their own on a turned screen, where the rows get lower by themselves"
 height_flat = "see sizesApart"

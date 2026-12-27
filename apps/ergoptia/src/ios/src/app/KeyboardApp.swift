@@ -21,7 +21,8 @@ extension Bundle {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	let layouts: [Store.LayoutItem]
+	let layouts: [LayoutItem]
+	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
 	@Published var settings: Settings {
 		didSet {
@@ -34,6 +35,7 @@ final class AppModel: ObservableObject {
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()
+			scores = try Store.scores()
 			families = try Store.families()
 			settings = try Store.settings(catalog)
 		} catch {

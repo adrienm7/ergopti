@@ -115,7 +115,7 @@ public class FieldsTest extends Bench {
 		k.f = field;
 		k.close();
 		write("bjr★");
-		eq("bonjour");
+		eq("bonjour ");
 	}
 
 	/** Such a field still gets every letter, and is asked to do itself what the keyboard cannot. */
@@ -284,7 +284,7 @@ public class FieldsTest extends Bench {
 		holds("un ");
 		k.onUpdateSelection(0, 0, 0, 3, -1, -1);
 		write(" bjr★");
-		eq("un  bonjour");
+		eq("un  bonjour ");
 		// Selected before the keyboard came.
 		holds("etait mot");
 		Selection.setSelection(field.e, 5, 9);
@@ -386,6 +386,8 @@ public class FieldsTest extends Bench {
 				.commit();
 			ShadowLooper.idleMainLooper();
 			write("a zq★");
+			eq("a " + out + " ");
+			k.back();
 			eq("a " + out);
 			k.back();
 			eq("a zq");
@@ -393,6 +395,8 @@ public class FieldsTest extends Bench {
 			k.back();
 			eq("a z");
 			write("q★");
+			ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(7));
+			k.back();
 			ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(7));
 			k.back();
 			eq("a " + out.substring(0, out.length() - 1));
@@ -431,6 +435,8 @@ public class FieldsTest extends Bench {
 		// Backspace there also gives back what a hotstring replaced.
 		holds("bjr");
 		k.value("★");
+		eq("bonjour ");
+		Assert.assertTrue(k.onKeyDown(67, pressed(67, 14, 0)));
 		eq("bonjour");
 		Assert.assertTrue(k.onKeyDown(67, pressed(67, 14, 0)));
 		eq("bjr");

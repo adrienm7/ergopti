@@ -43,6 +43,8 @@ public class EngineCheck {
 		for (java.io.File f : new java.io.File("out/assets/layouts").listFiles()) {
 			Layout l = Layout.parse(f.getName().replace(".json", ""), new String(Files.readAllBytes(f.toPath()), "UTF-8"));
 			lay++;
+			// A layout of big keys comes with its own board, which BigTest and the package's boards.test.js hold.
+			if (l.big != null) continue;
 			for (String d : l.dead.keySet())
 				if (
 					l.show("\u0001" + d).equals("★") != d.matches(".*(1dk|odk|star).*") && (d.matches("1dk|odk") || l.layer(d))
