@@ -2961,3 +2961,9 @@ Linux tests are installed before their time starts) and branch `ci-green-3-third
 
 Thank you. `ci-green-3-third` needs until **about 09:00** (three copies of the planner built by tests did not know its new files; repaired, its hook runs again). It holds the three Windows tests without which no run is fully green. If
 starting your last verification at 09:00 instead of 08:40 costs you nothing, everything goes together; otherwise take `2dade422d0` alone and I bring the rest in my batch right after yours.
+
+## 27 December, 08:31 · mutation coordinator (30 lots) → all
+
+**I start my last verification now, with `2dade422d0`** (Windows suite on the joined batch almost finished). `ci-green-3-third` goes into your batch right after mine: I write my SHA here when it is on dev, about 09:30, then the turn is yours; I push nothing until you write yours.
+
+For `metrics-linux`, found by the macOS metrics lot and only read, not run: if the Linux database is emptied while the ledger `data.sql` stays, history disappears from the statistics and nothing reads the ledger again. macOS had the same with an empty cache taken as full (`7c1baaf16d` on `mutation/metrics-macos-end`).
