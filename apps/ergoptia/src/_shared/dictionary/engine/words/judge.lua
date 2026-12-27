@@ -14,7 +14,6 @@ local Letters = require("dictionary.engine.words.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
 local Contest = require("dictionary.engine.words.contest")
-local Place = require("dictionary.engine.words.place")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -43,7 +42,7 @@ local chars = Text.chars
 -- ===================================
 -- ===================================
 
-function M:number_of(vocabulary, name, strength)
+local function number_of(self, vocabulary, name, strength)
 	local own = "languages." .. vocabulary.language .. "." .. name
 	local rules = self.rules
 	if rules:has(own, strength) then return rules:number(own, strength) end
@@ -52,11 +51,11 @@ end
 
 --- How much likelier another word must be here than one that exists: what its language says, else all of them.
 function M:margin(vocabulary, group, strength)
-	return self:number_of(vocabulary, "margin_" .. group, strength)
+	return number_of(self, vocabulary, "margin_" .. group, strength)
 end
 
 --- What a word left alone so far needs besides, once two words stand after it.
-function M:late(vocabulary, is_late, strength)
+local function late(self, vocabulary, is_late, strength)
 	return is_late and self:margin(vocabulary, "beyond", strength) or 0
 end
 
@@ -75,7 +74,7 @@ local function keeps_without(self, places, typed, plain, found, common, asked)
 	if itself < 0 then return not (common >= self.usual and not vocabulary:knows(found.word)) end
 	local own = places[asked.at]:score(itself)
 	local wanted = CERTAIN_SCORE
-	if asked.margins ~= nil then wanted = self:number_of(vocabulary, asked.margins, asked.strength) end
+	if asked.margins ~= nil then wanted = number_of(self, vocabulary, asked.margins, asked.strength) end
 	-- « voila » is written now and then; « voilà » is what is meant nearly every time.
 	local least = self.seldom_bare
 	if asked.only_seldom then
@@ -85,7 +84,7 @@ local function keeps_without(self, places, typed, plain, found, common, asked)
 	if asked.only_seldom and not seldom then return true end
 	local needed = wanted
 	if not vocabulary:knows(found.word) then needed = 0 elseif seldom then needed = idiv(wanted, 2) end
-	return found.score - own < needed + self:late(vocabulary, asked.is_late, asked.strength)
+	return found.score - own < needed + late(self, vocabulary, asked.is_late, asked.strength)
 end
 
 --- The word typed without its accents, as it is shown, or nil. What the user took back is left as typed, and so is a
@@ -113,14 +112,6 @@ function M:with_accents(places, typed, margins, strength, only_seldom, is_late)
 	return found.shown
 end
 
---- Whether a spelling is a word without its accents, and no word by itself in a language the user writes.
-function M:lacks_accents(lower)
-	local places = {}
-	local alone = Context.new("", "", BREAK, "")
-	for _, vocabulary in ipairs(self.languages) do places[#places + 1] = Place.at(self, vocabulary, alone, {}) end
-	return self:with_accents(places, lower, nil, nil, false, false) ~= nil
-end
-
 --- What a word no text shows scores: much less when no dictionary has it either.
 function M:stranger_score(word)
 	return self:knows(word) and self.min_score or 0
@@ -143,7 +134,7 @@ function M:alike(vocabulary, group, context, typed)
 	return homophones:after(context, group, vocabulary, typed).list
 end
 
-function M:compare_all(place, typed, words, are_forms, contest)
+local function compare_all(self, place, typed, words, are_forms, contest)
 	local plain = self.letters:fold(typed)
 	local vocabulary = place.vocabulary
 	for _, other in ipairs(words) do
@@ -212,8 +203,8 @@ local function alike_answer(self, places, context, typed, group, own, own_form, 
 		local found = Contest.contest()
 		local vocabulary = place.vocabulary
 		if group == ELIDED then self:compare_elided(place, context, typed, found) end
-		self:compare_all(place, typed, self:alike(vocabulary, group, context, typed), are_forms, found)
-		local needed = self:margin(vocabulary, group, asked.strength) + self:late(vocabulary, asked.is_late, asked.strength)
+		compare_all(self, place, typed, self:alike(vocabulary, group, context, typed), are_forms, found)
+		local needed = self:margin(vocabulary, group, asked.strength) + late(self, vocabulary, asked.is_late, asked.strength)
 		if found.kind ~= nil and found.score - against >= needed then
 			local score = found.score
 			if are_forms then score = place:score(vocabulary:place_of(found.word)) end
