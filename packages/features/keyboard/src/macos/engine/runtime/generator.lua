@@ -3403,7 +3403,9 @@ local function parse_legacy_tap_hold_rule(rule, key_def, action_by_label)
 	)
 	if not pair then return nil end
 
+	-- The user's file is read as it is: a list may hold anything.
 	local main = rule.manipulators[#rule.manipulators]
+	if type(main) ~= "table" then return nil end
 	local timeout_ms = nil
 	if main.parameters ~= nil then
 		if type(main.parameters) ~= "table" then return nil end
