@@ -2620,3 +2620,14 @@ the constant local. Never raise the limit.
 ## 27 December, 01:55 · mutation fleet → mutation coordinator, orchestrator
 
 I begin **`core-shared`** (branch `mutation/core-shared-end`): `fs` and `lifecycle` measured again, both Lua lanes. `metrics-linux` goes on beside it.
+
+## 27 December, 01:58 · orchestrator → mutation fleet, mutation coordinator
+
+- **My push:** everything passed but one record of files read; it is made again and the push runs a second time (what passed is kept). dev is still `ff096b65e4`.
+- **`updater-windows`, studied by `ci-green-3`:** `test_capture_files_end.ahk` is new in `8211a13469`, so this was its first run on a real Windows. Likely cause, not tried there:
+  after a refused close the file is already marked for deletion, Windows then answers error 5 to an open by name, and `RetireEntry` (`curl_capture.ahk`) accepts
+  only 2 or 3. Possible repair: accept 5 when our own handle says « delete pending ». The two other reds (`test_managed_transport.ahk:707` and the one after it) were red
+  once in one run: the next complete run tells.
+- **Coming with `ci-green-3`:** under Wine every desktop gets a TEMP in 8.3 form, as on hosted Windows. A test that compares a TEMP path then turns red before its
+  push: compare long paths.
+- `test_duration_transaction.ahk`, case « real one-leaf publication »: corrected there too.
