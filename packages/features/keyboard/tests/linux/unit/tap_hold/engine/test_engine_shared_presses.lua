@@ -29,6 +29,7 @@ local function instant_cases()
 			a2 caps ^ 1040 =
 			a! caps ^ 1050 =
 			a caps v 1060 =
+			a caps ? 1065 =
 			a caps r 1070 = paste<tap_hold__caps_lock>
 			a caps ^ 1080 =
 			a caps v 1090 = paste<tap_hold__caps_lock>
@@ -68,7 +69,9 @@ local function instant_cases()
 		]])
 		helpers.assert_eq({ e.instant_down[58], e.layer_keys[58] }, {})
 	end)
+end
 
+local function swallowed_cases()
 	helpers.it("swallows the layer key pressed on a second keyboard for as long as it is down", function()
 		local e = engine({ left_alt = LAYER, caps_lock = CTRL })
 		plays(e, [[
@@ -81,6 +84,7 @@ local function instant_cases()
 		helpers.assert_eq(e.layer_depth, 0, "the second press opened no layer")
 		plays(e, [[
 			b lalt r 1030 =
+			b lalt v 1035 =
 			b A v 1040 = pass
 			b lalt ^ 1050 =
 			c lalt r 1060 =
@@ -130,12 +134,16 @@ local function layer_cases()
 			a caps ^ 2100 = 14v 14^
 		]])
 	end)
+end
 
+local function layer_release_cases()
 	helpers.it("repeats and lifts a layer key for its own keyboard once another types the key itself", function()
 		plays(engine({ left_alt = LAYER }), [[
 			a lalt v 1000 =
 			a A v 1010 = 105v
+			b A r 1015 =
 			a lalt ^ 1020 =
+			a A v 1025 =
 			b A v 1030 = pass
 			c A r 1040 =
 			c A ^ 1050 =
@@ -199,10 +207,46 @@ local function own_key_cases()
 			a tab v 1000 = 56v
 			a caps v 1010 =
 			b tab v 1020 = pass
-			b tab r 1025 = pass
 			a caps ^ 1110 =
-			b tab ^ 1120 = pass
+			b tab r 1115 = pass
+			a tab r 1120 =
 			a tab ^ 1130 = 56^
+			b tab r 1140 = pass
+			b tab ^ 1150 = pass
+		]])
+	end)
+end
+
+local function kept_key_cases()
+	helpers.it("offers no key to a pair while a second keyboard types it as itself", function()
+		local e = engine({ caps_lock = LAYER, tab = ALT_TAB })
+		plays(e, [[
+			a tab v 1000 = 56v
+			a caps v 1010 =
+			b tab v 1020 = pass
+			a caps ^ 1110 =
+			a tab ^ 1130 = 56^
+		]])
+		helpers.assert_eq(e:combination_first_available(15), false)
+		plays(e, "b tab ^ 1150 = pass")
+		helpers.assert_eq(e:combination_first_available(15), true)
+	end)
+
+	helpers.it("sends no second press of a key a pair already holds down", function()
+		local e = engine({ caps_lock = LAYER, tab = ALT_TAB })
+		plays(e, "a tab v 1000 = 56v")
+		e:combination_hold({ mods = { 15 } })
+		plays(e, "a caps v 1010 =\nb tab v 1020 =")
+	end)
+
+	helpers.it("takes no edge the kernel does not name for a repeat", function()
+		plays(engine({ left_alt = LAYER, tab = ALT_TAB, caps_lock = CTRL }), [[
+			a lalt v 1000 =
+			a tab v 1010 = pass
+			a lalt ^ 1020 =
+			a caps v 1030 = 29v
+			a tab ? 1040 = pass
+			a caps ^ 1130 = 29^ copy<tap_hold__caps_lock>
 		]])
 	end)
 
@@ -249,6 +293,17 @@ local function hold_cases()
 		helpers.assert_eq(next(e.key_refs), nil)
 	end)
 
+	helpers.it("shares a hold the layer also binds, while the layer is off", function()
+		plays(engine({ caps_lock = CTRL }, { nav_layer = { [58] = { mods = {}, keys = { 14 } } } }), [[
+			a caps v 1000 = 29v
+			b caps v 1010 =
+			a caps ^ 1100 =
+			b caps ^ 1110 = 29^
+		]])
+	end)
+end
+
+local function changed_hold_cases()
 	helpers.it("gives a layer key lent to a pair to both keyboards, and none opens the layer", function()
 		local e = engine({ left_alt = LAYER })
 		plays(e, [[
@@ -369,3 +424,7 @@ helpers.describe("one key on several keyboards: layer (engine-shared-presses)", 
 helpers.describe("one key on several keyboards: the key itself (engine-shared-presses)", own_key_cases)
 helpers.describe("one key on several keyboards: holds (engine-shared-presses)", hold_cases)
 helpers.describe("one key on several keyboards: receipts (engine-shared-presses)", receipt_cases)
+helpers.describe("one key on several keyboards: the layer key (engine-shared-presses)", swallowed_cases)
+helpers.describe("one key on several keyboards: once the layer is off (engine-shared-presses)", layer_release_cases)
+helpers.describe("one key on several keyboards: a key already down (engine-shared-presses)", kept_key_cases)
+helpers.describe("one key on several keyboards: a hold changed meanwhile (engine-shared-presses)", changed_hold_cases)

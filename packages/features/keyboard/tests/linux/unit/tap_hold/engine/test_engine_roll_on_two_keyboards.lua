@@ -55,6 +55,7 @@ local function decision_cases()
 				b caps v 1010 = 29v 42v
 				FIRST caps ^ 1100 =
 				LAST caps ^ 1110 = 42^ 29^
+				a A v 1120 = pass
 			]]):gsub("FIRST", order[1]):gsub("LAST", order[2]))
 			helpers.assert_eq({ next(e.key_refs), next(e.held), e.undecided }, {})
 		end
@@ -127,6 +128,14 @@ local function refusal_cases()
 		helpers.assert_eq({ next(e.held), next(e.key_refs) }, {})
 	end)
 
+	helpers.it("refuses a second press whose own window cannot be captured", function()
+		local e = engine({ hold_modifier = "ctrl" })
+		local captures = 0
+		e:set_roll_origin_capture(function() captures = captures + 1; return captures == 1 and {} or nil end,
+			function() return true end)
+		plays(e, "a caps v 1000 =\nb caps v 1010 = refused\na caps ^ 1100 = 58v 58^")
+	end)
+
 	--- What may change underneath while the capture port is asked.
 	local CHANGES = {
 		["the engine was stopped"] = function(e) e:release_all() end,
@@ -167,6 +176,9 @@ local function refusal_cases()
 			- caps v 1040 =
 			- caps ^ 1050 = 58v 58^
 		]])
+		lost = true
+		e:combination_hold({ mods = { CAPS } })
+		plays(e, "- caps v 1060 =")
 	end)
 end
 
@@ -179,6 +191,12 @@ local function time_cases()
 			tick 1201 = 29v@58 paste<tap_hold__win>@58
 			tick 1300 =
 		]])
+	end)
+
+	helpers.it("counts a delayed hold once, however often the clock runs", function()
+		local e = Script.engine({ right_ctrl = { tap_action = "one_shot_shift", time_activation_seconds = 0.2 } })
+		plays(e, "- rctrl v 1000 =\ntick 1201 = 42v@97\ntick 1301 =\ntick 1401 =")
+		helpers.assert_eq(e.key_refs, { [42] = 1 })
 	end)
 
 	helpers.it("presses a delayed hold for each keyboard past its own threshold, and lifts it with the last", function()

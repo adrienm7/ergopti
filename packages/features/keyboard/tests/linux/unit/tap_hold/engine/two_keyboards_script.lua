@@ -13,9 +13,9 @@ local Engine = require("tap_hold.engine.engine")
 
 local M = {}
 
-local KEYS = { caps = 58, lalt = 56, tab = 15, lctrl = 29, rctrl = 97, lshift = 42, win = 125, space = 57, dot = 52,
+local KEYS = { caps = 58, lalt = 56, tab = 15, lctrl = 29, rctrl = 97, lshift = 42, win = 125, space = 57, dot = 52, enter = 28,
 	A = 30, B = 48, K = 37, J = 36 }
-local EDGES = { ["^"] = 0, v = 1, r = 2 }
+local EDGES = { ["^"] = 0, v = 1, r = 2, ["?"] = 3 }
 local MARKS = { [0] = "^", [1] = "v", [2] = "r" }
 local OWNERS = setmetatable({}, { __index = function(owners, name) owners[name] = {}; return owners[name] end })
 

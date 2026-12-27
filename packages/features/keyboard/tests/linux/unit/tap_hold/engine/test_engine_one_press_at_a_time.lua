@@ -57,6 +57,16 @@ local function struck_cases()
 		end
 	end)
 
+	helpers.it("is a hold when a letter or another held key struck under it is let go last", function()
+		for struck, said in pairs({ B = "pass", lalt = "56v" }) do
+			plays(engine({ caps_lock = CTRL, left_alt = ALT_TAB }), ([[
+				- caps v 1000 = 29v
+				- KEY v 1010 = SAID
+				- caps ^ 1100 = 29^
+			]]):gsub("KEY", struck):gsub("SAID", said))
+		end
+	end)
+
 	helpers.it("arms no Shift for a right Ctrl that Shift+Tab or a skipped left Alt was struck under", function()
 		plays(engine({ right_ctrl = { tap_action = "one_shot_shift", hold_modifier = "ctrl", time_activation_seconds = 0.2 },
 			left_alt = { tap_action = "tab", hold_layer = "nav", time_activation_seconds = 0.2 } }), [[
@@ -69,13 +79,15 @@ local function struck_cases()
 		plays(engine({ right_ctrl = SHIFT_ON_HOLD, left_alt = SHIFT_ON_HOLD }), [[
 			- rctrl v 1000 =
 			- lalt v 1010 =
-			- lalt r 1020 =
 			- rctrl ^ 1100 =
 			- A v 1110 = pass
+			- lalt r 1115 =
 			- lalt ^ 1120 =
 		]])
 	end)
+end
 
+local function layer_and_time_cases()
 	helpers.it("counts the left Alt's armed Shift from its press, not from its release", function()
 		plays(engine({ left_alt = SHIFT_ON_HOLD }), [[
 			- lalt v 1000 = 42v
@@ -148,6 +160,18 @@ local function again_cases()
 			- tab ^ 1040 = pass
 			- lctrl ^ 1050 = pass
 			- tab v 1060 = 56v
+		]])
+	end)
+
+	helpers.it("sends no second press of a key the layer already holds down", function()
+		plays(engine({ caps_lock = LAYER, enter = ALT_TAB }, { nav_layer = { [30] = { mods = {}, keys = { 28 } } } }), [[
+			- caps v 1000 =
+			- A v 1010 = 28v
+			- caps ^ 1020 =
+			- lctrl v 1030 = pass
+			- enter v 1040 =
+			- enter ^ 1050 =
+			- A ^ 1060 = 28^
 		]])
 	end)
 
@@ -253,3 +277,4 @@ helpers.describe("a key struck under another (engine-one-press)", struck_cases)
 helpers.describe("a key pressed again (engine-one-press)", again_cases)
 helpers.describe("a key wrapped by an armed modifier (engine-one-press)", wrapped_cases)
 helpers.describe("a wrapped key pressed again, or set apart (engine-one-press)", own_press_cases)
+helpers.describe("a key held for its layer or its Shift (engine-one-press)", layer_and_time_cases)
