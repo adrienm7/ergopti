@@ -35,7 +35,9 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, fallen, measured, raised, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
+const { byClass, ending, fallen, measured, raised, readQueue } = require(
+	path.join(TOOLS, 'run-tests.cjs')
+);
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
@@ -385,6 +387,9 @@ function checkQueue() {
 			'Red: 2 of 3 failed',
 			'Never did not finish'
 		]);
+		assert.equal(ending('Worker 1', 0, null), '');
+		assert.equal(ending('Worker 1', 1, null), 'Worker 1 failed (1)');
+		assert.match(ending('Worker 3', null, 'SIGKILL'), /^Worker 3 was killed .* no memory left/);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
