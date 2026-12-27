@@ -2482,6 +2482,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/page_hosting/test_reading_choice_edges.ahk
 #Include unit/core/ui/webview/page_hosting/test_runtime_availability_reasons.ahk
 #Include unit/core/ui/windows/editor_settings/test_setting_commits.ahk
+#Include unit/core/ui/windows/editor_settings/test_capture_protection.ahk
 #Include unit/core/ui/windows/terminal_output/test_attempt_and_packet_refusals.ahk
 #Include unit/core/ui/windows/terminal_output/test_route_and_record_refusals.ahk
 #Include unit/core/ui/windows/test_caret_geometry_boundaries.ahk
