@@ -95,8 +95,7 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
-// What a Git read of a workflow goes through, so that an outage is tried again.
-const RETRY = `bash ${require('#paths').rel('tools.ci')}/runner/retry-network.sh `;
+const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY =
 	"    name: 'Native paired lease silence · ${{ matrix.architecture }}'\n    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: ${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node tools/test/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash tools/diagnostics/run_lease_silence_native.sh '${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-${{ github.sha }}-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            ${{ runner.temp }}/lease-silence-native/source.json\n            ${{ runner.temp }}/lease-silence-native/verdict.json\n            ${{ runner.temp }}/lease-silence-native/xctest.log\n            ${{ runner.temp }}/lease-silence-native/swift-status.txt\n            ${{ runner.temp }}/lease-silence-native/script-status.txt\n            ${{ runner.temp }}/lease-silence-native/capture-status.txt";
@@ -1519,8 +1518,7 @@ for (const [key, value] of planOutputs) {
 				...['lane', 'unit_scope', 'tail'].flatMap((name) =>
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
-				'android',
-				'ios',
+				...['android', 'ios'],
 				'common_site',
 				'common_scope',
 				'complete'
@@ -1584,10 +1582,7 @@ function commonPlanProblems(files) {
 							PUSH_BEFORE: '${{ github.event.before }}',
 							PR_BASE: '${{ github.event.pull_request.base.sha }}'
 						},
-						run:
-							'set -euo pipefail\n# The checkout is shallow; a blobless fetch gives the commit graph cheaply.\n' +
-							RETRY +
-							'git fetch --no-tags --filter=blob:none --unshallow origin\nif [ "$EVENT_NAME" = pull_request ]; then\n  base="$PR_BASE"\nelif [ "$EVENT_NAME" = push ] && [ -n "$PUSH_BEFORE" ] && ! printf \'%s\' "$PUSH_BEFORE" | grep -qE \'^0+$\'; then\n  base="$PUSH_BEFORE"\nelse\n  base="$(git merge-base origin/dev HEAD)"\nfi\n# A worker branch may still await the coordinator\'s author rewrite, so\n# only a push to dev or main fails here; other runs keep their proof.\nif [ "$EVENT_NAME" = push ] && { [ "$GITHUB_REF" = refs/heads/dev ] || [ "$GITHUB_REF" = refs/heads/main ]; }; then\n  node tools/lint/check-commit-identity.cjs --range "$base..HEAD"\nelif ! node tools/lint/check-commit-identity.cjs --range "$base..HEAD"; then\n  echo "::warning::Commits authored as an AI assistant must be rewritten before they reach dev."\nfi\n'
+						run: IDENTITY_STEP
 					},
 					{
 						name: 'Plan every canonical feature and additional suite',
@@ -5964,9 +5959,7 @@ if (planMeta !== null) {
 		!planMeta.includes('if [ -n "$taken" ]; then')
 	) {
 		errors.push(
-			'plan must capture `' +
-				RETRY +
-				'git ls-remote --tags origin "refs/tags/$tag"` into taken and test it'
+			'plan must capture `git ls-remote --tags origin "refs/tags/$tag"` into taken and test it'
 		);
 	}
 	if (/ls-remote[^\n]*\|/.test(codeOf(planMeta))) {
