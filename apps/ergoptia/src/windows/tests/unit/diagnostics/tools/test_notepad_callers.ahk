@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Notepad Receiving Diagnostic Behavior
 ; DESCRIPTION:
-; Runs tools/diagnostics/notepad-callers.ahk in a child process the way its
+; Runs notepad-callers.ahk in a child process the way its
 ; supervisor does, in front of a fake editor, driver and native worker, and
 ; states what it accepts, what it prints and above all what it refuses: a proof
 ; tool must never report a success it has not observed.

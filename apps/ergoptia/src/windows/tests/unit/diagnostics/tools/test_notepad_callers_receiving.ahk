@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Notepad Receiving Diagnostic Entry Point
 ; DESCRIPTION:
-; The whole six-case run of tools/diagnostics/notepad-callers.ahk in front of a
+; The whole six-case run of notepad-callers.ahk in front of a
 ; fake editor and driver: its receipt, and every way it refuses to give one.
 ; The helpers stand in test_notepad_callers.ahk.
 ; ==============================================================================

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Notepad Diagnostic Harness
 ; DESCRIPTION:
-; Included, by a generated wrapper, just before tools/diagnostics/
+; Included, by a generated wrapper, just before the diagnostic itself,
 ; notepad-callers.ahk, the way notepad-callers.ps1 includes the driver before it.
 ; Its first argument names what to exercise; it prints one line per case.
 ; The « main » mode returns so that the diagnostic's own entry point runs.

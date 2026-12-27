@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Executed-Line Sampler Behavior
 ; DESCRIPTION:
-; Runs tools/diagnostics/ahk-line-sampler.ahk as its user does, in front of a fake
+; Runs ahk-line-sampler.ahk as its user does, in front of a fake
 ; target script that shows prepared « executed lines » views, and states what the
 ; report holds, what each refusal says and what the target was asked.
 ; ==============================================================================
