@@ -6,20 +6,17 @@
  * DESCRIPTION:
  * split-folder.cjs and rename-product.cjs when Git itself stops answering: it
  * cannot be started any more, or floods its answer. Each names the reason and
- * leaves the files where they are. A shell script stands in for Git.
+ * leaves the files where they are.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
 
+import { shell, standIn } from './lib/git-stand-in.js';
 import { json, repository } from './lib/repo.js';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const shell = { skip: process.platform === 'win32' && 'a shell script stands in for Git' };
 const PRODUCTS = {
 	schema: 1,
 	reverse_dns: { current: 'fr.old', target: 'fr.next', former: [] },
@@ -35,22 +32,6 @@ const BASELINES = Object.fromEntries(
 );
 const RENAME = ['--product', 'app', '--set', 'display=Newapp', '--apply'];
 const RENAMED = { 'manifest/products.json': json(PRODUCTS), 'Oldapp.md': 'Oldapp\n', ...BASELINES };
-
-/**
- * Puts a `git` of the test alone on the PATH.
- * @param {object} repo A repository of this module.
- * @param {string} body What it does before handing over to the real Git.
- * @returns {{PATH: string}} The environment that makes the command use it.
- */
-function standIn(repo, body) {
-	const real = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
-	const bin = path.join(repo.base, 'bin');
-	fs.mkdirSync(bin);
-	fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\n${body}\nexec '${real}' "$@"\n`, {
-		mode: 0o755
-	});
-	return { PATH: bin };
-}
 
 /** Removes itself once it has answered this subcommand: the next call finds no Git. */
 const goneAfter = (subcommand) => `[ "$1" = ${subcommand} ] && /bin/rm "$0"`;
