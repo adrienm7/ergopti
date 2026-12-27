@@ -2,15 +2,40 @@ package keyboard;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
+import android.util.LruCache;
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The name and the icon of an application. Android only shows some of them, and none is asked for beyond those. */
+/**
+ * The drawings of the page of copies, read once while it is open: the icons of the applications, and the small pictures.
+ * Android only shows some applications, and none is asked for beyond those.
+ */
 final class ClipApps {
 
 	private final PackageManager packages;
 	private final Map<String, Drawable> icons = new HashMap<String, Drawable>();
+
+	/** The small pictures already read, up to this many bytes: going back up a list reads nothing again. */
+	private static final int PICTURES = 12 << 20;
+	private final LruCache<String, Bitmap> pictures = new LruCache<String, Bitmap>(PICTURES) {
+		@Override
+		protected int sizeOf(String path, Bitmap b) {
+			return b.getAllocationByteCount();
+		}
+	};
+
+	/** The picture of this file, or null when it cannot be read. */
+	Bitmap picture(File f) {
+		Bitmap b = pictures.get(f.getPath());
+		if (b != null) return b;
+		b = BitmapFactory.decodeFile(f.getPath());
+		if (b != null) pictures.put(f.getPath(), b);
+		return b;
+	}
 
 	ClipApps(Context c) {
 		packages = c.getPackageManager();

@@ -23,6 +23,19 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		void share(Clips.Clip k);
 	}
 
+	/** Where a text the user wrote here goes. */
+	private interface Answer {
+		/** @param text What was written; null when it was given up. */
+		void said(String text);
+	}
+
+	/** The setting of what stands between the copies pasted together, and its values. */
+	static final String JOIN = "clipJoin";
+	private static final String[] JOINS = Shared.Clipboard.JOINS_ID,
+		JOIN_NAMES = Shared.Clipboard.JOINS_NAME,
+		JOIN_TEXTS = Shared.Clipboard.JOINS_TEXT;
+	private static final int LONGEST_NAME = Shared.Clipboard.LONGEST_NAME;
+
 	/** The setting of the style, and its values in the order of ClipCell. */
 	static final String STYLE = "clipStyle";
 	static final String[] STYLES = Shared.Clipboard.STYLES_ID,
@@ -48,7 +61,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private final int width;
 	private ClipRows rows;
 	private View undo;
-	private Clips.Clip changing;
+	/** What becomes of the text being written over the keys; null while none is. */
+	private Answer answer;
 	/** The texts chosen together, in the order of the touches; and the line that pastes them. */
 	private final List<Clips.Clip> several = new ArrayList<Clips.Clip>();
 	private View choice;
@@ -65,7 +79,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				public void run() {
 					field.show();
 					filter.typed(search.toString());
-					fill();
+					found();
 				}
 			}
 		);
@@ -139,6 +153,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		editor.setOnClickListener(null);
 		edit(host);
 		styled();
+		clips.prepare();
 	}
 
 	/** The part that changes a text: two buttons, then the text, above the keys. */
@@ -183,9 +198,14 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	}
 
 	private void fill() {
+		found();
+		chips.show(clips.all, clips.groups());
+	}
+
+	/** Shows the copies asked. The filters above them do not depend on the words typed. */
+	private void found() {
 		List<Clips.Clip> l = filter.of(clips.all);
 		rows.show(l);
-		chips.show(clips.all);
 		empty.setVisibility(l.isEmpty() ? VISIBLE : GONE);
 		empty.setText(
 			!l.isEmpty()
@@ -205,12 +225,13 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	@Override
 	int height() {
 		int above = gap + line(TOUCH);
-		return changing == null ? above + line(ClipChips.HIGH) + line(FOUND) : above + line(EDITED);
+		return answer == null ? above + line(ClipChips.HIGH) + line(FOUND) : above + line(EDITED);
 	}
 
 	@Override
 	void entered() {
-		if (changing != null) edited.commitText("\n", 1);
+		if (answer != null && lines) edited.commitText("\n", 1);
+		else if (answer != null) edited(edited.toString());
 		else {
 			List<Clips.Clip> l = filter.of(clips.all);
 			if (!l.isEmpty()) take(l.get(0));
@@ -279,6 +300,26 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			);
 		}
 		m.add(
+			Icons.EDIT,
+			"Écrire un texte à garder",
+			false,
+			new Runnable() {
+				public void run() {
+					write();
+				}
+			}
+		);
+		if (pinned().size() > 1) m.add(
+			Icons.SORT,
+			"Ordonner les épinglés",
+			false,
+			new Runnable() {
+				public void run() {
+					order();
+				}
+			}
+		);
+		m.add(
 			Icons.TRASH,
 			"Tout effacer sauf les épinglés",
 			false,
@@ -289,6 +330,30 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		m.over(this, body);
+	}
+
+	private List<Clips.Clip> pinned() {
+		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
+		for (Clips.Clip k : new ClipFilter().of(clips.all)) if (k.pinned) l.add(k);
+		return l;
+	}
+
+	/** The pinned ones as lines to drag, in place of the cards until the user is done. */
+	private void order() {
+		final View[] o = new View[1];
+		TextView done = button(
+			"Terminé",
+			"Garder cet ordre",
+			new OnClickListener() {
+				public void onClick(View v) {
+					body.removeView(o[0]);
+					clips.save();
+					fill();
+				}
+			}
+		);
+		o[0] = new ClipOrder(getContext(), colors, pinned(), gap, done);
+		cover(body, o[0]);
 	}
 
 	@Override
@@ -303,13 +368,55 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			return;
 		}
 		clips.used();
-		if (k.picture.isEmpty()) host.paste(k.text);
+		if (k.picture.isEmpty()) host.paste(given(k));
 		else host.picture(k);
 	}
 
+	/** The text a touch pastes: its links lose their trackers when the user chose so. */
+	private String given(Clips.Clip k) {
+		return ClipLinks.given(Store.prefs(getContext()), k.text);
+	}
+
+	/** Pastes this text in place of the whole copy. */
+	private Runnable pastes(final String text) {
+		return new Runnable() {
+			public void run() {
+				clips.used();
+				host.paste(text);
+			}
+		};
+	}
+
+	/** What the copy holds, and its other form when it has trackers: each line shows what it pastes. */
+	private void parts(ClipMenu m, final Clips.Clip k, final View near) {
+		if (!k.picture.isEmpty()) return;
+		String clean = ClipLinks.clean(k.text);
+		boolean cleans = !given(k).equals(k.text);
+		if (!clean.equals(k.text)) m.line(
+			cleans ? "Coller comme copié" : "Coller sans les traceurs",
+			Clips.brief(cleans ? k.text : clean),
+			false,
+			pastes(cleans ? k.text : clean)
+		);
+		final List<ClipParts.Part> l = ClipParts.of(given(k));
+		if (!l.isEmpty()) m.add(
+			Icons.CUT,
+			"Coller une partie",
+			false,
+			new Runnable() {
+				public void run() {
+					ClipMenu p = new ClipMenu(getContext(), colors, near);
+					for (ClipParts.Part x : l) p.add(x.kind.icon, x.text, false, pastes(x.text));
+					p.over(ClipPage.this, body);
+				}
+			}
+		);
+	}
+
 	@Override
-	public void actions(final Clips.Clip k, View near) {
+	public void actions(final Clips.Clip k, final View near) {
 		ClipMenu m = new ClipMenu(getContext(), colors, near);
+		parts(m, k, near);
 		m.add(
 			Icons.PIN,
 			k.pinned ? "Ne plus épingler" : "Épingler",
@@ -330,16 +437,6 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			}
 		);
-		m.add(
-			Icons.SHARE,
-			"Partager",
-			false,
-			new Runnable() {
-				public void run() {
-					host.share(k);
-				}
-			}
-		);
 		if (k.picture.isEmpty()) m.add(
 			Icons.EDIT,
 			"Modifier",
@@ -357,6 +454,36 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			new Runnable() {
 				public void run() {
 					delete(k);
+				}
+			}
+		);
+		m.add(
+			Icons.SHARE,
+			"Partager",
+			false,
+			new Runnable() {
+				public void run() {
+					host.share(k);
+				}
+			}
+		);
+		m.add(
+			Icons.TYPE,
+			k.name.isEmpty() ? "Nommer" : "Changer le nom",
+			false,
+			new Runnable() {
+				public void run() {
+					name(k);
+				}
+			}
+		);
+		m.add(
+			Icons.FLAG,
+			"Groupe",
+			false,
+			new Runnable() {
+				public void run() {
+					group(new ArrayList<Clips.Clip>(Collections.singletonList(k)), near);
 				}
 			}
 		);
@@ -421,10 +548,20 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			)
 		);
 		l.addView(new View(getContext()), new LayoutParams(0, 1, 1));
+		final Picture more = picture(Icons.DIALS, "Autres actions sur les copies choisies", null);
+		Ui.tap(
+			more,
+			new OnClickListener() {
+				public void onClick(View v) {
+					together(more);
+				}
+			}
+		);
+		l.addView(more);
 		String name = n > 1 ? "Coller les " + n : "Coller";
 		TextView paste = button(
 			name,
-			n > 1 ? "Coller les " + n + " textes choisis, un par ligne" : "Coller le texte choisi",
+			n > 1 ? "Coller les " + n + " textes choisis. " + JOIN_NAMES[join()] : "Coller le texte choisi",
 			new OnClickListener() {
 				public void onClick(View v) {
 					pasted();
@@ -438,9 +575,56 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		choice = l;
 	}
 
+	private int join() {
+		return Math.max(0, java.util.Arrays.asList(JOINS).indexOf(Store.prefs(getContext()).getString(JOIN, JOINS[0])));
+	}
+
+	/** What else can be done with the copies chosen: what stands between them, their group, and their end. */
+	private void together(View near) {
+		ClipMenu m = new ClipMenu(getContext(), colors, near).title("Coller ensemble");
+		for (int i = 0; i < JOINS.length; i++) {
+			final String id = JOINS[i];
+			m.line(
+				JOIN_NAMES[i],
+				"",
+				i == join(),
+				new Runnable() {
+					public void run() {
+						Store.prefs(getContext()).edit().putString(JOIN, id).apply();
+						chosen();
+					}
+				}
+			);
+		}
+		final List<Clips.Clip> l = new ArrayList<Clips.Clip>(several);
+		m.title("Ranger");
+		m.add(
+			Icons.FLAG,
+			"Groupe",
+			false,
+			new Runnable() {
+				public void run() {
+					group(l, choice);
+				}
+			}
+		);
+		m.add(
+			Icons.TRASH,
+			"Supprimer",
+			false,
+			new Runnable() {
+				public void run() {
+					clips.remove(l);
+					removed(l);
+				}
+			}
+		);
+		m.over(this, body);
+	}
+
 	private void pasted() {
 		StringBuilder b = new StringBuilder();
-		for (Clips.Clip k : several) b.append(b.length() == 0 ? "" : "\n").append(k.text);
+		for (Clips.Clip k : several) b.append(k == several.get(0) ? "" : JOIN_TEXTS[join()]).append(given(k));
 		clips.used();
 		several.clear();
 		host.paste(b.toString());
@@ -460,36 +644,154 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		);
 	}
 
-	private void change(Clips.Clip k) {
-		changing = k;
+	/** Changes the text of a copy. */
+	private void change(final Clips.Clip k) {
+		ask(
+			"Texte à modifier",
+			k.text,
+			true,
+			new Answer() {
+				public void said(String text) {
+					final String was = k.text;
+					if (text.trim().isEmpty() || text.equals(was)) return;
+					k.write(text);
+					clips.save();
+					offer(
+						"Copie modifiée",
+						new Runnable() {
+							public void run() {
+								k.write(was);
+								clips.save();
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
+	/** Writes a text to keep, without copying it anywhere. */
+	private void write() {
+		ask(
+			"Texte à garder",
+			"",
+			true,
+			new Answer() {
+				public void said(String text) {
+					if (!text.trim().isEmpty()) name(clips.keep(text));
+				}
+			}
+		);
+	}
+
+	/** Gives a copy the name that finds it from the suggestions. */
+	private void name(final Clips.Clip k) {
+		ask(
+			"Nom, qui propose ce texte pendant la frappe",
+			k.name,
+			false,
+			new Answer() {
+				public void said(String text) {
+					sorted(k, cut(text), k.group);
+				}
+			}
+		);
+	}
+
+	private void newGroup(final List<Clips.Clip> l) {
+		ask(
+			"Nom du groupe",
+			"",
+			false,
+			new Answer() {
+				public void said(String text) {
+					grouped(l, cut(text));
+				}
+			}
+		);
+	}
+
+	private static String cut(String name) {
+		String s = name.trim();
+		return s.length() > LONGEST_NAME ? s.substring(0, LONGEST_NAME).trim() : s;
+	}
+
+	private void sorted(Clips.Clip k, String name, String group) {
+		k.sort(name, group);
+		clips.save();
+		fill();
+	}
+
+	private void grouped(List<Clips.Clip> l, String group) {
+		for (Clips.Clip k : l) k.sort(k.name, group);
+		if (!clips.groups().contains(filter.group)) filter.group = null;
+		several.clear();
+		chosen();
+		clips.save();
+		fill();
+	}
+
+	/** The groups there are, one to make, and none. */
+	private void group(final List<Clips.Clip> l, View near) {
+		ClipMenu m = new ClipMenu(getContext(), colors, near).title("Groupe");
+		String now = l.size() == 1 ? l.get(0).group : "";
+		for (final String g : clips.groups())
+			m.add(
+				Icons.FLAG,
+				g,
+				g.equals(now),
+				new Runnable() {
+					public void run() {
+						grouped(l, g);
+					}
+				}
+			);
+		m.add(
+			Icons.EDIT,
+			"Nouveau groupe",
+			false,
+			new Runnable() {
+				public void run() {
+					newGroup(l);
+				}
+			}
+		);
+		if (!now.isEmpty() || l.size() > 1) m.add(
+			Icons.CROSS,
+			"Aucun groupe",
+			false,
+			new Runnable() {
+				public void run() {
+					grouped(l, "");
+				}
+			}
+		);
+		m.over(this, body);
+	}
+
+	/** Whether Enter starts a line in what is written, or ends it. */
+	private boolean lines;
+
+	/** Lets the keys write a text here, above them. */
+	private void ask(String what, String text, boolean lines, Answer then) {
+		answer = then;
+		this.lines = lines;
 		show(false);
-		edited.set(k.text);
+		editor.hint(what);
+		edited.set(text);
 		editor.live(true);
 		host.typing(edited);
 	}
 
 	/** Leaves the edit, with the new text or without any change. */
 	private void edited(String text) {
-		final Clips.Clip k = changing;
-		final String was = k.text;
-		changing = null;
+		Answer to = answer;
+		answer = null;
 		editor.live(false);
 		show(true);
 		boolean searching = clear.getVisibility() == VISIBLE;
 		host.typing(searching ? search : null);
-		if (text != null && !text.trim().isEmpty() && !text.equals(was)) {
-			k.write(text);
-			clips.save();
-			offer(
-				"Copie modifiée",
-				new Runnable() {
-					public void run() {
-						k.write(was);
-						clips.save();
-					}
-				}
-			);
-		}
+		if (text != null) to.said(text);
 		fill();
 	}
 
