@@ -2,7 +2,7 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
-## State on 27 December, 04:53 UTC
+## State on 27 December, 05:41 UTC
 
 Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
 
@@ -30,43 +30,45 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | ------------------------------------------ | ------: | -------- | -------: |
 | `common/menu_counts.lua`                   |      29 | 100.00 % |        0 |
 | `common/physical_availability.lua`         |      62 | 100.00 % |        0 |
-| `linux/sequences_start.lua`                |      28 | 96.43 %  |        1 |
+| `linux/sequences_start.lua`                |      28 | 100.00 % |        0 |
 | `common/physical_conflicts.lua`            |     114 | 97.37 %  |        3 |
 | `common/sequences/release_chord.lua`       |      53 | 96.23 %  |        2 |
-| `linux/timed_pause_owner.lua`              |      50 | 68.00 %  |       16 |
+| `linux/timed_pause_owner.lua`              |      50 | 100.00 % |        0 |
 | `common/keep_awake/menu.lua`               |      28 | 96.43 %  |        1 |
 | `common/assignment.lua`                    |      93 | 100.00 % |        0 |
 | `common/sequences/listing.lua`             |      72 | 100.00 % |        0 |
 | `common/timed_pause.lua`                   |      82 | 96.34 %  |        3 |
 | `linux/config_load.lua`                    |      70 | 100.00 % |        0 |
-| `common/sequences/display.lua`             |      93 | 98.92 %  |        1 |
+| `common/sequences/display.lua`             |      93 | 100.00 % |        0 |
 | `common/keep_awake/auto_click_policy.lua`  |     115 | 100.00 % |        0 |
 | `common/keep_awake/auto_click_session.lua` |     110 | 97.27 %  |        3 |
 | `common/sequences/check.lua`               |     198 | 98.48 %  |        3 |
 | `common/catalogue.lua`                     |      86 | 100.00 % |        0 |
 | `linux/star_key_source.lua`                |     159 | 99.37 %  |        1 |
-| `linux/personal_shortcuts.lua`             |      72 | 86.11 %  |       10 |
+| `linux/personal_shortcuts.lua`             |      72 | 100.00 % |        0 |
 | `common/sequences/config.lua`              |     150 | 100.00 % |        0 |
-| `common/slot_roles.lua`                    |     168 | 95.83 %  |        7 |
+| `common/slot_roles.lua`                    |     168 | 100.00 % |        0 |
 | `common/star_slot_core.lua`                |     226 | 100.00 % |        0 |
 | `common/personal_features.lua`             |     169 | 98.82 %  |        2 |
 | `common/sequences/driver.lua`              |     145 | 99.31 %  |        1 |
 | `common/sequences/grammar.lua`             |     263 | 99.24 %  |        2 |
 | `common/keep_awake/library.lua`            |     128 | 98.44 %  |        2 |
 | `common/keep_awake/text_target.lua`        |     314 | 99.04 %  |        3 |
-| `common/sequences/session.lua`             |     198 | 91.92 %  |       16 |
-| `linux/sequences.lua`                      |     209 | 96.17 %  |        8 |
+| `common/sequences/session.lua`             |     198 | 100.00 % |        0 |
+| `linux/sequences.lua`                      |     209 | 100.00 % |        0 |
 | `common/keep_awake/library_host.lua`       |     338 | 99.41 %  |        2 |
 | `linux/accented_shortcuts.lua`             |     272 | 99.26 %  |        2 |
-| `linux/keep_awake.lua`                     |     343 | 82.22 %  |       61 |
+| `linux/keep_awake.lua`                     |     343 | 100.00 % |        0 |
 | `common/physical_slots.lua`                |     479 | 99.37 %  |        3 |
 | `common/sequences/editor.lua`              |     377 | 97.07 %  |       11 |
 | `common/keep_awake/presets.lua`            |     422 | 100.00 % |        0 |
 | `common/sequences/engine.lua`              |     380 | 96.05 %  |       15 |
-| `linux/scope.lua`                          |     864 | 81.37 %  |      161 |
+| `linux/scope.lua`                          |     864 | 99.76 %  |        2 |
 | `linux/tap_keys.lua`                       |     581 | 94.84 %  |       30 |
 | `linux/script_chords.lua`                  |     543 | 76.80 %  |      126 |
 | `linux/keyboard_shortcuts.lua`             |    1305 | 95.02 %  |       65 |
+| `linux/manager.lua`                        |    1451 | 97.52 %  |       36 |
+| `common/keep_awake/auto_click_matcher.lua` |     744 | 96.64 %  |       25 |
 
 - **Since those runs:** survivors of most files have a test or a reasoned entry in
   the `equivalents` of `tools/mutation/modules/shortcuts-lua.mutation.json`
