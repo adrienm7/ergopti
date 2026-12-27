@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_layered_window_receipts.ahk
+﻿; tests/unit/core/ui/windows/steps/test_layered_window_receipts.ahk
 
 ; ==============================================================================
 ; MODULE: Layered Window Receipts

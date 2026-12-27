@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_adapter_ports.ahk
+﻿; tests/unit/core/ui/windows/steps/test_adapter_ports.ahk
 
 ; ==============================================================================
 ; MODULE: Window Adapter Ports
