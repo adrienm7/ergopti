@@ -97,6 +97,35 @@ TestDictionaryLog_Life(World) {
 Test("dictionary log: a whole life is written step by step (dictionary-autocorrect)",
 	_DLL_With.Bind(TestDictionaryLog_Life))
 
+; Each change of plan counts once: a turn armed for an older plan does nothing.
+TestDictionaryLog_Plans(World) {
+	global _DictionaryLayer, Features
+	Use(Languages, Autocorrect := true) {
+		Features := _DCL_Features(Autocorrect, false, Languages)
+		DictionaryLayer_Sync()
+	}
+	DictionaryLayer_Init(World.dir)
+	Layer := _DictionaryLayer
+	AssertEqual(0, Layer.Offer)
+	First := Layer.Generation
+	Use(["fr"])
+	AssertEqual(First + 1, Layer.Generation, "a load")
+	_DLL_Turns(World)
+	Use(["en"])
+	AssertEqual(First + 2, Layer.Generation, "another load")
+	Use(["fr"])
+	AssertEqual(First + 3, Layer.Generation, "a load no longer wanted")
+	Use(["en"])
+	Pending := Layer.Job
+	Armed := World.armed[World.armed.Length]
+	DictionaryLayer_Shutdown()
+	AssertEqual(First + 5, Layer.Generation, "the end of the layer")
+	Armed.fn.Call()
+	AssertEqual(0, Pending.Engine, "a turn armed before the end loads nothing")
+}
+Test("dictionary log: a turn of an older plan loads nothing (dictionary-autocorrect)",
+	_DLL_With.Bind(TestDictionaryLog_Plans))
+
 TestDictionaryLog_Refusals(World) {
 	global Features
 	AssertEqual("The dictionary layer is not initialized.", _DLL_Message(DictionaryLayer_Sync))

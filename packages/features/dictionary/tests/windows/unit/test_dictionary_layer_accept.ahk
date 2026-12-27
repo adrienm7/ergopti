@@ -57,6 +57,7 @@ TestDictionaryAccept_Suffix(Steps) {
 	AssertEqual(true, Steps[2].args[2])
 	_DAC_Spec(Steps[3].args[1], "|0|1|1|1|dictionary_completion|our|1|0|0|autocorrection|dictionary_completion|")
 	AssertEqual("", Steps[3].args[2], "no end character: Tab is consumed")
+	AssertEqual(0, Steps[3].args[3])
 	AssertEqual("the effect", Steps[4].args[1])
 	Counted := ""
 	for Value in Steps[5].args
@@ -137,8 +138,8 @@ Test("dictionary accept: a hotkey may ask before the driver is ready (dictionary
 	TestDictionaryAccept_FirstMoments)
 
 TestDictionaryAccept_WordAndHost() {
-	global HSE_StartIsWordBoundary
-	Saved := HSE_StartIsWordBoundary
+	global HSE_StartIsWordBoundary, HSE_WORD_TERMINATORS
+	Saved := HSE_StartIsWordBoundary, SavedEnds := HSE_WORD_TERMINATORS
 	Face := Chr(0x1F600)
 	try {
 		HSE_StartIsWordBoundary := false
@@ -146,15 +147,34 @@ TestDictionaryAccept_WordAndHost() {
 			AssertEqual(Row[2], _DictionaryLayer_TrailingWord(Row[1], &Known), "in « " . Row[1] . " »")
 			AssertEqual(Row[3], Known, "the start of « " . Row[1] . " »")
 		}
+		HSE_WORD_TERMINATORS := " J"
+		AssertEqual("bc", _DictionaryLayer_TrailingWord("aJbc", &Known), "a letter chosen as an end character")
+		AssertEqual(true, Known)
 		HSE_StartIsWordBoundary := true
 		AssertEqual("", _DictionaryLayer_TrailingWord("", &Known))
 		AssertEqual(true, Known)
 		_Stub_SetOutputHost("untitled.exe", "")
 		AssertEqual("untitled.exe", _DictionaryLayer_ForegroundApp(), "a window without a title has a program")
 	} finally {
-		HSE_StartIsWordBoundary := Saved
+		HSE_StartIsWordBoundary := Saved, HSE_WORD_TERMINATORS := SavedEnds
 		SimulateRegularApp()
 	}
 }
 Test("dictionary accept: the word being typed starts after any symbol (dictionary-autocorrect)",
 	TestDictionaryAccept_WordAndHost)
+
+; Between two words there is nothing to complete: the field is not even probed.
+TestDictionaryAccept_NoWord() {
+	Check() {
+		global _DictionaryLayer
+		Probes := []
+		DictionaryLayer_ConfigureProbes(() => (Probes.Push(1), false), () => "winword.exe", (Token) => true)
+		_DictionaryLayer.Constants["completion"]["min_prefix_length"] := 0
+		AssertEqual("", _DCG_Offer(""))
+		AssertEqual(0, Probes.Length)
+		AssertTrue(_DCG_Offer("bonj") is Array)
+		AssertEqual(1, Probes.Length)
+	}
+	_DCG_With(Check)
+}
+Test("dictionary accept: nothing is asked while no word is typed (dictionary-autocorrect)", TestDictionaryAccept_NoWord)

@@ -35,6 +35,7 @@ _DFW_Store() {
 		[Head . "@`n@end`n", "Dictionary PATH: malformed directive line."],
 		["@count x`n@end`n", "Dictionary PATH: @count is not a number."],
 		[Head, "Dictionary PATH is truncated (no @end)."],
+		[Head . "@lexicon`nab`tab`n", "Dictionary PATH is truncated (no @end)."],
 		["@format 1`n@end`n", "Dictionary PATH has no @language, @alphabet or @count."],
 		[Head . "@frequent`nx`tab`n@end`n", "Dictionary PATH: malformed frequent line."],
 		[Head . "@frequent`nab`n@end`n", "Dictionary PATH: malformed frequent line."],
@@ -52,6 +53,9 @@ _DFW_Store() {
 	AssertEqual(0, Dict.Frequent.Count)
 	AssertEqual(0, Dict.Lexicon.Count)
 	AssertEqual(0, Dict.Completions.Count)
+	Dict := _DCS_Load(Head . "@lexicon`na`ta ab`n@completions`na`ta`tà`n@end`n")
+	AssertEqual(" a ab ", Dict.Lexicon["a"], "a key of one letter is a key")
+	AssertEqual("à", Dictionary_Bucket(Dict, "a").Words[1])
 }
 Test("dictionary words: each refusal of a language file is whole (dictionary-autocorrect)", _DFW_Store)
 
@@ -128,12 +132,16 @@ _DFW_Characters() {
 Test("dictionary words: only a whole pair is one character (dictionary-autocorrect)", _DFW_Characters)
 
 _DFW_Shapes() {
+	Sorted := _Dictionary_Sorted(["b", "c", "a", "B"])
+	AssertEqual("B,a,b,c", _DT_Text(Sorted), "neighboring letters are ordered too")
 	Near := _DCS_WithFile("a zq`n", Dictionary_LoadNeighbours)
 	AssertEqual(true, Near["a"]["z"], "a letter nearby is a yes")
 	Frequent := Map()
 	_Dictionary_HashFrequent(Frequent, "50`tb a`n30`tB`n-5`tc", "PATH")
 	AssertTrue(Frequent.Count == 4 && Frequent["b"] == 50 && Frequent["B"] == 30 && Frequent["c"] == -5,
 		"words that differ in case are two words")
+	for Word, Zipf in Frequent
+		AssertEqual("Integer", Type(Zipf), "the frequency of " . Word)
 	_Dictionary_HashFrequent(Frequent, "# only a comment", "PATH")
 	AssertEqual(4, Frequent.Count)
 	AssertEqual(false, Dictionary_Contains({ Lexicon: Map() }, "ab", "ab"))

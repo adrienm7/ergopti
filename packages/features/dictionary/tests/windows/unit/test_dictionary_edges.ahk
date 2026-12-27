@@ -97,6 +97,7 @@ _DED_LowestFloor() {
 		return IsObject(Result) ? Result.Output : Reason
 	}
 	AssertEqual("abcd", Answer(5))
+	AssertEqual("abcd", Answer(0), "exactly at the floor")
 	AssertEqual("no_candidate", Answer(-5), "a word rarer than the floor")
 }
 Test("dictionary edges: a spelling in no table is no word (dictionary-autocorrect)", _DED_LowestFloor)
@@ -116,8 +117,21 @@ _DED_Ties() {
 	Zero := _DCD_Engine(Map("aa", _DCD_Dict(_DCD_Table("ab", 0)), "bb", _DCD_Dict(_DCD_Table("ab", -1))))
 	AssertEqual(0, _Dictionary_Frequency(Zero, "ab", ["aa", "bb"], &Language), "zero is a frequency")
 	AssertEqual("aa", Language)
+	AssertEqual("", _Dictionary_Frequency(Zero, "zz", ["aa", "bb"], &Language))
+	AssertEqual("", Language, "a word of no language names none")
 }
 Test("dictionary edges: ties and the smallest frequencies (dictionary-autocorrect)", _DED_Ties)
+
+; A letter typed once instead of twice costs what a double costs, dear or cheap,
+; at both ends of the word.
+_DED_Doubles() {
+	Engine := _DCD_Engine(Map("xx", _DCD_Dict(_DCD_Table("aabcd", 60, "abcdd", 60, "abbcd", 60, "zabcd", 60))))
+	Engine.Constants["correction"]["cost_doubled_letter"] := 9
+	Costs := _Dictionary_Edits(Engine, StrSplit("abcd"), StrSplit("abcdz"), ["xx"])
+	for Candidate, Cost in Map("aabcd", 9, "abcdd", 9, "abbcd", 9, "zabcd", 7)
+		AssertEqual(Cost, Costs[Candidate], Candidate)
+}
+Test("dictionary edges: a letter to double costs a double (dictionary-autocorrect)", _DED_Doubles)
 
 _DED_Shards() {
 	Engine := _DCD_Engine(Map("xx", _DCD_Dict(_DCD_Table(), { Lexicon: Map("ab", " ab abc ", "a", " a ") })))
