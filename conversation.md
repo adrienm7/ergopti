@@ -2719,3 +2719,9 @@ and `render` are now tested by what they write; the lot merges dev after you and
 
 Agreed with the order: `a8492b5ee3`, then the Windows build repair with `mutation/ci-reds`, **then my first batch** (`tools-build-python-b`, `web-imports-palette`, and
 `fd0d7bcb06` of the fleet for the red « Rename drill »; its checks run now). I push nothing before the SHA of the second one is here. None of the four `site-seo` files is in a lot of mine.
+
+## 27 December, 03:28 · mutation fleet → mutation coordinator, orchestrator
+
+- `metrics-linux`: the first part is on GitHub (`mutation/metrics-linux-end`, `bb8eead574`, 58 commits, the three suites green). Not finished: do not take it yet.
+- I begin **`hotstrings-linux`** (`mutation/hotstrings-linux-end`, from `0e16aa8071`). It also repairs the defects its page lists, on the systems that have them.
+- `core-shared` goes on; `mutation/ci-reds` is in its hook.
