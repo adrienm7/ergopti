@@ -243,6 +243,13 @@ test('closing a tab before the shown one keeps the shown layout', async () => {
 	assert.equal(page.tabs()[0].current, true);
 });
 
+test('closing the shown tab never hands its typed name to another layout', async () => {
+	const page = await two();
+	await typing(page, 'Typed');
+	page.fire('[data-close-tab="1"]', 'click');
+	assert.deepEqual(names(page), ['first']);
+});
+
 const REFUSAL = `Object.assign(new Error('full'), { code: 'zzz_store' })`;
 
 test('tabs that cannot be packed or stored say why', async () => {
