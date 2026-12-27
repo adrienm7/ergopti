@@ -140,6 +140,41 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text: the served mutant is the same object"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const paths = globs.map((glob) => (glob[0] === '!' ? `!${expand(glob.slice(1))}` : expand(glob)));",
+			"original": "glob[0] === '!'",
+			"replacement": "false",
+			"reason": "expand only rewrites {id} templates, whose pattern can contain neither '!' nor anything a leading '!' could join, so expand(glob) equals '!' + expand(glob.slice(1)) for every glob starting with '!', and a non-string glob throws the same TypeError from expand either way"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const paths = globs.map((glob) => (glob[0] === '!' ? `!${expand(glob.slice(1))}` : expand(glob)));",
+			"original": "'!'",
+			"replacement": "''",
+			"reason": "glob[0] is never the empty string, so the condition becomes always false, which gives the same paths because expand keeps a leading '!' unchanged (it only rewrites {id} templates)"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const raw = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "with an empty encoding readFileSync returns a Buffer, and JSON.parse reads it through Buffer.toString, which decodes UTF-8 the same way, a BOM and replacement characters included"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const { occurrence = 1 } = entry;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default only feeds the validation, which 1 and 2 both pass, and the returned entry spreads the original object, so a missing occurrence stays missing whatever the default is"
+		},
+		{
+			"file": "{tools}/mutation/node-checks.cjs",
+			"source": "const text = fs.readFileSync(path.join(root, file), 'utf8').replace(COMMENT_LINE, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "COMMENT_LINE swallows a whole line up to its terminator, so the replacement always stands between a line start and a line end; 'mutated' has no script extension and can never be followed directly by one, so namedScripts reads the same names"
 		}
 	]
 }
