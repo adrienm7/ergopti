@@ -113,7 +113,9 @@ helpers.describe("rules engine start: a failed step", function()
 			helpers.assert_nil(rules[1].require_word_boundary)
 		end)
 	end)
+end)
 
+helpers.describe("rules engine start: an ownership change", function()
 	helpers.it("rolls back when a stop crosses the registry transaction", function()
 		World.run(function(world, engine)
 			local hook = world.keymap.set_post_load_hook
@@ -181,7 +183,9 @@ helpers.describe("rules engine stop and live changes", function()
 			helpers.assert_eq(#world.shared.get_rules(), 0)
 		end)
 	end)
+end)
 
+helpers.describe("rules engine: live changes", function()
 	helpers.it("needs the revocation before adding a rule or changing the key", function()
 		for _, case in ipairs({
 			{ set = function(world) world.revoke = false end, expected = "could not revoke" },
