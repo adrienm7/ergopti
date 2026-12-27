@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_admission.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_admission.lua
 
 --- ==============================================================================
 --- MODULE: Boot Admission Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local ADMISSION = "core.lifecycle.engine.reload.instance_admission"
 local LOGGER = "core.logger.engine.logger"
@@ -40,7 +40,7 @@ helpers.describe("boot entry: the guarded re-run", function()
 		local world = World.booted({ unguarded = true })
 		local runs = world:calls("boot_guard.run")
 		helpers.assert_eq(#runs, 1)
-		helpers.assert_eq(runs[1][1], helpers.driver_root() .. "init.lua")
+		helpers.assert_eq(runs[1][1], world.entry)
 		helpers.assert_eq(#world:calls("require"), 0, "the outer run must load no module")
 		helpers.assert_eq(#world.logs, 0)
 	end)
@@ -128,7 +128,9 @@ helpers.describe("boot entry: instance admission", function()
 		helpers.assert_eq((launcher_of(function() return nil end)), false)
 		helpers.assert_eq((launcher_of(function() error("no API") end)), "unknown")
 	end)
+end)
 
+helpers.describe("boot entry: a refused foreign Hammerspoon", function()
 	helpers.it("keeps a foreign Hammerspoon running without the driver, telling the user", function()
 		local world = refused({ dialog = true })
 		helpers.assert_eq(#world.exits, 0)

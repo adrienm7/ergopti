@@ -1,4 +1,4 @@
---- tests/support/lifecycle/boot_entry_world.lua
+--- tests/support/platform/boot_entry_world.lua
 
 --- ==============================================================================
 --- MODULE: Boot Entry World
@@ -19,7 +19,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fakes = require("tests.support.lifecycle.boot_entry_fakes")
+local Fakes = require("tests.support.platform.boot_entry_fakes")
 
 local M = {}
 
@@ -219,6 +219,7 @@ function M.boot(options)
 	end
 	for name, value in pairs(options.preload_raw or {}) do world.loaded[name] = value end
 	local path = helpers.driver_root() .. "init.lua"
+	world.entry = path
 	local chunk = assert(loadfile(path, "t", env))
 	world.ok, world.err = xpcall(chunk, debug.traceback, (not options.unguarded) and MARKER or nil)
 	return world

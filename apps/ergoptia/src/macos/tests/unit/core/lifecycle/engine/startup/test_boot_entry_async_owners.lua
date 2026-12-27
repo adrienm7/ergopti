@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_async_owners.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_async_owners.lua
 
 --- ==============================================================================
 --- MODULE: Root Teardown Awaited Owner Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local MENU_LLM = "ai.ui.menu"
 local KEYMAP_STOP = "hotstrings.engine.expander.stop"
@@ -136,7 +136,9 @@ for _, owner in ipairs({
 			helpers.assert_eq(done(true), false)
 			helpers.assert_true(world:logged("error", owner.label .. " teardown readiness callback failed") ~= nil)
 		end)
+	end)
 
+	helpers.describe(owner.label .. " cannot be asked or refuses", function()
 		for _, refusal in ipairs({
 			{ name = "it answers false", stop = function() return false end, said = "false" },
 			{ name = "it raises", stop = function() error("no task") end, said = "no task" },

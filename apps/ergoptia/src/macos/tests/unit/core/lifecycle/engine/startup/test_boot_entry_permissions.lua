@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_permissions.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_permissions.lua
 
 --- ==============================================================================
 --- MODULE: Boot Accessibility and First-run Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local PERMISSION = "onboarding.adapters.accessibility_permission"
 local WAIT = "onboarding.engine.accessibility_wait"
@@ -180,7 +180,9 @@ helpers.describe("boot without the Accessibility permission", function()
 		helpers.assert_true(world:logged("error", "assistant did not open") ~= nil)
 		helpers.assert_true(world:called(DIALOG .. ".guide_accessibility"))
 	end)
+end)
 
+helpers.describe("following the Accessibility permission", function()
 	helpers.it("watches for the app being opened again", function()
 		local stopped = function() end
 		local seen = {}
@@ -222,7 +224,9 @@ helpers.describe("boot without the Accessibility permission", function()
 		helpers.assert_eq(detail, "the launcher guard is not loaded")
 		helpers.assert_true(world.ok)
 	end)
+end)
 
+helpers.describe("the permission monitor and the menu steps", function()
 	helpers.it("follows the permission: opens the gate only outside a reset, warns on removal", function()
 		local waiting_now = true
 		local world = waiting({ modules = { [WAIT] = { POLL_SECONDS = 3,

@@ -1,4 +1,4 @@
---- tests/support/lifecycle/boot_entry_fakes.lua
+--- tests/support/platform/boot_entry_fakes.lua
 
 --- ==============================================================================
 --- MODULE: Boot Entry Fakes

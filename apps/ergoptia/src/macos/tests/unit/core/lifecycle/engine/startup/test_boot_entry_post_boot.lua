@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_post_boot.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_post_boot.lua
 
 --- ==============================================================================
 --- MODULE: Post-boot Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local SCHEDULER = "core.events.timer_scheduler"
 local PROBE = "layouts.engine.probe_leftovers"
@@ -101,7 +101,9 @@ helpers.describe("deferred post-boot work", function()
 		helpers.assert_eq(world.notifications[1].body, "i18n:import.onboarding.open_failed")
 		helpers.assert_eq(world.notifications[1].kind, "error")
 	end)
+end)
 
+helpers.describe("deferred work that fails", function()
 	helpers.it("survives a WebKit warm-up that fails", function()
 		local world = booted({ modules = { ["core.ui.ui.builder"] = {
 			warmup_webkit = function() error("no web view") end,
@@ -219,7 +221,9 @@ helpers.describe("once ready", function()
 		helpers.assert_true(world:position("core.lifecycle.engine.reload.guard.take_started")
 			< world:position("core.lifecycle.engine.reload.guard.clear"))
 	end)
+end)
 
+helpers.describe("reloads, field runs and notices", function()
 	helpers.it("never judges a negative reload, and times nothing on a first start", function()
 		local world = World.booted({ modules = { ["core.lifecycle.engine.reload.guard"] = {
 			take_started = function() return 600000 end,

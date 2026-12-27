@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_globals.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_globals.lua
 
 --- ==============================================================================
 --- MODULE: Boot Global Wrapper Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local COORDINATOR = "core.lifecycle.engine.shutdown.termination_coordinator"
 

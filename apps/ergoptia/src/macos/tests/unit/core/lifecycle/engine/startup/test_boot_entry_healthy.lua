@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_healthy.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_healthy.lua
 
 --- ==============================================================================
 --- MODULE: Healthy Boot Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 helpers.describe("healthy boot", function()
 	helpers.it("arms the keyboard owners, then records itself ready, without any exit", function()
