@@ -17,8 +17,9 @@ local MARKER = "-- === ingest batch 2026-10-20 12:00:00.000 (offset 0 -> 5, 1 en
 local MOST_STEPS = 400
 
 --- Replays a ledger in memory to its end, whatever the size of a block.
+--- @param patient boolean|nil True for one step to its end, else a step for each batch.
 --- @return string applied, table state, table cursor
-local function replay(ledger, block)
+local function replay(ledger, block, patient)
 	local before, applied, state = Replay.READ_BYTES, "", Replay.new_state()
 	Replay.READ_BYTES = block
 	local ran, status, cursor = pcall(function()
@@ -33,7 +34,7 @@ local function replay(ledger, block)
 					return ledger:sub(at - count + 1, at)
 				end }
 			local answer, detail = Replay.step({ path = "data.sql", size = #ledger, state = state, open = function() return file end,
-				exec = function(sql) applied = applied .. sql return true end, clock = function() return 1 end, deadline = 0,
+				exec = function(sql) applied = applied .. sql return true end, clock = function() return 1 end, deadline = patient and 2 or 0,
 				cursor = function(markers, complete) return { markers = markers, complete = complete } end })
 			if answer ~= "more" then return answer, detail end
 		end
@@ -47,8 +48,10 @@ end
 --- Checks that exactly the whole batches are applied.
 local function assert_applied(complete, tail)
 	for _, block in ipairs({ 1, 2, 5, 9, 4096 }) do
-		local applied, state = replay(complete .. tail, block)
-		helpers.assert_eq({ applied, state.offset }, { complete, #complete }, "block of " .. block)
+		for _, patient in ipairs({ true, false }) do
+			local applied, state = replay(complete .. tail, block, patient)
+			helpers.assert_eq({ applied, state.offset }, { complete, #complete }, "block of " .. block)
+		end
 	end
 end
 
@@ -61,6 +64,7 @@ helpers.describe("the end of a replayed batch", function()
 		["quotes alone"] = "INSERT INTO t VALUES('''', '''''');",
 		["a literal at the end of its line"] = "SELECT 'x'",
 		["a negative number before a text"] = "INSERT INTO t VALUES(-5, 'a" .. FALSE_END .. "b');",
+		["a dash that touches a text"] = "SELECT 1-'a" .. FALSE_END .. "b';",
 		["an empty comment before a text"] = "--\nINSERT INTO t VALUES('a" .. FALSE_END .. "b');",
 		["a comment with a quote"] = "-- it's a note\nINSERT INTO t VALUES('a');",
 		["dashes inside a text"] = "INSERT INTO t VALUES('a -- b" .. FALSE_END .. "');",
@@ -75,6 +79,7 @@ helpers.describe("the end of a replayed batch", function()
 	helpers.it("is a line of its own", function()
 		assert_applied(batch("SELECT 1;"), "SELECT 2; COMMIT;\nSELECT 3;xCOMMIT;\n")
 		assert_applied(batch("SELECT 1;"), "SELECT 2;\nCOMMIT;")
+		assert_applied(batch("SELECT 1;"), "SELECT 2;\n-- a note\nCOMMIT;\n")
 	end)
 
 	helpers.it("is followed by any tail, even a comment cut short", function()
@@ -86,9 +91,20 @@ helpers.describe("the markers of a replayed batch", function()
 	helpers.it("are read after a blank line, whatever the block", function()
 		local ledger = batch("SELECT 1;") .. "\n" .. MARKER .. "\n" .. batch("SELECT 2;")
 		for _, block in ipairs({ 1, 7, 60, 4096 }) do
-			local _, state, cursor = replay(ledger, block)
-			helpers.assert_eq({ state.first_batch, state.last_batch }, { MARKER, MARKER }, "block of " .. block)
-			helpers.assert_eq(cursor, { markers = MARKER .. "\n", complete = #MARKER + 1 })
+			for _, patient in ipairs({ true, false }) do
+				local _, state, cursor = replay(ledger, block, patient)
+				helpers.assert_eq({ state.first_batch, state.last_batch }, { MARKER, MARKER }, "block of " .. block)
+				helpers.assert_eq(cursor, { markers = MARKER .. "\n", complete = #MARKER + 1 })
+			end
+		end
+	end)
+
+	helpers.it("are each kept from one block to the next", function()
+		local later = MARKER:gsub("0 %-> 5", "5 -> 9")
+		local ledger = batch("SELECT 1;") .. MARKER .. "\n" .. "-- a note\n" .. batch("SELECT 2;") .. later .. "\n" .. batch("SELECT 3;")
+		for block = 20, 120 do
+			local _, state = replay(ledger, block, true)
+			helpers.assert_eq({ state.first_batch, state.last_batch }, { MARKER, later }, "block of " .. block)
 		end
 	end)
 
