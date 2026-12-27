@@ -157,8 +157,8 @@ _GShot_With(Body, Real := false) {
 				"clipboard_save_fn", "ClipSave", "clipboard_restore_fn", "ClipRestore")
 			GestureScreenshotWorkerState.%Name% := ObjBindMethod(World, Method)
 	}
-	Old := [GestureScreenshotWorkerState.jobs, _GestureDirectCaptures, _GestureDirectCaptureEpoch,
-		_GestureRegionCapture, _GestureRegionCaptureEpoch, _NotifierDisplaySink, _LOGGER_TEST_SINK,
+	Old := [GestureScreenshotWorkerState.jobs, _GestureDirectCaptures, 0,
+		_GestureRegionCapture, 0, _NotifierDisplaySink, _LOGGER_TEST_SINK,
 		A_IsSuspended, A_IsCritical]
 	; A live poll timer must not end a capture between two steps of a test.
 	Critical(Real ? "Off" : "On")
@@ -177,9 +177,9 @@ _GShot_With(Body, Real := false) {
 			Job["cleanup_shutdown"] := true
 		GestureScreenshotWorkerState.jobs := Old[1]
 		_GestureDirectCaptures := Old[2]
-		_GestureDirectCaptureEpoch := Old[3]
 		_GestureRegionCapture := Old[4]
-		_GestureRegionCaptureEpoch := Old[5]
+		; Epochs stay monotonic: a poll timer left by a finished capture must
+		; never match the capture of a later test.
 		_NotifierDisplaySink := Old[6]
 		_LOGGER_TEST_SINK := Old[7]
 		for Name in _GShot_Seams()

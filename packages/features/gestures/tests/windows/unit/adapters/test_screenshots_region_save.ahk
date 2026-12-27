@@ -253,3 +253,160 @@ _GShot_HeldUntilReported(World) {
 }
 Test("screenshots region save: the clipboard is held until the copy is reported",
 	_GShot_With.Bind(_GShot_HeldUntilReported))
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 3/ Retained ownership =======
+; =====================================
+; =====================================
+
+; A removal refused once, here by a handle that denies deletion, works later.
+_GShot_DeniedThenRemoved(World, Root) {
+	Stage := Root . "\stage.png"
+	GestureScreenshotWorkerState.spawn_fn := ObjBindMethod(World, "Spawn")
+	Id := _GestureScreenshotCreateWorker("fixture", 7, Stage,
+		() => FileOpen(Stage, "w").Write("pixels"), (*) => 0)
+	World.Handles[1]["capture"].Call()
+	Holder := FileOpen(Stage, "r-d")
+	try {
+		World.Done()
+		AssertTrue(GestureScreenshotWorkerState.jobs.Has(Id), "a held stage stays a debt")
+	} finally Holder.Close()
+	AssertTrue(_GestureScreenshotCleanupStage(GestureScreenshotWorkerState.jobs[Id]))
+	AssertFalse(FileExist(Stage) != "")
+}
+Test("screenshots region save: a refused removal succeeds later", _GShot_Real(_GShot_DeniedThenRemoved))
+
+; A removal that asks for itself again while it is under way.
+_GShot_Reenter(Job, Answers, Stage) {
+	static Inside := false
+	if Inside
+		return 1
+	Inside := true
+	try Answers.Push(_GestureScreenshotCleanupStage(Job))
+	finally Inside := false
+	return 1
+}
+
+_GShot_ReentrantCleanup(World) {
+	Answers := []
+	Id := _GShot_Worker(World)
+	Job := GestureScreenshotWorkerState.jobs[Id]
+	GestureScreenshotWorkerState.cleanup_stage_fn := _GShot_Reenter.Bind(Job, Answers)
+	World.Done()
+	AssertEqual(1, Answers.Length)
+	AssertEqual(false, Answers[1], "a removal under way is not started twice")
+}
+Test("screenshots region save: cleanup is not reentrant", _GShot_With.Bind(_GShot_ReentrantCleanup))
+
+_GShot_RepeatedDoneRetries(World) {
+	World.CleanupResult := 0
+	Id := _GShot_Worker(World)
+	World.Done()
+	World.CleanupResult := 1
+	World.Done()
+	AssertFalse(_GShot_Has(Id), "a repeated completion retries the removal at once")
+}
+Test("screenshots region save: a repeated completion retries", _GShot_With.Bind(_GShot_RepeatedDoneRetries))
+
+_GShot_DiscardFencesCapture(World) {
+	Ran := []
+	World.TerminateResult := 0
+	Id := _GShot_Worker(World, (*) => 0, "C:\gshot\stage.png", () => Ran.Push(1))
+	AssertTrue(_GestureScreenshotStartWorker(Id))
+	AssertTrue(_GestureScreenshotDiscardUnstartedWorker(Id))
+	AssertThrows(World.Handles[1]["capture"], "a discarded worker must not capture")
+	AssertEqual(0, Ran.Length)
+}
+Test("screenshots region save: a discarded worker captures nothing", _GShot_With.Bind(_GShot_DiscardFencesCapture))
+
+class _GShotReleased {
+	__New(Seen) => this.Seen := Seen
+	Call() => 0
+	__Delete() => this.Seen.Push(1)
+}
+
+_GShot_TerminatedTask(World) {
+	Released := []
+	Seen := []
+	Handle := _GestureScreenshotSpawnNative(_GShotReleased(Released), (Exit, Out, Err) => Seen.Push(Err))
+	Critical("Off")
+	Handle.requestTerminate()
+	AssertFalse(Handle.start(), "a terminated capture cannot start")
+	Handle := _GestureScreenshotSpawnNative(_GShotReleased(Released), (Exit, Out, Err) => Seen.Push(Err))
+	AssertTrue(Handle.start())
+	Handle.requestTerminate()
+	_GShot_WaitFor(() => Seen.Length > 0)
+	AssertEqual("terminated before capture", Seen[1])
+	AssertTrue(Released.Length >= 1, "a finished task keeps no hold on its capture")
+}
+Test("screenshots region save: a terminated task says so and lets go", _GShot_With.Bind(_GShot_TerminatedTask))
+
+_GShot_NoCallbackNoFault(World) {
+	AssertTrue(GestureCaptureRegion(1, 2, 30, 40, "save", "C:\gshot\f.png"))
+	GestureScreenshotCancelAll()
+	AssertEqual(0, World.Count("completion callback failed"), "no owner means no call")
+}
+Test("screenshots region save: a capture without owner calls nothing", _GShot_With.Bind(_GShot_NoCallbackNoFault))
+
+_GShot_RegionExpectsTool(World) {
+	Observed := CBClipboardOwner.observer_active
+	Pending := CBClipboardOwner.pending
+	CBClipboardOwner.observer_active := true
+	CBClipboardOwner.pending := []
+	Found := []
+	try {
+		AssertTrue(_GShot_Region(World, (*) => Found.Push(_GShot_Expected())))
+		AssertEqual(1, Found.Length)
+		AssertTrue(Found[1], "the tool's copy is expected, not taken for the user's")
+	} finally {
+		GestureScreenshotCancelAll()
+		CBClipboardOwner.observer_active := Observed
+		CBClipboardOwner.pending := Pending
+	}
+}
+_GShot_Expected() {
+	Expected := _GShot_Current()["expected_change"]
+	for Change in CBClipboardOwner.pending
+		if Change["id"] == Expected
+			return true
+	return false
+}
+Test("screenshots region save: the selection tool's copy is expected", _GShot_Clip(_GShot_RegionExpectsTool))
+
+; A region without a save worker must not cancel whichever worker is first.
+_GShot_EndKeepsOthers(World) {
+	AssertTrue(_GShot_Region(World))
+	Epoch := _GShot_Current()["epoch"]
+	GestureScreenshotWorkerState.generation := 0
+	Id := _GShot_Worker(World)
+	AssertEqual(1, Id)
+	AssertTrue(GestureRegionCaptureFinish(Epoch, "given up", true))
+	AssertEqual(0, World.Handles[1]["kills"])
+}
+Test("screenshots region save: ending cancels only its own worker", _GShot_Clip(_GShot_EndKeepsOthers))
+
+_GShot_HandsBackThreadState(World) {
+	Critical("Off")
+	Started := _GShot_Region(World)
+	After := A_IsCritical
+	Critical("On")
+	AssertTrue(Started)
+	AssertEqual(0, After, "the caller's thread stays interruptible")
+}
+Test("screenshots region save: starting leaves the thread interruptible",
+	_GShot_Clip(_GShot_HandsBackThreadState))
+
+_GShot_SequenceMessage(World) {
+	try _GestureScreenshotRegionCapture("C:\gshot\s.png", -1)
+	catch ValueError as Err {
+		AssertContains(Err.Message, "captured clipboard sequence")
+		return
+	}
+	Assert(false, "a sequence out of range must be refused")
+}
+Test("screenshots region save: a refused sequence says why", _GShot_With.Bind(_GShot_SequenceMessage))
