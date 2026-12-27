@@ -431,6 +431,21 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return b.toString();
 	}
 
+	/** What the key « Coller » writes in place of the clipboard: its text without the trackers of its links; null when nothing changes. */
+	String cleaned() {
+		// The copy is only looked at for who asked for it.
+		if (!Store.prefs(c).getBoolean(ClipLinks.ON, false)) return null;
+		ClipData d;
+		try {
+			d = m.getPrimaryClip();
+		} catch (SecurityException e) {
+			return null;
+		}
+		String t = d == null ? "" : texts(d),
+			clean = ClipLinks.clean(t);
+		return clean.equals(t) ? null : clean;
+	}
+
 	/** As much of a text as a card or the bar shows: a whole book is copied now and then. */
 	static String brief(String t) {
 		int from = 0;
