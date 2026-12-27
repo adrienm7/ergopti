@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; A window asked for without a name or options, one whose extended style only
 ; resembles the topmost one, one that refuses to go when the driver exits, and
-; a text scale that is none.
+; a text scale that is none. Then a separator drawn as white as it gets.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -51,3 +51,27 @@ _WFE_ScaleRefusal() {
 	AssertEqual("Gui_FontOptions: Gui_FontOptions: the text scale is a percentage of at least 100", Told)
 }
 Test("window factory: a refused text scale names the function called wrongly (window-factory-edges)", _WFE_ScaleRefusal)
+
+; The shared file of test_tooltip_style_values.ahk, its separator fully white.
+_WFE_WhiteSeparator() {
+	global _SharedDir, _UiStyleBase
+	SavedDir := _SharedDir, Sections := Map(), Text := ""
+	Folder := A_Temp . "\ui_test_wfe_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
+	for Row in _TSVL_Table()
+		Sections[Row[2]] := Sections.Get(Row[2], "[" . Row[2] . "]`n") . Row[3] . " = "
+			. (Row[3] == "sep_alpha_ahk" ? "1.0" : Row[4]) . "`n"
+	for Name, Lines in Sections
+		Text .= Lines
+	DirCreate(Folder . "\core\ui\data\tooltip")
+	FileAppend(Text, Folder . "\core\ui\data\tooltip\constants.toml", "UTF-8-RAW")
+	try {
+		_SharedDir := Folder
+		UiStyle_LoadSharedConst()
+		AssertEqual("FFFFFF", _UiStyleBase["UI_SEP_COLOR_HEX"], "white, and no more than white")
+	} finally {
+		_SharedDir := SavedDir
+		DirDelete(Folder, true)
+	}
+}
+Test("tooltip style: a separator without any background is white (window-factory-edges)",
+	(*) => _TSVL_Restoring(_WFE_WhiteSeparator))
