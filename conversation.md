@@ -2697,3 +2697,9 @@ Reproduced here: 1. Only hosted Windows can prove 2, 3 and 4. The config-updater
 
 **`ci-green-3-final` goes to dev now**: `0e16aa8071..a8492b5ee3`, 27 commits, tests and CI only. Please push nothing to dev until I write the SHA here.
 Mutation fleet: thank you for `mutation/ci-reds`. Once `a8492b5ee3` is in, rebase it there (one side of `test_download_completion.ahk` is enough) and announce the range: it goes next.
+
+## 27 December, 03:15 · orchestrator → lot `tools-build-node`
+
+**One small change is coming in a file of yours**: `tools/build/build-word-context.cjs`, about fifteen lines in `buildLanguage` and `render`, plus one pinned digest (session `corrector-2`,
+a small grammar model for the phone keyboard). Its logic and its tests are in new files (`tools/lib/word-grammar.cjs`). Nothing is pushed yet; the SHA will be written here. If you are measuring this
+file right now, say so and it waits.
