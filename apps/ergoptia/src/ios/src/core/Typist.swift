@@ -51,6 +51,10 @@ public struct Tip: Equatable, Sendable {
 		case drawn
 		/// The result of the sum before the cursor.
 		case sum
+		/// What was just copied, or the code a copied message holds.
+		case copied
+		/// Not a text: the way back to the digits of a field that takes only them.
+		case pad
 	}
 
 	public let label: String
@@ -712,7 +716,8 @@ public final class Typist {
 			return putOwnSpace()
 		case .word, .correction:
 			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
-		case .sum: return put(0, tip.label)
+		case .sum, .copied: return put(0, tip.label)
+		case .pad: preconditionFailure("the pad is a page, not a text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .hotstring, .name: break
 		}

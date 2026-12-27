@@ -24,7 +24,7 @@ public struct Clips: Sendable {
 			let pattern: String?
 		}
 
-		fileprivate let longest, codeMs, most, heaviest: Int
+		fileprivate let longest, freshMs, codeMs, most, heaviest: Int
 		private let recognizedUpTo: Int
 		private let kinds: [String: Form]
 
@@ -60,6 +60,32 @@ public struct Clips: Sendable {
 
 	/// Whether texts are kept at all.
 	public var isOn: Bool { days >= 0 }
+
+	/// A code of four to eight digits, alone or in a message, spaced or not.
+	private static let codeForm = #"(?<![\d.,/:+])(?<!\d[ -])\d(?:[  -]?\d){3,7}(?![  -]?\d|[/:]|[.,]\d)"#
+	/// What a field of numbers takes as it is.
+	private static let numberForm = #"^[\d+*#., /:()-]{1,30}$"#
+	/// A longer text is no message with a code.
+	private static let longestMessage = 1000
+
+	/// The digits of the code a copied text holds, or nil when it holds none or several.
+	public static func code(in text: String) -> String? {
+		guard text.count <= longestMessage, let found = text.range(of: codeForm, options: .regularExpression),
+			text.range(of: codeForm, options: .regularExpression, range: found.upperBound..<text.endIndex) == nil
+		else { return nil }
+		return text[found].filter(\.isNumber)
+	}
+
+	/// A copied text that is a number and nothing else, or nil.
+	static func number(_ text: String) -> String? {
+		let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+		return text.range(of: numberForm, options: .regularExpression) == nil ? nil : text
+	}
+
+	/// The text the bar offers for being just copied: it is read when the keyboard opens, since iOS tells no time.
+	public func fresh(_ now: Double) -> String? {
+		all.first.flatMap { now - $0.at < Double(rules.freshMs) / 1000 ? $0.text : nil }
+	}
 
 	private mutating func trim(_ now: Double) {
 		if !isOn { return all = [] }

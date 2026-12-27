@@ -41,6 +41,8 @@ struct Look {
 	var space: CGFloat { sizes.space }
 	var lines: CGFloat { sizes.lines }
 	let corner: CGFloat
+	/// That of the offers of the bar.
+	let tipCorner: CGFloat
 	let edgeWidth: CGFloat
 	/// The size of the letters, 1 being the usual one.
 	var scale: CGFloat { sizes.text }
@@ -66,6 +68,7 @@ struct Look {
 		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
 		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
+		tipCorner = settings.flag("tipAsKeys") ? corner : length("tipRound")
 		(isHeavy, isCapital) = (settings.flag("heavy"), settings.flag("capitals"))
 		(hasBumps, hasBubble) = (settings.flag("bumps"), settings.flag("bubble"))
 		(hasShiftCorners, hasAltgrCorners) = (settings.flag("cornerShift"), settings.flag("cornerAlt"))

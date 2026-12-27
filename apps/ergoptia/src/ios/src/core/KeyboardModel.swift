@@ -108,7 +108,11 @@ public final class KeyboardModel {
 		switch page {
 		case .signs: board = Board.signs()
 		case .numbers:
-			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("padOrder") == "calculator") }
+			guard case .numbers(let sign) = field else { return }
+			var pad = Board.Pad()
+			(pad.sign, pad.sides, pad.needsGlobe) = (sign, settings.choice("padSides"), needsGlobe)
+			pad.isCalculator = settings.text("padOrder") == "calculator"
+			board = Board.numberPad(pad)
 		case .letters, .emojis, .clips, .layouts:
 			board = letters()
 			if settings.flag("digitsBelow") { board.sinkDigits() }
@@ -117,18 +121,20 @@ public final class KeyboardModel {
 
 	private func letters() -> Board {
 		var shape = Board.Shape()
-		shape.hasDigits = settings.flag("digits")
-		shape.last = settings.choice("last")
-		shape.middle = settings.choice("middle")
-		shape.before = settings.text("before")
-		shape.beyond = settings.text("beyond")
-		shape.zero = settings.text("zero")
+		/// The name of a setting that each way to show the keyboard has for itself.
+		func own(_ id: String) -> String { id + mode.rawValue }
+		shape.hasDigits = settings.flag(own("digits"))
+		shape.last = settings.choice(own("last"))
+		shape.middle = settings.choice(own("middle"))
+		shape.before = settings.text(own("before"))
+		shape.beyond = settings.text(own("beyond"))
+		shape.zero = settings.text(own("zero"))
 		shape.center = settings.text("center")
 		shape.needsGlobe = needsGlobe
 		shape.row = settings.text(isSplit ? "split_row" : "row")
 		func drawn(_ gap: Float) -> Board {
 			shape.gap = gap
-			switch settings.text("shape") {
+			switch settings.text(own("shape")) {
 			case "compact": return Board.compact(typist.layout, shape)
 			case "iso": return Board.full(typist.layout, shape, isAnsi: false)
 			case "ansi": return Board.full(typist.layout, shape, isAnsi: true)
@@ -138,6 +144,16 @@ public final class KeyboardModel {
 			}
 		}
 		guard isSplit else { return drawn(0) }
+		let center = Board.centerWidth(shape.center)
+		if center > 0 {
+			// The margins of these keys are a length, whatever the width of the screen: the first board tells how many keys share
+			// the rest. On a narrower screen they give way before the keys get too small.
+			let width = Double(drawn(center).width)
+			let apart = min(centerMargin, max(0, (keysWidth - width * KeyboardModel.leastKey) / 2))
+			if apart <= 0 { return drawn(center) }
+			shape.centerMargin = Float(apart * width / (keysWidth - 2 * apart))
+			return drawn(center + 2 * shape.centerMargin)
+		}
 		// The setting is the share of the width left free: the keys then stand on what remains.
 		let share = Float(settings.number("split_gap")) / 100
 		return drawn(drawn(0).width * share / (1 - share))
@@ -145,12 +161,23 @@ public final class KeyboardModel {
 
 	/// The screen became wide or narrow: a wide one may cut the keyboard in two.
 	public func setWide(_ isWide: Bool) {
+		let before = mode
 		self.isWide = isWide
-		let isSplit = isWide && settings.flag("split")
-		if isSplit != self.isSplit {
-			self.isSplit = isSplit
-			place()
-		}
+		isSplit = isWide && settings.flag("split")
+		if mode != before { place() }
+	}
+
+	/// The least width of a key before the margins of those between the hands give way, in points.
+	private static let leastKey = 26.0
+	/// The width of all the keys, and what stays free beside those between the hands, in points.
+	private var keysWidth = 0.0
+	private var centerMargin = 0.0
+
+	/// Tells the width of all the keys and the margins of those between the hands, in points.
+	public func setWidth(_ width: Double, centerMargin margin: Double) {
+		guard (width, margin) != (keysWidth, centerMargin) else { return }
+		(keysWidth, centerMargin) = (width, margin)
+		if isSplit { place() }
 	}
 
 	/// Whether the user can change keyboards only through a key of ours.
@@ -173,7 +200,7 @@ public final class KeyboardModel {
 	public func start(_ field: FieldKind, isCode: Bool = false) {
 		self.field = field
 		typist.options.takesSpaces = field == .text && !isCode
-		if case .numbers = field { page = .numbers } else { page = .letters }
+		if case .numbers = field, settings.flag("pad") { page = .numbers } else { page = .letters }
 		typist.options.takesWords = field == .text
 		typist.startField()
 		(shift, altgr) = (.off, .off)
@@ -355,7 +382,18 @@ public final class KeyboardModel {
 		capitalize()
 	}
 
+	/// What a field of numbers is offered: the way back to its digits, and the number just copied, out of its message.
+	/// - Parameter copied: The text just copied, or nil.
+	public func numberTips(copied: String?) -> [Tip] {
+		guard case .numbers = field else { return [] }
+		var tips: [Tip] = []
+		if page != .numbers, settings.flag("pad") { tips.append(Tip(label: "Pavé numérique", kind: .pad, removed: "")) }
+		if let number = copied.flatMap({ Clips.code(in: $0) ?? Clips.number($0) }) { tips.append(Tip(label: number, kind: .copied, removed: "")) }
+		return tips
+	}
+
 	public func take(_ tip: Tip) {
+		if tip.kind == .pad { return show(.numbers) }
 		typist.take(tip)
 		used()
 	}

@@ -107,13 +107,13 @@ final class SizesTests: XCTestCase {
 	func testTheKeyLeftOfTheOneStandsInTheColumn() throws {
 		let field = Field()
 		let column = SettingsCatalog.Value.text("layout=Backquote,cut,copy,paste")
-		let model = try Fixtures.model(field, Fixtures.words()) { $0["before"] = column }
+		let model = try Fixtures.model(field, Fixtures.words()) { $0["beforeFold"] = column }
 		let first = model.board.keys.filter { $0.x == 0 && $0.y < 4 }.sorted { $0.y < $1.y }
 		XCTAssertEqual(first.map(\.kind), [.character, .cut, .copy, .paste])
 		XCTAssertEqual(first.first?.code, "Backquote")
 		let bare = try Fixtures.model(field, Fixtures.words()) {
-			$0["before"] = column
-			$0["digits"] = .flag(false)
+			$0["beforeFold"] = column
+			$0["digitsFold"] = .flag(false)
 		}
 		XCTAssertFalse(bare.board.keys.contains { $0.code == "Backquote" }, "without the digits, a computer key has no place there")
 	}

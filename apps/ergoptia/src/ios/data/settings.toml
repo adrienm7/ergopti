@@ -11,7 +11,8 @@
 # give a value to each way of showing the keyboard, as on Android; « each » makes
 # one switch for each group of the catalog it names; « slot:name » is what only
 # code can draw. A row of type « action » is a button: restores = the settings it
-# puts back, and without them it forgets the words learned.
+# puts back, and without them it forgets the words learned. asNarrow gives a wide
+# screen the value of the narrow one until it has its own.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -20,20 +21,24 @@ id = "layout"
 title = "Format et rangées"
 symbol = "keyboard"
 rows = [
-	{ id = "shape", type = "choice", choices = "shapes.keyboards", default = "compact", label = "Format" },
-	{ id = "digits", type = "switch", default = true, label = "Rangée des chiffres", help = "Masquée, les chiffres restent sur la touche ?123" },
-	{ id = "zero", type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
-	{ id = "last", type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
-	{ id = "middle", type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
-	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
-	{ id = "beyond", type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
+	{ id = "shape", perMode = true, asNarrow = true, type = "choice", choices = "shapes.keyboards", default = "compact", label = "Format" },
+	{ id = "digits", perMode = true, asNarrow = true, type = "switch", default = true, label = "Rangée des chiffres", help = "Masquée, les chiffres restent sur la touche ?123" },
+	{ id = "zero", perMode = true, asNarrow = true, type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
+	{ id = "last", perMode = true, asNarrow = true, type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
+	{ id = "middle", perMode = true, asNarrow = true, type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
+	{ id = "before", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
+	{ id = "beyond", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
-	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés" },
+	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés", when = { id = "center", in = [""] } },
 	{ id = "split_row", type = "text", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
+	{ id = "apartOpen", type = "slider", follows = "space", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu", help = "Sur un écran large, clavier coupé", when = { id = "center", notIn = [""] } },
+	{ id = "apart_flatOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran couché", when = { id = "sizesApart", in = [true] } },
+	{ id = "pad", help = "Désactivé, un champ de nombres garde les lettres et la rangée des chiffres" },
 	{ id = "padOrder" },
 	{ id = "padShape" },
+	{ id = "padSides", help = "Outils : lettres, presse-papiers, coller, annuler. iOS ne laisse aucun clavier tout sélectionner" },
 	{ id = "padLetters", help = "ABC, DEF… Un champ de numéro de téléphone garde le clavier d’iOS" },
 	{ id = "padHeight" },
 	{ id = "padText" },
@@ -58,7 +63,6 @@ rows = [
 	{ id = "lines" },
 	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
-	{ id = "barName" },
 	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
 	{ id = "sizesApart" },
 	{ id = "height_flat" },
@@ -72,6 +76,29 @@ rows = [
 	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
+]
+
+[[pages]]
+id = "bar"
+title = "Barre au-dessus des touches"
+symbol = "menubar.rectangle"
+rows = [
+	{ id = "barName" },
+	{ id = "tool8", type = "switch", default = true, label = "Emojis" },
+	{ id = "tool10", type = "switch", default = true, label = "À une main" },
+	{ id = "tool0", type = "switch", default = false, label = "Annuler" },
+	{ id = "tool2", type = "switch", default = false, needs = ["full_access"], label = "Copier", help = "iOS demande l’accès complet" },
+	{ id = "tool3", type = "switch", default = false, needs = ["full_access"], label = "Coller", help = "iOS demande l’accès complet" },
+	{ id = "tool4", type = "switch", default = true, label = "Presse-papiers" },
+	{ id = "tool7", type = "switch", default = true, label = "Deux mains ou fusionné", help = "Sur un écran large" },
+	{ id = "tool12", type = "switch", default = true, label = "Masquer le clavier" },
+	{ id = "barGear", type = "switch", default = false, label = "Bouton des réglages", help = "iOS interdit à un clavier d’ouvrir une application : le bouton dit seulement où sont les réglages" },
+	{ id = "barStay" },
+	{ id = "tipsFill" },
+	{ id = "tipKey" },
+	{ id = "tipPlace" },
+	{ id = "tipAsKeys" },
+	{ id = "tipRound" },
 ]
 
 [[pages]]
@@ -194,14 +221,18 @@ signsBelow = "iOS puts its own globe under the keys"
 "slot:microphone" = "a keyboard may not record: iOS has its own dictation"
 dictationLanguage = "see microphone"
 plainPaste = "a keyboard only ever inserts plain text"
+padMixed = "iOS puts its own keyboard in the fields of secret codes"
 gifs = "a keyboard may insert no picture"
 gifSafe = "see gifs"
 "slot:gifSites" = "see gifs"
 
 [skipped.elsewhere]
 # These have it in another form.
+"slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
+"slot:between" = "apartOpen, or split_gap without keys between the hands"
+"slot:betweenFlat" = "apart_flatOpen"
 "slot:contacts" = "nameContacts"
 "slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
@@ -209,18 +240,7 @@ gifSafe = "see gifs"
 # Possible, and not written yet.
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
-barGear = "a keyboard may not open its application: the button would say where the settings are"
-barStay = "buttons beside the offers"
-"slot:tools" = "choosing the buttons"
-pad = "keeping the letters in a field of numbers"
-padSides = "the tools beside the number pad"
-padMixed = "mixing the digits of a secret code"
-tipsFill = "the bar scrolls instead"
 selected = "acting on the selected text"
-tipKey = "the ways to show the key that writes an offer"
-tipPlace = "the place of a single offer"
-tipAsKeys = "corners of the offers apart from those of the keys"
-tipRound = "see tipAsKeys"
 "slot:learned" = "the list of the words learned"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
@@ -229,9 +249,7 @@ mailLearn = "offering the addresses typed"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"
-"slot:between" = "the space between the hands"
 "slot:background" = "a picture behind the keys"
 veil = "see background"
 solid = "see background"
 lowBattery = "doing less in the low power mode of iOS"
-"slot:betweenFlat" = "see between"

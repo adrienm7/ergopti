@@ -104,4 +104,31 @@ final class PagesTests: XCTestCase {
 		XCTAssertEqual(text.text, "cat")
 		XCTAssertEqual(seen.last, "cat")
 	}
+
+	/// The cases of Android (WordsTest): one code, and no date, price nor telephone number.
+	func testACodeIsTakenOutOfItsMessage() {
+		XCTAssertEqual(Clips.code(in: "1234"), "1234")
+		XCTAssertEqual(Clips.code(in: "G-123456 est votre code Google"), "123456")
+		XCTAssertEqual(Clips.code(in: "Code : 123-456"), "123456")
+		XCTAssertEqual(Clips.code(in: "Code postal 90210."), "90210")
+		for text in ["", "123", "123456789", "12/05/2024", "12,50", "1234 ou 5678", "01 23 45 67 89", String(repeating: "a", count: 1001) + " 1234"] {
+			XCTAssertNil(Clips.code(in: text), text)
+		}
+	}
+
+	func testAFieldOfNumbersIsOfferedWhatWasCopied() throws {
+		let field = Field()
+		let model = try Fixtures.model(field, Fixtures.words())
+		XCTAssertEqual(model.numberTips(copied: "1234"), [], "a text takes no code")
+		model.start(.numbers(sign: nil))
+		XCTAssertEqual(model.numberTips(copied: "Bonjour"), [])
+		XCTAssertEqual(model.numberTips(copied: " +33 1 23 45 67 89 ").map(\.label), ["+33 1 23 45 67 89"])
+		model.take(try XCTUnwrap(model.numberTips(copied: "Votre code : 1234").first))
+		XCTAssertEqual(field.before, "1234")
+		model.show(.letters)
+		let back = try XCTUnwrap(model.numberTips(copied: nil).first)
+		model.take(back)
+		XCTAssertEqual(model.page, .numbers)
+		XCTAssertEqual(field.before, "1234", "the way back writes nothing")
+	}
 }

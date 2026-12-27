@@ -71,6 +71,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let when: Condition?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
 		public let perMode: Bool?
+		/// Whether both ways of a wide screen have the value of the narrow one until they have their own.
+		let asNarrow: Bool?
 		/// Whether a narrow and a wide screen each have a value of their own, the wide one that of the narrow one at first.
 		public let perScreen: Bool?
 		/// Whether it can also be changed over the keys.
@@ -204,6 +206,7 @@ public struct Settings: Sendable {
 				guard let other = row.follows else { continue }
 				followed[Settings.name(row, mode)] = row.followsMode == true ? other + mode.rawValue : other
 			}
+			if row.asNarrow == true { for mode in Mode.allCases where mode.isWide { followed[Settings.name(row, mode)] = Settings.name(row, .narrow) } }
 			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
 		}
 		(self.rows, self.followed) = (rows, followed)

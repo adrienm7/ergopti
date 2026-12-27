@@ -31,8 +31,8 @@ final class BackupTests: XCTestCase {
 		let settings = backup.settings
 		XCTAssertEqual(settings.layout, "bepo")
 		XCTAssertEqual(settings.recentLayouts, ["bepo", "ergopti"])
-		XCTAssertEqual(settings.text("last"), "third", "the last column, not the layouts used last")
-		XCTAssertFalse(settings.flag("digits"))
+		XCTAssertEqual(settings.text("lastFold"), "third", "the last column, not the layouts used last")
+		XCTAssertFalse(settings.flag("digitsFold"))
 		XCTAssertFalse(settings.flag("split"))
 		XCTAssertFalse(settings.flag("word_en"))
 		XCTAssertFalse(settings.flag("caps"))
@@ -40,7 +40,7 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(settings.number("heightOpen"), 44)
 		XCTAssertEqual(settings.text("cHot"), "#6cb6ff")
 		XCTAssertEqual(settings.text("row"), "shift,space:3,enter")
-		XCTAssertEqual(settings.text("before"), "keyboard")
+		XCTAssertEqual(settings.text("beforeFold"), "keyboard")
 		XCTAssertEqual(settings.text("standFold"), "right")
 		XCTAssertEqual(settings.text("standOpen"), "right", "iOS has no floating keyboard of its own: the wide screen follows")
 		XCTAssertEqual(

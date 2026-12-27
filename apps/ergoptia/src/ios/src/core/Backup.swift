@@ -45,10 +45,10 @@ public struct Backup: Sendable {
 		var layouts: [String: Json]
 	}
 
-	/// What Android calls the settings that iOS names otherwise: iOS has one value where Android has one for each screen.
+	/// What Android calls the settings that iOS names otherwise.
 	private static let names = [
-		"shape": "shapeFold", "digits": "digitsFold", "zero": "zeroFold", "last": "lastFold", "middle": "middleFold", "before": "edgeFold",
-		"beyond": "beyondFold", "center": "centerOpen", "word_fr": "words_fr", "word_en": "words_en"
+		"beforeFold": "edgeFold", "beforeOpen": "edgeOpen", "beforeWhole": "edgeWhole", "center": "centerOpen",
+		"word_fr": "words_fr", "word_en": "words_en"
 	]
 	/// The rows of keys, whose equal widths are a switch of their own on Android.
 	private static let rows = ["row": "Fold", "split_row": "Open"]

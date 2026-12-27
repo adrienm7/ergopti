@@ -52,6 +52,8 @@ public struct Sizes: Equatable, Sendable {
 	public let space, lines, below: Double
 	/// The size of the letters, 1 being the usual one.
 	public let text, padText: Double
+	/// What stays free at both sides of the keys between the hands, beside the space around every key.
+	public let apart: Double
 	private let side, width, padWidth: Double
 	private let hand, padHand: Hand
 
@@ -65,6 +67,7 @@ public struct Sizes: Equatable, Sendable {
 		hasBar = settings.flag("bar")
 		(space, lines, side) = (number("space"), number("lines"), number("side"))
 		(text, width) = (number("text") / 100, number("width") / 100)
+		apart = max(0, Double(settings.number(isApart ? "apart_flatOpen" : "apartOpen")) - space)
 		hand = Hand(rawValue: Int(number("hand"))) ?? .center
 		(padHeight, padText) = (Double(settings.number("padHeight")), Double(settings.number("padText")) / 100)
 		padWidth = mode.isWide ? Double(settings.number("padWidth")) / 100 : 1

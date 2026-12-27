@@ -194,6 +194,8 @@ public struct Palette: Sendable {
 	private static let glowInk = 0.55
 	private static let edgeLighter = 0.12
 	private static let edgeDarker = 0.18
+	private static let edgeOffer = 0.35
+	private static let shadowOffer = 0.45
 	/// From this luminance a background counts as light.
 	private static let lightFrom = 0.18
 
@@ -314,6 +316,20 @@ public struct Palette: Sendable {
 		let best = ink.contrast(with: fill) >= Palette.textContrast ? ink : Palette.ink(on: fill)
 		return Dress(fill: fill, ink: best.readable(on: fill, Palette.signContrast), isPill: isPill)
 	}
+
+	/// The key that writes an offer of the bar, drawn beside it: the star, or Space.
+	/// - Parameter isLight: Whether the whole offer takes its color, for which Space wears that of Enter.
+	public func offer(isStar: Bool, isLight: Bool) -> Dress {
+		let dress = isStar ? self.dress(.star) : self.dress(on: isLight ? self.dress(.enter).fill : special)
+		guard isLight else { return dress }
+		// Its text is written on that color too: one of medium brightness, on which no ink reads enough, moves.
+		let fill = dress.fill.readable(on: Palette.ink(on: dress.fill), Palette.textContrast)
+		return Dress(fill: fill, ink: dress.ink.readable(on: fill, Palette.textContrast))
+	}
+
+	/// The line between that key and its offer, and the shadow under it when it is a small key.
+	public func line(on dress: Dress) -> Tone { dress.fill.mixed(with: dress.ink, Palette.edgeOffer) }
+	public func under(_ dress: Dress) -> Tone { dress.fill.mixed(with: .black, Palette.shadowOffer) }
 
 	/// How to draw a key.
 	/// - Parameters:

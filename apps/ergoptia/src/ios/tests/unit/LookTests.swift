@@ -88,6 +88,8 @@ final class LookTests: XCTestCase {
 		XCTAssertEqual(try values("starStyle"), Palette.Star.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("enterColor"), Palette.Enter.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("edge"), Palette.Edge.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("tipKey"), BarChoices.TipKey.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("padSides"), Board.PadSides.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("last"), Board.LastColumn.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("middle"), Board.MiddleKey.allCases.map(\.rawValue))
 		XCTAssertEqual(try Set(values("shape")).subtracting(["iso", "ansi", "compact"]), try boards())

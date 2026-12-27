@@ -187,10 +187,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let look = look
 		keys = KeyboardView(model: model, look: look)
 		keys.delegate = self
-		bar = TipsBar(
-			look: look, keepsEmojis: model.settings.flag("emojiStays"), recalls: model.settings.flag("tipInput"))
+		bar = TipsBar(look: look, choices: BarChoices(model.settings))
 		bar.isBelow = model.settings.flag("barBelow")
-		keys.lentWidth = TipsBar.lentWidth
+		keys.lentWidth = bar.lentWidth
 		bar.onTip = { [weak self] tip in
 			self?.model.take(tip)
 			self?.changed()
@@ -268,6 +267,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
 		let ground = sizes.keys(in: panel.width, isPad: false)
+		model.setWidth(ground.width, centerMargin: sizes.apart)
 		let isWhole = model.page == .numbers || pageView != nil
 		func inset(_ free: Double) -> Double { isWhole ? 0 : max(0, free + sizes.space / 2 - TipsBar.inset) }
 		let right = screen - panel.left - panel.width
@@ -328,11 +328,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func changed() {
 		likely = model.typist.nextLetters()
 		bar.keysHaveEmojis = model.keysHaveEmojis
-		bar.layoutName = model.settings.flag("barName") ? model.typist.layout.name : nil
+		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(model.typist.tips())
-		case .signs: bar.show(model.typist.sum().map { [$0] } ?? [])
-		case .numbers: bar.show([])
+		case .letters: bar.show(numberTips() + model.typist.tips())
+		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
+		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
 		}
 		placeWords()
@@ -343,6 +343,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		keys.ready(model.page == .letters && model.typist.isStarReady)
 		if let text = saying { bar.say(text) }
 		saying = nil
+	}
+
+	/// Read only for a field of numbers: nothing else needs what was copied.
+	private func numberTips() -> [Tip] {
+		guard case .numbers = model.field else { return [] }
+		return model.numberTips(copied: hasFullAccess && clips.isOn ? clips.fresh(Date().timeIntervalSinceReferenceDate) : nil)
 	}
 
 	/// What the bar says until the next key.

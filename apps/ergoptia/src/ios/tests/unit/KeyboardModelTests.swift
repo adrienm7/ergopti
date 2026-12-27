@@ -75,7 +75,7 @@ final class KeyboardModelTests: XCTestCase {
 	}
 
 	func testAWideScreenCutsTheKeyboard() throws {
-		let model = try model()
+		let model = try model { $0["center"] = .text("") }
 		let whole = model.board.width
 		model.setWide(true)
 		let share = (model.board.width - whole) / model.board.width
@@ -181,5 +181,46 @@ final class KeyboardModelTests: XCTestCase {
 		field.after = " trois"
 		XCTAssertEqual(model.press(try key(model, .wordLeft), time: 0), .move(-5))
 		XCTAssertEqual(model.press(try key(model, .wordRight), time: 0), .move(6))
+	}
+
+	/// The margins of the keys between the hands are a length on the screen, and give way before the keys get too small.
+	func testTheKeysBetweenTheHandsHaveMargins() throws {
+		let model = try model()
+		model.setWide(true)
+		let bare = model.board.width
+		model.setWidth(1000, centerMargin: 50)
+		XCTAssertEqual((model.board.width - bare) / model.board.width * 1000, 100, accuracy: 0.1)
+		let undo = try XCTUnwrap(model.board.keys.first { $0.kind == .undo })
+		let left = try XCTUnwrap(model.board.keys.filter { $0.y == undo.y && $0.x < undo.x }.map { $0.x + $0.width }.max())
+		XCTAssertGreaterThan(Double((undo.x - left) / model.board.width) * 1000, 49.9)
+		model.setWidth(Double(bare) * 20, centerMargin: 50)
+		XCTAssertEqual(model.board.width, bare, "a narrow screen keeps its keys")
+	}
+
+	/// A wide screen has the shape of the narrow one until it has its own.
+	func testEachScreenHasItsOwnShape() throws {
+		let model = try model {
+			$0["digitsFold"] = .flag(false)
+			$0["shapeWhole"] = .text("iso")
+			$0["split"] = .flag(false)
+		}
+		func hasDigits() -> Bool { model.board.keys.contains { $0.text == "5" || $0.code == "Digit5" } }
+		XCTAssertFalse(hasDigits())
+		XCTAssertFalse(model.board.keys.contains { $0.kind == .caps })
+		model.setWide(true)
+		XCTAssertFalse(hasDigits(), "the wide screen follows")
+		XCTAssertTrue(model.board.keys.contains { $0.kind == .caps }, "but for its own format")
+		let apart = try self.model {
+			$0["digitsFold"] = .flag(false)
+			$0["digitsOpen"] = .flag(true)
+		}
+		apart.setWide(true)
+		XCTAssertTrue(apart.board.keys.contains { $0.text == "5" })
+	}
+
+	func testAFieldOfNumbersKeepsTheLettersWhenAsked() throws {
+		let model = try model { $0["pad"] = .flag(false) }
+		model.start(.numbers(sign: nil))
+		XCTAssertEqual(model.page, .letters)
 	}
 }

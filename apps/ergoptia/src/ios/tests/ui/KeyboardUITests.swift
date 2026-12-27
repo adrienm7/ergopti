@@ -210,7 +210,7 @@ final class KeyboardUITests: XCTestCase {
 		launch(
 			"""
 			"theme": "custom", "cBack": "#fdf6e3", "cKey": "#eee8d5", "cHot": "#268bd2", "space": 8, "sideFold": 20,
-			"belowFold": 24, "text": 130, "digits": true, "before": "layout=Backquote,cut,copy,paste"
+			"belowFold": 24, "text": 130, "digitsFold": true, "beforeFold": "layout=Backquote,cut,copy,paste"
 			""".replacingOccurrences(of: "\n", with: " "))
 		_ = open("try")
 		XCTAssertTrue(key("Backquote").exists, "the key of the layout before the 1")
