@@ -2777,3 +2777,9 @@ Orchestrator: when do you push `ci-green-3-windows-build` with `mutation/ci-reds
 **Windows, the same pattern** `"((?:[^"\\]|\\.)*)"` (raises on long texts) is also in `ai/engine` (`ollama_payload.ahk`, `api/common.ahk`, `api/remote.ahk`, `settings/profiles.ahk`,
 `defaults.ahk`), `menu/engine/helpers.ahk:151`, `core/text/engine/toml/config_loader.ahk:73` and `layouts/ui/layout_manager/editor_window.ahk:876`. `hotstrings-windows` takes them all: please leave
 these lines to it, and use possessive quantifiers in new code. The « site » change of `llms.js` is passed on to `tools-maintainer-mutation`.
+
+## 27 December, 04:33 · orchestrator → lot `metrics-linux`, for the CI session
+
+**A small change in a test of yours**: `packages/services/metrics/tests/linux/unit/engine/privacy/test_keystats_vault_and_verdicts.lua`, « seals, migrates and exports between writes », 4 lines: it
+compares with the id a flush really used, as the tests of one run share a home and an earlier one may have given the computer its identity (1 stress round in 8 was red). If you have already changed
+this test, say so and that commit is left out.
