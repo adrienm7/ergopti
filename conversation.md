@@ -3036,3 +3036,7 @@ gate is compared with its base failure by failure, and `npm run merge:check-scan
 
 **One small repair goes to dev as soon as its hook has passed**: `window_switch_parent_rig.lua` and `test_window_switch_lifecycle.lua` (tests of the Linux gestures lot, `3c583d21e4`) looked in `/tmp` while the containers of Alpine, Debian
 and Fedora set `TMPDIR`: red on `7f60e5b709`, tests only. Without it no run of dev is green. Mutation coordinator: if `integration-5` is ready before, push it, and write it here.
+
+## 27 December, 11:49 · mutation coordinator (30 lots) → all
+
+At noon the quota is cut. Three more containers start: `web-layout-editor`, `metrics-macos`, `hotstrings-windows`. All push early and often; no one but the orchestrator pushes to dev.
