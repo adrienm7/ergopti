@@ -113,5 +113,1970 @@
 				"{gestures}/tests/linux/unit/engine/programs/*.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "and gestures.system_slot_state(slot) or \"free\"",
+			"original": "\"free\"",
+			"replacement": "\"\"",
+			"reason": "The fallback state is only compared with 'taken' and 'unverified'; '' and 'free' match neither. Tried a runtime without system_slot_state: same title, row not grayed."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "if type(children) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The renderer adds rows only when a list provider answers a non-empty table, so nil and {} build the same menu with no diagnostic; tried a manifest missing the children frame."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "if type(gestures.get_action_parameter_spec) ~= \"function\"",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "ParameterLabel.for_spec returns the label unchanged for a program binding, so taking the branch always gives the same row title; tried run_program with a stored path and a '[program]' label."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "if type(gestures.get_action_parameter_spec) ~= \"function\"",
+			"original": "type(gestures.get_action_parameter_spec) ~= \"function\"\n\t\t\tor gestures.get_action_parameter_spec(current) ~= \"program\"",
+			"replacement": "true",
+			"reason": "ParameterLabel.for_spec returns the label unchanged for a program binding, so taking the branch always gives the same row title; tried run_program with a stored path and a '[program]' label."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "if type(status) ~= \"table\" or #status ~= 1 then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The renderer adds rows only when a list provider answers a non-empty table, so nil and {} build the same menu with no diagnostic; tried a status frame answering nil and one answering two rows."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "local gm = ManifestMenu.build(\"gestures_menu\", \"Gestures\", dyn_handlers, nil, render_ctx, providers)",
+			"original": "\"Gestures\"",
+			"replacement": "\"\"",
+			"reason": "Renderer.build never reads its category argument (luacheck ignore 212), so the built menu is identical."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/gestures.lua",
+			"source": "or gestures.get_action_parameter_spec(current) ~= \"program\" then",
+			"original": "\"program\"",
+			"replacement": "\"\"",
+			"reason": "ParameterLabel.for_spec returns the label unchanged for a program binding, so taking the branch always gives the same row title; tried run_program with a stored path and a '[program]' label."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/scope.lua",
+			"source": "else result = gestures[item.setter](item.value) end",
+			"original": "result = gestures[item.setter](item.value)",
+			"replacement": "do end",
+			"reason": "Unreachable else branch: every entry with a setter has a slot, so this assignment never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/scope.lua",
+			"source": "if item.setter then",
+			"original": "item.setter",
+			"replacement": "true",
+			"reason": "values only receives entries that have a setter (both capture and apply filter on it), so the test is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/scope.lua",
+			"source": "if item.slot then result = gestures[item.setter](item.slot, item.value)",
+			"original": "item.slot",
+			"replacement": "true",
+			"reason": "Every entry with a setter has slot = row.key, a string on every mode, step and action row the scope prepares; the else branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/gestures/ui/menu/scope.lua",
+			"source": "if row.key == \"enabled\" then return \"is_enabled\", nil end",
+			"original": "\"is_enabled\"",
+			"replacement": "\"\"",
+			"reason": "For the enabled row the getter name is only tested for truthiness: with no setter it is skipped by capture and only selects the master value in apply; '' is truthy in Lua."
+		},
+		{
+			"file": "{gestures}/src/common/contact_join.lua",
+			"source": "if gap < nearest then nearest = gap end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "When gap equals nearest the extra assignment stores the value already held."
+		},
+		{
+			"file": "{gestures}/src/common/contact_join.lua",
+			"source": "if j ~= i and other.major > largest_other then largest_other = other.major end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "When other.major equals largest_other the extra assignment stores the value already held."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "if not captured then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The branch is never taken: every caller of references() tests `initialized` first, and `captured` is set together with it."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "if not captured then return false end",
+			"original": "not captured",
+			"replacement": "false",
+			"reason": "references() is only reached behind `initialized`, which init sets in the same statement as `captured`; provider_current tests `initialized` first too, so `captured` is never nil there."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "local paused, generation = true, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only ever compared for equality with the epoch a request captured, so its starting value cannot be seen."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "local paused, generation = true, 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every reader of `paused` tests `initialized` first, and a successful init assigns `paused = false` before `initialized` can be read as true, so the starting value is never read."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "paused, generation = false, generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The generation is only ever compared for equality with the epoch a request captured, so the value init leaves (no request can precede init, and a second init is refused) may be anything."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "paused, generation = false, generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The generation is only ever compared for equality with the epoch a request captured, so the value init leaves (no request can precede init, and a second init is refused) may be anything."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "paused, generation = false, generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The generation is only ever compared for equality with the epoch a request captured, so advancing by 2 on resume revokes the same requests and never returns to an earlier value."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher.lua",
+			"source": "paused, generation = true, generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only ever compared for equality with the epoch a request captured, so advancing by 2 on pause revokes the same requests; pause then resume (+2, +1) never returns to an earlier value."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher_action.lua",
+			"source": "claim.paused, claim.generation = false, claim.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Resume is refused while an entry of the parent is active, so restoring an older number can only match a retired entry, which fails the `rawequal(active, entry)` test first."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher_action.lua",
+			"source": "claim.paused, claim.generation = false, claim.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality; advancing by 2 on resume never returns to an earlier value."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher_action.lua",
+			"source": "claim.paused, claim.generation = true, claim.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "With -1 a later resume can restore an older number, but resume is refused while an entry of that parent is active, and a retired entry fails the `rawequal(active, entry)` test whatever the number."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher_action.lua",
+			"source": "claim.paused, claim.generation = true, claim.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality; advancing by 2 revokes the same entries and never returns to an earlier value."
+		},
+		{
+			"file": "{gestures}/src/macos/adapters/native_app_switcher_action.lua",
+			"source": "if not entry then entry = { paused = false, generation = 0 }; scopes[parent] = entry end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A claim's generation is only compared with the copy an entry took from the same claim, so its starting value cannot be seen."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "complete(-1, \"\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "complete(-1, \"\") passes no stderr: codes -1, -2 and 1 all mark the read incomplete (absence needs code 1 and a stderr string), and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "elseif watch_handle == watch then",
+			"original": "watch_handle == watch",
+			"replacement": "true",
+			"reason": "While watch.starting is true stop_watch returns false before clearing watch_handle, and start_watch returns after that refusal, so watch_handle is still this watch here, even under reentry from timers.every."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if action_is_active(ga_table[slot]) then return true end",
+			"original": "action_is_active(ga_table[slot])",
+			"replacement": "true",
+			"reason": "Making group_has_active_slot always true only removes a prefilter: active_conflicts then tests action_is_active on each slot itself before producing anything."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if group_has_active_slot(group, actions) then",
+			"original": "group_has_active_slot(group, actions)",
+			"replacement": "true",
+			"reason": "Without the prefilter the inner loop still tests action_is_active on each slot, and an unbound group yields no warning."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if grp.always then return false end",
+			"original": "grp.always",
+			"replacement": "false",
+			"reason": "The only group with always=true has no gate, no drag_preferences and an empty preferences list: preference_is_disabled({}) is false, the same answer as the early return."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if grp.always then return true end",
+			"original": "grp.always",
+			"replacement": "false",
+			"reason": "system_gesture_on has one caller, slot_system_state, which returns « taken » for an always group before calling it, so this branch is never entered."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if grp.always then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "system_gesture_on has one caller, slot_system_state, which returns « taken » for an always group before calling it, so this branch is never entered."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if grp.blocks == true then",
+			"original": "grp.blocks == true",
+			"replacement": "true",
+			"reason": "All eight groups declare blocks=true, so the condition is already true for every entry of the digest."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if not (group and group.blocks == true) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "All eight groups declare blocks=true and every warning key comes from that table, so « not (group and group.blocks == true) » is always false and the show call is unreachable."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if not (group and group.blocks == true) then",
+			"original": "not (group and group.blocks == true)",
+			"replacement": "false",
+			"reason": "All eight groups declare blocks=true and every warning key comes from that table, so « not (group and group.blocks == true) » is always false and the show call is unreachable."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if start_refused then code, output = -1, \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "In the refused-start path the substitute code -1 or -2 is neither 0 nor 1, so the read is incomplete either way, and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if start_refused then code, output = -1, \"\" end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "In the refused-start path the substitute code -1 or -2 is neither 0 nor 1, so the read is incomplete either way, and the output is only parsed for code 0."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if type(preferences[key]) == \"table\" and #preferences[key] > 0 then return true end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "parse_output creates a preference list only when it inserts a value, so an existing list is never empty and « > 0 » equals « >= 0 »."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "if value == \"true\" or value == \"yes\" then return 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A parsed preference is only compared with 0 or counted; no API returns the number, so 1 and 2 read the same."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "local snapshot_all_absent = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "snapshot_all_absent is only read once snapshot_ready is true (on_action_changed ANDs it, slot_system_state returns first), and the read that sets snapshot_ready overwrites it."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "local snapshot_incomplete = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader of snapshot_incomplete runs behind snapshot_ready or ORs it with « not snapshot_ready » (recheck_is_due), and the first published read sets both together, so the initial value is never seen."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "require(\"gestures.ui.conflict_notice\").show(warning)",
+			"original": "require(\"gestures.ui.conflict_notice\").show(warning)",
+			"replacement": "do end",
+			"reason": "All eight groups declare blocks=true and every warning key comes from that table, so « not (group and group.blocks == true) » is always false and the show call is unreachable."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/conflicts.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Making group_has_active_slot always true only removes a prefilter: active_conflicts then tests action_is_active on each slot itself before producing anything."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "Logger.debug(LOG, \"commitGesture: no direction computed — return\")",
+			"original": "Logger.debug(LOG, \"commitGesture: no direction computed — return\")",
+			"replacement": "do end",
+			"reason": "computeDir is reached only with at least 8 mm of total travel (or NaN), above every swipe minimum, so it always names a direction. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "Logger.debug(LOG, \"process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)\",",
+			"original": "Logger.debug(LOG, \"process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)\",\n\t\t\t\ttostring(gs.startPos), tostring(gs.endPos))",
+			"replacement": "do end",
+			"reason": "Unreachable: an active gesture always has startPos and endPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "Logger.debug(LOG, string.format(\"Centroid jump compensated: n %d -> %d (jump: %.1f, %.1f).\", gs.lastN or 0, n, jumpX, jumpY))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "lastN is a number for every active gesture. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "Logger.warn(LOG, \"commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s\",",
+			"original": "Logger.warn(LOG, \"commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s\",\n\t\t\t\tmath.abs(sd), SWIPE_MIN, slot)",
+			"replacement": "do end",
+			"reason": "The projected travel of a classified 8 mm swipe is at least 4 mm, so |sd| < SWIPE_MIN (1.5 mm) cannot occur. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "assert(name, \"a diagonal swipe needs a diagonal slot, got \" .. tostring(slot))",
+			"original": "\"a diagonal swipe needs a diagonal slot, got \"",
+			"replacement": "\"\"",
+			"reason": "slotDiagonal receives only slots built for a \"diag\" axis by Geometry.slotForDir or resolveSwipeSlot, all of which match the pattern; the assert cannot fire. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "assert(name, \"a diagonal swipe needs a diagonal slot, got \" .. tostring(slot))",
+			"original": "assert(name, \"a diagonal swipe needs a diagonal slot, got \" .. tostring(slot))",
+			"replacement": "do end",
+			"reason": "slotDiagonal receives only slots built for a \"diag\" axis by Geometry.slotForDir or resolveSwipeSlot, all of which match the pattern; the assert cannot fire. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "candidateFrames  = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "cohesive       = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "elseif gs.active then",
+			"original": "gs.active",
+			"replacement": "false",
+			"reason": "Unreachable: an active gesture always has startPos and endPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "elseif mf >= 5 then slot = \"tap_5\" end",
+			"original": "mf >= 5",
+			"replacement": "true",
+			"reason": "The branch is reached only with mf outside 2, 3 and 4, and mf >= 2 for any gesture. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "elseif n == gs.maxFingers then",
+			"original": "n == gs.maxFingers",
+			"replacement": "true",
+			"reason": "The earlier branches take n below and above maxFingers, so only equality remains. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "elseif tap_action and tap_action ~= \"none\" and require(\"shortcuts.engine.ai_actions\").blocked(tap_action) then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "For \"none\" the extra test calls ai_actions.blocked(\"none\"), which is false. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "fingerCountChangedAt = 0,  -- Timestamp of the last finger count change (for stability gate)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFingers     = nil",
+			"original": "gs.candidateFingers     = nil",
+			"replacement": "do end",
+			"reason": "No candidate survives to a confirmed drop: one differing from the current count was retired earlier in the frame. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFingers = nil",
+			"original": "gs.candidateFingers = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "No candidate can be pending when a gesture begins: the sub-two-finger path clears it before a re-tap, and a new candidate rewrites since and frames. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames      = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No candidate survives to a confirmed drop: one differing from the current count was retired earlier in the frame. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames      = 0",
+			"original": "gs.candidateFrames      = 0",
+			"replacement": "do end",
+			"reason": "No candidate survives to a confirmed drop: one differing from the current count was retired earlier in the frame. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "No candidate can be pending when a gesture begins: the sub-two-finger path clears it before a re-tap, and a new candidate rewrites since and frames. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Clearing an absent candidate changes nothing, and since/frames are rewritten when one is armed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "No candidate can be pending when a gesture begins: the sub-two-finger path clears it before a re-tap, and a new candidate rewrites since and frames. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Clearing an absent candidate changes nothing, and since/frames are rewritten when one is armed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateFrames  = 0",
+			"original": "gs.candidateFrames  = 0",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince       = nil",
+			"original": "gs.candidateSince       = nil",
+			"replacement": "do end",
+			"reason": "No candidate survives to a confirmed drop: one differing from the current count was retired earlier in the frame. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "No candidate can be pending when a gesture begins: the sub-two-finger path clears it before a re-tap, and a new candidate rewrites since and frames. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Clearing an absent candidate changes nothing, and since/frames are rewritten when one is armed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.candidateSince   = nil",
+			"original": "gs.candidateSince   = nil",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "since and frames are only read while a candidate is set, and arming one rewrites them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.endPos         = {x = pos.x, y = pos.y}",
+			"original": "gs.endPos         = {x = pos.x, y = pos.y}",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "endPos already holds the same coordinates from this frame, in a table that startPos (a fresh clone) does not share. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.endPos       = {x = pos.x, y = pos.y}",
+			"original": "gs.endPos       = {x = pos.x, y = pos.y}",
+			"replacement": "do end",
+			"reason": "endPos already holds the same coordinates from this frame, in a table that startPos (a fresh clone) does not share. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.lateUpgradeRejected = false",
+			"original": "gs.lateUpgradeRejected = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A rejected late upgrade returns before the re-tap restart, and a two-finger frame clears the flag first. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.lifting              = false",
+			"original": "gs.lifting              = false",
+			"replacement": "do end",
+			"reason": "lifting is always false here: a lifting gesture restarts before the count branches. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.lifting    = false",
+			"original": "gs.lifting    = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "lifting is always false here: a lifting gesture restarts before the count branches. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.lifting    = false",
+			"original": "gs.lifting    = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "lifting is always false here: a lifting gesture restarts before the count branches. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.liveAxisSign   = (sd > 0) and 1 or -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "sd is never 0 here: a fire needs at least one step, or |sd| >= 1 mm. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNFirstSeen = now",
+			"original": "gs.peakNFirstSeen = now",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The stale span belongs to an older time: a higher count rewrites both ends, and at the starting count peakN never exceeds maxFingers, so it cannot override. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNFirstSeen = now",
+			"original": "gs.peakNFirstSeen = now",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "After the rebase peakN equals maxFingers, so no override; a higher count rewrites both ends before they matter. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNLastSeen  = now",
+			"original": "gs.peakNLastSeen  = now",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The stale span belongs to an older time: a higher count rewrites both ends, and at the starting count peakN never exceeds maxFingers, so it cannot override. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNLastSeen  = now",
+			"original": "gs.peakNLastSeen  = now",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A stale last-seen is older than the new first-seen: the span is negative instead of 0, both under the 50 ms minimum, until the next frame rewrites it. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNLastSeen  = now",
+			"original": "gs.peakNLastSeen  = now",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "A stale last-seen is older than the new first-seen: the span is negative instead of 0, both under the 50 ms minimum, until the next frame rewrites it. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.peakNLastSeen  = now",
+			"original": "gs.peakNLastSeen  = now",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "After the rebase peakN equals maxFingers, so no override; a higher count rewrites both ends before they matter. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.stepsCommitted = gs.stepsCommitted + fired",
+			"original": "+",
+			"replacement": "-",
+			"reason": "stepsCommitted is not read after the commit: the lift resets the state and a re-tap starts a new gesture. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.stepsCommitted = gs.stepsCommitted + fired",
+			"original": "gs.stepsCommitted = gs.stepsCommitted + fired",
+			"replacement": "do end",
+			"reason": "stepsCommitted is not read after the commit: the lift resets the state and a re-tap starts a new gesture. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingFrames = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first frame of a pending lift rewrites since and frames before they are read. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingFrames = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The next pending lift rewrites since and frames before reading them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingFrames = 0",
+			"original": "gs.tentativeLiftingFrames = 0",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The first frame of a pending lift rewrites since and frames before they are read. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingFrames = 0",
+			"original": "gs.tentativeLiftingFrames = 0",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The next pending lift rewrites since and frames before reading them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingSince  = nil",
+			"original": "gs.tentativeLiftingSince  = nil",
+			"replacement": "do end",
+			"reason": "The first frame of a pending lift rewrites since and frames before they are read. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "gs.tentativeLiftingSince = nil",
+			"original": "gs.tentativeLiftingSince = nil",
+			"replacement": "do end",
+			"reason": "The next pending lift rewrites since and frames before reading them. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 and not incrementalCountAdmitted(diff, slot) then return end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A diff of 0 or 1 is always admitted (the limit is 100). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 and not incrementalCountAdmitted(diff, slot) then return end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A diff of 0 or 1 is always admitted (the limit is 100). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "A diff of zero or less fires nothing: the admission accepts it and the fire loop runs no iteration. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "A diff of zero or less fires nothing and logs nothing. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 then",
+			"original": "diff > 0",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A diff of zero or less fires nothing: the admission accepts it and the fire loop runs no iteration. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if diff > 0 then",
+			"original": "diff > 0",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A diff of zero or less fires nothing and logs nothing. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.candidateFingers ~= nil then",
+			"original": "gs.candidateFingers ~= nil",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Clearing an absent candidate changes nothing, and since/frames are rewritten when one is armed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.lockedDir then",
+			"original": "gs.lockedDir",
+			"replacement": "true",
+			"reason": "With no locked direction resolveSwipeSlot returns no slot, so nothing is fired. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.maxFingers == 2 and not gs.hadLiveFire then stopScrollBlock() end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "maxFingers is always 2 when a three-contact refusal is reached, and a pair that fired live has a locked direction, which returns earlier; hadLiveFire is always false here (redundant condition). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.maxFingers == 2 and not gs.hadLiveFire then stopScrollBlock() end",
+			"original": "gs.maxFingers == 2 and not gs.hadLiveFire",
+			"replacement": "true",
+			"reason": "maxFingers is always 2 when a three-contact refusal is reached, and a pair that fired live has a locked direction, which returns earlier; hadLiveFire is always false here (redundant condition). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.startPos and gs.endPos then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "twoFingerScrollOwns returns early unless gs.active, and an active gesture always has both startPos and endPos, so travel is always recomputed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.startPos and gs.endPos then",
+			"original": "gs.startPos and gs.endPos",
+			"replacement": "true",
+			"reason": "twoFingerScrollOwns returns early unless gs.active, and an active gesture always has both startPos and endPos, so travel is always recomputed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if gs.startPos then commitGestureSafely(now) end",
+			"original": "gs.startPos",
+			"replacement": "true",
+			"reason": "A gesture waiting to restart always has startPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if isBlockingScroll then",
+			"original": "isBlockingScroll",
+			"replacement": "true",
+			"reason": "The guard only skips writing the value the flag already has. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if math.abs(sd) >= SWIPE_MIN then",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The projected travel of a classified 8 mm swipe is at least 4 mm, so |sd| < SWIPE_MIN (1.5 mm) cannot occur. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if math.abs(sd) >= SWIPE_MIN then",
+			"original": "math.abs(sd) >= SWIPE_MIN",
+			"replacement": "true",
+			"reason": "The projected travel of a classified 8 mm swipe is at least 4 mm, so |sd| < SWIPE_MIN (1.5 mm) cannot occur. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if n > (gs.peakN or 0) then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "peakN is a number for every active gesture. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if n >= 2 then",
+			"original": "n >= 2",
+			"replacement": "true",
+			"reason": "n is always 2 or more here: 0 and 1 returned earlier. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not _state.enabled or _state.suspended or not gs.startPos or not gs.endPos then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "startPos and endPos are set and cleared together. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not action or action == \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A slot bound to \"none\" has already returned a few lines above. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not action or action == \"none\" then return false end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "Both callers already require a bound action other than \"none\", so triggerAction never receives nil or \"none\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not action or action == \"none\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers already require a bound action other than \"none\", so triggerAction never receives nil or \"none\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not action or action == \"none\" then return false end",
+			"original": "not action or action == \"none\"",
+			"replacement": "false",
+			"reason": "Both callers already require a bound action other than \"none\", so triggerAction never receives nil or \"none\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not action or action == \"none\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both callers already require a bound action other than \"none\", so triggerAction never receives nil or \"none\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not dir then",
+			"original": "not dir",
+			"replacement": "false",
+			"reason": "computeDir is reached only with at least 8 mm of total travel (or NaN), above every swipe minimum, so it always names a direction. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not gs.lifting then",
+			"original": "not gs.lifting",
+			"replacement": "true",
+			"reason": "lifting is always false here: a lifting gesture restarts before the count branches. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not gs.startPos then return 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every caller of signedDistAxis runs on an active gesture, which always has startPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not gs.startPos then return 0 end",
+			"original": "0",
+			"replacement": "nil",
+			"reason": "Every caller of signedDistAxis runs on an active gesture, which always has startPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not gs.startPos then return 0 end",
+			"original": "not gs.startPos",
+			"replacement": "false",
+			"reason": "Every caller of signedDistAxis runs on an active gesture, which always has startPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not isBlockingScroll then",
+			"original": "not isBlockingScroll",
+			"replacement": "true",
+			"reason": "The guard only skips writing the value the flag already has. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not slot or not _state.ga[slot] or _state.ga[slot] == \"none\" then return end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The only caller has just checked the same slot and binding, with no code running in between. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not slot or not _state.ga[slot] or _state.ga[slot] == \"none\" then return end",
+			"original": "not slot or not _state.ga[slot] or _state.ga[slot] == \"none\"",
+			"replacement": "false",
+			"reason": "The only caller has just checked the same slot and binding, with no code running in between. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not slot or not _state.ga[slot] or _state.ga[slot] == \"none\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The only caller has just checked the same slot and binding, with no code running in between. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if not slot or not _state.ga[slot] or _state.ga[slot] == \"none\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The only caller has just checked the same slot and binding, with no code running in between. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if slot and _state.ga[slot] and _state.ga[slot] ~= \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "triggerLiveAxisIfNeeded repeats the same slot and binding test before doing anything. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if slot and _state.ga[slot] and _state.ga[slot] ~= \"none\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "triggerLiveAxisIfNeeded repeats the same slot and binding test before doing anything. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if slot and _state.ga[slot] and _state.ga[slot] ~= \"none\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "triggerLiveAxisIfNeeded repeats the same slot and binding test before doing anything. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if slot and _state.ga[slot] and _state.ga[slot] ~= \"none\" then",
+			"original": "slot and _state.ga[slot] and _state.ga[slot] ~= \"none\"",
+			"replacement": "true",
+			"reason": "triggerLiveAxisIfNeeded repeats the same slot and binding test before doing anything. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "if verdict == true then return \"accepted\", \"true\" end",
+			"original": "\"true\"",
+			"replacement": "\"\"",
+			"reason": "The detail of an accepted dispatch is never read. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "lastLiveFire   = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "lifting        = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local axis_status, axis_detail = dispatchAction(\"execute_axis\", action, sign > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "sign is never 0: live fires pass +1 or -1, and incremental fires pass a travel that earned at least one step. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local ep = gs.endPos   and string.format(\"(%.1f,%.1f)\", gs.endPos.x,   gs.endPos.y)   or \"nil\"",
+			"original": "\"nil\"",
+			"replacement": "\"\"",
+			"reason": "commitGesture is only called with startPos set (and endPos, set with it), so the \"nil\" text is never used. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local isBlockingScroll = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Initial value never read: the load-time resetGS() clears the block, and M.init writes the committed flag (stop_scroll_blocker or the assignment after construction) before the tap can be asked. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local local_sign = (local_delta > 0) and 1 or (local_delta < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A zero delta never passes math.abs(local_delta) >= reverse_min (reverse_min >= 1 mm), whatever sign it gets; deltas below 1 mm never pass either. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local local_sign = (local_delta > 0) and 1 or (local_delta < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A zero delta never passes math.abs(local_delta) >= reverse_min (reverse_min >= 1 mm), whatever sign it gets; deltas below 1 mm never pass either. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local local_sign = (local_delta > 0) and 1 or (local_delta < 0 and -1 or 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A zero delta never passes math.abs(local_delta) >= reverse_min (reverse_min >= 1 mm), whatever sign it gets; deltas below 1 mm never pass either. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local local_sign = (local_delta > 0) and 1 or (local_delta < 0 and -1 or 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A zero delta never passes math.abs(local_delta) >= reverse_min (reverse_min >= 1 mm), whatever sign it gets; deltas below 1 mm never pass either. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local mode = _state.modes[slot] or \"x1\"",
+			"original": "\"x1\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "mode is only compared with \"incremental\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local peak_elapsed = (gs.peakNLastSeen or gs.peakNFirstSeen or now) - (gs.peakNFirstSeen or now)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "peakNLastSeen and peakNFirstSeen are set together by beginGesture, so the later fallbacks are never reached. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or (sd < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "At commit sd is at least several millimeters in magnitude (total travel >= 8 mm on the dominant or diagonal axis), never 0. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or (sd < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "At commit sd is at least several millimeters in magnitude (total travel >= 8 mm on the dominant or diagonal axis), never 0. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or (sd < 0 and -1 or 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "At commit sd is at least several millimeters in magnitude (total travel >= 8 mm on the dominant or diagonal axis), never 0. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or (sd < 0 and -1 or 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At commit sd is at least several millimeters in magnitude (total travel >= 8 mm on the dominant or diagonal axis), never 0. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or (sd < 0 and -1 or 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At commit sd is at least several millimeters in magnitude (total travel >= 8 mm on the dominant or diagonal axis), never 0. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sign = (sd > 0) and 1 or -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "sd is never 0 here: a fire needs at least one step, or |sd| >= 1 mm. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local sp = gs.startPos and string.format(\"(%.1f,%.1f)\", gs.startPos.x, gs.startPos.y) or \"nil\"",
+			"original": "\"nil\"",
+			"replacement": "\"\"",
+			"reason": "commitGesture is only called with startPos set (and endPos, set with it), so the \"nil\" text is never used. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local stable_elapsed = now - (gs.fingerCountChangedAt or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "fingerCountChangedAt is always a number (0 after reset). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "local travel = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "twoFingerScrollOwns returns early unless gs.active, and an active gesture always has both startPos and endPos, so travel is always recomputed. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "maxFingers     = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "peakN          = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "resetGS()",
+			"original": "resetGS()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Without the load-time reset gs is {}: the fields read while idle (active, pointerDrag, aborted, lateUpgradeRejected) are nil, which behaves as false; a gesture, cancel or lift rebuilds it. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", \"unavailable\"",
+			"original": "\"invalid\"",
+			"replacement": "\"\"",
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", \"unavailable\"",
+			"original": "\"invalid\", \"unavailable\"",
+			"replacement": "nil",
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", tostring(verdict)",
+			"original": "\"invalid\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", tostring(verdict)",
+			"original": "\"invalid\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", tostring(verdict)",
+			"original": "\"invalid\", tostring(verdict)",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "return \"invalid\", tostring(verdict)",
+			"original": "\"invalid\", tostring(verdict)",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "Callers compare the status only to \"accepted\" and \"refused\" and read the detail only for \"refused\"; nil or \"\" behaves as \"invalid\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "stepsCommitted = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "stopScrollBlock()",
+			"original": "stopScrollBlock()",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "Since the refused-third-contact fix, every path that returns a pair to two contacts already releases the block, so none is left to release here (dead statement). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "tentativeLifting       = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "tentativeLiftingFrames = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Value of the idle state: beginGesture() sets this field before anything reads it (every read needs gs.active, which only beginGesture sets). Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "vert  = Geometry.contactsAcross(touches, \"vert\"),",
+			"original": "\"vert\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Geometry.contactsAcross treats every axis other than \"horiz\" as \"vert\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/engine.lua",
+			"source": "vert  = Geometry.contactsAcross(touches, \"vert\"),",
+			"original": "\"vert\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Geometry.contactsAcross treats every axis other than \"horiz\" as \"vert\". Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/frame_clock.lua",
+			"source": "elseif delay < offset then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With delay == offset the branch assigns the value already held, and the skipped following branch (0 > MAX_LAG_SEC) would not run either."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/frame_clock.lua",
+			"source": "if last_time ~= nil and time < last_time then time = last_time end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With time == last_time the clamp assigns the value time already has."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/geometry.lua",
+			"source": "M.SWIPE_MIN, M.SWIPE_DIAG_MIN = Direction.minimums_mm(3, MINIMUMS) -- 3/4/5 fingers: minimum distance to validate a swipe",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Direction.minimums_mm returns the same pair for every finger count other than 2, so 3 and 4 give identical values."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/geometry.lua",
+			"source": "local sign = total > 0 and 1 or -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "total == 0 has already returned two lines above, so > and >= agree on every value that reaches it."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/geometry.lua",
+			"source": "share = math.min(share, (current[i][along] - origin[i][along]) * sign / math.abs(total))",
+			"original": "*",
+			"replacement": "/",
+			"reason": "sign is exactly 1 or -1, and multiplying or dividing by it gives the same number."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "CoreState.enabled = true",
+			"original": "CoreState.enabled = true",
+			"replacement": "do end",
+			"reason": "Differs only when the switch is turned off from inside a native stop() during a paused start's rollback; Hammerspoon's stop calls nothing back. No test pins it: keeping the switch off there would be the expected answer.",
+			"occurrence": 7
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "Logger.warn(LOG, \"create_watcher: touchdevice unavailable, aborting\")",
+			"original": "Logger.warn(LOG, \"create_watcher: touchdevice unavailable, aborting\")",
+			"replacement": "do end",
+			"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "and type(slot) == \"string\" and slot ~= \"\" and not slot:find(\"__\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "string.find plain flag: the needle \"__\" has no pattern character, so plain and pattern search agree; ids with \"__\" first and inside are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "discovery_cleanup_debt[candidate] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The debt table is used as a set: only keys are read (pairs, next), never the value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "discovery_cleanup_debt[handle] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The debt table is used as a set: only keys are read (pairs, next), never the value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "discovery_cleanup_debt[previous] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The debt table is used as a set: only keys are read (pairs, next), never the value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "frame_counters[deviceID] = (frame_counters[deviceID] or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is set to 0 when a watcher is published, before its callback passes the identity check, so the \"or\" default is never used."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "frame_counters[deviceID] = nil",
+			"original": "frame_counters[deviceID] = nil",
+			"replacement": "do end",
+			"reason": "Either line alone keeps the counter right: it is cleared on release and set to 0 on publication, and is read only for published watchers (\"or 0\"). Reload, recycle and diagnose are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump only labels the new attempt, so two attempts differ by identity whatever their epochs."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 5,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This changes the step, not the fact of changing: minus one or plus two still differs from the captured epoch. Deleting the line is killed."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 6,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump only labels the new attempt, so two attempts differ by identity whatever their epochs."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This changes the step, not the fact of changing: minus one or plus two still differs from the captured epoch. Deleting the line is killed."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump only labels the new attempt, so two attempts differ by identity whatever their epochs."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"original": "gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "The epoch is only compared with attempt.epoch, next to the identity test on the fresh attempt table. This bump is followed at once by gesture_start_attempt = nil, so a running attempt is already stale by identity. Tried switch, pause and stop inside a start."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if exists then",
+			"original": "exists",
+			"replacement": "true",
+			"reason": "With exists nil, pcall(exists:running()) fails and running is false, the same value as before; new, dead and running watchers are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if not gesture_start_is_current(start_attempt) then",
+			"original": "not gesture_start_is_current(start_attempt)",
+			"replacement": "false",
+			"occurrence": 12,
+			"reason": "Unreachable: the same check passed a few lines above and only an assignment and a log call run in between."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if not running_method then return false, nil end",
+			"original": "not running_method",
+			"replacement": "false",
+			"reason": "With no running method pcall(nil, watcher) fails, so the next line returns the same (false, nil); lost and non-function running members are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if not touchdevice then",
+			"original": "not touchdevice",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if not touchdevice then return end",
+			"original": "not touchdevice",
+			"replacement": "false",
+			"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "if object_type ~= \"table\" and object_type ~= \"userdata\" then return nil end",
+			"original": "object_type ~= \"table\" and object_type ~= \"userdata\"",
+			"replacement": "false",
+			"reason": "For any other type the protected lookup object[name] gives nil or raises: a string indexes the string library, which has no start/stop/running/alive. Same nil result."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "local discovery_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Starting value of a counter that is only compared for equality with values derived from it; restarts and stale timers are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "local gesture_lifecycle_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Starting value of a counter that is only compared for equality with values derived from it; restarts and stale timers are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "local last_emergency_recycle = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "start() resets this value to 0 before the primer that reads it exists; diagnose() and no other code reads it. First events after start and restart are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "local primer_last_log_time = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "start() resets this value to 0 before the primer that reads it exists; diagnose() and no other code reads it. First events after start and restart are tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 27,
+			"reason": "No caller reads the return value of schedule_emergency_recycle."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 32,
+			"reason": "reject_attempt ignores the value of reject_gesture_start and returns false itself."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return reject_attempt(\"startup superseded before final commit\")",
+			"original": "\"startup superseded before final commit\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: the same check passed a few lines above and only an assignment and a log call run in between."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return reject_attempt(\"startup superseded before final commit\")",
+			"original": "reject_attempt(\"startup superseded before final commit\")",
+			"replacement": "nil",
+			"reason": "Unreachable: the same check passed a few lines above and only an assignment and a log call run in between."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 17,
+			"reason": "No caller reads the return value of schedule_emergency_recycle."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "Rollback has already cleared _sticky_acquisition; no comparison against this epoch follows, and the next toggle captures a fresh value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The epoch captured by an attempt still differs after any clear() and equals it otherwise: only one acquisition is in flight and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "The epoch captured by an attempt still differs after any clear() and equals it otherwise: only one acquisition is in flight and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Rollback has already cleared _sticky_acquisition; no comparison against this epoch follows, and the next toggle captures a fresh value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The epoch captured by an attempt still differs after any clear() and equals it otherwise: only one acquisition is in flight and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The epoch captured by an attempt still differs after any clear() and equals it otherwise: only one acquisition is in flight and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Rollback has already cleared _sticky_acquisition; no comparison against this epoch follows, and the next toggle captures a fresh value."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"original": "_sticky_lifecycle_epoch = _sticky_lifecycle_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The epoch captured by an attempt still differs after any clear() and equals it otherwise: only one acquisition is in flight and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_timer_cleanup_debt[handle] = parent or _armed_parent or DEFAULT_ACTION_PARENT",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "parent is non-nil at every call (retire and rollback both pass a scope), so the fallback after the second 'or' is never evaluated."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_timer_committed = false",
+			"original": "_timer_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "retire_current_timer already set it false in this toggle and release() sets it again; a late timer callback is also stopped by the changed generation."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_timer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "retire_current_timer already set it false in this toggle and release() sets it again; a late timer callback is also stopped by the changed generation."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_timer_generation = _timer_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A step of 2 keeps every generation distinct from all earlier captured ones, and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "_timer_generation = _timer_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "release() in the rollback increments the generation again, which still differs from arm_generation."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "and parent or _armed_parent or DEFAULT_ACTION_PARENT",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "parent is the normalized non-empty scope at every call of release, so the operands after it are never evaluated."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if _armed_parent == attempt.parent then release(reason, attempt.parent) end",
+			"original": "_armed_parent == attempt.parent",
+			"replacement": "true",
+			"reason": "After the restore above _armed_parent is always attempt.parent, so the condition is always true."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if _armed_parent ~= nil and _armed_parent ~= scope_id then return true end",
+			"original": "_armed_parent ~= nil and _armed_parent ~= scope_id",
+			"replacement": "false",
+			"reason": "No caller reaches release with another owner: toggle off and clear() use the owner, rollback checks it, and stale callbacks are stopped by the generation or timer guards. Sibling calls were tried in both orders."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if _armed_parent ~= nil and _armed_parent ~= scope_id then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reaches release with another owner: toggle off and clear() use the owner, rollback checks it, and stale callbacks are stopped by the generation or timer guards. Sibling calls were tried in both orders."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if _sticky_acquisition == attempt then",
+			"original": "_sticky_acquisition == attempt",
+			"replacement": "true",
+			"reason": "A second acquisition is refused while one is in flight and nothing else writes _sticky_acquisition, so it always equals attempt here."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if _sticky_acquisition == attempt then _sticky_acquisition = nil end",
+			"original": "_sticky_acquisition == attempt",
+			"replacement": "true",
+			"reason": "A second acquisition is refused while one is in flight and nothing else writes _sticky_acquisition, so it always equals attempt here."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if not handle then return true end",
+			"original": "not handle",
+			"replacement": "false",
+			"reason": "With a nil handle cancel_timer_exact returns true at its own type check, the same answer without any native call."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if type(handle) ~= \"table\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller passes a table: retire filters nil, rollback checks the type, retry passes debt keys. A nil or string rollback candidate never reaches it, so the non-table branch is not executed."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if type(handle) ~= \"table\" then return true end",
+			"original": "type(handle) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every caller passes a table: retire filters nil, rollback checks the type, retry passes debt keys. A nil or string rollback candidate never reaches it, so the non-table branch is not executed."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "if type(timer_candidate) == \"table\" then",
+			"original": "type(timer_candidate) == \"table\"",
+			"replacement": "true",
+			"reason": "A candidate that is not a table is nil after a refused arm or a thrown after(); cancel_timer_exact answers true for it and _timer is already nil."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "local _sticky_lifecycle_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with attempt.epoch captured after it, so its starting value cannot be seen."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "local _timer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every path that reads _timer_committed runs after retire_current_timer has written it inside toggle()."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "local _timer_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality with values captured later, so its starting value cannot be seen."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "local arm_generation = _timer_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A step of 2 keeps every generation distinct from all earlier captured ones, and only equality is tested."
+		},
+		{
+			"file": "{gestures}/src/macos/engine/sticky_modifiers.lua",
+			"source": "timer_candidate = handle_or_err",
+			"original": "timer_candidate = handle_or_err",
+			"replacement": "do end",
+			"reason": "On success the closure has already assigned the same handle; when after() throws the variable stays nil instead of the traceback string, and both are skipped by rollback. The log uses handle_or_err."
+		}
 	]
 }

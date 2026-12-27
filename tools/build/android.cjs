@@ -11,6 +11,7 @@
  *   node {tools.build}/android.cjs libraries          downloads the locked libraries
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
+ *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with
  *                                                     its checksum, and prints its version
  * ==============================================================================
@@ -33,7 +34,7 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum. */
+/** Signs the APK and puts it in a folder of its own beside its checksum and the languages it downloads. */
 function release(folder) {
 	run('build-apk.cjs', []);
 	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
@@ -42,6 +43,9 @@ function release(folder) {
 	fs.writeFileSync(path.join(folder, APK), signed);
 	const digest = crypto.createHash('sha256').update(signed).digest('hex');
 	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
+	const languages = path.join(OUT, 'languages');
+	for (const file of fs.readdirSync(languages))
+		fs.copyFileSync(path.join(languages, file), path.join(folder, file));
 	console.log(`${APK} ${VERSION_NAME}`);
 }
 
@@ -49,8 +53,9 @@ const [command, ...args] = process.argv.slice(2);
 if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
 else if (command === 'test') run('run-tests.cjs', args);
 else if (command === 'bench') run('bench.cjs', args);
+else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
 else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
 else
 	throw new Error(
-		'usage: android.cjs libraries | test [--raise] | bench [options] | release <folder>'
+		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | release <folder>'
 	);

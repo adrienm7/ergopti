@@ -56,6 +56,8 @@ local M, instance = {}, nil
 local CHORD_REFUSED_ACTIONS = TableUtil.shallow_copy(Shared.CHORD_REFUSED_EVERYWHERE)
 local original_pair, original_pair_separator = Shared.pair, Shared.PAIR_SEPARATOR
 local identity_receipts = setmetatable({}, { __mode = "k" })
+-- A proof takes its options as an argument and never keeps them: a value that
+-- reaches its own weak key keeps it for ever in Lua.
 local buffered_settings = setmetatable({}, {__mode="k"})
 local clone = TableUtil.shallow_copy
 local function equal(left, right)
@@ -318,20 +320,20 @@ function M.new(options)
 				fields[name]=value
 				if type(value)=="table" then maps[name]=clone(value) end
 			end
-			local function private_current()
-				if state~=captured or generation~=revision or busy or lease or delivery_fence or getmetatable(configured)~=nil then return false end
+			local function private_current(issued)
+				if state~=captured or generation~=revision or busy or lease or delivery_fence or getmetatable(issued)~=nil then return false end
 				if package.loaded["tap_hold.engine.manager"]~=manager or rawget(manager,"managed_pair_options_current")~=observe then return false end
-				local called,current=pcall(observe,owner,configured)
+				local called,current=pcall(observe,owner,issued)
 				if not called or current~=true then return false end
-				for name,value in pairs(configured) do if fields[name]~=value then return false end end
-				for name,value in pairs(fields) do if configured[name]~=value then return false end end
-				for name,copy in pairs(maps) do if getmetatable(configured[name])~=nil or not equal(configured[name],copy) then return false end end
+				for name,value in pairs(issued) do if fields[name]~=value then return false end end
+				for name,value in pairs(fields) do if issued[name]~=value then return false end end
+				for name,copy in pairs(maps) do if getmetatable(issued[name])~=nil or not equal(issued[name],copy) then return false end end
 				return true
 			end
-			buffered_settings[configured]=function()
-				if not private_current() then return false end
+			buffered_settings[configured]=function(issued)
+				if not private_current(issued) then return false end
 				local guard=owner.capture_runtime()
-				return type(guard)=="function" and guard()==true and private_current()
+				return type(guard)=="function" and guard()==true and private_current(issued)
 			end
 		end
 		return configured
@@ -539,6 +541,6 @@ end
 --- @return boolean current
 function M.buffered_settings_current(configured)
 	local current=buffered_settings[configured]
-	return type(current)=="function" and current()==true or false
+	return type(current)=="function" and current(configured)==true or false
 end
 return M

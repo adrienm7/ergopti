@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Редактировать hotstring — Раздел « %s »",
 	"editor.hotstrings.empty_hint": "Нет хотстрингов. Нажмите + Раздел для начала. ☰ перетащите для сортировки — нажмите на заголовок для переименования",
 	"editor.hotstrings.entry_modal_title_new": "Новый хотстринг",
+	"editor.hotstrings.err_file_invalid": "⚠ Ничего не сохранено: файл personal_hotstrings.toml некорректен. Исправьте его в текстовом редакторе, затем закройте это окно и откройте его снова.",
+	"editor.hotstrings.err_file_line": "⚠ Ничего не сохранено: строка {1} файла personal_hotstrings.toml некорректна. Исправьте её в текстовом редакторе, затем закройте это окно и откройте его снова.",
 	"editor.hotstrings.err_write": "⚠ Ошибка записи в personal_hotstrings.toml. Закройте программы, в которых открыт файл, и повторите попытку.",
 	"editor.hotstrings.kbd_help": "↩ = новая строка\n⌘ + ↩ = сохранить\n⇧ + ⌘ + ↩ = сохранить + новый хотстринг",
 	"editor.hotstrings.meta_desc": "Личные хотстринги",

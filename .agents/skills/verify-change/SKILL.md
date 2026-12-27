@@ -71,11 +71,11 @@ Three selections are added to the file rules:
   probed by `tools/test/lib/host-prerequisites.cjs`) is missing here is
   reported as not run here; the other red checks are re-run alone, then on the
   base of the change in a temporary worktree (`tools/test/lib/change-verdict.cjs`);
-  a red also red on the base is pre-existing and reported. Only a red that is
-  green or absent on the base blocks. Lua suites are judged file by file the
-  same way: a red file is excused only when that same file is red on the base.
-  Other gates are re-run whole on the base. Each base answer is kept for that
-  base commit.
+  a red that says there what it says here is pre-existing and reported
+  (`tools/test/lib/check-outputs.cjs` compares the lines). Lua suites are judged
+  test by test, the other gates by the failures their output names
+  (`tools/test/lib/gate-failures.cjs`): a gate that names none, or stopped before
+  its end, always blocks. Each base answer is kept for that base commit.
   Hosted CI never skips a prerequisite. Declare `"requires"` on a check that
   needs a host tool, rather than reading its error text.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run
@@ -212,8 +212,8 @@ Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
 
 Two branches that each took the next ordinal collide when integrated; the
 integrator keeps both and runs
-`node tools/dev/coordinator/renumber-suite-ordinals.cjs` (skill
-`coordinate-cloud-sessions`).
+`node tools/dev/coordinator/renumber-suite-ordinals.cjs`, then
+`npm run merge:check-scans` (skill `coordinate-cloud-sessions`).
 
 ## 5. Before committing
 

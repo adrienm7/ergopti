@@ -24,7 +24,7 @@
 ; The case counts, pinned as home_row_contract.lua and home_row_settings_contract.lua
 ; pin them.
 global _CHR_CASE_COUNT := 60
-global _CHR_SETTINGS_COUNT := 10
+global _CHR_SETTINGS_COUNT := 16
 
 _CHR_Corpus(Name) {
 	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\home_row\" . Name, "UTF-8"))
@@ -139,7 +139,7 @@ _CHR_SettingsReplay() {
 	Board := _CHR_Board()
 	for Row in _CHR_Corpus("settings.json")["cases"] {
 		Refused := []
-		Settings := HomeRowReadSettings(_ParseTomlFileImpl("", false, false, Row["toml"]), Board, Row["system"],
+		Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument(Row["toml"])), Board, Row["system"],
 			(Path, Detail) => Refused.Push(Path))
 		Told := StrSplit(Sort(StrReplace(_CHR_Join(Refused), " ", "`n"), "C"), "`n")
 		AssertEqual(_CHR_Join(Row["refused"]), Refused.Length ? _CHR_Join(Told) : "", Row["id"] . ": refused")

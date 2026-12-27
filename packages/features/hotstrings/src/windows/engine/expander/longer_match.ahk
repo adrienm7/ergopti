@@ -42,13 +42,13 @@ global _HSE_LongerIndex := ""
 ; ==================================
 ; ==================================
 
-; Every registered trigger, lower-cased, between line feeds: no trigger holds one.
+; Every registered trigger, lower-cased, each before a line feed: no trigger holds one.
 ; @returns {Object} {Generation, Text, Starts, Specs, Found}
 _HSE_LongerIndexCurrent() {
 	global _HSE_LongerIndex, HSE_RegistryByLastChar, HSE_RegistryGeneration
 	if IsObject(_HSE_LongerIndex) and _HSE_LongerIndex.Generation == HSE_RegistryGeneration
 		return _HSE_LongerIndex
-	Text := "`n", Starts := [], Specs := []
+	Text := "", Starts := [], Specs := []
 	for _, Bucket in HSE_RegistryByLastChar {
 		for _, Spec in Bucket {
 			Starts.Push(StrLen(Text) + 1), Specs.Push(Spec)
@@ -95,10 +95,14 @@ _HSE_LongerPossible(Record) {
 	for _, Candidate in _HSE_LongerContaining(Record.Spec) {
 		Longer := Candidate.Spec
 		Typed := Candidate.Before + Record.Covered
-		; An end-character trigger typed whole still waits for its end character.
+		; An end-character trigger typed whole still waits for its end character, also
+		; past the no-break space French puts before « : » and « ; ».
 		if Typed == Longer.Length and Longer.Star
 			continue
-		Letters := SubStr(Record.Raw, -Typed), Wanted := SubStr(Longer.Trigger, 1, Typed)
+		Letters := SubStr(Record.Raw, -Typed)
+		if Typed == Longer.Length + 1 and !Longer.Star and (SubStr(Letters, -1) == Chr(0xA0) or SubStr(Letters, -1) == Chr(0x202F))
+			Letters := SubStr(Letters, 1, -1)
+		Wanted := SubStr(Longer.Trigger, 1, Typed)
 		if !(Longer.CaseSensitive ? Letters == Wanted : StrLower(Letters) == StrLower(Wanted))
 			continue
 		Boundary := HSE_StartIsWordBoundary
@@ -143,7 +147,7 @@ _HSE_LongerPress(Char) {
 	Record.Covered += StrLen(Char)
 	Screen := HSE_Buffer, Boundary := HSE_StartIsWordBoundary
 	HSE_Buffer := Record.Raw, HSE_StartIsWordBoundary := Record.Boundary
-	try Winner := HSE_FindMatchAtEnd(Char)
+	try Winner := HSE_FindMatchAtEnd()
 	finally HSE_Buffer := Screen, HSE_StartIsWordBoundary := Boundary
 	EndChar := HSE_LastEndChar, Nbsp := HSE_TypoNbspStripped
 	IsMask := !IsObject(Winner) and IsObject(HSE_MaskFound)
@@ -337,7 +341,7 @@ HSE_LongerNote(Spec, Covered, BufferBefore, BoundaryBefore, Effect, Letters := "
 	if !IsObject(Letters) and IsObject(Record) and Record.After == BufferBefore {
 		; Something fired on the shorter one's text: only the screen changed.
 		Left := StrLen(Record.Shown) - Effect.DeleteFromEnd
-		Record.Shown := (Left > 0 ? SubStr(Record.Shown, 1, Left) : "") . Effect.InsertedText
+		Record.Shown := SubStr(Record.Shown, 1, Max(0, Left)) . Effect.InsertedText
 		Record.Stable += Min(Left, 0), Record.After := HSE_Buffer
 		HSE_LongerRecord := Record
 		return

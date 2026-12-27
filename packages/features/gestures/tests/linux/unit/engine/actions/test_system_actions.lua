@@ -455,8 +455,7 @@ helpers.describe("Linux system actions", function()
 
 	helpers.it("never sends Ctrl+C to a terminal for make_executable_selection", function()
 		local Open = require("shortcuts.engine.open_selection")
-		Open._set_deps_for_test({ focused_app = function() return "gnome-terminal-server" end,
-			focused_context = function() return "gnome-terminal-server", "test:terminal" end })
+		Open._set_deps_for_test({ focused_context = function() return "gnome-terminal-server", "test:terminal" end })
 		local combos = {}
 		local ok, err = pcall(function()
 			with_modules({
@@ -476,8 +475,7 @@ helpers.describe("Linux system actions", function()
 		helpers.it("refuses make-executable when focus changes " .. boundary, function()
 			local Open = require("shortcuts.engine.open_selection")
 			local app, combos = "nautilus", {}
-			Open._set_deps_for_test({ focused_app = function() return app end,
-				focused_context = function() return app, "test:file-manager-window" end })
+			Open._set_deps_for_test({ focused_context = function() return app, "test:file-manager-window" end })
 			local ok, err = pcall(function()
 				with_modules({
 					["clipboard.adapters.clipboard"] = { read_selection_uri_list = function(emit)

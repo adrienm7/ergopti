@@ -148,6 +148,7 @@ class World:
         self.owner = temporary(case)
         self.root = temporary(case)
         self.commands, self.events, self.answers = [], [], {}
+        self.hooks = {}
         self.rows = [("x/x.hpp",)]
         names = SDK_NAMES + ["source/x/x.hpp"]
         for name in names:
@@ -222,6 +223,8 @@ class World:
 
     def phase(self, attempt, name, command, cwd, deadline):
         self.commands.append((name, command, cwd, deadline))
+        self.events.append(("phase", name))
+        self.hooks.get(name, lambda: None)()
         attempt.statuses.append((name, self.answer(name)[0]))
         return self.answer(name)
 
@@ -268,11 +271,19 @@ class World:
             mock.patch.object(
                 RECEIVE.Attempt, "phase", lambda attempt, *a: world.phase(attempt, *a)
             ),
-            mock.patch.object(RECEIVE.Attempt, "install_handlers", lambda attempt: None),
+            mock.patch.object(
+                RECEIVE.Attempt,
+                "install_handlers",
+                lambda attempt: world.events.append(("handlers",)),
+            ),
             mock.patch.object(source, "_load_build", lambda repo, deadline: (build, 0, 0, 0, 0)),
             mock.patch.object(source, "rows", lambda repo, deadline: world.rows),
             mock.patch.object(source, "prepare", prepare),
-            mock.patch.object(source, "build_owner", lambda image, deadline: build),
+            mock.patch.object(
+                source,
+                "build_owner",
+                lambda image, deadline: world.hooks.get("build-owner", lambda: None)() or build,
+            ),
             mock.patch.object(
                 source, "current", lambda image, deadline: world.events.append(("image",))
             ),
@@ -288,3 +299,47 @@ class World:
         finally:
             for patch in reversed(patches):
                 patch.stop()
+
+
+# The requirement that failed is only visible to whoever watches the guard: the
+# attempt itself keeps the exception class alone.
+REAL_REQUIRE = RECEIVE.source.require
+
+
+class ReceivingCase(unittest.TestCase):
+    """A faked hosted receiving whose failed requirement is remembered."""
+
+    def setUp(self):
+        self.world = World(self)
+        self.reasons = []
+
+    def receive(self, **options):
+        def require(condition, message):
+            if not condition:
+                self.reasons.append(message)
+            REAL_REQUIRE(condition, message)
+
+        with mock.patch.object(RECEIVE.source, "require", require):
+            return self.world.run(**options)
+
+    def refused(self, reason, **options):
+        self.reasons.clear()
+        self.world.commands.clear()
+        self.world.events.clear()
+        attempt = self.receive(**options)
+        self.assertEqual(self.reasons, [reason])
+        self.assertIsNone(attempt.receipt)
+        self.assertEqual(attempt.failure, "RuntimeError")
+        return attempt
+
+    def received(self, **options):
+        attempt = self.receive(**options)
+        self.assertEqual((self.reasons, attempt.failure), ([], None))
+        self.assertIsNotNone(attempt.receipt)
+        return attempt
+
+    def names(self):
+        return [command[0] for command in self.world.commands]
+
+    def events(self, kind):
+        return [event for event in self.world.events if event[0] == kind]

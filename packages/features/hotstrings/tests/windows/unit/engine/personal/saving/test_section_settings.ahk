@@ -73,6 +73,8 @@ _PSS_Joined() {
 		Same(Text, Text)
 	Same(Names . Table . 'description = "A"`ndelay = 1', Names . 'a = "A"`n' . Table . "delay = 1")
 	Same(Names . "`n" . Table . 'description = "A" # note`r`ndelay = 1`r`n', Names . 'a = "A" # note`r`n`n' . Table . "delay = 1`r`n")
+	Same(StrReplace(Names . Table . 'description = "A"`ndelay = 1', "`n", "`r`n"), StrReplace(Names . 'a = "A"`n' . Table . "delay = 1", "`n", "`r`n"))
+	Same(Names . "  " . Table . 'description = "A"`n', Names . 'a = "A"`n  ' . Table)
 	Same(Table . 'description = "A"`n' . SubStr(Names, 1, -1), Table . Names . 'a = "A"')
 	Same(Names . Table . 'description = "Kept"', Names . 'a = "A"`n' . Table . 'description = "Kept"')
 	Same(Names . "[_meta.sections.my-words] # x`ndescription = 'W'`n" . Table . "description = 'A'`n", Names . "my-words = 'W'`n" . Chr(34) . "a" . Chr(34) . "='A'`n[_meta.sections.my-words] # x`n" . Table)

@@ -259,7 +259,7 @@ local function schedule_text_timer(owner, delay, label, callback, completion)
 		entry.discard = true
 		if owner.timers[entry.id] == entry then cancel_text_timer(owner, entry) end
 		maybe_release_text_owner(owner)
-		return false, call_ok and committed or handle, entry
+		return false, not call_ok and handle or committed, entry
 	end
 	return true, nil, entry
 end
@@ -325,6 +325,18 @@ local function clipboard_publication(owner, current, cached)
 	}
 end
 
+--- Cancels the owner's pending transaction. Without a completion observer an
+--- accepted cancel is its only terminal receipt; with one, handed-off batches
+--- stay owned until that observer proves the transaction terminal.
+--- @param owner table Text owner.
+local function cancel_synthetic(owner)
+	local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
+	if cancel_ok and cancelled == true and owner.synthetic_completion_registered ~= true then
+		owner.synthetic_pending = false
+		owner.synthetic_token = nil
+	end
+end
+
 --- Restores an exact all-type snapshot. clearContents has no success return in
 --- Hammerspoon; a non-throw is its complete contract.
 --- @param owner table Text owner.
@@ -332,6 +344,11 @@ end
 --- @return any detail
 local function restore_text_clipboard(owner)
 	if owner.clipboard_owned ~= true then return true, nil end
+	-- No observer will report this paste: each restore attempt retries its only receipt
+	if (owner.kind == "transform" or owner.kind == "plain") and owner.synthetic_pending == true
+		and owner.synthetic_completion_registered ~= true then
+		cancel_synthetic(owner)
+	end
 	if (owner.kind == "transform" or owner.kind == "plain") and (owner.synthetic_pending == true
 		or (owner.transform_restore_after or 0) > TimerScheduler.awake_time()) then
 		return false, "native transform paste grace is pending"
@@ -417,16 +434,7 @@ settle_text_owner = function(owner)
 	end
 	local synthetic_settled = true
 	if owner.synthetic_pending == true then
-		local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
-		if cancel_ok and cancelled == true
-			and owner.synthetic_completion_registered ~= true then
-			-- cancel() is the exact terminal boundary even when acquisition failed
-			-- before on_complete could be installed.  Once a completion observer is
-			-- installed, cancellation is only accepted cleanup: handed-off batches
-			-- remain owned until that observer proves the transaction terminal.
-			owner.synthetic_pending = false
-			owner.synthetic_token = nil
-		end
+		cancel_synthetic(owner)
 		-- A once-only completion callback is stronger terminal evidence than a
 		-- concurrent/redundant cancel() refusal.
 		synthetic_settled = owner.synthetic_pending ~= true
@@ -761,7 +769,6 @@ end
 
 -- The keymap's Backspace tracker uses the same composed-text boundaries.
 local cursor_steps = require("keyboard.engine.composed_text").count
-M._cursor_steps = cursor_steps
 
 --- Asynchronous text-transform engine.
 --- Copies the current selection, applies the callback, pastes the result, then
@@ -784,7 +791,6 @@ local _wrap_in_flight      = false
 -- referenced by a local in wrap_selection may be collected before it restores the
 -- user's clipboard, and a late callback from an older wrap must never release the
 -- ownership bit of a newer one.
-local _wrap_restore_timer  = nil
 local _wrap_generation     = 0
 local TRANSFORM_LOCK_TIMEOUT_SEC = 2.0
 
@@ -1026,7 +1032,7 @@ local function do_transform(transform_func, parent, on_declined, on_empty, conti
 	}
 	TransformGrace.install(owner, {
 		cancel = function(entry) return cancel_text_timer(owner, entry) end,
-		cancel_native = SyntheticInput.cancel,
+		cancel_native = function() cancel_synthetic(owner) end,
 		now = TimerScheduler.awake_time,
 		schedule = function(delay, callback)
 			return schedule_text_timer(owner, delay, "Transform paste grace cleanup", callback, true)
@@ -1194,6 +1200,16 @@ end
 -- =============================
 -- =============================
 
+--- Tells a clipboard holding only an image or a file from a textual or empty one.
+--- Writing "" over it and pasting would delete the selection and lose the copy.
+--- @param prior table|nil Snapshot of every clipboard type.
+--- @param plain string|nil Its plain-text flavor.
+--- @return boolean
+local function holds_only_non_text(prior, plain)
+	if type(prior) ~= "table" or next(prior) == nil then return false end
+	return type(plain) ~= "string" or plain == ""
+end
+
 --- Pastes the current clipboard content stripped of any rich-text formatting.
 function M.paste_as_plain_text(parent)
 	local scope = text_scope(parent)
@@ -1216,6 +1232,12 @@ function M.paste_as_plain_text(parent)
 		owner.business_open = false
 		maybe_release_text_owner(owner)
 		Logger.error(LOG, "Plain-text paste clipboard snapshot failed: %s.", tostring(prior))
+		return false
+	end
+	if holds_only_non_text(prior, plain) then
+		owner.business_open = false
+		maybe_release_text_owner(owner)
+		Logger.warn(LOG, "Plain-text paste refused: the clipboard holds no text.")
 		return false
 	end
 	_plain_paste_in_flight = true
@@ -1347,7 +1369,7 @@ function M.paste_as_plain_text(parent)
 	-- private deadline fields also keep plain-paste cleanup behind native Up/ACK.
 	TransformGrace.install(owner, {
 		cancel = function(entry) return cancel_text_timer(owner, entry) end,
-		cancel_native = SyntheticInput.cancel,
+		cancel_native = function() cancel_synthetic(owner) end,
 		now = TimerScheduler.awake_time,
 		schedule = function(delay, callback)
 			return schedule_text_timer(owner, delay, "Plain paste grace cleanup", callback, true)
@@ -1458,9 +1480,8 @@ function M.surround_with_parens(parent)
 		token = SyntheticInput.retain(tx)
 		assert(type(token) == "table", "surround retain token was not created")
 		owner.synthetic_token = token
-		SyntheticInput.on_complete(tx, function(completed_tx, status)
+		SyntheticInput.on_complete(tx, function(completed_tx)
 			if owner.synthetic_tx ~= completed_tx or owner.synthetic_pending ~= true then return end
-			owner.synthetic_status = status
 			owner.synthetic_pending = false
 			owner.synthetic_token = nil
 			owner.business_open = false
@@ -1471,12 +1492,7 @@ function M.surround_with_parens(parent)
 	if not tx_ok or not tx or not token then
 		owner.business_open = false
 		if tx then
-			local cancel_ok, cancelled = pcall(SyntheticInput.cancel, tx)
-			if cancel_ok and cancelled == true
-				and owner.synthetic_completion_registered ~= true then
-				owner.synthetic_pending = false
-				owner.synthetic_token = nil
-			end
+			cancel_synthetic(owner)
 		else
 			owner.synthetic_pending = false
 		end
@@ -1575,7 +1591,6 @@ function M.surround_with_parens(parent)
 			-- exact onSettled observer above. Repeated synchronous broker/timer
 			-- failures retain the intent instead of recursively exhausting the stack.
 			if not entry or owner.timers[entry.id] ~= entry then
-				owner.closing_retry_entry = nil
 				if owner.direct_close_recovery == true then return false end
 				owner.direct_close_recovery = true
 				owner.closing_retry_needed = false
@@ -1684,7 +1699,6 @@ function M.surround_with_parens(parent)
 		if owner.closing_batch ~= batch or owner.closing_terminal_seen == true then return end
 		owner.closing_terminal_seen = true
 		owner.closing_batch = nil
-		owner.closing_status = status
 		if status == "dispatched" then
 			owner.closing_dispatched = true
 			finish_surround()
@@ -2091,9 +2105,6 @@ function M.wrap_selection(sel, left, right, parent)
 		committed = false,
 		paste_dispatched = false,
 		mutated = false,
-		prior = nil,
-		prior_empty = true,
-		timer = nil,
 		timer_entry = nil,
 	}
 	_wrap_in_flight = true
@@ -2134,9 +2145,7 @@ function M.wrap_selection(sel, left, right, parent)
 		for _, entry in ipairs(snapshot) do
 			if cancel_text_timer(owner, entry) ~= true then timers_settled = false end
 		end
-		if owner.synthetic_pending == true then
-			pcall(SyntheticInput.cancel, owner.synthetic_tx)
-		end
+		if owner.synthetic_pending == true then cancel_synthetic(owner) end
 		owner.mutations = owner.mutations - 1
 		if owner.synthetic_pending == true then
 			-- Accepted cancellation does not retract a native handoff. Keep the
@@ -2172,8 +2181,6 @@ function M.wrap_selection(sel, left, right, parent)
 	owner.on_timer_settled = function(_, entry)
 		if transaction.timer_entry == entry then
 			transaction.timer_entry = nil
-			transaction.timer = nil
-			if _wrap_restore_timer == entry.handle then _wrap_restore_timer = nil end
 		end
 		if owner.business_open ~= true then
 			settle_text_owner(owner)
@@ -2188,22 +2195,15 @@ function M.wrap_selection(sel, left, right, parent)
 		end
 	end
 
-	local function detach_timer(should_stop)
+	local function detach_timer()
 		local entry = transaction.timer_entry
 		if not entry then return true end
-		if should_stop then return cancel_text_timer(owner, entry) end
-		return entry.delivered == true
+		return cancel_text_timer(owner, entry)
 	end
 
 	local function rollback(reason, detail)
 		transaction.aborting = true
-		if owner.synthetic_pending == true then
-			local cancelled_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
-			if cancelled_ok and cancelled == true
-				and owner.synthetic_completion_registered ~= true then
-				owner.synthetic_pending = false
-			end
-		end
+		if owner.synthetic_pending == true then cancel_synthetic(owner) end
 		if owner.synthetic_pending == true or transaction.paste_accepted == true
 			or transaction.restore_after ~= nil then
 			-- Refused admission cannot retract accepted native output. Reuse the
@@ -2213,7 +2213,7 @@ function M.wrap_selection(sel, left, right, parent)
 			settle_text_owner(owner)
 			return false
 		end
-		detach_timer(true)
+		detach_timer()
 		local restored, restore_error = true, nil
 		if transaction.mutated then
 			restored, restore_error = restore_prior()
@@ -2262,8 +2262,6 @@ function M.wrap_selection(sel, left, right, parent)
 		transaction.restore_scheduling = false
 		if entry and owner.timers[entry.id] == entry then
 			transaction.timer_entry = entry
-			transaction.timer = entry.handle
-			_wrap_restore_timer = entry.handle
 		end
 		if timer_ok ~= true or not entry then
 			if transaction.timer_entry ~= nil then transaction.restore_waiting = true end
@@ -2335,8 +2333,6 @@ function M.wrap_selection(sel, left, right, parent)
 	if prior_or_error ~= nil and type(prior_or_error) ~= "table" then
 		return rollback("clipboard snapshot", "readAllData returned " .. type(prior_or_error))
 	end
-	transaction.prior = prior_or_error
-	transaction.prior_empty = prior_or_error == nil or next(prior_or_error) == nil
 	owner.clipboard_prior = prior_or_error or {}
 
 	if not destination_cached() then return rollback("destination", "focus changed") end

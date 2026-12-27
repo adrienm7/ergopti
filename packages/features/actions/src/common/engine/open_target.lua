@@ -103,7 +103,7 @@ end
 --- @param suffix string
 --- @return boolean
 local function ends_with(text, suffix)
-	return suffix ~= "" and text:sub(-#suffix) == suffix
+	return text:sub(-#suffix) == suffix
 end
 
 --- Trims ASCII and Unicode spaces from both ends.
@@ -216,7 +216,6 @@ end
 --- @return boolean
 local function valid_tail(tail)
 	if tail == "" then return true end
-	if tail:find("%s") then return false end
 	local port, rest = tail:match("^:(%d+)(.*)$")
 	if port then
 		local number = tonumber(port)
@@ -231,21 +230,19 @@ end
 --- @param text string
 --- @return boolean
 local function valid_ipv6(text)
-	if text == "::" then return true end
 	-- A dotted IPv4 tail occupies exactly two of the eight IPv6 groups.
 	if text:find(".", 1, true) then
 		local prefix, a, b, c, d = text:match("^(.*:)(%d+)%.(%d+)%.(%d+)%.(%d+)$")
 		if not prefix then return false end
 		for _, octet in ipairs({ a, b, c, d }) do
-			if #octet > 3 or (#octet > 1 and octet:sub(1, 1) == "0")
-				or tonumber(octet) > 255 then return false end
+			if (#octet > 1 and octet:sub(1, 1) == "0") or tonumber(octet) > 255 then return false end
 		end
 		text = prefix .. "0:0"
 	end
-	if not text:find("^[%x:]+$") or not text:find("%x") then return false end
+	if not text:find("^[%x:]+$") then return false end
 	local colons = count(text, ":")
 	local compressed = count(text, "::")
-	if colons < 2 or colons > 8 or compressed > 1 or text:find(":::", 1, true) then return false end
+	if compressed > 1 or text:find(":::", 1, true) then return false end
 	if compressed == 0 and colons ~= 7 then return false end
 	if (starts_with(text, ":") and not starts_with(text, "::"))
 		or (ends_with(text, ":") and not ends_with(text, "::")) then return false end
@@ -331,7 +328,10 @@ local function file_uri(text)
 	local rest = text:sub(6)
 	if starts_with(rest, "//") then
 		local host, path = rest:sub(3):match("^([^/]*)(.*)$")
-		if host ~= "" and host:lower() ~= "localhost" then return result("url", text) end
+		if host ~= "" and host:lower() ~= "localhost" then
+			if has_control(text) then return nil end
+			return result("url", text)
+		end
 		rest = path
 	end
 	local path = percent_decode(rest)

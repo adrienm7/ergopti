@@ -34,7 +34,7 @@ global _HSE_BACKSPACE_CLASS_PROBE := 0
 
 ; Installs the control-class reader, or restores the Win32 one with 0.
 ; @param ClassProbe {Func|0} (Hwnd) => class name, or false when unreadable.
-HSE_BackspaceStepsConfigure(ClassProbe := 0) {
+HSE_BackspaceStepsConfigure(ClassProbe) {
 	global _HSE_BACKSPACE_CLASS_PROBE
 	if ClassProbe != 0 && !HasMethod(ClassProbe, "Call")
 		throw TypeError("HSE_BackspaceStepsConfigure expects a callable probe or 0.")
@@ -69,7 +69,7 @@ HSE_BackspaceFamilyOfFocus(FocusToken, WindowClass) {
 	global _HSE_BACKSPACE_CLASS_PROBE
 	ClassName := _HSE_BACKSPACE_CLASS_PROBE ? _HSE_BACKSPACE_CLASS_PROBE.Call(FocusToken)
 		: _WIReadClassNameLocal(FocusToken)
-	return HSE_BackspaceHostFamily(ClassName is String ? ClassName : "", WindowClass)
+	return HSE_BackspaceHostFamily(String(ClassName), WindowClass)
 }
 
 
@@ -93,8 +93,8 @@ HSE_BackspaceSegments(Text, Family) {
 		throw ValueError("Unknown Backspace host family: " . Family)
 	Segments := []
 	Clusters := Family == "richedit" || Family == "chromium"
-	AfterJoiner := false
-	RegionalOpen := false
+	; AfterJoiner and RegionalOpen speak of the character before: the first one,
+	; which joins nothing, sets them.
 	for Character in _TextCodepoints(Text) {
 		Code := Ord(Character)
 		Regional := Code >= 0x1F1E6 && Code <= 0x1F1FF

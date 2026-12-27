@@ -31,6 +31,7 @@ function narrowed() {
 		},
 		site: { runs: false, reason: 'no page' },
 		android: { runs: true, reason: 'its data' },
+		ios: { runs: false, reason: 'its data too' },
 		common: { scope: { mode: 'scoped' }, reasons: ['one', 'two'] },
 		features: ['hotstrings', 'settings']
 	};
@@ -52,6 +53,7 @@ function narrowed() {
 			'| macOS later stages | skipped |  |',
 			'| Linux | skipped | green |',
 			'| Android app | runs | its data |',
+			'| iOS keyboard | skipped | its data too |',
 			'| Common site chain | skipped | no page |',
 			'| Common checks | the lots listed | one; two |',
 			'',
@@ -79,6 +81,7 @@ function complete() {
 		lanes: { windows: whole, macos: whole, linux: whole },
 		site: { runs: true, reason: 'release' },
 		android: { runs: false, reason: 'no file' },
+		ios: { runs: true, reason: 'its folder' },
 		common: { scope: { mode: 'full' }, reasons: [] },
 		features: []
 	};
@@ -99,6 +102,7 @@ function complete() {
 			'| --- | --- | --- |',
 			...rows,
 			'| Android app | skipped | no file |',
+			'| iOS keyboard | runs | its folder |',
 			'| Common site chain | runs | release |',
 			'| Common checks | every lot | nothing to check |',
 			'',

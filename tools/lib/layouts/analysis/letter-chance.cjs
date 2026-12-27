@@ -17,22 +17,13 @@
 
 'use strict';
 
+const { seeded } = require('../../seeded-random.cjs');
+
 const LETTERS = Object.freeze([...'abcdefghijklmnopqrstuvwxyz']);
 const PERCENT = 100;
 /** Enough draws for a rank in whole percent to hold from one seed to another. */
 const DRAWS = 4000;
 const SEED = 1;
-
-/** A repeatable source of numbers between 0 and 1 (mulberry32). */
-function numbers(seed) {
-	let state = seed;
-	return () => {
-		state = (state + 0x6d2b79f5) | 0;
-		let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-		mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-		return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
-	};
-}
 
 /** The pairs of two different letters of a text, with their share, by letter index. */
 function pairsOf(bigrams) {
@@ -77,7 +68,7 @@ function againstChance(keys, bigrams) {
 		return { distance, sameFinger };
 	};
 	const own = measure(keys);
-	const random = numbers(SEED);
+	const random = seeded(SEED);
 	const places = [...keys];
 	const drawn = Array.from({ length: DRAWS }, () => {
 		for (let i = places.length - 1; i > 0; i--) {

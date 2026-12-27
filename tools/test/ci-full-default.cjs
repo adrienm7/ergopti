@@ -188,6 +188,12 @@ const FULL_STEPS = [
 	[
 		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
 		'integration-linux',
+		'Install prerequisites for Qualify X11 input source activation',
+		"${{ !cancelled() && matrix.group == 'native' }}"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-linux.yml`,
+		'integration-linux',
 		'Qualify X11 input source activation',
 		"${{ !cancelled() && matrix.group == 'native' }}"
 	],

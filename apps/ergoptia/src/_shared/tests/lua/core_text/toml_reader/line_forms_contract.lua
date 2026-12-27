@@ -64,7 +64,9 @@ local ENTRY_RECORDS = {
 		record("a", { output = "b", alternatives = { "c", "d" }, pick = "menu" }) },
 	-- A field of the wrong type is not promoted to a valid one.
 	{ '"a" = { output = "b", template = "yes", priority = "75", conflicts = "de" }', record("a", { output = "b" }) },
-	{ '"a" = { output = "b", priority = -1.5 , conflicts = [] }', record("a", { output = "b", priority = -1.5, conflicts = {} }) },
+	-- Only a whole number in the range is a priority.
+	{ '"a" = { output = "b", priority = -1.5 , conflicts = [] }', record("a", { output = "b", conflicts = {} }) },
+	{ '"a" = { output = "b", priority = 12 , conflicts = [] }', record("a", { output = "b", priority = 12, conflicts = {} }) },
 	{ '"a" = { priority = high, output = "b" }', record("a", { output = "b" }) },
 	{ '"a" = { output = "b", priority = 5 ]', record("a", { output = "b" }) },
 	-- A member with no value or an unknown shape ends the table without a refusal.

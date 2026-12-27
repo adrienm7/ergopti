@@ -37,10 +37,11 @@ _TLS_Settings(Active := 1, Language := "fr") => { Active: Active, Apostrophe: 1,
 _TLS_Starts() {
 	Body(Calls) {
 		global _TypographyLayer
-		TypographyLayer_Sync()
+		TypographyLayer_Sync(), TypographyLayer_Hold("a"), TypographyLayer_Erased(1), TypographyLayer_Undone("a")
 		AssertTrue(_TypographyLayer == 0 && Calls.Length == 0, "nothing before the start")
 		TypographyLayer_BootStart()
 		AssertExact("debug:Typography:Typography layer initialized. debug:Typography:Typography is off.", _JoinParts(Calls), "off by default")
+		TypographyLayer_Hold("a"), TypographyLayer_Erased(1), TypographyLayer_Undone("a")
 		AssertTrue(_TypographyLayer.Engine == 0 && _TypographyLayer.Data == 0, "its rules are not even read")
 		Calls.Length := 0
 		TypographyLayer_BootStart()
@@ -161,6 +162,8 @@ _TLS_Edits() {
 		Tail := "|autocorrection|typography"
 		AssertExact("'|1|1|1|1|typography|’|1|0|0|1|0" . Tail, Text(_TLS_Edit("'", "l")))
 		AssertExact("debug:Typography:Edit (apostrophe).", _JoinParts(Calls))
+		_TLS_Edit("'", "mot l")
+		AssertExact("mot l'", HSE_Buffer, "the text before the edit stays known")
 		Nbsp := Chr(0xA0)
 		AssertExact(Chr(34) . "|1|1|1|1|typography|«" . Nbsp . "|1|1|1|1|0" . Tail, Text(_TLS_Edit(Chr(34), "un ")), "after a no-break space a word begins")
 		AssertExact("", _TLS_Edit("a", "l"), "a letter changes nothing")

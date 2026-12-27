@@ -206,6 +206,18 @@ try {
 		fs.readFileSync(fixturePath, 'utf8')
 	);
 
+	// A trigger that holds « = » is one key: « <=> » once became « < = > », which
+	// nobody types, and a trigger that begins with « = » was dropped.
+	const equals = `[[symbols]]\n"<=>★" = { output = "⇔" }\n"=/=>★" = { output = "a = b" }\n" =$" = { output = "<=" }\n'a=b' = { output = "\\"=\\"" }\n"\\"=" = { output = "q" }\n`;
+	fs.writeFileSync(fixturePath, equals, 'utf8');
+	const kept = spawnSync(PYTHON, [SCRIPT, fixturePath], { cwd: ROOT, encoding: 'utf8' });
+	const keptText = fs.readFileSync(fixturePath, 'utf8');
+	test(
+		'a quoted key keeps the « = » it holds',
+		kept.status === 0 && isDeepStrictEqual(parse(keptText), parse(equals)),
+		kept.stdout + kept.stderr + keptText
+	);
+
 	fs.writeFileSync(hotstringPath, orderedInput, 'utf8');
 	const unformatted = hotstrings(true);
 	test(
