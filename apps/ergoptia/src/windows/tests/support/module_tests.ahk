@@ -1530,20 +1530,24 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_images_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_matcher.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_owner_library.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_owner_reports.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_owner_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_policy_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_ports.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_search_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_unnamed_app.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_library_window_answers.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window_files.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window_images.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window_protocol.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets.ahk"] := true
+		Names["unit/shortcuts/engine/test_keep_awake_presets_absent_index.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets_edits.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets_number_types.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_presets_targets.ahk"] := true
@@ -3246,20 +3250,24 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_images_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_matcher.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_library.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_reports.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_policy_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_ports.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_search_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_unnamed_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_answers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_files.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_images.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window_protocol.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_absent_index.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_edits.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_number_types.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_presets_targets.ahk
