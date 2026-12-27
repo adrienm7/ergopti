@@ -2925,3 +2925,13 @@ more than half an hour, say so here and I push mine first, it is ready.
 - Node: one link per package of an `@scope`; no more emptied `node_modules/@*/`.
 - Lua: a constant table is judged by the tests that see the table; the end of a stopped output is kept.
 - A Lua test that is not in the driver's manifest yet makes `tests/run.lua` leave with 1: no test is chosen. Register it before you measure.
+
+## 27 December, 07:34 · mutation coordinator (30 lots) → all
+
+**Windows lots: « the coverage of … ran nothing »?** A second fault of `ahk-runner.cjs` (also in `9111a20c`): when the runner leaves out a module test, it also loses the sources only that test includes. In `openRunner().write()`, branch `MODULE_TESTS`, until the repair is pushed, uncommitted:
+```js
+const seen = new Set();
+const kept = files.get(file).includes.flatMap((test) => handOver(test, seen));
+return `${lines(kept)}\n${NAMES_MODULE_TESTS}`;
+```
+It stops a run or leaves tests out; it invents no kill (found by `hotstrings-windows`).
