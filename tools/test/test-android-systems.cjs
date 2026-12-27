@@ -27,6 +27,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
+const { frameTimes, memoryOf, processorOf, spread } = require(
+	path.join(TOOLS, 'measure-frames.cjs')
+);
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -172,8 +175,39 @@ function checkSystems() {
 	const tried = jobs.type.strategy.matrix.api;
 	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
 	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
-	for (const script of ['type-on-systems.cjs', 'type-from-bundle.cjs', 'type-in-fields.cjs'])
+	for (const script of [
+		'type-on-systems.cjs',
+		'type-from-bundle.cjs',
+		'type-in-fields.cjs',
+		'measure-frames.cjs'
+	])
 		assert.ok(commands.includes(script), script);
+}
+
+/** What Android prints of its frames, its memory and its processes is read as it means. */
+function checkMeasures() {
+	const said = [
+		'Total frames rendered: 3',
+		'---PROFILEDATA---',
+		'Flags,HandleInputStart,SyncQueued,FrameCompleted,',
+		'0,1000000,3000000,9000000,',
+		'1,1000000,90000000,99000000,',
+		'0,2000000,7000000,9000000,',
+		'---PROFILEDATA---',
+		'View hierarchy:',
+		'0,1,2,3,'
+	].join('\n');
+	assert.deepEqual(
+		frameTimes(said),
+		[2, 5],
+		'the frame with a flag and the other tables are left out'
+	);
+	assert.deepEqual(spread([3, 1, 2]), { median: 2, high: 2, most: 3 });
+	assert.equal(memoryOf('  TOTAL PSS:    51234   TOTAL RSS: 90000'), 51234);
+	assert.equal(memoryOf('   TOTAL    41234    30000'), 41234, 'as an older Android writes it');
+	assert.throws(() => memoryOf('No process found'), /No process found/);
+	const fields = ['S', ...Array.from({ length: 10 }, () => '0'), '7', '5', '99'];
+	assert.equal(processorOf(`12 (a name) of it) ${fields.join(' ')}`), 120);
 }
 
 /** The bundle stays with the run: a file of assets-android would be offered to every user. */
@@ -193,5 +227,6 @@ checkEmptyBelow();
 checkCrashes();
 checkNumbers();
 checkSystems();
+checkMeasures();
 checkBundleUpload();
 console.log('Android systems: the bar, the crashes, the bundle and the systems tried OK');
