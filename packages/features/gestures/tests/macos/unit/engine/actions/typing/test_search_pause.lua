@@ -186,6 +186,15 @@ helpers.describe("a pause after the copy", function()
 		w.expect_restored()
 	end)
 
+	it("closes the reading up to its last moment", function(w)
+		w.copied()
+		w.on.clock = function() w.close_admission() end
+		w.fire()
+		expect_unread(w)
+		w.pause()
+		w.expect_restored()
+	end)
+
 	it("closes the wait for a copy that leaves late", function(w)
 		w.search()
 		w.fire()
