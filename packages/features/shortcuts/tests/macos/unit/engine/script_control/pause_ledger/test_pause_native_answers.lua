@@ -118,6 +118,20 @@ helpers.describe("script control: intent while a transition is pending", functio
 		end)
 	end)
 
+	helpers.it("toggles against the queued intent, not the running transition", function()
+		started(function(desk)
+			desk.pause()
+			desk.sc.resume_all()
+			desk.turn()
+			desk.sc.pause_all()
+			desk.sc.toggle()
+			desk.answer(true, "resumed")
+			desk.turn()
+			helpers.assert_eq(desk.sc.is_paused(), false)
+			helpers.assert_eq(desk.sc.is_pause_transition_pending(), false)
+		end)
+	end)
+
 	helpers.it("applies a chord change made while paused once the remapper resumed", function()
 		started(function(desk)
 			local slot = "script_altgr_enter"

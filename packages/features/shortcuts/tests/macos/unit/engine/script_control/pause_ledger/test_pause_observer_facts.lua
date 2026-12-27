@@ -138,8 +138,10 @@ helpers.describe("script control: an observer that asks for the pause itself", f
 					desk.sc.pause_all()
 				end
 			end)
+			local scheduled = #hs.timer.__timers
 			answer = desk.sc.pause_all()
 			helpers.assert_eq(answer, true)
+			helpers.assert_eq(#hs.timer.__timers - scheduled, 1, "one native request is scheduled")
 			desk.turn()
 			helpers.assert_eq(desk.count("remapper.pause"), 1)
 			desk.answer(true, "paused")
