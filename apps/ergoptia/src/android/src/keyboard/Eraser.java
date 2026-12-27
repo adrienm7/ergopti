@@ -81,9 +81,11 @@ final class Eraser {
 				String rest = line.substring(0, line.length() - n);
 				if (rest.isEmpty() ? last.isEmpty() : last.endsWith(rest)) gone = line.substring(rest.length());
 			}
-			k.changing();
 			text = now + gone;
-			kept = now.length();
+			kept = text.length();
+			// The letter comes back first, so that one Undo gives the whole text back.
+			if (!gone.isEmpty()) c.commitText(gone, 1);
+			k.changing();
 		}
 		int to = text.length();
 		for (int i = 0; i < words && to > 0; i++) to = start(text, to);
