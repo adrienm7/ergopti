@@ -15,14 +15,18 @@ local M = {}
 M.LEFT_SHIFT, M.LEFT_CTRL, M.RIGHT_SHIFT = 56, 59, 60
 
 -- keycode -> what hs.keycodes.map names it under the test layout.
-local MAP = { [8] = "c", [40] = "k", [1] = "s", [53] = "escape", [49] = "space" }
+local MAP = { [8] = "c", [40] = "k", [1] = "s", [53] = "escape", [49] = "space", [27] = "_" }
 
 local function ports(w, replace)
-	replace("settings.engine.paths", { get = function() return w.path end })
+	replace("settings.engine.paths", { get = function(key)
+		assert(key == "ConfigTomlPath", "the adapter reads config.toml only")
+		return w.path
+	end })
 	replace("core.i18n.engine.i18n", { get = function(key) return key end })
 	replace("core.ui.ui.tooltip", {
-		show = function(text)
+		show = function(text, ...)
 			w.shown[#w.shown + 1] = text
+			w.show_options = { ... }
 			return w.tooltip_accepts
 		end,
 		capture_cleanup = function() return function() w.hidden = w.hidden + 1 end end,
@@ -37,7 +41,7 @@ local function ports(w, replace)
 	end })
 	local logger = {}
 	for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success", "done", "trace" }) do
-		logger[level] = function(_, message, ...) w.logs[#w.logs + 1] = { level, message:format(...) } end
+		logger[level] = function(tag, message, ...) w.logs[#w.logs + 1] = { level, message:format(...), tag } end
 	end
 	replace("core.logger.engine.logger", logger)
 end
