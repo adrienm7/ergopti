@@ -67,7 +67,8 @@ local function modeled_factory(h)
 			h.asked = h.asked + 1
 			return h.current(h)
 		end,
-		install_feed = function(_, kind, dir, done)
+		install_feed = function(_, kind, dir, done, consent)
+			h.consent = consent
 			h.fed[#h.fed + 1] = kind
 			if kind == "extract" then return answered(done, { ok = h.world.ops.extract(World.ARCHIVE, dir) }) end
 			return answered(done, { ok = true, stdout = listings[kind] })
