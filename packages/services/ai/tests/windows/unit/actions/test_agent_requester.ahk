@@ -967,6 +967,7 @@ _JRO_Diagnostic(State, Lines, Phase, Current := 0) {
             Info["http_status"] := Http.Status
             Info["http_managed"] := Http.ManagedTransport
             Info["http_payload_published"] := Http.ManagedPayloadPublished
+            Info["http_worker_steps"] := Http.ManagedSteps
             Info["http_handle_present"] := IsObject(Http.Handle)
             Info["http_admission_timer_present"] := IsObject(Http.ManagedAdmissionFn)
             Info["http_deadline_timer_present"] := IsObject(Http.DeadlineFn)

@@ -31,6 +31,8 @@ public sealed class ErgoptiWinHttpSpec
     public long MaxResponseBytes;
     public int MaxHeaderBytes;
     public bool RevocationBestEffort;
+    // "" = none, otherwise the private file each step of the exchange is noted in.
+    public string ProgressPath = "";
 }
 
 public sealed class ErgoptiWinHttpResult
@@ -86,7 +88,10 @@ public static class ErgoptiWinHttpTransport
     private const uint AddHeaderReplace = 0x80000000;
     private const uint CallbackSecureFailure = 0x00010000;
     private const uint CallbackHandleClosing = 0x00000800;
-    private const uint CallbackFlags = 0x00010000 | 0x00000C00;
+    private const uint CallbackNameResolved = 0x00000002;
+    private const uint CallbackConnected = 0x00000008;
+    // Name resolution (0x3) and connection (0xC) are only noted as steps.
+    private const uint CallbackFlags = 0x00010000 | 0x00000C00 | 0x0000000F;
     private const int ErrorSecureFailure = 12175;
     private const int ErrorNameNotResolved = 12007;
     private const int ErrorCannotConnect = 12029;
@@ -170,7 +175,8 @@ public static class ErgoptiWinHttpTransport
         public uint SecureFlags;
         public readonly ManualResetEvent Idle = new ManualResetEvent(true);
         public int HandlesClosed;
-        public Operation() { Callback = OnStatus; }
+        private readonly string progressPath;
+        public Operation(string progress) { progressPath = progress; Callback = OnStatus; }
         private void OnStatus(IntPtr handle, UIntPtr context, uint status, IntPtr information, uint length)
         {
             // Account for the callback before touching any state so the parent
@@ -186,6 +192,8 @@ public static class ErgoptiWinHttpTransport
                 {
                     lock (Gate) { ClosingSeen++; }
                 }
+                else if (status == CallbackNameResolved) NoteStep(progressPath, "http_name_resolved");
+                else if (status == CallbackConnected) NoteStep(progressPath, "http_connected");
             }
             catch (Exception) { /* A callback never throws into WinHTTP. */ }
             finally
@@ -239,7 +247,7 @@ public static class ErgoptiWinHttpTransport
     // and every native handle retires, before any request secret is staged.
     public static bool ProbeStack(int reserveMs)
     {
-        Operation op = new Operation();
+        Operation op = new Operation("");
         op.Session = WinHttpOpen("ErgoptiPlus", AccessNoProxy, null, null, 0);
         if (op.Session == IntPtr.Zero) return false;
         try { ConfigureSession(op, new ErgoptiWinHttpResult()); }
@@ -283,6 +291,16 @@ public static class ErgoptiWinHttpTransport
     {
         return error == ErrorSecureFailure || error == 12037 || error == 12038 || error == 12044 ||
             error == 12045 || error == 12157 || error == 12169 || error == 12170 || error == 12179;
+    }
+
+    // One line for each step: a fixed word and the time. A worker its parent ended says
+    // nothing more, and only this file still tells where it stood. It never holds an
+    // address, a header or a body, and a step that cannot be noted changes nothing.
+    public static void NoteStep(string path, string step)
+    {
+        if (String.IsNullOrEmpty(path)) return;
+        try { File.AppendAllText(path, step + " " + DateTime.UtcNow.ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture) + "\n"); }
+        catch (Exception) { }
     }
 
     private static void CloseOwned(Operation op, ref IntPtr handle)
@@ -423,6 +441,7 @@ public static class ErgoptiWinHttpTransport
             bool secure = destination.Scheme == Uri.UriSchemeHttps;
             bool proxy = spec.ProxyEndpoint != "";
             result.ProxyUsed = proxy;
+            NoteStep(spec.ProgressPath, "http_open");
             op.Session = WinHttpOpen(spec.UserAgent, proxy ? AccessNamedProxy : AccessNoProxy,
                 proxy ? spec.ProxyEndpoint : null, null, 0);
             if (op.Session == IntPtr.Zero) { Classify(result, spec, op, Marshal.GetLastWin32Error(), "connect"); return; }
@@ -536,10 +555,13 @@ public static class ErgoptiWinHttpTransport
     {
         byte[] body = spec.Body != null && spec.Body.Length > 0 ? spec.Body : null;
         uint length = body == null ? 0u : (uint)body.Length;
+        NoteStep(spec.ProgressPath, "http_send");
         if (!WinHttpSendRequest(op.Request, null, 0, body, length, length, UIntPtr.Zero))
         { result.Stage = "connect"; return Marshal.GetLastWin32Error(); }
+        NoteStep(spec.ProgressPath, "http_wait");
         if (!WinHttpReceiveResponse(op.Request, IntPtr.Zero))
         { result.Stage = "connect"; return Marshal.GetLastWin32Error(); }
+        NoteStep(spec.ProgressPath, "http_first_byte");
         result.Completed = true;
         result.Stage = "http";
         return 0;
@@ -550,11 +572,15 @@ public static class ErgoptiWinHttpTransport
         ErgoptiWinHttpResult result = new ErgoptiWinHttpResult();
         if (spec == null || spec.Url == null || spec.Method == null || spec.ResponsePath == null ||
             spec.BudgetMs < 1 || spec.ReserveMs < 1) return result;
-        Operation op = new Operation();
+        Operation op = new Operation(spec.ProgressPath);
         Thread worker = new Thread(delegate() { Run(op, spec, result); });
         worker.IsBackground = true;
         worker.Start();
         bool finished = worker.Join(spec.BudgetMs);
+        // One reserve for every wait of the retirement. A wait of its own for the blocked
+        // thread, before this clock began, made it last up to three times as long: the
+        // parent then ended the worker before it had said what blocked it.
+        Stopwatch retire = Stopwatch.StartNew();
         if (!finished)
         {
             // Closing the handles from this thread is the documented way to
@@ -563,7 +589,7 @@ public static class ErgoptiWinHttpTransport
             CloseOwned(op, ref op.Request);
             CloseOwned(op, ref op.Connect);
             CloseOwned(op, ref op.Session);
-            worker.Join(spec.ReserveMs);
+            worker.Join(spec.ReserveMs / 2);
             result.Completed = false;
             result.Failure = "deadline";
             result.Stage = "connect";
@@ -571,9 +597,7 @@ public static class ErgoptiWinHttpTransport
         CloseOwned(op, ref op.Request);
         CloseOwned(op, ref op.Connect);
         CloseOwned(op, ref op.Session);
-        // Retirement waits are measured from here and bounded by ReserveMs.
-        Stopwatch retire = Stopwatch.StartNew();
-        bool workerGone = !worker.IsAlive || worker.Join(Math.Max(1, spec.ReserveMs));
+        bool workerGone = !worker.IsAlive || worker.Join(Math.Max(1, spec.ReserveMs - (int)retire.ElapsedMilliseconds));
         bool closed = false;
         while (!closed && retire.ElapsedMilliseconds < spec.ReserveMs)
         {
