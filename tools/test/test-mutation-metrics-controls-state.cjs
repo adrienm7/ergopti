@@ -208,7 +208,17 @@ function load(window = {}) {
 // ==============================================
 
 {
-	const html = load().run('FINGER_DISTANCE_TOOLTIP_HTML');
+	const page = load();
+	page.run(script('dom_utils.js'));
+	page.run(script('metrics_typing', 'format.js'));
+	const catalogue = (locale) =>
+		JSON.parse(
+			fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${locale}.json`), 'utf8')
+		);
+	let strings = catalogue('fr');
+	page.context._t = (key) => strings[key];
+	const read = () => page.run('finger_distance_tooltip_html()').replaceAll('&#039;', "'");
+	const html = read();
 	const NBSP = '\u00A0';
 	// What the user reads: the measure, its two special titles and its limits.
 	for (const sentence of [
@@ -223,6 +233,14 @@ function load(window = {}) {
 		`<strong>Effet des toggles${NBSP}:</strong> diminue significativement`
 	])
 		assert.ok(html.includes(sentence), sentence);
+
+	// The same explanation in the language of the page.
+	strings = catalogue('en');
+	const english = read();
+	assert.ok(english.includes('<strong>How the distance is computed:</strong>'));
+	assert.ok(english.includes('<strong>Special cases:</strong>'));
+	assert.ok(english.includes('<strong>Effect of the toggles:</strong> the distance drops'));
+	assert.doesNotMatch(english, /distance euclidienne|touche|pouce|clavier/);
 }
 
 console.log('test-mutation-metrics-controls-state: all checks passed.');

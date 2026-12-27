@@ -1624,7 +1624,7 @@ let _dist_sort_asc = false; // Ascending when true
  *
  * The keyboard is treated as an orthogonal grid (no row stagger). Distances
  * are Euclidean in KEY_POSITIONS units, then multiplied by KEY_UNIT_MM. See
- * FINGER_DISTANCE_TOOLTIP_HTML for the user-facing explanation.
+ * finger_distance_tooltip_html for the user-facing explanation.
  */
 function render_distance_kpi() {
 	const kc_data = app_state.data.kc || {};
@@ -1761,7 +1761,7 @@ function render_distance_kpi() {
 		// Always display in km with 3 decimal places — avoids unit switching on small values
 		// and keeps the display consistent across sessions regardless of distance magnitude.
 		const unit_str = `${format_number(total_km.toFixed(3))} <span class="stat-unit">km</span>`;
-		dist_val_el.innerHTML = `<span>${unit_str}</span>` + info_mark(FINGER_DISTANCE_TOOLTIP_HTML);
+		dist_val_el.innerHTML = `<span>${unit_str}</span>` + info_mark(finger_distance_tooltip_html());
 	}
 
 	// Identify the most-active finger

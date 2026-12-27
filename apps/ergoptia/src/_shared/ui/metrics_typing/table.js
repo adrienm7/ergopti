@@ -907,6 +907,14 @@ function physical_heatmap_presses() {
 }
 
 /**
+ * One translated word or phrase of a key's popup, ready for its markup.
+ * @param {string} name The end of its ui_typing.key_tip_ key.
+ */
+function key_tip_text(name) {
+	return escapeHtml(_t(`ui_typing.key_tip_${name}`));
+}
+
+/**
  * Renders the keyboard heatmap of physical presses into #kc_heatmap_container,
  * a keyviz board (heatmap_keyboard_html). The heatmap is always visible above
  * the tab buttons and updates on every filter change. Each key shows the
@@ -1028,18 +1036,20 @@ function render_kc_heatmap(kc_data_arr) {
 			const hold_n = kh.hold || 0;
 			const tap_pct = total_taps > 0 ? ((tap_n / total_taps) * 100).toFixed(2) : '0.00';
 			const hold_pct = total_holds > 0 ? ((hold_n / total_holds) * 100).toFixed(2) : '0.00';
-			tip_lines.push(`Tap + hold : <b>${format_number(count)}</b>`);
+			tip_lines.push(`${key_tip_text('tap_hold')} <b>${format_number(count)}</b>`);
 			tip_lines.push(
-				`&nbsp;&nbsp;Tap&nbsp;&nbsp;: <b>${format_number(tap_n)}</b> (${tap_pct}% des taps)`
+				`&nbsp;&nbsp;${key_tip_text('tap')} <b>${format_number(tap_n)}</b> (${key_tip_text('of_taps').replace('{pct}', tap_pct)})`
 			);
-			tip_lines.push(`&nbsp;&nbsp;Hold : <b>${format_number(hold_n)}</b> (${hold_pct}% des holds)`);
+			tip_lines.push(
+				`&nbsp;&nbsp;${key_tip_text('hold')} <b>${format_number(hold_n)}</b> (${key_tip_text('of_holds').replace('{pct}', hold_pct)})`
+			);
 			tip_lines.push(`${_t('ui_typing.key_tip_freq_total')} <b>${freq_pct}%</b>`);
 			if (kh.n > 0) {
 				const mean = Math.round(kh.s / kh.n);
 				tip_lines.push(`${_t('ui_typing.key_tip_avg_dur')} <b>${mean} ms</b> (max ${kh.m})`);
 			}
 		} else {
-			tip_lines.push(`Presses : <b>${format_number(count)}</b>`);
+			tip_lines.push(`${key_tip_text('presses')} <b>${format_number(count)}</b>`);
 			tip_lines.push(`${_t('ui_typing.key_tip_freq')} ${freq_pct}%</b>`);
 		}
 
@@ -1051,7 +1061,7 @@ function render_kc_heatmap(kc_data_arr) {
 				.slice(0, 4);
 			if (mod_sorted.length > 0) {
 				tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
-				tip_lines.push(`Combos modificateurs :`);
+				tip_lines.push(key_tip_text('modifier_combos'));
 				mod_sorted.forEach(([mod, mc]) => {
 					tip_lines.push(`&nbsp;&nbsp;${escape_html(mod)} : <b>${format_number(mc)}</b>`);
 				});
@@ -1067,10 +1077,14 @@ function render_kc_heatmap(kc_data_arr) {
 					.slice(0, 3);
 				if (top3.length > 0) {
 					tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
-					tip_lines.push(`Top lettres suivantes :`);
+					tip_lines.push(key_tip_text('next_letters'));
 					top3.forEach(([ch, n]) => {
 						const disp =
-							ch === ' ' ? 'Espace' : ch === ' ' ? 'NBSP' : escape_html(ch.toUpperCase());
+							ch === ' '
+								? key_tip_text('space')
+								: ch === ' '
+									? 'NBSP'
+									: escape_html(ch.toUpperCase());
 						tip_lines.push(`&nbsp;&nbsp;${disp} : <b>${format_number(n)}</b>`);
 					});
 				}
@@ -1449,12 +1463,12 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 
 		const tip_lines = [
 			`<b>${escape_html(label_raw || kc_str)}</b> <small style="color:${ThemeTokens.color('grey-888')};font-size:10px;">(kc ${kc_str})</small><br>`,
-			`Occurrences : <b>${format_number(key_occurrences)}</b>`
+			`${key_tip_text('occurrences')} <b>${format_number(key_occurrences)}</b>`
 		];
 
 		if (sfb_key_count > 0) {
 			tip_lines.push(
-				`<br>SFBs : ${format_number(sfb_key_count)} — taux : <b style="color:${ThemeTokens.color('hue-f87171')};">${sfb_key_rate}%</b>`
+				`<br>SFBs : ${format_number(sfb_key_count)} — ${key_tip_text('sfb_rate')} <b style="color:${ThemeTokens.color('hue-f87171')};">${sfb_key_rate}%</b>`
 			);
 		}
 
@@ -1664,7 +1678,14 @@ function render_table() {
 		const rows_elem = document.getElementById('total_rows');
 		if (rows_elem) {
 			rows_elem.innerHTML =
-				arr.length > 0 ? `${format_number(arr.length)} ligne${arr.length > 1 ? 's' : ''}` : '';
+				arr.length > 0
+					? escapeHtml(
+							_t(arr.length > 1 ? 'ui_typing.row_count_many' : 'ui_typing.row_count_one').replace(
+								'{count}',
+								format_number(arr.length)
+							)
+						)
+					: '';
 		}
 
 		const tbody = document.getElementById('metrics_table_body');

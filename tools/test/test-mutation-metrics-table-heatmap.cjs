@@ -13,6 +13,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { shared } = require('../lib/paths.cjs');
+const fs = require('node:fs');
 const { loadHeatmapPage } = require('./support/metrics-table-mutation-heatmap.cjs');
 const { entry, listeningNode } = require('./support/metrics-table-mutation-page.cjs');
 
@@ -275,5 +277,20 @@ run('delete app_state.data.kc_physical');
 assert.equal(run('physical_heatmap_presses().length'), 0);
 page.elements.delete('kc_heatmap_container');
 run('render_kc_heatmap([{ key: "0", count: 1 }])');
+
+// ── In English ───────────────────────────────────────────────────────────────
+{
+	const english = loadHeatmapPage();
+	english.context._i18n_strings = JSON.parse(
+		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	);
+	english.context.__presses = [{ key: '0', count: 4 }];
+	english.run(`app_state.data = { kc: {}, bg: {} }; render_kc_heatmap(__presses)`);
+	assert.deepEqual(english.lines('hm_kc', 0).slice(1), ['Presses: 4', 'Freq.: 100.00%']);
+	assert.doesNotMatch(
+		english.node('kc_heatmap_container').innerHTML,
+		/Appuis|Combos modif|lettres/
+	);
+}
 
 console.log('test-mutation-metrics-table-heatmap: PASS');

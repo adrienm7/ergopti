@@ -61,7 +61,7 @@ test('the distance adds each trip from home and each move between keys of a fing
 	// e to x 20 000 of 1,462 u, d to e 10 000 of 0,762 u: 4,5062 km. u: 1,7423 km.
 	assert.equal(page.text('dist_val'), '6,249 km');
 	assert.ok(page.html('dist_val').includes('<span class="stat-unit">km</span>'));
-	assert.ok(page.html('dist_val').includes(page.run('FINGER_DISTANCE_TOOLTIP_HTML')));
+	assert.ok(page.html('dist_val').includes(page.run('finger_distance_tooltip_html()')));
 	assert.equal(page.text('dist_top_finger'), 'Majeur gauche : 4,51 km');
 	assert.equal(page.text('dist_hand_balance'), '75,0 % / 25,0 %');
 	assert.deepEqual(rows(page), [
