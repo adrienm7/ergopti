@@ -39,6 +39,7 @@
 
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -46,6 +47,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { outsideHistory } = require('./move-folder.cjs');
+const { classifyToken, commentStart } = require('../lib/text/name-tokens.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);
@@ -58,43 +60,6 @@ const NEW_NAME = 'common';
 
 /** `_shared` as a whole token: no word character on either side. */
 const TOKEN = /(?<![A-Za-z0-9_$])_shared(?![A-Za-z0-9_])/g;
-const QUOTES = new Set(["'", '"', '`']);
-const SEPARATORS = new Set(['/', '\\']);
-
-/** Line comment openers by file extension; Markdown and plain text are all prose. */
-const COMMENT_OPENERS = {
-	'.lua': ['--'],
-	'.ahk': [';', '/*', '*'],
-	'.ahk2': [';', '/*', '*'],
-	'.py': ['#'],
-	'.sh': ['#'],
-	'.bash': ['#'],
-	'.toml': ['#'],
-	'.yml': ['#'],
-	'.yaml': ['#'],
-	'.ps1': ['#'],
-	'.psm1': ['#'],
-	'.rb': ['#'],
-	'.js': ['//', '/*', '*'],
-	'.cjs': ['//', '/*', '*'],
-	'.mjs': ['//', '/*', '*'],
-	'.ts': ['//', '/*', '*'],
-	'.svelte': ['//', '/*', '*', '<!--'],
-	'.swift': ['//', '/*', '*'],
-	'.go': ['//', '/*', '*'],
-	'.c': ['//', '/*', '*'],
-	'.h': ['//', '/*', '*'],
-	'.m': ['//', '/*', '*'],
-	'.java': ['//', '/*', '*'],
-	'.kt': ['//', '/*', '*'],
-	'.rs': ['//', '/*', '*'],
-	'.css': ['/*', '*'],
-	'.html': ['<!--'],
-	'.nsi': [';', '#'],
-	'.nsh': [';', '#']
-};
-const PROSE_EXTENSIONS = new Set(['.md', '.txt', '']);
-
 /**
  * Parses the command line.
  * @param {string[]} argv
@@ -112,89 +77,14 @@ function parseArgs(argv) {
 }
 
 /**
- * Walks a line up to `end`, calling `visit(i)` at every index outside a string
- * literal (escapes honored). `visit` may return a value to stop the walk.
- * @param {string} line
- * @param {number} end
- * @param {(i: number) => *} visit
- * @returns {{quote: string|null, found: *}} The quote open at the end, or what visit found.
- */
-function walkCode(line, end, visit) {
-	let quote = null;
-	for (let i = 0; i < end; i++) {
-		const c = line[i];
-		if (quote) {
-			if (c === '\\') i++;
-			else if (c === quote) quote = null;
-		} else if (QUOTES.has(c)) quote = c;
-		else {
-			const found = visit(i);
-			if (found !== undefined) return { quote, found };
-		}
-	}
-	return { quote, found: undefined };
-}
-
-/**
- * Whether a comment opener starts at an index of a line: a leading `*` only
- * as a block-comment continuation, `;` and `#` only after a blank.
- * @param {string} line
- * @param {number} i
- * @param {string} opener
- * @returns {boolean}
- */
-function opensComment(line, i, opener) {
-	if (!line.startsWith(opener, i)) return false;
-	if (opener === '*') return line.slice(0, i).trim() === '';
-	if (opener === ';' || opener === '#') return i === 0 || /\s/.test(line[i - 1]);
-	return true;
-}
-
-/**
- * Where a line's comment starts, or -1: the first opener of the file's
- * language outside a string literal.
- * @param {string} line
- * @param {string[]} openers
- * @returns {number}
- */
-function commentStart(line, openers) {
-	const { found } = walkCode(line, line.length, (i) =>
-		openers.some((opener) => opensComment(line, i, opener)) ? i : undefined
-	);
-	return found === undefined ? -1 : found;
-}
-
-/**
- * The kind a token's two neighbors decide alone, or null.
- * @param {string} before
- * @param {string} after
- * @returns {string|null}
- */
-function neighborKind(before, after) {
-	if (SEPARATORS.has(before) || SEPARATORS.has(after)) return 'path';
-	if (QUOTES.has(before) && before === after) return 'quoted';
-	if (before === '<' && after === '>') return 'placeholder';
-	// A folder name among others in a regular expression or a case pattern.
-	const opens = before === '|' || before === '(';
-	const closes = after === '|' || after === ')';
-	if (opens && closes && before + after !== '()') return 'alternation';
-	return null;
-}
-
-/**
- * Classifies one token occurrence.
+ * Classifies one `_shared` token of a line (name-tokens.cjs).
  * @param {string} line
  * @param {number} index Start of the token in the line.
  * @param {string} ext File extension, lowercased.
- * @returns {'path'|'quoted'|'placeholder'|'alternation'|'prose'|'string'|'identifier'}
+ * @returns {string}
  */
 function classify(line, index, ext) {
-	const kind = neighborKind(line[index - 1] ?? '', line[index + OLD_NAME.length] ?? '');
-	if (kind) return kind;
-	if (PROSE_EXTENSIONS.has(ext)) return 'prose';
-	const start = COMMENT_OPENERS[ext] ? commentStart(line, COMMENT_OPENERS[ext]) : -1;
-	if (start !== -1 && start < index) return 'prose';
-	return walkCode(line, index, () => undefined).quote === null ? 'identifier' : 'string';
+	return classifyToken(line, index, OLD_NAME.length, ext);
 }
 
 /**
@@ -346,6 +236,41 @@ function rewriteFile(rel, text, keeps) {
 	return decided;
 }
 
+/** The review receipts that pin whole files by sha256: objects with `file` and `sha256`. */
+const RECEIPTS = [repoPaths.rel(ANCHOR, 'settings/data/features/behaviors.json')];
+
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+/**
+ * Reseals the receipts of the files the rename rewrites. A receipt that did
+ * not match its file before the rename stops the run: it awaits a person's
+ * review, which a path rename must not stand in for.
+ * @param {{source: string, file: string, text: string}[]} rewrites Edited in place.
+ * @param {(rel: string) => string} target Where a file lands after the folder move.
+ * @returns {{receipt: string, file: string, sealed: string}[]} Each resealed file, after the move.
+ */
+function resealReceipts(rewrites, target) {
+	const bySource = new Map(rewrites.map((r) => [r.source, r]));
+	const resealed = [];
+	for (const receipt of RECEIPTS) {
+		const original = fs.readFileSync(path.join(ROOT, receipt), 'utf8');
+		const entry = bySource.get(receipt);
+		let text = entry ? entry.text : original;
+		for (const owner of JSON.parse(original).owners) {
+			const rewrite = bySource.get(owner.file);
+			if (!rewrite) continue;
+			if (sha256(fs.readFileSync(path.join(ROOT, owner.file))) !== owner.sha256)
+				throw new Error(`${receipt}: ${owner.file} awaits review; review it before the rename.`);
+			const sealed = sha256(rewrite.text);
+			text = text.split(owner.sha256).join(sealed);
+			resealed.push({ receipt: target(receipt), file: rewrite.file, sealed });
+		}
+		if (entry) entry.text = text;
+		else if (text !== original) rewrites.push({ source: receipt, file: target(receipt), text });
+	}
+	return resealed;
+}
+
 /**
  * Plans the whole rename without touching the tree.
  * @returns {object} The plan: folder move, manifest, rewrites and the report.
@@ -357,6 +282,8 @@ function plan() {
 	const keeps = loadKeeps();
 	const describing = describingFiles();
 	const result = { manifest: next, from, to, rewrites: [], totals: {}, kept: {}, keeps };
+	const target = (rel) =>
+		rel === from || rel.startsWith(`${from}/`) ? to + rel.slice(from.length) : rel;
 	for (const rel of gitPaths(ROOT, ['ls-files', '-z'])) {
 		if (rel === repoPaths.MANIFEST_REL || describing.has(rel) || history.some((re) => re.test(rel)))
 			continue;
@@ -366,14 +293,15 @@ function plan() {
 		for (const [kind, count] of Object.entries(decided.renamed))
 			result.totals[kind] = (result.totals[kind] || 0) + count;
 		if (decided.kept.length) result.kept[rel] = decided.kept;
-		const inside = rel === from || rel.startsWith(`${from}/`);
 		if (decided.text !== text)
 			result.rewrites.push({
-				file: inside ? to + rel.slice(from.length) : rel,
+				source: rel,
+				file: target(rel),
 				text: decided.text
 			});
 	}
 	result.unused = keeps.filter((k) => k.hits === 0);
+	result.resealed = resealReceipts(result.rewrites, target);
 	return result;
 }
 
@@ -385,6 +313,7 @@ function plan() {
 function printSummary(result, reportPath) {
 	console.log(`  ${result.from} -> ${result.to}`);
 	console.log(`  Files rewritten: ${result.rewrites.length}`);
+	console.log(`  Review receipts resealed: ${result.resealed.length}`);
 	for (const [kind, count] of Object.entries(result.totals).sort())
 		console.log(`  Renamed tokens, ${kind}: ${count}`);
 	const keptCount = Object.values(result.kept).reduce((sum, list) => sum + list.length, 0);
@@ -417,6 +346,20 @@ function runNode(script, args) {
 }
 
 /**
+ * Reseals again the receipts of the files the banner and spelling fixes changed
+ * after the plan.
+ * @param {{receipt: string, file: string, sealed: string}[]} resealed
+ */
+function resealAfterEdits(resealed) {
+	for (const { receipt, file, sealed } of resealed) {
+		const now = sha256(fs.readFileSync(path.join(ROOT, file)));
+		if (now === sealed) continue;
+		const abs = path.join(ROOT, receipt);
+		fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').split(sealed).join(now));
+	}
+}
+
+/**
  * Performs a plan on a clean tree and stages it.
  * @param {object} result
  * @param {boolean} gen Whether to run every generator.
@@ -429,6 +372,12 @@ function applyPlan(result, gen) {
 	fs.writeFileSync(MANIFEST_ABS, `${JSON.stringify(result.manifest, null, '\t')}\n`);
 	for (const r of result.rewrites) fs.writeFileSync(path.join(ROOT, r.file), r.text);
 	runNode(require.resolve('prettier/bin/prettier.cjs'), ['--write', repoPaths.MANIFEST_REL]);
+	// A banner's title shrinks with the name; its rule of `=` follows it. A line
+	// the rename rewrites is a new line for the American English gate.
+	runNode(repoPaths.abs('tools.lint', 'lint-conventions.js'), ['--fix-banners']);
+	git(['add', '-A', '--', '.']);
+	runNode(repoPaths.abs('tools.lint', 'check-american-english.cjs'), ['--staged', '--write']);
+	resealAfterEdits(result.resealed);
 	if (gen) runNode(repoPaths.abs('tools.build', 'gen-all.cjs'), []);
 	// Every tracked change is this rename's: the tree was clean when it started.
 	git(['add', '-A', '--', '.']);
