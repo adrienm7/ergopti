@@ -1,0 +1,397 @@
+{
+	"_comment": "The emoji search over the touch-keyboard data (catalog/common/emoji): the words of a text, the emojis a search finds (the first five, whole words first, then the most used, then the usual ones, then the shortest name, then the order of Unicode), the emojis a typed word names by itself, the uses that fade by half in 14 days, and the skin tones. Every emoji is taken as drawable. Computed by the Android copy (Emoji.java, EmojiUses.java) of 27 December 2026; replayed by every copy, then by the shared core. Times are milliseconds since 1970 (UTC).",
+	"schema": 1,
+	"decisions": [
+		{
+			"id": "rank",
+			"rule": "Android ranking: an emoji that has every typed word whole comes before one that has a word only by its beginning; then the most used now; then the rank in the usual list; then the fewest words of its shortest matching name; then the order of Unicode.",
+			"was": "The npm package ranked by how a word matches (whole name, word, start, other word) and knew no uses; iOS on dev kept the order of Unicode."
+		},
+		{
+			"id": "split",
+			"rule": "A text is cut into its letters and digits, lower case, without accents, œ as oe, æ as ae, ß as ss.",
+			"was": "The npm package kept æ and cut only on spaces; iOS on dev folded without splitting punctuation."
+		},
+		{
+			"id": "named",
+			"rule": "A word of at least 3 letters names an emoji when it is a whole name of it, or, from 4 letters on, one of its keywords; the vague words never do; the most used first, at most the number asked.",
+			"was": "iOS on dev compared the unsplit word."
+		},
+		{
+			"id": "uses",
+			"rule": "A use adds 1 to a count that halves every 14 days; at most 100 counts are kept, the weakest forgotten; ties go by the text.",
+			"was": "Same on both phones (iOS stores the moment the count would be worth one)."
+		}
+	],
+	"usual": "😂 ❤️ 🤣 👍 😭 🙏 😘 🥰 😍 😊 🎉 😁 💕 🥺 😅 🔥 😉 🤔 👏 😎 😢 💪 🙌 👌 🙂 💯 🤗 😀 😃 ✨ ✅ 👀 🤷 😱 🙈 😇",
+	"halfLifeDays": 14,
+	"mostCounts": 100,
+	"split": [
+		{
+			"text": "L’Œuvre ÉTÉ-2027!",
+			"words": ["l", "oeuvre", "ete", "2027"]
+		},
+		{
+			"text": "  ",
+			"words": []
+		},
+		{
+			"text": "Straße",
+			"words": ["strasse"]
+		},
+		{
+			"text": "cæcum",
+			"words": ["caecum"]
+		},
+		{
+			"text": "naïve façade",
+			"words": ["naive", "facade"]
+		},
+		{
+			"text": "😀 smile",
+			"words": ["smile"]
+		}
+	],
+	"search": [
+		{
+			"text": "cœur",
+			"most": 5,
+			"found": ["❤️", "😘", "🥰", "😍", "🫀"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "COEUR",
+			"most": 5,
+			"found": ["❤️", "😘", "🥰", "😍", "🫀"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": " heart",
+			"most": 5,
+			"found": ["❤️", "😘", "🥰", "😍", "💕"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "Herz",
+			"most": 5,
+			"found": ["❤️", "💕", "♥️", "💖", "💗"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "corazón",
+			"most": 5,
+			"found": ["❤️", "😍", "💕", "💖", "💗"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "corazon",
+			"most": 5,
+			"found": ["❤️", "😍", "💕", "💖", "💗"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "cuore",
+			"most": 5,
+			"found": ["❤️", "😘", "😍", "💔", "❤️‍🩹"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "coração",
+			"most": 5,
+			"found": ["❤️", "🥰", "😍", "💕", "💖"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "hart",
+			"most": 5,
+			"found": ["❤️", "🥰", "💕", "🫀", "💖"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "drapeau fra",
+			"most": 5,
+			"found": ["🇫🇷", "🇬🇫", "🇵🇫", "🇹🇫"]
+		},
+		{
+			"text": "feu",
+			"most": 5,
+			"found": ["🔥", "🚥", "🚦", "🎆", "❤️‍🔥"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "lol",
+			"most": 5,
+			"found": ["😂", "🤣", "😀", "😃", "😄"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "météorite",
+			"most": 5,
+			"found": ["🪋"]
+		},
+		{
+			"text": "heart zzz",
+			"most": 5,
+			"found": []
+		},
+		{
+			"text": " !",
+			"most": 5,
+			"found": []
+		},
+		{
+			"text": "",
+			"most": 5,
+			"found": []
+		},
+		{
+			"text": "chat",
+			"most": 5,
+			"found": ["🐈", "🙀", "🐈‍⬛", "😺", "😿"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "chien",
+			"most": 5,
+			"found": ["🐕", "🦮", "🐶", "🐕‍🦺", "🦴"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "soleil",
+			"most": 5,
+			"found": ["😎", "☀️", "🌅", "🌇", "🌞"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "pouce",
+			"most": 5,
+			"found": ["👍", "🤏", "👎", "🫹", "🫺"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "rire",
+			"most": 5,
+			"found": ["😂", "🤣", "😀", "😄", "😆"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "merci",
+			"most": 5,
+			"found": ["🙏", "🫂"]
+		},
+		{
+			"text": "pizza",
+			"most": 5,
+			"found": ["🍕", "🍄‍🟫"]
+		},
+		{
+			"text": "café",
+			"most": 5,
+			"found": ["☕", "🥐", "🥯", "🥞", "🥣"]
+		},
+		{
+			"text": "f",
+			"most": 5,
+			"found": ["😂", "🤣", "👍", "😭", "🙏"],
+			"differs": {
+				"npm": "rank"
+			}
+		},
+		{
+			"text": "Cœur rouge",
+			"most": 5,
+			"found": ["❤️", "♥️"]
+		},
+		{
+			"text": "red heart",
+			"most": 5,
+			"found": ["❤️", "🫀"]
+		},
+		{
+			"text": "ROTES HERZ",
+			"most": 5,
+			"found": ["❤️"]
+		},
+		{
+			"text": "Hundegesicht",
+			"most": 5,
+			"found": ["🐶"]
+		},
+		{
+			"text": "blue heart",
+			"most": 5,
+			"found": ["💙", "🩵"]
+		}
+	],
+	"named": [
+		{
+			"word": "chat",
+			"most": 4,
+			"found": ["🐈"]
+		},
+		{
+			"word": "café",
+			"most": 4,
+			"found": ["☕", "🥐", "🥯", "🥞"]
+		},
+		{
+			"word": "bien",
+			"most": 4,
+			"found": []
+		},
+		{
+			"word": "feu",
+			"most": 4,
+			"found": ["🔥"]
+		},
+		{
+			"word": "la",
+			"most": 4,
+			"found": []
+		},
+		{
+			"word": "pizza",
+			"most": 4,
+			"found": ["🍕", "🍄‍🟫"]
+		},
+		{
+			"word": "amour",
+			"most": 4,
+			"found": ["❤️", "😘", "🥰", "😍"]
+		},
+		{
+			"word": "soleil",
+			"most": 4,
+			"found": ["☀️", "🌻", "🌆", "⛱️"]
+		},
+		{
+			"word": "voiture",
+			"most": 4,
+			"found": ["🚗", "🚃", "🚋", "🚖"]
+		},
+		{
+			"word": "Chat",
+			"most": 4,
+			"found": ["🐈"]
+		},
+		{
+			"word": "cœur",
+			"most": 4,
+			"found": ["😘", "🥰", "🫀", "😻"]
+		},
+		{
+			"word": "with",
+			"most": 4,
+			"found": []
+		},
+		{
+			"word": "merci",
+			"most": 4,
+			"found": ["🙏", "🫂"]
+		}
+	],
+	"uses": {
+		"steps": [
+			{
+				"use": "🦊",
+				"at": 1796342400000
+			},
+			{
+				"use": "🦊",
+				"at": 1796342400000
+			},
+			{
+				"use": "🦊",
+				"at": 1796342400000
+			},
+			{
+				"use": "🐙",
+				"at": 1798761600000
+			},
+			{
+				"score": "🦊",
+				"at": 1798761600000,
+				"value": 0.75
+			},
+			{
+				"score": "🐙",
+				"at": 1798761600000,
+				"value": 1
+			},
+			{
+				"score": "😂",
+				"at": 1798761600000,
+				"value": 0
+			},
+			{
+				"use": "💙",
+				"at": 1798761600000
+			},
+			{
+				"search": "cœur",
+				"at": 1798761600000,
+				"most": 3,
+				"found": ["💙", "❤️", "😘"]
+			}
+		]
+	},
+	"tones": [
+		{
+			"emoji": "👍",
+			"tones": ["👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"]
+		},
+		{
+			"emoji": "❤️",
+			"tones": []
+		}
+	],
+	"names": [
+		{
+			"emoji": "👍",
+			"written": "👍🏿",
+			"name": "pouce vers le haut, peau foncée"
+		},
+		{
+			"emoji": "👫",
+			"written": "👫🏻",
+			"name": "femme et homme se tenant la main, peau claire"
+		},
+		{
+			"emoji": "🐶",
+			"written": "🐶",
+			"name": "tête de chien"
+		}
+	]
+}
