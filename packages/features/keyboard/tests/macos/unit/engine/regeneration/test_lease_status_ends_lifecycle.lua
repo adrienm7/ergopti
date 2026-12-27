@@ -11,22 +11,6 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.keyboard.regeneration_fixture")
 
---- Answers a stop as the controller does when no lease is left: at once, and
---- without announcing a phase that did not change.
-local function stop_without_lease(_, on_done)
-	if on_done then on_done(true, "stopped") end
-	return true
-end
---- Loads a bridge that has not started yet.
-local function fresh_bridge()
-	package.loaded["keyboard.engine"] = nil
-	return require("keyboard.engine")
-end
-
---- Starts a bridge.
---- @return boolean started
-local function start(remap) return remap.init({ expand_path = function(path) return path end }) end
-
 --- Runs one action inside the next lease status query only.
 --- @param ports table Doubles of the scenario.
 --- @param action function Runs once, before the status is read.
@@ -47,7 +31,7 @@ helpers.describe("a regeneration whose status query ends the bridge", function()
 		local label, finish = case[1], case[2]
 		helpers.it("finds no layout change to wait for after " .. label, function()
 			Fixture.with_remap({ initial_phase = "idle" }, function(remap, calls, ports)
-				ports.lease.stop = stop_without_lease
+				ports.lease.stop = Fixture.stop_without_lease
 				calls.change_layout("layout-b")
 				during_next_status(ports, function() helpers.assert_eq(finish(remap), true) end)
 				local on_done, answers = Fixture.recorder()
@@ -59,13 +43,13 @@ helpers.describe("a regeneration whose status query ends the bridge", function()
 
 	helpers.it("counts no layout event for a wake that quit", function()
 		Fixture.with_remap({ initial_phase = "idle" }, function(_, _, ports)
-			local remap = fresh_bridge()
+			local remap = Fixture.fresh_bridge()
 			local caffeinate, on_event = package.loaded["hs.caffeinate.watcher"], nil
 			caffeinate.new = function(callback)
 				on_event = callback
 				return { start = function(self) return self end, stop = function() return true end }
 			end
-			helpers.assert_eq(start(remap), true)
+			helpers.assert_eq(Fixture.start(remap), true)
 			ports.lease.refresh_liveness = function() return remap.revoke("quit") end
 			during_next_status(ports, function() on_event(caffeinate.systemDidWake) end)
 			local on_done, answers = Fixture.recorder()

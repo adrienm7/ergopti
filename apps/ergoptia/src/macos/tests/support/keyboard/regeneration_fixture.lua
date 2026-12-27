@@ -59,6 +59,27 @@ local function add_drivers(calls)
 	end
 end
 
+--- Answers a stop as the controller does when no lease is left: at once, and
+--- without announcing a phase that did not change.
+function M.stop_without_lease(_, on_done)
+	if on_done then on_done(true, "stopped") end
+	return true
+end
+
+--- Loads a bridge that has not started yet.
+--- @return table remap
+function M.fresh_bridge()
+	package.loaded["keyboard.engine"] = nil
+	return require("keyboard.engine")
+end
+
+--- Starts a bridge.
+--- @param remap table Bridge that has not started yet.
+--- @return boolean started
+function M.start(remap)
+	return remap.init({ expand_path = function(path) return path end })
+end
+
 --- Records every answer one caller of the coordinator receives.
 --- @return function callback fn(ok, reason).
 --- @return table answers Ordered { ok, reason } rows.
