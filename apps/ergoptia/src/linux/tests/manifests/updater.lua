@@ -7,6 +7,11 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_changelog_releases",
+	"tests.unit.updater.ui.update_check.test_changelog_page",
+	"tests.unit.updater.ui.update_check.test_changelog_fetch",
+	"tests.unit.updater.ui.update_check.test_changelog_execution",
+	"tests.unit.updater.ui.update_check.test_changelog_actions",
 	"tests.unit.updater.ui.update_check.test_update_offer_download",
 	"tests.unit.updater.ui.update_check.test_update_offer_admission",
 	"tests.unit.updater.ui.update_check.test_update_offer_actions",
