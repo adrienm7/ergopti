@@ -24,7 +24,7 @@
 
 _OGC_Expect(Mode, Lines) {
 	AssertEqual(OnboardingChildLines(Lines),
-		OnboardingChildRun("ui\gesture_registration.ahk", "gesture_click_body.ahk", Mode), Mode)
+		OnboardingChildRun("onboarding\ui\gesture_registration.ahk", "gesture_click_body.ahk", Mode), Mode)
 }
 
 _OGC_Files() {

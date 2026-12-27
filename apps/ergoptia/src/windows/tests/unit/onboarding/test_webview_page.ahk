@@ -22,7 +22,7 @@
 ; ==========================
 
 _OWP_Expect(Mode, Lines*) {
-	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("ui\webview.ahk", "webview_page_body.ahk", Mode), Mode)
+	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("onboarding\ui\webview.ahk", "webview_page_body.ahk", Mode), Mode)
 }
 
 _OWP_Strings() => '{"_meta.flag":"' . Chr(0x1F1EB) . Chr(0x1F1F7) . '","title":"Été Wizard"}'

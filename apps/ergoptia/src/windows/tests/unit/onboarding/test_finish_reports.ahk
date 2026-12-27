@@ -24,7 +24,7 @@ _OBRP_Unverified() {
 	Why := "the bytes of 'tap_hold.toml' could not be verified"
 	AssertEqual("The tap-hold keys cannot be imported into 'tap_hold.toml': " . Why
 		. ". The other answers are saved without them.`nanswer=" . Why,
-		OnboardingChildRun("ui\finish.ahk", "tap_hold_target_body.ahk", ""), "a file whose bytes are not proven is not replaced")
+		OnboardingChildRun("onboarding\ui\finish.ahk", "tap_hold_target_body.ahk", ""), "a file whose bytes are not proven is not replaced")
 }
 Test("onboarding report: an unproven tap-hold file is refused with its reason (onboarding-finish-report)", _OBRP_Unverified)
 
