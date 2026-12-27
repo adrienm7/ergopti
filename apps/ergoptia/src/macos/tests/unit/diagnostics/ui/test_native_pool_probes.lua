@@ -243,6 +243,9 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 			end })
 		end)
 
+	end)
+
+	helpers.describe(kind .. " pool probe refuses a tampered native surface", function()
 		helpers.it("reports a timer that would not stop", function()
 			for _, answer in ipairs({ false, {} }) do
 				refused(kind, "probe timer stop refused", { stop = function() return answer end })

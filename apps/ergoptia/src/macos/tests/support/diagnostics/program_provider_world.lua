@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
@@ -38,16 +39,7 @@ local WRAPPER = [[return function(...)
     end
 end]]
 
---- Makes a function that the runtime reports as native code.
---- @param body function Behavior of the port; it must not raise.
-local function native(body)
-	return coroutine.wrap(function(...)
-		local arguments = table.pack(...)
-		while true do
-			arguments = table.pack(coroutine.yield(body(table.unpack(arguments, 1, arguments.n))))
-		end
-	end)
-end
+local native = Ports.native
 M.native = native
 
 --- Loads the official wrapper, or a variant of it, over the given owners.

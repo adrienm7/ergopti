@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
@@ -25,13 +26,6 @@ local function owned(source, implementation)
 	return assert(load("local f = ... return function(...) local r = f(...) return r end", source))(implementation)
 end
 
---- Gives one closed-file userdata the methods of a native object.
-local function native(methods)
-	local value = assert(io.tmpfile()); assert(value:close())
-	debug.setmetatable(value, { __index = methods })
-	return value
-end
-
 --- Returns the delay a test chose for one native signal, or its usual one.
 local function late(world, signal, usual) return world.fault("delay", signal) or usual end
 
@@ -44,22 +38,7 @@ local function schedule(world, delay, callback)
 	return entry.handle
 end
 
---- Runs the queued callbacks in time order until none is left.
-function M.run(world, steps)
-	for _ = 1, steps or 5000 do
-		local best
-		for index, entry in ipairs(world.queue) do
-			local other = best and world.queue[best]
-			if not other or entry.at < other.at or (entry.at == other.at and entry.order < other.order) then
-				best = index
-			end
-		end
-		if not best then return end
-		local entry = table.remove(world.queue, best)
-		world.clock = entry.at
-		if not entry.stopped then entry.callback() end
-	end
-end
+M.run = Ports.drain
 
 --- Builds a controller that retains its callback as the native registry does.
 local function controller(world, name)
@@ -136,7 +115,7 @@ local function show(world, options)
 		return window
 	end
 	function methods.evaluateJavaScript(self, script, completed) deliver(world, self, script, completed) end
-	view = native(methods)
+	view = Ports.userdata(methods)
 	record.view, record.id = view, #world.records + 101
 	world.records[#world.records + 1] = record
 	world.by_title[record.title] = record

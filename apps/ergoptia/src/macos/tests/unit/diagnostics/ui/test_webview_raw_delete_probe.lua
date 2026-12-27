@@ -9,29 +9,16 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
 local SCRIPT = repo .. "/" .. ids.tools .. "/diagnostics/macos_webview_raw_delete.lua"
 
---- Runs the queued callbacks in time order until none is left.
-local function drain(world)
-	for _ = 1, 2000 do
-		local best
-		for index, entry in ipairs(world.queue) do
-			if not best or entry.at < world.queue[best].at then best = index end
-		end
-		if not best then return end
-		local entry = table.remove(world.queue, best)
-		world.clock = entry.at
-		if not entry.stopped then entry.callback() end
-	end
-end
-
 --- Builds the one native window the probe asks for.
 local function native_view(world)
 	local methods = {}
-	local view = assert(io.tmpfile()); assert(view:close())
+	local view = Ports.userdata(methods)
 	function methods.deleteOnClose(self, value)
 		local reply = world.fault("delete_on_close", value)
 		if reply ~= nil then return reply end
@@ -53,7 +40,6 @@ local function native_view(world)
 		world.fault("closed", view)
 		debug.setmetatable(view, nil)
 	end
-	debug.setmetatable(view, { __index = methods })
 	return view
 end
 
@@ -112,7 +98,7 @@ end
 
 local function outcome(faults)
 	local world = start(faults)
-	drain(world)
+	Ports.drain(world)
 	return world.written["/out/result.json"], world
 end
 
@@ -178,23 +164,24 @@ helpers.describe("raw webview delete probe healthy run", function()
 	end)
 end)
 
+local REFUSALS = {
+	{ "unexpected raw native runtime", { prepare = function(w) w.config.expected_version = "9" end } },
+	{ "raw control has no native GUI screen", { screen = function() return true end } },
+	{ "assertion failed", { new = function() return false end } },
+	{ "raw native webview unavailable", { new = function()
+		return { deleteOnClose = function() return false end } end } },
+	{ "raw opt-in refused", { delete_on_close = function(_, value) if value == true then return false end end } },
+	{ "raw opt-in refused", { delete_on_close = function(_, value) if value == nil then return false end end } },
+	{ "raw control was not visibly presented", { hidden = function() return true end } },
+	{ "raw close borrowed a different native window", { closing_view = function() return {} end } },
+	{ "raw close callback was not exact-once", { closed = function(w, view) w.callback("closing", view) end } },
+	{ "raw close callback was not exact-once", { delete = function(w) debug.setmetatable(w.view, nil) return true end } },
+	{ "raw native observation deadline exceeded", { delete = function() return true end } },
+	{ "raw native timer refused", { timer = function(_, delay) return delay == 0.1 end } },
+}
+
 helpers.describe("raw webview delete probe refusals", function()
-	local cases = {
-		{ "unexpected raw native runtime", { prepare = function(w) w.config.expected_version = "9" end } },
-		{ "raw control has no native GUI screen", { screen = function() return true end } },
-		{ "assertion failed", { new = function() return false end } },
-		{ "raw native webview unavailable", { new = function()
-			return { deleteOnClose = function() return false end } end } },
-		{ "raw opt-in refused", { delete_on_close = function(_, value) if value == true then return false end end } },
-		{ "raw opt-in refused", { delete_on_close = function(_, value) if value == nil then return false end end } },
-		{ "raw control was not visibly presented", { hidden = function() return true end } },
-		{ "raw close borrowed a different native window", { closing_view = function() return {} end } },
-		{ "raw close callback was not exact-once", { closed = function(w, view) w.callback("closing", view) end } },
-		{ "raw close callback was not exact-once", { delete = function(w) debug.setmetatable(w.view, nil) return true end } },
-		{ "raw native observation deadline exceeded", { delete = function() return true end } },
-		{ "raw native timer refused", { timer = function(_, delay) return delay == 0.1 end } },
-	}
-	for index, case in ipairs(cases) do
+	for index, case in ipairs(REFUSALS) do
 		helpers.it(index .. " " .. case[1], function()
 			local receipt = refused(case[1], case[2])
 			helpers.assert_eq(receipt.features.userdata_consumed, false)
@@ -223,6 +210,9 @@ helpers.describe("raw webview delete probe refusals", function()
 		helpers.assert_nil(getmetatable(world.view))
 	end)
 
+end)
+
+helpers.describe("raw webview delete probe cleanup and publication", function()
 	local function hidden() return true end
 	for _, case in ipairs({
 		{ "raw cleanup opt-out refused", { hidden = hidden,
@@ -247,7 +237,7 @@ helpers.describe("raw webview delete probe refusals", function()
 	for _, case in ipairs({ { "write", "raw result staging refused" }, { "rename", "raw result publication refused" } }) do
 		helpers.it("raises " .. case[2] .. " and publishes nothing", function()
 			local world = start({ [case[1]] = function() return true end, delete = function() return true end })
-			local ok, detail = pcall(drain, world)
+			local ok, detail = pcall(Ports.drain, world)
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(tostring(detail):find(case[2], 1, true) ~= nil, tostring(detail))
 			helpers.assert_nil(world.written["/out/result.json"])
@@ -264,7 +254,7 @@ helpers.describe("raw webview delete probe refusals", function()
 				return true
 			end
 		end })
-		drain(world)
+		Ports.drain(world)
 		helpers.assert_nil(world.env.ERGOPTI_WEBVIEW_RAW_DELETE_PROBE.consumed)
 		helpers.assert_eq(world.written["/out/result.json"].features.userdata_consumed, false)
 	end)
@@ -277,7 +267,7 @@ helpers.describe("raw webview delete probe refusals", function()
 			delete = function(state)
 				if not state.borrowed then state.callback("closing", {}); return true end
 			end })
-		drain(world)
+		Ports.drain(world)
 		helpers.assert_eq(writes, 1)
 	end)
 
@@ -286,7 +276,7 @@ helpers.describe("raw webview delete probe refusals", function()
 		local first = world.written["/out/result.json"]
 		helpers.assert_eq(first.status, "error")
 		world.written["/out/result.json"] = nil
-		drain(world)
+		Ports.drain(world)
 		helpers.assert_nil(world.written["/out/result.json"])
 	end)
 end)

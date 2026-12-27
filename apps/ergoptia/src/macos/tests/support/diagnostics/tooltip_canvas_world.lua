@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
@@ -21,26 +22,8 @@ M.DIRECTORY = SCRIPT:match("^(.+)/[^/]+$")
 M.SOURCE_ROOT = "/frozen"
 M.ROOT = M.SOURCE_ROOT .. "/" .. ids["ergoptia.macos"]:match("^(.*)/[^/]+$")
 
---- Makes one closed-file userdata with the given fields and methods.
-local function userdata_over(fields)
-	local value = assert(io.tmpfile()); assert(value:close())
-	debug.setmetatable(value, { __index = fields })
-	return value
-end
-
-local function drain(world)
-	for _ = 1, 2000 do
-		local best
-		for index, entry in ipairs(world.queue) do
-			if not best or entry.at < world.queue[best].at then best = index end
-		end
-		if not best then return end
-		local entry = table.remove(world.queue, best)
-		world.clock = entry.at
-		if not entry.stopped then entry.callback() end
-	end
-end
-M.drain = drain
+M.drain = Ports.drain
+local drain = Ports.drain
 
 --- Builds the styled text a painted canvas reports back.
 local function native_text(world)
@@ -48,7 +31,7 @@ local function native_text(world)
 	local color = { white = 1, red = 0.25, green = 0.5, blue = 0.75, alpha = 0.9, __luaSkinType = "NSColor" }
 	local run = { starts = 1, ends = 4, attributes = { color = color, font = font, extra = "not measured" } }
 	local second = { starts = 5, ends = 9, attributes = { color = color, font = font } }
-	return userdata_over({ asTable = function() return { "✨ MMMM", run, second, __luaSkinType = "NSAttributedString" } end })
+	return Ports.userdata({ asTable = function() return { "✨ MMMM", run, second, __luaSkinType = "NSAttributedString" } end })
 end
 
 --- Builds one recording canvas.
@@ -86,7 +69,7 @@ end
 
 --- Builds the product renderer the probe drives.
 local function renderer(world)
-	local module = { canvas = userdata_over({}) }
+	local module = { canvas = Ports.userdata({}) }
 	-- The painted canvas is a userdata natively; its methods live in this double.
 	local panel, stacked = canvas(world, "panel"), canvas(world, "stacked")
 	debug.setmetatable(module.canvas, { __index = panel, __newindex = panel })

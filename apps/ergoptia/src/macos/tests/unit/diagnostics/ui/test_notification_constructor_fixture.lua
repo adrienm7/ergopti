@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local RepoPaths = require("core.text.engine.repo_paths")
 local ids = RepoPaths.ids
@@ -27,15 +28,6 @@ local CASES = {
 local NOTIFY_DIGEST = "e1559c20e0b695dfd185807575e4ecb9accce0dabdfd7a0bff87066bf10f34d1"
 local GUARDED = { "send", "schedule", "withdraw", "show", "withdrawAll", "withdrawAllScheduled", "unregisterall" }
 
-local function native(body)
-	return coroutine.wrap(function(...)
-		local arguments = table.pack(...)
-		while true do
-			arguments = table.pack(coroutine.yield(body(table.unpack(arguments, 1, arguments.n))))
-		end
-	end)
-end
-
 --- Builds hs.notify: its registry, its object metatable and its constructor.
 local function notify_port(world)
 	local registry = { n = 1, [1] = { "foreign-tag", function() end } }
@@ -46,11 +38,11 @@ local function notify_port(world)
 		autoWithdraw = "autoWithdraw", alwaysPresent = "alwaysPresent", withdrawAfter = "withdrawAfter",
 		getFunctionTag = "tag" }
 	for method, field in pairs(getters) do
-		metatable[method] = native(function(note) return world.fault("read", note, field, world.notes[note][field]) end)
+		metatable[method] = Ports.native(function(note) return world.fault("read", note, field, world.notes[note][field]) end)
 	end
-	metatable.delivered = native(function(note) return world.fault("delivered", world.notes[note]) or false end)
+	metatable.delivered = Ports.native(function(note) return world.fault("delivered", world.notes[note]) or false end)
 	for _, name in ipairs({ "send", "schedule", "withdraw" }) do metatable[name] = function() return "native " .. name end end
-	local notify = { registry = registry, _new = native(function() end) }
+	local notify = { registry = registry, _new = Ports.native(function() end) }
 	for _, name in ipairs({ "show", "withdrawAll", "withdrawAllScheduled", "unregisterall" }) do
 		notify[name] = function() return "native " .. name end
 	end
@@ -328,6 +320,9 @@ helpers.describe("notification constructor fixture refusals", function()
 		end
 	end)
 
+end)
+
+helpers.describe("notification constructor fixture delivery refusals", function()
 	for _, port in ipairs({ { "object", "send" }, { "object", "schedule" }, { "object", "withdraw" },
 		{ "module", "show" }, { "module", "withdrawAll" }, { "module", "withdrawAllScheduled" },
 		{ "module", "unregisterall" } }) do
@@ -361,6 +356,9 @@ helpers.describe("notification constructor fixture refusals", function()
 		helpers.assert_eq(failed(receipt), { "constructor_only_no_delivery" })
 	end)
 
+end)
+
+helpers.describe("notification constructor fixture registry refusals", function()
 	helpers.it("refuses a registry that wraps or repeats the callback", function()
 		for _, change in ipairs({
 			function(world) world.notify.registry[2][2] = function() end end,

@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
@@ -34,23 +35,6 @@ local function owned(source, implementation)
 	return assert(load("local f = ... return function(...) return (f(...)) end", "@" .. source))(implementation)
 end
 
---- Makes a function that the runtime reports as native code.
-local function native(body)
-	return coroutine.wrap(function(...)
-		local arguments = table.pack(...)
-		while true do
-			arguments = table.pack(coroutine.yield(body(table.unpack(arguments, 1, arguments.n))))
-		end
-	end)
-end
-
---- Gives one closed-file userdata the methods of a native object.
-local function userdata_over(methods)
-	local value = assert(io.tmpfile()); assert(value:close())
-	debug.setmetatable(value, { __index = methods })
-	return value
-end
-
 local function schedule(world, delay, callback)
 	world.sequence = world.sequence + 1
 	local entry = { at = world.clock + delay, order = world.sequence, callback = callback, delay = delay }
@@ -67,22 +51,7 @@ local function schedule(world, delay, callback)
 	return handle
 end
 
---- Runs the queued callbacks in time order until none is left.
-function M.drain(world, steps)
-	for _ = 1, steps or 4000 do
-		local best
-		for index, entry in ipairs(world.queue) do
-			local other = best and world.queue[best]
-			if not other or entry.at < other.at or (entry.at == other.at and entry.order < other.order) then
-				best = index
-			end
-		end
-		if not best then return end
-		local entry = table.remove(world.queue, best)
-		world.clock = entry.at
-		if not entry.stopped then entry.callback() end
-	end
-end
+M.drain = Ports.drain
 
 --- Answers one evaluation later, unless a fault changes or swallows it.
 local function answer(world, step, value, completed, effect)
@@ -263,8 +232,8 @@ local function hammerspoon(world)
 	local hs = {}
 	hs.processInfo = { version = "1.2.3", processID = world.pid, arch = "arm64" }
 	hs.screen = { mainScreen = function() return not world.fault("screen") and {} or nil end }
-	hs.webview = { new = native(function() return userdata_over(views) end),
-		usercontent = { new = native(function() return userdata_over(controllers) end) } }
+	hs.webview = { new = Ports.native(function() return Ports.userdata(views) end),
+		usercontent = { new = Ports.native(function() return Ports.userdata(controllers) end) } }
 	hs.getObjectMetatable = function(name)
 		if world.fault("metatable", name) then return nil end
 		return name == "hs.webview" and views or controllers

@@ -102,6 +102,9 @@ helpers.describe("tooltip paint probe healthy run", function()
 		end
 	end)
 
+end)
+
+helpers.describe("tooltip paint probe measurements", function()
 	helpers.it("serializes only the measured primitive styles", function()
 		local receipt = World.outcome()
 		local color = { white = 1, red = 0.25, green = 0.5, blue = 0.75, alpha = 0.9 }
@@ -146,81 +149,87 @@ helpers.describe("tooltip paint probe healthy run", function()
 	end)
 end)
 
+local function on(kind) return function(_, asked) return asked == kind end end
+local function path(prefix) return function(_, asked)
+	if asked:find(prefix, 1, true) then return { mode = "file" } end end end
+local function glyph_of(value) return function(_, file)
+	if file == "magickey.toml" then return value end end end
+local START_CASES = {
+	{ "unexpected native runtime version", { prepare = function(w) w.config.expected_version = "9" end } },
+	{ "no native GUI screen", { screen = function() return true end } },
+	{ "unexpected configuration read", { before_reservation = function(_, s) s.get("other") end } },
+	{ "unexpected configuration write", { key = function() return "other" end } },
+	{ "invalid tag reservation", { before_reservation = function(_, s)
+		s.set("synthetic_input.next_tag_sequence_v2", -1) end } },
+	{ "invalid tag reservation", { before_reservation = function(_, s)
+		s.set("synthetic_input.next_tag_sequence_v2", 1.5) end } },
+	{ "input-tag isolation was not exercised", { skip_read = function() return true end } },
+	{ "input-tag isolation was not exercised", { skip_write = function() return true end } },
+	{ "input-tag isolation was not exercised", { after_reservation = function(_, s)
+		s.get("synthetic_input.next_tag_sequence_v2") end } },
+	{ "input-tag isolation was not exercised", { after_reservation = function(_, s)
+		s.set("synthetic_input.next_tag_sequence_v2", 9) end } },
+	{ "actual canvas unavailable", { renderer = function(_, r) r.canvas = {} end } },
+	{ "production formatter upvalue missing", { formatter_name = function() return "other_blocks" end } },
+	{ "production formatter upvalue missing", { formatter = function() return "text" end } },
+	{ "formatter did not come from the frozen production source",
+		{ formatter_source = function() return "@/foreign/llm.lua" end } },
+	{ "native regular/bold fonts are identical", { font = function() return "same" end } },
+	{ "catalogue autocorrection.toml [_meta] glyph", { catalogue = function(_, file)
+		if file == "autocorrection.toml" then return false end end } },
+	{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ meta = { glyph = "" } }) } },
+	{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ meta = { glyph = 7 } }) } },
+	{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ sections = {} }) } },
+	{ "catalogue defaults.toml [glyphs] personal", { catalogue = function(_, file)
+		if file == "defaults.toml" then return { meta = {} } end end } },
+	{ "catalogue defaults.toml [glyphs] global_default", { catalogue = function(_, file)
+		if file == "defaults.toml" then return { sections = { glyphs = { personal = "p" } } } end end } },
+}
+
+local PAINT_CASES = {
+	{ "production render refused", { render = function() return false end } },
+	{ "production render refused", { render = function() return 1 end } },
+	{ "native show callback did not run exactly once", { shown = function(_, shown) shown() end } },
+	{ "native show callback did not run exactly once", { render = function() return true end } },
+	{ "native canvas not showing at capture", { showing = function(_, c)
+		if c.kind == "panel" and c.showing then return false end end } },
+	{ "canvas native attributed text unavailable", { renderer = function(w) w.panel[3].text = "plain" end } },
+	{ "native capture refused", { capture = on("panel") } },
+	{ "existing capture refused", { existing = path("/out/paint-01.png") } },
+	{ "native PNG export failed", { export = function() return false end } },
+	{ "native PNG export failed", { export = function() return 1 end } },
+	{ "independent typography expectations differ", { prepare = function(w)
+		w.fault_typography = true end, renderer = function(w)
+		w.modules["core.ui.ui.tooltip.config"].fonts.main = "Other" end } },
+	{ "independent typography expectations differ", { renderer = function(w)
+		w.modules["core.ui.ui.tooltip.config"].fonts.bold = "Other" end } },
+	{ "independent typography expectations differ", { renderer = function(w)
+		w.modules["core.ui.ui.tooltip.config"].sizes.main = 15 end } },
+	{ "native hide did not settle", { hide = function() return false end } },
+	{ "native hide did not settle", { hide = function() return true end } },
+	{ "production render logged an error", { shown = function(w) w.logger.error("t", "bad %s", "paint") end } },
+	{ "production stacked render refused", { render_stacked = function() return false end } },
+	{ "native stacked show callback did not run exactly once", { shown_stacked = function(_, s) s() end } },
+	{ "native stacked canvas not showing at capture", { showing = function(_, c)
+		if c.kind == "stacked" and c.showing then return false end end } },
+	{ "the preview row drew no glyph chip", { renderer = function(w) w.stacked[3].action = "stroke" end } },
+	{ "the preview row drew no glyph chip", { renderer = function(w) w.stacked[4].action = "skip" end } },
+	{ "native stacked capture refused", { capture = on("stacked") } },
+	{ "existing capture refused", { existing = path("/out/glyph-01.png") } },
+	{ "native PNG export failed", { export = function(_, asked)
+		if asked:find("glyph", 1, true) then return false end end } },
+	{ "native stacked hide did not settle", { hide_stacked = function() return false end } },
+	{ "native stacked hide did not settle", { hide_stacked = function() return true end } },
+	{ "production stacked render logged an error", { shown_stacked = function(w)
+		w.logger.error("t", "bad stacked") end } },
+	{ "native timer construction refused", { timer = function() return true end } },
+}
+
 helpers.describe("tooltip paint probe refusals", function()
-	local function on(kind) return function(_, asked) return asked == kind end end
-	local function path(prefix) return function(_, asked)
-		if asked:find(prefix, 1, true) then return { mode = "file" } end end end
-	local function glyph_of(value) return function(_, file)
-		if file == "magickey.toml" then return value end end end
-	local cases = {
-		{ "unexpected native runtime version", { prepare = function(w) w.config.expected_version = "9" end } },
-		{ "no native GUI screen", { screen = function() return true end } },
-		{ "unexpected configuration read", { before_reservation = function(_, s) s.get("other") end } },
-		{ "unexpected configuration write", { key = function() return "other" end } },
-		{ "invalid tag reservation", { before_reservation = function(_, s)
-			s.set("synthetic_input.next_tag_sequence_v2", -1) end } },
-		{ "invalid tag reservation", { before_reservation = function(_, s)
-			s.set("synthetic_input.next_tag_sequence_v2", 1.5) end } },
-		{ "input-tag isolation was not exercised", { skip_read = function() return true end } },
-		{ "input-tag isolation was not exercised", { skip_write = function() return true end } },
-		{ "input-tag isolation was not exercised", { after_reservation = function(_, s)
-			s.get("synthetic_input.next_tag_sequence_v2") end } },
-		{ "input-tag isolation was not exercised", { after_reservation = function(_, s)
-			s.set("synthetic_input.next_tag_sequence_v2", 9) end } },
-		{ "actual canvas unavailable", { renderer = function(_, r) r.canvas = {} end } },
-		{ "production formatter upvalue missing", { formatter_name = function() return "other_blocks" end } },
-		{ "production formatter upvalue missing", { formatter = function() return "text" end } },
-		{ "formatter did not come from the frozen production source",
-			{ formatter_source = function() return "@/foreign/llm.lua" end } },
-		{ "native regular/bold fonts are identical", { font = function() return "same" end } },
-		{ "catalogue autocorrection.toml [_meta] glyph", { catalogue = function(_, file)
-			if file == "autocorrection.toml" then return false end end } },
-		{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ meta = { glyph = "" } }) } },
-		{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ meta = { glyph = 7 } }) } },
-		{ "catalogue magickey.toml [_meta] glyph", { catalogue = glyph_of({ sections = {} }) } },
-		{ "catalogue defaults.toml [glyphs] personal", { catalogue = function(_, file)
-			if file == "defaults.toml" then return { meta = {} } end end } },
-		{ "catalogue defaults.toml [glyphs] global_default", { catalogue = function(_, file)
-			if file == "defaults.toml" then return { sections = { glyphs = { personal = "p" } } } end end } },
-		{ "production render refused", { render = function() return false end } },
-		{ "production render refused", { render = function() return 1 end } },
-		{ "native show callback did not run exactly once", { shown = function(_, shown) shown() end } },
-		{ "native show callback did not run exactly once", { render = function() return true end } },
-		{ "native canvas not showing at capture", { showing = function(_, c)
-			if c.kind == "panel" and c.showing then return false end end } },
-		{ "canvas native attributed text unavailable", { renderer = function(w) w.panel[3].text = "plain" end } },
-		{ "native capture refused", { capture = on("panel") } },
-		{ "existing capture refused", { existing = path("/out/paint-01.png") } },
-		{ "native PNG export failed", { export = function() return false end } },
-		{ "native PNG export failed", { export = function() return 1 end } },
-		{ "independent typography expectations differ", { prepare = function(w)
-			w.fault_typography = true end, renderer = function(w)
-			w.modules["core.ui.ui.tooltip.config"].fonts.main = "Other" end } },
-		{ "independent typography expectations differ", { renderer = function(w)
-			w.modules["core.ui.ui.tooltip.config"].fonts.bold = "Other" end } },
-		{ "independent typography expectations differ", { renderer = function(w)
-			w.modules["core.ui.ui.tooltip.config"].sizes.main = 15 end } },
-		{ "native hide did not settle", { hide = function() return false end } },
-		{ "native hide did not settle", { hide = function() return true end } },
-		{ "production render logged an error", { shown = function(w) w.logger.error("t", "bad %s", "paint") end } },
-		{ "production stacked render refused", { render_stacked = function() return false end } },
-		{ "native stacked show callback did not run exactly once", { shown_stacked = function(_, s) s() end } },
-		{ "native stacked canvas not showing at capture", { showing = function(_, c)
-			if c.kind == "stacked" and c.showing then return false end end } },
-		{ "the preview row drew no glyph chip", { renderer = function(w) w.stacked[3].action = "stroke" end } },
-		{ "the preview row drew no glyph chip", { renderer = function(w) w.stacked[4].action = "skip" end } },
-		{ "native stacked capture refused", { capture = on("stacked") } },
-		{ "existing capture refused", { existing = path("/out/glyph-01.png") } },
-		{ "native PNG export failed", { export = function(_, asked)
-			if asked:find("glyph", 1, true) then return false end end } },
-		{ "native stacked hide did not settle", { hide_stacked = function() return false end } },
-		{ "native stacked hide did not settle", { hide_stacked = function() return true end } },
-		{ "production stacked render logged an error", { shown_stacked = function(w)
-			w.logger.error("t", "bad stacked") end } },
-		{ "native timer construction refused", { timer = function() return true end } },
-	}
-	for index, case in ipairs(cases) do
-		helpers.it(index .. " " .. case[1], function() refused(case[1], case[2]) end)
+	for label, cases in pairs({ start = START_CASES, paint = PAINT_CASES }) do
+		for index, case in ipairs(cases) do
+			helpers.it(label .. " " .. index .. " " .. case[1], function() refused(case[1], case[2]) end)
+		end
 	end
 
 	helpers.it("records what the product logged, formatted", function()
@@ -242,6 +251,9 @@ helpers.describe("tooltip paint probe refusals", function()
 		helpers.assert_eq(receipt.status, "error")
 	end)
 
+end)
+
+helpers.describe("tooltip paint probe cleanup and publication", function()
 	for _, case in ipairs({
 		{ "production canvas hide refused", { hide = function() return false end } },
 		{ "native canvas remains showing", { showing = function(w, c)
@@ -274,6 +286,9 @@ helpers.describe("tooltip paint probe refusals", function()
 		end)
 	end
 
+end)
+
+helpers.describe("tooltip paint probe receipt and timers", function()
 	helpers.it("stages the receipt beside its final name", function()
 		local staged
 		World.outcome({ write = function(_, path) staged = path end })
