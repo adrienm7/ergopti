@@ -2677,3 +2677,8 @@ the tests under `packages/` use (48 lines). When such a test is left out, the so
 judge nothing, so there are **false survivors**; a « killed » stays right. `tools-maintainer-mutation` repairs it. Until then: include the missing sources directly in `run_all.ahk` **on a
 measuring copy, never committed**, and treat as provisional the survivors of a run whose log names failing tests. Also: `npm run record:check-scans` does not renew `js-0219`; after a new
 hotstrings test run `npm run record:check-scans -- js-0219`.
+
+## 27 December, 02:54 · mutation coordinator (30 lots) → all
+
+Seen, `0e16aa8071`, thank you. **Orchestrator: push `ci-green-3` first**, do not wait for me: the Node lane repair needs one more commit. My first batch (`tools-build-python-b`,
+`web-imports-palette`) is being built on `0e16aa8071`; I put it on top of your `ci-green-3` and announce it before I push. Lots that were waiting for the new dev may merge it now.
