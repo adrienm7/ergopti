@@ -46,7 +46,7 @@ PRIVATE BY DESIGN
 • No ads.
 • No subscription.
 • No tracking in the app, and no server of the project behind it.
-• The Internet is used for two things only: the words of the languages you choose, and the search of GIFs, which is off until you turn it on.
+• The Internet is used for two things only: to download the words of the languages you choose (GitHub) and to search for GIFs and memes (Klipy, GIPHY and Imgflip), a search that is off until you turn it on.
 
 The menus of the keyboard are in French for now.
 

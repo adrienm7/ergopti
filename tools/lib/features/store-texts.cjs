@@ -63,7 +63,7 @@ function sections(features, categories, system, language) {
 function description(model, registry, { system, language, most }) {
 	const words = registry.stores.texts[language];
 	const has = present(model.features, system);
-	const facts = registry.facts
+	const facts = model.facts
 		.filter(({ systems }) => !systems || systems.includes(system))
 		.map((fact) => `• ${fact[language]}`);
 	const { stage } = model.systems.find(({ id }) => id === system);

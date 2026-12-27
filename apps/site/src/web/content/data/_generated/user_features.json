@@ -158,20 +158,20 @@
 			"fr": "Aucun pistage dans l’application, et aucun serveur du projet derrière elle."
 		},
 		{
-			"id": "internet",
-			"systems": [
-				"android"
-			],
-			"en": "The Internet is used for two things only: the words of the languages you choose, and the search of GIFs, which is off until you turn it on.",
-			"fr": "Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ."
-		},
-		{
 			"id": "offline",
 			"systems": [
 				"ios"
 			],
 			"en": "The keyboard never uses the Internet.",
 			"fr": "Le clavier n’utilise jamais Internet."
+		},
+		{
+			"id": "internet",
+			"systems": [
+				"android"
+			],
+			"en": "The Internet is used for two things only: to download the words of the languages you choose (GitHub) and to search for GIFs and memes (Klipy, GIPHY and Imgflip), a search that is off until you turn it on.",
+			"fr": "Internet ne sert qu’à deux choses : télécharger les mots des langues choisies (GitHub) et chercher des GIF et des mèmes (Klipy, GIPHY et Imgflip), une recherche coupée au départ."
 		}
 	],
 	"features": [

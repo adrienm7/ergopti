@@ -33,6 +33,7 @@ const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { featureProblems } = require('../lib/features/user-features-check.cjs');
 const { loadUserFeatures, plainLabel, readAll } = require('../lib/features/user-features.cjs');
+const { internetFact } = require('../lib/features/phone-network.cjs');
 const { newIn, storeTexts } = require('../lib/features/store-texts.cjs');
 const { LIMITS } = require('../lib/features/user-feature-outputs.cjs');
 const { stale } = require('../codegen/site/codegen-user-features.cjs');
@@ -52,7 +53,12 @@ function planted(change) {
 			phoneWords: { ...all.sources.phoneWords },
 			actions: new Map(all.sources.actions),
 			families: [...all.sources.families],
-			modules: [...all.sources.modules]
+			modules: [...all.sources.modules],
+			network: {
+				...all.sources.network,
+				android: new Map(all.sources.network.android),
+				ios: new Map(all.sources.network.ios)
+			}
 		}
 	};
 	const feature = (id) =>
@@ -217,8 +223,104 @@ assert.throws(
 	/no list « unknown »/
 );
 
+// =========================================
+// ======= 6/ What reaches the Internet =======
+// =========================================
+
+const DOWNLOADS_TOO = 'class Fonts {\n\tfinal Downloads files = new Downloads(this);\n}';
+/** A class added to the Android keyboard. */
+const withClass =
+	(name, source) =>
+	({ sources }) => {
+		// The carrier of 0.47: a door, so it is no use of its own.
+		sources.network.android.set(
+			'Downloads',
+			'class Downloads { Object read = Web.net.read(PAGE); }'
+		);
+		sources.network.android.set(name, source);
+	};
+refuses(
+	'a new download',
+	withClass('Fonts', DOWNLOADS_TOO),
+	/Fonts\.java uses the Internet, and no text says so/
+);
+refuses(
+	'a new carrier of files',
+	withClass('Fonts', 'class Fonts extends Downloads {}'),
+	/Fonts\.java uses the Internet, and no text says so/
+);
+refuses(
+	'a new question to a site',
+	withClass('Weather', 'class Weather {\n\tString now() { return Web.net.read(PAGE); }\n}'),
+	/Weather\.java uses the Internet, and no text says so/
+);
+refuses(
+	'a connection beside the common one',
+	withClass('Spy', 'class Spy { void go(URL url) { url.openConnection(); } }'),
+	/Spy\.java opens a connection of its own/
+);
+refuses(
+	'a new site',
+	withClass('Pages', 'class Pages { static final String SITE = "https://api.example.com/v1"; }'),
+	/names the site example\.com, which no use of the Internet has/
+);
+refuses(
+	'a download from elsewhere',
+	({ sources }) => (sources.network.downloads = '"https://files.example.com/{tag}"'),
+	/names the site example\.com, which no use of the Internet has/
+);
+refuses(
+	'a site that is gone',
+	({ sources }) => {
+		sources.network.downloads = '';
+		for (const [name, source] of sources.network.android)
+			sources.network.android.set(name, source.replaceAll('"https://github.com', '"'));
+	},
+	/tells the site github\.com, which the keyboard does not name/
+);
+refuses(
+	'a use that is gone',
+	({ sources }) => sources.network.android.delete('Gifs'),
+	/still tells Gifs, which no longer uses the Internet/
+);
+refuses(
+	'a use whose version is here without it',
+	({ registry, sources }) => {
+		sources.network.version = '99.0.0';
+		registry.internet.uses.push({ ...registry.internet.uses[0], class: 'Later', since: '98.0.0' });
+	},
+	/still tells Later, which no longer uses the Internet/
+);
+refuses(
+	'a site without a name to show',
+	({ registry }) => delete registry.internet.sites['klipy.com'],
+	/no name for klipy\.com/
+);
+refuses(
+	'the Internet on iOS',
+	({ sources }) => sources.network.ios.set('Sync', 'let task = URLSession.shared'),
+	/Sync\.swift uses the Internet, and the iOS keyboard says it never does/
+);
+
+/** The sentence once these uses of the registry are all in the code. */
+const sentenceWith = (uses) =>
+	internetFact(all.registry.internet, uses, all.sources.phone, (count) => String(count));
+const { uses: downloads } = all.registry.internet;
+for (const count of downloads.keys()) {
+	const uses = downloads.slice(0, count + 1);
+	for (const [language, sentence] of Object.entries(sentenceWith(uses))) {
+		assert.ok(sentence.includes(` ${uses.length} `), `the sentence counts: ${sentence}`);
+		for (const use of uses)
+			for (const words of [
+				use[language],
+				...use.sites.map((site) => all.registry.internet.sites[site])
+			])
+				assert.ok(sentence.includes(words), `the sentence leaves out « ${words} »: ${sentence}`);
+	}
+}
+
 // ===================================
-// ======= 6/ Texts of the stores =======
+// ======= 7/ Texts of the stores =======
 // ===================================
 
 const model = loadUserFeatures(all);
@@ -261,7 +363,7 @@ const versions = [
 assert.deepEqual(newIn(versions, 'android', '0.45.1'), versions.slice(0, 2));
 
 // ==========================================
-// ======= 7/ Numbers, labels, pages =======
+// ======= 8/ Numbers, labels, pages =======
 // ==========================================
 
 assert.equal(plainLabel('  ↳ Info: 12 %s'), 'Info: 12');
