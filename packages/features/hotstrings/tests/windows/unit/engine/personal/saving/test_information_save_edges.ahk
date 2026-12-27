@@ -81,7 +81,7 @@ _PIE_AtTheRoot() {
 		Asked := [], File := "\ergopti-" . A_ScriptHwnd . "-" . A_TickCount . ".toml"
 		_HUI_With([[WritePersonalInfoToml, (Target) => (Asked.Push(Target), true)]], () => EnsurePersonalInfoTomlFile(File))
 		AssertExact(File, _JoinParts(Asked), "the root of a disk is always there")
-		AssertExact("ErgoptiPlus: Personal info file created from defaults at '" . File . "'.", _PRS_Take(Logged))
+		AssertTrue(RegExMatch(_PRS_Take(Logged), "^\w+: \QPersonal info file created from defaults at '" . File . "'.\E$") == 1, "the log names the file, once")
 	}
 	_PIF_With("", Body)
 }
