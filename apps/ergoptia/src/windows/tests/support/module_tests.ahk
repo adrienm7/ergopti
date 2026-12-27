@@ -1039,6 +1039,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_menu_families.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_folder_names.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_personal.ahk"] := true
+		Names["unit/hotstrings/ui/test_menu_refused_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_state.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_window.ahk"] := true
@@ -2778,6 +2779,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_families.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_folder_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_personal.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_refused_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_window.ahk
