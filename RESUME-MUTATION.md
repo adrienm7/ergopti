@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:15 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:19 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -79,6 +79,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
+- 04:19: the container of the coordinator restarted; nothing lost but the running check of the first batch, started again.
 
 ## Branches
 
@@ -100,7 +101,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 02:52 | 102 | `fcda6f72af` | refactor(keyboard): count the retiring leases with the shared helper |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 03:22 | 70 | `98456e6d28` | chore(lint): record the code quality counts that fell |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 03:59 | 71 | `ed205eba51` | test(keyboard): replace a listed binding and a set timing on a save |
 | `mutation/keyboard-windows-tests` | 27/12 03:36 | 50 | `ea175997ec` | test(keyboard): kill five mutants that had been called equivalent |
 | `mutation/metrics-linux-end` | 27/12 02:19 | 58 | `bb8eead574` | chore(tools): record the simpler code of the lot in the baseline |
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
