@@ -47,6 +47,6 @@ VIE PRIVÉE
 • Aucune publicité.
 • Aucun abonnement.
 • Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-• Internet ne sert qu’à deux choses : télécharger les mots des langues choisies (GitHub) et chercher des GIF et des mèmes (Klipy, GIPHY et Imgflip), une recherche coupée au départ.
+• Le clavier n’utilise Internet que pour deux choses. Il télécharge les mots des langues choisies, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
 
 C’est une première version : des fonctions manquent, et d’autres peuvent changer. Les retours sont les bienvenus sur GitHub.
