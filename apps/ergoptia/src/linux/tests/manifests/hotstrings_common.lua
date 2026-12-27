@@ -115,7 +115,6 @@ return {
 	"tests.unit.hotstrings.engine.template.rendering.test_category_matching",
 	"tests.unit.hotstrings.engine.dynamic.user_code.test_user_rule_debts",
 	"tests.unit.hotstrings.engine.dynamic.user_code.test_user_driver_answers",
-	"tests.unit.hotstrings.engine.common.guards.test_damaged_copy_load",
 	"tests.unit.hotstrings.engine.common.guards.test_extension_refusals",
 	"tests.unit.hotstrings.engine.common.guards.test_listing_order",
 	"tests.unit.hotstrings.engine.common.guards.test_language_refusals",

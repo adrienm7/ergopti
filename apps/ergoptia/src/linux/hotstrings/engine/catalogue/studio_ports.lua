@@ -64,8 +64,8 @@ function M.ports(deps)
 		-- Every source here is personal: a damaged line costs only itself.
 		parse = function(path)
 			local document, committed = reader.parse(path)
-			local whole = committed == true and document or nil
-			local _, readable, found = require("hotstrings.engine.catalogue.damaged_files").registered(path, whole)
+			if committed ~= false then return document, committed end
+			local _, readable, found = require("hotstrings.engine.catalogue.damaged_files").registered(path, nil)
 			return readable, found
 		end,
 		terminators = {
