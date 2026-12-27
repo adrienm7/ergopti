@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 03:28 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:31 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -51,7 +51,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: `ahk-line-sampler.ahk`, `run-windows-group7-*.ps1`, `notepad-callers.*` are to CONNECT, not to delete (decision in the README of the lots).
 - `keyboard-macos-runtime` pushed `7d67ac92`: 9,651 killed of 11,554 (83.5 %), `config.lua` (1,471 mutants) still to measure, about 400 equivalents to have refuted by others. Trial merge with `285ffd3e7c`: 5,094 keyboard tests green, only conflict `code-quality-baseline.json` (`--shrink`).
 - **`web-imports-palette`: finished, read and accepted for dev, `968f8ba146`** (96.9 % raw, every one of its 217 survivors has a reason; 12 bugs fixed). Its page and TSV stay (the web tool has no `--check-equivalents`). At integration: 55 `package.json` aliases, `shared-ui/suite.json`, dev's side of `check-scans.json`. Its container takes `tools-build-node`, leaving `build-word-context.cjs`, `build-dictionaries.cjs`, `hotstring-generators.cjs` until `keyboard-languages` has landed.
-- `entry-points`: push refused at 02:36 after 113 min (lengths, folder size, product names, one Linux test, the Windows suite), 21 commits only in its container; repairing. `encryptor.lua` 100 %.
 - `gestures-macos` pushed `54e4e4b3f0`: 100 % on its 19 files with a reduced list of tests, 265 equivalents each read by another agent; the run with the full list is going. Dev not merged yet, page kept.
 - `gestures-windows` on GitHub (`bec485e9`, all green), later commits go to its `-wip` branch.
 - **Node lane repair: NOT yet ready for dev.** `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests` still drop a script evaluated with `vm` under an absolute path (`scriptsOf` in `node-coverage.cjs` keeps only `file:` URLs): false survivors, real case `check-appimage-update.cjs:284`. A third commit is asked; then one squashed commit to dev, with the `check-scans` record made again.
@@ -72,21 +71,23 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
 - At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 - `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
+- `entry-points`: push started again at 03:29 (`f756d2bac0`, 27 commits, about two hours), every red repaired one by one. `test_accented_shortcuts_emit_behaviour.ahk` was red once in the whole Windows suite and green alone twice: unstable under load, to watch on dev.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
-| `mutation/actions-macos-engine-tests` | 27/12 02:47 | 75 | `831bfa527d` | fix(actions): leave its timer to a search that takes over |
+| `mutation/actions-macos-engine-tests` | 27/12 03:18 | 76 | `d8e2a9e436` | test(mutation): name the equivalent mutants of the macOS actions |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 02:51 | 69 | `1891710583` | docs(actions): record the second round shortcut action scores |
 | `mutation/actions-workflows-lua-tests` | 27/12 02:32 | 76 | `8b0e3cc895` | chore(test): record what two checks read for the closed mutation lot |
-| `mutation/actions-workflows-windows-tests` | 27/12 02:05 | 57 | `2737e24997` | test(actions): read the whole radio worker script |
+| `mutation/actions-workflows-windows-tests` | 27/12 02:55 | 64 | `ecfb93d895` | test(actions): derive the product name again in the quit refusals |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 02:19 | 37 | `b6514a20a3` | docs(mutation): record the first scores of the gestures-linux lot |
 | `mutation/gestures-macos-tests` | 27/12 02:28 | 25 | `54e4e4b3f0` | docs(mutation): record the macOS gestures lot at 100 % on the gesture tests |
 | `mutation/gestures-windows-tests` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
 | `mutation/gestures-windows-wip` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
+| `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
