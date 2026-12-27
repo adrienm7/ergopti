@@ -216,9 +216,7 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_apps/state.js	640	comparison	<	<=	writing an equal minute changes nothing
 {lab.ui}/metrics_apps/state.js	644	comparison	>	>=	writing an equal minute changes nothing
 {lab.ui}/metrics_apps/state.js	652	number	0	1	an unset or zero score compares < 0 false with a fallback of 0 or 1
-{lab.ui}/metrics_typing/data.js	1386	string	'bg'	''	Without the bg name only characters whose lowercase grows are folded differently, and such a key maps to no keycode either way.
 {lab.ui}/metrics_typing/data.js	1391	string	''	'mutated'	An empty last day becomes 'mutated', which sorts after every ISO date, so today stays included.
-{lab.ui}/metrics_typing/data.js	1399	string	'bg'	''	Without the bg name only characters whose lowercase grows are folded differently, and such a key maps to no keycode either way.
 {lab.ui}/metrics_typing/data.js	1404	number	0	1	bg_hs_total is written and never read.
 {lab.ui}/metrics_typing/data.js	1408	number	0	1	merge_dict only creates entries with a positive count, so the fallback never applies.
 {lab.ui}/metrics_typing/data.js	1409	arithmetic	+=	-=	bg_hs_total is written and never read.

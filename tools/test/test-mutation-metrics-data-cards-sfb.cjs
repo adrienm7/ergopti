@@ -78,6 +78,19 @@ test('the pairs written by a hotstring are told apart as spared', () => {
 	assert.equal(none.text('sfb_avoided'), t(none, 'sfb_avoided_none'));
 });
 
+test('a spared pair typed on a key of a Turkish layout keeps its two characters', () => {
+	// The dotted capital I lowercases to two code points: it stays one character.
+	const layout = { 2: '\u0130', 14: 'e' };
+	const spared = item(5, { hs: 2 });
+	for (const [history, today] of [
+		[{ '\u0130e': spared }, undefined],
+		[{ '\u0130e': item(3) }, { a: { bg: { '\u0130e': item(2, { hs: 2 }) } } }]
+	]) {
+		const page = shown({ history, today, layout });
+		assert.ok(page.text('sfb_avoided').startsWith(`2 ${t(page, 'sfb_avoided')}`));
+	}
+});
+
 test('neither source button changes what the fingers really typed', () => {
 	for (const on of [true, false]) {
 		const page = shown({ toggles: { btn_toggle_hs: on, btn_toggle_llm: on } });
