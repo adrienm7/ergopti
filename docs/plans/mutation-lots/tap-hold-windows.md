@@ -119,7 +119,7 @@ No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHo
 
 ## Progress
 
-Written 27 December, 02:07 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
+Written 27 December, 02:45 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
 `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables above are the measure made before this work.
 
 To resume: `bash tools/dev/install-cloud-host.sh`, `npm ci`, then as the user `runner`, one source file at a time:
