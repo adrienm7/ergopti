@@ -5,6 +5,25 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Under way (27 December)
+
+Branch `mutation/hotstrings-windows-end`, made from the branch above. It holds dev `ff096b65e4`.
+The figures of « State » and of « Scores » are those **before** this work: nothing is measured yet.
+
+- **Done:** a test or a written reason for each of the 390 `survived` rows of the list, and for the
+  110 `open` rows of `personal_info_editor/init.ahk`. The new tests were seen red on the change for
+  most of them; the reasons were tried on the code, but only a run with `--check-equivalents` judges them.
+- **Left:** measure, then the other `open` rows of the list: they met only some of their tests.
+  Many of the `survived` rows were caught by a test already there, so measure before writing.
+- `personal_info_editor/init.ahk`: the changes of lines 295, 580 and 606 never end, and those of
+  292, 573, 582 and 593 may not either. The tool may leave them without a verdict.
+- **Known reds, also on dev:** `test_config_file_steps`, `test_toml_canonical_steps`,
+  `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
+- **Bugs:** none a user can reach. Latent: if the path of the personal information file changed while
+  its editor opens, the opening would stop but report success. The path is only set at the start.
+- **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
+  the command below. The tool of dev is in the branch: skip its restore step.
+
 ## State
 
 - 43458 mutants in 97 files: 41421 killed, 625 covered by a written reason
