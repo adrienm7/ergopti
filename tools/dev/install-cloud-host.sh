@@ -192,7 +192,7 @@ callers_environment() {
 # variables naming it are written, with the copy, to the file the user sources.
 # sudo empties the environment, so those of the programs that called it are read too.
 share_certificates() {
-	local name value copy written=" "
+	local LC_ALL=C name value copy written=" "
 	: >"$USER_ENV"
 	while IFS='=' read -r -d '' name value; do
 		[[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$written" != *" $name "* ]] || continue
