@@ -236,7 +236,8 @@ function styles() {
 		[set.id, set.file, set.bytes, set.sha256, set.name, set.credit, set.share].join('\t')
 	);
 	fs.writeFileSync(path.join(ASSETS, 'emoji-styles.tsv'), `${[place, ...lines].join('\n')}\n`);
-	fs.copyFileSync(path.join(folder, 'styles.webp'), path.join(ASSETS, 'emoji-styles.webp'));
+	for (const file of ['styles.webp', 'styles-license.txt'])
+		fs.copyFileSync(path.join(folder, file), path.join(ASSETS, `emoji-${file}`));
 }
 
 /** The letters a word may hold, and the numbers the engine decides with. */

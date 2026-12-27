@@ -26,7 +26,7 @@
 	"files": [
 		"src/node",
 		"catalog/common",
-		"!catalog/common/emoji/styles.*",
+		"!catalog/common/emoji/styles*",
 		"types",
 		"README.md",
 		"CHANGELOG.md"

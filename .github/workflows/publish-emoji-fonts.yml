@@ -50,5 +50,5 @@ jobs:
           taken="$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")"
           [ -z "$taken" ] || { echo "::error::$tag already exists; styles.json names a new release for new fonts."; exit 1; }
           jq -r '"The fonts of the emoji styles of the phone keyboard, which downloads the one that is chosen.\n", (.sets[] | "- \(.file): \(.name), \(.license), SHA-256 `\(.sha256)`")' "$styles" > "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" "$RUNNER_TEMP"/fonts/*.ttf --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "$tag" "$RUNNER_TEMP"/fonts/*.ttf "$(dirname "$styles")/styles-license.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title 'Emoji fonts of the phone keyboard' --prerelease --latest=false --notes-file "$RUNNER_TEMP/notes.md"

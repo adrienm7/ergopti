@@ -141,6 +141,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	}
 	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
 	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
+	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
 	plant(`${CATALOG}/languages/context.toml`, 'weight = 1\n');
 

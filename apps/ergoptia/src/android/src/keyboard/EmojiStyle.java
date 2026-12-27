@@ -3,6 +3,7 @@ package keyboard;
 import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.view.inputmethod.EditorInfo;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,7 +25,14 @@ final class EmojiStyle {
 
 	static final String STYLE = "emojiStyle",
 		PHONE = "phone",
+		/** The style of the application, when it tells the keyboard that it draws every emoji with Google's own set. */
+		APPLICATION = "application",
 		OWN = "file";
+	/** The set of an application that replaces every emoji, and what its library (EmojiCompat) then writes beside its field. */
+	private static final String REPLACING = "noto",
+		REPLACES = "android.support.text.emoji.emojiCompat_replaceAll";
+	/** Whether the application in front said so. */
+	private static boolean replaces;
 	/** The most a font of the user may weigh: a set drawn very large. */
 	private static final int OWN_MOST = 64 << 20;
 	/** The tables that hold the drawings of a font in colors, in one of the four ways there are. */
@@ -73,7 +81,7 @@ final class EmojiStyle {
 
 		@Override
 		boolean wanted(Context c, String code) {
-			return chosen(c).equals(code);
+			return drawing(c).equals(code);
 		}
 
 		@Override
@@ -130,8 +138,25 @@ final class EmojiStyle {
 	static String chosen(Context c) {
 		String id = Store.prefs(c).getString(STYLE, PHONE);
 		if (id.equals(OWN)) return own(c).isFile() ? OWN : PHONE;
+		if (id.equals(APPLICATION)) return id;
 		for (Set s : sets(c)) if (s.id.equals(id)) return id;
 		return PHONE;
+	}
+
+	/** What draws now: the choice, or what the application in front asks for. */
+	private static String drawing(Context c) {
+		String id = chosen(c);
+		return !id.equals(APPLICATION) ? id : replaces ? REPLACING : PHONE;
+	}
+
+	/** Reads what an application tells of its emojis; whether the keyboard must draw its own another way. */
+	static boolean field(Context c, EditorInfo a) {
+		boolean now = a.extras != null && a.extras.getBoolean(REPLACES);
+		if (now == replaces) return false;
+		replaces = now;
+		if (!chosen(c).equals(APPLICATION)) return false;
+		sync(c);
+		return true;
 	}
 
 	/** Deletes the fonts that came, but this one. */
@@ -149,12 +174,14 @@ final class EmojiStyle {
 		Context c = any.getApplicationContext();
 		String id = chosen(c);
 		if (id.equals(PHONE) || id.equals(OWN)) leave(c, null);
+		// Kept from one application to the next.
+		if (id.equals(APPLICATION)) leave(c, stored(c, REPLACING));
 		FILES.sync(c);
 	}
 
 	/** How far the font chosen is, or what it waits for; nothing once it draws. */
 	static String status(Context c) {
-		String id = chosen(c),
+		String id = drawing(c),
 			s = FILES.status(c, id);
 		if (!s.isEmpty() || id.equals(PHONE) || id.equals(OWN)) return s;
 		return stored(c, id) == null && FILES.offers(c).isEmpty() ? "Cette version d’essai n’a pas ces emojis" : "";
@@ -174,7 +201,7 @@ final class EmojiStyle {
 
 	/** Opens the font of the style in use, when it is not the one already open. Called when the keyboard is drawn anew. */
 	static void open(Context c) {
-		String id = chosen(c);
+		String id = drawing(c);
 		File now = id.equals(PHONE) ? null : id.equals(OWN) ? own(c) : stored(c, id);
 		if (now == null ? file == null : now.equals(file)) return;
 		has.clear();

@@ -57,7 +57,7 @@
 		},
 		"Clavier": {
 			"lines": 98.9,
-			"branches": 92.2
+			"branches": 92.3
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -144,8 +144,8 @@
 			"branches": 80.4
 		},
 		"EmojiStyle": {
-			"lines": 94.2,
-			"branches": 85.4
+			"lines": 94.7,
+			"branches": 86.6
 		},
 		"EmojiStyles": {
 			"lines": 97.6,
@@ -301,7 +301,7 @@
 		},
 		"PerApp": {
 			"lines": 100,
-			"branches": 83.3
+			"branches": 86.7
 		},
 		"Predictor": {
 			"lines": 98.7,
