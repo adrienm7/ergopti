@@ -179,7 +179,8 @@ final class Known {
 			Layers.LOCKED,
 			Lessons.ON,
 			Autofills.ON,
-			Reglages.PREVIEW
+			Reglages.PREVIEW,
+			TryField.ON
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");

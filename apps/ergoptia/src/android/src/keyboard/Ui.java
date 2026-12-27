@@ -140,7 +140,8 @@ final class Ui {
 		into = c;
 	}
 
-	private GradientDrawable rule() {
+	/** The thin line between two rows. */
+	GradientDrawable rule() {
 		GradientDrawable g = new GradientDrawable();
 		g.setColor(line);
 		g.setSize(1, Math.max(1, px(1)));
@@ -521,11 +522,14 @@ final class Ui {
 		t.setHintTextColor(dim);
 		t.setBackground(shape(page, px(12)));
 		t.setPadding(px(14), px(12), px(14), px(12));
-		t.setMinHeight(px(50));
 		if (lines) {
 			t.setMinLines(3);
 			t.setGravity(Gravity.TOP);
-		} else t.setSingleLine();
+		} else {
+			t.setSingleLine();
+			// After it: asking for one line forgets the least height.
+			t.setMinHeight(px(50));
+		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.topMargin = px(8);
 		p.bottomMargin = px(4);

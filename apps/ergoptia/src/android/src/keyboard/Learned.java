@@ -375,6 +375,86 @@ final class Learned {
 		save();
 	}
 
+	/** How often a word added by hand counts as typed: enough for every choice of the user. */
+	static final int ADDED = Shared.Choices.LEARN_TIMES_ID[Shared.Choices.LEARN_TIMES_ID.length - 1];
+
+	/** Every word kept, those not offered yet too, the most typed first. */
+	synchronized List<LearnedCore.Entry> all() {
+		List<LearnedCore.Entry> r = new ArrayList<LearnedCore.Entry>();
+		for (LearnedCore.Entry e : words()) if (offers(e.word)) r.add(e);
+		return r;
+	}
+
+	/** Why a text can be no learned word, or null when it can. */
+	static String refusal(String word) {
+		if (word.length() < SHORTEST) return "Il faut au moins " + SHORTEST + " lettres";
+		if (word.length() > LONGEST) return "Un mot a " + LONGEST + " lettres au plus";
+		if (isCode(word)) return "Un mot appris ne contient pas de chiffre";
+		if (!last(word).equals(word)) return "Un seul mot, sans espace ni ponctuation";
+		return null;
+	}
+
+	/** Keeps a word the user gave, typed this often: offered at once, and never corrected. */
+	synchronized void add(String word, int times) {
+		LearnedCore.Entry e = core.words.get(word);
+		int most = e == null ? times : Math.max(e.times, times);
+		LearnedCore.restore(core, letters, "", word, most, (int) (System.currentTimeMillis() / DAY));
+		String w = Hotstrings.lower(word);
+		banned.remove(w);
+		kept.add(w);
+		dirty = true;
+	}
+
+	/** Writes a word another way, in the pairs too; the count of both spellings adds up when the new one was known. */
+	synchronized void rename(String from, String to) {
+		LearnedCore.Entry was = core.words.get(from);
+		if (was == null || from.equals(to)) return;
+		String before = Hotstrings.lower(from),
+			after = Hotstrings.lower(to);
+		List<LearnedCore.Entry> moved = new ArrayList<LearnedCore.Entry>();
+		for (LearnedCore.Entry e : LearnedCore.bestPairs(core))
+			if (e.before.equals(before) || Hotstrings.lower(e.word).equals(before)) moved.add(e);
+		LearnedCore.Entry same = core.words.get(to);
+		int times = was.times + (same == null ? 0 : same.times);
+		LearnedCore.forget(core, letters, from);
+		LearnedCore.restore(core, letters, "", to, times, was.day);
+		for (LearnedCore.Entry e : moved)
+			LearnedCore.restore(
+				core,
+				letters,
+				e.before.equals(before) ? after : e.before,
+				Hotstrings.lower(e.word).equals(before) ? to : e.word,
+				e.times,
+				e.day
+			);
+		kept.remove(before);
+		kept.add(after);
+		banned.remove(after);
+		dirty = true;
+	}
+
+	/** All that is kept, as its file holds it, or an empty text. */
+	static String text(Context c) {
+		settle();
+		try {
+			return file(c).exists() ? Store.text(file(c)) : "";
+		} catch (IOException e) {
+			throw new IllegalStateException("learned words", e);
+		}
+	}
+
+	/** Puts back what `text` gave. */
+	static void put(Context c, String text) throws IOException {
+		settle();
+		if (text.isEmpty()) {
+			clear(c);
+			return;
+		}
+		File part = new File(c.getFilesDir(), "mots-appris.part");
+		Store.write(part, text);
+		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
+	}
+
 	static void clear(Context c) {
 		settle();
 		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
