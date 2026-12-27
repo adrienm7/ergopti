@@ -42,6 +42,7 @@ local EITHER_HAND = {
 	{ "+s 20 +f 600 -f 220 -s", "" },
 	{ "+a 190 +d 600 -d 400 -a", "" },
 	{ "+s 600 +d 600 -s 220 -d", "" },
+	{ "+a 20 +f 220 -a 20 +d 20 -f 20 -d", "a f d" },
 	{ "+a 20 +d 220 -d 220 +d 20 -a 20 -d", "a d d" },
 	{ "+a 300 +f 220 +s 20 -a 20 -f 20 -s", "ctrl+super+s" },
 	{ "+d 20 +s 400 -d 20 -s 20 +s 600 -s", "d s s" },
@@ -51,6 +52,7 @@ local EITHER_HAND = {
 	{ "+f 600 -f 120 +a 600 -a 300 +d 20 -d", "d" },
 	{ "+s 120 +f 300 -f 300 +f 400 -f 600 -s", "s f f" },
 	{ "+s 300 +f 300 +d 120 -f 120 -d 190 -s", "s f d" },
+	{ "+f 300 +r 20 -r 20 +d 20 +j 20 -d 20 -j -f", "ctrl+r ctrl+d ctrl+j" },
 	{ "+d 20 +s 220 -d 600 -s 600 +f 600 +r 20 -r 300 -f", "d s ctrl+r" },
 	{ "+d 220 +r 400 +s 20 +f 20 -d 400 -f 600 -r 220 -s", "shift+r s f" },
 	{ "+d 600 +s 120 +f 600 -d 20 -s 600 +a 400 -f 20 -a", "a" },
@@ -105,6 +107,13 @@ helpers.describe("Releases of the home row keys (home-row-releases)", function()
 			for _, opposite_hand in ipairs({ true, false }) do
 				typed(hand.rows, { keys = hand.keys, opposite_hand = opposite_hand })
 			end
+		end
+	end)
+
+	helpers.it("never give a key struck again its own modifier", function()
+		for _, script in ipairs({ "+f 20 +s 220 -f 20 +f 20 -f 20 -s", "+f 20 +s 600 -f 400 +f 20 -s 20 -f" }) do
+			local strokes, down = HomeRow.play({ opposite_hand = false }, script)
+			helpers.assert_eq({ strokes:find("ctrl", 1, true), down }, {}, script .. ": " .. strokes)
 		end
 	end)
 end)
