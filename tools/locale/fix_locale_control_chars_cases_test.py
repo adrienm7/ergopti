@@ -69,6 +69,15 @@ class Script(unittest.TestCase):
         self.assertEqual(result.stdout, "")
         self.assertEqual(result.stderr, f"ERROR: no locale file under {self.locales}\n")
 
+    def test_a_foreign_paths_module_does_not_replace_the_repository_resolver(self):
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "paths.py").write_text("raise SystemExit(7)\n", encoding="utf-8")
+        (self.locales / "fr.json").write_text("{}", encoding="utf-8")
+        launch = "import runpy, sys; runpy.run_path(sys.argv[1], run_name='__main__')"
+        result = self.launch("-c", launch, str(self.script), cwd=elsewhere)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
