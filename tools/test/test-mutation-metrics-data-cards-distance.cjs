@@ -215,5 +215,42 @@ test('without any word the line is emptied', () => {
 	assert.doesNotThrow(() => page.context.render_avg_words_kpi());
 });
 
+// e and u rest as far from their home keys, so these two fingers travel as much.
+test('two fingers traveling as much keep the order they were met in', () => {
+	const kc = { 14: item(2000), 32: item(1000) };
+	// e twice over, half from another e; u once, each time from its own home.
+	for (const bg of [
+		{ ee: item(1000), ju: item(1000) },
+		{ ee: item(1000), ju: item(1000), da: item(1) },
+		{ ee: item(1000), uj: item(1000) }
+	]) {
+		const page = shown({ kc, bg });
+		assert.deepEqual(fingers(page), ['Majeur', 'Index'], Object.keys(bg).join(' '));
+		assert.equal(rows(page)[0][3], rows(page)[1][3]);
+		assert.match(page.text('dist_top_finger'), /^Majeur gauche/);
+	}
+});
+
+test('the distance rounds the millimeters traveled and nothing more', () => {
+	// 2 137 moves of 1,462 u: 59 499,09 mm, under the half meter.
+	const page = shown({ kc: {}, bg: { ex: item(2137) } });
+	assert.equal(page.text('dist_val'), '0,059 km');
+});
+
+test('a long distance is told to the meter on the card and in the table', () => {
+	// 32 325 047 moves of 1,462 u: 900,005027 km.
+	const page = shown({ kc: {}, bg: { ex: item(32325047) } });
+	assert.equal(page.text('dist_val'), '900,005 km');
+	assert.equal(rows(page)[0][3], '900,005 km');
+	assert.equal(page.text('dist_top_finger'), 'Majeur gauche : 900,01 km');
+});
+
+test('a finger used less than one time in a hundred still fills the longest bar', () => {
+	const html = shown({ kc: { 14: item(1), 38: item(1000) }, bg: {} }).html(
+		'dist_fingers_container'
+	);
+	assert.match(html, /<div style="width:100%;background:/);
+});
+
 console.log(`typing metrics finger distance card: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
