@@ -45,7 +45,8 @@ local function option_cases()
 	helpers.it("does without a layer, typing keys, partners and keys", function()
 		local e = engine({ left_alt = { tap_action = "copy", hold_layer = "nav" } }, { roll_keys = "space" })
 		send(e, 56, DOWN, 1000)
-		helpers.assert_eq({ send(e, A, DOWN, 1010), e:handles(A), e:handles(56) }, { "pass", false, true })
+		helpers.assert_eq({ send(e, A, DOWN, 1010), e:handles(A), e:handles(A, "p"), e:handles(56), e:handles(56, "p") },
+			{ "pass", false, false, true, true })
 	end)
 
 	helpers.it("runs a key pair's shortcut, never the tap, when no switch says otherwise", function()

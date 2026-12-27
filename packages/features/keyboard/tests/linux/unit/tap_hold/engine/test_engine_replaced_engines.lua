@@ -24,6 +24,23 @@ local SITUATIONS = {
 		e:process(CAPS, DOWN, 1000)
 		return e
 	end,
+	["with a decided key and its last windows not delivered"] = function()
+		local e = Bench.engine({ caps_lock = ROLL }, { roll_keys = { "caps_lock" } })
+		Bench.capture(e)
+		e:process(CAPS, DOWN, 1000)
+		e:process(A, DOWN, 1010)
+		e:process(CAPS, UP, 1100)
+		return e
+	end,
+	["with a decision its switch made fail"] = function()
+		local e = Bench.engine({ caps_lock = ROLL, tab = { tap_action = "copy" } }, { roll_keys = { "caps_lock" },
+			tap_blocked = function() error("the switch is unreadable", 0) end })
+		Bench.capture(e)
+		e:process(CAPS, DOWN, 1000)
+		e:process(TAB, DOWN, 1010)
+		helpers.assert_eq({ pcall(e.process, e, CAPS, UP, 1100) }, { false, "the switch is unreadable" })
+		return e
+	end,
 	["with its last rows read"] = function()
 		local e = Bench.engine({ caps_lock = HOLD })
 		helpers.assert_eq(e:output_holder(e:process(CAPS, DOWN, 1000)[1]), "hold")
