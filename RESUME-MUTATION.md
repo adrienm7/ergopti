@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:07 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:08 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -67,7 +67,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Tool defects given to `tools-maintainer-mutation`: Node modules imported with a query; `included()` of `ahk-runner.cjs`; text of an AHK continuation section woven as code (`radio_actions.ahk:41`); constant tables without coverage under LuaJIT.
 - **Priority for dev: `hotstrings-windows` `92485773c1`** (whole branch, hook green). It fixes the loss of all personal Windows hotstrings (a text over about 3,000 characters, or one damaged line). The fix does not apply alone. Squash on `3d92237fb0`: three conflicts, all generated or recorded (`data_keys.json`, `site_content.json`, `check-scans.json`): dev's side, `npm run gen`, `npm run record:check-scans` with `js-0219`. It also rewrites the Windows engine: four fresh readers are reviewing the shipped code before it goes to dev (started 05:25). Its measure (43,479 mutants) is running.
 - `actions-workflows-lua`: second reading done, 75 of 162 equivalents fell (40 by tests or a fix, 35 on dead code removed), 87 stay. Two more bugs fixed (8 in all). Final measure and push running, final SHA to come. Goes to dev before `keyboard-linux`. `runner.ahk` may have the same fault with a deadline during `on_step`: given to `actions-workflows-windows`.
-- Review of `hotstrings-windows` finished, accepted, goes in the second batch;, five small points more: no data loss, accepted. Three follow-ups given to its container: a trailing comma after a row with a priority still hides the whole personal file (older than the branch); the editor gives a wrong reason when it refuses to save a damaged file; one unreadable extension blocks the switches of the others.
 - Purge, macOS bug fixed (still local, next push of `metrics-macos-end`): a `data.sql` that could not be read was taken for an empty file, so a purge asked by another device was recorded as done while this Mac kept the text. One of its two commits is in `apps/ergoptia/src/macos/core/fs/adapters/ledger_rewrite_files.lua`. Measures: macOS 28 of 67 files; Windows more than 9,000 mutants never judged.
 - **macOS and Linux still lose every personal hotstring for one damaged line** (`"a" = "bad \q"`, shared Lua reader refuses the whole file): given to the container of `hotstrings-macos`, on top of `92485773c1`.
 - **`keyboard-linux` finished: `2b1fae29df`, 100 %** (7,928 mutants, 7,644 killed, 281 equivalents, 3 invalid, `--check-equivalents`, exit 0), whole hook green. To dev after `actions-workflows-lua`; then its container adapts the workflow editor contract. Shipped files outside its page to read: `editor_host.lua`, `user_workflows/script.js`, the macOS menu `user_workflows.lua`, `tap_hold/engine/engine.lua`. Workflow editor fix never tried on a real Mac. Its container now runs slices 2 and 3 of `init.lua` and `tap-hold`.
@@ -76,7 +75,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-metrics`: `8487cbfba1`, hook green, five bugs in all; new measure running. `web-layout-editor`: `298cea5fe6`, ten small files done, `editor_page.js` about 1,280 of 5,638.
 - `keyboard-macos-engine`: its eleven small files are finished, 100 % (1,621 mutants).
 - **Second batch assembled in `wt2`** (branch `batch-2`, local): gestures-macos, tools-build-node, keyboard-macos-adapters, hotstrings-windows (`9f034aac83`), web-dialogs (`3023d22361`); its check-scans record is being written, then verify from the main clone. Third: actions-workflows-lua, keyboard-linux, actions-macos-engine (100 %, `07dedb00f2` not on GitHub yet).
-- `hotstrings-windows`: the trailing comma fault confirmed and corrected (11,284 damaged lines tried), being pushed; the other remarks under way.
 - `shortcuts-macos`: 48 of 128 and 81 of 148 equivalents fell; two groups left, then the complete measure.
 - `actions-macos-shortcuts`: `dd1924f09e` being pushed (five more bugs), official measure running, 583 equivalents.
 - `updater-lua`: Flatpak restart fix `953d73acbe` + `fdcf6567a5`, then the fragile test of `test_release_installer.lua` `05df650cbd` (it refuses other pushes on a busy machine), all being pushed; AppImage bug found (a cancel deletes the file of an accepted installation), being corrected. Slice 1 of `init.lua` starts after the push.
@@ -101,6 +99,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows.mutation.json` is shared: `core-windows-b` writes crypto, events, i18n, timing, logger, network, ui; `core-windows` the rest; both at the end. Stricter `DllCall` double: `tests/fixtures/core/stand_ins/references.ahk` (`05cbfa2b`).
 - **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-damaged-line`; then a message to the user and the personal copies of shipped categories.
 - `entry-points`: refused again at 06:06 (rights on `.git` left by root commands; `ahk-home-row-live` unstable, « uU » for « uUu »); pushed again at 06:08; its 28 and more commits are the only work not on GitHub. If refused again: push in slices.
+- `hotstrings-windows`: every remark of the review handled, local head `1a93a28ddf` being pushed, third batch. Among them **one broken extension, or two for the same section, made Linux start with no hotstring** (`8886162728`). Next there: unused keys of a set-aside extension (Windows), dotted keys of `config.toml`, then its measure.
 
 ## Branches
 
@@ -147,5 +146,5 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 05:47 | 91 | `bae37fa88f` | docs(tools): list what the layout editor measurement leaves alive |
-| `mutation/web-metrics-tests` | 27/12 05:03 | 133 | `bfd88e54b6` | test(metrics): record what the new dashboard checks read |
+| `mutation/web-metrics-tests` | 27/12 06:00 | 134 | `4d1988ac44` | docs(repo): record the remeasured dashboard mutation score |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
