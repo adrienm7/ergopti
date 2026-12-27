@@ -627,6 +627,11 @@ var HOTSTRING_TEMPLATE = (function () {
 		return tree;
 	}
 
+	// Math.pow answers NaN where the C pow of Lua and AutoHotkey answers 1: a
+	// base of 1, and -1 to an infinite power.
+	const power = (base, exponent) =>
+		base === 1 || (base === -1 && Math.abs(exponent) === Infinity) ? 1 : Math.pow(base, exponent);
+
 	function evaluateCalc(node) {
 		if (node.t === 'number') return node.value;
 		if (node.t === 'negate') {
@@ -658,7 +663,7 @@ var HOTSTRING_TEMPLATE = (function () {
 		if (node.op === '+') return left + right;
 		if (node.op === '-') return left - right;
 		if (node.op === '*') return left * right;
-		if (node.op === '^') return Math.pow(left, right);
+		if (node.op === '^') return power(left, right);
 		if (right === 0) return null;
 		if (node.op === '/') return left / right;
 		return left % right;
