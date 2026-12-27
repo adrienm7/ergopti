@@ -221,6 +221,15 @@ ios = { status = "could", reason = "The family of English abbreviations with ★
 android = { status = "could", reason = "Hotstrings whose text holds a placeholder ({date}, the clipboard, the personal information) are left out of the phone build." }
 ios = { status = "could", reason = "Hotstrings whose text holds a placeholder ({date}, the clipboard, the personal information) are left out of the phone build." }
 
+[rules."hotstrings.dynamic.date"]
+android = { status = "have", evidence = "android/Dates.java#Shared.Dates.RULES_TRIGGER" }
+
+[rules."hotstrings.dynamic.date_fr"]
+android = { status = "have", evidence = "android/Dates.java#Shared.Dates.RULES_TRIGGER" }
+
+[rules."hotstrings.dynamic.date_long_fr"]
+android = { status = "have", evidence = "android/Dates.java#Shared.Dates.RULES_TRIGGER" }
+
 [rules."hotstrings.dynamic.user_code"]
 android = { status = "cannot", reason = "Programmable hotstrings run user code with the desktop interpreter; an Android keyboard must not run downloaded code." }
 ios = { status = "cannot", reason = "A keyboard extension may not run downloaded code (App Store rule 2.5.2)." }

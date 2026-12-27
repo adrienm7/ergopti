@@ -16,6 +16,9 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const phoneParity = require('../codegen/settings/codegen-phone-parity.cjs');
 
 const supported = { status: 'supported' };
@@ -111,6 +114,63 @@ assert.ok(
 	badCells.includes('rule alpha.three (android): a could cell needs a reason'),
 	badCells.join('\n')
 );
+
+// The phones' dates (touch-keyboard dates.json) are the computers' date rules.
+// The one Lua file of the hotstrings package that registers the date rules every driver shares.
+const owners = fs
+	.readdirSync(repoPaths.abs('hotstrings'), { recursive: true })
+	.filter((file) => file.endsWith('.lua') && !file.split(path.sep).includes('tests'))
+	.map((file) => fs.readFileSync(path.join(repoPaths.abs('hotstrings'), file), 'utf8'))
+	.filter((text) => text.includes('function M.register_date_rules('));
+assert.strictEqual(owners.length, 1, 'one file must register the date rules');
+const core = owners[0];
+const phoneDates = JSON.parse(
+	fs.readFileSync(
+		path.join(
+			repoPaths.findRepoRoot(__dirname),
+			repoPaths.expand('{packages}/features/touch-keyboard/catalog/common/dates.json')
+		),
+		'utf8'
+	)
+);
+const luaList = (name) =>
+	[...new RegExp(`local ${name} = \\{([^}]+)\\}`).exec(core)[1].matchAll(/"([^"]+)"/g)].map(
+		(m) => m[1]
+	);
+const TOKEN = {
+	'day.year': 'YYYY',
+	'day.month': 'MM',
+	'day.day': 'D',
+	'days[day.wday]': 'dddd',
+	'months[day.month]': 'MMMM'
+};
+/** The format of dates.json a Lua date expression writes. */
+function luaFormat(expression) {
+	const printf = /^string\.format\("([^"]+)", (.+)\)$/.exec(expression);
+	if (printf) {
+		const args = printf[2].split(', ');
+		return printf[1].replace(/%0(\d)d/g, (_, width) => {
+			const token = TOKEN[args.shift()];
+			return width === '2' && token === 'D' ? 'DD' : token;
+		});
+	}
+	return expression
+		.split(' .. ')
+		.map((part) => (part === '" "' ? ' ' : TOKEN[part]))
+		.join('');
+}
+const formats = Object.fromEntries(
+	[...core.matchAll(/^\t\t(\w+) = (.+),$/gm)].map((m) => [m[1], luaFormat(m[2])])
+);
+const luaRules = [
+	...core.matchAll(
+		/M\.add_rule\("(\w+)", "\w+", function\(\) return date_strings\(today\(\)\)\.(\w+) end/g
+	)
+].map((m) => ({ trigger: m[1], format: formats[m[2]] }));
+assert.strictEqual(luaRules.length, 3, 'the date rules of the computers were not found');
+assert.deepStrictEqual(phoneDates.rules, luaRules);
+assert.deepStrictEqual(phoneDates.weekdays, luaList('days'));
+assert.deepStrictEqual(phoneDates.months, luaList('months'));
 
 // The real rules cover every computer row with proof, and the table is fresh.
 phoneParity.check();

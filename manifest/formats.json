@@ -647,6 +647,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-dates",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/dates.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
 			"version": 1
