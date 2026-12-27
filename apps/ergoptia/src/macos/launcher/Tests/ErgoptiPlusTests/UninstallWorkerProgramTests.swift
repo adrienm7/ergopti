@@ -139,10 +139,10 @@ final class UninstallWorkerProgramTests: XCTestCase {
 		let written = DispatchSemaphore(value: 0)
 		DispatchQueue.global().async {
 			for _ in 0..<5 {
-				usleep(100_000)
+				usleep(LauncherTimings.testCensusPoll.microseconds)
 				_ = pthread_kill(waiter, SIGUSR2)
 			}
-			usleep(100_000)
+			usleep(LauncherTimings.testCensusPoll.microseconds)
 			try? input.fileHandleForWriting.write(contentsOf: Data("COMMIT\n".utf8))
 			written.signal()
 		}

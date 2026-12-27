@@ -127,7 +127,7 @@ final class OwnedRuntimeCoreServiceRefusalTests: XCTestCase {
 		let file = try serviceFile(8)
 		let held = try ServiceFile.fixture(file: file)
 		XCTAssertNoThrow(try held.verify())
-		usleep(20_000)
+		usleep(LauncherTimings.testPoll.microseconds)
 		XCTAssertEqual(chmod(file.path, 0o600), 0)
 		XCTAssertThrowsError(try held.verify()) {
 			XCTAssertEqual($0 as? OwnedRuntimeInstallFailure, .protection)
