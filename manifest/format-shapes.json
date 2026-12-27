@@ -5926,6 +5926,14 @@
 				"signs[][]": ["string"]
 			}
 		},
+		"touch-keyboard-typing": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"midway": ["list"],
+				"midway[]": ["string"]
+			}
+		},
 		"updater-asset-signing": {
 			"version": 1,
 			"shape": {
