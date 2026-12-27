@@ -95,6 +95,7 @@ public class Clavier
 		words();
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
 		Web.clear(this);
+		plugged(getResources().getConfiguration());
 	}
 
 	@Override
@@ -202,6 +203,7 @@ public class Clavier
 
 	private void refresh() {
 		load();
+		hands();
 		view.requestLayout();
 		// Android changes its own setting without a word to the keyboard.
 		if (changed || view.colors.strongEdge != Palette.strongEdge(this)) {
@@ -370,6 +372,7 @@ public class Clavier
 	public void onConfigurationChanged(android.content.res.Configuration c) {
 		closeList();
 		selected.stop();
+		if (attached(c) != attached) plugged(c);
 		super.onConfigurationChanged(c);
 	}
 
@@ -410,6 +413,7 @@ public class Clavier
 		boolean open = list instanceof Stands.Over;
 		closeList();
 		if (open) return;
+		raise();
 		final Stand now = stage.stand();
 		list = new Stands.Over(
 			this,
@@ -447,6 +451,7 @@ public class Clavier
 			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
 		}
 		visit++;
+		if (!restarting) called = false;
 		remember();
 		last = null;
 		chosen = a.initialSelStart != a.initialSelEnd;
@@ -1861,9 +1866,10 @@ public class Clavier
 		}
 		view.stop();
 		closeList();
+		raise();
 		clips.tidy();
 		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
-		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
 	}
 
 	@Override
@@ -2030,6 +2036,7 @@ public class Clavier
 			return;
 		}
 		closeList();
+		raise();
 		list = new Chooser(
 			this,
 			new Chooser.Host() {
@@ -2063,7 +2070,7 @@ public class Clavier
 	private void over() {
 		FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
 			ViewGroup.LayoutParams.MATCH_PARENT,
-			view.getHeight() - (int) view.bar
+			view.high() - (int) view.bar
 		);
 		p.topMargin = (int) view.keysTop;
 		frame.addView(list, p);
@@ -2073,8 +2080,9 @@ public class Clavier
 	public void emojis() {
 		view.stop();
 		closeList();
+		raise();
 		list = new Emojis(this, this, view.colors, view.getWidth(), learns && !secret);
-		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
 	}
 
 	/** The page of GIFs, on the words just written, which wait there for a touch; a private field gives none. */
@@ -2083,8 +2091,9 @@ public class Clavier
 		String words = secret || !learns || !plain ? "" : Web.asked(before());
 		view.stop();
 		closeList();
+		raise();
 		list = new Gifs(this, this, view.colors, view.getWidth(), words);
-		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
 	}
 
 	@Override
@@ -2126,7 +2135,7 @@ public class Clavier
 		typing = s;
 		int above = s == null ? 0 : ((Page) list).height();
 		frame.above = Math.max(0, above - (int) view.keysTop);
-		list.getLayoutParams().height = s == null ? view.getHeight() : above;
+		list.getLayoutParams().height = s == null ? view.high() : above;
 		frame.requestLayout();
 		done();
 	}
@@ -2194,6 +2203,98 @@ public class Clavier
 		for (int i = 0; i < s.length; i += 2) SCAN[Integer.parseInt(s[i])] = s[i + 1];
 	}
 
+	static final String PHYSICAL = "physical",
+		/** Whether the bar stays without the keys, and what chooses its suggestions. */
+		PHYSICAL_BAR = "physicalBar",
+		PHYSICAL_PICK = "physicalPick";
+	private static final String[] PICKS = Shared.Choices.PHYSICAL_PICK_ID;
+	/** What a screen reader says before the number, for each of PICKS; the last one has no number. */
+	private static final String[] PICK_NAMES = { "Alt ", "Contrôle ", KeyboardView.FUNCTION };
+	/** Whether Android tells of a physical keyboard, and whether it is the one in use: its bar is then alone. */
+	private boolean attached, byKeys;
+	/** Whether the first key of this field already asked for the bar. */
+	private boolean called;
+
+	private static boolean attached(android.content.res.Configuration c) {
+		return (
+			(c.keyboard == android.content.res.Configuration.KEYBOARD_QWERTY ||
+				c.keyboard == android.content.res.Configuration.KEYBOARD_12KEY) &&
+			c.hardKeyboardHidden != android.content.res.Configuration.HARDKEYBOARDHIDDEN_YES
+		);
+	}
+
+	/** A physical keyboard came or went. The keys stay when Android is told to show them beside it. */
+	private void plugged(android.content.res.Configuration c) {
+		attached = attached(c);
+		byKeys = attached && !super.onEvaluateInputViewShown();
+	}
+
+	private boolean barOnly() {
+		SharedPreferences p = Store.prefs(this);
+		return p.getBoolean(PHYSICAL, true) && p.getBoolean(PHYSICAL_BAR, true) && p.getBoolean("bar", true);
+	}
+
+	@Override
+	public boolean onEvaluateInputViewShown() {
+		return super.onEvaluateInputViewShown() || (attached && barOnly());
+	}
+
+	@Override
+	public boolean onShowInputRequested(int flags, boolean configured) {
+		// Android opens nothing by itself beside a physical keyboard.
+		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
+	}
+
+	/** Shows the keys, or the bar alone for a physical keyboard. */
+	private void hands() {
+		boolean alone = byKeys && barOnly();
+		int how = java.util.Arrays.asList(PICKS).indexOf(Store.prefs(this).getString(PHYSICAL_PICK, PICKS[0]));
+		view.alone(!alone ? null : how >= 0 && how < PICK_NAMES.length ? PICK_NAMES[how] : "");
+		if (stage != null) stage.alone(alone);
+	}
+
+	@Override
+	public void raise() {
+		byKeys = false;
+		hands();
+	}
+
+	/** A key of a physical keyboard writes: those of the screen leave, and the bar comes when it was not there. */
+	private void typed() {
+		words.lift();
+		if (!barOnly()) return;
+		if (list != null) {
+			if (typing != null) return;
+			closeList();
+		}
+		if (!byKeys) view.aims.settle();
+		byKeys = true;
+		hands();
+		if (isInputViewShown() || called || Build.VERSION.SDK_INT < 28) return;
+		called = true;
+		requestShowSelf(0);
+	}
+
+	/** The number of the suggestion this key chooses, from 0, or -1. */
+	private int pick(int code, KeyEvent e) {
+		if (!view.alone || !isInputViewShown()) return -1;
+		String how = Store.prefs(this).getString(PHYSICAL_PICK, PICKS[0]);
+		int meta = KeyEvent.normalizeMetaState(e.getMetaState());
+		boolean alt = (meta & KeyEvent.META_ALT_LEFT_ON) != 0,
+			ctrl = (meta & KeyEvent.META_CTRL_ON) != 0,
+			other = (meta & (KeyEvent.META_SHIFT_ON | KeyEvent.META_META_ON | KeyEvent.META_ALT_RIGHT_ON)) != 0;
+		if (other) return -1;
+		if (how.equals(PICKS[2])) return alt || ctrl || code < KeyEvent.KEYCODE_F1 || code > KeyEvent.KEYCODE_F10
+			? -1
+			: code - KeyEvent.KEYCODE_F1;
+		int digit = e.getScanCode() - DIGIT_1;
+		boolean held = how.equals(PICKS[0]) ? alt && !ctrl : how.equals(PICKS[1]) && ctrl && !alt;
+		return held && digit >= 0 && digit < KeyboardView.NUMBERS ? digit : -1;
+	}
+
+	/** The place of the key of the digit 1; the nine others follow it. */
+	private static final int DIGIT_1 = 2;
+
 	@Override
 	public boolean onKeyDown(int code, KeyEvent e) {
 		if (
@@ -2201,12 +2302,22 @@ public class Clavier
 			getCurrentInputConnection() == null ||
 			getCurrentInputEditorInfo() == null ||
 			getCurrentInputEditorInfo().inputType == 0 ||
-			!Store.prefs(this).getBoolean("physical", true)
+			!Store.prefs(this).getBoolean(PHYSICAL, true)
 		) return super.onKeyDown(code, e);
 		load();
 		if (view == null) {
 			view = new KeyboardView(this, this);
 			view.setLayout(layout);
+		}
+		int picked = pick(code, e);
+		Tip tip = picked < 0 ? null : view.numbered(picked);
+		if (tip != null) {
+			// Held down, the key would write the next suggestions too.
+			if (e.getRepeatCount() == 0) {
+				typed();
+				tip.run();
+			}
+			return true;
 		}
 		boolean altgr = (e.getMetaState() & KeyEvent.META_ALT_RIGHT_ON) != 0;
 		if (
@@ -2227,6 +2338,7 @@ public class Clavier
 			if (!key.equals("Space")) return true;
 			v = " ";
 		}
+		typed();
 		value(v);
 		return true;
 	}

@@ -2286,6 +2286,9 @@ public final class Reglages
 	public void tool(int i) {}
 
 	@Override
+	public void raise() {}
+
+	@Override
 	public void voice() {}
 
 	@Override

@@ -21,7 +21,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
       (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
-- [ ] **Keyboard, next:** suggestions and correction with a Bluetooth keyboard, names of contacts and applications (each
+- [ ] **Keyboard, next:** names of contacts and applications (each
       asked for, off by default), Android's spell checker, a swipe action for each direction, the case of the word at the
       cursor, the result of a sum, separate sizes upright and on its side, swipe typing last.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
@@ -484,13 +484,6 @@ its removal, and every correction below except accents between two real words, t
 - [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape. (HeliBoard, Unexpected Keyboard;
       Android, iOS; S)
 - [ ] **Low.** A mode that turns off effects and prediction when the battery is low. (AnySoftKeyboard; Android; S)
-
-### 8. Physical keyboard on the phone
-
-- [ ] **High.** Suggestions and correction with a Bluetooth keyboard too, chosen without leaving the keys. (LeanType;
-      Android; M)
-- [ ] **Medium.** The on-screen keyboard hides when a physical one is used, and its bar can stay. (HeliBoard, FUTO;
-      Android; S)
 
 ## CI acceptance
 

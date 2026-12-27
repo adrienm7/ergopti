@@ -129,7 +129,32 @@
 						"type": "switch",
 						"id": "physical",
 						"label": "Même disposition sur ses touches",
-						"default": true
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "physicalBar",
+						"label": "Barre de suggestions seule",
+						"help": "Les touches de l’écran laissent la place dès la première touche du clavier ; un bouton de la barre les ramène.",
+						"default": true,
+						"redraws": true,
+						"when": {
+							"id": "physical",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "physicalPick",
+						"label": "Choisir une suggestion avec",
+						"help": "Chaque suggestion porte son numéro.",
+						"choices": "choices.physicalPick",
+						"default": "alt",
+						"when": {
+							"id": "physicalBar",
+							"in": [true]
+						}
 					}
 				]
 			}
