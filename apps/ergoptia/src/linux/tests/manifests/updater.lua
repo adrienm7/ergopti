@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.archive.test_archive_abandoned",
+	"tests.unit.updater.engine.archive.test_artifact_finish_retry",
 	"tests.unit.updater.ui.update_check.test_review_update_offer",
 	"tests.unit.updater.ui.update_check.test_review_changelog",
 	"tests.unit.updater.ui.menu_about.test_review_menu_about",
