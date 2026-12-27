@@ -1,7 +1,10 @@
 package keyboard;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Binder;
+import android.provider.Settings;
 import android.service.textservice.SpellCheckerService;
 import android.view.textservice.SentenceSuggestionsInfo;
 import android.view.textservice.SuggestionsInfo;
@@ -200,6 +203,17 @@ public class Speller extends SpellCheckerService {
 		int what = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO;
 		if (good != null) what |= SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS;
 		return new SuggestionsInfo(what, offers.toArray(new String[0]));
+	}
+
+	/** Opens the page of Android where it is chosen; it has no address every phone knows, and that of the keyboards leads there. */
+	static void choose(Context c) {
+		try {
+			c.startActivity(
+				new Intent().setClassName("com.android.settings", "com.android.settings.Settings$SpellCheckersSettingsActivity")
+			);
+		} catch (ActivityNotFoundException | SecurityException e) {
+			c.startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
+		}
 	}
 
 	/** What the page of the settings says of the spell checker Android uses, null when it has none. */

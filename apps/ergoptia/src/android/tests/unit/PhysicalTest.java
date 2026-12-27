@@ -132,10 +132,14 @@ public class PhysicalTest extends Bench {
 		java.lang.reflect.Method m = KeyboardView.class.getDeclaredMethod("parts");
 		m.setAccessible(true);
 		StringBuilder all = new StringBuilder();
-		for (Object p : (java.util.List<?>) m.invoke(v)) all.append(((Spoken.Part) p).name).append('\n');
+		java.util.List<?> parts = (java.util.List<?>) m.invoke(v);
+		for (Object p : parts) all.append(((Spoken.Part) p).name).append('\n');
 		Assert.assertTrue(all.toString(), all.toString().startsWith("Afficher les touches\n"));
 		Assert.assertTrue(all.toString(), all.toString().contains(", Alt 1\n"));
 		Assert.assertFalse(all.toString(), all.toString().contains("Espace\n"));
+		// And the first of them brings the keys back.
+		((Spoken.Part) parts.get(0)).press.run();
+		Assert.assertFalse(v.alone);
 	}
 
 	@Test
@@ -151,6 +155,41 @@ public class PhysicalTest extends Bench {
 		k.onConfigurationChanged(c);
 		k.onStartInputView(k.i, false);
 		Assert.assertFalse(((KeyboardView) f(k, "view")).alone);
+	}
+
+	/** Android tells of more than one kind of keyboard, and of one folded away. */
+	@Test
+	public void theBarOpensOnlyBesideAKeyboardInUse() throws Exception {
+		open();
+		int[][] all = {
+			{ Configuration.KEYBOARD_QWERTY, Configuration.HARDKEYBOARDHIDDEN_NO, 1 },
+			{ Configuration.KEYBOARD_12KEY, Configuration.HARDKEYBOARDHIDDEN_NO, 1 },
+			{ Configuration.KEYBOARD_QWERTY, Configuration.HARDKEYBOARDHIDDEN_YES, 0 },
+			{ Configuration.KEYBOARD_UNDEFINED, Configuration.HARDKEYBOARDHIDDEN_NO, 0 },
+		};
+		for (int[] x : all) {
+			Configuration c = new Configuration(k.getResources().getConfiguration());
+			c.keyboard = x[0];
+			c.hardKeyboardHidden = x[1];
+			k.onConfigurationChanged(c);
+			java.lang.reflect.Field f = Clavier.class.getDeclaredField("attached");
+			f.setAccessible(true);
+			Assert.assertEquals(x[0] + "/" + x[1], x[2] == 1, f.get(k));
+		}
+	}
+
+	/** Without the bar there is nothing to keep: Android decides, as it did. */
+	@Test
+	@Config(qualifiers = "+fr-keysexposed-qwerty")
+	public void withoutABarAndroidDecides() throws Exception {
+		open();
+		for (String off : new String[] { Clavier.PHYSICAL, Clavier.PHYSICAL_BAR, "bar" }) {
+			Store.prefs(k).edit().putBoolean(off, false).commit();
+			Assert.assertFalse(off, k.onEvaluateInputViewShown());
+			Assert.assertFalse(off, k.onShowInputRequested(0, false));
+			Store.prefs(k).edit().putBoolean(off, true).commit();
+			Assert.assertTrue(off, k.onEvaluateInputViewShown());
+		}
 	}
 
 	@Test

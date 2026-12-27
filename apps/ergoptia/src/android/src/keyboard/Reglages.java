@@ -1914,7 +1914,6 @@ public final class Reglages
 		);
 	}
 
-	/** The choice is made in Android, whose page of spell checkers has no address every phone knows. */
 	private void speller() {
 		String chosen = "";
 		if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -1929,15 +1928,7 @@ public final class Reglages
 			chosen,
 			new Act() {
 				void run() {
-					Intent page = new Intent().setClassName(
-						"com.android.settings",
-						"com.android.settings.Settings$SpellCheckersSettingsActivity"
-					);
-					try {
-						startActivity(page);
-					} catch (android.content.ActivityNotFoundException | SecurityException e) {
-						startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
-					}
+					Speller.choose(Reglages.this);
 				}
 			}
 		);

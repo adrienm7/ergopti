@@ -29,6 +29,7 @@ public class SumTest extends Bench {
 		gives("12 × 3 ÷ 4 =", "9");
 		gives("3x4=", "12");
 		gives("10/4=", "2,5");
+		gives("10 : 4 =", "2,5");
 		gives("7.5 + 0.1 =", "7.6");
 		gives("-3 − -5 =", "2");
 		gives("1/3=", "0,333333333333");
@@ -74,6 +75,9 @@ public class SumTest extends Bench {
 	@Test
 	public void theBarOffersIt() throws Exception {
 		start(1080);
+		// It may have begun before what is read of the text.
+		typed(new String(new char[60]).replace("\0", "1+") + "1=");
+		Assert.assertFalse(bar().contains("6"));
 		typed("12,5*4=");
 		v.tips.get(0).run();
 		eq("12,5*4=50");

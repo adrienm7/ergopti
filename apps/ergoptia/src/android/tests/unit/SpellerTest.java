@@ -167,13 +167,18 @@ public class SpellerTest extends Bench {
 				.getClassName()
 				.contains("SpellChecker")
 		);
-		org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
-		try {
-			row.performClick();
-		} catch (android.content.ActivityNotFoundException e) {
-			// This machine has no page of keyboards either.
-			Assert.assertTrue(e.getMessage(), e.getMessage().contains("INPUT_METHOD_SETTINGS"));
-		}
+		// A phone whose settings have no such page.
+		final String[] opened = new String[1];
+		Speller.choose(
+			new android.content.ContextWrapper(a) {
+				@Override
+				public void startActivity(android.content.Intent i) {
+					if (i.getComponent() != null) throw new android.content.ActivityNotFoundException();
+					opened[0] = i.getAction();
+				}
+			}
+		);
+		Assert.assertEquals(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS, opened[0]);
 	}
 
 	/** While the keyboard lives its words serve: they are not twice in memory, and what it learned counts at once. */

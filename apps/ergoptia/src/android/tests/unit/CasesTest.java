@@ -102,7 +102,13 @@ public class CasesTest extends Bench {
 		text("secret", 3, 3);
 		hold();
 		eq("secret");
+		field(InputType.TYPE_CLASS_NUMBER);
+		text("abc", 0, 3);
+		Assert.assertFalse("a field of digits", k.cased(false));
 		field(InputType.TYPE_CLASS_TEXT);
+		String page = new String(new char[3000]).replace('\0', 'a');
+		text(page, 0, page.length());
+		Assert.assertFalse("a whole page", k.cased(false));
 		text("12 34", 0, 5);
 		Assert.assertFalse("nothing there has a case", k.cased(false));
 	}
