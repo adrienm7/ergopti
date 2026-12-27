@@ -136,6 +136,7 @@ public class Clavier
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
+		hand.removeCallbacks(turned);
 		captures.close();
 		clips.stop();
 		typed.stop();
@@ -556,7 +557,14 @@ public class Clavier
 		closeList();
 		selected.stop();
 		if (attached(c) != attached) plugged(c);
-		super.onConfigurationChanged(c);
+		turning = true;
+		try {
+			super.onConfigurationChanged(c);
+		} finally {
+			turning = false;
+			hand.removeCallbacks(turned);
+			hand.postDelayed(turned, CALM_MS);
+		}
 	}
 
 	@Override
@@ -807,13 +815,30 @@ public class Clavier
 	@Override
 	public InputConnection getCurrentInputConnection() {
 		read = null;
-		return connection();
-	}
-
-	/** The same, for a question that changes nothing. */
-	private InputConnection connection() {
 		return typing == null ? field() : typing;
 	}
+
+	/** The same, for a question that changes nothing; null while the page is made anew, and answers late or not at all. */
+	private InputConnection connection() {
+		return typing != null ? typing : turning ? null : field();
+	}
+
+	/**
+	 * Whether Android shows the keyboard again for another shape of the screen. It waits to hear that the keys are there: a
+	 * question to the page, which it makes anew meanwhile, held that word until Android 14 had closed the keyboard.
+	 */
+	private boolean turning;
+	/** The time a page that stays the same is left alone; a page made anew brings its own questions. */
+	private static final int CALM_MS = 300;
+	private final Runnable turned = new Runnable() {
+		public void run() {
+			if (view == null || !isInputViewShown()) return;
+			read = null;
+			auto();
+			tips();
+			view.invalidate();
+		}
+	};
 
 	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
 	void aside(PageInput s) {
@@ -3049,6 +3074,7 @@ public class Clavier
 	public boolean onShowInputRequested(int flags, boolean configured) {
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
+		hand.removeCallbacks(turned);
 		if (configured) hand.postDelayed(unwanted, TURNED_MS);
 		// Android opens nothing by itself beside a physical keyboard.
 		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
