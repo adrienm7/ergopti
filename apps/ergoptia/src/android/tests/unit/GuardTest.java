@@ -260,6 +260,8 @@ public class GuardTest {
 			.putString(Web.KEY + "klipy", "k")
 			.commit();
 		for (Web.Source s : Web.Source.values()) {
+			// The user's own pictures come from no site (MemesTest).
+			if (s == Web.Source.MINE) continue;
 			Store.prefs(t.k).edit().putString(Web.SOURCE, s.name()).commit();
 			field(TEXT, 0);
 			Gifs g = gifs();

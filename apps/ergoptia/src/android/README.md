@@ -33,6 +33,9 @@ has none.
 - `ClipParts`: the link, the code, the date… that a longer copy holds. `ClipLinks`: its links without their trackers. Both
   read their rules in `packages/services/clipboard/catalog/common/clipboard.json`, written by hand.
 - `ClipPictures`: the pictures copied in other applications, off until asked for, within limits of number, weight and age.
+- `Memes`: the user's own pictures, found by the words they give them (`MemesPage`), in the page of the GIFs without asking
+  any site. `Sticker` makes a sticker of one: only a plain background is removed, as telling a subject from any other takes a
+  model of tens of megabytes. `Fit` turns a picture into a form the field takes.
 - `ClipFile`: the history on the disk. It is read while the keys are already there and written off the thread that draws,
   the last list only. With 5,000 copies of 200 letters it opens as fast as with 50, a letter of a search takes 3 ms
   on a computer, and it holds 6 MB of memory.

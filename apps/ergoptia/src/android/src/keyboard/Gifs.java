@@ -50,6 +50,7 @@ final class Gifs extends Page {
 	private final TextView state, credit;
 	private final LinearLayout chips;
 	private final GridView grid;
+	private final FrameLayout body;
 	private final Handler hand = new Handler(Looper.getMainLooper());
 	private final ExecutorService work = Executors.newFixedThreadPool(4);
 	private List<Web.Item> items = new ArrayList<Web.Item>();
@@ -128,8 +129,8 @@ final class Gifs extends Page {
 		bar.addView(chips);
 		for (final Web.Source s : all) {
 			TextView t = button(
-				s.name + " · " + s.kind,
-				s.name + ", " + s.kind,
+				s.kind.isEmpty() ? s.name : s.name + " · " + s.kind,
+				s.kind.isEmpty() ? s.name : s.name + ", " + s.kind,
 				new OnClickListener() {
 					public void onClick(View v) {
 						source = s;
@@ -144,7 +145,7 @@ final class Gifs extends Page {
 			chips.addView(t);
 		}
 
-		FrameLayout body = new FrameLayout(c);
+		body = new FrameLayout(c);
 		addView(body, new LayoutParams(-1, 0, 1));
 		grid = new GridView(c);
 		grid.setNumColumns(Math.max(2, (int) ((width - gap) / (140 * dp + gap))));
@@ -172,7 +173,9 @@ final class Gifs extends Page {
 				}
 			}
 		);
-		if (first.isEmpty() || source == null) ask();
+		// The user's own pictures are searched on the phone: no word leaves it, and nothing waits.
+		if (source == Web.Source.MINE) ask();
+		else if (first.isEmpty() || source == null) ask();
 		else {
 			// The words come from the text being written: the user decides whether they leave the phone.
 			hand.removeCallbacks(asking);
@@ -187,9 +190,16 @@ final class Gifs extends Page {
 	/** The source chosen is filled, and said to a screen reader; its credit stands beside, always in sight. */
 	private void chosen() {
 		// Klipy asks for these words in the field of its search.
-		field.hint(source != null && "klipy".equals(source.key) ? "Search KLIPY" : "Rechercher un GIF");
-		credit.setText(source == null ? "" : source.credit);
-		credit.setVisibility(source == null ? GONE : VISIBLE);
+		field.hint(
+			source != null && "klipy".equals(source.key)
+				? "Search KLIPY"
+				: source == Web.Source.MINE
+					? "Rechercher dans mes images"
+					: "Rechercher un GIF"
+		);
+		boolean site = source != null && source != Web.Source.MINE;
+		credit.setText(site ? source.credit : "");
+		credit.setVisibility(site ? VISIBLE : GONE);
 		for (int i = 0; i < chips.getChildCount(); i++) {
 			TextView t = (TextView) chips.getChildAt(i);
 			boolean on = t.getTag() == source;
@@ -234,7 +244,7 @@ final class Gifs extends Page {
 		waiting = false;
 		final int mine = ++asked;
 		if (source == null) {
-			show(new ArrayList<Web.Item>(), "Aucune source : ajoute une clé dans les réglages, page « GIF et mèmes »");
+			show(new ArrayList<Web.Item>(), "Aucune source : une clé s’ajoute dans les réglages, page « GIF et mèmes »");
 			return;
 		}
 		final String words = search.toString().trim();
@@ -246,14 +256,16 @@ final class Gifs extends Page {
 					List<Web.Item> found = new ArrayList<Web.Item>();
 					String said = "";
 					try {
-						found = Web.search(from, prefs, words);
-						if (found.isEmpty()) said = "Rien pour « " + words + " » chez " + from.name;
+						boolean mine = from == Web.Source.MINE;
+						found = mine ? Memes.find(getContext(), words) : Web.search(from, prefs, words);
+						if (found.isEmpty()) said =
+							"Rien pour « " + words + " » " + (mine ? "dans mes images" : "chez " + from.name);
 					} catch (Web.Refused e) {
 						said =
 							e.code == 429
-								? from.name + " limite le nombre de recherches : réessaie plus tard"
+								? from.name + " limite le nombre de recherches : elle reprendra plus tard"
 								: e.code == 401 || e.code == 403 || (e.code == 404 && from.key != null)
-									? from.name + " refuse la clé : vérifie-la dans les réglages"
+									? from.name + " refuse la clé : à vérifier dans les réglages"
 									: from.name + " ne répond pas (" + e.code + ")";
 					} catch (IOException e) {
 						said = "Pas de réponse de " + from.name + " : la connexion fonctionne-t-elle ?";
@@ -339,7 +351,8 @@ final class Gifs extends Page {
 			final Web.Item item = items.get(i);
 			final ImageView v = old == null ? new ImageView(getContext()) : (ImageView) old;
 			v.setLayoutParams(new GridView.LayoutParams(-1, (int) (CELL * dp)));
-			v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+			// A picture of the user's own is seen whole: a sticker cut at its edges says little.
+			v.setScaleType(Memes.is(item.full) ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
 			v.setBackground(colors.edged(colors.key, 8 * dp, dp));
 			v.setClipToOutline(true);
 			v.setContentDescription(item.title.isEmpty() ? "GIF" : item.title);
@@ -355,6 +368,18 @@ final class Gifs extends Page {
 					}
 				}
 			);
+			if (Memes.is(item.full)) v.setOnLongClickListener(
+				new OnLongClickListener() {
+					public boolean onLongClick(View x) {
+						actions(item, v);
+						return true;
+					}
+				}
+			);
+			else {
+				v.setOnLongClickListener(null);
+				v.setLongClickable(false);
+			}
 			load(
 				item.preview,
 				new Taken() {
@@ -374,6 +399,118 @@ final class Gifs extends Page {
 		}
 	};
 
+	/** What can be done with a picture of the user's own. */
+	private void actions(final Web.Item item, final View near) {
+		new ClipMenu(getContext(), colors, near)
+			.add(
+				Icons.CUT,
+				"En faire un autocollant",
+				false,
+				new Runnable() {
+					public void run() {
+						sticker(item);
+					}
+				}
+			)
+			.add(
+				Icons.TRASH,
+				"Retirer",
+				false,
+				new Runnable() {
+					public void run() {
+						// It exists nowhere else, perhaps: one touch is not enough.
+						new ClipMenu(getContext(), colors, near)
+							.title("Retirer cette image du clavier ?")
+							.add(
+								Icons.TRASH,
+								"Retirer",
+								false,
+								new Runnable() {
+									public void run() {
+										change(
+											new Change() {
+												public void run() throws IOException {
+													Memes.remove(getContext(), Memes.file(item.full));
+												}
+											}
+										);
+									}
+								}
+							)
+							.add(
+								Icons.CROSS,
+								"Garder",
+								false,
+								new Runnable() {
+									public void run() {}
+								}
+							)
+							.over(Gifs.this, body);
+					}
+				}
+			)
+			.over(this, body);
+	}
+
+	/** Keeps a sticker made of this picture beside it, under the same words. */
+	private void sticker(final Web.Item item) {
+		show(items, "Découpage…");
+		change(
+			new Change() {
+				public void run() throws IOException {
+					byte[] b = Memes.read(getContext(), item.full);
+					android.graphics.Bitmap p = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length, half(b));
+					if (p == null) throw new IOException("cette image ne se lit pas");
+					Memes.add(
+						getContext(),
+						new java.io.ByteArrayInputStream(Sticker.of(p)),
+						(item.title + " autocollant").trim()
+					);
+				}
+			}
+		);
+	}
+
+	/** As many times smaller as leaves twice the side of a sticker: a photo whole would take fifty megabytes. */
+	private static BitmapFactory.Options half(byte[] b) {
+		BitmapFactory.Options o = new BitmapFactory.Options();
+		o.inJustDecodeBounds = true;
+		BitmapFactory.decodeByteArray(b, 0, b.length, o);
+		o.inJustDecodeBounds = false;
+		o.inSampleSize = Math.max(1, Math.max(o.outWidth, o.outHeight) / SIDE_MOST);
+		return o;
+	}
+
+	private interface Change {
+		void run() throws IOException;
+	}
+
+	/** Changes the user's pictures away from the thread that draws, then shows them again. */
+	private void change(final Change what) {
+		if (work.isShutdown()) return;
+		work.execute(
+			new Runnable() {
+				public void run() {
+					String wrong = null;
+					try {
+						what.run();
+					} catch (IOException e) {
+						wrong = "Rien n’a changé : " + e.getMessage();
+					}
+					final String said = wrong;
+					hand.post(
+						new Runnable() {
+							public void run() {
+								if (said == null) ask();
+								else show(items, said);
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
 	private interface Taken {
 		void got(byte[] b, Drawable d);
 		void lost();
@@ -386,7 +523,8 @@ final class Gifs extends Page {
 				public void run() {
 					try {
 						byte[] known = kept.get(address);
-						final byte[] b = known == null ? Web.picture(address) : known;
+						final byte[] b =
+							known != null ? known : Memes.is(address) ? Memes.read(getContext(), address) : Web.picture(address);
 						if (known == null) kept.put(address, b);
 						final Drawable d = read(getContext(), b);
 						hand.post(
@@ -421,7 +559,12 @@ final class Gifs extends Page {
 				}
 
 				public void lost() {
-					show(items, "L’image n’arrive pas : la connexion fonctionne-t-elle ?");
+					show(
+						items,
+						source == Web.Source.MINE
+							? "Cette image ne se lit plus"
+							: "L’image n’arrive pas : la connexion fonctionne-t-elle ?"
+					);
 				}
 			}
 		);

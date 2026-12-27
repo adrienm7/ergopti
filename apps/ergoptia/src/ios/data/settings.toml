@@ -140,6 +140,7 @@ clipPictures = "see gifs"
 clipPicturesMost = "see gifs"
 clipPicturesDays = "see gifs"
 "slot:gifSites" = "see gifs"
+"slot:memes" = "see gifs"
 
 [skipped.elsewhere]
 # These have it in another form.

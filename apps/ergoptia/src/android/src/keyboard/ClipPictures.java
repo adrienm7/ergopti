@@ -138,24 +138,14 @@ final class ClipPictures {
 		try {
 			String type = sure ? "image/" : c.getContentResolver().getType(u);
 			if (type == null || !type.startsWith("image/")) return;
-			copy(Captures.open(c.getContentResolver(), u), part);
+			copy(Captures.open(c.getContentResolver(), u), part, HEAVIEST, "too heavy");
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
 			k.picture = NAME + at + "." + end;
 			k.mime = mime(k.picture);
 			final Clips.Clip same = same(part, known);
-			OutputStream out = new FileOutputStream(tiny);
-			try {
-				// A picture with holes stays one, or they would turn black.
-				b.compress(
-					b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
-					Shared.Clipboard.THUMBNAIL_JPEG_QUALITY,
-					out
-				);
-			} finally {
-				out.close();
-			}
+			write(b, tiny);
 			final Bitmap small = b;
 			hand.post(
 				new Runnable() {
@@ -179,7 +169,8 @@ final class ClipPictures {
 		return f.getName().endsWith(PART) && System.currentTimeMillis() - f.lastModified() < COMING_MS;
 	}
 
-	private void copy(InputStream in, File to) throws IOException {
+	/** Copies a stream to a file, up to a weight; too heavy, it says so with these words. */
+	static void copy(InputStream in, File to, int heaviest, String refusal) throws IOException {
 		try {
 			to.getParentFile().mkdirs();
 			OutputStream out = new FileOutputStream(to);
@@ -188,7 +179,7 @@ final class ClipPictures {
 				int n;
 				long all = 0;
 				while ((n = in.read(b)) > 0) {
-					if ((all += n) > HEAVIEST) throw new IOException("too heavy");
+					if ((all += n) > heaviest) throw new IOException(refusal);
 					out.write(b, 0, n);
 				}
 			} finally {
@@ -196,6 +187,20 @@ final class ClipPictures {
 			}
 		} finally {
 			in.close();
+		}
+	}
+
+	/** Writes a small picture. One with holes keeps them, or they would turn black. */
+	static void write(Bitmap b, File to) throws IOException {
+		OutputStream out = new FileOutputStream(to);
+		try {
+			b.compress(
+				b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
+				Shared.Clipboard.THUMBNAIL_JPEG_QUALITY,
+				out
+			);
+		} finally {
+			out.close();
 		}
 	}
 

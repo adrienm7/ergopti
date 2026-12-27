@@ -48,6 +48,42 @@ public class GifsTest extends Bench {
 		Assert.assertEquals("", Web.asked("Fini. "));
 	}
 
+	/** A key is tried when it is given, with no word of the user; what the site says is told in plain words. */
+	@Test
+	public void keysAreTried() throws Exception {
+		final Reglages a = page();
+		Store.prefs(a)
+			.edit()
+			.putString(Web.KEY + "giphy", "abc")
+			.commit();
+		final int[] code = { 200 };
+		final String[] asked = { "" };
+		Web.net = (address, most) -> {
+			asked[0] = address;
+			if (code[0] == 0) throw new java.io.IOException("no network");
+			if (code[0] != 200) throw new Web.Refused(code[0]);
+			return GIPHY.getBytes("UTF-8");
+		};
+		int[] codes = { 200, 401, 403, 429, 503, 0 };
+		String[] said = {
+			"GIPHY accepte cette clé",
+			"GIPHY refuse cette clé : à vérifier sur son site",
+			"GIPHY refuse cette clé : à vérifier sur son site",
+			"GIPHY accepte cette clé, mais limite les recherches pour l’instant",
+			"GIPHY ne répond pas : clé gardée, à essayer plus tard",
+			"GIPHY ne répond pas : clé gardée, à essayer plus tard",
+		};
+		for (int i = 0; i < codes.length; i++) {
+			code[0] = codes[i];
+			Assert.assertEquals(said[i], GifKeys.tried(a, Web.Source.GIPHY));
+		}
+		Assert.assertTrue(asked[0], asked[0].contains("/trending?") && asked[0].contains("api_key=abc"));
+		GifKeys.check(a, new Ui(a), Web.Source.GIPHY);
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("key")) t.join();
+		ShadowLooper.idleMainLooper();
+		Assert.assertEquals(said[5], ShadowToast.getTextOfLatestToast());
+	}
+
 	/** Nothing goes on the Internet before the option is on and the page is opened. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
