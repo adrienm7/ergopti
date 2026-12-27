@@ -64,6 +64,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
 - `keyboard-macos-engine` pushed `285ffd3e7c` (62 commits): waiting for its author to say whether it is final. `keyboard-macos-runtime` told to check against it.
 - Orchestrator at 02:24: its push runs again after a full disk; next `ci-green-3` (26 commits), then `site-phone-2`, `packages-wave-2`.
+- `keyboard-macos-engine`: `285ffd3e7c` is not final; two pushes follow, then three independent agents try to refute its 738 equivalents, and the complete run takes hours. Seven bug fixes.
+- `keyboard-linux`: local head `58c2c505ae` in its hook, with the workflow editor fix `d1e8d79331`; `roll_origin_ports` fixed and on GitHub (`1ac1ba2802`). Official measure at 4,332 of 7,673: 9 survivors.
+- `gestures-windows` (`bec485e9`) and `keyboard-windows` (first 40 commits) in the last JavaScript stage of the hook at 02:28.
 
 ## Branches
 
