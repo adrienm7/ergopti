@@ -1797,13 +1797,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "|| !IsObject(_GestureRegionCaptureState(Epoch)) {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if OwnerToken {",
 			"original": "OwnerToken",
 			"replacement": "(true)",
@@ -2127,14 +2120,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if !IsObject(State.Get(\"callback\", 0))",
 			"original": "0",
 			"replacement": "1",
@@ -2279,21 +2264,6 @@
 			"original": "\"poll_timer\"",
 			"replacement": "\"\"",
 			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if A_IsSuspended || _GestureRegionCaptureEpoch != Epoch",
-			"original": "A_IsSuspended || _GestureRegionCaptureEpoch != Epoch\n\t\t\t\t|| !IsObject(_GestureRegionCaptureState(Epoch))",
-			"replacement": "(false)",
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "\"suspended\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2452,21 +2422,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if A_IsSuspended || _GestureRegionCaptureEpoch != Epoch",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2679,14 +2634,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 29,
-			"reason": "Only another thread ending the capture between its publication and this line could tell. Nothing there reads a replaceable object, calls a port or logs, so no test can place that thread: the guard is not equivalent under that interleaving, it is only out of reach. Tried: replaced registries that play the other thread reach the checks before the publication, not this one; all screenshot test files stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "if StatePublished",
 			"original": "StatePublished",
 			"replacement": "(true)",
@@ -2728,6 +2675,123 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: all screenshot test files ran against this change under Wine and stayed green."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "if (Value == \"none\" or GESTURE_ACTIONS.Has(Value)) {",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "\"none\" is a registered action (actions.ahk registers it), so GESTURE_ACTIONS.Has admits the same value. A slot set to \"none\" was read by the boot-state test."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "CandidateParameters.CaseSense := \"On\"",
+			"original": "CandidateParameters.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map is already case-sensitive."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GesturePickedParameter := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader tests `is Map`, so any text means no picked value."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GesturePathPromptPorts := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader tests `is Map`; 1 installs no test ports either."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureVisionPromptPorts := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader tests `is Map`; 1 installs no test ports either."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "\"quit_frontmost_app\"",
+			"replacement": "\"\"",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global GESTURE_ACTIONS_ON_ACTIVE_WINDOW := Map(\"quit_frontmost_app\", true, \"force_quit_frontmost\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has() and only for actions the catalogue asks to confirm; quit_frontmost_app asks none, and the stored values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "\"unblock_file_selection\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is read only through Has(); its values are never read."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"script\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"result\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 2
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"done\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job."
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "global _GestureRestartJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start-up job has no worker (pid 0, not starting): script, result and done are read only from the job a launch puts in its place. The boot-state test launches from the start-up job.",
+			"occurrence": 3
+		},
+		{
+			"file": "{gestures}/src/windows/engine/config.ahk",
+			"source": "\"starting\", false)",
+			"original": "\"starting\"",
+			"replacement": "\"\"",
+			"reason": "The start-up job is only read through Get(\"starting\", false), which answers false for a missing key."
 		}
 	]
 }
