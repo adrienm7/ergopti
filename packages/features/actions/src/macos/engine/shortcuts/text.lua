@@ -392,6 +392,21 @@ maybe_release_text_owner = function(owner)
 	return true
 end
 
+--- Cancels the owner's pending transaction. Without a completion observer an
+--- accepted cancel is its only terminal receipt; with one, handed-off batches
+--- stay owned until that observer proves the transaction terminal.
+--- @param owner table Text owner.
+--- @return boolean cancel_ok
+--- @return any answer
+local function cancel_synthetic(owner)
+	local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
+	if cancel_ok and cancelled == true and owner.synthetic_completion_registered ~= true then
+		owner.synthetic_pending = false
+		owner.synthetic_token = nil
+	end
+	return cancel_ok, cancelled
+end
+
 --- Settles one fenced owner, retaining every refusal for an exact retry.
 --- @param owner table Text owner.
 --- @return boolean settled
@@ -417,16 +432,7 @@ settle_text_owner = function(owner)
 	end
 	local synthetic_settled = true
 	if owner.synthetic_pending == true then
-		local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
-		if cancel_ok and cancelled == true
-			and owner.synthetic_completion_registered ~= true then
-			-- cancel() is the exact terminal boundary even when acquisition failed
-			-- before on_complete could be installed.  Once a completion observer is
-			-- installed, cancellation is only accepted cleanup: handed-off batches
-			-- remain owned until that observer proves the transaction terminal.
-			owner.synthetic_pending = false
-			owner.synthetic_token = nil
-		end
+		cancel_synthetic(owner)
 		-- A once-only completion callback is stronger terminal evidence than a
 		-- concurrent/redundant cancel() refusal.
 		synthetic_settled = owner.synthetic_pending ~= true
@@ -1026,7 +1032,7 @@ local function do_transform(transform_func, parent, on_declined, on_empty, conti
 	}
 	TransformGrace.install(owner, {
 		cancel = function(entry) return cancel_text_timer(owner, entry) end,
-		cancel_native = SyntheticInput.cancel,
+		cancel_native = function() cancel_synthetic(owner) end,
 		now = TimerScheduler.awake_time,
 		schedule = function(delay, callback)
 			return schedule_text_timer(owner, delay, "Transform paste grace cleanup", callback, true)
@@ -1363,7 +1369,7 @@ function M.paste_as_plain_text(parent)
 	-- private deadline fields also keep plain-paste cleanup behind native Up/ACK.
 	TransformGrace.install(owner, {
 		cancel = function(entry) return cancel_text_timer(owner, entry) end,
-		cancel_native = SyntheticInput.cancel,
+		cancel_native = function() cancel_synthetic(owner) end,
 		now = TimerScheduler.awake_time,
 		schedule = function(delay, callback)
 			return schedule_text_timer(owner, delay, "Plain paste grace cleanup", callback, true)
@@ -1487,12 +1493,7 @@ function M.surround_with_parens(parent)
 	if not tx_ok or not tx or not token then
 		owner.business_open = false
 		if tx then
-			local cancel_ok, cancelled = pcall(SyntheticInput.cancel, tx)
-			if cancel_ok and cancelled == true
-				and owner.synthetic_completion_registered ~= true then
-				owner.synthetic_pending = false
-				owner.synthetic_token = nil
-			end
+			cancel_synthetic(owner)
 		else
 			owner.synthetic_pending = false
 		end
@@ -2150,9 +2151,7 @@ function M.wrap_selection(sel, left, right, parent)
 		for _, entry in ipairs(snapshot) do
 			if cancel_text_timer(owner, entry) ~= true then timers_settled = false end
 		end
-		if owner.synthetic_pending == true then
-			pcall(SyntheticInput.cancel, owner.synthetic_tx)
-		end
+		if owner.synthetic_pending == true then cancel_synthetic(owner) end
 		owner.mutations = owner.mutations - 1
 		if owner.synthetic_pending == true then
 			-- Accepted cancellation does not retract a native handoff. Keep the
@@ -2213,13 +2212,7 @@ function M.wrap_selection(sel, left, right, parent)
 
 	local function rollback(reason, detail)
 		transaction.aborting = true
-		if owner.synthetic_pending == true then
-			local cancelled_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
-			if cancelled_ok and cancelled == true
-				and owner.synthetic_completion_registered ~= true then
-				owner.synthetic_pending = false
-			end
-		end
+		if owner.synthetic_pending == true then cancel_synthetic(owner) end
 		if owner.synthetic_pending == true or transaction.paste_accepted == true
 			or transaction.restore_after ~= nil then
 			-- Refused admission cannot retract accepted native output. Reuse the
