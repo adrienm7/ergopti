@@ -205,9 +205,10 @@ class SparseReportTests(RunCase):
             self.assertIn(line, markdown.split("\n"))
 
     def test_only_an_older_report_of_the_same_system_is_compared(self) -> None:
-        other = self.root / "linuxbis-2026-01-01_000000"
-        other.mkdir()
-        (other / "analysis.json").write_text('{"error_keys": []}', encoding="utf-8")
+        for name in ("linux", "linuxbis-2026-01-01_000000", "mac-2026-01-01_000000"):
+            other = self.root / name
+            other.mkdir()
+            (other / "analysis.json").write_text('{"error_keys": []}', encoding="utf-8")
         _console, _markdown, document = self.analyse()
         self.assertIsNone(document["previous"])
 
