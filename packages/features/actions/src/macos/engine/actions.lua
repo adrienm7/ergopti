@@ -2187,9 +2187,9 @@ sg("search_web", function(binding)
 		return
 	end
 	if not search_capture_is_current(parent, my_generation) then
-		stop_search_timer("capture", parent)
 		if _search_capture_in_flight and _search_parent == parent
 			and _search_capture_generation == my_generation then
+			stop_search_timer("capture", parent) -- Never the timer of a successor
 			_search_capture_authorized = false
 			local restored, restore_error = restore_search_clipboard(my_generation)
 			if not restored then
