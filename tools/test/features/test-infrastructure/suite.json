@@ -2244,6 +2244,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-format-java.cjs"],
 			"repro": "npm run test:format-java"
+		},
+		{
+			"id": "import-addresses",
+			"ordinal": 1206,
+			"name": "no tool gives import() a file path, which only Windows refuses",
+			"cmd": "node",
+			"args": ["tools/test/test-import-addresses.cjs"],
+			"repro": "npm run test:import-addresses"
 		}
 	]
 }
