@@ -273,6 +273,38 @@ public class KeptTest extends Bench {
 		Assert.assertEquals(2, fr.getChildCount());
 	}
 
+	/** A layout touched in the list is the one the keys then write with, and the layouts of both languages can be asked for. */
+	@Test
+	public void touchedLayout() throws Exception {
+		start(1170);
+		k.list();
+		settle();
+		final Chooser c = (Chooser) fr.getChildAt(2);
+		int all = c.listed().size();
+		android.inputmethodservice.InputMethodService.Insets o = new android.inputmethodservice.InputMethodService.Insets();
+		k.onComputeInsets(o);
+		Assert.assertTrue("the list is higher than the keys", c.getHeight() > v.high());
+		Assert.assertEquals("the application keeps its height", c.getHeight() - v.high(), o.contentTopInsets, 1);
+		Assert.assertEquals(
+			"no touch goes through the list",
+			android.inputmethodservice.InputMethodService.Insets.TOUCHABLE_INSETS_FRAME,
+			o.touchableInsets
+		);
+		Scores scores = Scores.of(k);
+		picks(c, "Filtrer : Toutes", "Les deux, Écrivent tous les signes du français et de l’anglais");
+		Assert.assertTrue(c.listed().size() > 0 && c.listed().size() < all);
+		for (Store.Item t : c.listed()) Assert.assertTrue(t.name, scores.writes(t.id, "fr") && scores.writes(t.id, "en"));
+		String was = Store.prefs(k).getString("layout", "");
+		int at = c.listed().get(0).id.equals(was) ? 1 : 0;
+		Store.Item wanted = c.listed().get(at);
+		ViewGroup row = (ViewGroup) list(c).getChildAt(at);
+		row.getChildAt(0).performClick();
+		settle();
+		Assert.assertEquals(wanted.id, Store.prefs(k).getString("layout", ""));
+		Assert.assertEquals(wanted.id, ((keyboard.Layout) g("layout")).id);
+		Assert.assertEquals("the list closed", 2, fr.getChildCount());
+	}
+
 	/** The same list in the settings, whose search is a field like another. */
 	@Test
 	public void chosenLayoutInTheSettings() throws Exception {

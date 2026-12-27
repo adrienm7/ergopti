@@ -336,14 +336,7 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[
-					`-Dergopti.dictionary=${DICTIONARY}`,
-					WORDS,
-					HOTSTRINGS,
-					'keyboard.Suites',
-					queue,
-					...names
-				]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, TYPING, 'keyboard.Suites', queue, ...names]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
