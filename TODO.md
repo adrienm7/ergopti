@@ -28,7 +28,13 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
       `site-phone-2`, `ci-green-3`.
 - [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): a public
-      privacy policy for the store page. An emulated phone sometimes freezes while the App Bundle is installed (15 and 16) or while it corrects its last sentence (8); the cause is not known.
+      privacy policy for the store page. An emulated Android 16 sometimes misses the Home gesture or a turn of the
+      screen: Google's keyboard fails there too (`tools/android/compare-keyboards.cjs`), so no cause in ours is known.
+- [ ] **Phone keyboard after 0.50.0, what is left** (`apps/ergoptia/src/android`): a letter touched in place of Enter or ★
+      is not repaired as one touched in place of Backspace or the comma is (which neighbor was meant is not measured); an
+      application's own « Send » button does not tell the keyboard, so only the Enter key corrects the last word; add the
+      row « Masquer les gros mots » (off by default) once the corrector's `setCoarse` is on `dev`; try on a real phone the
+      new bar, the repaired strays and the time of a drag of the floating keyboard: only emulators and tests saw them.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
