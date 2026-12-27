@@ -37,7 +37,7 @@ public class PhysicalTest extends Bench {
 	}
 
 	private static String place(int scan) throws Exception {
-		java.lang.reflect.Field f = Clavier.class.getDeclaredField("SCAN");
+		java.lang.reflect.Field f = Places.class.getDeclaredField("NAMES");
 		f.setAccessible(true);
 		return ((String[]) f.get(null))[scan];
 	}

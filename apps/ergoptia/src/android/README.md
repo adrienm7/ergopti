@@ -7,7 +7,7 @@ and the search of GIFs, off until the user turns it on. The words are files of t
 when their SHA-256 is not the one the app was built with; a build without a release (`ANDROID_RELEASE_TAG`)
 has none.
 
-- `src/`: `Clavier` (the service: text, hotstrings, physical keyboard), `KeyboardView`
+- `src/`: `Clavier` (the service: text, hotstrings), `KeyboardView`
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
   (the engine), `Fond` (background), `Store`; the app's
   page is `Reglages` (the menu and its pages), `Ui` (its cards and rows), `Dialogues` (its windows) and
@@ -17,6 +17,10 @@ has none.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
+- `Physical`: a Bluetooth or USB keyboard. Each key goes through the tap-hold engine of the
+  [tap-hold package](../../../../packages/features/tap-hold/README.md), then writes with the layout or reaches the
+  application, as Android gave it when nothing changed it. `Places` names the keys by their scan code and holds the shapes
+  (ISO, ANSI, Apple), `Keyboards` what each keyboard keeps, `Roles` the keys with two roles, `PhysicalPage` their settings.
 - `SystemLayouts`: the name under which Android finds the layouts of `data/system-layouts.json` for its own settings,
   written as key character maps by `tools/make-system-layouts.cjs`. They serve a game, a terminal or the locked screen,
   where no keyboard application writes; one character for each key, and no layout whose accents wait behind a « 1dk ».

@@ -17,6 +17,8 @@ final class Layout {
 	final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
 	final Map<String, Map<String, String>> dead = new HashMap<String, Map<String, String>>();
 	boolean altgr;
+	/** Whether it was made for a keyboard without a key after the left Shift. */
+	boolean ansi;
 
 	/** Whether a small keyboard must find room for this key. */
 	boolean wanted(String code) {
@@ -31,6 +33,7 @@ final class Layout {
 		l.id = id;
 		l.name = o.getString("name");
 		l.lang = o.optString("language");
+		l.ansi = o.optBoolean("ansi");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);

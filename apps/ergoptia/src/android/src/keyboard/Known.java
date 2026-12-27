@@ -198,6 +198,9 @@ final class Known {
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
+		put(one(Roles.TAPS), names(false));
+		put(one(Roles.HOLDS), names(true));
+		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
@@ -208,6 +211,13 @@ final class Known {
 	}
 
 	private Known() {}
+
+	/** The settings of the taps, or of the holds, of a physical keyboard. */
+	private static String[] names(boolean holds) {
+		String[] r = new String[Roles.KEYS.length];
+		for (int i = 0; i < r.length; i++) r[i] = holds ? Roles.holdKey(Roles.KEYS[i]) : Roles.tapKey(Roles.KEYS[i]);
+		return r;
+	}
 
 	private static String[] with(String[] values) {
 		return with(values, Mode.AS_NARROW);
