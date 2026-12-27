@@ -5,8 +5,9 @@
 --- DESCRIPTION:
 --- Edges of the shared shortcut rules: a session timer that fires late after a
 --- newer decision, the fast path between two taps of a longer run and a display
---- text with a missing value, the slot of four native modifiers and a physical
---- event with an unknown modifier. macOS and Linux register it.
+--- text with a missing value, the slot of four native modifiers, a physical
+--- event with an unknown modifier and two editor messages. macOS and Linux
+--- register it.
 --- ==============================================================================
 
 --- A session whose timers are only run by hand.
@@ -78,8 +79,49 @@ local function other_cases(helpers)
 	end)
 end
 
+--- A sequence editor over one configuration; writes are only recorded.
+local function editor(shortcuts)
+	local seen = { writes = {} }
+	local function none() return {} end
+	seen.session = require("shortcuts.engine.sequences.editor").new({
+		driver = "linux",
+		read = function() return { shortcuts = shortcuts } end,
+		write = function(rows) seen.writes[#seen.writes + 1] = rows return true end,
+		pick = function() return true end,
+		label = function(action) return action end,
+		slots = none, claimed = function() return {}, {} end,
+		manifest_default = function() return nil end, manifest_rows = none, presets = none,
+		suspend = none, push = none,
+		layout_switch = function() return { pairs = {}, stopped = false } end,
+	})
+	function seen.send(action, fields)
+		local message = { action = action, session = seen.session.token }
+		for key, value in pairs(fields or {}) do message[key] = value end
+		return (seen.session:handle(message))
+	end
+	seen.state = seen.session:handle("ready")
+	return seen
+end
+
+local function editor_cases(helpers)
+	helpers.describe("shortcut sequence editor: shared edges", function()
+		helpers.it("(shared-edges) a switched-off trigger of the user's own is listed as changed", function()
+			local seen = editor({ sequences = { ["double-shift"] = "none" } })
+			helpers.assert_eq(seen.state.bindings[1].trigger, "double-shift")
+			helpers.assert_eq(seen.state.bindings[1].changed, true)
+		end)
+
+		helpers.it("(shared-edges) a leader setting with no value writes nothing", function()
+			local seen = editor({})
+			helpers.assert_eq(seen.send("setting", { key = "leader" }), nil)
+			helpers.assert_eq(seen.writes, {})
+		end)
+	end)
+end
+
 --- @param helpers table Actual driver assertion helpers.
 return function(helpers)
 	session_cases(helpers)
 	other_cases(helpers)
+	editor_cases(helpers)
 end
