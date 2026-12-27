@@ -200,7 +200,7 @@ _PPS_Test("one unusable name refuses the whole listing", _PPS_RefusedNames)
 
 _PPS_Answering(Port, Answer) {
 	World := _PPS_World()
-	World.Step := (Name, Count, Keep) => Name == Port ? Answer : "keep"
+	World.Step := _PPS_AnswerPort.Bind(Port, Answer)
 	Result := World.Session.Discover()
 	AssertEqual(0, World.Session.Current, "a refused discovery leaves no list")
 	AssertEqual(false, World.Session.Busy)
@@ -351,20 +351,22 @@ _PPS_RefusedRequests() {
 }
 _PPS_Test("an unknown choice or unusable argument resolves nothing", _PPS_RefusedRequests)
 
-_PPS_InterpreterAnswering(Answer) {
-	return (Name, Count, Keep) => Name == "interpreter" ? Answer : "keep"
-}
-
 ; The fresh interpreter answer of a resolution must be the discovered one.
+_PPS_AssertFresh(Answer, Where) {
+	World := _PPS_World(["b.py"])
+	Key := World.Session.Discover()["choices"][1]["key"]
+	Asked := World.Counts["interpreter"]
+	World.Step := _PPS_AnswerPort.Bind("interpreter", Answer)
+	AssertEqual(false, World.Session.Resolve(Key, []), Where)
+	AssertEqual(Asked + 1, World.Counts["interpreter"], "SETUP: the interpreter was asked again")
+	AssertEqual(false, World.Session.Busy)
+}
+_PPS_AnswerPort(Port, Answer, Name, Count, Keep) => Name == Port ? Answer : "keep"
+
 _PPS_FreshInterpreter() {
 	for Answer in [0, 5, Map(), Map("executable", "C:\t\other.exe", "token", "tool"),
-		Map("executable", "C:\t\python3.exe", "token", "newer")] {
-		World := _PPS_World(["b.py"])
-		Key := World.Session.Discover()["choices"][1]["key"]
-		World.Step := _PPS_InterpreterAnswering(Answer)
-		AssertEqual(false, World.Session.Resolve(Key, []), "fresh interpreter " . A_Index)
-		AssertEqual(false, World.Session.Busy)
-	}
+		Map("executable", "C:\t\python3.exe", "token", "newer")]
+		_PPS_AssertFresh(Answer, "fresh interpreter " . A_Index)
 }
 _PPS_Test("a different interpreter at resolution is refused", _PPS_FreshInterpreter)
 
@@ -393,7 +395,10 @@ _PPS_AssertFaults(Name, Reads, Fault, Refused) {
 			? _PPS_Fault(Keep, Fault) : "keep"
 		Result := World.Session.Resolve(Key, [])
 		Expected := InStr(Refused, "," . At . ",") > 0
-		AssertEqual(Expected, !(Result is String), Name . " " . Fault . " at identity read " . At)
+		if Expected
+			AssertEqual(false, Result, Name . " " . Fault . " refuses at identity read " . At)
+		else
+			Assert(Result is String, Name . " " . Fault . " is admitted at identity read " . At)
 		AssertEqual(Base + (Expected ? World.Counts["identity"] - Base : Reads), World.Counts["identity"],
 			"SETUP: an admitted resolution reads " . Reads . " identities")
 	}
