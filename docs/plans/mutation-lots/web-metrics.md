@@ -140,7 +140,7 @@ Official measure run on all 24 files without `--sample`: about 95.4 % (553 survi
 of about 12,150 judged). It predates the last tests; the survivors are being judged
 again, and `web-metrics.survivors.tsv` is the last report.
 
-`web-metrics.equivalents.tsv` gives a reason for 310 survivors, those of `data.js` lines 1386 and on included.
+`web-metrics.equivalents.tsv` gives a reason for each survivor judged so far, `data.js` included.
 A second reader still has to try to refute each one. Four of them
 (`table.js` 511, 512, 609) differ only for a lone control-character shortcut key that
 no logger writes.

@@ -309,3 +309,56 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_typing/data.js	2727	comparison	>	>=	Reached only with a positive bucket.
 {lab.ui}/metrics_typing/data.js	2727	number	0	1	The zero fallback of the bar width is unreachable.
 {lab.ui}/metrics_typing/data.js	2735	string	`</div>`	``	The HTML parser closes the open div at the end of the cell: same DOM.
+{lab.ui}/metrics_typing/data.js	46	condition	lowered === key || /^[\x00-\x7F]*$/.test(key)	false	Fast path only: unchanged or ASCII keys keep their length, so the length check on the next lines returns the same string.
+{lab.ui}/metrics_typing/data.js	46	logic	||	&&	Fast path only: unchanged or ASCII keys keep their length, so the length check on the next lines returns the same string.
+{lab.ui}/metrics_typing/data.js	46	string	/^[\x00-\x7F]*$/	/(?!)/	Fast path only: unchanged or ASCII keys keep their length, so the length check on the next lines returns the same string.
+{lab.ui}/metrics_typing/data.js	49	condition	source_chars.length === lowered_chars.length	false	With equal lengths every width is 1, so the per-character mapping rebuilds lowered exactly.
+{lab.ui}/metrics_typing/data.js	60	condition	lowered_index !== lowered_chars.length	false	Unreachable invariant: per-character lowercase widths always sum to the whole-string width in Unicode default casing.
+{lab.ui}/metrics_typing/data.js	61	statement	throw new Error(...)	{}	Unreachable invariant: per-character lowercase widths always sum to the whole-string width in Unicode default casing.
+{lab.ui}/metrics_typing/data.js	159	boolean	true	false	A row property is never reassigned or deleted; only fields of its value object change.
+{lab.ui}/metrics_typing/data.js	160	boolean	true	false	A row property is never reassigned or deleted; only fields of its value object change.
+{lab.ui}/metrics_typing/data.js	185	number	1	2	Initial revision -2 or -1 are both below every accepted revision (>= 0).
+{lab.ui}/metrics_typing/data.js	186	number	1	2	Initial revision -2 or -1 are both below every accepted revision (>= 0).
+{lab.ui}/metrics_typing/data.js	283	condition	previous_mode === APP_SELECTION_MODE.NONE	false	NONE always comes with an empty selection, so the else branch yields the same empty set and keeps NONE.
+{lab.ui}/metrics_typing/data.js	327	condition	!app_state.did_apply_initial_reset	true	Later publications already carry a range intent and a UNINITIALIZED mode is gone, so both branches do the same reads and draws.
+{lab.ui}/metrics_typing/data.js	330	condition	app_state.app_selection_mode === APP_SELECTION_MODE.UNINITIALIZED	false	update_manifest_scope just above already turned UNINITIALIZED into ALL.
+{lab.ui}/metrics_typing/data.js	350	statement	ensure_live_refresh()	void 0	The first pass already bound the listeners and binding is idempotent.
+{lab.ui}/metrics_typing/data.js	383	condition	app_state.manifest_dates_sorted.length > 0	false	Both arms give the sorted manifest keys: the list is rebuilt from the manifest before every computation.
+{lab.ui}/metrics_typing/data.js	383	number	0	1	Both arms give the sorted manifest keys: the list is rebuilt from the manifest before every computation.
+{lab.ui}/metrics_typing/data.js	705	condition	app_state.manifest_dates_sorted.length > 0	false	Both arms give the sorted manifest keys: the list is rebuilt from the manifest before every computation.
+{lab.ui}/metrics_typing/data.js	705	number	0	1	Both arms give the sorted manifest keys: the list is rebuilt from the manifest before every computation.
+{lab.ui}/metrics_typing/data.js	510	number	0	1	global_chars is summed and never read.
+{lab.ui}/metrics_typing/data.js	520	arithmetic	+=	-=	global_chars is summed and never read.
+{lab.ui}/metrics_typing/data.js	520	logic	||	&&	global_chars is summed and never read.
+{lab.ui}/metrics_typing/data.js	520	number	0	1	global_chars is summed and never read.
+{lab.ui}/metrics_typing/data.js	527	arithmetic	+	-	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	527	string	'T12:00:00'	''	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	528	arithmetic	+	-	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	528	string	'T12:00:00'	''	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	533	arithmetic	+	-	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	533	string	'T12:00:00'	''	The x of a trend point is never read; only y is mapped.
+{lab.ui}/metrics_typing/data.js	532	condition	!isNaN(day_wpm) && day_wpm > 0	true	Non-positive or NaN points cannot occur beyond zero, and the y > 0 filter drops zero before the trend.
+{lab.ui}/metrics_typing/data.js	532	logic	&&	||	Non-positive or NaN points cannot occur beyond zero, and the y > 0 filter drops zero before the trend.
+{lab.ui}/metrics_typing/data.js	532	comparison	>	>=	Non-positive or NaN points cannot occur beyond zero, and the y > 0 filter drops zero before the trend.
+{lab.ui}/metrics_typing/data.js	545	comparison	>	>=	Assigning 100 to a value already equal to 100 changes nothing.
+{lab.ui}/metrics_typing/data.js	561	comparison	>	>=	Assigning 100 to a value already equal to 100 changes nothing.
+{lab.ui}/metrics_typing/data.js	571	comparison	>	>=	wpm_points only holds positive values.
+{lab.ui}/metrics_typing/data.js	677	string	'5000'	''	parseInt of an empty string is NaN, which the || 5000 fallback turns into the same value.
+{lab.ui}/metrics_typing/data.js	797	number	160	161	NBSP is declared and never used.
+{lab.ui}/metrics_typing/data.js	1076	condition	show_hs	true	With hotstrings hidden, merge_dict already stores synth_hs = 0.
+{lab.ui}/metrics_typing/data.js	1092	condition	total_count > 0	true	rep_pct is only read when total_count > 0; at zero total its value is discarded.
+{lab.ui}/metrics_typing/data.js	1092	comparison	>	>=	rep_pct is only read when total_count > 0; at zero total its value is discarded.
+{lab.ui}/metrics_typing/data.js	1092	number	0	1	rep_pct is only read when total_count > 0; at zero total its value is discarded.
+{lab.ui}/metrics_typing/data.js	1277	string	''	'mutated'	An ISO date sorts before the letters of the fallback, so today stays included.
+{lab.ui}/metrics_typing/data.js	1303	number	0	1	merge_dict never creates a row with a count of zero.
+{lab.ui}/metrics_typing/data.js	1308	condition	!kc_a || !kc_b	false	An unmapped key then has no column and returns on the next check.
+{lab.ui}/metrics_typing/data.js	1308	logic	||	&&	An unmapped key then has no column and returns on the next check.
+{lab.ui}/metrics_typing/data.js	1315	condition	col_a.includes('thumb') || col_b.includes('thumb')	false	SFB_COLUMNS already leaves thumb fingers out, so no column names a thumb.
+{lab.ui}/metrics_typing/data.js	1315	logic	||	&&	SFB_COLUMNS already leaves thumb fingers out, so no column names a thumb.
+{lab.ui}/metrics_typing/data.js	1350	condition	col_a.startsWith('r_')	true	Every column is l_* or r_*, so once l_ is ruled out r_ is certain.
+{lab.ui}/metrics_typing/data.js	1350	string	'r_'	''	Every column is l_* or r_*, so once l_ is ruled out r_ is certain.
+{lab.ui}/metrics_typing/data.js	1356	condition	typeof left === ... typeof other	true	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
+{lab.ui}/metrics_typing/data.js	1356	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
+{lab.ui}/metrics_typing/data.js	1357	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
+{lab.ui}/metrics_typing/data.js	1358	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
+{lab.ui}/metrics_typing/data.js	1359	logic	&&	||	Catalogue values are strings: a missing or empty hand word already fails the lm/olm test unless a finger name ends in the literal 'undefined'.
