@@ -155,7 +155,7 @@
 			"reason": "The full-width row of the privacy grid with its own heading."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/help/+page.svelte",
+			"file": "apps/site/src/web/lib/components/site/Questions.svelte",
 			"element": "div.wrap",
 			"count": 1,
 			"kind": "layout",
@@ -239,7 +239,7 @@
 			"reason": "A term and its description, the one group HTML lets a dl hold; it also carries the role being shown."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/help/+page.svelte",
+			"file": "apps/site/src/web/lib/components/site/Questions.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",

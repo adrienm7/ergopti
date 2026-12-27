@@ -89,6 +89,7 @@
 			"Preserve literal desktop notification text",
 			"The webview push reaches a real WebKit page",
 			"A page's own request is answered in real WebKit",
+			"Install prerequisites for Install a layout source from the editor in the daemon's WebView",
 			"Install a layout source from the editor in the daemon's WebView",
 			"The reload signal survives an in-process WebView",
 			"Typing NONE clears actual WebKit rows and retains ALL controls",
@@ -334,7 +335,8 @@
 		"The webview push reaches a real WebKit page": ["Install WebKit2GTK and lgi"],
 		"A page's own request is answered in real WebKit": ["Install WebKit2GTK and lgi"],
 		"Install a layout source from the editor in the daemon's WebView": [
-			"Install WebKit2GTK and lgi"
+			"Install WebKit2GTK and lgi",
+			"Install prerequisites for Install a layout source from the editor in the daemon's WebView"
 		],
 		"The reload signal survives an in-process WebView": ["Install WebKit2GTK and lgi"],
 		"Typing NONE clears actual WebKit rows and retains ALL controls": [

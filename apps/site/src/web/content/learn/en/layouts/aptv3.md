@@ -62,7 +62,8 @@ fingers move with them.
   genkey tool, on the 500 most frequent groups of three letters.
 - In the same measure, the two index fingers share the work almost equally:
   12.2% and 12.3%.
-- With the Angle Mod, the letters that share a finger stay the same.
+- With the Angle Mod, the letters that share a finger stay the same,
+  except for the rare `X`.
 
 ## What it costs
 

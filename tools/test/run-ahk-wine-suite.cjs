@@ -50,6 +50,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { MODULE_TESTS, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
+const { batchesOf } = require('./lib/wine-batches.cjs');
 const { bootDriver } = require('./lib/wine-boot.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const {
@@ -240,9 +241,7 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 	const testsDir = path.join(driver, 'tests');
 	const share = Math.min(BATCH_FILES, Math.ceil(files.length / session.desktops.length));
 	const size = isolate ? 1 : Math.max(1, share);
-	const queue = [];
-	for (let index = 0; index < files.length; index += size)
-		queue.push({ files: files.slice(index, index + size), only: null });
+	const queue = batchesOf(files, size).map((batch) => ({ files: batch, only: null }));
 	const tests = [];
 	const notRun = [];
 	let done = 0;

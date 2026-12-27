@@ -389,23 +389,25 @@ function theReceiverRefuses() {
 	};
 	const ready = { jobs: [producer()], artifacts: [artifact(2)] };
 	const directory = path.join(scratch(), 'h');
+	// The paths of the toolchain step, which a receiver needs before anything else.
+	const env = producerTree(scratch(), CONTEXT);
 	failed(
-		command(['receive', directory], { listings: [ready], failing: 'curl' }),
+		command(['receive', directory], { listings: [ready], failing: 'curl', env }),
 		/^\[FAIL\] managed Ollama handoff: curl failed with 22\n$/
 	);
 	failed(
-		command(['receive', directory], { listings: [ready] }),
+		command(['receive', directory], { listings: [ready], env }),
 		/The handoff download directory is already owned/
 	);
-	const late = command(['receive', path.join(scratch(), 'h')], { step: 46 * 60000 });
+	const late = command(['receive', path.join(scratch(), 'h')], { step: 46 * 60000, env });
 	failed(late, /The managed Ollama build handoff never arrived/);
 	assert.deepEqual(
 		late.calls.filter(([kind]) => kind === 'pause'),
 		[]
 	);
 	// Forty-five minutes of waiting are allowed, and no more.
-	const waited = command(['receive', path.join(scratch(), 'h')], { step: 15 * 60000 });
-	const past = command(['receive', path.join(scratch(), 'h')], { step: 15 * 60000 + 1 });
+	const waited = command(['receive', path.join(scratch(), 'h')], { step: 15 * 60000, env });
+	const past = command(['receive', path.join(scratch(), 'h')], { step: 15 * 60000 + 1, env });
 	assert.equal(past.calls.filter(([kind]) => kind === 'pause').length, 2);
 	assert.equal(waited.calls.filter(([kind]) => kind === 'pause').length, 3);
 	const root = scratch();

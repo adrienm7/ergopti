@@ -188,6 +188,11 @@ def receive(wrapper, mode, container, native):
             "Wrapper attempted to signal an unowned group",
         )
         if signum != 0:
+            if descendant_birth is None:
+                # Recorded before refusing: a wrapper may swallow the refusal.
+                events.append(
+                    {"kind": "signal", "group_id": group_id, "signal": signum, "errno": None}
+                )
             require(
                 descendant_birth is not None, "A zombie-only case cannot authorize a real signal"
             )

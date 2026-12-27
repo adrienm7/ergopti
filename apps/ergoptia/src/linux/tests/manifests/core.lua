@@ -276,4 +276,11 @@ return {
 	"tests.unit.platform.input.synthetic_input.test_targets",
 	"tests.unit.platform.input.synthetic_input.test_wayland_selection_counter",
 	"tests.unit.platform.input.synthetic_input.test_x11_selection_stamp",
+	"tests.unit.gestures.engine.actions.test_window_switch_worker",
+	"tests.unit.gestures.engine.actions.test_window_switch_worker_transport",
+	"tests.unit.gestures.engine.actions.test_window_switch_lifecycle",
+	"tests.unit.gestures.engine.actions.test_window_switch_permits",
+	"tests.unit.gestures.engine.actions.test_window_switch_cleanup",
+	"tests.unit.gestures.engine.actions.test_window_switch_admission",
+	"tests.unit.gestures.engine.actions.test_window_switch_revocation",
 }

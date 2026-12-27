@@ -1,0 +1,80 @@
+// packages/features/dictionary/src/android/engine/Homophones.java
+package ergopti.dictionary;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The words that sound the same in a language: « tu peu » is « tu peux », « il
+ * a manger » is « il a mangé ». The hand types one for the other without a slip,
+ * so the words around tell them apart with less proof than two unlike ones.
+ */
+final class Homophones {
+	/** For each language, sets of whole words, then sets of endings that sound the same. */
+	private final Map<String, List<List<String>>> words = new HashMap<String, List<List<String>>>();
+	private final Map<String, List<List<String>>> endings = new HashMap<String, List<List<String>>>();
+	/** The endings only who writes can choose: « je suis arrivé », « je suis arrivée ». */
+	private final Map<String, List<List<String>>> chosen = new HashMap<String, List<List<String>>>();
+	/** The letters a word keeps when its ending changes. */
+	private final int stem;
+
+	Homophones(Rules rules, Collection<Vocabulary> languages) {
+		stem = rules.number("correction.min_stem");
+		for (Vocabulary vocabulary : languages) {
+			words.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".homophones"));
+			endings.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".silent_endings"));
+			chosen.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".chosen_endings"));
+		}
+	}
+
+	/** « ["a à", "ces ses"] »: one text for each set; a dash is an ending of no letter. */
+	private static List<List<String>> sets(Rules rules, String key) {
+		List<List<String>> sets = new ArrayList<List<String>>();
+		for (String set : rules.texts(key)) sets.add(Arrays.asList(set.split(" ")));
+		return sets;
+	}
+
+	/** The words of a vocabulary that the language names as mixed up with this one: « sa » and « ça ». */
+	Set<String> mixed(Vocabulary vocabulary, String word) {
+		Set<String> found = new LinkedHashSet<String>();
+		for (List<String> set : words.get(vocabulary.language)) if (set.contains(word)) found.addAll(set);
+		return others(found, vocabulary, word);
+	}
+
+	/** The words of a vocabulary that sound like this one, but for an ending nobody hears. */
+	Set<String> endings(Vocabulary vocabulary, String word) {
+		Set<String> found = ending(endings, vocabulary, word);
+		found.removeAll(chosen(vocabulary, word));
+		return found;
+	}
+
+	/** Those that differ by an ending only who writes can choose. */
+	Set<String> chosen(Vocabulary vocabulary, String word) {
+		return ending(chosen, vocabulary, word);
+	}
+
+	private Set<String> ending(Map<String, List<List<String>>> sets, Vocabulary vocabulary, String word) {
+		Set<String> found = new LinkedHashSet<String>();
+		for (List<String> set : sets.get(vocabulary.language)) {
+			for (String ending : set) {
+				String end = ending.equals("-") ? "" : ending;
+				if (!word.endsWith(end) || word.length() - end.length() < stem) continue;
+				String start = word.substring(0, word.length() - end.length());
+				for (String other : set) found.add(start + (other.equals("-") ? "" : other));
+			}
+		}
+		return others(found, vocabulary, word);
+	}
+
+	private static Set<String> others(Set<String> found, Vocabulary vocabulary, String word) {
+		found.remove(word);
+		for (java.util.Iterator<String> i = found.iterator(); i.hasNext(); ) if (vocabulary.placeOf(i.next()) < 0) i.remove();
+		return found;
+	}
+}

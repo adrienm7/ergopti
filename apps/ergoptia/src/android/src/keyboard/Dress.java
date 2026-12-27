@@ -3,45 +3,17 @@ package keyboard;
 /** The colors and the shape of a key that is not a letter: several styles, each made of shades of the one accent. */
 final class Dress {
 
-	static final String[] STYLES = { "glow", "quiet", "gradient", "floating", "plain" };
-	static final String[] STYLE_NAMES = {
-		"Lueur : ★ pâle, Entrée en couleur, le reste teinté",
-		"Discret : icônes en couleur, fond des lettres",
-		"Dégradé : l’accent monte vers la droite",
-		"Flottant : icônes sans touche, pastilles rondes",
-		"Sobre : touches grises, ★ en accent",
-	};
+	static final String[] STYLES = Shared.Look.STYLES_ID;
+	static final String[] STYLE_NAMES = Shared.Look.STYLES_NAME;
 	final int fill, ink;
 	/** Drawn as a pill, or only as its sign. */
 	final boolean pill, bare;
 
 	/** How the star key is drawn, whatever the style of the others. */
 	static final String STAR = "starStyle";
-	static final String[] STARS = {
-		"shift",
-		"shift_edge",
-		"glow",
-		"blue",
-		"plain",
-		"night",
-		"outline",
-		"gold",
-		"gradient",
-		"style",
-	};
-	static final String[] STAR_NAMES = {
-		"Étoile bleue, lueur qui va du bleu au rouge",
-		"La même, avec le contour",
-		"Étoile bleue, lueur bleue fixe",
-		"Étoile bleue, sans lueur",
-		"Comme Effacer",
-		"Fond bleu nuit",
-		"Contour bleu",
-		"Étoile dorée",
-		"Étoile en dégradé bleu et rouge",
-		"Selon le style des touches",
-	};
-	private static final int GOLD = 0xffffd166;
+	static final String[] STARS = Shared.Look.STARS_ID;
+	static final String[] STAR_NAMES = Shared.Look.STARS_NAME;
+	private static final int GOLD = Shared.Look.GOLD;
 
 	/** The star key in one of STARS; the last one leaves it to the style of the keys. */
 	static Dress star(String how, String style, Palette p) {
@@ -73,12 +45,12 @@ final class Dress {
 			enter = kind == Board.ENTER,
 			space = kind == Board.SPACE;
 		if (style.equals("plain")) return active
-			? new Dress(p.ink, p.back, false, false)
+			? new Dress(p.ink, p.onInk, false, false)
 			: star
 				? new Dress(p.accent, p.accentInk, false, false)
 				: enter
 					? new Dress(p.enter, p.enterInk, false, false)
-					: new Dress(space ? p.key : p.special, p.ink, false, false);
+					: new Dress(space ? p.key : p.special, space ? p.ink : p.specialInk, false, false);
 		if (style.equals("glow")) {
 			if (active) return new Dress(p.deep, Palette.WHITE, false, false);
 			if (enter) return on(p, p.vivid, false);
@@ -90,7 +62,7 @@ final class Dress {
 			return new Dress(p.key, space ? p.ink : p.mark, false, false);
 		}
 		if (style.equals("gradient")) {
-			if (active) return new Dress(p.ink, p.back, false, false);
+			if (active) return new Dress(p.ink, p.onInk, false, false);
 			if (enter) return on(p, p.vivid, false);
 			return on(p, Palette.mix(p.special, p.accent, .05f + .5f * at * at), false);
 		}

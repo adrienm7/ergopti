@@ -189,7 +189,14 @@ class Main(unittest.TestCase):
         self.assertNotIn("old", text)
 
     def test_a_push_asks_for_the_nearest_tag(self):
-        nearest = ("describe", "--tags", "--abbrev=0", "--exclude=v*-dev.*.fast.*", "HEAD^")
+        nearest = (
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            "--match=v*",
+            "--exclude=v*-dev.*.fast.*",
+            "HEAD^",
+        )
         status, text, calls = self.run_main(
             {nearest: "v1.0.0\n", log("abc"): record("1", "fix: b")}, {**ENV, "EVENT": "push"}
         )

@@ -39,7 +39,7 @@ import org.json.JSONException;
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
 public final class Reglages
 	extends Activity
-	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host
+	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
 {
 
 	static final int MENU = -1,
@@ -112,6 +112,7 @@ public final class Reglages
 		COLUMN_DP = 680;
 	private static final int GROUND = 1,
 		PHOTOS = 2,
+		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
 		SAVE = 5,
@@ -122,6 +123,7 @@ public final class Reglages
 
 	private Ui ui;
 	private Dialogues ask;
+	private SharedPages settings;
 	private SharedPreferences prefs;
 	private int page;
 	private boolean wide, seen;
@@ -147,9 +149,11 @@ public final class Reglages
 	@Override
 	protected void onCreate(Bundle b) {
 		super.onCreate(b);
+		Known.mend(this);
 		prefs = Store.prefs(this);
 		ui = new Ui(this);
 		ask = new Dialogues(ui);
+		settings = new SharedPages(this, ui, again, this);
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
@@ -177,7 +181,7 @@ public final class Reglages
 			);
 			ui.press(back, 0, ui.px(24));
 			back.setContentDescription("Retour au menu");
-			back.setOnClickListener(go(MENU));
+			Ui.tap(back, go(MENU));
 			header.addView(back, new LinearLayout.LayoutParams(ui.px(48), ui.px(48)));
 		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
@@ -212,7 +216,8 @@ public final class Reglages
 		);
 		ui.press(peek, ui.hot, ui.px(PEEK / 2));
 		peek.setElevation(ui.px(6));
-		peek.setOnClickListener(
+		Ui.tap(
+			peek,
 			new Act() {
 				void run() {
 					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();
@@ -287,13 +292,53 @@ public final class Reglages
 		b.putString("mode", mode.name());
 	}
 
+	/** Before Android 13; later versions ask `Back` instead. */
 	@Override
 	public void onBackPressed() {
-		if (page == APPS && only != null) {
-			only = null;
-			show(APPS);
-		} else if (!wide && page != MENU) show(MENU);
+		if (inside()) up();
 		else super.onBackPressed();
+	}
+
+	/** Whether Back stays in the settings, rather than returning to the application before. */
+	private boolean inside() {
+		return (page == APPS && only != null) || (!wide && page != MENU);
+	}
+
+	/** One level up: from one application to all of them, from a page to the menu. */
+	private void up() {
+		boolean one = page == APPS && only != null;
+		only = null;
+		show(one ? APPS : MENU);
+	}
+
+	private Back back;
+
+	/** Takes the gesture of Back only where it has something to do, so that Android can show where it leads elsewhere. */
+	private void takeBack() {
+		if (android.os.Build.VERSION.SDK_INT < 33) return;
+		if (back == null) back = new Back();
+		back.take(inside());
+	}
+
+	/** Apart, since older versions do not know this class. */
+	private final class Back implements android.window.OnBackInvokedCallback {
+
+		private boolean taken;
+
+		void take(boolean on) {
+			if (on == taken) return;
+			taken = on;
+			if (on) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+				android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+				this
+			);
+			else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(this);
+		}
+
+		@Override
+		public void onBackInvoked() {
+			up();
+		}
 	}
 
 	private String label() {
@@ -321,6 +366,7 @@ public final class Reglages
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
 		page = i;
+		takeBack();
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
@@ -330,6 +376,7 @@ public final class Reglages
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
+		Languages.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
@@ -479,7 +526,7 @@ public final class Reglages
 				"",
 				new Act() {
 					void run() {
-						requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
+						requestPermissions(Captures.asked(), PHOTOS);
 					}
 				}
 			);
@@ -525,7 +572,7 @@ public final class Reglages
 		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
 		entry(BACKUP, "Exporter, importer, remettre d’origine");
-		entry(PRIVACY, Web.on(prefs) ? "Internet : recherche de GIF seulement" : "Internet n’est jamais utilisé");
+		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -733,6 +780,7 @@ public final class Reglages
 			);
 		}
 		reset("shape", "digits", "zero", "last", "dead", "middle", "beyond", "edge");
+		Modifiers.settings(ui, mode, again);
 	}
 
 	private static String[] with(String[] all, String more) {
@@ -993,7 +1041,7 @@ public final class Reglages
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);
-		final List<Bottom.Cell> cells = Bottom.parse(now);
+		final List<Bottom.Cell> cells = Bottom.keys(now);
 		ask.lines(
 			l,
 			cells,
@@ -1057,200 +1105,21 @@ public final class Reglages
 	}
 
 	private void bar() {
-		ui.card("Barre du haut");
-		boolean bar = prefs.getBoolean("bar", true);
-		ui.toggle(
-			"Afficher la barre",
-			"Sans elle, plus de suggestions ; les réglages s’ouvrent par l’icône de l’application sur l’écran d’accueil",
-			"bar",
-			true,
-			again
-		);
-		if (bar) {
-			ui.card("Ses boutons", "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.");
-			ui.toggle("Bouton de la disposition", "", "barName", true);
-			ui.toggle("Bouton des réglages", "", "barGear", true);
-			ui.toggle(
-				"Garder les boutons pendant la frappe",
-				"Sinon, toute la barre va aux propositions ; la flèche à gauche les ramène",
-				"barStay",
-				false
-			);
-			ui.toggle(
-				"Emojis toujours visibles",
-				"Un bouton au bout de la barre, à côté des mots proposés",
-				KeyboardView.EMOJI_STAYS,
-				true
-			);
-			for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
-				KeyboardView.TOOL_NAMES[i],
-				"",
-				"tool" + i,
-				KeyboardView.TOOLS_ON.contains(i)
-			);
-			ui.card("Taille");
-			ui.slider("Hauteur de la barre", "", "barHeight", 48, 36, 64, 1);
-		}
+		settings.draw(mode, "bar");
 	}
 
 	private void size() {
-		String e = mode.key;
-		ui.card("Taille et place");
-		ui.slider("Hauteur des touches", "", "height" + e, 54, 34, 80, 1);
-		ui.slider("Largeur du clavier", " %", "width" + e, 100, 55, 100, 1);
-		ui.numbers(
-			"Position",
-			"Quand il n’occupe pas toute la largeur",
-			"hand" + e,
-			new int[] { 0, 1, 2 },
-			new String[] { "Au centre", "À gauche", "À droite" },
-			0
-		);
-		if (!mode.center(prefs).isEmpty()) ui.slider(
-			"Marges des touches du milieu",
-			"",
-			"apart" + e,
-			mode.apart(prefs),
-			prefs.getInt("space", KeyboardView.SPACE),
-			150,
-			1
-		);
-		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
-		ui.slider("Marge sur les côtés", "", "side" + e, mode.side(prefs), 0, 80, 1);
-		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
-		reset("height", "width", "hand", "gap", "side", "below", "apart");
+		settings.draw(mode, "size");
 	}
 
 	// ----- Theme -----
 
 	private void theme() {
-		ui.card("Thème");
-		themes();
-		ui.card("Accent", "Une seule couleur ; ★, couches actives, touches mortes et réglages en prennent des teintes.");
-		if (!Palette.dynamic(prefs)) {
-			accents();
-			color("Autre couleur d’accent", "cHot", picture.colors.accent);
-		}
-		ui.choice("Touche étoile", "", Dress.STAR, Dress.STARS, Dress.STAR_NAMES, Dress.STARS[0], again);
-		String star = prefs.getString(Dress.STAR, Dress.STARS[0]);
-		if (star.startsWith("shift") || star.equals("glow")) ui.choice(
-			"Quand elle luit",
-			"Sans raccourci, ★ répète la dernière lettre",
-			KeyboardView.GLOW_WHEN,
-			KeyboardView.GLOW_WHENS,
-			KeyboardView.GLOW_WHEN_NAMES,
-			KeyboardView.GLOW_WHENS[0],
-			null
-		);
-		if (star.startsWith("shift")) ui.slider(
-			"Lenteur de la lueur",
-			" s",
-			KeyboardView.GLOW_TURN,
-			KeyboardView.GLOW_TURN_USUAL,
-			6,
-			60,
-			2
-		);
-		if (star.startsWith("shift") || star.equals("glow")) ui.slider(
-			"Force de la lueur",
-			" %",
-			KeyboardView.GLOW_FORCE,
-			KeyboardView.GLOW_FORCE_USUAL,
-			20,
-			100,
-			10
-		);
-		ui.choice(
-			"Couleur d’Entrée",
-			"L’accent reste à ★ et aux couches actives",
-			Palette.ENTER,
-			Palette.ENTERS,
-			Palette.ENTER_NAMES,
-			Palette.ENTERS[0],
-			null
-		);
-		ui.slider("Force de la couleur d’Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
-		if (!Palette.theme(prefs).equals("custom")) ui.slider(
-			"Teinte des touches de commande",
-			"",
-			Palette.COMMANDS,
-			Palette.DARKER,
-			-100,
-			100,
-			10
-		);
-		if (Palette.theme(prefs).equals("custom")) {
-			ui.card("Mes couleurs", "Une palette, puis chaque couleur au besoin.");
-			presets();
-			color("Fond", "cBack", picture.colors.back);
-			color("Touches", "cKey", picture.colors.key);
-			color("Touches spéciales", "cFn", picture.colors.special);
-			color("Lettres", "cText", picture.colors.ink);
-			color("Entrée", "cEnter", picture.colors.enter);
-		}
-		ui.card("Image de fond");
-		boolean back = !prefs.getString("back", "").isEmpty();
-		ui.link(
-			back ? "Changer le fond" : "Choisir un fond",
-			"Image, GIF ou vidéo du téléphone",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(
-						document("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", VIDEO + "/*" }),
-						GROUND
-					);
-				}
-			}
-		);
-		if (back) {
-			ui.link(
-				"Retirer le fond",
-				"",
-				"",
-				new Act() {
-					void run() {
-						prefs.edit().remove("back").apply();
-						Fond.file(Reglages.this).delete();
-						show(page);
-					}
-				}
-			);
-			ui.slider("Assombrir le fond", " %", "veil", 25, 0, 90, 1);
-			ui.slider("Opacité des touches", " %", "solid", 100, 0, 100, 1);
-		}
+		settings.draw(mode, "theme");
 	}
 
 	private void style() {
-		ui.card("Touches");
-		ui.choice("Style", "", "look", KeyboardView.LOOKS, KeyboardView.LOOK_NAMES, KeyboardView.LOOKS[0], null);
-		ui.slider("Arrondi", "", "round", KeyboardView.ROUND, 0, 30, 1);
-		ui.choice(
-			"Bordure",
-			"Des touches, des suggestions et des textes copiés",
-			Palette.EDGE,
-			Palette.EDGES,
-			Palette.EDGE_NAMES,
-			Palette.EDGES[0],
-			null
-		);
-		ui.slider("Épaisseur de la bordure", "", Palette.EDGE_WIDTH, Palette.EDGE_USUAL, 1, 4, 1);
-		ui.slider("Espace entre les touches", "", "space", KeyboardView.SPACE, 0, 16, 1);
-		ui.slider("Espace entre les lignes", "", "lines", KeyboardView.LINES, 0, 20, 1);
-		ui.card("Lettres");
-		ui.choice("Police", "", "font", KeyboardView.FONTS, KeyboardView.FONT_NAMES, KeyboardView.FONTS[0], null);
-		ui.toggle("Lettres grasses", "", "heavy", false);
-		ui.toggle("Toujours en capitales", "Sur le dessin seulement", "capitals", false);
-		ui.slider("Taille des lettres", " %", "text", 100, 70, 140, 5);
-		ui.toggle("Grossir la touche appuyée", "", "bubble", true);
-		ui.toggle("Repères sous les index", "Le petit trait des claviers d’ordinateur", "bumps", false);
-		ui.card(
-			"Symboles dans les coins",
-			"Ce que la touche écrit sur les autres couches. Moins il y en a, plus le clavier est calme."
-		);
-		ui.toggle("Signes avec Majuscule", "En haut à gauche, sur la ponctuation", KeyboardView.CORNER_SHIFT, true);
-		ui.toggle("Signes avec AltGr", "En bas à droite", KeyboardView.CORNER_ALT, false);
-		ui.toggle("Signes avec Majuscule et AltGr", "En haut à droite", KeyboardView.CORNER_BOTH, false);
+		settings.draw(mode, "style");
 	}
 
 	/** Lays views in rows of the same number of places. */
@@ -1302,7 +1171,8 @@ public final class Reglages
 			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
 			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
 			tile.setSelected(now);
-			tile.setOnClickListener(
+			Ui.tap(
+				tile,
 				new Act() {
 					void run() {
 						prefs.edit().putString("theme", id).remove("cHot").apply();
@@ -1326,7 +1196,8 @@ public final class Reglages
 			b.setContentDescription("Accent " + Palette.ACCENT_NAMES[i]);
 			b.setSelected(c == now);
 			b.setBackground(Ui.shape(c, ui.px(24)));
-			b.setOnClickListener(
+			Ui.tap(
+				b,
 				new Act() {
 					void run() {
 						prefs.edit().putInt("cHot", c).apply();
@@ -1357,7 +1228,8 @@ public final class Reglages
 			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ui.px(64), ui.px(56));
 			p.rightMargin = ui.px(8);
 			l.addView(b, p);
-			b.setOnClickListener(
+			Ui.tap(
+				b,
 				new Act() {
 					void run() {
 						prefs
@@ -1385,7 +1257,8 @@ public final class Reglages
 		dot.setMinimumHeight(ui.px(32));
 		LinearLayout r = ui.row(name, "", dot);
 		dot.setLayoutParams(new LinearLayout.LayoutParams(ui.px(32), ui.px(32)));
-		r.setOnClickListener(
+		Ui.tap(
+			r,
 			new Act() {
 				void run() {
 					ask.color(
@@ -1406,68 +1279,24 @@ public final class Reglages
 	// ----- Typing -----
 
 	private void typing() {
-		ui.card("Majuscule et AltGr", "Un appui vaut pour la touche suivante, deux appuis rapides gardent la couche.");
-		ui.toggle("Couche tant que la touche est maintenue", "Relâcher Majuscule ou AltGr en sort", "momentary", false);
-		ui.toggle("Majuscule en début de phrase", "", "caps", true);
-		ui.card("Appui long et glissés d’un doigt");
-		ui.slider("Durée de l’appui long", " ms", "hold", KeyboardView.HOLD_MS, 150, 800, 10);
-		ui.toggle("Glisser sur une touche", "Vers le haut : majuscule. Vers le bas : AltGr", "swipe", false);
-		ui.toggle("Glisser sur Espace", "Déplace le curseur", "glide", true);
-		ui.card(
-			"Précision",
-			"Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien."
-		);
-		ui.slider("Aide à la visée", " %", "reach", KeyboardView.REACH, 0, KeyboardView.REACH_MAX, 5);
-		ui.card("Corrections");
-		ui.toggle("Deux espaces font un point", "", "point", true);
-		ui.toggle("Effacer annule un remplacement", "Juste après une hotstring", "undo", true);
-		ui.card("Retour");
-		ui.toggle("Vibration", "", "vibrate", true);
-		ui.toggle("Son des touches", "", "sound", false);
-		ui.card("Clavier Bluetooth ou USB");
-		ui.toggle("Même disposition sur ses touches", "", "physical", true);
+		settings.draw(mode, "typing");
 	}
 
 	private void gifs() {
-		ui.card(
-			"GIF et mèmes",
-			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : quand tu l’ouvres, les derniers mots écrits, quatre au plus, sont envoyés au site choisi. Rien n’est envoyé avant, ni dans un champ de mot de passe."
-		);
-		ui.toggle("Activer les GIF", "", Web.ON, false, again);
-		if (!Web.on(prefs)) {
-			Web.clear(this);
-			return;
-		}
-		ui.toggle("Contenu tout public", "Demandé aux sites, sans garantie", Web.SAFE, true);
-		ui.card(
-			"Sites",
-			"Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde."
-		);
-		String last = "";
-		for (final Web.Source s : Web.Source.values()) {
-			if (s.key != null && !s.key.equals(last)) {
-				last = s.key;
-				ui.link(
-					"Clé " + s.name,
-					s.ready(prefs) ? "Enregistrée" : "À ajouter pour chercher sur " + s.name,
-					"",
-					new Act() {
-						void run() {
-							key(s);
-						}
-					}
-				);
-			}
-			if (s.ready(prefs)) ui.toggle(s.name + " : " + s.kind, "", "gif_" + s.name(), true);
-		}
+		settings.draw(mode, "gifs");
 	}
 
 	private void key(final Web.Source s) {
+		// A field goes in the current column: the window needs one of its own, or the page keeps the field.
+		LinearLayout v = new LinearLayout(this);
+		v.setOrientation(LinearLayout.VERTICAL);
+		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
+		ui.begin(v);
 		final EditText t = ui.field("Clé " + s.name, false);
 		t.setText(prefs.getString(Web.KEY + s.key, ""));
 		new AlertDialog.Builder(this)
 			.setTitle("Clé " + s.name)
-			.setView(t)
+			.setView(v)
 			.setPositiveButton(
 				"Enregistrer",
 				new DialogInterface.OnClickListener() {
@@ -1512,222 +1341,11 @@ public final class Reglages
 			),
 			p
 		);
-		ui.card(
-			"Pavé numérique",
-			"Il s’ouvre seul quand un champ n’attend que des chiffres. « abc » revient aux lettres, et la barre propose le code qui vient d’être copié, même au milieu d’un message."
-		);
-		ui.toggle("L’ouvrir pour les chiffres", "", Pad.ON, true, again);
-		if (!prefs.getBoolean(Pad.ON, true)) return;
-		ui.choice("Ordre des chiffres", "", Pad.ORDER, Pad.ORDERS, Pad.ORDER_NAMES, Pad.ORDERS[0], again);
-		ui.choice("Forme des touches", "", Pad.SHAPE, Pad.SHAPES, Pad.SHAPE_NAMES, Pad.SHAPES[0], again);
-		ui.choice(
-			"Colonnes des côtés",
-			"Outils : lettres, presse-papiers, coller, tout sélectionner",
-			Pad.SIDES,
-			Pad.SIDE,
-			Pad.SIDE_NAMES,
-			Pad.SIDE[0],
-			again
-		);
-		ui.choice(
-			"Lettres sous les chiffres",
-			"ABC, DEF…",
-			Pad.LETTERS,
-			Pad.LETTER,
-			Pad.LETTER_NAMES,
-			Pad.LETTER[0],
-			again
-		);
-		ui.toggle(
-			"Mélanger les chiffres d’un code secret",
-			"Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
-			Pad.MIXED,
-			false
-		);
-		ui.card("Taille");
-		ui.slider("Hauteur des touches", "", Pad.HEIGHT, Pad.HEIGHT_USUAL, 40, 90, 1);
-		ui.slider("Taille des chiffres", " %", Pad.TEXT, Pad.TEXT_USUAL, 70, 180, 5);
-		ui.card("Écran large");
-		ui.slider("Largeur", " %", Pad.WIDTH, Pad.WIDTH_USUAL, 35, 100, 5);
-		ui.choice("Place", "", Pad.PLACE, Pad.PLACES, Pad.PLACE_NAMES, Pad.PLACES[0], again);
+		settings.draw(mode, "pad");
 	}
 
 	private void suggestions() {
-		ui.card(
-			"Langues que j’écris",
-			"La langue de la phrase est reconnue pendant la frappe : les mots proposés et les corrections la suivent."
-		);
-		for (String[] g : Predictor.LANGUAGES) ui.toggle(g[2], "", Predictor.LANGUAGE + g[0], Predictor.usual(this, g[0]));
-		ui.card("Mots et hotstrings");
-		ui.numbers(
-			"Nombre de suggestions",
-			"De chaque sorte",
-			"tips",
-			new int[] { 0, 1, 2, 3, 4, 5 },
-			new String[] { "Aucune", "1", "2", "3", "4", "5" },
-			3
-		);
-		ui.toggle("Remplir la barre", "Autant de mots que la largeur le permet", KeyboardView.FILLS, true);
-		ui.toggle("Emojis du mot", "« chat » propose aussi 🐱", Clavier.EMOJI_TIPS, true);
-		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
-		ui.toggle(
-			"Agir sur le texte sélectionné",
-			"Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
-			Selected.ON,
-			true
-		);
-		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
-			"Codes et mots de passe d’Android",
-			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
-			Autofills.ON,
-			true
-		);
-		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
-		ui.card(
-			"Aspect des suggestions",
-			"★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
-		);
-		ui.choice(
-			"Touche qui l’écrit",
-			"★ ou Espace, devant le mot",
-			KeyboardView.TIP_KEY,
-			KeyboardView.TIP_KEYS,
-			KeyboardView.TIP_KEY_NAMES,
-			KeyboardView.TIP_KEYS[0],
-			null
-		);
-		ui.choice(
-			"Suggestion seule",
-			"",
-			KeyboardView.TIP_PLACE,
-			KeyboardView.TIP_PLACES,
-			KeyboardView.TIP_PLACE_NAMES,
-			KeyboardView.TIP_PLACES[0],
-			null
-		);
-		ui.toggle(
-			"Même arrondi que les touches",
-			"",
-			KeyboardView.TIP_AS_KEYS,
-			true,
-			new Act() {
-				void run() {
-					show(page);
-				}
-			}
-		);
-		if (!prefs.getBoolean(KeyboardView.TIP_AS_KEYS, true)) ui.slider(
-			"Arrondi des suggestions",
-			"",
-			KeyboardView.TIP_ROUND,
-			KeyboardView.ROUND,
-			0,
-			30,
-			1
-		);
-		ui.card(
-			"Correction automatique",
-			"Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre."
-		);
-		ui.choice(
-			"Fautes de frappe et accents",
-			"Effacer juste après rend ce qui était tapé",
-			Clavier.CORRECT,
-			Clavier.CORRECTS,
-			Clavier.CORRECT_NAMES,
-			Clavier.CORRECTS[0],
-			null
-		);
-		ui.choice(
-			"Audace",
-			"Pour les corrections et les mots proposés",
-			Predictor.BOLD,
-			Predictor.BOLDS,
-			Predictor.BOLD_NAMES,
-			Predictor.BOLDS[1],
-			null
-		);
-		ui.card(
-			"Ce que je tape souvent",
-			"Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes."
-		);
-		ui.toggle("Apprendre mes mots", "", Learned.ON, true, again);
-		if (prefs.getBoolean(Learned.ON, true)) {
-			ui.numbers(
-				"Proposer un mot après",
-				"",
-				Learned.TIMES,
-				new int[] { 1, 2, 3, 5 },
-				new String[] { "1 fois", "2 fois", "3 fois", "5 fois" },
-				Learned.TWICE
-			);
-			ui.toggle("Proposer aussi le mot suivant", "D’après ce qui suit d’habitude", Learned.NEXT, true);
-			ui.choice(
-				"Accepter la première proposition avec",
-				"Effacer juste après rend ce qui était tapé",
-				Learned.TAKE,
-				Learned.TAKES,
-				Learned.TAKE_NAMES,
-				Learned.TAKES[0],
-				null
-			);
-			final Learned learned = new Learned(this);
-			ui.link(
-				"Mots appris",
-				"Voir, oublier",
-				"" + learned.known().size(),
-				new Act() {
-					void run() {
-						learned(learned);
-					}
-				}
-			);
-			if (!learned.banned().isEmpty()) ui.link(
-				"Mots oubliés",
-				"Plus jamais proposés, ni écrits par la correction",
-				"" + learned.banned().size(),
-				new Act() {
-					void run() {
-						banned(learned);
-					}
-				}
-			);
-		}
-		ui.link(
-			"Tout oublier",
-			"",
-			"",
-			new Act() {
-				void run() {
-					Learned.clear(Reglages.this);
-					relearn();
-				}
-			}
-		);
-		ui.card("Adresses e-mail");
-		ui.toggle(
-			"Reconnaître une adresse",
-			"Dès le @ ou dans un champ prévu pour : ni majuscule au début, ni espace après",
-			Mails.ON,
-			true
-		);
-		ui.toggle("Proposer celles déjà tapées", "Gardées dans l’application seulement", Mails.LEARN, true);
-		final List<String> known = Mails.known(prefs);
-		for (final String s : known)
-			ui.link(
-				s,
-				"Oublier cette adresse",
-				"",
-				new Act() {
-					void run() {
-						known.remove(s);
-						Mails.keep(prefs, known);
-						show(page);
-					}
-				}
-			);
-		ui.card("Prédiction par IA");
-		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
+		settings.draw(mode, "suggestions");
 	}
 
 	/** Tells the keyboard that the learned words changed here. */
@@ -1878,6 +1496,12 @@ public final class Reglages
 		ui.note(
 			"Les doigts se posent ensemble sur les touches, puis glissent ou se lèvent. Rien n’est écrit quand un geste est reconnu."
 		);
+		ui.card(
+			"Un doigt, sur une lettre",
+			"Une action choisie ici passe avant « Glisser sur une touche », dans la page Frappe."
+		);
+		// A tap writes the letter.
+		for (int m = 1; m < Gestes.MOVES.length; m++) gesture(Gestes.ALONE, m);
 		String[] fingers = { "Deux doigts", "Trois doigts" };
 		for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) {
 			ui.card(fingers[n - Gestes.FEWEST]);
@@ -1890,7 +1514,7 @@ public final class Reglages
 			new Act() {
 				void run() {
 					SharedPreferences.Editor e = prefs.edit();
-					for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
+					for (int n = Gestes.ALONE; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
 					e.apply();
 					show(page);
 				}
@@ -2156,10 +1780,127 @@ public final class Reglages
 			.show();
 	}
 
-	// ----- Extras -----
+	// ----- What the shared pages leave to code -----
 
-	private void clipboard() {
-		ui.card("Captures et presse-papiers");
+	@Override
+	public void fill(String slot) {
+		if (slot.equals("tools")) tools();
+		else if (slot.equals("languages")) languages();
+		else if (slot.equals("learned")) learnedWords();
+		else if (slot.equals("forget")) forget();
+		else if (slot.equals("addresses")) addresses();
+		else if (slot.equals("ai")) ai();
+		else if (slot.equals("captures")) captures();
+		else if (slot.equals("microphone")) microphone();
+		else if (slot.equals("readers")) readers();
+		else if (slot.equals("autofill")) autofill();
+		else if (slot.equals("speller")) speller();
+		else if (slot.equals("contacts")) contacts();
+		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
+		else if (slot.equals("between")) between("", prefs);
+		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true));
+		else if (slot.equals("resetFlat")) ui.button(
+			"Comme écran debout",
+			false,
+			new Act() {
+				void run() {
+					Lying.forget(prefs, mode);
+					show(page);
+				}
+			}
+		);
+		else if (slot.equals("resetSize")) resetSize();
+		else if (slot.equals("stand")) stand();
+		else if (slot.equals("themes")) themes();
+		else if (slot.equals("accents")) accentColors();
+		else if (slot.equals("ownColors")) ownColors();
+		else if (slot.equals("background")) background();
+		else if (slot.equals("gifSites")) gifSites();
+		else throw new IllegalArgumentException("slot " + slot);
+	}
+
+	private void tools() {
+		for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
+			KeyboardView.TOOL_NAMES[i],
+			"",
+			"tool" + i,
+			KeyboardView.TOOLS_ON.contains(i)
+		);
+	}
+
+	private void languages() {
+		new LanguageRows(this, ui);
+	}
+
+	private void learnedWords() {
+		final Learned learned = new Learned(this);
+		ui.link(
+			"Mots appris",
+			"Voir, oublier",
+			"" + learned.known().size(),
+			new Act() {
+				void run() {
+					learned(learned);
+				}
+			}
+		);
+		if (!learned.banned().isEmpty()) ui.link(
+			"Mots oubliés",
+			"Plus jamais proposés, ni écrits par la correction",
+			"" + learned.banned().size(),
+			new Act() {
+				void run() {
+					banned(learned);
+				}
+			}
+		);
+	}
+
+	private void forget() {
+		ui.link(
+			"Tout oublier",
+			"",
+			"",
+			new Act() {
+				void run() {
+					Learned.clear(Reglages.this);
+					relearn();
+				}
+			}
+		);
+	}
+
+	private void addresses() {
+		final List<String> known = Mails.known(prefs);
+		for (final String s : known)
+			ui.link(
+				s,
+				"Oublier cette adresse",
+				"",
+				new Act() {
+					void run() {
+						known.remove(s);
+						Mails.keep(prefs, known);
+						show(page);
+					}
+				}
+			);
+	}
+
+	private void autofill() {
+		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
+			"Codes et mots de passe d’Android",
+			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
+			Autofills.ON,
+			true
+		);
+	}
+
+	private void ai() {
+		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
+	}
+
+	private void captures() {
 		ui.toggle(
 			"Proposer la dernière capture",
 			"Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisir « Toujours autoriser »",
@@ -2167,37 +1908,50 @@ public final class Reglages
 			Captures.allowed(this),
 			new Act() {
 				void run() {
-					if (prefs.getBoolean("captures", false)) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
+					if (prefs.getBoolean("captures", false)) requestPermissions(Captures.asked(), PHOTOS);
 				}
 			}
 		);
-		ui.toggle(
-			"Coller sans mise en forme",
-			"Ni gras, ni couleur, ni taille : seulement le texte",
-			Clavier.PLAIN_PASTE,
-			false
-		);
-		ui.numbers(
-			"Garder les textes copiés",
-			"Dans l’application seulement, sans les mots de passe signalés",
-			"clipDays",
-			Clips.DAYS,
-			Clips.NAMES,
-			Clips.MONTH
-		);
-		ui.choice(
-			"Présentation des copies",
-			"Se change aussi depuis la page du presse-papiers",
-			ClipPage.STYLE,
-			ClipPage.STYLES,
-			ClipPage.STYLE_NAMES,
-			ClipPage.STYLES[0],
-			null
+	}
+
+	private void speller() {
+		String chosen = "";
+		if (android.os.Build.VERSION.SDK_INT >= 31) {
+			android.view.textservice.TextServicesManager all =
+				(android.view.textservice.TextServicesManager) getSystemService(TEXT_SERVICES_MANAGER_SERVICE);
+			// Some phones have no such service.
+			if (all != null) chosen = Speller.chosen(all.getCurrentSpellCheckerInfo(), getPackageName());
+		}
+		ui.link(
+			"Le choisir dans Android",
+			"Dans « Correcteur orthographique »",
+			chosen,
+			new Act() {
+				void run() {
+					Speller.choose(Reglages.this);
+				}
+			}
 		);
 	}
 
-	private void voices() {
-		ui.card("Dictée");
+	private void contacts() {
+		ui.toggle(
+			"Noms des contacts",
+			"Android demande l’accès aux contacts. Seuls leurs noms sont lus, et aucun n’est enregistré par le clavier",
+			Names.CONTACTS,
+			false,
+			new Act() {
+				void run() {
+					if (prefs.getBoolean(Names.CONTACTS, false) && !Names.contacts(Reglages.this)) requestPermissions(
+						new String[] { Names.PERMISSION },
+						CONTACTS
+					);
+				}
+			}
+		);
+	}
+
+	private void microphone() {
 		boolean micro = checkSelfPermission(Dictee.PERMISSION) == PackageManager.PERMISSION_GRANTED;
 		ui.link(
 			"Micro",
@@ -2217,27 +1971,12 @@ public final class Reglages
 			say[i] = e.get(i)[1];
 		}
 		ui.choice("Moteur", "", "dictation", who, say, Dictee.engine(this), null);
-		ui.choice(
-			"Langue",
-			"Aussi pour la lecture",
-			"dictationLanguage",
-			new String[] { "fr-FR", "en-US", "en-GB", "es-ES", "de-DE", "it-IT", "pt-PT" },
-			new String[] {
-				"Français",
-				"Anglais (États-Unis)",
-				"Anglais (Royaume-Uni)",
-				"Espagnol",
-				"Allemand",
-				"Italien",
-				"Portugais",
-			},
-			"fr-FR",
-			null
-		);
-		ui.card("Lecture à voix haute");
+	}
+
+	private void readers() {
 		List<ResolveInfo> v = getPackageManager().queryIntentServices(new Intent("android.intent.action.TTS_SERVICE"), 0);
-		who = new String[v.size() + 1];
-		say = new String[who.length];
+		String[] who = new String[v.size() + 1],
+			say = new String[v.size() + 1];
 		who[0] = "";
 		say[0] = "Celui d’Android";
 		for (int i = 0; i < v.size(); i++) {
@@ -2245,8 +1984,113 @@ public final class Reglages
 			say[i + 1] = v.get(i).loadLabel(getPackageManager()).toString();
 		}
 		ui.choice("Moteur", "", "voiceEngine", who, say, "", null);
-		ui.toggle("Voix par Internet", "Sinon, seules les voix du téléphone lisent", "voiceNetwork", false);
-		ui.slider("Vitesse", " %", "voiceRate", 100, 50, 250, 10);
+	}
+
+	/** What separates the two halves, for the names that end like this. */
+	private void between(String end, SharedPreferences from) {
+		String e = end + mode.key;
+		if (!mode.center(prefs).isEmpty()) ui.slider(
+			"Marges des touches du milieu",
+			"",
+			"apart" + e,
+			mode.apart(from),
+			from.getInt("space", KeyboardView.SPACE),
+			150,
+			1
+		);
+		else if (mode != Mode.WHOLE) ui.slider(
+			"Écart entre les deux moitiés",
+			" %",
+			"gap" + e,
+			from.getInt("gap" + mode.key, mode.gap),
+			0,
+			35,
+			1
+		);
+	}
+
+	private void resetSize() {
+		reset("height", "width", "hand", "gap", "side", "below", "apart");
+	}
+
+	private void stand() {
+		Stands.settings(ui, mode != Mode.NARROW, again);
+	}
+
+	private void accentColors() {
+		if (Palette.dynamic(prefs)) return;
+		accents();
+		color("Autre couleur d’accent", "cHot", picture.colors.accent);
+	}
+
+	private void ownColors() {
+		presets();
+		color("Fond", "cBack", picture.colors.back);
+		color("Touches", "cKey", picture.colors.key);
+		color("Touches spéciales", "cFn", picture.colors.special);
+		color("Lettres", "cText", picture.colors.ink);
+		color("Entrée", "cEnter", picture.colors.enter);
+	}
+
+	private void background() {
+		boolean back = !prefs.getString("back", "").isEmpty();
+		ui.link(
+			back ? "Changer le fond" : "Choisir un fond",
+			"Image, GIF ou vidéo du téléphone",
+			"",
+			new Act() {
+				void run() {
+					startActivityForResult(
+						document("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", VIDEO + "/*" }),
+						GROUND
+					);
+				}
+			}
+		);
+		if (back) {
+			ui.link(
+				"Retirer le fond",
+				"",
+				"",
+				new Act() {
+					void run() {
+						prefs.edit().remove("back").apply();
+						Fond.file(Reglages.this).delete();
+						show(page);
+					}
+				}
+			);
+		}
+	}
+
+	private void gifSites() {
+		String last = "";
+		for (final Web.Source s : Web.Source.values()) {
+			if (s.key != null && !s.key.equals(last)) {
+				last = s.key;
+				ui.link(
+					"Clé " + s.name,
+					s.ready(prefs) ? "Enregistrée" : "À ajouter pour chercher sur " + s.name,
+					"",
+					new Act() {
+						void run() {
+							key(s);
+						}
+					}
+				);
+			}
+			if (s.ready(prefs)) ui.toggle(s.name + " : " + s.kind, "", "gif_" + s.name(), true);
+		}
+	}
+
+	// ----- Extras -----
+
+	private void clipboard() {
+		settings.draw(mode, "clipboard");
+	}
+
+	private void voices() {
+		settings.draw(mode, "voice");
 	}
 
 	private void backup() {
@@ -2292,6 +2136,7 @@ public final class Reglages
 							new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface d, int w) {
 									prefs.edit().clear().apply();
+									Aims.forget(Reglages.this);
 									Fond.file(Reglages.this).delete();
 									recreate();
 								}
@@ -2306,7 +2151,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2314,6 +2159,7 @@ public final class Reglages
 		try {
 			ui.card("Version");
 			ui.note(label() + " " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+			ui.note("Autour des touches : " + Clavier.surroundings);
 		} catch (PackageManager.NameNotFoundException x) {
 			throw new IllegalStateException("own package", x);
 		}
@@ -2325,8 +2171,20 @@ public final class Reglages
 		return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type);
 	}
 
+	/** Opens a file of another application, which may answer nothing or refuse. */
+	private InputStream open(Uri u) throws IOException {
+		InputStream in;
+		try {
+			in = getContentResolver().openInputStream(u);
+		} catch (SecurityException e) {
+			throw new IOException("accès refusé", e);
+		}
+		if (in == null) throw new IOException("fichier inaccessible");
+		return in;
+	}
+
 	private byte[] read(Uri u) throws IOException {
-		InputStream in = getContentResolver().openInputStream(u);
+		InputStream in = open(u);
 		ByteArrayOutputStream o = new ByteArrayOutputStream();
 		byte[] b = new byte[65536];
 		int n;
@@ -2345,7 +2203,7 @@ public final class Reglages
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = getContentResolver().openInputStream(u);
+		InputStream in = open(u);
 		OutputStream out = new FileOutputStream(part);
 		byte[] b = new byte[65536];
 		int n;
@@ -2377,10 +2235,18 @@ public final class Reglages
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
 			else if (q == RESTORE) {
-				Backup.read(this, new String(read(d.getData()), "UTF-8"));
-				ui.say("Réglages importés");
+				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
+				ui.say(
+					"Réglages importés" +
+						(left == 0
+							? ""
+							: left == 1
+								? ", sauf 1 que cette version ne connaît pas"
+								: ", sauf " + left + " que cette version ne connaît pas")
+				);
 			} else if (q == SAVE) {
 				OutputStream o = getContentResolver().openOutputStream(d.getData());
+				if (o == null) throw new IOException("fichier inaccessible");
 				try {
 					o.write(Backup.write(this).getBytes("UTF-8"));
 				} finally {
@@ -2411,6 +2277,13 @@ public final class Reglages
 			);
 		}
 		if (q == PHOTOS) show(page);
+		if (q == CONTACTS) {
+			if (!ok) ui.say("Sans l’accès aux contacts, leurs noms restent inconnus du clavier");
+			// Written again when it is granted: the keyboard then reads them.
+			prefs.edit().remove(Names.CONTACTS).apply();
+			prefs.edit().putBoolean(Names.CONTACTS, ok).apply();
+			show(page);
+		}
 		if (q == MICRO) {
 			ui.say(ok ? "Micro autorisé" : "Micro refusé : la dictée ne marchera pas");
 			show(page);
@@ -2421,6 +2294,7 @@ public final class Reglages
 	protected void onResume() {
 		super.onResume();
 		prefs.registerOnSharedPreferenceChangeListener(this);
+		Languages.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);

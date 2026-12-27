@@ -1,7 +1,6 @@
 """Drive helper authentication and the native observation with fake processes."""
 
 from contextlib import redirect_stdout
-import copy
 import hashlib
 import io
 import json
@@ -39,6 +38,7 @@ class ArtifactCase(unittest.TestCase):
         self.archive = self.artifacts / f"{APP}.app.zip"
         self.archive.write_bytes(b"archive")
         self.identity = {
+            "kind": "native-helper-package",
             "archive_sha256": sha(b"archive"),
             "archive_bytes": 7,
             "executable_sha256": sha(b"helper"),
@@ -46,7 +46,6 @@ class ArtifactCase(unittest.TestCase):
         }
         self.receipt = self.artifacts / "native-helper.json"
         self.receipt.write_text(json.dumps(self.identity))
-        self.patch(probe, "selection", lambda: {"identity": copy.deepcopy(self.identity)})
         self.patch(probe, "source_identity", lambda: SOURCES)
 
     def patch(self, target, name, value):
@@ -61,10 +60,10 @@ class AuthenticationMutationTests(ArtifactCase):
             probe.authenticate(str(self.artifacts))
 
     def test_accepts_the_exact_package(self):
-        self.assertEqual(probe.authenticate(str(self.artifacts)), self.archive)
+        self.assertEqual(probe.authenticate(str(self.artifacts)), (self.archive, self.identity))
 
     def test_each_artifact_is_unique(self):
-        message = "Expected exactly one retained helper archive and receipt"
+        message = "Expected exactly one helper archive and receipt"
         for name in (f"{APP}.app.zip", "native-helper.json"):
             extra = self.artifacts / "more" / name
             extra.parent.mkdir(exist_ok=True)
@@ -83,9 +82,11 @@ class AuthenticationMutationTests(ArtifactCase):
             path.unlink()
             real.rename(path)
 
-    def test_receipt_must_match(self):
-        self.receipt.write_text(json.dumps(dict(self.identity, extra=1)))
-        self.assert_rejected("Helper artifact differs from the accepted native receipt")
+    def test_another_kind_of_receipt_is_refused(self):
+        for identity in (dict(self.identity, kind="application-package"), {}):
+            self.receipt.write_text(json.dumps(identity))
+            with self.subTest(identity.get("kind")):
+                self.assert_rejected("Receipt is not a native helper receipt")
 
     def test_digest_and_size_are_both_required(self):
         self.archive.write_bytes(b"ARCHIVE")
@@ -97,7 +98,7 @@ class AuthenticationMutationTests(ArtifactCase):
 
     def test_stale_sources(self):
         self.patch(probe, "source_identity", lambda: {})
-        self.assert_rejected("Current native sources differ from the retained helper")
+        self.assert_rejected("Current native sources differ from the built helper")
 
 
 class Native:
@@ -327,21 +328,9 @@ class CommandLineMutationTests(unittest.TestCase):
             runpy.run_path(probe.__file__, run_name="__main__")
         return output.getvalue()
 
-    def test_selection_reads_the_retained_package(self):
-        package = json.loads(
-            (Path(probe.__file__).parent / "fixtures/hs274-native-helper-package.json").read_text()
-        )
-        self.assertEqual(probe.selection(), package)
-        self.assertEqual(
-            self.run_script("selection"),
-            f"run_id={package['producer_run']}\nartifact_name={package['artifact_name']}\n",
-        )
-
     def test_other_arguments_are_refused(self):
-        message = (
-            "Expected selection, or artifact directory, Hammerspoon app, and new output directory"
-        )
-        for arguments in ((), ("selection", "x"), ("a", "b")):
+        message = "Expected helper build directory, Hammerspoon app, and new output directory"
+        for arguments in ((), ("a", "b"), ("a", "b", "c", "d")):
             with self.subTest(arguments):
                 with self.assertRaises(SystemExit) as failure:
                     self.run_script(*arguments)

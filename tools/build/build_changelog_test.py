@@ -139,6 +139,21 @@ class PreviousTagTests(unittest.TestCase):
                     git("tag", tag)
             self.assertEqual(previous_tag("push", "v1.1.6-dev.3"), "v1.1.6-dev.2")
 
+    def test_only_a_release_starts_the_changelog_of_the_next_one(self):
+        # The notes of v2.0.0-dev.1 began at a build of the remap runtime: 2,300 commits
+        # and the highlights written before it were missing.
+        with repository() as git:
+            for message, tag in (
+                ("first", "v1.2.1-dev.7"),
+                ("runtime", "remap-runtime-v16.3.0-app.11"),
+                ("seed", "ci-seed/macos-personal-files-v0.0.0-dev.24"),
+                ("next", None),
+            ):
+                git("commit", "--quiet", "--allow-empty", "-m", message)
+                if tag:
+                    git("tag", tag)
+            self.assertEqual(previous_tag("push", "v2.0.0-dev.1"), "v1.2.1-dev.7")
+
 
 if __name__ == "__main__":
     unittest.main()

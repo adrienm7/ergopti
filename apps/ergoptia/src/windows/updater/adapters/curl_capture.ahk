@@ -239,7 +239,12 @@ class _UpdaterCurlCaptureLedger {
 			return false
 		Original := this.Snapshot(Entry["handle"])
 		if !Original["ok"] || Original["directory"] != Entry["directory"]
-			|| (!Original["directory"] && Original["links"] != 1)
+			return false
+		; Already deleted, by an antivirus or by an attempt that ended here: NTFS counts
+		; no link, and only the handle held here keeps it. Its name no longer opens.
+		if !Original["directory"] && Original["delete_pending"] && Original["links"] == 0
+			return this.ReleaseEntry(Entry)
+		if !Original["directory"] && Original["links"] != 1
 			return false
 		Probe := this.Open(Entry["path"], 0x10000, 3, Entry["directory"], 3)
 		NativeError := A_LastError
@@ -258,6 +263,9 @@ class _UpdaterCurlCaptureLedger {
 			if this.ProbeCloseDebt.Length
 				return false
 		}
+		return this.ReleaseEntry(Entry)
+	}
+	ReleaseEntry(Entry) {
 		if !DllCall("kernel32\CloseHandle", "Ptr", Entry["handle"], "Int")
 			return false
 		Entry["handle"] := 0

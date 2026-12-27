@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel: repoRel, MANIFEST_REL, resolveIds } = require('#paths');
+const { outputsOf } = require('./check-outputs.cjs');
 const Evidence = require('./gate-evidence.cjs');
 const Features = require('./change-features.cjs');
 const Verdict = require('./change-verdict.cjs');
@@ -25,6 +26,9 @@ const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
 const WineGate = require('./wine-gate.cjs');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
+
+// The name what a JS check says on the base is kept under.
+const JS_OUTPUT = 'js-output';
 
 /**
  * Where a file of the change sits in the base, through the base's own paths
@@ -107,7 +111,8 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
  * Runs JS checks on the base.
  * @param {string} baseRoot Base checkout.
  * @param {string[]} ids Check ids.
- * @returns {{failed: string[], unknown: string[]}} A check the base lacks is unknown there.
+ * @returns {{said: Record<string, string[]>, unknown: string[]}} What each says there, nothing
+ *   when it passes; a check the base lacks is unknown there.
  */
 function runBaseChecks(baseRoot, ids) {
 	const inBase = (...parts) => path.join(baseRoot, ...repoRel('tools.test', ...parts).split('/'));
@@ -115,14 +120,17 @@ function runBaseChecks(baseRoot, ids) {
 	const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
 	const present = ids.filter((id) => inventory.has(id));
 	const unknown = ids.filter((id) => !inventory.has(id));
-	if (present.length === 0) return { failed: [], unknown };
+	if (present.length === 0) return { said: {}, unknown };
 	const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
 	spawnSync(process.execPath, [inBase('run-js-suite.cjs'), `--checks=${present.join(',')}`], {
 		cwd: baseRoot,
 		stdio: 'inherit',
 		env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
 	});
-	return { failed: Verdict.redChecksFromJournals(journal), unknown };
+	const red = Verdict.redChecksFromJournals(journal);
+	const outputs = outputsOf(journal, baseRoot);
+	const said = (id) => (red.includes(id) ? (outputs.get(id)?.lines ?? ['no output']) : []);
+	return { said: Object.fromEntries(present.map((id) => [id, said(id)])), unknown };
 }
 
 /**
@@ -202,6 +210,28 @@ function baseHasGate(checkout, script, info) {
 }
 
 /**
+ * Which failures of a whole gate the base has too, from what is kept or from a run.
+ * @param {{known: () => object, remember: Function, run: () => object|null}} base
+ *   What is kept of the base, how to keep more, and how to run the gate there.
+ * @param {string} gate Gate name.
+ * @param {object} info Its selection.
+ * @param {string[]} names Failures of the change (gate-failures.cjs).
+ * @returns {string[]} Those red on the base.
+ */
+function redOnBase({ known, remember, run }, gate, info, names) {
+	const unitOf = (name) => [...(info.files || [Evidence.WHOLE]), name].join('\n');
+	const kept = (name) => known().get(gate, unitOf(name));
+	if (names.some((name) => kept(name) === null)) {
+		const found = run();
+		if (found === null) return [];
+		const red = names.filter((name) => found.names.includes(name));
+		// A run that did not tell everything proves no failure absent.
+		remember(gate, (found.hidden ? red : names).map(unitOf), red.map(unitOf));
+	}
+	return names.filter((name) => kept(name) === 'red');
+}
+
+/**
  * The runners of a base commit.
  * @param {object} options
  * @param {string} options.root Checkout of the change.
@@ -210,8 +240,8 @@ function baseHasGate(checkout, script, info) {
  * @param {Record<string, string>} options.driverOfGate Driver of each suite gate.
  * @param {(gate: string, info: object) => string|undefined} options.npmScriptOf
  *   The npm script a gate runs.
- * @param {(root: string, gate: string, info: object) => 'red'|'green'|null} options.runGateIn
- *   Runs a whole gate in a checkout.
+ * @param {(root: string, gate: string, info: object) => {names: string[], hidden: string|null}|null} options.runGateIn
+ *   Runs a whole gate in a checkout and reads what failed there.
  * @returns {{js: Function, lua: Function, gate: Function, wine: Function, changedFiles: () => string[], dispose: () => void}}
  */
 function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptOf, runGateIn }) {
@@ -229,22 +259,20 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 	};
 	return {
 		changedFiles: Verdict.watchTrackedFiles(root),
+		/** What each JS check red on the base says there, by id. */
 		js(ids) {
-			const asked = ids.filter((id) => known().get('js', id) === null);
-			let ran = { failed: [], unknown: [] };
+			// The lines each check says there; none when it is green.
+			const kept = (id) => known().get(JS_OUTPUT, id);
+			const asked = ids.filter((id) => kept(id) === null);
+			let ran = { said: {}, unknown: [] };
 			if (asked.length > 0)
 				ran = checkout.root()
 					? runBaseChecks(checkout.root(), asked)
-					: { failed: [], unknown: asked };
-			remember(
-				'js',
-				asked.filter((id) => !ran.unknown.includes(id)),
-				ran.failed
+					: { said: {}, unknown: asked };
+			known().record(JS_OUTPUT, ran.said);
+			return Object.fromEntries(
+				ids.filter((id) => kept(id)?.length > 0).map((id) => [id, kept(id)])
 			);
-			return {
-				failed: ids.filter((id) => known().get('js', id) === 'red'),
-				unknown: ran.unknown
-			};
 		},
 		async lua(gate, questions) {
 			// The verdict is about a test of the last file, after the ones before it.
@@ -273,17 +301,13 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 				unknown: question.names.some((name) => outcome(question, name) === null)
 			}));
 		},
-		gate(gate, info) {
-			const unit = (info.files || [Evidence.WHOLE]).join('\n');
-			const unknown = { failed: [], unknown: [gate] };
-			if (known().get(gate, unit) === null) {
-				if (!checkout.root() || !baseHasGate(checkout, npmScriptOf(gate, info), info))
-					return unknown;
-				const outcome = runGateIn(checkout.root(), gate, info);
-				if (outcome === null) return unknown;
-				remember(gate, [unit], outcome === 'red' ? [unit] : []);
-			}
-			return { failed: known().get(gate, unit) === 'red' ? [gate] : [], unknown: [] };
+		/** Which of the named failures of a whole gate are red on the base too. */
+		gate(gate, info, names) {
+			const run = () =>
+				checkout.root() && baseHasGate(checkout, npmScriptOf(gate, info), info)
+					? runGateIn(checkout.root(), gate, info)
+					: null;
+			return redOnBase({ known, remember, run }, gate, info, names);
 		},
 		/** Runs Windows test files under Wine on the base; null when it cannot say. */
 		wine(gate, mode, files) {

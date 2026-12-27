@@ -187,6 +187,12 @@ try {
 	fs.rmSync(probeRoot, { recursive: true, force: true });
 }
 
+// A stopped Windows run leaves the child program of its digit test. The tree then read as
+// changed, and the pre-push hook ran every gate again.
+const child = repoPaths.rel('ergoptia.windows', 'tests', '.digit_producer_1_2.tmp');
+const ignored = spawnSync('git', ['check-ignore', '-q', '--', child], { cwd: ROOT });
+if (ignored.status !== 0) failures.push(`${child} reads as a change of the tree`);
+
 if (failures.length > 0) {
 	console.error(
 		'\x1b[31m[ERROR] untracked driver artifacts contaminated commit-candidate gates:\x1b[0m'

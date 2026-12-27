@@ -116,7 +116,7 @@ local function collect_finished()
 				if job.private then
 					detail = string.format(" (stderr withheld, %d byte(s))", #stderr)
 				else
-					local line = stderr:match("^%s*([^\r\n]*)") or ""
+					local line = stderr:match("^%s*([^\r\n]*)")
 					detail = line ~= "" and (": " .. line) or ""
 				end
 				Logger.error(LOG, "The background command of '%s' failed (exit %s)%s.",
@@ -167,6 +167,9 @@ function M.run(cmd, label, private)
 	end
 	_next_id = _next_id + 1
 	local prefix = folder .. "/" .. tostring(require("luv").os_getpid()) .. "-" .. tostring(_next_id)
+	-- Process ids come back after a restart: a status left by a daemon that died
+	-- before collecting would be read as this command's result.
+	os.remove(prefix .. ".status")
 	local called, result, _, code = pcall(os.execute, observed(cmd, prefix))
 	-- LuaJIT returns the status number; Lua 5.2+ returns true, or nil and the code.
 	if not (called and (result == true or result == 0)) then

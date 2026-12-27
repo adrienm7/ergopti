@@ -9,6 +9,8 @@
 	"actions": "/{app}/actions",
 	"ai": "/{app}/ai",
 	"statistics": "/{app}/statistics",
+	"phone": "/{app}/phone",
+	"phoneHelp": "/{app}/phone/help",
 	"settings": "/{app}/settings",
 	"help": "/{app}/help",
 	"playground": "/playground",

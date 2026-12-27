@@ -93,6 +93,7 @@ Reads, writes and gives back the clipboard on each system, so a function can bor
 - Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
 - Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
 - Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
+- Change what the history of copies keeps on the phones: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
 
 ### corpus
 
@@ -117,6 +118,8 @@ Corrects a finished word that no typed language knows and completes the word bei
 - Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
 - Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
+- Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
+- Change what is learned from the user (every system: the Windows and Android files are generated): [`packages/features/dictionary/src/common/engine/learned.lua`](../packages/features/dictionary/src/common/engine/learned.lua)
 - Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
 
 ### editor
@@ -250,7 +253,7 @@ Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, Erg
 
 ### lab
 
-The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
+The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into its pages. (app, `@ergopti/lab`)
 
 - The module: [`apps/lab`](../apps/lab)
 - Change the Lab's layout editor page: [`apps/lab/src/web/layout_editor/editor_page.js`](../apps/lab/src/web/layout_editor/editor_page.js)
@@ -318,6 +321,18 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events. (package, `@ergopti/tap-hold`)
 
 - The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
+
+### touch-keyboard
+
+What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
+
+- The module: [`packages/features/touch-keyboard`](../packages/features/touch-keyboard)
+- Update the emojis and their search words: [`packages/features/touch-keyboard/catalog/common/emoji/list.txt`](../packages/features/touch-keyboard/catalog/common/emoji/list.txt)
+- Change the shapes and the rows of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/shapes.json`](../packages/features/touch-keyboard/catalog/common/shapes.json)
+- Change the ready-made rows and centers of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/arrangements.json`](../packages/features/touch-keyboard/catalog/common/arrangements.json)
+- Change the colors and the themes of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/look.json`](../packages/features/touch-keyboard/catalog/common/look.json)
+- Offer a family of hotstrings on the phones: [`packages/features/touch-keyboard/catalog/common/hotstrings.json`](../packages/features/touch-keyboard/catalog/common/hotstrings.json)
+- Add a setting to the phone keyboards or change its default: [`packages/features/touch-keyboard/catalog/common/settings/pages.json`](../packages/features/touch-keyboard/catalog/common/settings/pages.json)
 
 ### updater
 

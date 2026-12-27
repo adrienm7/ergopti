@@ -63,6 +63,12 @@ class Constants(unittest.TestCase):
         self.assertEqual(
             (proof.UPDATE_SECONDS, proof.RETIREMENT_SECONDS, proof.POLL_SECONDS), (300, 150, 1)
         )
+        self.assertEqual(proof.PERMISSION_SECONDS, 60)
+        self.assertEqual(proof.PERMISSION_GRANTED, "The accessibility permission reads granted.")
+        self.assertEqual(
+            proof.PERMISSION_ASKED,
+            ("Onboarding wizard opened.", "Waiting for the Accessibility permission"),
+        )
 
 
 class Commands(Temporary):
@@ -91,7 +97,10 @@ class Commands(Temporary):
         with mock.patch.object(proof, "command", command):
             proof.create_identity(identity)
         self.assertEqual(identity.stat().st_mode & 0o777, 0o700)
-        read = lambda name: (identity / name).read_text()
+
+        def read(name):
+            return (identity / name).read_text()
+
         self.assertEqual(read("sparkle-private-key"), "SEED")
         self.assertEqual(read("sparkle-public-key"), "PUBLIC")
         password = read("certificate-password")
@@ -358,9 +367,11 @@ class Observation(Temporary):
             "engine_runs": True,
             "preference": "p",
             "expected_preference": "p",
+            "permission": "granted",
             "previous_retired": True,
         }
         self.assertEqual(proof.judge(good), [])
+        self.assertEqual(proof.judge({**good, "permission": "asked"}), [])
         for change, line in (
             ({"pressed": ["a"] * 3}, "the published launcher asked 3 times"),
             ({"installed_build": "8"}, "the installed build is 8, not 9"),
@@ -371,11 +382,26 @@ class Observation(Temporary):
             ({"engine_runs": False}, "the new engine does not run"),
             ({"preference": ""}, "a preference of the former application was lost"),
             (
+                {"permission": "silent"},
+                "the new application neither has the Accessibility permission nor asks",
+            ),
+            (
                 {"previous_retired": False},
                 "the older copy left beside the application did not go to the Trash",
             ),
         ):
             self.assertEqual(proof.judge({**good, **change}), [line])
+
+    def test_the_permission_is_granted_asked_or_silent(self):
+        granted, asked = proof.PERMISSION_GRANTED, proof.PERMISSION_ASKED
+        for log, state in (
+            ("", "silent"),
+            ("Boot done.", "silent"),
+            (asked[0], "asked"),
+            (asked[1], "asked"),
+            (f"{asked[0]}\n{granted}", "granted"),
+        ):
+            self.assertEqual(proof.permission_state(log), state, log)
 
     def test_waiting_polls_until_the_deadline(self):
         now, naps = [10.0], []

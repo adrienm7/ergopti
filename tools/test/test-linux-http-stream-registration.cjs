@@ -241,6 +241,7 @@ function main() {
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/test-ahk-test-coverage.cjs',
 			repoPaths.rel('tools.lib', 'android-app.cjs'),
+			repoPaths.rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'tools/test/run-js-suite.cjs',

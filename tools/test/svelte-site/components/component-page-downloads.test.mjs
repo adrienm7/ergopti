@@ -186,7 +186,7 @@ async function systemPage(id) {
 		...(id === 'android' && ANDROID)
 	});
 	const page = await renderPage('download/[system]', { data, stubbed: SYSTEM_STUBS });
-	const { out, head, t, date, list } = page;
+	const { out, head, t, date, list, navigation } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-system'], '');
 	assert.deepEqual(given(out, 'PageTitle'), [
 		{
@@ -195,7 +195,10 @@ async function systemPage(id) {
 			lead: t(`download.systems.${id}.lead`)
 		}
 	]);
-	assert.deepEqual(given(out, 'Problems'), [{ ids: PROBLEMS[id], commands: { blocked: 'x' } }]);
+	const values = { internet: t('phone.privacy.internet') };
+	assert.deepEqual(given(out, 'Problems'), [
+		{ ids: PROBLEMS[id], commands: { blocked: 'x' }, values }
+	]);
 	const after = { path: `download.systems.${id}.after`, ids: ['first', 'update', 'remove'] };
 	const features = data.features && {
 		path: 'download.systems.android.features.items',
@@ -210,17 +213,23 @@ async function systemPage(id) {
 	);
 	installWay(out, data, { t, list });
 	assert.equal(given(out, 'Community').length, 1);
-	systemFrame(out, t, data);
+	systemFrame(out, t, data, navigation.ROUTES);
 }
 
 /** The links to the other files, and the titles of the two sections. */
-function systemFrame(out, t, data) {
+function systemFrame(out, t, data, routes) {
 	const links = elements(out, 'a');
 	assert.deepEqual(
 		links.map((link) => [link.attributes.href, link.text]),
 		[
 			['/download', t('download.systems.others')],
-			...(data.hasLayout ? [['/download#layout', t('download.systems.layout')]] : [])
+			...(data.hasLayout ? [['/download#layout', t('download.systems.layout')]] : []),
+			...(data.features
+				? [
+						[routes.phone, t('phone.link')],
+						[routes.phoneHelp, t('phone.help.name')]
+					]
+				: [])
 		]
 	);
 	const tour = {

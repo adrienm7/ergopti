@@ -34,6 +34,8 @@ const SITE_STAGES = /^Common \/ (?:E2E tests|Build|Install and launch)/;
 const SITE_BASELINE_JOB = 'Common / Install and launch (Site accessibility judge)';
 /** The job that builds and tests the Android app (ci.yml). */
 const ANDROID_JOB = 'Android';
+/** The job that tests the iOS keyboard without a screen (ci.yml). */
+const IOS_JOB = 'iOS';
 // The row a lane keeps when only its tail runs: the source-reading tests.
 const GATE_ROW = 'meta';
 
@@ -55,6 +57,7 @@ function runParts(lots) {
 	}
 	for (const lot of lots) parts['common:' + lot.feature] = exact(lot.job);
 	parts.android = exact(ANDROID_JOB);
+	parts.ios = exact(IOS_JOB);
 	parts.site = { proof: SITE_BASELINE_JOB, red: (name) => SITE_STAGES.test(name) };
 	return parts;
 }
@@ -188,6 +191,7 @@ function planCommon(lots, { lotEntry, planOf, checksOf }) {
 
 module.exports = {
 	ANDROID_JOB,
+	IOS_JOB,
 	LANE_TITLES,
 	SITE_BASELINE_JOB,
 	runParts,

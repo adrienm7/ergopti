@@ -14,6 +14,20 @@ REQUIRED_PROVIDER_KEYS = {"label", "base_url", "default_model", "format"}
 REQUIRED_PRICE_KEYS = {"in", "out"}
 
 
+def _repository():
+    """Returns the repository root and its generated path lookup."""
+    here = Path(__file__).resolve()
+    for root in here.parents:
+        manifest = root / "manifest" / "paths.json"
+        if manifest.is_file():
+            tools = json.loads(manifest.read_text(encoding="utf-8"))["roots"]["tools"]
+            sys.path.insert(0, str(root / tools / "lib" / "_generated"))
+            from repo_paths import rel
+
+            return root, rel
+    raise FileNotFoundError(f"No manifest/paths.json above {here}")
+
+
 def main() -> int:
     errors: list[str] = []
     if not CATALOG.is_file():
@@ -74,13 +88,17 @@ def main() -> int:
                 errors.append(f"model_prices.{model} missing keys: {sorted(missing)}")
             for key in REQUIRED_PRICE_KEYS:
                 val = row.get(key)
-                if not isinstance(val, (int, float)) or val < 0:
+                if type(val) not in (int, float) or val < 0:
                     errors.append(f"model_prices.{model}.{key} must be a non-negative number")
 
-    root = CATALOG.parent.parent.parent  # apps/ergoptia
-    ahk = root / "windows" / "ai" / "engine" / "api" / "remote.ahk"
-    lua = root / "macos" / "ai" / "engine" / "api" / "remote.lua"
-    for path, label in ((ahk, "AHK"), (lua, "HS")):
+    root, rel = _repository()
+    drivers = (
+        ("AHK", "ergoptia.windows", "remote.ahk"),
+        ("HS", "ergoptia.macos", "remote.lua"),
+        ("Linux", "ergoptia.linux", "api_remote.lua"),
+    )
+    for label, driver, name in drivers:
+        path = root / rel(driver, "ai", "engine", "api", name)
         if not path.is_file():
             errors.append(f"{label} driver file missing: {path}")
             continue

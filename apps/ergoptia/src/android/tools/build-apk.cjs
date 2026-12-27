@@ -17,6 +17,8 @@
  *    Android refuses to update the installed app.
  * 3. --test-key signs with a key made for this build alone, for the checks: the file
  *    is then named out/test.apk, so that it is never taken for the published one.
+ * 4. ANDROID_CARRY_WORDS=1 builds an app that carries its words, for a build by hand that
+ *    no release holds the words of (word-files.cjs).
  *
  * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
@@ -32,13 +34,20 @@ const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
+const { sharedClass } = require('./make-data.cjs');
+const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine of the dictionary module, that the application compiles with its own sources. */
-const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 'engine');
-const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
+/** The word engine, and its part generated from the Lua the computers run. */
+const ENGINE = ['src', '_generated'].map((folder) =>
+	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
+);
+/** Where Ubuntu puts its Android platform. */
+const UBUNTU_SDK = '/usr/lib/android-sdk';
+const PLATFORM =
+	process.env.ANDROID_JAR || path.join(UBUNTU_SDK, 'platforms', 'android-23', 'android.jar');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
 /** The published file: the name the site and the release ask for. */
@@ -165,6 +174,8 @@ function testKey() {
 /** The signing key of the published app. */
 function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
+	if (!wordFiles.carries())
+		required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
 	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 }
 
@@ -189,13 +200,16 @@ function main() {
 		// The recent Android, since the packaged platform does not know the attributes added after it.
 		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
-	const sources = [path.join(ANDROID, SOURCES), ENGINE].flatMap((folder) =>
-		fs.readdirSync(folder).map((file) => path.join(folder, file))
-	);
+	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
+	const sources = [
+		path.join(ANDROID, SOURCES),
+		path.join(OUT, 'gen', 'keyboard'),
+		...ENGINE
+	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
-		...['out/gen/keyboard/R.java', ...sources]
+		...sources
 	]);
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
@@ -214,4 +228,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ APK, OUT, TEST_APK, VERSION, VERSION_NAME, run });
+module.exports = Object.freeze({ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME, run });

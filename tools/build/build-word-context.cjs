@@ -25,6 +25,7 @@
  * USAGE:
  *     npm run word-context:build -- --inputs <folder>
  *     npm run word-context:build -- --check [--inputs <folder>]
+ * Either takes --language <code>, to leave the other languages as they are.
  * The folder receives the downloads and is reused when they are already there.
  * ==============================================================================
  */
@@ -35,7 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
+const { fold, normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	BREAK,
@@ -48,12 +49,14 @@ const {
 	sha256,
 	tokenise
 } = require('../lib/word-context-inputs.cjs');
+const { grammarSections } = require('../lib/word-grammar.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
 const SOURCES = path.join(LANGUAGES_DIR, 'context_sources.json');
 const CONSTANTS = path.join(LANGUAGES_DIR, 'context.toml');
 
-const FORMAT_VERSION = 1;
+/** 2: the kinds of words follow the triples, where a reader of 1 would take them for more triples. */
+const FORMAT_VERSION = 2;
 const INDEX_BASE = 36;
 
 // =========================================
@@ -206,14 +209,20 @@ function spelling(word, counts, share) {
 function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	const chosen = [];
 	const charset = readCharset();
+	// A spelling no dictionary has is another one's without its accent (« Strasse ») as often as a name.
+	const listed = rules.refuse_bare
+		? new Set([...dictionary.words].map((word) => fold(word, charset)))
+		: new Set();
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
 		// A foreign name may hold a letter no engine can read.
 		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
-		const unlisted = count >= rules.min_count_unlisted;
 		const elided = word.includes('’');
-		if (!dictionary.words.has(word) && !(unlisted && (elided || shown !== word))) continue;
+		const isBare = !elided && listed.has(fold(word, charset));
+		const unlisted = count >= rules.min_count_unlisted && !isBare;
+		const isListed = dictionary.words.has(word) || rules.forgotten?.includes(word);
+		if (!isListed && !(unlisted && (elided || shown !== word))) continue;
 		const here = count / counts.total;
 		const there = dictionary.frequent.has(word)
 			? 10 ** (dictionary.frequent.get(word) / 10) / PER_BILLION
@@ -284,9 +293,10 @@ function group(entries) {
  * @param {object[]} vocabulary The words.
  * @param {Map} pairs Words after one word.
  * @param {Map} triples Words after two.
+ * @param {string[]} grammar What word-grammar.cjs learned.
  * @returns {string} The text.
  */
-function render(language, source, vocabulary, pairs, triples) {
+function render(language, source, vocabulary, pairs, triples, grammar) {
 	const index = new Map(vocabulary.map(({ word }, i) => [word, i.toString(INDEX_BASE)]));
 	const table = (contexts) =>
 		[...contexts]
@@ -298,6 +308,8 @@ function render(language, source, vocabulary, pairs, triples) {
 		'# @words: score:words, best first; a word is named below by its place, in base 36.',
 		'# @pairs and @triples: one or two words, TAB, score:words that follow.',
 		'# ^ is the start of a sentence, # a number or a quote.',
+		'# @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.',
+		'# @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.',
 		`@format ${FORMAT_VERSION}`,
 		`@language ${language}`,
 		`@count ${vocabulary.length}`,
@@ -307,6 +319,7 @@ function render(language, source, vocabulary, pairs, triples) {
 		...table(pairs),
 		'@triples',
 		...table(triples),
+		...grammar,
 		'@end',
 		''
 	].join('\n');
@@ -362,9 +375,10 @@ function buildLanguage(language, source, texts, constants) {
 		const pair = pairScore.get(context.slice(context.indexOf(' ') + 1))?.get(word);
 		return Math.max(pair ?? 0, alone.get(word) - step) - step;
 	});
+	const grammar = grammarSections(learned, vocabulary, dictionary.frequent, constants.grammar);
 	aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1));
 	return {
-		context: render(language, source, vocabulary, pairs, triples),
+		context: render(language, source, vocabulary, pairs, triples, grammar),
 		heldOut: `${aside.slice(0, constants.held_out.sentences).join('\n')}\n`
 	};
 }
@@ -386,8 +400,10 @@ async function main(argv) {
 	if (!check && !folder) throw new Error('--inputs <folder> is required to build');
 	const constants = parse(fs.readFileSync(CONSTANTS, 'utf8'));
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
+	const only = argv.includes('--language') ? argv[argv.indexOf('--language') + 1] : null;
 	const problems = [];
 	for (const source of document.languages) {
+		if (only && source.language !== only) continue;
 		const outputs = [source.context, source.held_out, source.spoken].filter(Boolean);
 		const files = outputs.map(({ path: template }) =>
 			path.join(repoPaths.REPO_ROOT, repoPaths.expand(template))

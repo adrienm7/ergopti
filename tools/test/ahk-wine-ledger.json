@@ -25,6 +25,10 @@
 		"keyboard-layouts": {
 			"why": "The prefix has one keyboard layout; the national layouts the test activates are not installed."
 		},
+		"silenced-keyboard": {
+			"why": "A child process that listens to the keys it sends receives none, and the process that started it hears no key until it ends: its file runs in a process of its own.",
+			"alone": true
+		},
 		"edit-surrogates": {
 			"why": "The Edit control deletes half of a surrogate pair, and keeps the other half on screen."
 		},
@@ -502,12 +506,12 @@
 				"digit row: the built-in Ergopti over AZERTY keeps its digits on Shift with digits first (digit-row-builtin-ergopti-shift)": "keyboard-layouts"
 			},
 			"test_rows_policy.ahk": {
-				"layout row external native modifier flags: held (layout-row-external-native-flags)": "keyboard-layouts",
-				"layout row external native modifier flags: plain (layout-row-external-native-flags)": "keyboard-layouts",
-				"layout row external native modifier flags: released (layout-row-external-native-flags)": "keyboard-layouts",
-				"layout row native modifier flags: held (layout-row-native-flags)": "keyboard-layouts",
-				"layout row native modifier flags: plain (layout-row-native-flags)": "keyboard-layouts",
-				"layout row native modifier flags: released (layout-row-native-flags)": "keyboard-layouts"
+				"layout row external native modifier flags: held (layout-row-external-native-flags)": "silenced-keyboard",
+				"layout row external native modifier flags: plain (layout-row-external-native-flags)": "silenced-keyboard",
+				"layout row external native modifier flags: released (layout-row-external-native-flags)": "silenced-keyboard",
+				"layout row native modifier flags: held (layout-row-native-flags)": "silenced-keyboard",
+				"layout row native modifier flags: plain (layout-row-native-flags)": "silenced-keyboard",
+				"layout row native modifier flags: released (layout-row-native-flags)": "silenced-keyboard"
 			}
 		},
 		"unit/menu": {

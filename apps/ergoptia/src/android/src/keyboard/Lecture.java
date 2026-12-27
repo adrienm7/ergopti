@@ -18,7 +18,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 	private final Host host;
 	private TextToSpeech t;
 	private String engine, waiting;
-	private boolean ready;
+	private boolean ready, failed;
 
 	Lecture(Context c, Host host) {
 		this.c = c;
@@ -41,8 +41,17 @@ final class Lecture implements TextToSpeech.OnInitListener {
 			stop();
 			waiting = text;
 			engine = e;
+			failed = false;
 			t = new TextToSpeech(c, this, e.isEmpty() ? null : e);
+			// Without any engine, the answer comes before the line above ends.
+			if (failed) stop();
 		} else if (ready) speak();
+	}
+
+	/** Says no more, and keeps the engine for the next time. */
+	void hush() {
+		waiting = null;
+		if (ready) t.stop();
 	}
 
 	void stop() {
@@ -58,6 +67,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 	public void onInit(int status) {
 		if (status != TextToSpeech.SUCCESS || t == null) {
 			stop();
+			failed = true;
 			host.said("Ce moteur de lecture ne répond pas");
 			return;
 		}
@@ -95,11 +105,18 @@ final class Lecture implements TextToSpeech.OnInitListener {
 		}
 		t.setSpeechRate(s.getInt("voiceRate", 100) / 100f);
 		int max = TextToSpeech.getMaxSpeechInputLength() - 1;
-		for (int i = 0; i < text.length(); i += max) t.speak(
-			text.substring(i, Math.min(text.length(), i + max)),
-			i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
-			null,
-			"t" + i
-		);
+		for (int i = 0, end; i < text.length(); i = end) {
+			end = cut(text, i, max);
+			t.speak(text.substring(i, end), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "t" + i);
+		}
+	}
+
+	/** Where a piece of at most `max` characters ends: after a space when it has one, never inside a character. */
+	static int cut(String text, int from, int max) {
+		if (text.length() - from <= max) return text.length();
+		int end = from + max;
+		while (end > from && !Character.isWhitespace(text.charAt(end - 1))) end--;
+		if (end > from) return end;
+		return from + max - (Character.isHighSurrogate(text.charAt(from + max - 1)) ? 1 : 0);
 	}
 }

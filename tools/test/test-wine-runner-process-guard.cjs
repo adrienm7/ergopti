@@ -1,6 +1,9 @@
 // tools/test/test-wine-runner-process-guard.cjs
 
-/** Exercise the actual Wine admission guard against private NUL-delimited process records. */
+/**
+ * Exercise the actual Wine admission guard against private NUL-delimited process records,
+ * and the temporary folder a Wine desktop gives its programs.
+ */
 'use strict';
 
 const assert = require('node:assert/strict');
@@ -8,6 +11,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const wine = require('./lib/wine-host.cjs');
 
 assert.equal(process.platform, 'linux', 'The /proc Wine admission guard requires Linux.');
 const source = fs.readFileSync(path.join(__dirname, 'run-ahk-under-wine.sh'), 'utf8');
@@ -112,3 +116,23 @@ try {
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }
+
+// A test that compares a path below TEMP must meet the short form a hosted Windows uses.
+const missing = wine.unavailable();
+if (missing === null) {
+	const session = wine.openSession(1);
+	try {
+		const [desktop] = session.desktops;
+		const script = path.join(session.root, 'temp.ahk');
+		fs.writeFileSync(script, 'FileAppend(A_Temp, "*")');
+		const read = spawnSync('wine', [session.ahk, '/ErrorStdOut', script], {
+			env: desktop.env,
+			encoding: 'utf8'
+		}).stdout;
+		assert.equal(read, desktop.temp, 'AutoHotkey reads the folder the desktop was given');
+		assert.match(read, /~/, 'the temporary folder of a desktop has a short form');
+		console.log(`Wine desktop: its programs read ${read}`);
+	} finally {
+		session.dispose();
+	}
+} else console.log(`Wine desktop: not tried here (${missing})`);

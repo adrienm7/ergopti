@@ -311,7 +311,11 @@ function runScript(script, cwd, env, prologue = '') {
 	runCount++;
 	const file = path.join(scratch, `script-${runCount}.sh`);
 	const output = path.join(scratch, `output-${runCount}.txt`);
-	fs.writeFileSync(file, prologue + script);
+	// Every Git read of these scripts goes through it; its waits last no time here.
+	const retry = repoPaths.rel('tools.ci', 'runner/retry-network.sh');
+	fs.mkdirSync(path.dirname(path.join(cwd, retry)), { recursive: true });
+	fs.copyFileSync(path.join(ROOT, retry), path.join(cwd, retry));
+	fs.writeFileSync(file, 'sleep() { :; }\nexport -f sleep\n' + prologue + script);
 	fs.writeFileSync(output, '');
 	const result = spawnSync(BASH, ['--noprofile', '--norc', '-eo', 'pipefail', bashPath(file)], {
 		cwd,
@@ -1529,8 +1533,12 @@ check('an unreachable origin fails the preflight instead of reading as "tag free
 	// A real candidate checkout is required before its source-bound catalogue.
 	git(offline, 'checkout', '--quiet', '--detach', head);
 	git(offline, 'remote', 'set-url', 'origin', path.join(scratch, 'no-such-origin.git'));
+	// Without the programs of the runner, the script stopped before it reached Git.
+	const isOwn = (source) => !['.git', 'release-assets'].includes(path.relative(runner, source));
+	fs.cpSync(runner, offline, { recursive: true, filter: isOwn });
 	const result = preflight('v0.0.0-dev.10', { cwd: offline });
 	assert.notEqual(result.status, 0);
+	assert.match(result.stderr, /::error::git failed 5 times/);
 	assert.deepEqual(result.outputs, {});
 });
 

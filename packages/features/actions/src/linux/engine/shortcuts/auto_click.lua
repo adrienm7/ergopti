@@ -153,7 +153,7 @@ end
 --- @return string|nil reason
 function M.unavailable_reason()
 	if is_wayland() then return "auto_click_wayland" end
-	if not ShellRunner.has_command("xdotool", true) then return "auto_click_tool_missing" end
+	if not ShellRunner.has_command("xdotool") then return "auto_click_tool_missing" end
 	return nil
 end
 
@@ -187,7 +187,7 @@ function M.load_templates(templates, read, decode)
 			image = _decoded[bytes]
 			if not image then
 				image, reason = decode(bytes, limit)
-				if image then _decoded[bytes] = image end
+				_decoded[bytes] = image
 			end
 		end
 		if image then
