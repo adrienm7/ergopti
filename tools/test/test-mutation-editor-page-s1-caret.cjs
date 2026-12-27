@@ -13,17 +13,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { openPage, payload } = require('./lib/mutation-editor-page.cjs');
+const { newForm: form, shape, caret } = require('./lib/mutation-editor-page-s1-form.cjs');
 
-function form() {
-	const p = openPage().open(payload([{ name: 'a', description: 'A', entries: [], _exp: true }]));
-	p.click(p.$('.btn-add'));
-	p.tick(80);
-	return p;
-}
-/** The field's content as tags and texts. */
-const shape = (p, id) =>
-	p.byId(id).childNodes.map((n) => (n.nodeType === 3 ? n.textContent : n.tagName));
 const command = (p, token) =>
 	p.click(p.$$('.cmd-ref').find((b) => b.title.startsWith(`{${token}}`)));
 const select = (p, node, from, to) => {
@@ -32,12 +23,6 @@ const select = (p, node, from, to) => {
 	range.setEnd(node, to);
 	p.doc.selection.removeAllRanges();
 	p.doc.selection.addRange(range);
-};
-const caret = (p) => {
-	assert.equal(p.doc.selection.rangeCount, 1, 'the page has a caret');
-	const range = p.doc.selection.getRangeAt(0);
-	assert.equal(range.collapsed, true);
-	return [range.startContainer, range.startOffset];
 };
 const holding = (p, id, text) => {
 	const field = p.byId(id);
