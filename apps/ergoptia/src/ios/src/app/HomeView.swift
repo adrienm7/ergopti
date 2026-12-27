@@ -86,7 +86,9 @@ struct PreviewView: UIViewRepresentable {
 
 	private func keys(_ target: TextTarget) -> KeyboardView {
 		do {
-			let typist = Typist(layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), words: nil, target: target)
+			let typist = Typist(
+				layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), spaces: try Store.spaces(), words: nil,
+				target: target)
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(UIScreen.main.bounds.width >= KeyboardModel.wide)
 			return KeyboardView(model: model, look: Look(settings, isDark: scheme == .dark))

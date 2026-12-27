@@ -12,7 +12,7 @@ final class SentenceTests: XCTestCase {
 	private func typist(learned: String = "") throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
 	}
 
 	private func typed(_ text: String, _ expected: String, _ typist: Typist, line: UInt = #line) {
@@ -57,8 +57,8 @@ final class SentenceTests: XCTestCase {
 				.init(letter: $0.element, left: Float($0.offset) + 1, top: 2, width: 1, height: 1)
 			} + [.init(letter: space, left: 3, top: 3, width: 4, height: 1)])
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()), words: words,
-			target: field)
+			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
+			spaces: try Fixtures.spaces(), words: words, target: field)
 		typed("sans pou oir dire ", "sans pouvoir dire ", typist)
 		// A first part that is a word asks for more proof.
 		typed("la ille est ", "la ille est ", typist)
@@ -75,8 +75,8 @@ final class SentenceTests: XCTestCase {
 	func testTwoWordsGivenBackStayTwo() throws {
 		let words = try Fixtures.words()
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()), words: words,
-			target: field)
+			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
+			spaces: try Fixtures.spaces(), words: words, target: field)
 		typed("bon jour ", "bonjour ", typist)
 		typist.back()
 		XCTAssertEqual(field.before, "bon jour ")

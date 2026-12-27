@@ -28,6 +28,8 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
+/** The characters that decide of the space after a hotstring, which every system reads. */
+const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -56,6 +58,7 @@ function shared() {
 			recursive: true
 		});
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
+	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 
 /** The words: what the engine reads as text, and one image for each language. */

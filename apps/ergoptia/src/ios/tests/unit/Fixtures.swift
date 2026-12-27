@@ -26,12 +26,14 @@ enum Fixtures {
 		return hotstrings
 	}
 
+	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
+
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]),
+			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(
@@ -51,6 +53,12 @@ enum Fixtures {
 		let folder = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/tests/data")
 		return try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8).split(separator: "\n")
 			.filter { !$0.hasPrefix("#") }.map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+	}
+
+	/// Cases that every system replays.
+	static func sharedCases(_ name: String) throws -> Data {
+		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus/hotstrings")
+		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 
 	/// - Parameter drawn: The languages whose words may be drawn.

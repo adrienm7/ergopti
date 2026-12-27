@@ -33,7 +33,8 @@ public final class WordService {
 	private let user: UserWords
 	private let signs: Context.Signs
 	private let strength: Strength
-	private let writesFrench: Bool
+	/// Whether French is among the languages the user writes.
+	let writesFrench: Bool
 	/// The letters just typed on the keys, and where each finger fell.
 	private var touched: [(letter: UInt16, touch: WordEngine.Touch)] = []
 	/// Where they fell for the last words, which the next one may still correct, the last one first.

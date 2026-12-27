@@ -67,10 +67,12 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyC", "Semicolon")
 		picture("bar")
 		press("star")
-		XCTAssertEqual(text(field), "Bonjour")
+		XCTAssertEqual(text(field), "Bonjour ")
 		picture("hotstring")
 		press("back")
-		XCTAssertEqual(text(field), "Bjr", "the first erasing gives back what was typed")
+		XCTAssertEqual(text(field), "Bonjour", "the space goes first")
+		press("back")
+		XCTAssertEqual(text(field), "Bjr", "the next erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
