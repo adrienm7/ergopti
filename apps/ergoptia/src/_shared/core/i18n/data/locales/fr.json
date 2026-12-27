@@ -1899,7 +1899,7 @@
 	"dialog.hotstrings.file_left_out": "{1} est illisible : la version intégrée de ces hotstrings est utilisée à la place. Le fichier est laissé tel quel.",
 	"dialog.hotstrings.invalid_body": "Saisir exactement un seul caractère.",
 	"dialog.hotstrings.invalid_title": "Saisie invalide",
-	"dialog.hotstrings.lines_left_out": "{1} : ligne(s) {2} illisible(s), laissée(s) de côté. Les autres hotstrings fonctionnent. Corrigez ces lignes dans le fichier.",
+	"dialog.hotstrings.lines_left_out": "{1} : ligne(s) {2} illisible(s), laissée(s) de côté. Les autres hotstrings fonctionnent. Les lignes en cause sont à corriger dans le fichier.",
 	"dialog.hotstrings.new_delimiter_prompt": "Caractère délimiteur",
 	"dialog.hotstrings.new_delimiter_title": "Nouveau délimiteur de mots",
 	"dialog.hotstrings.new_prompt": "Saisir le caractère déclencheur (un seul caractère) :",
