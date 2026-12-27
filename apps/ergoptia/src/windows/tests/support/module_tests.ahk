@@ -1604,6 +1604,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_editor_host_closed_binding.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host_find.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host_messages.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_editor_host_unread_import.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host_window.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_delays.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_empty_app.ahk"] := true
@@ -3332,6 +3333,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_closed_binding.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_find.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_messages.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_unread_import.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_window.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_delays.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_empty_app.ahk
