@@ -33,7 +33,8 @@ end
 local function holds_nothing(db, code, key)
 	if code == sqlite3.NOTADB then return true end
 	if code == sqlite3.CORRUPT then
-		return db:exec("SELECT value FROM meta WHERE key='" .. Literal.escape(key) .. "';") == sqlite3.CORRUPT
+		-- The length asks for the whole value, wherever its pages are
+		return db:exec("SELECT length(value) FROM meta WHERE key='" .. Literal.escape(key) .. "';") == sqlite3.CORRUPT
 	end
 	return code == sqlite3.ERROR and meta_tables(db) == 0
 end
