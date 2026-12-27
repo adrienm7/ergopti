@@ -103,6 +103,10 @@ class WideTextTests(FolderCase):
     def test_an_unmarked_string_on_an_odd_offset_is_found(self) -> None:
         self.withheld(b"\xff" + "zeldabox".encode("utf-16-le"))
 
+    def test_a_string_at_the_start_of_binary_data_is_found(self) -> None:
+        self.withheld(b"zeldabox\xff")
+        self.withheld("zeldabox".encode("utf-16-le") + b"\xff\xff")
+
     def test_clean_wide_files_and_nul_padding_stay(self) -> None:
         self.kept("nothing here".encode("utf-16"))
         self.kept("nothing here".encode("utf-16-le"))
