@@ -671,6 +671,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_parameter_prompt_loop.ahk"] := true
 		Names["unit/gestures/engine/test_parameter_refusals.ahk"] := true
 		Names["unit/gestures/engine/test_pause_admission.ahk"] := true
+		Names["unit/gestures/engine/test_picker_waits.ahk"] := true
 		Names["unit/gestures/engine/test_picker_windows.ahk"] := true
 		Names["unit/gestures/engine/test_plain_clipboard_owner.ahk"] := true
 		Names["unit/gestures/engine/test_plain_paste_foreign_text_owner.ahk"] := true
@@ -2371,6 +2372,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_prompt_loop.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_refusals.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_pause_admission.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_picker_waits.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_picker_windows.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_plain_clipboard_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_plain_paste_foreign_text_owner.ahk

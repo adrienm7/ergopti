@@ -1157,7 +1157,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1165,21 +1165,21 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "\"gestures\", slot, action, Map(\"has_value\", false), WriterFn, NotifyFn, GestureBindingId(\"gesture\", slot))",
 			"original": "\"has_value\"",
 			"replacement": "\"\"",
-			"reason": "Unproven by input, to read again: A key other than has_value reads the same false default."
+			"reason": "A key other than has_value reads the same false default. Tried: followed the candidate Map to its only reader, _GestureCommitAssignment, which asks Get(\"has_value\", false)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Snapshot.CaseSense := \"On\"",
 			"original": "Snapshot.CaseSense := \"On\"",
 			"replacement": "",
-			"reason": "Unproven by input, to read again: A new Map is already case-sensitive."
+			"reason": "A new Map is already case-sensitive. Tried: read CaseSense of a new Map under the pinned AutoHotkey: On."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1187,7 +1187,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1195,7 +1195,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1203,14 +1203,14 @@
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: The return of a publish callback is not read."
+			"reason": "The return of a publish callback is not read. Tried: _ConfigCommitOwned, its only caller, discards the result of PublishFn.Call()."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "GestureValidateActionParameter(ActionName, Value, &ErrorText := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Unproven by input, to read again: The default only applies when no reference is passed, so nothing can read it."
+			"reason": "The default only applies when no reference is passed, so nothing can read it. Tried: the validator only returns true or false."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1218,7 +1218,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1226,7 +1226,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1234,7 +1234,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1242,14 +1242,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "PriorMode := RegExMatch((Existing is String) ? Existing : \"\", \":(on|off|toggle)$\", &Match) ? Match[1] : \"toggle\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Unproven by input, to read again: A non-text previous value matches no mode suffix either way."
+			"reason": "A non-text previous value matches no mode suffix either way. Tried: \"mutated\" against the :(on|off|toggle) suffix pattern."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1257,7 +1257,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 3,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1265,7 +1265,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 3,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1273,7 +1273,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: An absolute path always has a parent, so the guard and its empty branch are never taken."
+			"reason": "An absolute path always has a parent, so the guard and its empty branch are never taken. Tried: UserActionParsePath admits only drive and UNC roots, and a directory returns before the split."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1281,7 +1281,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: An absolute path always has a parent, so the guard and its empty branch are never taken."
+			"reason": "An absolute path always has a parent, so the guard and its empty branch are never taken. Tried: UserActionParsePath admits only drive and UNC roots, and a directory returns before the split."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1289,7 +1289,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 4,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1297,21 +1297,21 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 4,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "DefaultModel := \"\"",
 			"original": "DefaultModel := \"\"",
 			"replacement": "",
-			"reason": "Unproven by input, to read again: The picked backend is always one of the listed choices, which assigns DefaultModel."
+			"reason": "The picked backend is always one of the listed choices, which assigns DefaultModel. Tried: the pick list returns a listed value or \"\", which leaves before this line."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "DefaultModel := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Unproven by input, to read again: The picked backend is always one of the listed choices, which assigns DefaultModel."
+			"reason": "The picked backend is always one of the listed choices, which assigns DefaultModel. Tried: the pick list returns a listed value or \"\", which leaves before this line."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1319,7 +1319,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 5,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1327,21 +1327,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 5,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "W.Add(\"Text\", \"xm\", Label)",
 			"original": "\"xm\"",
 			"replacement": "\"\"",
-			"reason": "Unproven by input, to read again: The first control of a Gui is placed at the margin with or without xm."
-		},
-		{
-			"file": "{gestures}/src/windows/engine/config.ahk",
-			"source": "WinWaitClose(\"ahk_id \" . PickerHwnd)",
-			"original": "\"ahk_id \"",
-			"replacement": "\"\"",
-			"reason": "Unproven by input, to read again: A bare window handle is a valid WinTitle."
+			"reason": "The first control of a Gui is placed at the margin with or without xm. Tried: read the position of a first Text with xm and with no options under the pinned AutoHotkey: identical, and Gui_Create adds no control."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1349,7 +1342,7 @@
 			"original": "ErrorText := \"\"",
 			"replacement": "",
 			"occurrence": 6,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1357,7 +1350,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 6,
-			"reason": "Unproven by input, to read again: Every refusal of the validator assigns ErrorText before it is read."
+			"reason": "Every refusal of the validator assigns ErrorText before it is read. Tried: read every return false of GestureValidateActionParameter against each caller, which reads ErrorText only after a refusal."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1365,7 +1358,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1373,7 +1366,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1381,7 +1374,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1389,7 +1382,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Binding ids are built as scope__slot and are never \"mutated\"."
+			"reason": "Binding ids are built as scope__slot and are never \"mutated\". Tried: every caller uses GestureBindingId, and a call without an id leaves \"\", whose row is never stored."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1397,7 +1390,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: The value is read only when has_value is true, which assigns it first."
+			"reason": "The value is read only when has_value is true, which assigns it first. Tried: _GestureBuildAssignmentPlan reads both only under HasParameter."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1405,14 +1398,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: The value is read only when has_value is true, which assigns it first."
+			"reason": "The value is read only when has_value is true, which assigns it first. Tried: _GestureBuildAssignmentPlan reads both only under HasParameter."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "HoldOwner := PreviousAction != ActionName ? GestureCaptureBindingHold(BindingId, PreviousAction) : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: 1 and 0 are both rejected by IsObject."
+			"reason": "1 and 0 are both rejected by IsObject. Tried: followed HoldOwner to its only use."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1420,7 +1413,7 @@
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "The release section has no interruptible effect. Tried: only the row's owner deletes it and every other thread is refused while it exists, so an interruption between the check and the delete changes nothing; PreviousCritical still holds the state restored."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1428,7 +1421,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1436,7 +1429,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Binding ids are built as scope__slot and are never \"mutated\"."
+			"reason": "Binding ids are built as scope__slot and are never \"mutated\". Tried: every caller uses GestureBindingId, and a call without an id leaves \"\", whose row is never stored."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1444,7 +1437,7 @@
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 16,
-			"reason": "Unproven by input, to read again: The return of a publish callback is not read."
+			"reason": "The return of a publish callback is not read. Tried: _ConfigCommitOwned, its only caller, discards the result of PublishFn.Call()."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1452,7 +1445,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1460,7 +1453,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1468,7 +1461,7 @@
 			"original": "!(ParameterCandidate is Map)",
 			"replacement": "(false)",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: _GestureCommitAssignment refuses a non-Map candidate itself."
+			"reason": "_GestureCommitAssignment refuses a non-Map candidate itself. Tried: a canceled prompt reaches that refusal first, before any claim, log or write."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1476,7 +1469,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1484,21 +1477,21 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "GestureInvokeAction(ActionName, BindingId := \"\", Sys := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed Sys through the confirm path (replaced unless an object) and the release of an empty target, which never reads it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Target := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: 1 is not an object, so it is handled exactly as 0."
+			"reason": "1 is not an object, so it is handled exactly as 0. Tried: followed Target to the release of an action without confirmation and of a failed preflight: both ask IsObject first."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1506,14 +1499,14 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "if Target.HasOwnProp(\"ProcessLeaseDeferred\")",
 			"original": "Target.HasOwnProp(\"ProcessLeaseDeferred\")",
 			"replacement": "(true)",
-			"reason": "Unproven by input, to read again: DeleteProp of an absent property does nothing."
+			"reason": "DeleteProp of an absent property does nothing. Tried: DeleteProp of an absent name under the pinned AutoHotkey returns \"\" without throwing."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1521,7 +1514,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed ConfirmedTarget to its only two uses, both behind IsObject."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1529,7 +1522,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by IsObject. Tried: followed Sys: it reaches ConfirmedFn only with an object target, and every ConfirmedFn resolves it through _GestureSys (IsObject)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1537,7 +1530,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1545,7 +1538,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1553,7 +1546,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1561,7 +1554,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed the port to every consumer (_ConfigInvokeCommitWriter and ConfigReportPersistenceFailure ask HasMethod; nothing compares it or tests its truth)."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1569,21 +1562,21 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed TimerFn to its only use, the HasMethod test that chooses SetTimer."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "GestureAutoConfigureRegistry(OnDone := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused as a completion. Tried: followed OnDone to its consumers: the isolated-profile skip asks HasMethod, and the restart job's done value is called only when IsObject."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "_GestureRestartReserve(Candidate, TimerFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused by HasMethod. Tried: followed TimerFn to its only use, the HasMethod test that chooses SetTimer."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1591,14 +1584,14 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 4,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "if _GestureRestartJob.Get(\"starting\", false) || _GestureRestartJob[\"pid\"]",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Unproven by input, to read again: Every restart job carries the \"starting\" key, so the default is never read."
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1606,28 +1599,28 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 5,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "&& _GestureRestartJob.Get(\"starting\", false)) {",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Unproven by input, to read again: Every restart job carries the \"starting\" key, so the default is never read."
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Switches := \"\"",
 			"original": "Switches := \"\"",
 			"replacement": "",
-			"reason": "Unproven by input, to read again: AutoHotkey appends to an unset local as to an empty string (the tests read the whole result)."
+			"reason": "AutoHotkey appends to an unset local as to an empty string. Tried: ran the append under the pinned AutoHotkey; the argument list always holds -File, so the string is assigned before it is read."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "GestureRestartTouchpadDevice(OnDone := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: Default 0 and 1 are both refused by the HasMethod/IsObject check that guards the port."
+			"reason": "Default 0 and 1 are both refused as a completion. Tried: followed OnDone to its consumers: the isolated-profile skip asks HasMethod, and the restart job's done value is called only when IsObject."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1635,7 +1628,7 @@
 			"original": "_GestureRestartJob.Get(\"starting\", false)",
 			"replacement": "(false)",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: With the early check skipped, the reservation refuses the same pending job with the same log and result."
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1643,7 +1636,7 @@
 			"original": "\"starting\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: With the early check skipped, the reservation refuses the same pending job with the same log and result."
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1651,7 +1644,7 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: With the early check skipped, the reservation refuses the same pending job with the same log and result."
+			"reason": "With the early check skipped or defaulted, the reservation refuses the same pending job with the same log and result. Tried: a pending launch has pid 0, arms no timer and writes no file on that path, and every job carries the key."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1659,7 +1652,7 @@
 			"original": "_GestureRestartJob[\"pid\"]",
 			"replacement": "(true)",
 			"occurrence": 1,
-			"reason": "Unproven by input, to read again: With no worker (PID 0) the branch finds no process and the poll returns at once."
+			"reason": "With no worker (PID 0) the branch finds no process and the poll returns at once. Tried: ProcessExist(0) answers 0 and FileExist(\"\") is empty under the pinned AutoHotkey; the poll returns at its pid guard."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1667,14 +1660,14 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 6,
-			"reason": "Unproven by input, to read again: Critical(\"\") turns Critical on like Critical(\"On\"), or the section has no interruptible effect to observe."
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\"). Tried: ran both under the pinned AutoHotkey from Off, On and Critical(50): A_IsCritical is 16 each time."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "|| !_GestureRestartJob.Get(\"starting\", false))",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Unproven by input, to read again: Every restart job carries the \"starting\" key, so the default is never read."
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
@@ -1682,49 +1675,49 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 2,
-			"reason": "Unproven by input, to read again: Every restart job carries the \"starting\" key, so the default is never read."
+			"reason": "Every restart job carries the \"starting\" key, so the default is never read. Tried: the job is assigned only by its initializer and by the reservation, which refuses a candidate without it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "if IsObject(Done)",
 			"original": "IsObject(Done)",
 			"replacement": "(true)",
-			"reason": "Unproven by input, to read again: Calling a non-object completion is swallowed by the try."
+			"reason": "Calling a non-object completion is swallowed by the try. Tried: a restart without OnDone holds 0, whose missing Call is caught with nothing logged."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Text := \"\"",
 			"original": "Text := \"\"",
 			"replacement": "",
-			"reason": "Unproven by input, to read again: AutoHotkey appends to an unset local as to an empty string (the tests read the whole result)."
+			"reason": "AutoHotkey appends to an unset local as to an empty string. Tried: ran the append under the pinned AutoHotkey; a shortcut without a modifier throws first, so the loop always assigns."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "tg.Show(\"AutoSize Center\")",
 			"original": "\"AutoSize Center\"",
 			"replacement": "\"\"",
-			"reason": "Unproven by input, to read again: A Gui shown for the first time is already auto-sized and centered."
+			"reason": "A Gui shown for the first time is already auto-sized and centered. Tried: showed the tutorial layout with both option strings under the pinned AutoHotkey: same position and size."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "SendMessage(0x00B1, -1, 0, , \"ahk_id \" . hEdit.Hwnd) ; EM_SETSEL",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Unproven by input, to read again: EM_SETSEL with a start of -1 ignores the end position."
+			"reason": "EM_SETSEL with a start of -1 ignores the end position. Tried: ends 0 and 1 on a multiline read-only Edit leave the same selection; Microsoft documents the start -1 case."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Started := false",
 			"original": "Started := false",
 			"replacement": "",
-			"reason": "Unproven by input, to read again: Started is assigned by the try, and the catch returns before reading it."
+			"reason": "Started is assigned by the try, and the catch returns before reading it. Tried: GestureAutoConfigureRegistry returns True or False on every path, and a throw leaves before the read."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
 			"source": "Started := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Unproven by input, to read again: Started is assigned by the try, and the catch returns before reading it."
+			"reason": "Started is assigned by the try, and the catch returns before reading it. Tried: GestureAutoConfigureRegistry returns True or False on every path, and a throw leaves before the read."
 		}
 	]
 }
