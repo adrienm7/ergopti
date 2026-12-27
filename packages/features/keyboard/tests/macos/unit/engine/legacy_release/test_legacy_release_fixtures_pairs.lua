@@ -64,7 +64,6 @@ helpers.describe("the script-control rules beside a pair", function()
 		for _, reader in ipairs({ "script_control_rule_sets", "paused_rule_sets" }) do
 			for _, set in ipairs(Releases[reader](context)) do
 				for _, rule in ipairs(set.rules) do
-					Replay.typed_on(built.rules, "slash")
 					helpers.assert_true(Releases.is_exact_release_control_rule(rule, context), rule.description)
 				end
 			end
