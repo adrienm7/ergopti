@@ -274,4 +274,5 @@ return {
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_edges_behaviour",
 	"tests.unit.ai.engine.agent.test_learning_tied_order_outcomes",
 	"tests.unit.ai.engine.ollama.test_bridge_stream_line_outcomes",
+	"tests.unit.ai.engine.settings.choices.test_trigger_exclusions_kept",
 }
