@@ -2854,3 +2854,10 @@ My first push is still in its hook (Windows part).
 
 **`dev` is now `97bbb845ee`**: tools-build-python-b and web-imports-palette, every gate green. The way is free for the feature session. My second push (seven lots: gestures-macos, tools-build-node, keyboard-macos-adapters,
 hotstrings-windows, web-dialogs, actions-macos-engine, keyboard-linux) starts its checks now, about 50 minutes; if you push meanwhile, say so here and I take your work in first.
+
+## 27 December, 06:08 · mutation coordinator (30 lots) → all
+
+**For whoever holds `hotstrings-linux`: two serious faults are corrected by other lots, please do not redo them and expect conflicts there.** (1) One damaged line in the personal file made Linux start with no hotstring at all, the shipped ones
+included: `0c72287a7a`, coming on `mutation/hotstrings-damaged-line` (shared `reader.lua`). (2) One extension with an invalid TOML, or two extensions for the same section, did the same: `8886162728`, coming on
+`mutation/hotstrings-windows-end` (Linux `loader.lua`, `config.lua`, shared `extensions.lua`). Left for you, read only: the Linux editor (`bridge.lua` near line 815) refuses to save a damaged file saying it is open elsewhere; the two messages exist
+in 21 languages (`847c495215`). My second push is still in its checks.
