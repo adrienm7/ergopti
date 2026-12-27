@@ -5081,8 +5081,10 @@ propose a split again unless a package has contributors or users of its own who 
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
 - Prepared since, and private until the maintainer publishes them: keyboard-web, emulator, optimizer, layout-optimot,
   metrics, updater, ergotype-engine, format, generator, corpus (its open tables), i18n, ai, editor, hotstrings,
-  hotstrings-catalog and touch-keyboard (Unicode emoji data). On PyPI, only the
+  hotstrings-catalog, touch-keyboard (Unicode emoji data) and dictionary (CC BY-SA 4.0 word lists). On PyPI, only the
   Linux converter, `ergopti`; the other Python parts are repository scripts. The modules left are the drivers' own code.
+- The dictionary publishes three addresses, those the authors of AGID wrote in the notice its license imposes. The
+  maintainer allowed them on 2026-12-27, in that file alone. Action: any other address in a package needs their yes.
 - npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
