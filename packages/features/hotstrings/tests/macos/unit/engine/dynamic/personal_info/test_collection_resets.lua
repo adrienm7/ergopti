@@ -74,6 +74,25 @@ helpers.describe("personal info: what ends a tag (personal-info-reset)", functio
 		end
 	end)
 
+	helpers.it("ends it on a character that cannot be a letter of a tag (personal-info-reset)", function()
+		helpers.assert_eq(reopened(started(), function(w) w.key("1", "@") end), nil)
+	end)
+
+	helpers.it("ends it when a static hotstring claims the whole tag (personal-info-reset)", function()
+		local w = started()
+		w.keymap.classify_trigger = function(trigger) return trigger ~= "@", false, false end
+		helpers.assert_eq(w.combo("p"), nil)
+		w.keymap.classify_trigger = function() return false, false, false end
+		w.key("p", "@")
+		helpers.assert_eq(w.key(STAR, "@p"), nil)
+	end)
+
+	helpers.it("asks about the bare sign when the keymap gives no buffer (personal-info-reset)", function()
+		local w = started()
+		w.key("@", nil)
+		helpers.assert_eq(w.classified, "@")
+	end)
+
 	helpers.it("types nothing while disabled, and is disabled before a start (personal-info-reset)", function()
 		helpers.assert_eq(Personal.world().info.is_enabled(), false)
 		local w = started()

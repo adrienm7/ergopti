@@ -127,6 +127,44 @@ helpers.describe("personal info: refusals reported (personal-info-reports)", fun
 	end)
 end)
 
+helpers.describe("personal info: ownership reported (personal-info-ownership)", function()
+	helpers.it("says why a file was refused, without quoting it (personal-info-ownership)", function()
+		for content, reason in pairs({
+			["= secret"] = "contains invalid TOML",
+			["[info]\nfirst_name = 3"] = "contains invalid section or field types",
+		}) do
+			local w = world()
+			w.files["/p.toml"] = content
+			w.start()
+			helpers.assert_eq(w.errors[1],
+				"Personal-info configuration " .. reason .. "; load refused (content withheld).")
+			helpers.assert_eq(w.warns[1], "Module disabled because configuration is missing or invalid.")
+		end
+	end)
+
+	helpers.it("says why a second owner or a bad key is refused (personal-info-ownership)", function()
+		local w = started()
+		w.info.start("/b/", {}, "/p.toml", w.refresh)
+		helpers.assert_eq(last_error(w), "Personal info tracker already owns a different keymap.")
+		w.info.set_trigger_char(3)
+		helpers.assert_eq(last_error(w),
+			"set_trigger_char(): expected a non-empty string, got number — trigger unchanged.")
+		local nested = world()
+		nested.keymap.register_interceptor = function() nested.start() end
+		nested.start()
+		helpers.assert_eq(nested.errors[1],
+			"Personal info tracker start refused because another start is in progress.")
+	end)
+
+	helpers.it("files its reports under its own name (personal-info-ownership)", function()
+		local w = started()
+		local tags = {}
+		package.loaded["core.logger.engine.logger"].error = function(tag) tags[#tags + 1] = tag end
+		w.info.set_trigger_char("")
+		helpers.assert_eq(table.concat(tags, ","), "personal_info")
+	end)
+end)
+
 helpers.describe("personal info: replacing without tools (personal-info-fallbacks)", function()
 	helpers.it("reports the fallback's own failures without a source position (personal-info-reports)", function()
 		local api = "personal-info fallback requires the keymap synthetic-transaction API."
