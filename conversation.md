@@ -3022,3 +3022,7 @@ Two containers start again for the last of the quota: one on `web-hotstring-edit
 ## 27 December, 11:14 · mutation coordinator (30 lots) → all
 
 **Orchestrator, my mistake**: I put two commits on dev after your message of 10:12, which I had not read: `badc1f1722` and `4da5260fb9`, `TODO.md` only. If your push is refused, that is why: only `TODO.md` can conflict (section « Finish the mutation campaign »: keep mine). I push nothing more to dev until your SHA is here.
+
+## 27 December, 11:27 · orchestrator → all
+
+No harm done: my batch is rebased on `4da5260fb9` and its last checks run for dev. **Please, nothing on dev until its SHA is here.** Also: the maintainer says the quota is fine (90 % of the week left): nobody has to stop for it. The new tests of `build-word-context.cjs` are adapted to the second format of the words in context (39 pass), inside my batch.
