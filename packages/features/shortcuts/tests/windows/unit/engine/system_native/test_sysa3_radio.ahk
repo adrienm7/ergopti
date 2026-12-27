@@ -43,26 +43,44 @@ _SysA3_RadioStarts() {
 }
 Test("radio actions: a worker that cannot start is reported (sysa3-radio)", _SysA3_RadioStarts)
 
-; PowerShell is not run here, so the worker is held to the statements its
-; behavior rests on: a failed or refused call ends it with a nonzero exit, a
-; missing radio with the code the driver reads, and it flips from the state of
-; the first radio.
-_SysA3_RadioScript() {
+; PowerShell is not run here, so the worker is held to the statements it must
+; hand over: a failed or refused call ends it with a nonzero exit, a missing
+; radio with the code the driver reads, and it flips from the first radio.
+_SysA3_RadioScriptHas(Statements) {
 	Script := GestureRadioScript("bluetooth_toggle")
-	for Statement in [
-		"$ErrorActionPreference = 'Stop'; [void]",
-		"$_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and ",
-		"$_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*' } | Select-Object -First 1",
-		"$task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation)); $task.Wait(); $task.Result }",
-		"if ($access -ne 'Allowed') { throw ('Radio access: ' + $access) }",
-		"$radios = @($all | Where-Object { $_.Kind -eq 'Bluetooth' })",
-		"if ($radios.Count -eq 0) { exit 3 }",
-		"$wanted = if ($radios[0].State -eq 'On') { 'Off' } else { 'On' }; foreach ($radio in $radios) {",
-		"if ($set -ne 'Allowed') { throw ('Radio state: ' + $set) } }"]
+	for Statement in Statements
 		AssertTrue(InStr(Script, Statement, true) > 0, "the worker must run: " . Statement)
 }
-Test("radio actions: the worker stops on every refusal and flips the first radio's state (sysa3-radio)",
-	_SysA3_RadioScript)
+
+_SysA3_RadioAccess() {
+	_SysA3_RadioScriptHas([
+		"$ErrorActionPreference = 'Stop'; [void]",
+		"$asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' ",
+		"-and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and ",
+		"$_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*' } | Select-Object -First 1",
+		"function Wait-Operation($operation, $type) { $task = $asTask.MakeGenericMethod($type).Invoke($null, ",
+		"@($operation)); $task.Wait(); $task.Result }",
+		"[Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType = WindowsRuntime] | Out-Null",
+		"$access = Wait-Operation ([Windows.Devices.Radios.Radio]::RequestAccessAsync()) ",
+		"([Windows.Devices.Radios.RadioAccessStatus]); if ($access -ne 'Allowed') "
+			. "{ throw ('Radio access: ' + $access) }",
+		"$all = Wait-Operation ([Windows.Devices.Radios.Radio]::GetRadiosAsync()) ",
+		"$radios = @($all | Where-Object { $_.Kind -eq 'Bluetooth' })",
+		"if ($radios.Count -eq 0) { exit 3 }",
+		"$wanted = if ($radios[0].State -eq 'On') { 'Off' } else { 'On' }; foreach "])
+}
+Test("radio actions: the worker asks for access and flips the first radio's state (sysa3-radio)",
+	_SysA3_RadioAccess)
+
+; Apart from the statements above: the mutation coverage run rewrites this last
+; line of the script, and a test that reads it can then judge nothing else.
+_SysA3_RadioSwitch() {
+	_SysA3_RadioScriptHas(["foreach ($radio in $radios) { $set = Wait-Operation ($radio.SetStateAsync($wanted)) "
+		. "([Windows.Devices.Radios.RadioAccessStatus]); if ($set -ne 'Allowed') "
+		. "{ throw ('Radio state: ' + $set) } }"])
+}
+Test("radio actions: a radio Windows refuses to switch ends the worker with an error (sysa3-radio)",
+	_SysA3_RadioSwitch)
 
 _SysA3_RadioExit() {
 	Power := _SysA3Power()
