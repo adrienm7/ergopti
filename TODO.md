@@ -81,9 +81,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         in `personal_hotstrings.toml` only, macOS in every file of the user; a truncated personal file is loaded without
         its unreadable lines in place of the last valid version, and no test holds that choice.
   - [ ] **7. `swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
-  - [ ] **Android build tools** (`web-packages`): the tests of `build-apk.cjs` and `make-assets.mjs`
-        (`tools/test/test-mutation-android-tools-*.cjs`, commit `b0db5d865e`) were written before the words became a
-        download. Give their stand-ins `#products` and `ANDROID_RELEASE_TAG`, then bring them to `dev`.
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
