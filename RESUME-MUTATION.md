@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:06 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:19 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -57,24 +57,24 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-adapters`: the second reading of its equivalents finds real bugs (re-entrance of the lease controller); wait for its final SHA. `actions-workflows-windows` pushed `bc99f4c987` (four fixes), five files left to measure. `web-imports-palette` 96.1 %, 275 survivors under way. `web-layout-editor` measuring. `tools-build-python-b` 99.99 %, last push under way.
 - `gestures-macos` pushed `ab4e866120`; three files at 100 % with equivalents checked, the rest running.
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
-- `shortcuts-windows`: third push started 01:56 (70 commits, head `ae7b6f1a`, two refusals before). It saw `test_driver_pid_single_source.ahk` red in the whole Windows suite (« File not found », line 39) and green alone: depends on the order of the tests, to look at when the batch goes to dev.
+- `shortcuts-windows` pushed `3f13dc42`, six Windows bugs fixed, measure of the rest running. `test_driver_pid_single_source.ahk` was red once in the whole suite and green alone: watch it when the batch goes to dev.
 - **Node lane repair: read and accepted, first thing to bring to dev** (after the push of the other session): `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests`, as one squashed commit; redo `tools/data/check-scans.json` (`npm run record:check-scans`). Node lots may measure already with the three `node-*.cjs` files of `72b1049e93`, uncommitted.
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
-- At 02:05, new work still only in the containers: `shortcuts-windows` (70 commits), `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
+- At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
-| `mutation/actions-macos-engine-tests` | 27/12 00:52 | 56 | `1d52aa6956` | test(actions): cycle windows whatever their stacking |
+| `mutation/actions-macos-engine-tests` | 27/12 01:37 | 64 | `4b123b5097` | test(actions): answer the shortcut transports with odd natives |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 01:25 | 46 | `69643ed19b` | test(actions): pixel captures overtaken within one call |
 | `mutation/actions-workflows-lua-tests` | 27/12 01:50 | 73 | `1009202b14` | docs(tests): record the state of the actions and workflows mutation lot |
-| `mutation/actions-workflows-windows-tests` | 27/12 01:23 | 54 | `bc99f4c987` | test(actions): keep loop values out of a port stub and derive the product name |
+| `mutation/actions-workflows-windows-tests` | 27/12 01:31 | 55 | `66792b4124` | test(actions): pin the closed windows, the missing configuration file and the plain sequence |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 01:42 | 36 | `ccf666aa41` | test(gestures): ignore an axis that is not a pointer coordinate |
-| `mutation/gestures-macos-tests` | 27/12 01:44 | 18 | `ab4e866120` | test(gestures): split a sticky timer block and cover recognizer guards |
+| `mutation/gestures-macos-tests` | 27/12 01:52 | 19 | `8fd8662198` | test(gestures): kill the recognizer mutants the review refuted |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 01:29 | 220 | `6b81b38f3e` | test(hotstrings): expect the reason of a refused configuration |
@@ -86,17 +86,18 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
-| `mutation/shortcuts-lua-tests` | 27/12 00:55 | 50 | `072d0b5bd0` | docs(shortcuts): bring the state of the mutation lot up to date |
-| `mutation/shortcuts-macos-tests` | 27/12 01:22 | 45 | `341f383a38` | test(shortcuts): split the pause observer cases under the function limit |
+| `mutation/shortcuts-lua-tests` | 27/12 02:07 | 51 | `876591ceee` | docs(shortcuts): record the first official mutation scores |
+| `mutation/shortcuts-macos-tests` | 27/12 01:46 | 47 | `9890d80c58` | test(shortcuts): pin the physical key claims as one list |
+| `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
 | `mutation/swift-end` | 27/12 02:02 | 138 | `c17f378c37` | test(launcher): pin the refusals at the edges of a bootstrap download |
-| `mutation/tap-hold-windows-tests` | 27/12 01:09 | 51 | `5a9f289688` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 01:55 | 56 | `c9a2dfa662` | test(tools): take each image check before the next step runs |
+| `mutation/tap-hold-windows-tests` | 27/12 01:36 | 56 | `ef843fb1dc` | docs(mutation): say where the lot tap-hold-windows stands |
+| `mutation/tools-build-python-a-tests` | 27/12 01:56 | 57 | `61a52856f1` | test(tools): check each journal condition and custody name on its own |
 | `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
 | `mutation/tools-diagnostics-python-tests` | 27/12 02:02 | 28 | `26c9578185` | docs(mutation): date the diagnostics Python lot state |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
-| `mutation/web-imports-palette-tests` | 27/12 00:39 | 60 | `cd625a8be2` | docs(repo): review the candidate equivalents of the web-imports-palette lot |
+| `mutation/web-imports-palette-tests` | 27/12 01:55 | 70 | `c9d7003d2f` | test(tools): record what the new import tests read |
 | `mutation/web-layout-editor-tests` | 27/12 01:32 | 64 | `b1550f6a95` | docs(tools): record the dead key fix in the layout editor lot |
 | `mutation/web-metrics-tests` | 27/12 01:09 | 104 | `f8cff28740` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
