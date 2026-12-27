@@ -11,6 +11,10 @@
 		"7 draw, the same again.bytes": 3336,
 		"8 layer change with its draw.bytes": 5112,
 		"9 onFinishInputView.bytes": 376,
+		"10 floating keyboard, one move.bytes": 0,
+		"10 floating keyboard, one move: layouts": 0,
+		"11 floating keyboard, one stretch.bytes": 0,
+		"11 floating keyboard, one stretch: layouts": 0,
 		"memory: dictionaries": 4687152,
 		"memory: hotstrings": 1297680,
 		"APK: whole file": 1310429

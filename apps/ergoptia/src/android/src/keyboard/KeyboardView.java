@@ -1415,8 +1415,17 @@ final class KeyboardView extends View {
 		// The emojis stay in reach while the words take the bar, unless a narrow screen would then hide one of these.
 		emojiBox.setEmpty();
 		gifBox.setEmpty();
+		// What can be done to a selection takes the whole bar.
+		boolean changes = !tips.isEmpty() && tips.get(0).change;
 		float spared = SHOWN * (TIP_LEAST + 30) * dp + button;
-		if (typing && !shownTools && !padded() && prefs().getBoolean(EMOJI_STAYS, true) && restTo - restFrom >= spared) {
+		if (
+			!changes &&
+			typing &&
+			!shownTools &&
+			!padded() &&
+			prefs().getBoolean(EMOJI_STAYS, true) &&
+			restTo - restFrom >= spared
+		) {
 			end(emojiBox, button, top, bottom, false);
 			icon(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
 			if (Web.on(prefs()) && restTo - restFrom >= spared) {
@@ -1452,9 +1461,10 @@ final class KeyboardView extends View {
 			wider = 0;
 		int fit = 0;
 		// On a narrow screen the words are cut rather than left out: the button that hides the keyboard keeps its place.
-		int wanted = Math.min(SHOWN, tips.size());
+		int wanted = changes ? tips.size() : Math.min(SHOWN, tips.size());
 		float most = TIP_WIDEST * dp;
 		boolean fills = !padded() && prefs().getBoolean(FILLS, true);
+		boolean narrow = false;
 		for (int pass = 0; pass < 2; pass++) {
 			x = start;
 			prior = null;
@@ -1478,12 +1488,15 @@ final class KeyboardView extends View {
 					ink = !named || !light ? colors.ink : signInk;
 				float side = part ? 32 * dp : cap ? bottom - top - 12 * dp : 20 * dp;
 				if (signed) pic = side;
+				// Once room is missing, the sign of the star says « Hotstring » alone, before any word is cut.
+				boolean sign = changes && magic && narrow;
 				String from = recalled ? e.hint + "  →  " : "",
-					s = cut(e.label, most);
-				float fw = p.measureText(from),
+					s = sign ? "" : cut(e.label, most);
+				float beside = (changes && narrow ? 7 : 12) * dp,
+					fw = p.measureText(from),
 					lw = p.measureText(s),
 					number = chord.isEmpty() || drawn.size() >= NUMBERS ? 0 : (NUMBER + 6) * dp,
-					sw = fw + lw + 24 * dp + pic + number;
+					sw = sign ? pic + (part ? 0 : cap ? 8 : 20) * dp : fw + lw + 2 * beside + pic + number;
 				// The hotstrings stand apart from the other suggestions.
 				if (prior != null && (e.left != null) != (prior.left != null)) x += 10 * dp;
 				prior = e;
@@ -1494,7 +1507,7 @@ final class KeyboardView extends View {
 					spare = limit - x + 5 * dp;
 					continue;
 				}
-				sw += wider;
+				if (!sign) sw += wider;
 				if (center) x = Math.max(x, Math.min((w - sw) / 2, limit - sw));
 				RectF r = new RectF(x, top + 2 * dp, x + sw, bottom - 2 * dp);
 				float pill = Math.min(corner, r.height() / 2);
@@ -1509,7 +1522,7 @@ final class KeyboardView extends View {
 					p
 				);
 				if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
-				float at = x + 12 * dp + pic + wider / 2;
+				float at = x + beside + pic + wider / 2;
 				if (number > 0) {
 					number(c, at + (NUMBER * dp) / 2, r.centerY(), digit(drawn.size()));
 					at += number;
@@ -1521,7 +1534,9 @@ final class KeyboardView extends View {
 				x = r.right + 5 * dp;
 			}
 			if (pass > 0 || fit >= wanted || most <= TIP_LEAST * dp || (typing && shownTools)) continue;
-			most -= TIP_STEP * dp;
+			if (changes && narrow) continue; // What does not fit is left out: a cut action would not say what it does.
+			narrow = true;
+			if (!changes) most -= TIP_STEP * dp;
 			fit = 0;
 			pass--;
 		}
