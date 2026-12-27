@@ -405,13 +405,13 @@
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.5,
-				"repaired_next": 25.5,
+				"repaired_next": 27.7,
 				"wrong_next": 0.8
 			},
 			"real": {
 				"repaired": 0.1,
 				"wrong": 0.5,
-				"repaired_next": 20,
+				"repaired_next": 20.2,
 				"wrong_next": 0.6
 			},
 			"short": {
@@ -510,13 +510,13 @@
 			"homophone": {
 				"repaired": 0.9,
 				"wrong": 0.1,
-				"repaired_next": 25.2,
+				"repaired_next": 27.9,
 				"wrong_next": 0.3
 			},
 			"real": {
 				"repaired": 0,
 				"wrong": 0.4,
-				"repaired_next": 20.9,
+				"repaired_next": 22.1,
 				"wrong_next": 1.2
 			},
 			"short": {
@@ -726,13 +726,13 @@
 			"homophone": {
 				"repaired": 0.9,
 				"wrong": 0.2,
-				"repaired_next": 49.1,
+				"repaired_next": 49.8,
 				"wrong_next": 0.5
 			},
 			"real": {
 				"repaired": 0,
 				"wrong": 0.2,
-				"repaired_next": 42.9,
+				"repaired_next": 43.3,
 				"wrong_next": 1.9
 			},
 			"short": {
