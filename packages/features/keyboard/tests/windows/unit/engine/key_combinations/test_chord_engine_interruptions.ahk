@@ -246,3 +246,15 @@ _KCEI_OwnerThenPause(Ports) {
 	return Owner
 }
 Test("key chord interruptions: a pause just before a press is handled frees the keyboard", _KCEI_PauseBeforeAPress)
+
+_KCEI_LetterBehindAPair() {
+	_KCEI_World(_KCEI_LetterBehindAPairBody)
+}
+_KCEI_LetterBehindAPairBody(Keyboard) {
+	KCX_Assign(Map("caps_lock_then_space", "copy"), Map())
+	Keyboard.Press("caps_lock"), Keyboard.Press("space"), Keyboard.Letter(0x010), Keyboard.Sent := ""
+	; A letter struck while the pair runs, with one still queued behind the pair.
+	KCX_Watch(Map("KeyCombinationFire", (Id) => (Keyboard.Sent .= " pair:" . Id, Keyboard.Letter(0x011))), (*) => Keyboard.Drain())
+	AssertEqual(" pair:space {Blind}{SC010} {Blind}{SC011}", Keyboard.Sent, "it does not pass the one struck before it")
+}
+Test("key chord interruptions: a letter struck while a pair runs stays behind the queue", _KCEI_LetterBehindAPair)

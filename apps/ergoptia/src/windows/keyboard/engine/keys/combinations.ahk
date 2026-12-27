@@ -1759,7 +1759,8 @@ _KeyCombinationChordDecide(KeyId, Owner, Ports, &Chosen) {
 		Policy := _KeyCombinationChordPolicy
 		Chosen := IsObject(Policy) ? Policy.Choose(First, KeyId, TickElapsed(_KeyCombinationChordWaitAt, Now)) : false
 		if ((Chosen is Map) && !AiActionBlocked(Chosen["action"])) {
-			_KeyCombinationChordEndWait(Owner)
+			_KeyCombinationChordWaiting := ""
+			_KeyCombinationChordSettle(Owner)
 			_KeyCombinationChordTaken[First] := true
 			_KeyCombinationChordTaken[KeyId] := true
 			return "chord"
@@ -1809,18 +1810,6 @@ KeyCombinationChordInterrupt(Sc, Ports := 0) {
 		_KeyCombinationChordBusy := true
 	} finally Critical(PreviousCritical)
 	Ports["arm_drain"].Call()
-}
-
-; Marks the wait over; the queue may still keep the chords busy.
-_KeyCombinationChordEndWait(Owner) {
-	global _KeyCombinationChordWaiting
-	PreviousCritical := Critical("On")
-	try {
-		if !_KeyCombinationChordIsCurrent(Owner)
-			return
-		_KeyCombinationChordWaiting := ""
-		_KeyCombinationChordSettle(Owner)
-	} finally Critical(PreviousCritical)
 }
 
 ; Frees typing unless a key waits or is queued. A drain ends with this and never
