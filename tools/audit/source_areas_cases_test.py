@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -28,7 +29,13 @@ SPEC = importlib.util.spec_from_file_location(
 owner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(owner)
 
-BASE = "apps/ergoptia/src/"
+# The driver folders sit beside the shared tree, which the paths manifest names.
+PATHS_SPEC = importlib.util.spec_from_file_location(
+    "source_areas_paths", Path(__file__).parents[1] / "lib" / "paths.py"
+)
+paths = importlib.util.module_from_spec(PATHS_SPEC)
+PATHS_SPEC.loader.exec_module(paths)
+BASE = paths.SHARED_REL.removesuffix("_shared")
 # A nested Git call must not inherit the repository of a hook that runs the tests.
 ENVIRONMENT = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
@@ -254,6 +261,43 @@ class Census(Repository):
         self.assertEqual(json.loads(older[1])["audited_sha"], git(self.root, "rev-parse", "HEAD~1"))
 
 
+class OddEntries(unittest.TestCase):
+    def test_a_tab_in_a_name_and_a_script_after_a_declaration(self):
+        with tempfile.TemporaryDirectory(prefix="source-areas-") as folder:
+            root = Path(folder)
+            git(root, "init", "--quiet")
+            blob = root / "blob"
+            blob.write_bytes(b"#!/bin/sh\n")
+            identity = git(root, "hash-object", "-w", "blob")
+            # Index entries only: not every filesystem accepts a tab in a name.
+            for mode, name in (
+                ("100644", "windows/x/a.json"),
+                ("100755", "windows/x/b"),
+                ("100644", "windows/x/c\td.lua"),
+            ):
+                git(root, "update-index", "--add", "--cacheinfo", f"{mode},{identity},{BASE}{name}")
+            commit(root)
+            status, output, error = run("--source-root", root)
+        self.assertEqual((status, error), (0, ""))
+        members = json.loads(output)["areas"][0]["members"]
+        self.assertEqual(
+            [(m["path"].removeprefix(BASE), m["kind"]) for m in members],
+            [
+                ("windows/x/a.json", "declaration"),
+                ("windows/x/b", "code"),
+                ("windows/x/c\td.lua", "code"),
+            ],
+        )
+
+    def test_the_file_run_as_a_script_answers(self):
+        script = Path(__file__).with_name("source-areas.py")
+        result = subprocess.run(
+            [sys.executable, "-B", str(script), "--check"], capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--check requires --output", result.stderr)
+
+
 class Command(Repository):
     def written(self, content=None):
         path = self.scratch / "census.json"
@@ -276,7 +320,7 @@ class Command(Repository):
         self.assertEqual(path.read_bytes(), self.output)
 
     def test_check_accepts_the_same_values_in_another_layout(self):
-        reordered = json.dumps(self.document, indent=2, sort_keys=True) + "\n"
+        reordered = json.dumps(dict(reversed(self.document.items())), indent=2) + "\n"
         status, out, error = self.check(reordered.encode("utf-8"))
         count = sum(len(a["members"]) for a in self.document["areas"])
         self.assertEqual(count, 13)

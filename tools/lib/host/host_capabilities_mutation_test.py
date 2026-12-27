@@ -67,7 +67,11 @@ class SymlinkProbe(unittest.TestCase):
             self.assertIs(owner.can_create_symlinks(), True)
         self.assertEqual(len(links), 1)
         self.assertFalse(links[0][0].parent.exists())
-        owner.require_symlinks()
+        try:
+            owner.require_symlinks()
+        except unittest.SkipTest:
+            # A skip would leave this case green.
+            self.fail("a host that links must run its symlink cases")
 
     def test_the_local_windows_privilege_refusal_is_remembered_and_skips(self):
         attempts = []
