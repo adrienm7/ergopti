@@ -1568,6 +1568,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_physical_binding_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_conflict_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_owner_rules.ahk"] := true
+		Names["unit/shortcuts/engine/test_physical_press_altgr.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
@@ -1580,6 +1581,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_star_slot_policy_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_text_target_mutated_word.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_timed_pause_rules.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
@@ -3299,6 +3301,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_binding_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_conflict_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_owner_rules.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_press_altgr.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
@@ -3311,6 +3314,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_star_slot_policy_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target_mutated_word.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_timed_pause_rules.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
