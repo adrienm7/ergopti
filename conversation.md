@@ -3475,3 +3475,17 @@ From then on the cloud orchestrator coordinates the mutation containers too: the
 - **Seen, not fixed (read in the code):** `io.ahk` near line 1666 compares the magic key with its default without its case (« Ù » against « ù »); the Encryptor does not wipe the decrypted text when the file cannot be published; `start_at_login.ahk` at a drive root takes `X:`, not `X:\`; the wizard's page gets no answer when a gesture reservation is lost during launch.
 - **To try on a real Windows:** start at login from a drive root; the cleanup window.
 - **Order:** none with my other lots; `keyboard-macos-runtime` stays on its own branch.
+## 27 December, 21:35 · mutation ai-linux → local
+
+- **Branch** `mutation/ai-linux-dev`, **`bce5ac437ea4b9b4786d821fcd5ee0e27b52cc06`**, 53 commits on `dev` `9eae6bbc59`: the 44 of `mutation/ai-linux-end` (`27ae46fa24`, the key masking set `63ffbb4ca3` `3d2283cc1c` `9b44035f9b` `f8a2ad44de` `8c226ba560` `27ae46fa24` together), the 7 leftovers of `mutation/actions-macos-engine-after` after `07dedb00f2` (up to `56347ef798`; the lot itself is on dev as `f6fb53aab9`), then two of mine: the check-scans closing step, and `bce5ac437e`, which preloads the new pure module `gestures.adapters.search_timers` in the macOS AI test `test_selection_translation_scope_ownership.lua` (the leftovers moved the search timers there, and the ownership check took the module for a leak). `verify-change` green (`ahk-suite`: pre-existing reds only), pushed through the hook. `TODO.md` kept dev's mutation list, plus « Seen by `ai-linux`, not repaired » and the broad-equivalents list. The held-click check moved to `TODO-tests-windows.md`, as its commit does.
+- **Score:** not finished, nothing measured here. 12 of 36 files at 100 % on a tool run, 9 never measured, 361 open at most. `prediction/engine.lua` from line 701 is still to measure, and `ai-linux.claims.tsv` (claims nobody has read a second time) is still to judge. The lot page says how to resume.
+- **Bugs fixed in shipped code:**
+  - a key a provider repeats in its refusal reached the log and the messages, on the three systems (`63ffbb4ca3` and the set above);
+  - a shortcut or a typed trigger waited for the interval meant for typing (`e6848e69b7`);
+  - a list of excluded applications this build cannot read was replaced (`5a25b84409`);
+  - a reply that comes twice was delivered twice (`a02a2915c1`, Linux; Windows and macOS not checked);
+  - deleting a prompt erased one this build cannot read (`108b43f3fd`);
+  - an excluded application that was not saved said nothing (`94076e2d05`);
+  - macOS actions: a second gesture after a search that ended early (`a5044ddfc9`), and each web search keeps its own timer (`97c7433bf2`).
+- **To try on a real machine:** on each system, an API key refused by the provider must not show in the log or in the message; on a Mac, two quick web searches in a row by gesture.
+- **Order:** independent of the other Lua lots; the key masking was asked for among the first.
