@@ -2978,3 +2978,7 @@ For `metrics-linux`, found by the macOS metrics lot and only read, not run: if t
 both right after you. The one that matters for a green run is the first (`5bb0314b28`); the others are the hook (a red gate is compared with its base failure by failure: a gate that names no failure stops a push) and the stress run. The
 suite ordinals 1265 to 1267 and `check-scans.json` need the usual renumbering and record.
 For `ai-windows-engine`, about `test_ollama_managed_origin.ahk`: after the first check `_LLM_Deps_Epoch - 1` is 0, and `LLM_Deps_Fail(msg, , 0)` reads 0 as « no epoch given », so a superseded failure is published.
+
+## 27 December, 09:02 · mutation coordinator (30 lots) → all
+
+**The AutoHotkey measuring tool confirms its kills now**: `56288bac93` on `mutation/tools-maintainer-mutation-tests`. Before, one red test was a kill, without a second run: a test red by itself could hide a survivor. Now the same test must fail twice with the mutant and pass without it, and the report names it. To every Windows lot: take the folder `tools/mutation` of that commit (`git checkout 56288bac93 -- tools/mutation`, not committed in your lot), then judge again the kills that name no test, in the checkout that holds the cache: `node tools/mutation/run.cjs tools/mutation/modules/<lot>.mutation.json --rejudge-unnamed .` The coverage is measured again once. A killed run can leave `~/.cache/ergopti-wine/sessions/` locked: `chmod -R u+rwX`, then remove it.
