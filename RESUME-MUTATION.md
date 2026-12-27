@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:04 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:06 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -77,6 +77,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-linux`: **complete measure at 100 %** (7,928 mutants on 19 files, 7,644 killed, 3 invalid, 281 equivalents). Head `2b1fae29df` (dev merged, page removed) being pushed; closing measure at 3,770 of 7,928. Goes to dev after `actions-workflows-lua`.
 - `gestures-linux`: head `c3322ede07` being pushed; 18 files between 89 and 100 %, still `combo_emitter`, `mt_decoder`, `manager`.
 - `web-hotstring-editor`: survivors all handled, dev merged, `0e91f2b924` being pushed at 04:05, final measure then (about 95 % before the last tests). `web-packages` (`6136864bd8`): about 97 % on 25 files; `build-apk.cjs` and `make-assets.mjs` must be measured with the Node lane, the web tool does not see their child process.
+- **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
 
 ## Branches
 
@@ -88,7 +89,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-windows-tests` | 27/12 03:37 | 66 | `286dcdae86` | docs(actions): record the scores of the Windows actions and workflows lot |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 02:19 | 37 | `b6514a20a3` | docs(mutation): record the first scores of the gestures-linux lot |
+| `mutation/gestures-linux-tests` | 27/12 03:49 | 44 | `c3322ede07` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:43 | 26 | `9fee7f37a5` | test(mutation): macOS gestures lot at 100 % on the full test list |
 | `mutation/gestures-windows-tests` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
 | `mutation/gestures-windows-wip` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
@@ -108,12 +109,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-windows-tests` | 27/12 03:59 | 74 | `9431659b3f` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
 | `mutation/swift-end` | 27/12 03:43 | 168 | `fdcba1afb6` | docs(mutation): record the second pass of the swift lot |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-node-tests` | 27/12 03:41 | 22 | `0e5cbd4ef6` | Merge remote-tracking branch 'origin/dev' into mutation/tools-build-node-tests |
+| `mutation/tools-build-node-tests` | 27/12 04:02 | 28 | `b590925530` | test(build): run the corpus size limit tests through the shared bash |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-diagnostics-python-tests` | 27/12 03:57 | 39 | `a9b4c54eb0` | test(diagnostics): cover more refusals of the diagnostic scripts |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 02:35 | 3 | `f405f906fb` | test(tools): record what the send probe check reads |
-| `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
