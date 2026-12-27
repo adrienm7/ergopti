@@ -39,9 +39,10 @@ Each with a test seen red first.
   configuration yet, but the locale ones: record them after one full Python run.
 - Lua benches (`tools/bench/*.lua`, `tools/lib/*.lua`), `macos-metrics/init.lua`,
   `doctor.cjs` and `measure-issue-url-limits.cjs`: not measured.
-- The Windows key-combination cohort frame still expects the test name « … and
-  reload the driver » that the suite renamed to « … and applied live », so its
-  first cohort would be refused. Requalify it on the Windows PC.
+- The Windows key-combination cohort preparer is run by nothing and would still
+  refuse: most retained paths of its frame have moved, eleven built DLLs of the
+  bundle manifest are not classified as produced, and one expected test name is
+  the old one (« reload the driver », now « applied live »).
 - `npm run sync:ahk` now writes nothing when the personal section cannot be
   delimited for certain, but it publishes the comments above its first
   `#InputLevel` line and everything outside the two banners.
