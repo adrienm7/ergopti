@@ -1816,6 +1816,7 @@ public final class Reglages
 		else if (slot.equals("ownColors")) ownColors();
 		else if (slot.equals("background")) background();
 		else if (slot.equals("gifSites")) gifSites();
+		else if (slot.equals("feel")) FeelRows.tries(ui, picture.feel);
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
@@ -2318,6 +2319,7 @@ public final class Reglages
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
+		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
 

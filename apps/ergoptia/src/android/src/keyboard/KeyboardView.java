@@ -100,6 +100,13 @@ final class KeyboardView extends View {
 		void touched(String v, float x, float y);
 		void enter();
 		void back();
+
+		/** A finger lands on Backspace, before its first letter goes. */
+		default void lands() {}
+
+		/** It slid from there: so many words are gone since it landed. */
+		default void slides(int words) {}
+
 		void move(int by);
 		void tab();
 		void nextKeyboard();
@@ -159,6 +166,9 @@ final class KeyboardView extends View {
 		float sx, sy;
 		long at0, end;
 		int typed, swipe;
+		/** Whether it may slide from Backspace, and how many words that removed. */
+		boolean erases;
+		int words;
 		List<String> pick;
 		int at;
 		Runnable hold;
@@ -348,6 +358,7 @@ final class KeyboardView extends View {
 		super(c);
 		host = h;
 		aims = new Aims(c);
+		feel = new Feel(this);
 		dp = getResources().getDisplayMetrics().density;
 		setClickable(true);
 		setHapticFeedbackEnabled(true);
@@ -775,6 +786,7 @@ final class KeyboardView extends View {
 		recorded.clear();
 		barDrawn = null;
 		SharedPreferences s = Lying.of(prefs(), lies);
+		if (!still) feel.ready();
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
@@ -1841,14 +1853,11 @@ final class KeyboardView extends View {
 		return d < 26 * dp * 26 * dp ? best : null;
 	}
 
+	/** What the hand and the ear get for a key. */
+	final Feel feel;
+
 	void buzz(int kind) {
-		if (prefs().getBoolean("sound", false)) (
-			(android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)
-		).playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD);
-		if (prefs().getBoolean("vibrate", true)) performHapticFeedback(
-			kind,
-			HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
-		);
+		feel.at(kind == HapticFeedbackConstants.LONG_PRESS ? Feel.Touch.HOLD : Feel.Touch.LETTER);
 	}
 
 	/** A picture of the keyboard for the app's page: a tap on a key asks to change it. */
@@ -1992,8 +2001,8 @@ final class KeyboardView extends View {
 			f.ty = new float[TRACE];
 			f.went(x, y);
 		}
-		buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 		final int kind = f.key.kind;
+		feel.at(Feel.Touch.of(kind));
 		if (
 			(kind == Board.SHIFT || kind == Board.ALT) &&
 			prefs().getBoolean("momentary", false) &&
@@ -2029,14 +2038,18 @@ final class KeyboardView extends View {
 			}
 		} else if (repeats(kind)) {
 			f.done = true;
+			f.erases = kind == Board.BACK && prefs().getBoolean(Eraser.SLIDE, true);
+			if (f.erases) host.lands();
 			again(kind);
 			again(
 				new Runnable() {
 					int n;
 
 					public void run() {
-						again(kind);
-						hand.postDelayed(this, ++n > 12 ? 35 : 75);
+						boolean word = Eraser.words(prefs(), kind, n);
+						if (word) feel.at(Feel.Touch.STEP);
+						again(word ? Board.WORD : kind);
+						hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n));
 					}
 				}
 			);
@@ -2218,6 +2231,7 @@ final class KeyboardView extends View {
 			return;
 		}
 		if (f.pick != null) f.at = Math.max(0, Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp))));
+		else if (f.erases) erase(f, x);
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
@@ -2230,6 +2244,16 @@ final class KeyboardView extends View {
 				host.move(n);
 			}
 		}
+	}
+
+	/** A finger slides from Backspace: one word more or less at each step, and no more letters by themselves. */
+	private void erase(Finger f, float x) {
+		int words = Math.max(0, (int) ((f.sx - x) / (Eraser.STEP * dp)));
+		if (words == f.words) return;
+		if (repeat != null) hand.removeCallbacks(repeat);
+		f.words = words;
+		feel.at(Feel.Touch.STEP);
+		host.slides(words);
 	}
 
 	/** Follows a finger that may draw a word; whether it does. */

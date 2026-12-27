@@ -16,6 +16,9 @@ has none.
   several fingers; `Spoken`: the keys for a screen reader.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
+- `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
+  carried, and `FeelRows` tries both in the settings.
+- `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means

@@ -1157,6 +1157,18 @@ public class Clavier
 		done();
 	}
 
+	private final Eraser eraser = new Eraser(this);
+
+	@Override
+	public void lands() {
+		eraser.lands(before());
+	}
+
+	@Override
+	public void slides(int words) {
+		eraser.slides(words);
+	}
+
 	@Override
 	public void word() {
 		last = null;
@@ -1170,14 +1182,7 @@ public class Clavier
 			done();
 			return;
 		}
-		while (i > 0 && Character.isWhitespace(b.charAt(i - 1))) i--;
-		int end = i;
-		while (Words.letterBefore(b, i) < i) i = Words.letterBefore(b, i);
-		if (i == end) while (
-				i > 0 && !Character.isLetterOrDigit(b.codePointBefore(i)) && !Character.isWhitespace(b.charAt(i - 1))
-			)
-			i -= Character.charCount(b.codePointBefore(i));
-		put(b.length() - i, "");
+		put(i - Eraser.start(b, i), "");
 		done();
 	}
 
@@ -1358,7 +1363,7 @@ public class Clavier
 		e.insert = (apart ? " " : "") + all.get(0);
 		e.restore = "";
 		put(0, e.insert);
-		last = e;
+		last = Store.prefs(this).getString(Eraser.DRAWN, Eraser.WORD).equals(Eraser.WORD) ? e : null;
 		lastAt = SystemClock.uptimeMillis();
 		traced = all.get(0);
 		others = all.subList(1, all.size());

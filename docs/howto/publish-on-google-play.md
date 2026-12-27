@@ -70,6 +70,7 @@ the address of the phone as any site does, and nothing of what is typed. There i
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |
 | `INTERNET`                                             | GIF search, and the words of the languages chosen                                        | Never: Android grants it          |
 | `ACCESS_NETWORK_STATE`                                 | Waits for a network without a limit of data before it downloads the words                | Never: Android grants it          |
+| `VIBRATE`                                              | The strength and the length the user gives to the vibration of the keys                  | Never: Android grants it          |
 | `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |
 | `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |
