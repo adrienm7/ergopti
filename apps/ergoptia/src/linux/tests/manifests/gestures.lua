@@ -73,4 +73,5 @@ return {
 	"tests.unit.gestures.engine.engine.test_touchpad_finder_repeated_entries",
 	"tests.unit.gestures.test_gesture_scope_scalar_table",
 	"tests.unit.gestures.test_menu_gesture_dependencies",
+	"tests.unit.gestures.engine.config.test_manager_picker_fields",
 }
