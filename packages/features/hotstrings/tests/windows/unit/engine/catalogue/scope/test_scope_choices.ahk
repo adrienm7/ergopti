@@ -133,7 +133,8 @@ _SCC_Refusals() {
 		["unknown-category", Inventory, [], 1, Bind("other", "hc")], ["unknown-category", Inventory, [], 1, Bind("flat", "hc")],
 		["invalid-section", Inventory, [], 1, Bind("dashed", "hc")], ["invalid-section", Inventory, [], 1, Bind("twice", "hc")],
 		["invalid-section", Inventory, [], 1, Bind("dotted", "a")], ["invalid-section", Inventory, [], 0,
-			[Map("group", "rolls", "section", "hc"), Map("group", "rolls", "section", "hc")]]]
+			[Map("group", "rolls", "section", "hc"), Map("group", "rolls", "section", "hc")]],
+		["invalid-section", Map("rolls", ["hc", "sx"]), [], 0, [Bind("rolls", "hc")[1], Bind("rolls", "sx")[1], Bind("rolls", "hc")[1]]]]
 	for Row in Rows
 		AssertEqual(Row[1], _SCC_PlanRefusal(Row[2], Row[3], Row[4], Row[5]), "refused selection " . A_Index)
 }

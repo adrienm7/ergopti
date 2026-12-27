@@ -36,26 +36,23 @@ _PDK_Preview() {
 	global PersonalInformation, PersonalInformationLetters
 	Saved := [IsSet(PersonalInformation) ? [PersonalInformation] : [], IsSet(PersonalInformationLetters) ? [PersonalInformationLetters] : []]
 	Fields(Tag) => _HUI_Join(_PIPreviewFieldsForTag(Tag), " ")
-	Logged := []
-	Shown(Args*) => _HUI_With([[PersonalInfoMaskForPreview, (Value, Field) => Field . ":" . Value], [LoggerWarn, (Tag, Text, Values*) => Logged.Push(Tag . ": " . Format(Text, Values*))]],
-		() => _PIPreviewMaskedText(Args*))
+	Shown(Args*) => _HUI_With([[PersonalInfoMaskForPreview, (Value, Field) => Field . ":" . Value]], () => _PIPreviewMaskedText(Args*))
 	try {
 		PersonalInformationLetters := Map("n", "name", "p", "first", "b", "x", "i", "x", "c", "x")
 		for Tag, Expected in Map("np", "name first", "NP", "name first", "n", "name", "nz", "", "", "", "bic", "bic", "CC", "credit_card", "cb", "credit_card", "iban", "iban", "RIB", "iban",
 			"ss", "social_security_number", "tel", "phone_number", "tél", "phone_number", "tele", "")
 			AssertExact(Expected, Fields(Tag), Tag)
-		PersonalInformation := Map("name", "Nom", "first", "Jo", "empty", "", "number", 5)
-		AssertExact("name:Nom", Shown(["name"]))
-		AssertExact("name:Nom " . Chr(0x21E5) . " first:Jo", Shown(["name", "first"]))
-		for Asked in [[], "name", 0, ["name", "empty"], ["number"]]
-			AssertExact("", Shown(Asked), "nothing to show " . A_Index)
-		AssertEqual(0, Logged.Length)
-		AssertExact("", Shown(["name", "gone"]))
-		AssertExact("PersonalInfoPreview: No value for personal-info field 'gone' — the row is dropped.", _PRS_Take(Logged))
-		AssertExact("gone:1 " . Chr(0x21E5) . " name:2", Shown(["gone", "name"], ["1", "2"]), "the values of the moment the tag was typed")
+		PersonalInformation := Map("name", "Nom", "first", "Jo")
+		AssertExact("name:Bo", Shown(["name"], ["Bo"]), "the values of the moment the tag was typed, not the present ones")
+		AssertExact("gone:1 " . Chr(0x21E5) . " name:2", Shown(["gone", "name"], ["1", "2"]))
+		for Asked in ["name", 0]
+			AssertExact("", Shown(Asked, ["1"]), "no fields " . A_Index)
+		AssertExact("", Shown([], []))
 		for Values in [[], ["1"], ["1", "2", "3"], "12", ["1", ""], [1, "2"]]
 			AssertExact("", Shown(["gone", "name"], Values), "values " . A_Index)
-		AssertEqual(0, Logged.Length)
+		PersonalInformationLetters := unset
+		AssertExact("iban", Fields("iban"))
+		AssertExact("", Fields("np"), "no letter names a field before the user's file is read")
 	} finally {
 		PersonalInformation := Saved[1].Length ? Saved[1][1] : unset
 		PersonalInformationLetters := Saved[2].Length ? Saved[2][1] : unset
@@ -188,7 +185,7 @@ _PDK_Helpers() {
 		. " " . _DynHS_CompletesPhone(""))
 	for Row in [["12 34", 3, "12 3"], ["12 34", 2, "12"], ["12 34", 9, "12 34"], ["", 2, ""], ["a" . Chr(0xA0) . "b" . Chr(0x202F) . "c", 3, "a" . Chr(0xA0) . "b" . Chr(0x202F) . "c"], ["a`tb", 2, "a`tb"]]
 		AssertExact(Row[3], SpacedPrefix(Row[1], Row[2]), "prefix " . A_Index)
-	for Day, Text in Map("20260101", "jeudi 1 janvier 2026", "20260228", "samedi 28 février 2026", "20240229", "jeudi 29 février 2024", "20260301", "dimanche 1 mars 2026", "20000101", "samedi 1 janvier 2000",
+	for Day, Text in Map("20260101", "jeudi 1 janvier 2026", "20260228", "samedi 28 février 2026", "20240229", "jeudi 29 février 2024", "20260301", "dimanche 1 mars 2026", "20000101", "samedi 1 janvier 2000", "20000301", "mercredi 1 mars 2000",
 		"19000301", "jeudi 1 mars 1900", "20260412", "dimanche 12 avril 2026", "20260504", "lundi 4 mai 2026", "20260609", "mardi 9 juin 2026", "20260715", "mercredi 15 juillet 2026",
 		"20260807", "vendredi 7 août 2026", "20260930", "mercredi 30 septembre 2026", "20261010", "samedi 10 octobre 2026", "20261111", "mercredi 11 novembre 2026", "20261231", "jeudi 31 décembre 2026")
 		AssertExact(Text, _DateLongFrWithClock(((Value) => Value).Bind(Day . "120000")), Day)

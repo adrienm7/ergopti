@@ -59,7 +59,7 @@ Test("hotstring menu delays: a row shows the delay in use and whether it is the 
 ; What every prompt and store of the delays does, noted in Calls.
 _HMD_Fakes(Calls, Answers) {
 	return [[t, (Key) => Key], [Ui_InputBox, (Args*) => (Calls.Push("ask " . _HUI_Join(Args)), Answers.Answer)], [HotstringsBaseDelay, () => 0.75],
-		[HotstringsResolve, (Name, Section) => Answers.Resolved], [ValueCheckShowRefusal, (Key, Typed, Text) => Calls.Push("refuse " . Key . "|" . Text)],
+		[HotstringsResolve, (Name, Section) => Section == "" ? Answers.Resolved : 0], [ValueCheckShowRefusal, (Key, Typed, Text) => Calls.Push("refuse " . Key . "|" . Text)],
 		[HotstringsSetBaseDelay, _HUI_Note(Calls, "base", Answers.Stored)], [HotstringsSetOverride, _HUI_Note(Calls, "set", Answers.Stored)],
 		[HotstringsClearOverride, _HUI_Note(Calls, "clear", Answers.Stored)], [RebuildHotstringsLive, _HUI_Note(Calls, "rebuild", Answers.Rebuilt)],
 		[LoggerError, (*) => Calls.Push("error")]]
@@ -134,8 +134,8 @@ _HMD_FileField() {
 	Owner.DefineProp("Commit", { Call: (This, Args*) => (Calls.Push(_HUI_Join(Args)), "done") })
 	Ask(Field, Text) {
 		Calls.Length := 0
-		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)],
-				[t, (Key, *) => "[" . Key . "]"], [Ui_MsgBox, (Text, Title, *) => Calls.Push("told " . Text . " " . Title)]],
+		Answer := _HUI_With([[ValueCheckShowRefusal, (Key, Typed, Given) => Calls.Push("refuse " . Key . "|" . Given)], [LoggerWarn, (Module, Text) => Calls.Push("log " . Module . " " . Text)],
+				[t, (Key, *) => "[" . Key . "]"], [Ui_MsgBox, (Text, Title, Icon) => Calls.Push("told " . Text . " " . Title . " " . Icon)]],
 			() => _HS_PersonalFileFieldAnswer(Owner, "s", Field, Text))
 		return _HUI_Join(Calls, ";") . " = " . Answer
 	}
@@ -148,7 +148,7 @@ _HMD_FileField() {
 	AssertEqual("s|color|#12abEF = done", Ask("color", " #12abEF "))
 	AssertEqual("s|color|12abEF = done", Ask("color", "12abEF"))
 	for Text in ["red", "#12345", "#1234567", "x#123456"]
-		AssertEqual("told [dialog.value_check.not_color] [dialog.value_check.title] = 0", Ask("color", Text), "the user is told why")
+		AssertEqual("log Hotstrings Typed color refused for a personal file.;told [dialog.value_check.not_color] [dialog.value_check.title] Iconx = 0", Ask("color", Text), "the user is told why")
 	for Text in ["#123", "1234", "#12345678"]
 		AssertEqual("s|color|" . Text . " = done", Ask("color", Text), "the short and transparent forms the file may hold")
 	AssertEqual("s|color| = done", Ask("color", " "), "a blank answer gives the inherited color back")
@@ -170,7 +170,7 @@ _HMD_Dialog(Calls, Answer) {
 	Controls := Map()
 	Window := { Hwnd: 91, Closers: Map() }
 	Add(This, Kind, Options, Text := "") {
-		Calls.Push(Kind . " " . Text)
+		Calls.Push(Kind . " " . Options . " " . Text)
 		Control := { Value: "" }
 		Control.DefineProp("OnEvent", { Call: (Self, Name, Fn) => Self.%Name% := Fn })
 		Controls[Kind] := Control
@@ -181,7 +181,7 @@ _HMD_Dialog(Calls, Answer) {
 	Window.DefineProp("Show", { Call: (This, Options) => Calls.Push("show " . Options) })
 	Window.DefineProp("Destroy", { Call: (This) => Calls.Push("destroyed") })
 	Fakes := [[t, (Key) => Key], [Gui_Create, (Options, Title) => (Calls.Push("window " . Options . "|" . Title), Window)],
-		[Gui_SetFont, (Args*) => 0], [Ui_MsgBox, _HUI_Note(Calls, "message")], [WMPresentWindow, (Given) => Calls.Push("presented " . (Given == Window))],
+		[Gui_SetFont, (Given, Args*) => Calls.Push("font " . _HUI_Join(Args))], [Ui_MsgBox, _HUI_Note(Calls, "message")], [WMPresentWindow, (Given) => Calls.Push("presented " . (Given == Window))],
 		[WinWaitClose, (Title) => (Calls.Push("wait " . Title), Answer.Call(Window, Controls["Edit"], Controls["Checkbox"], Controls["Button"]))],
 		[_HS_DelimAddRecordCommit, _HUI_Note(Calls, "add", "added")]]
 	return _HUI_With(Fakes, _HS_DelimAddCustom)
@@ -189,8 +189,8 @@ _HMD_Dialog(Calls, Answer) {
 
 _HMD_AddDelimiter() {
 	global _HS_DelimAddGui
-	Opened := "window |dialog.hotstrings.new_delimiter_title;Text dialog.hotstrings.new_delimiter_prompt;Edit `;"
-		. "Checkbox dialog.hotstrings.consume_checkbox;Text `;Button button.ok;show Center AutoSize;wait ahk_id 91"
+	Opened := "window |dialog.hotstrings.new_delimiter_title;font s10|Segoe UI;Text xm y10 w300 dialog.hotstrings.new_delimiter_prompt;Edit xm y+6 w60 Limit2 `;"
+		. "Checkbox xm y+10 w300 dialog.hotstrings.consume_checkbox;Text xm y+14 w300 h1 0x10 `;Button xm y+10 w80 Default button.ok;show Center AutoSize;wait ahk_id 91"
 	Fill(Text, Checked) => (Window, Edit, Check, Button) => (Edit.Value := Text, Check.Value := Checked, Button.Click.Call())
 	Calls := []
 	AssertEqual("added", _HMD_Dialog(Calls, Fill("¤", 1)))

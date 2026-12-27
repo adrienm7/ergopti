@@ -488,12 +488,26 @@ local LARGEST_INTEGER = {
 	hexadecimal = "7" .. ("f"):rep(15),
 	octal = ("7"):rep(21),
 	binary = ("1"):rep(63),
+	decimal = "9223372036854775807",
+	negative_decimal = "9223372036854775808",
 }
+
+-- Why a document with a larger integer is refused; decode_document adds its line.
+local INTEGER_RANGE_REFUSAL = "an integer is outside the signed 64-bit range"
+
+--- Whether the digits of an integer give more than the largest one of their radix.
+--- @param digits string Digits, separators included.
+--- @param largest string The largest value's digits, in lower case.
+--- @return boolean
+local function past_largest(digits, largest)
+	local significant = compact_number(digits):gsub("^0+", ""):lower()
+	return #significant > #largest or (#significant == #largest and significant > largest)
+end
 
 --- Parse the TOML 1.0 numeric grammar implemented by this codec.
 --- Returns value, true for a recognized numeric form and nil otherwise.
 --- A recognized but unrepresentable value returns PARSE_ERROR, true so it can
---- never fall through and masquerade as a user string.
+--- never fall through and masquerade as a user string; the third value then says why.
 local function parse_number(raw)
 	if raw == "inf" or raw == "+inf" then return math.huge, true end
 	if raw == "-inf" then return -math.huge, true end
@@ -511,10 +525,7 @@ local function parse_number(raw)
 	if base then
 		local digits = raw:sub(3)
 		if not valid_digit_run(digits, digit_pattern) then return nil end
-		local significant = compact_number(digits):gsub("^0+", ""):lower()
-		if #significant > #largest or (#significant == #largest and significant > largest) then
-			return PARSE_ERROR, true
-		end
+		if past_largest(digits, largest) then return PARSE_ERROR, true, INTEGER_RANGE_REFUSAL end
 		return tonumber(compact_number(digits), base), true
 	end
 
@@ -542,6 +553,10 @@ local function parse_number(raw)
 		end
 	elseif not valid_decimal_integer(mantissa) then
 		return nil
+	elseif not exponent_at
+		and past_largest(mantissa, first == "-" and LARGEST_INTEGER.negative_decimal or LARGEST_INTEGER.decimal) then
+		-- Lua would round it to a float.
+		return PARSE_ERROR, true, INTEGER_RANGE_REFUSAL
 	end
 
 	local value = tonumber(compact_number(raw))
@@ -549,7 +564,8 @@ local function parse_number(raw)
 end
 
 --- Coerce a raw RHS into a Lua value (string / boolean / number / array / inline-table).
---- Returns PARSE_ERROR on malformed input so M.decode can return nil.
+--- Returns PARSE_ERROR on malformed input so M.decode can return nil, then the
+--- reason when there is one to tell the user.
 local function coerce_value(raw, shapes, owner, key)
 	raw = trim(strip_comments(raw))
 	if raw == "" then return PARSE_ERROR end  -- Missing value (e.g., "key =")
@@ -615,8 +631,8 @@ local function coerce_value(raw, shapes, owner, key)
 			if segments == nil then return PARSE_ERROR end
 			local owner, key = assignment_owner(tbl, segments, dotted, sealed)
 			if not owner or owner[key] ~= nil then return PARSE_ERROR end
-			local v = coerce_value(v_raw, shapes, owner, key)
-			if v == PARSE_ERROR then return PARSE_ERROR end
+			local v, detail = coerce_value(v_raw, shapes, owner, key)
+			if v == PARSE_ERROR then return PARSE_ERROR, detail end
 			owner[key] = v
 			if type(v) == "table" then sealed[v] = true end
 		end
@@ -631,23 +647,21 @@ local function coerce_value(raw, shapes, owner, key)
 		local elements = split_top_level_commas(body)
 		if not elements then return PARSE_ERROR end
 		for _, element in ipairs(elements) do
-			out[#out + 1] = coerce_value(element, shapes, out, #out + 1)
-		end
-		-- Propagate any element-level parse errors
-		for _, v in ipairs(out) do
-			if v == PARSE_ERROR then return PARSE_ERROR end
+			local v, detail = coerce_value(element, shapes, out, #out + 1)
+			if v == PARSE_ERROR then return PARSE_ERROR, detail end
+			out[#out + 1] = v
 		end
 		return out
 	end
 	-- Numbers — including TOML 1.0 special float literals
-	local number, is_number = parse_number(raw)
+	local number, is_number, detail = parse_number(raw)
 	if is_number then
 		if shapes and number ~= PARSE_ERROR and owner then
 			local fields = shapes.numbers[owner] or {}
 			shapes.numbers[owner] = fields
 			fields[key] = { value = number, token = raw }
 		end
-		return number
+		return number, detail
 	end
 	-- The existing bare fallback also carries TOML temporal literals as strings.
 	-- Optional source evidence preserves their unchanged spelling without adding
@@ -688,6 +702,7 @@ end
 --- Returns nil on any spec violation (duplicate keys, invalid syntax, etc.).
 --- @param content string The TOML source.
 --- @return table|nil The decoded root table, or nil on error.
+--- @return string|nil detail The line and the reason of a refusal that has one.
 local function decode_document(content, shapes)
 	local root = {}
 	local current = root
@@ -733,9 +748,16 @@ local function decode_document(content, shapes)
 	-- collects the fragments until the brackets balance, then coerces the joined
 	-- text as one value.
 	local pending = nil
+	local line_number = 0
+	--- Refuses the document for the value that starts at a line.
+	local function refused(detail, first_line)
+		if detail == nil then return nil end
+		return nil, "line " .. first_line .. ": " .. detail
+	end
 	if type(content) ~= "string" then return root end
 	content = RecordScanner.unify_breaks(Bom.strip_prefix(content))
 	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
+		line_number = line_number + 1
 		local trimmed = trim(strip_comments(line))
 
 		if pending then
@@ -746,8 +768,8 @@ local function decode_document(content, shapes)
 			pending.depth, pending.multiline_quote =
 				scan_bracket_depth(line, pending.depth, pending.multiline_quote)
 			if pending.depth == 0 and pending.multiline_quote == nil then
-				local v = coerce_value(table.concat(pending.parts, "\n"), shapes, pending.target, pending.key)
-				if v == PARSE_ERROR then return nil end
+				local v, detail = coerce_value(table.concat(pending.parts, "\n"), shapes, pending.target, pending.key)
+				if v == PARSE_ERROR then return refused(detail, pending.first_line) end
 				if not claim_value(pending.target, pending.key, v) then return nil end
 				pending = nil
 			end
@@ -818,15 +840,16 @@ local function decode_document(content, shapes)
 				pending = {
 					key = parsed_key,
 					target = target,
+					first_line = line_number,
 					parts = { multiline_quote ~= nil and original_rhs or raw },
 					depth = depth,
 					multiline_quote = multiline_quote,
 				}
 				goto continue_decode
 			end
-			local v = coerce_value(raw, shapes, target, parsed_key)
+			local v, detail = coerce_value(raw, shapes, target, parsed_key)
 			-- Propagate parse errors from coerce_value
-			if v == PARSE_ERROR then return nil end
+			if v == PARSE_ERROR then return refused(detail, line_number) end
 			if not claim_value(target, parsed_key, v) then return nil end
 		end
 		::continue_decode::
@@ -979,6 +1002,14 @@ function M.record_string_spans(raw)
 	return result
 end
 
+--- Completes a message about a refused document with its line and reason.
+--- @param message string What was refused.
+--- @param detail string|nil The reason a decoder gave, when it has one.
+--- @return string
+function M.refusal(message, detail)
+	return detail and message .. " (" .. detail .. ")" or message
+end
+
 -- One preferences save decodes the same config.toml text 17 times across
 -- independent owners (preferences, record list, wrap pairs, inline parents,
 -- batch writer). Four texts cover the source and candidate of one save.
@@ -993,10 +1024,11 @@ local _document_memo = SourceMemo.new(DOCUMENT_MEMO_ENTRIES)
 --- Decodes a document with the established untagged Lua value model.
 --- @param content string TOML source.
 --- @return table|nil document
+--- @return string|nil detail The line and the reason of a refusal that has one.
 function M.decode(content)
 	-- A failed decode answers nil, which the memo repeats rather than keeps.
 	if type(content) ~= "string" then return decode_document(content) end
-	return (_document_memo.fetch(content, false, function() return decode_document(content) end))
+	return _document_memo.fetch(content, false, function() return decode_document(content) end)
 end
 
 --- Decodes exact source and retains parsed array identities and numeric tokens.
@@ -1006,23 +1038,24 @@ end
 --- @param content string TOML source.
 --- @return table|nil document
 --- @return table|nil shapes Source-bound arrays and unchanged scalar tokens.
+--- @return string|nil detail The line and the reason of a refusal that has one.
 function M.decode_with_shapes(content)
 	local function build()
 		local shapes = { arrays = {}, numbers = {}, strings = {} }
-		local document = decode_document(content, shapes)
-		if not document then return nil end
+		local document, detail = decode_document(content, shapes)
+		if not document then return nil, detail end
 		shapes.document = document
 		return shapes
 	end
-	local shapes
+	local shapes, detail
 	if type(content) == "string" then
 		-- The memo clones the document and its table-keyed receipts together,
 		-- so the copy's receipts name the copy's own tables.
-		shapes = _shape_memo.fetch(content, false, build)
+		shapes, detail = _shape_memo.fetch(content, false, build)
 	else
-		shapes = build()
+		shapes, detail = build()
 	end
-	if not shapes then return nil end
+	if not shapes then return nil, nil, detail end
 	return shapes.document, shapes
 end
 
