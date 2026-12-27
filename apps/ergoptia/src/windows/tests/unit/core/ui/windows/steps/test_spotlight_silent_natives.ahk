@@ -60,6 +60,7 @@ _SPSN_SessionHoldings() {
 	AssertEqual("0,0,0", Receipt["module"] . "," . Receipt["token"] . "," . Receipt["windows"].Length, "a new session holds nothing")
 	AssertEqual(71, _SpotlightSessionOwnWindow(Receipt, 71), "a window owned is handed back")
 	AssertEqual(5, _SpotlightPaintOwn(_SpotlightPaintNewReceipt(), "pen", 5), "and so is a tool")
+	AssertEqual(6, _SpotlightPaintRequireCreated(_SpotlightPaintNewReceipt(), "brush", 0, 6, "probe"), "or one just made")
 	_SpotlightSessionAcquireGdi(Receipt, _SPSS_Native())
 	AssertEqual("GdiplusStartup failed with status 0", _SPSS_Refusal(_SpotlightSessionAcquireGdi.Bind(Receipt, _SPSS_Native("no token"))))
 	AssertEqual(62, Receipt["token"], "a second start that gives nothing leaves the first one to be ended")
