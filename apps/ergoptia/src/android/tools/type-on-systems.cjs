@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
-const { APP, OUT, SERVICE, adb, shell, sleep, tap, turnTo, until } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
 const { BARS_SINCE, barsOf, buttonsOf, covered, middle, moved, placed, viewsOf, withControls } =
 	Places;
 
@@ -113,7 +113,6 @@ function keep(name) {
 	return state;
 }
 
-const openPage = (page) => shell('am', 'start', '-W', '-n', `${APP}.probe/probe.${page}`);
 const openField = () => openPage('Field');
 
 /** What the keyboard's window holds, after asking for the keyboard while it is not there. */
@@ -394,5 +393,5 @@ if (require.main === module) main();
 
 module.exports = Object.freeze({
 	...{ MODES, SETTLE_MS, TURNS, WANTED },
-	...{ ask, openPage, start, type, useMode }
+	...{ start, type, useMode }
 });
