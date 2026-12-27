@@ -1,0 +1,367 @@
+package keyboard;
+
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
+import android.view.inputmethod.InputConnection;
+import ergopti.taphold.Event;
+import ergopti.taphold.Host;
+import ergopti.taphold.TapHold;
+import ergopti.taphold.TapHoldData;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The keys of a Bluetooth or USB keyboard. Each goes through the engine of the keys with two roles, then writes with the
+ * layout, or reaches the application: untouched when nothing changed it, so that its shortcuts stay its own; made anew
+ * when a hold gives it a modifier the finger is not on.
+ */
+final class Physical implements Host {
+
+	private final Clavier k;
+	private final Handler hand = new Handler(Looper.getMainLooper());
+	private TapHold engine;
+	/** The keyboard that gave the last key: its own layout, or nothing, and its shape. */
+	private String own = Keyboards.SAME,
+		shape = Places.ISO;
+	private int from = Integer.MIN_VALUE;
+	/** The last event of each key: what the application would have received. */
+	private final Map<String, KeyEvent> seen = new HashMap<String, KeyEvent>();
+
+	/** Who got each key that went down: its release goes to the same. */
+	private enum To {
+		/** The application, by Android itself. */
+		ANDROID,
+		/** The application, by an event of ours. */
+		SENT,
+		/** Nobody: it wrote or did something here. */
+		HERE,
+	}
+
+	private final Map<String, To> given = new HashMap<String, To>();
+	/** The modifiers the application believes down. */
+	private final Set<String> down = new HashSet<String>();
+	/** The modifiers Android tells of and no key gave: those of its sticky keys, or held since before the field. */
+	private int strays;
+	/** The modifiers down for Android, on the last key. */
+	private int android;
+	/** The lock of capitals of Android, and ours when a tap is that key. */
+	private boolean caps, lock;
+	/** How many times the next key of the layer acts. */
+	private int times = 1;
+	private long last;
+	private final Runnable due = new Runnable() {
+		public void run() {
+			play(engine.tick(now(SystemClock.uptimeMillis())));
+			wake(engine.due());
+		}
+	};
+
+	Physical(Clavier k) {
+		this.k = k;
+	}
+
+	// ----- The keyboard in use -----
+
+	/** The layout of the keyboard in use, or the usual one. */
+	String layout(String usual) {
+		return own.isEmpty() ? usual : own;
+	}
+
+	/** The keys of the screen are back, with the layout of the screen. */
+	void leave() {
+		own = Keyboards.SAME;
+		from = Integer.MIN_VALUE;
+	}
+
+	/** Another field: what is held there is let go, what the fingers still hold is told by Android. */
+	void field() {
+		if (engine == null) return;
+		play(engine.releaseAll());
+		down.clear();
+		wake(-1);
+	}
+
+	/** A setting changed: the next key makes the engine again. */
+	void changed(String key) {
+		if (key == null || key.startsWith(Keyboards.KEY)) leave();
+		if (engine == null || (key != null && !Roles.isKey(key))) return;
+		field();
+		engine = null;
+		lock = false;
+	}
+
+	private void use(KeyEvent e) {
+		if (engine == null) {
+			SharedPreferences p = Store.prefs(k);
+			engine = new TapHold(this, Roles.bindings(p), TapHoldData.LONE_TAP_MAX_MS, Roles.once(p));
+		}
+		if (e.getDeviceId() == from) return;
+		SharedPreferences p = Store.prefs(k);
+		from = e.getDeviceId();
+		String id = Keyboards.id(from);
+		Keyboards.see(p, id, from);
+		own = Keyboards.layout(p, id);
+		if (!own.equals(Keyboards.SAME) && !Store.has(k, own)) own = Keyboards.SAME;
+		shape = Keyboards.shape(p, id);
+	}
+
+	// ----- What Android gives -----
+
+	/** The clock of the engine never goes back, although a key may be older than the last wait. */
+	private long now(long at) {
+		last = Math.max(last, at);
+		return last;
+	}
+
+	private void wake(long at) {
+		hand.removeCallbacks(due);
+		if (at >= 0) hand.postAtTime(due, at);
+	}
+
+	/** One event; whether it is ours, or the application's as it stands. */
+	boolean key(Event.Type edge, KeyEvent e) {
+		String name = Places.name(e.getScanCode());
+		if (name == null) return false;
+		if (edge == Event.Type.UP && engine == null) return given.remove(name) == To.HERE;
+		use(e);
+		k.lay();
+		told(name, e);
+		seen.put(name, e);
+		long at = now(e.getEventTime());
+		play(engine.tick(at));
+		List<Event> out = engine.process(edge, name, at);
+		boolean same = out.size() == 1 && out.get(0).type == edge && name.equals(out.get(0).what),
+			ours = !same || own(name, edge, e.getRepeatCount());
+		if (!same) play(out);
+		wake(engine.due());
+		return ours;
+	}
+
+	/**
+	 * Holds what the engine knows to what Android tells: a modifier released where the keyboard could not hear of it is let
+	 * go, and one no key gave still counts.
+	 */
+	private void told(String name, KeyEvent e) {
+		int state = e.getMetaState();
+		caps = e.isCapsLockOn();
+		strays = android = 0;
+		for (String m : Places.modifiers()) {
+			boolean on = (state & Places.side(m)) != 0 || bare(state, m);
+			if (on) android |= Places.state(m);
+			if (m.equals(name)) continue;
+			if (on && !engine.pressed(m) && !remade(m)) strays |= Places.state(m);
+			KeyEvent before = seen.get(m);
+			boolean itself = before != null && before.getKeyCode() == Places.sent(m);
+			if (!on && itself && engine.pressed(m)) play(engine.process(Event.Type.UP, m, now(e.getEventTime())));
+		}
+	}
+
+	/** A state that names no side is that of the left key. */
+	private static boolean bare(int state, String m) {
+		if (!m.startsWith("left_") && !m.equals("win")) return false;
+		String right = m.equals("left_alt") ? "alt_gr" : m.equals("win") ? "MetaRight" : m.replace("left_", "right_");
+		int sides = Places.side(m) | Places.side(right);
+		return (state & Places.state(m) & ~sides) != 0 && (state & sides) == 0;
+	}
+
+	/** Whether this modifier comes from a key the user already changed in Android, and that has a second role here. */
+	private boolean remade(String m) {
+		for (Map.Entry<String, KeyEvent> s : seen.entrySet())
+			if (
+				s.getValue().getKeyCode() == Places.sent(m) && engine.pressed(s.getKey()) && engine.handles(s.getKey())
+			) return true;
+		return false;
+	}
+
+	/** The state of the modifiers an application must see on a key. */
+	private int state() {
+		int state = strays;
+		for (String m : down) state |= Places.state(m);
+		return state;
+	}
+
+	/** The engine changed nothing: the key writes, or is left to the application. */
+	private boolean own(String name, Event.Type edge, int repeats) {
+		if (edge == Event.Type.UP) {
+			To to = given.remove(name);
+			down.remove(name);
+			if (to == To.SENT) send(KeyEvent.ACTION_UP, name, 0);
+			return to == To.SENT || to == To.HERE;
+		}
+		if (struck(name, edge)) return true;
+		boolean whole = state() == android && letter(name) == null;
+		given.put(name, whole ? To.ANDROID : To.SENT);
+		// Else it stands under a modifier that only a hold gives, or follows the layout.
+		if (!whole) send(KeyEvent.ACTION_DOWN, name, repeats);
+		return !whole;
+	}
+
+	// ----- What the engine answers -----
+
+	private void play(List<Event> events) {
+		for (Event e : events)
+			switch (e.type) {
+				case DOWN:
+				case REPEAT:
+					if (struck(e.what, e.type)) break;
+					given.put(e.what, To.SENT);
+					send(KeyEvent.ACTION_DOWN, e.what, 0);
+					break;
+				case UP:
+					down.remove(e.what);
+					if (given.remove(e.what) != To.HERE) send(KeyEvent.ACTION_UP, e.what, 0);
+					break;
+				case ACTION:
+					k.act(e.what);
+					break;
+				case TEXT:
+					k.struck(e.what);
+					break;
+				case LAYER:
+					times = 1;
+					break;
+				case LAYER_KEY:
+					if (e.edge != Event.Type.UP) layer(e.what, e.edge == Event.Type.REPEAT);
+					break;
+				default:
+					// A lone Alt opens nothing on a phone, and nothing shows the one-shot Shift.
+					break;
+			}
+	}
+
+	/** What a key does here, or false when it is the application's. */
+	private boolean struck(String name, Event.Type edge) {
+		if (Places.state(name) != 0) {
+			down.add(name);
+			return false;
+		}
+		boolean done = here(name, edge == Event.Type.REPEAT);
+		if (done) given.put(name, To.HERE);
+		return done;
+	}
+
+	/** Whether the modifiers held make a shortcut of the application, not a level of the layout. */
+	private static boolean commands(int state) {
+		boolean altgr = (state & KeyEvent.META_ALT_RIGHT_ON) != 0,
+			ctrl = (state & KeyEvent.META_CTRL_ON) != 0;
+		return (state & (KeyEvent.META_META_ON | KeyEvent.META_ALT_LEFT_ON)) != 0 || (ctrl && !altgr);
+	}
+
+	private boolean here(String name, boolean again) {
+		int state = state();
+		if (k.picked(name, state, again)) return true;
+		if (commands(state)) return false;
+		if (name.equals("caps_lock") && engine.handles(name)) {
+			lock = !lock;
+			return true;
+		}
+		if (state == 0 && name.equals("backspace")) return k.erased();
+		if (state == 0 && (name.equals("enter") || name.equals("NumpadEnter"))) return k.entered();
+		String text = text(name);
+		if (text == null) return Places.writes(name);
+		// Held down, a letter comes again; a dead key would end itself, and ★ would write its text again.
+		if (!again || !(Layout.isDead(text) || text.equals(Hotstrings.MAGIC))) k.struck(text);
+		return true;
+	}
+
+	/** What a key writes in the layout with the modifiers held now, or null. */
+	private String text(String name) {
+		Layout l = k.layout();
+		int state = state();
+		boolean shift = (state & KeyEvent.META_SHIFT_ON) != 0,
+			altgr = (state & KeyEvent.META_ALT_RIGHT_ON) != 0;
+		String v = l.at(Places.code(name, shape, l), (shift ? 1 : 0) + (altgr ? 2 : 0));
+		if (v == null) return name.equals("space") ? " " : null;
+		boolean capital = !shift && (capsLocked() || k.starts()) && Layout.letter(v) && !Layout.isDead(v);
+		return capital ? Hotstrings.upper(v) : v;
+	}
+
+	/** The key event of the letter the layout has there, for a shortcut the user wants to follow it; else null. */
+	private int[] letter(String name) {
+		int state = state();
+		if (!commands(state) || Places.state(name) != 0) return null;
+		if (!Store.prefs(k).getString(Clavier.PHYSICAL_SHORTCUTS, "place").equals("layout")) return null;
+		Layout l = k.layout();
+		String v = l.at(Places.code(name, shape, l), 0);
+		return v == null || Layout.isDead(v) ? null : Modifiers.key(v);
+	}
+
+	/** A key event of ours: the letter a shortcut follows, else what the keyboard gave there. */
+	private void send(int action, String name, int repeat) {
+		int[] letter = letter(name);
+		KeyEvent e = seen.get(name);
+		int key = letter != null ? letter[0] : e != null ? e.getKeyCode() : Places.sent(name),
+			scan = letter != null || e == null ? 0 : e.getScanCode();
+		emit(action, key, repeat, state() | (letter == null ? 0 : letter[1]), scan);
+	}
+
+	private void emit(int action, int key, int repeat, int state, int scan) {
+		InputConnection c = k.getCurrentInputConnection();
+		if (c == null || key == 0) return;
+		long t = SystemClock.uptimeMillis();
+		c.sendKeyEvent(new KeyEvent(t, t, action, key, repeat, state, KeyCharacterMap.VIRTUAL_KEYBOARD, scan, 0));
+	}
+
+	/** A key of the layer: see TapHoldData.LAYERS. */
+	private void layer(String name, boolean again) {
+		String what = Roles.layer(name);
+		if (what.equals("-")) return;
+		if (what.startsWith("#")) {
+			times = Integer.parseInt(what.substring(1));
+			return;
+		}
+		boolean counted = what.endsWith("*");
+		if (again && !counted) return;
+		String[] all = (counted ? what.substring(0, what.length() - 1) : what).split(",");
+		for (int i = 0; i < all.length; i++) for (int n = i < all.length - 1 || !counted ? 1 : times; n > 0; n--) chord(
+			all[i]
+		);
+		times = 1;
+	}
+
+	private void chord(String keys) {
+		int state = state();
+		String[] f = keys.split("\\+");
+		for (int i = 0; i < f.length - 1; i++) state |= Places.state("left_" + f[i]);
+		int key = Places.sent(f[f.length - 1]);
+		emit(KeyEvent.ACTION_DOWN, key, 0, state, 0);
+		emit(KeyEvent.ACTION_UP, key, 0, state, 0);
+	}
+
+	// ----- What the engine asks -----
+
+	@Override
+	public String keyText(String key) {
+		String v = commands(state()) ? null : text(key);
+		// A dead key waits for its letter, which takes the capital.
+		return Layout.isDead(v) ? null : v;
+	}
+
+	@Override
+	public List<Step> planText(String text) {
+		// Whatever the layout has for it, the field takes the text itself.
+		return null;
+	}
+
+	@Override
+	public String oneShotResult(String character) {
+		return Roles.once(character);
+	}
+
+	@Override
+	public boolean capsLocked() {
+		return lock != (caps && !engine.handles("caps_lock"));
+	}
+
+	@Override
+	public boolean layerMaps(String layer, String key) {
+		return Roles.layer(key) != null;
+	}
+}

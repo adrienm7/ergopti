@@ -135,7 +135,7 @@ navigateur.
 
 ## Comment ajouter…
 
-<!-- translates: 4ed1d29ab119 -->
+<!-- translates: f272bbd6515a -->
 
 - Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux
   `KEY_CODES` du moteur Linux, puis relancer le générateur.
@@ -143,4 +143,7 @@ navigateur.
   `decision_vectors.json` un vecteur que rejouent le Lua et ce paquet, puis porter la règle. La
   compilation d’une association se trouve dans `src/web/bindings.js`, et le choix entre appui bref
   et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,
-  et la touche Maj rémanente, dans `src/web/one_shot.js`.
+  et la touche Maj rémanente, dans `src/web/one_shot.js`. La porter ensuite dans le Java des
+  téléphones, `src/android/engine/`. Son test rejoue les mêmes vecteurs, puis des milliers de suites
+  aléatoires auxquelles ce paquet a répondu (`tap-hold-cases.mjs` de l’application Android). Il échoue
+  tant que les deux ne sont pas d’accord.

@@ -41,9 +41,9 @@ const wordFiles = require('./word-files.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine, and its part generated from the Lua the computers run. */
-const ENGINE = ['src', '_generated'].map((folder) =>
-	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
+/** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
+const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
+	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 );
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
@@ -211,7 +211,7 @@ function main() {
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
-		...ENGINE
+		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],

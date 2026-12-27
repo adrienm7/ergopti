@@ -20,6 +20,7 @@ import android.view.inputmethod.SurroundingText;
 import android.widget.AdapterView;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import ergopti.taphold.Event;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -149,6 +150,7 @@ public class Clavier
 			!"captureSeen".equals(key)
 		) {
 			changed = true;
+			physical.changed(key);
 			// No key: everything was put back at once.
 			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
@@ -176,9 +178,9 @@ public class Clavier
 	}
 
 	private void load() {
-		if (dirty || layout == null) {
-			SharedPreferences p = Store.prefs(this);
-			String id = PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT));
+		SharedPreferences p = Store.prefs(this);
+		String id = physical.layout(PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT)));
+		if (dirty || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
 			if (way != null) way.clear();
@@ -646,7 +648,10 @@ public class Clavier
 			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
 		}
 		visit++;
-		if (!restarting) called = false;
+		if (!restarting) {
+			called = false;
+			physical.field();
+		}
 		remember();
 		last = null;
 		chosen = a.initialSelStart != a.initialSelEnd;
@@ -1211,6 +1216,20 @@ public class Clavier
 		view.invalidate();
 	}
 
+	/** The line ends: the space of ours goes, and the last word may be a hotstring. */
+	private void ends() {
+		remember();
+		if (spaced()) put(1, "");
+		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
+			Hotstrings.Edit e = hot().match(before(), "\n");
+			if (e != null) {
+				String s = e.insert;
+				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
+			}
+		}
+		last = null;
+	}
+
 	@Override
 	public void enter() {
 		if (way != null) way.end();
@@ -1227,16 +1246,7 @@ public class Clavier
 		int act = a == null ? 0 : a.imeOptions & EditorInfo.IME_MASK_ACTION;
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
-		remember();
-		if (spaced()) put(1, "");
-		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = hot().match(before(), "\n");
-			if (e != null) {
-				String s = e.insert;
-				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
-			}
-		}
-		last = null;
+		ends();
 		InputConnection c = getCurrentInputConnection();
 		if (
 			c != null && !no && act != EditorInfo.IME_ACTION_NONE && act != EditorInfo.IME_ACTION_UNSPECIFIED
@@ -2871,21 +2881,13 @@ public class Clavier
 
 	// ----- A physical keyboard, Bluetooth or USB: the same layout, by the place of the keys -----
 
-	private static final String[] SCAN = new String[128];
-
-	static {
-		String[] s = (
-			"2 Digit1 3 Digit2 4 Digit3 5 Digit4 6 Digit5 7 Digit6 8 Digit7 9 Digit8 10 Digit9 11 Digit0 12 Minus 13 Equal 16 KeyQ 17 KeyW 18 KeyE 19 KeyR 20 KeyT 21 KeyY 22 KeyU 23 KeyI 24 KeyO 25 KeyP " +
-			"26 BracketLeft 27 BracketRight 30 KeyA 31 KeyS 32 KeyD 33 KeyF 34 KeyG 35 KeyH 36 KeyJ 37 KeyK 38 KeyL 39 Semicolon 40 Quote 41 Backquote 43 Backslash 44 KeyZ 45 KeyX 46 KeyC 47 KeyV 48 KeyB 49 KeyN 50 KeyM " +
-			"51 Comma 52 Period 53 Slash 57 Space 86 IntlBackslash"
-		).split(" ");
-		for (int i = 0; i < s.length; i += 2) SCAN[Integer.parseInt(s[i])] = s[i + 1];
-	}
-
 	static final String PHYSICAL = "physical",
 		/** Whether the bar stays without the keys, and what chooses its suggestions. */
 		PHYSICAL_BAR = "physicalBar",
-		PHYSICAL_PICK = "physicalPick";
+		PHYSICAL_PICK = "physicalPick",
+		/** Whether a shortcut is the key of its place, as Android has it, or the letter of the layout; its capitals. */
+		PHYSICAL_SHORTCUTS = "physicalShortcuts",
+		PHYSICAL_CAPS = "physicalCaps";
 	private static final String[] PICKS = Shared.Choices.PHYSICAL_PICK_ID;
 	/** What a screen reader says before the number, for each of PICKS; the last one has no number. */
 	private static final String[] PICK_NAMES = { "Alt ", "Contrôle ", KeyboardView.FUNCTION };
@@ -2909,6 +2911,7 @@ public class Clavier
 	private void plugged(android.content.res.Configuration c) {
 		attached = attached(c);
 		byKeys = raised = false;
+		physical.leave();
 	}
 
 	/**
@@ -3003,6 +3006,8 @@ public class Clavier
 	public void raise() {
 		byKeys = false;
 		raised = true;
+		physical.leave();
+		load();
 		hands();
 	}
 
@@ -3029,76 +3034,98 @@ public class Clavier
 		requestShowSelf(0);
 	}
 
-	/** The number of the suggestion this key chooses, from 0, or -1. */
-	private int pick(int code, KeyEvent e) {
-		if (!view.alone || !isInputViewShown()) return -1;
+	/** Writes the suggestion whose number these keys are; held down, they would write the next ones too. */
+	boolean picked(String name, int state, boolean again) {
+		if (!view.alone || !isInputViewShown()) return false;
 		String how = Store.prefs(this).getString(PHYSICAL_PICK, PICKS[0]);
-		int meta = KeyEvent.normalizeMetaState(e.getMetaState());
-		boolean alt = (meta & KeyEvent.META_ALT_LEFT_ON) != 0,
-			ctrl = (meta & KeyEvent.META_CTRL_ON) != 0,
-			other = (meta & (KeyEvent.META_SHIFT_ON | KeyEvent.META_META_ON | KeyEvent.META_ALT_RIGHT_ON)) != 0;
-		if (other) return -1;
-		if (how.equals(PICKS[2])) return alt || ctrl || code < KeyEvent.KEYCODE_F1 || code > KeyEvent.KEYCODE_F10
-			? -1
-			: code - KeyEvent.KEYCODE_F1;
-		int digit = e.getScanCode() - DIGIT_1;
-		boolean held = how.equals(PICKS[0]) ? alt && !ctrl : how.equals(PICKS[1]) && ctrl && !alt;
-		return held && digit >= 0 && digit < KeyboardView.NUMBERS ? digit : -1;
+		int held = how.equals(PICKS[0])
+			? KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON
+			: how.equals(PICKS[1])
+				? CONTROL
+				: 0;
+		if (state == (KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_RIGHT_ON)) state = CONTROL;
+		if (state != held || how.equals(PICKS[PICKS.length - 1])) return false;
+		int n = Places.number(name, how.equals(PICKS[2]));
+		Tip tip = n < 0 ? null : view.numbered(n);
+		if (tip == null) return false;
+		if (again) return true;
+		typed();
+		tip.run();
+		return true;
 	}
 
-	/** The place of the key of the digit 1; the nine others follow it. */
-	private static final int DIGIT_1 = 2;
+	/** Backspace: the page that is written in, or what a hotstring replaced. */
+	boolean erased() {
+		if (typing == null && last == null) return false;
+		back();
+		return true;
+	}
+
+	/** Enter: the page that is written in, or the end of a word before the application gets the key. */
+	boolean entered() {
+		if (typing == null && !selected.making()) {
+			ends();
+			return false;
+		}
+		enter();
+		return true;
+	}
+
+	/** What a physical key writes. */
+	void struck(String text) {
+		typed();
+		value(text);
+	}
+
+	/** Whether a sentence begins here, for who wants its capital from a physical keyboard too. */
+	boolean starts() {
+		return view.shift == 1 && Store.prefs(this).getBoolean(PHYSICAL_CAPS, false);
+	}
+
+	/** The layout of a physical keyboard: a board of big keys has none, and leaves it to the last usual one. */
+	Layout layout() {
+		return pressed();
+	}
+
+	/** The layout is read, and there is a view, which the bar needs although Android shows none yet. */
+	void lay() {
+		load();
+		if (view != null) return;
+		view = new KeyboardView(this, this);
+		view.setLayout(layout);
+	}
+
+	private final Physical physical = new Physical(this);
+
+	/** Whether the keys of a physical keyboard are ours: in a field that takes text, unless the user wants them as they are. */
+	private boolean writes() {
+		EditorInfo a = getCurrentInputEditorInfo();
+		return (
+			getCurrentInputConnection() != null &&
+			a != null &&
+			a.inputType != InputType.TYPE_NULL &&
+			Store.prefs(this).getBoolean(PHYSICAL, true)
+		);
+	}
 
 	@Override
 	public boolean onKeyDown(int code, KeyEvent e) {
-		if (
-			e.getScanCode() == 0 ||
-			getCurrentInputConnection() == null ||
-			getCurrentInputEditorInfo() == null ||
-			getCurrentInputEditorInfo().inputType == 0 ||
-			!Store.prefs(this).getBoolean(PHYSICAL, true)
-		) return super.onKeyDown(code, e);
-		load();
-		if (view == null) {
-			view = new KeyboardView(this, this);
-			view.setLayout(layout);
-		}
-		// With one button, any key is that button: a switch often passes for Space or Enter.
-		if (layout.big != null && Scan.ID.equals(layout.big.way) && !e.isSystem()) {
-			if (e.getRepeatCount() == 0) view.scanned();
-			return true;
-		}
-		int picked = pick(code, e);
-		Tip tip = picked < 0 ? null : view.numbered(picked);
-		if (tip != null) {
-			// Held down, the key would write the next suggestions too.
-			if (e.getRepeatCount() == 0) {
-				typed();
-				tip.run();
-			}
-			return true;
-		}
-		boolean altgr = (e.getMetaState() & KeyEvent.META_ALT_RIGHT_ON) != 0;
-		if (
-			e.isMetaPressed() || (e.getMetaState() & KeyEvent.META_ALT_LEFT_ON) != 0 || (e.isCtrlPressed() && !altgr)
-		) return super.onKeyDown(code, e);
-		if (code == KeyEvent.KEYCODE_DEL && last != null) {
-			back();
-			return true;
-		}
-		int n = e.getScanCode();
-		String key = n < SCAN.length ? SCAN[n] : null;
-		if (key == null) return super.onKeyDown(code, e);
-		String v = pressed().at(key, (e.isShiftPressed() ? 1 : 0) + (altgr ? 2 : 0));
-		if (v != null && e.isCapsLockOn() && !e.isShiftPressed() && Layout.letter(v)) v = Layout.isDead(v)
-			? v
-			: Hotstrings.upper(v);
-		if (v == null) {
-			if (!key.equals("Space")) return true;
-			v = " ";
-		}
-		typed();
-		value(v);
+		if (writes() && button(e)) return true;
+		Event.Type edge = e.getRepeatCount() > 0 ? Event.Type.REPEAT : Event.Type.DOWN;
+		return (writes() && physical.key(edge, e)) || super.onKeyDown(code, e);
+	}
+
+	/** With one button, any key is that button: a switch often passes for Space or Enter. */
+	private boolean button(KeyEvent e) {
+		if (e.getScanCode() == 0 || e.isSystem()) return false;
+		lay();
+		if (layout.big == null || !Scan.ID.equals(layout.big.way)) return false;
+		if (e.getRepeatCount() == 0) view.scanned();
 		return true;
+	}
+
+	@Override
+	public boolean onKeyUp(int code, KeyEvent e) {
+		return (writes() && physical.key(Event.Type.UP, e)) || super.onKeyUp(code, e);
 	}
 }

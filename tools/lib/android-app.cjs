@@ -79,7 +79,12 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
-		'{packages}/features/touch-keyboard/catalog/common/'
+		'{packages}/features/touch-keyboard/catalog/common/',
+		'{tap_hold.package}/_generated/',
+		'{tap_hold.package}/src/android/engine/',
+		'{tap_hold.package}/src/web/',
+		'{tap_hold.package}/tests/common/unit/tap_hold/',
+		'{tap_hold.package}/tests/web/unit/fixture.js'
 	].map(expand)
 );
 
