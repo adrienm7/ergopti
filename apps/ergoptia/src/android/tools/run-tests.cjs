@@ -46,6 +46,8 @@ const DICTIONARY = repoPaths.abs('dictionary.package');
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
+/** Tells a test where the cases of typing are, which the iPhone replays too. */
+const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'common', 'unit')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -334,7 +336,14 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, 'keyboard.Suites', queue, ...names]
+				...[
+					`-Dergopti.dictionary=${DICTIONARY}`,
+					WORDS,
+					HOTSTRINGS,
+					'keyboard.Suites',
+					queue,
+					...names
+				]
 			])
 	);
 	const engineRun = beside('EngineCheck', [

@@ -152,13 +152,13 @@ public class EditingTest extends Bench {
 		select(29, 29);
 		k.f.e.clear();
 		write("adr★");
-		eq("12 rue des Lilas\n44000 Nantes");
+		eq("12 rue des Lilas\n44000 Nantes ");
 		// Given up: the keys write in the application again.
 		select(0, 5);
 		k.value("★");
 		tip("Annuler").run();
-		select(29, 29);
-		write(" ok");
+		select(30, 30);
+		write("ok");
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
 
