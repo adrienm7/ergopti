@@ -460,7 +460,8 @@ helpers.describe("tap-hold scope: the menu's door (scope-owner)", function()
 
 	case("backs each request up under its own name", function(w)
 		local stamps = {}
-		for _ = 1, 2 do
+		for request = 1, 3 do
+			if request == 3 then w.Scope._reset_for_test() end
 			w.Scope.apply("clear")
 			local config, tap = w.spec.backup_path, w.spec.presets.tap_hold.backup_path
 			local stamp = config:match("^d/config%.toml%.tap_holds%-(%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%-%d+)%.bak$")
@@ -469,7 +470,7 @@ helpers.describe("tap-hold scope: the menu's door (scope-owner)", function()
 			helpers.assert_eq({ w.spec.path, w.spec.presets.tap_hold.path }, { "d/config.toml", "d/tap_hold.toml" })
 			stamps[#stamps + 1] = stamp:match("(%d+)$")
 		end
-		helpers.assert_eq(stamps, { "1", "2" })
+		helpers.assert_eq(stamps, { "1", "2", "1" }, "a daemon started again counts from one")
 	end)
 
 	case("retries an owner left pending before it starts another", function(w)

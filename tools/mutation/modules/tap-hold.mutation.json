@@ -82,6 +82,7 @@
 			"source": "local TAP_HOLD_FIELDS = { enabled = true, inherit_defaults = true, time_activation_seconds = true,",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
@@ -89,6 +90,15 @@
 			"source": "sticky_timeout_ms = true, lone_modifier_tap_max_ms = true, keys = true }",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "sticky_timeout_ms = true, lone_modifier_tap_max_ms = true, keys = true }",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
 			"reason": "The leaf is also in MODEL_TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
@@ -96,6 +106,15 @@
 			"source": "local MODEL_TAP_HOLD_FIELDS = { enabled = true, timeout_ms = true, sticky_timeout_ms = true,",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local MODEL_TAP_HOLD_FIELDS = { enabled = true, timeout_ms = true, sticky_timeout_ms = true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
 			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
@@ -103,6 +122,7 @@
 			"source": "lone_modifier_tap_max_ms = true, config = true }",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "The leaf is also in TAP_HOLD_FIELDS, and every reader of the two sets drops a field that is in either."
 		},
 		{
@@ -110,6 +130,23 @@
 			"source": "local COMBO_FIELDS = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true }",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A combination leaf carried as an unknown field is then overwritten at the same path by the loop over SAME_COMBO_LEAVES, with the same value."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local COMBO_FIELDS = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true }",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A combination leaf carried as an unknown field is then overwritten at the same path by the loop over SAME_COMBO_LEAVES, with the same value."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/shared_file.lua",
+			"source": "local COMBO_FIELDS = { enabled = true, simultaneous_threshold_ms = true, symmetric = true, config = true }",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
 			"reason": "A combination leaf carried as an unknown field is then overwritten at the same path by the loop over SAME_COMBO_LEAVES, with the same value."
 		},
 		{
@@ -453,6 +490,7 @@
 			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
 			"original": "self.pending ~= pending or pending.generation ~= generation",
 			"replacement": "false",
+			"occurrence": 3,
 			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
 		},
 		{
@@ -460,6 +498,7 @@
 			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 3,
 			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
 		},
 		{
@@ -708,137 +747,837 @@
 			"reason": "A missing second return value reads as nil, the same as a returned one."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
-			"source": "if modifier and modifier ~= \"\" then return modifier, \"modifier\" end",
-			"original": "\"modifier\"",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "local roll_replay_origins = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
 			"replacement": "\"\"",
-			"reason": "canonical_hold is only used to assign its first result to the field; the kind it returns beside it is never read."
+			"reason": "The entry is set only while a held-back key is replayed, inside a pcall, and put back to nil before replay returns: no entry outlives a call. Tried: an engine dropped after a replay and after one that raised is collected."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
-			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "local roll_journaling = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The entry is set only while a decision or a replay runs, inside a pcall, and put back to nil before it returns: no entry outlives a call. Tried: an engine dropped after a decision and after one that raised is collected."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if self.keyboards then code = self:key_code(code, source) end",
+			"original": "self.keyboards",
+			"replacement": "true",
+			"reason": "With no keyboard set apart, key_code returns the code it was given: asking it changes the cost, not the answer. Tried: handles() with and without a source on an engine without keyboards."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "local pass_observations = setmetatable({}, { __mode = \"k\" })",
+			"original": "\"k\"",
+			"replacement": "\"\"",
+			"reason": "The entry is set only while process runs, inside a pcall, and put back to nil before it returns: no entry outlives a call. Tried: an engine dropped with a key passed for a named keyboard is collected."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "local refs = (self.key_refs[code] or 0) - 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A key no one holds counts 0 or -1 once released; both fail refs > 0 and take the same branch, which reads the count no more. Tried: a pair released after release_all."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if code >= FIRST_OWN_CODE then code = native(code) end",
+			"original": "code >= FIRST_OWN_CODE",
+			"replacement": "true",
+			"reason": "native() returns a code below the first own code unchanged, so calling it for every key changes the cost only. Tried: evdev 0 and 30, plain and set apart."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "self.one_shot_keys[wrapped] = \"spent\"",
+			"original": "\"spent\"",
+			"replacement": "\"\"",
+			"reason": "The state of a wrapped key is compared with \"shift\" only, here and at its release, and read as present otherwise: any other text answers the same. Tried: a third letter rolled over the first two."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if self.keyboards then",
+			"original": "self.keyboards",
+			"replacement": "true",
+			"reason": "Without a keyboard set apart every held code is its own native code, so no held code differs from the one asked while standing for it. Tried: Left Alt's Tab under Right Ctrl on both kinds of engine."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if #state.queue >= 2 then return true, resolve_roll(self, pending, \"tap\", now_ms) end",
+			"original": "\"tap\"",
+			"replacement": "\"\"",
+			"reason": "The decision is compared with \"hold\" only: any other text is a tap. Tried: a second key struck over an undecided one."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "self.held[code] = { down_at = now_ms, cancelled = true, emitted = {}, tapped = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A swallowed press is both canceled and tapped, neither flag is ever put back, and its release runs no tap for either; it emitted nothing, so no mask reads the first. Tried: Left Alt swallowed on the layer, then released within its delay.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "self.held[code] = { down_at = now_ms, cancelled = true, emitted = {}, tapped = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A swallowed press is both canceled and tapped, neither flag is ever put back, and its release runs no tap for either; it emitted nothing, so no mask reads the first. Tried: Left Alt swallowed on the layer, then released within its delay.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local HAND_NUMBER = { left = 1, right = 2 }",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The number only tells the two hands apart, from each other and from 0; every rule takes it from this table. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "\"alone\"",
+			"replacement": "\"\"",
+			"reason": "alone is read by a shortcut whose key is under, or by a letter held while others wait; the rules that make a key under or a letter wait set it again: what is left in it here is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "alone is read by a shortcut whose key is under, or by a letter held while others wait; the rules that make a key under or a letter wait set it again: what is left in it here is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local keys, own, base = letters_over(ctx, key), is(\"under\", key.index), key.index * (Events.COMBINATIONS + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Seventeen numbers a key instead of sixteen: the fifteen combinations of a key still fall between its base and the next one, so no two keys share a number. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "events[#events + 1] = when({ key_code = key.code }, own, is(\"chord\", 0))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The event of the bare key and the copy of alone into nested change places in the list. Conditions are read before the list posts anything, and neither depends on the other. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "return extend(events, { set(\"under\", 0), set(\"chord\", 0) }, own)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(typing, { set(\"under\", 0), set(\"chord\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms) }, own)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ is_not(\"nested\", 0), is(\"waiting\", 0), is(\"under\", 0), not_its_hand(ctx, key) })",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ is_not(\"nested\", 0), is(\"waiting\", 0), is(\"under\", 0), not_its_hand(ctx, key) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local manipulator = basic(key.code, { optional = { \"any\" } }, { is(\"held\", 1), is(\"waiting\", 0), not_its_hand(ctx, key) })",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ any_of(\"waiting\", \"nested\", \"held\"), is(\"hand\", HAND_NUMBER[key.hand]), is(\"under\", 0) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ any_of(\"waiting\", \"nested\", \"held\"), is(\"hand\", HAND_NUMBER[hand]), is(\"under\", 0) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ ctx.no_layer(), is(\"test_field\", 0), past(\"typing_until\"), past(\"again_until_\" .. key.code) })",
+			"original": "\"typing_until\"",
+			"replacement": "\"\"",
+			"reason": "The two flowing rules of the same key come just before and take it while either term runs, on the same condition of the layer: the waiting rule is reached only once both are over. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ ctx.no_layer(), is(\"test_field\", 0), past(\"typing_until\"), past(\"again_until_\" .. key.code) })",
+			"original": "\"again_until_\"",
+			"replacement": "\"\"",
+			"reason": "The two flowing rules of the same key come just before and take it while either term runs, on the same condition of the layer: the waiting rule is reached only once both are over. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "table.insert(manipulator.to, 1, set(\"hand\", HAND_NUMBER[hand]))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "hand is then set after count instead of before it: the two events are independent, and no later one of the list reads hand. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "when(set(\"cancels\", 1), is(armed, 1)),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "cancels is only compared with 0. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local modifier = by_id[settings.keys[code] or \"\"]",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The kind is never read, and an empty canonical layer comes from a value whose trimmed text is empty too."
+			"reason": "No modifier has the id \"\" nor \"mutated\": a key without one finds none either way, and the rules built are the same."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
-			"source": "if layer and layer ~= \"\" then return layer, \"layer\" end",
-			"original": "\"layer\"",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if state.undecided then return resolve_roll(self, code, \"tap\", now_ms, true) end",
+			"original": "\"tap\"",
 			"replacement": "\"\"",
-			"reason": "The kind is never read, and an empty canonical layer comes from a value whose trimmed text is empty too."
+			"reason": "resolve_roll compares the decision with \"hold\" only: any other text is the tap. Played: a lone tap, a roll and a tap after a refused second press."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
-			"source": "return require(\"core.text.engine.utils_core\").trim(value), \"action\"",
-			"original": "\"action\"",
-			"replacement": "\"\"",
-			"reason": "canonical_hold is only used to assign its first result to the field; the kind it returns beside it is never read."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/dance_config.lua",
-			"source": "local told = key_id .. \"|\" .. field",
-			"original": "\"|\"",
-			"replacement": "\"\"",
-			"reason": "The field names all begin with tap_action_ or hold_after_taps_, so key and field stay unambiguous without the separator."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
-			"source": "local HANDS = { left = \"left\", right = \"right\" }",
-			"original": "\"left\"",
-			"replacement": "\"\"",
-			"reason": "Only the keys and the presence of each value are read: a hand is stored as the pairs key, never as this value."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
-			"source": "local HANDS = { left = \"left\", right = \"right\" }",
-			"original": "\"right\"",
-			"replacement": "\"\"",
-			"reason": "Only the keys and the presence of each value are read: a hand is stored as the pairs key, never as this value."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_settings.lua",
-			"source": "keys[code] = nil",
-			"original": "keys[code] = nil",
-			"replacement": "do end",
-			"reason": "keys starts empty and each code is visited once, so the entry removed here was never set."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
-			"source": "local _serial = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The serial only makes window tokens differ from each other; where it starts changes no comparison."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
-			"source": "_serial = _serial + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The serial only makes window tokens differ from each other; any step above zero keeps them unique."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/home_row_editor.lua",
-			"source": "return type(value) == \"table\" and value[1] == nil",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A one-element list that passes this test is still refused: its numeric keys are no setting, key or hand name."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/linux/engine/keyboards_apart.lua",
-			"source": "if code == evdev and (name == nil or usage < name) then name = usage end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The usage names are the keys of one table, so two of them are never equal."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "return setmetatable({ ports = ports, verify_ms = verify_ms, pending = nil, generation = 0 }, Checker)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A generation is only compared for equality with later ones, so its starting number cannot matter."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "if self.pending ~= pending then return false end",
-			"original": "self.pending ~= pending",
-			"replacement": "false",
-			"reason": "Every caller has just checked that the check is still pending, and none reads what finish returns, so neither the guard nor its value is observable."
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "if self.pending ~= pending then return false end",
-			"original": "false",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if value == DOWN then cancel_taps(self, nil) end",
+			"original": "value == DOWN",
 			"replacement": "true",
-			"reason": "Every caller has just checked that the check is still pending, and none reads what finish returns, so neither the guard nor its value is observable."
+			"reason": "Only a repeat or a release differs, and the start of process() already ran cancel_taps(self, code) for both; self.held never has this code, which has no configuration here, so sparing it or not is the same. Played: another key's press, repeat and release around a hold."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "pending.baseline = counter",
-			"original": "pending.baseline = counter",
-			"replacement": "do end",
-			"reason": "The retry is reached only when the counter equals the baseline, so assigning it again changes nothing."
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "self.one_shot_keys[code] = \"rolled\"",
+			"original": "\"rolled\"",
+			"replacement": "\"\"",
+			"reason": "one_shot_keys values are compared with \"shift\" only, and an empty string is true in Lua, so the key stays wrapped. Played: a letter struck under a Shifted one, with its repeat and its release."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
-			"original": "self.pending ~= pending or pending.generation ~= generation",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if value == DOWN then down[source] = true elseif value == UP then down[source] = nil end",
+			"original": "true",
 			"replacement": "false",
-			"reason": "A stale check that goes on only reaches finish, which drops a check that is no longer pending: nothing is reported either way."
+			"reason": "Only the presence of the keyboard's entry is read, by next(down) ~= nil: false is present as true is. Played: one key on two keyboards, released one after the other, with a repeat."
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if value == REPEAT then cancel_taps(self, code); return pass(self, code, value) end",
+			"original": "pass(self, code, value)",
+			"replacement": "nil",
+			"reason": "pass() returns nil for a repeat before it does anything else than mark an observation, and none is set there: only a press is observed. Played: repeats on one keyboard, on two, and with the key held by a pair."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if not origin or source_holds[self] ~= groups or groups[code] ~= group",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A stale check that goes on only reaches finish, which drops a check that is no longer pending: nothing is reported either way."
+			"reason": "Replacing source_holds[self] is release_all(), which empties self.held; replacing groups[code] needs its last keyboard to let go, which clears self.held[code]. Either one alone also makes self.held[code] differ from original, tested in the same condition. Played: a stop, a hold taken over by a third keyboard and the same press taken twice, each from inside the capture and the currency ports.",
+			"occurrence": 2
 		},
 		{
-			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
-			"source": "self.generation = self.generation + 1",
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if source_holds[self] ~= groups or groups[code] ~= group",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Replacing source_holds[self] is release_all(), which empties self.held; replacing groups[code] needs its last keyboard to let go, which clears self.held[code]. Either one alone also makes self.held[code] differ from original, tested in the same condition. Played: a stop, a hold taken over by a third keyboard and the same press taken twice, each from inside the capture and the currency ports."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "for _, row in ipairs(extra) do out[#out + 1] = row end",
+			"original": "out[#out + 1] = row",
+			"replacement": "do end",
+			"reason": "press() adds a row only for the first holder of a code. Each modifier copied here is in original.emitted, so the first keyboard's press already counts it: this list of rows is always empty. Played: an undecided key pressed on a second keyboard with one and with two modifiers, with and without the capture port."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "for _, row in ipairs(extra) do out[#out + 1] = row end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "press() adds a row only for the first holder of a code. Each modifier copied here is in original.emitted, so the first keyboard's press already counts it: this list of rows is always empty. Played: an undecided key pressed on a second keyboard with one and with two modifiers, with and without the capture port."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "for _, row in ipairs(extra) do out[#out + 1] = row end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Generations are only compared for equality, so the step between two of them cannot matter."
+			"reason": "press() adds a row only for the first holder of a code. Each modifier copied here is in original.emitted, so the first keyboard's press already counts it: this list of rows is always empty. Played: an undecided key pressed on a second keyboard with one and with two modifiers, with and without the capture port."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if bypass_layer or bypass_native or (scoped and value == DOWN) then",
+			"original": "bypass_layer or bypass_native or (scoped and value == DOWN)",
+			"replacement": "true",
+			"reason": "The other branch calls process() with the same arguments, the two skips being nil or false. The observation is read for a named keyboard's press only, which takes this branch already, and error(out, 0) raises the same value. Played: named and unnamed presses, repeats and releases, and a layout that raises."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if bypass_layer or bypass_native or (scoped and value == DOWN) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The other branch calls process() with the same arguments, the two skips being nil or false. The observation is read for a named keyboard's press only, which takes this branch already, and error(out, 0) raises the same value. Played: named and unnamed presses, repeats and releases, and a layout that raises."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if self.keyboards then code = KeyTable.event_code(self, code, type(receipt) == \"table\" and receipt.source or nil, value) end",
+			"original": "self.keyboards",
+			"replacement": "true",
+			"reason": "KeyTable.event_code returns the code unchanged when self.keyboards is false: self.chords exists only with keyboards, and KeyTable.code tests self.keyboards first. Played: every test without a keyboard set apart, with and without a receipt."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
+			"source": "if roll_origin_ports[self] and journal then return { { roll_journal = journal } } end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "resolve_roll returns a journal exactly when the ports are installed; its only other journal is a refusal, which needs a port that answers no. So both operands are true together or false together. Played: ticks past the threshold with and without ports, with an empty queue, a letter and an action, and with a lost window."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not rawequal(base, engine) or index ~= Engine then return false end",
+			"original": "not rawequal(base, engine) or index ~= Engine",
+			"replacement": "false",
+			"reason": "The line is only reached for a record that is not wrapped. nav_wrapped is false only when the built engine is still the base, so record.base[1] is the engine itself, and the conditions above already refused a base whose metatable index is not Engine or changed. Tried: replaced metatables and indexes of both engines, a constructor with its own metatable; the line never decides."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not rawequal(base, engine) or index ~= Engine then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The line is only reached for a record that is not wrapped. nav_wrapped is false only when the built engine is still the base, so record.base[1] is the engine itself, and the conditions above already refused a base whose metatable index is not Engine or changed. Tried: replaced metatables and indexes of both engines, a constructor with its own metatable; the line never decides."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not rawequal(base, engine) or index ~= Engine then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The line is only reached for a record that is not wrapped. nav_wrapped is false only when the built engine is still the base, so record.base[1] is the engine itself, and the conditions above already refused a base whose metatable index is not Engine or changed. Tried: replaced metatables and indexes of both engines, a constructor with its own metatable; the line never decides."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "local _dry_run = false       -- Keeps native remaps while refusing catalogue payloads.",
+			"original": "false",
+			"replacement": "true",
+			"reason": "init() writes the value before anything reads it: action_admitted() only runs in _build(), which init() calls after the assignment, and _reset_for_test() puts false back. Tried: a fresh manager and a restart with and without dry_run."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "local _paused = false        -- The daemon's pause.",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader of _paused asks _initialized first (is_active, _run_tap, send_copy, the captures) and init() writes false before it sets _initialized. Tried: a fresh manager answers is_active() false and every request is refused with « used before init() »."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "local _generation = 0        -- Revokes queued actions across runtime installations.",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared with a copy of itself taken later; its first value is never returned nor logged. Tried: captures taken before and after each switch, pause and reload."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if record==nil or type(_loaded)~=\"table\" or getmetatable(_loaded)~=nil or type(configured)~=\"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "An options table without a record is refused by « record~=nil » in the return chain, before any field of the record is read; the loop between only compares its plain chords with the catalogue. Tried: a number, {}, { chords = {} }, chords that are no table, a table with a metatable, and the options after a stop."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not roll_ports_current() then return nil end",
+			"original": "not roll_ports_current()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The next lines ask the same question: runtime.current() starts with roll_ports_current(), and sealed() of the new proof starts with it again, so nil comes back either way. Tried: each of the five observers replaced while a proof is cached; the answer is nil and no file is read (test_manager_roll_guards)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality with a copy taken earlier. Any step other than zero gives a value not used before, so every capture is retired the same way. Tried: pause, game, switch and reload between a capture and its use."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality with a copy taken earlier. Any step other than zero gives a value not used before, so every capture is retired the same way. Tried: pause, game, switch and reload between a capture and its use."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if record.owner==_combinations and record.loaded==_loaded then",
+			"original": "record.owner==_combinations and record.loaded==_loaded",
+			"replacement": "true",
+			"reason": "managed_pair_options_current() asks by itself that the record names the current source and the current configuration, and a restored configuration goes through _apply(), which numbers its records again. Tried: a snapshot kept through five reloads, then restored; options of a replaced source are refused."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if record.owner==_combinations and record.loaded==_loaded then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "managed_pair_options_current() asks by itself that the record names the current source and the current configuration, and a restored configuration goes through _apply(), which numbers its records again. Tried: a snapshot kept through five reloads, then restored; options of a replaced source are refused."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if _combinations then Combinations.set_instance(_combinations) end",
+			"original": "_combinations",
+			"replacement": "true",
+			"reason": "Without a pair source, set_instance(nil) refuses what is no table and changes nothing. Tried: a snapshot restored without its pair source (test_manager_installation)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "issued.capture_edit_source=rawget(combinations,\"capture_edit_source\")",
+			"original": "issued.capture_edit_source=rawget(combinations,\"capture_edit_source\")",
+			"replacement": "do end",
+			"reason": "Nothing reads capture_edit_source of the private issued record: the module names it once, here, and the record is never returned."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "issued.capture_edit_source=rawget(combinations,\"capture_edit_source\")",
+			"original": "\"capture_edit_source\"",
+			"replacement": "\"\"",
+			"reason": "Nothing reads capture_edit_source of the private issued record: the module names it once, here, and the record is never returned."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "local nav_record = { unavailable = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A record without observation is refused by the next condition of nav_mapping_current(), type(record.observation) ~= \"table\", before any of its fields is used. Tried: no observation, and one that is no table (test_manager_layer_provenance)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if empty or not nav_wrapped then",
+			"original": "empty or not nav_wrapped",
+			"replacement": "true",
+			"reason": "A wrapped engine over a layer that is not empty gives a record that nav_mapping_current() refuses too: its wrapped branch answers record.empty first. Tried: pairs configured over the recommended layer."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "or not metatable or not index or not rawequal(getmetatable(engine), metatable)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The two are never missing apart in a way that counts. For a plain engine the metatable is the base one, checked above. For a pair engine the index function keeps its record, which keeps the metatable, so a missing metatable means a missing index; and with the metatable alone, the later type(index) == \"function\" refuses. Tried: a pair engine stripped of its metatable with its index kept, after three collections: the metatable is still there."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not same_source() then return nil end",
+			"original": "not same_source()",
+			"replacement": "false",
+			"reason": "guard() runs right after, with nothing in between, and its first act is current_runtime(), which asks the same pure same_source() on the same tables before it reads any file: the capture answers nil without one more reading either way. Tried with a key, a keyboard set apart and the switch changed on disk (test_manager_capture_refusals): same answer, same three readings."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "_config_path = nil",
+			"original": "_config_path = nil",
+			"replacement": "do end",
+			"reason": "Every start writes _config_path before anything reads it. After a stop config_path() raises before it reads the field, and every guard captured before the stop has already failed on _initialized or on the active engine. Tried: the accessors and both captures after a stop, their earlier guards, and a new start without a path."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "_dry_run = false",
+			"original": "_dry_run = false",
+			"replacement": "do end",
+			"reason": "Every start writes _dry_run before it is read. After a stop only an earlier tap callback or pair source remains: the first is refused by _initialized before the dry run is asked, and the second has no loaded configuration to project. Tried (test_manager_start): a tap delivered after a stop, and a new start after a dry run."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "_dry_run = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every start writes _dry_run before it is read. After a stop only an earlier tap callback or pair source remains: the first is refused by _initialized before the dry run is asked, and the second has no loaded configuration to project. Tried (test_manager_start): a tap delivered after a stop, and a new start after a dry run."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not _initialized or not _loaded or _paused or not config_exports_current()",
+			"original": "or",
+			"replacement": "and",
+			"reason": "_initialized becomes true only after _loaded is set, so the one state where the two differ is a refused start (not initialized, loaded). original_logical_catalogue_current, the last term of the same condition, itself requires _initialized and refuses that state with no reading. Tried: before the start and after a refused start, nil and no reading both times.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not nav_mapping_current(engine, nav_record) or not config_exports_current() then return nil end",
+			"original": "not nav_mapping_current(engine, nav_record) or not config_exports_current()",
+			"replacement": "false",
+			"reason": "The capture compares pure tables after this line, then calls current(), whose first act is runtime(): it asks the same nav_mapping_current and config_exports_current and answers false before any reading. Tried: a layer entered and a loader exchanged during the first reading (test_manager_inventory_refusals), nil after three readings both ways."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not nav_mapping_current(engine, nav_record) or not config_exports_current() then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The capture compares pure tables after this line, then calls current(), whose first act is runtime(): it asks the same nav_mapping_current and config_exports_current and answers false before any reading. Tried: a layer entered and a loader exchanged during the first reading (test_manager_inventory_refusals), nil after three readings both ways."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/manager.lua",
+			"source": "if not nav_record.empty then",
+			"original": "not nav_record.empty",
+			"replacement": "true",
+			"reason": "nav_record.empty is next(map) == nil on the map the record keeps, and a map changed since is refused by the record's seal. With the condition forced, the loop runs over that empty map and adds no claim. Tried: a key that holds the nav layer with no layers.toml, no layer claim."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(left) == \"number\" and type(right) == \"number\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "With one number and one other value, both branches start with left == right, which is false, and answer false. Tried: an array replaced by a number, a number by a table and back, a leaf removed."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The numerator only signs the infinity: this side is read for zeros alone, and 2 / 0.0 and 2 / -0.0 are the same infinities as 1 / 0.0 and 1 / -0.0. Tried: 0.0 changed to -0.0 and back, and a file of zeros saved unchanged."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "return left == right and kind(left) == kind(right) and (left ~= 0 or 1 / left == 1 / right)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The numerator only signs the infinity: this side is read for zeros alone, and 2 / 0.0 and 2 / -0.0 are the same infinities as 1 / 0.0 and 1 / -0.0. Tried: 0.0 changed to -0.0 and back, and a file of zeros saved unchanged."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(value) ~= \"table\" then return true end",
+			"original": "type(value) ~= \"table\"",
+			"replacement": "true",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if type(value) ~= \"table\" then return true end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "type(item) == \"table\"",
+			"replacement": "false",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for _, item in pairs(value) do if type(item) == \"table\" then return false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "settable only spares the planner: plan_operations refuses, by the same rule, a set_if_absent whose value is neither a scalar nor an array of scalars, edited_source then returns nil, and the file is rewritten with its warning all the same. Tried: a list of tables, and a list mixing a number and a table, at three depths."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for key in pairs(left or {}) do keys[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs visits a key whose value is false as one whose value is true; this table is only walked for its keys. Tried: leaves changed, added, removed and nested."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "for key in pairs(right or {}) do keys[key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs visits a key whose value is false as one whose value is true; this table is only walked for its keys. Tried: leaves changed, added, removed and nested."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil then return false end",
+			"original": "section == nil",
+			"replacement": "false",
+			"reason": "The delete operation then carries no section, plan_operations refuses it as invalid, and the file is rewritten with its warning all the same. Tried: a leaf before any table removed, and changed with another leaf."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil or not settable(n) then return false end",
+			"original": "section == nil or not settable(n)",
+			"replacement": "false",
+			"reason": "plan_operations refuses a set_if_absent with no section, or whose value holds a table, by the same rules; edited_source then returns nil and the file is rewritten with its warning all the same. Tried: a new leaf before any table, a list of tables at three depths, a list mixing a number and a table."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if section == nil or not settable(n) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "plan_operations refuses a set_if_absent with no section, or whose value holds a table, by the same rules; edited_source then returns nil and the file is rewritten with its warning all the same. Tried: a new leaf before any table, a list of tables at three depths, a list mixing a number and a table."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if not decoded_ok or type(old) ~= \"table\" then return nil end",
+			"original": "not decoded_ok or type(old) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The codec answers nil for a source it cannot parse and raises for none (4000 nested arrays tried), so old is nil; the planner reads the source with the same codec and refuses it, which gives nil too. Tried: a source that does not parse."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if not decoded_ok or type(old) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The codec answers nil for a source it cannot parse and raises for none (4000 nested arrays tried), so old is nil; the planner reads the source with the same codec and refuses it, which gives nil too. Tried: a source that does not parse."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\"",
+			"replacement": "false",
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "~=",
+			"replacement": "==",
+			"occurrence": 2,
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/file.lua",
+			"source": "if plan.outcome ~= \"migrated\" and plan.outcome ~= \"current\" then return nil end",
+			"original": "\"current\"",
+			"replacement": "\"\"",
+			"reason": "A refused plan has no candidate, which decodes to nothing and is not the document: nil. A current plan with operations keeps the source, which is not the document either since operations come from a difference: nil. Tried: a list of tables (refused), an integer made a float and a zero whose sign changed (current)."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "local events, second = {}, { is_not(\"rank_\" .. key.code, 0), is_not(\"rank_\" .. key.code, 1) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "wanted holds the bit of a key only while that key has a rank: both are set at its key-down and cleared together (decided), so « wanted is this combination » already says the rank is not 0. Tried: 6,000 and 2,500 random strikes, keys struck again under a held one included."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "for combination = 1, Events.COMBINATIONS do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Combination 1 is the lowest bit alone: no key has a combination left once its own bit is taken from it, so the first turn never makes an event. Tried: the rules built for both hand rules are the same, byte for byte."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "events[#events + 1] = when({ key_code = key.code, modifiers = names_of(rest) }, holds, second[1], second[2],",
+			"original": "1",
+			"replacement": "2",
+			"reason": "It drops « the rank is not 0 » for a second « the rank is not 1 »; wanted holds the bit of a key only while that key has a rank. Tried: 6,000 and 2,500 random strikes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "events[#events + 1] = when(set(\"nested\", rest), holds, second[1], second[2])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "It drops « the rank is not 0 » for a second « the rank is not 1 »; wanted holds the bit of a key only while that key has a rank. Tried: 6,000 and 2,500 random strikes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "if other ~= key then extend(events, { set(\"rank_\" .. other.code, 0), set(\"down_\" .. other.code, 0) }, last) end",
+			"original": "other ~= key",
+			"replacement": "true",
+			"reason": "The released key only gets its rank and its down cleared once more: under the same condition no other key holds, so the end of released clears both anyway. Tried: every slow roll of three letters and 2,500 random strikes."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "{ type = \"expression_if\", expression = others .. \" >= 1\" }, Events.before(\"lone_until_\" .. key.code))",
+			"original": "\" >= 1\"",
+			"replacement": "\"\"",
+			"reason": "The sum of variables that are 0 or 1 is true for Karabiner as a condition exactly when it is at least 1. Tried: 2,500 random strikes for each hand rule."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "extend(events, shortcut_of_the_hand(key), undecided[2])",
+			"original": "2",
+			"replacement": "3",
+			"reason": "undecided has no third condition yet, so none is added, and « something waits » is already said by « wanted is this combination »: wanted and waiting are set and cleared together. Tried: 2,500 random strikes."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "extend(events, shortcut_of_the_held(key), undecided[2])",
+			"original": "2",
+			"replacement": "3",
+			"reason": "undecided has no third condition yet, so none is added, and « something waits » is already said by « wanted is this combination »: wanted and waiting are set and cleared together. Tried: 2,500 random strikes."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "if other ~= key then",
+			"original": "other ~= key",
+			"replacement": "true",
+			"reason": "The event added asks that the released key holds (the loop) and does not hold (own), so it never runs. Tried: 3,000 random strikes for each hand rule.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "events[#events + 1] = when(set(\"held\", 1), own[1], own[2], is(\"held_by_\" .. other.code, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "It drops « a letter is pending »; without one, held is already 1 while another key of the hand holds, so setting it to 1 changes nothing. Tried: 3,000 random strikes, and a pending letter let go before a key struck under the same modifier.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_waiting.lua",
+			"source": "for _, over in ipairs({ is_not(\"waiting\", 0), is_not(\"held\", 1), Events.past(\"lone_until_\" .. key.code),",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "With a rank and something waiting, decided has cleared every rank of the hand under the same conditions; without a rank there is nothing to clear. Tried: 3,000 random strikes for each hand rule."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if type(remove_owned) == \"function\" then pcall(remove_owned) end",
+			"original": "type(remove_owned) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of what is no function answers false and raises nothing: tried with a backup handle that comes without its remover.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if type(remove_owned) == \"function\" then pcall(remove_owned) end",
+			"original": "type(remove_owned) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of what is no function answers false and raises nothing: tried with a staging handle that comes without its remover.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and no layer is imported before the writer is started: tried with set_hold before init.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this read: tried with a layer hold over a malformed file.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if guard ~= nil and not current() then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this check; set_hold also gives no guard.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and the layer is imported after this change: tried with a layer hold over a newer file.",
+			"occurrence": 6
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if prepare and prepare() ~= true then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer only says whether to take an imported layer back, and this line is reached when the import itself gave none: tried with an import that is refused and one that raises.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "return outcome, detail",
+			"original": "outcome, detail",
+			"replacement": "nil",
+			"reason": "The function is local and its three callers read no result: a refusal is raised before this line."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"original": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"replacement": "do end",
+			"reason": "render_scope, the only caller, has refused the same table with the same words before: tried with keys = 3 and keys = [1] in both modes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "Shapes.require_table(tap_hold.keys, shapes, \"tap_hold.keys\")",
+			"original": "\"tap_hold.keys\"",
+			"replacement": "\"\"",
+			"reason": "render_scope, the only caller, has refused the same table with the same words before, so this check never speaks: tried with keys = 3 and keys = [1] in both modes.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "for key_id in pairs(Engine.KEY_CODES) do owned[key_id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by pairs alone, which visits a key whether its value is true or false."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "for key_id in pairs(preset) do owned[key_id] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is a set read by pairs alone, which visits a key whether its value is true or false."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "tap_hold = document.tap_hold",
+			"original": "tap_hold = document.tap_hold",
+			"replacement": "do end",
+			"reason": "The migration edits the table in place; when it removes it from the document it has emptied it first, so both give no key: tried with a file that holds an earlier build's delay alone."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "if not _path then return false end",
+			"original": "not _path",
+			"replacement": "false",
+			"reason": "Without a path the read is refused, which answers false as well: tried before init and after the reset."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/writer.lua",
+			"source": "_config_path = nil",
+			"original": "_config_path = nil",
+			"replacement": "do end",
+			"reason": "Every read of it comes after the check of _path, which the line above empties, and init sets both."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/loader.lua",
+			"source": "if with_shapes then",
+			"original": "with_shapes",
+			"replacement": "true",
+			"reason": "The receipt is only written while decoding, never read, so both calls give the same document, and the two callers without the flag drop the receipt: tried on the shipped defaults and on a config.toml with lists, numbers and tables."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/linux/engine/key_table.lua",
+			"source": "if not self.keyboards or source == nil or code >= KEYBOARD_CODE_OFFSET then return code end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "No keyboard set apart holds a key of the offset itself: tried with a key of evdev code 0, the only one coded so, whose own code comes back as it is either way."
 		}
 	]
 }
