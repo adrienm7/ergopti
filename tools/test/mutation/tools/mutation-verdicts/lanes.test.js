@@ -10,7 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -107,3 +107,15 @@ test('the Go and shell lanes are opened by their names', async () => {
 	assert.match(await refusal('go'), /the go lane|Go toolchain|go /);
 	assert.match(await refusal('shell'), /shell lane/);
 });
+
+const noGo = spawnSync('go', ['version']).status !== 0 && 'no Go toolchain';
+
+test(
+	'a Go file is listed by the Go toolchain from its place in the checkout',
+	{ skip: noGo },
+	() => {
+		const mutants = LISTERS['.go']('', 'tools/mutation/go/main.go');
+		assert.ok(mutants.length > 0);
+		for (const mutant of mutants) assert.equal(typeof mutant.original, 'string');
+	}
+);
