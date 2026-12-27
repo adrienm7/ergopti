@@ -1045,6 +1045,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_timings_config.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_user_lctrl_held.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_auto_off_answers.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_capsword_entry_and_touch.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_capsword_state_ports.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_chord_notation_answers.ahk"] := true
@@ -2780,6 +2781,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_kana_native.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_timings_config.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_user_lctrl_held.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_auto_off_answers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_entry_and_touch.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_state_ports.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_chord_notation_answers.ahk
