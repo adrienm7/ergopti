@@ -18,7 +18,7 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: b95d31f8b085 -->
+<!-- translates: 76b7623ebb62 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
@@ -29,7 +29,7 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
 
 ## Données
 
-<!-- translates: 520c980c625b -->
+<!-- translates: 436bf4af6fec -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
