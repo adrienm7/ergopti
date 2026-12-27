@@ -56,6 +56,11 @@ const HOTSTRING_GENERATORS = [
 			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
 			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
 		]
+	},
+	// The Unicode classes the word engine of the computers reads a text by.
+	{
+		script: 'codegen/dictionary/codegen-word-unicode.cjs',
+		outputs: ['{dictionary.package}/_generated/common/engine/words/unicode_classes.lua']
 	}
 ];
 
