@@ -38,6 +38,10 @@
 			"path": "catalog/common/typing.json"
 		},
 		{
+			"task": "Teach the dictation a sign or an order, in one of its languages",
+			"path": "catalog/common/dictation.json"
+		},
+		{
 			"task": "Add a setting to the phone keyboards or change its default",
 			"path": "catalog/common/settings/pages.json"
 		}
