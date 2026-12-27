@@ -260,6 +260,65 @@ public class StandTest {
 		floats("float_open");
 	}
 
+	/** Under a finger the keyboard is one picture that slides: nothing is measured, laid out, drawn or written until it is let go. */
+	@Test
+	@Config(qualifiers = OPEN)
+	public void carriedWithoutWork() throws Exception {
+		start(1838, 2048);
+		use(Stand.FLOAT);
+		t.shot(stage, "carried");
+		View panel = (View) t.fr.getParent(),
+			bar = named("Déplacer le clavier");
+		final int[] written = { 0 };
+		android.content.SharedPreferences.OnSharedPreferenceChangeListener told = (p, key) -> written[0]++;
+		Store.prefs(t.k).registerOnSharedPreferenceChangeListener(told);
+		Rect before = place(panel);
+		int x = 600;
+		slides(bar, 0, x, x);
+		for (int i = 1; i <= 20; i++) {
+			slides(bar, 2, x - 2 * i, x - 6 * i);
+			Assert.assertFalse("laid out", stage.isLayoutRequested() || t.v.isLayoutRequested());
+			Assert.assertFalse("drawn", t.v.isDirty());
+			Assert.assertEquals(-2 * i, panel.getTranslationX(), .01f);
+			Assert.assertEquals(-6 * i, panel.getTranslationY(), .01f);
+		}
+		Assert.assertEquals(View.LAYER_TYPE_HARDWARE, panel.getLayerType());
+		Assert.assertEquals("what Android knows stays", before, place(panel));
+		Assert.assertEquals(0, written[0]);
+		// Past the edge it follows a little, then comes back.
+		slides(bar, 2, x - 9000, x - 120);
+		float past = before.left - stage.getPaddingLeft() + panel.getTranslationX();
+		Assert.assertTrue("" + past, past < 0 && past > -15 * dp);
+		slides(bar, 1, x - 9000, x - 120);
+		lay();
+		Assert.assertTrue(written[0] > 0);
+		Assert.assertEquals(View.LAYER_TYPE_NONE, panel.getLayerType());
+		Assert.assertEquals(stage.getPaddingLeft(), place(panel).left);
+		Assert.assertEquals(before.top - 120, place(panel).top, 2);
+		org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(0, panel.getTranslationX(), .01f);
+		// Its corner stretches the picture; the keys take their size once.
+		t.shot(stage, "carried");
+		View corner = named("Changer la taille du clavier");
+		slides(corner, 0, x, x);
+		slides(corner, 2, x + 40 * dp, x + 30 * dp);
+		Assert.assertFalse(stage.isLayoutRequested() || t.v.isDirty());
+		Assert.assertTrue(panel.getScaleX() > 1.05f && panel.getScaleY() > 1.02f);
+		float wide = panel.getWidth() * panel.getScaleX(),
+			high = panel.getHeight() * panel.getScaleY();
+		slides(corner, 1, x + 40 * dp, x + 30 * dp);
+		lay();
+		Assert.assertEquals(1, panel.getScaleX(), 0);
+		Assert.assertEquals("as it looked", wide, panel.getWidth(), 2 * dp);
+		Assert.assertEquals("as it looked", high, panel.getHeight(), 8 * dp);
+	}
+
+	private static void slides(View v, int action, float x, float y) {
+		android.view.MotionEvent e = android.view.MotionEvent.obtain(0, 0, action, x, y, 0);
+		v.dispatchTouchEvent(e);
+		e.recycle();
+	}
+
 	/** Without sliding a finger: one action per direction for a screen reader. */
 	@Test
 	@Config(qualifiers = OPEN)
