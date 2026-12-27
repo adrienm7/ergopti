@@ -130,7 +130,9 @@ test('an applied rename carries texts, names, pins and prints, then stages', (t)
 	assert.deepEqual(manifest.products.app.former, [{ display: 'Oldapp', slug: 'oldapp' }]);
 	assert.deepEqual(manifest.reverse_dns.former, ['fr.old']);
 	assert.deepEqual(manifest.literal_holders.include, ['Newapp.md', 'kept.txt']);
-	assert.ok(repo.read('manifest/products.json').includes('"former": ["fr.old"]'), 'formatted');
+	const written = repo.read('manifest/products.json');
+	assert.ok(written.includes('"former": ["fr.old"]'), 'formatted');
+	assert.match(written, /"reverse_dns": \{\n/, 'kept one field a line');
 	assert.equal(
 		repo.read(BASELINE),
 		json({ files: { 'Newapp.md': { app: 1 }, 'kept.txt': { app: 1 } } })
@@ -191,6 +193,28 @@ test('a folder that is no repository refuses the rename', (t) => {
 	assert.equal(run.status, 1);
 	assert.match(run.stderr, /^rename-product: /);
 	assert.equal(repo.read('Oldapp.md'), FILES['Oldapp.md']);
+});
+
+test('a Git that cannot tell the state of the tree refuses the rename', (t) => {
+	const repo = world(t);
+	repo.git('config', 'status.showUntrackedFiles', 'bogus');
+	const run = repo.run(SCRIPT, [...RENAME, '--apply']);
+	assert.equal(run.status, 1);
+	assert.match(run.stderr, /^rename-product: git status failed: .*untracked/);
+	assert.equal(repo.read('Oldapp.md'), FILES['Oldapp.md']);
+});
+
+test('a move or a formatting that fails is named', (t) => {
+	for (const [files, lock, message] of [
+		[FILES, true, 'Moving Oldapp.md failed.'],
+		[{ ...FILES, '.prettierrc': '{ "semi": ' }, false, 'Formatting failed.']
+	]) {
+		const repo = world(t, { files });
+		if (lock) repo.put({ '.git/index.lock': '' });
+		const run = repo.run(SCRIPT, [...RENAME, '--apply']);
+		assert.equal(run.status, 1);
+		assert.ok(run.stderr.endsWith(`rename-product: ${message}\n`), run.stderr);
+	}
 });
 
 test('an unknown product is refused with its name', (t) => {
