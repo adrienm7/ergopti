@@ -157,6 +157,43 @@ public class PhysicalTest extends Bench {
 		Assert.assertFalse(((KeyboardView) f(k, "view")).alone);
 	}
 
+	/** The setting of Android that shows the keys beside a physical keyboard changes without a word to ours. */
+	@Test
+	@Config(qualifiers = "+fr-keysexposed-qwerty")
+	public void theSettingOfAndroidIsAskedAtEachField() throws Exception {
+		Told t = org.robolectric.Robolectric.buildService(Told.class).create().get();
+		k = t;
+		k.f = new Fake(new View(k));
+		W = 1080;
+		fr = (android.widget.FrameLayout) k.onCreateInputView();
+		v = (KeyboardView) fr.getChildAt(1);
+		for (boolean shows : new boolean[] { true, false, true }) {
+			t.shows = shows;
+			k.onStartInput(k.i, false);
+			k.onStartInputView(k.i, false);
+			lay();
+			Assert.assertEquals(!shows, v.alone);
+		}
+		// Asked back by the user, the keys stay from field to field, until a real key.
+		t.shows = false;
+		k.onStartInputView(k.i, false);
+		k.raise();
+		k.onStartInputView(k.i, false);
+		Assert.assertFalse(v.alone);
+		key(KeyEvent.KEYCODE_A, 30, 0);
+		Assert.assertTrue(v.alone);
+	}
+
+	static class Told extends K {
+
+		boolean shows;
+
+		@Override
+		boolean besidePhysical() {
+			return shows;
+		}
+	}
+
 	/** Android tells of more than one kind of keyboard, and of one folded away. */
 	@Test
 	public void theBarOpensOnlyBesideAKeyboardInUse() throws Exception {

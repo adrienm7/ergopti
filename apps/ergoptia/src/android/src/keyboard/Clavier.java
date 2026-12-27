@@ -84,6 +84,7 @@ public class Clavier
 	public void onCreate() {
 		setTheme(R.style.App);
 		super.onCreate();
+		own(getWindow().getWindow());
 		Known.mend(this);
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
@@ -277,8 +278,9 @@ public class Clavier
 		right = bar.right;
 		band = w.getInsets(android.view.WindowInsets.Type.captionBar()).bottom;
 		banded |= band > 0;
+		strip();
 		signs();
-		beside();
+		dressBar();
 		surroundings =
 			"Android " +
 			android.os.Build.VERSION.SDK_INT +
@@ -311,29 +313,47 @@ public class Clavier
 	/** The height of the line of the gestures, in dp, as Android draws it. */
 	private static final int GESTURES = 24;
 
-	/** On its side, a phone with three buttons has them beside the keys. */
-	private void beside() {
-		if (stage != null) stage.beside(left, right);
-		dressBar();
+	/** Gives the keys their place: above what Android draws below, and between what it draws beside them. */
+	private void place() {
+		if (stage == null) frame.clear(room());
+		else stage.between(left, right, room());
 	}
 
 	/**
-	 * The bar of Android continues the keyboard, with signs that show on it. Beside the keys it has no color of its own:
-	 * Android would draw a strip as high as the screen, and give that height to the window. Nor has it under a floating
-	 * keyboard, around which the application is seen.
+	 * Our window reaches under every bar of Android and leaves their room itself: before its version 15, Android kept that
+	 * room without a word to the keys. Nor may it color its bars: the strip it makes beside the keys is as high as the
+	 * screen, even once it is invisible, and gave that height to the window.
 	 */
+	private void own(android.view.Window w) {
+		if (Build.VERSION.SDK_INT < 30) return;
+		w.setDecorFitsSystemWindows(false);
+		w.setNavigationBarContrastEnforced(false);
+		w.setNavigationBarColor(0);
+	}
+
+	/** Removes the strip that was made before we could say so; whether there was one. */
+	private boolean strip() {
+		View s =
+			Build.VERSION.SDK_INT < 30
+				? null
+				: getWindow().getWindow().getDecorView().findViewById(android.R.id.navigationBarBackground);
+		if (s == null || s.getVisibility() == View.GONE) return false;
+		s.setVisibility(View.GONE);
+		return true;
+	}
+
+	/** The signs of Android show on the keyboard that stands behind them. */
 	private void dressBar() {
 		android.view.Window w = getWindow().getWindow();
-		boolean aside = left > 0 || right > 0 || (stage != null && stage.floats()),
-			dark = Palette.contrast(Palette.WHITE, view.colors.back) < Palette.contrast(Palette.BLACK, view.colors.back);
-		w.setNavigationBarColor(aside ? 0 : view.colors.back);
-		if (Build.VERSION.SDK_INT >= 29) w.setNavigationBarContrastEnforced(false);
+		boolean dark =
+			Palette.contrast(Palette.WHITE, view.colors.back) < Palette.contrast(Palette.BLACK, view.colors.back);
 		if (Build.VERSION.SDK_INT >= 30) {
 			int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
 			android.view.WindowInsetsController c = w.getInsetsController();
 			if (c != null) c.setSystemBarsAppearance(dark ? light : 0, light);
 			return;
 		}
+		w.setNavigationBarColor(stage != null && stage.floats() ? 0 : view.colors.back);
 		int light = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
 		View d = w.getDecorView();
 		d.setSystemUiVisibility(dark ? d.getSystemUiVisibility() | light : d.getSystemUiVisibility() & ~light);
@@ -348,7 +368,7 @@ public class Clavier
 		if (Build.VERSION.SDK_INT < 30) return;
 		drawn = band(getWindow().getWindow().getDecorView());
 		if (banded || drawn != null || view.signs) takeSigns();
-		frame.clear(room());
+		place();
 	}
 
 	@android.annotation.TargetApi(30)
@@ -424,6 +444,10 @@ public class Clavier
 				@Override
 				public boolean onPreDraw() {
 					if (Build.VERSION.SDK_INT < 30) return true;
+					if (strip()) {
+						getWindow().getWindow().getDecorView().requestLayout();
+						return false;
+					}
 					View now = band(getWindow().getWindow().getDecorView());
 					// Its version 14 may add them after it told of its bars.
 					boolean late = now != drawn;
@@ -476,7 +500,22 @@ public class Clavier
 	@Override
 	public void setInputView(View v) {
 		super.setInputView((stage = new Stage(this, v, view, this)));
-		stage.beside(left, right);
+		reaches(stage);
+		stage.between(left, right, room());
+	}
+
+	/** What Android puts around our view would keep the room of its bars too, before our view hears of it. */
+	private static void reaches(View v) {
+		for (
+			Object p = v.getParent();
+			p instanceof ViewGroup && ((View) p).getParent() instanceof View;
+			p = ((View) p).getParent()
+		) {
+			View w = (View) p;
+			if (!w.getFitsSystemWindows()) continue;
+			w.setFitsSystemWindows(false);
+			w.setPadding(0, 0, 0, 0);
+		}
 	}
 
 	@Override
@@ -2480,8 +2519,11 @@ public class Clavier
 	private static final String[] PICKS = Shared.Choices.PHYSICAL_PICK_ID;
 	/** What a screen reader says before the number, for each of PICKS; the last one has no number. */
 	private static final String[] PICK_NAMES = { "Alt ", "Contrôle ", KeyboardView.FUNCTION };
-	/** Whether Android tells of a physical keyboard, and whether it is the one in use: its bar is then alone. */
-	private boolean attached, byKeys;
+	/**
+	 * Whether Android tells of a physical keyboard; whether one of its keys was the last one pressed; and whether the user
+	 * asked for those of the screen since.
+	 */
+	private boolean attached, byKeys, raised;
 	/** Whether the first key of this field already asked for the bar. */
 	private boolean called;
 
@@ -2493,10 +2535,23 @@ public class Clavier
 		);
 	}
 
-	/** A physical keyboard came or went. The keys stay when Android is told to show them beside it. */
+	/** A physical keyboard came or went. */
 	private void plugged(android.content.res.Configuration c) {
 		attached = attached(c);
-		byKeys = attached && !super.onEvaluateInputViewShown();
+		byKeys = raised = false;
+	}
+
+	/**
+	 * Whether the bar stands alone: since a key of a physical keyboard, or as soon as there is one, unless Android is told to
+	 * show the keys beside it. That setting changes without a word to us, so it is asked each time.
+	 */
+	private boolean alone() {
+		return !raised && barOnly() && (byKeys || (attached && !besidePhysical()));
+	}
+
+	/** Whether Android shows the keys although there is a physical keyboard. */
+	boolean besidePhysical() {
+		return super.onEvaluateInputViewShown();
 	}
 
 	private boolean barOnly() {
@@ -2517,7 +2572,7 @@ public class Clavier
 
 	/** Shows the keys, or the bar alone for a physical keyboard. */
 	private void hands() {
-		boolean alone = byKeys && barOnly();
+		boolean alone = alone();
 		int how = java.util.Arrays.asList(PICKS).indexOf(Store.prefs(this).getString(PHYSICAL_PICK, PICKS[0]));
 		view.alone(!alone ? null : how >= 0 && how < PICK_NAMES.length ? PICK_NAMES[how] : "");
 		if (stage != null) stage.alone(alone);
@@ -2526,6 +2581,7 @@ public class Clavier
 	@Override
 	public void raise() {
 		byKeys = false;
+		raised = true;
 		hands();
 	}
 
@@ -2539,6 +2595,7 @@ public class Clavier
 		}
 		if (!byKeys) view.aims.settle();
 		byKeys = true;
+		raised = false;
 		hands();
 		if (isInputViewShown() || called || Build.VERSION.SDK_INT < 28) return;
 		called = true;

@@ -38,6 +38,7 @@ final class Stage extends FrameLayout {
 
 	private final Host host;
 	private final KeyboardView keys;
+	private final Clavier.Frame frame;
 	private final LinearLayout panel, beside, grip;
 	private final float dp;
 	private Palette colors;
@@ -53,6 +54,7 @@ final class Stage extends FrameLayout {
 		super(c);
 		this.host = host;
 		this.keys = keys;
+		this.frame = (Clavier.Frame) frame;
 		dp = getResources().getDisplayMetrics().density;
 		colors = Palette.of(c);
 		panel = new LinearLayout(c);
@@ -94,12 +96,27 @@ final class Stage extends FrameLayout {
 		requestLayout();
 	}
 
-	/** What the bar of Android takes at the left and at the right, on a phone on its side. */
-	void beside(int left, int right) {
-		if (left == getPaddingLeft() && right == getPaddingRight()) return;
-		setPadding(left, 0, right, 0);
-		dressed = "";
+	/**
+	 * What Android draws at the left, at the right and below. Under keys that stand at the bottom that room is theirs, with
+	 * their color; a floating keyboard stays above it.
+	 */
+	void between(int left, int right, int under) {
+		this.under = under;
+		if (left != getPaddingLeft() || right != getPaddingRight()) {
+			setPadding(left, 0, right, getPaddingBottom());
+			dressed = "";
+		}
+		rest();
 		refresh();
+	}
+
+	private int under;
+
+	private void rest() {
+		boolean floats = floats();
+		frame.clear(floats ? 0 : under);
+		int below = floats ? under : 0;
+		if (below != getPaddingBottom()) setPadding(getPaddingLeft(), 0, getPaddingRight(), below);
 	}
 
 	/** The width the keyboard may take. */
@@ -153,6 +170,7 @@ final class Stage extends FrameLayout {
 			full = where().equals(Stand.FULL);
 		grip.setVisibility(floats ? VISIBLE : GONE);
 		beside.setVisibility(floats || full ? GONE : VISIBLE);
+		rest();
 		boolean bare = full && getPaddingLeft() + getPaddingRight() == 0;
 		setBackgroundColor(floats || bare ? 0 : colors.back);
 		panel.setClipToOutline(floats);
@@ -168,7 +186,9 @@ final class Stage extends FrameLayout {
 			if (window != null) window
 				.getWindow()
 				.setBackgroundDrawable(new ColorDrawable(floats ? 0 : getContext().getColor(R.color.page)));
-			if (window != null && floats) window.getWindow().setNavigationBarColor(0);
+			if (window != null && floats && android.os.Build.VERSION.SDK_INT < 30) window
+				.getWindow()
+				.setNavigationBarColor(0);
 		}
 	}
 
@@ -251,7 +271,7 @@ final class Stage extends FrameLayout {
 	}
 
 	private float roomY() {
-		return Math.max(0, getHeight() - panel.getHeight());
+		return Math.max(0, getHeight() - getPaddingBottom() - panel.getHeight());
 	}
 
 	private static int share(float at, float room) {
@@ -390,7 +410,7 @@ final class Stage extends FrameLayout {
 	protected void onLayout(boolean changed, int l, int t, int r, int b) {
 		int w = free(r - l),
 			from = getPaddingLeft(),
-			h = b - t,
+			h = b - t - getPaddingBottom(),
 			pw = panel.getMeasuredWidth(),
 			ph = panel.getMeasuredHeight();
 		stand(w);
