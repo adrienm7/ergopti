@@ -215,6 +215,7 @@ return {
 	"tests.unit.ai.ui.test_ai_menu_delays_behaviour",
 	"tests.unit.ai.ui.test_ai_menu_log_owners_outcomes",
 	"tests.unit.ai.ui.test_ai_menu_logged_outcomes",
+	"tests.unit.ai.ui.test_ai_menu_moments_outcomes",
 	"tests.unit.ai.ui.test_ai_menu_numeric_gaps",
 	"tests.unit.ai.ui.test_ai_menu_profile_rows_gaps",
 	"tests.unit.ai.ui.test_ai_menu_profiles_behaviour",
@@ -233,6 +234,7 @@ return {
 	"tests.unit.ai.ui.test_backend_rows_gaps_outcomes",
 	"tests.unit.ai.ui.test_backend_rows_local_outcomes",
 	"tests.unit.ai.ui.test_backend_rows_reply_cut_outcomes",
+	"tests.unit.ai.ui.test_backend_rows_withdrawn_outcomes",
 	"tests.unit.ai.ui.test_local_server_rows_outcomes",
 	"tests.unit.ai.ui.test_local_server_rows_probes_outcomes",
 	"tests.unit.ai.ui.test_model_browser_page_actions_outcomes",
@@ -242,5 +244,6 @@ return {
 	"tests.unit.ai.ui.test_model_browser_supersession_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_log_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_opening_outcomes",
+	"tests.unit.ai.ui.test_prompt_editor_refused_save_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_saving_outcomes",
 }
