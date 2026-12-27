@@ -113,3 +113,46 @@ Imitate: ui-pages/pages/paths-editor-page.test.cjs (page fixture).
 ### Suspected bugs
 
 None established by the measure; it only runs the existing checks.
+
+## State on 2026-12-27 (Paris time)
+
+Tests written, **none measured**: the node lane repair is not on `dev` yet. No score below changed.
+
+Tests live in `tools/test/web-layout-editor-mutation/` (about 600 `node:test` cases), behind the one check
+`tools/test/test-web-layout-editor-mutation.cjs`; shared harnesses are `tools/test/lib/mutation-*` and
+`tools/test/ui-pages/support/mutation-{home-row,layout-try,tree-dom}*.cjs`.
+
+| Source                                         | Tests                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| `layout_editor/editor_page.js`                 | `layout-editor-{open-save,keys,tools,fix}-*`               |
+| `layout_editor/board_keys.js`, `standalone.js` | `layout-board-*` (a private in-memory run left none alive) |
+| `keyboard_map/*.js`                            | `keyboard-map-*`                                           |
+| `home_row/script.js`, `layout_try/try_page.js` | `home-row-*`, `layout-try-*`                               |
+
+`layout_editor/editor_view.js` is new (redraw state kept, split off to hold `editor_page.js` under its length
+limit): **add it to the lot's files before measuring.**
+
+Fixed, each with a `test-mutation-layout-editor-fix-*` test (shared page: website, Windows, macOS, Linux):
+dead-key rules typed by a dead key crashed the board and « Remove » dropped all of them; paste before any copy
+erased the key and « Paste » was off after copying an empty key; level names never used; Tab and F1 unnamed; a
+refused « Add a layer » changed the layer shown; « Compare » showed « nothing » for an OS override; the source and
+level of « Fill » and the text typed in the key editor were lost on a redraw.
+
+Seen, not fixed: « Add » in « Dead keys » with an existing id overwrites its terminator and drops its name (data
+loss, fix first); text typed in other panels is lost on a redraw; « Compare » names a saved version's dead keys
+from the current layout.
+
+Left to do:
+
+1. Fix the « Add » overwrite above.
+2. Once the node lane repair is on `dev`, measure file by file (the measure tool is on
+   `origin/mutation/measure-web`; do not commit it), then kill the survivors:
+
+```sh
+git fetch origin mutation/measure-web && git restore --source=FETCH_HEAD -- tools/mutation/modules/web-lots.measure.cjs tools/mutation/modules/web-lots.trace.cjs tools/mutation/modules/web-layout-editor.web.json
+node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --file=<part of the path>
+node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --file=<the same> --report --tsv=.mutation-cache
+```
+
+Known gaps with no test: preserved `.keylayout` branches of the key inspector; error branches no real input
+reaches (serialization failure in « Export all » and autosave).
