@@ -119,7 +119,7 @@ No bug was confirmed. No production code calls `HomeRowMachine.Forget`, `IsTapHo
 
 ## Progress
 
-Written 27 December, 00:38 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
+Written 27 December, 01:09 (Paris). Branch `mutation/tap-hold-windows-tests`, tests in
 `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables above are the measure made before this work.
 
 To resume: `bash tools/dev/install-cloud-host.sh`, `npm ci`, then as the user `runner`, one source file at a time:
@@ -135,33 +135,35 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 #### Agent 1: writer.ahk
 
 - Tests committed (10 files, all green under Wine): `test_writer_commands`, `_commit`, `_stage`, `_delay`, `_model`, `_layer`, `_import`, `_catalog`, `_picker`, `_scope`.ahk. Every function of the source has been written for.
-- Last measurement: shard 1/8, `--quick --mutant-budget=25`, all tests: 292 killed / 16 survived / 0 unreached / 0 not judged / 1 invalid of 309. 14 of the 16 are proposed equivalents, 2 were killed by a later test.
-- Under way: shards 2 to 8, same options (reports `writer-s<i>.json`). 68 equivalents already in `equiv-writer.json`.
+- Measured, `--quick --mutant-budget=25`: shards 1 to 3 of 8: 885 killed / 34 survived / 0 unreached / 4 not judged / 5 invalid of 927 or so. 33 of the 38 are proposed equivalents, the other 5 were killed by tests committed since.
+- Under way: shards 4 to 8, same options (reports `writer-s<i>.json`). 68 equivalents in `equiv-writer.json`.
 - Left: read those reports and kill what is left.
 - Bugs: none confirmed. Log wording only: « Building tap-hold change … failed: The tap-hold source cannot be captured.. » ends with two dots.
 - Dead code: `WriteTapHoldBatch`; the hold eviction of `_TH_KeyReportDocument` changes no answer (lines 1750-1753).
 
 #### Agent 2: engine/tap_dance.ahk
 
-- HEAD of local/thw-2: e24a583e test(tap-hold): cover the pauses and late judgments of a tap dance
-- Score: 93.08 % at 24bd4d7b+fix (990 killed, 74 survived, 6 timeout, 5 invalid, 0 unreached; --quick --mutant-budget=20). e24a583e adds tests for the rest, not measured yet (run queued).
-- WARNING, commit replaced: the fix 3096012d was amended (message body only, same content) into ecde0603 before the no-amend rule was read.
-  If 3096012d is collected already, skip ecde0603 and take e24a583e on top.
+- HEAD of local/thw-2: b5a9946f test(tap-hold): strike the first dance key of a new process
+- Score: 95.03 % at e24a583e (1007 killed, 53 survived, 7 timeout, 8 invalid, 0 unreached, 0 not judged; --quick --mutant-budget=60 --check-equivalents, 63 verdicts kept from cache). 51 of the 53 are the equivalents the lead accepted.
 - Bug fixed: a press heard after its wait ended but before the timer ran lost its modifier (Ctrl+click = click). Seen red, then green.
   Linux: dance_down (dance_keys.lua) has the same order, but the daemon ticks at each event's own time before it
   (keyboard_hook.lua, \_tick_remapper before process), so a user should not meet it: read in the code, not run. macOS: Karabiner rules, no such code.
-- Equivalents proposed: `equiv-tap_dance.json.` Written, 50 entries; the run with the new tests confirms the rest.
+- Equivalents proposed: `equiv-tap_dance.json.` 51 entries, accepted by the lead.
+- The other two, line 297 (queue) and line 594 (none), are killed by later commits: checked BY HAND, mutant applied, test red, source put back.
+  No full measurement since: run one with the equivalents in the configuration.
+- Line 297 needs a child process (fixtures/platform_child_tap_dance.ahk); running, active and dances were checked by hand the same way.
+- Left: nothing known.
 - Dead code: none found.
 
-#### Agent 3: home row decisions (status)
+#### Agent 3: home row decisions (finished)
 
 - `engine/home_row_settings.ahk`: 264 killed / 1 survived / 0 unreached / 0 not judged (`--quick --mutant-budget=60`). The survivor is a proposed equivalent.
-- `engine/home_row.ahk`: 618 killed + 1 timeout / 22 survived / 14 unreached / 0 not judged, same options, measured at `e8015ef0`. Of the 22, 16 are proposed equivalents; tests for the other 6 and for the 14 (`Forget`) are committed since (`168e2261`, `a5befdaf`) and are being measured, not confirmed yet.
-- Equivalents: `equiv-home_row.json` (16), `equiv-home_row_settings.json` (1), beside this file, not in the configuration yet.
-- Every test file is committed; nothing is under way but that measurement.
+- `engine/home_row.ahk`: last tool run, at `e8015ef0`, same options: 618 killed + 1 timeout / 22 survived / 14 unreached / 0 not judged. The 14 were all in `Forget`, deleted since. Of the 22, 16 are proposed equivalents; the other 6 were applied by hand one by one at `a5befdaf` and each turns a test red.
+- Equivalents: `equiv-home_row.json` (16), `equiv-home_row_settings.json` (1), beside this file, not in the configuration yet. `--check-equivalents` not run.
+- Left: one tool run of both files to confirm (the lead does it). Every file is committed.
 - Bug fixed (`ce1b2d6c`): inline `keys = { … }` and `hands = { … }` under `[home_row]` were ignored in silence on Windows. macOS and Linux read them (run through their decoder and reader).
 - Bug left: dotted `keys.KeyF = "ctrl"` under `[home_row]` is told unknown and not applied on Windows, applied on macOS and Linux. `ParseTomlFile` keeps a dotted key whole.
-- Dead code: `HomeRowMachine.Forget`, no caller. Two faults in it: it drops a queued release (that key stays down for the system), and it marks swallowed a queued key already released (its next release is lost). Delete it with its test « home-row-forget », or fix it before calling it.
+- Dead code: `HomeRowMachine.Forget` and its test deleted in `15da5152`; no caller anywhere in the repository.
 
 #### Agent 4: home row input and window — done (commits 67c3e5e1, df277d7a, 966ec3ed; plus 17d302d0 of agent 5 on the modifiers test, not in worktree 4)
 
@@ -186,15 +188,15 @@ names an `equiv-*.json` file speaks of a working copy of these entries.
 - Bugs: none found. Dead code: State["name"] of roll.ahk is written and never read.
 - Red and not ours to hide: test_duration_transaction.ahk:417 fails here even in a run without the other agents' files.
 
-#### Agent 6: migration, loader, menu_taphold (updated 00:58 Paris)
+#### Agent 6: migration, loader, menu_taphold (updated 01:45 Paris)
 
 - Tests written, green, committed (HEAD 9619bdc3): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
-- **No source file is measured with these tests yet**: the scores below are the ones of the lot page (5 s). The `migration` run (60 s) waits for a slot; then `loader`, then `menu_taphold`.
-- `migration.ahk`: page score 79.5 % (110 survived, 17 not judged). Every line of the TSV has a case, except the expected equivalents (below).
+- `loader` run (60 s) is queued or under way, then `menu_taphold`: their scores below are still the page's (5 s).
+- `migration.ahk`: **97.28 %** measured (537 killed / 15 survived / 0 unreached / 3 not judged, 1 invalid; `--quick --mutant-budget=60`). 17 of the 18 left are equivalents, in equiv-migration.json. Line 108 `!(Registry is Map)` -> `(false)` is a real mutant that ran out of time: judge it with a larger budget.
 - `loader.ahk`: page score 82.5 % (158 survived, 179 not judged). Same.
 - `menu_taphold.ahk`: page score 50.6 % (361 survived, 85 unreached, 40 not judged). Same.
 - Expected equivalents, to confirm by the run before any entry is written: `.Get(x, "")` or `.Get(x, 0)` defaults that only feed a type check; port defaults `0` -> `1` read by `HasMethod`; values of maps used as sets; `Authorized/Deleted/Released/Reloaded := false` overwritten before they are read (`_TH_ResetTapHoldConfig`).
-- Left by function: whatever the three runs show. No equiv-\*.json written yet.
+- Left by function: whatever the three runs show. equiv-loader.json and equiv-menu_taphold.json are not written yet.
 - Bugs: none found.
 - Dead code: `_TH_NoneHoldOpt` (no caller); `_TH_DancePickerFnObj.IsHold` (stored, never read); in `_TH_DisableAll` the branch « writer is not loaded » (`IsSet` of a function is always true).
 
