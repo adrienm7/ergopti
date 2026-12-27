@@ -447,29 +447,6 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "when cut is exactly 0, matchAll finds no index below 0, so the loop breaks at once and named is unchanged, and tail.slice(0) leaves the tail as it is"
-		},
-		{
-			"file": "{tools}/mutation/lua-lane.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "64",
-			"replacement": "65",
-			"reason": "a larger buffer only matters for load check answers between 64 and 65 MiB, about 32 million texts in one check, which no test can produce"
-		},
-		{
-			"file": "{tools}/mutation/lua-lane.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "1024",
-			"replacement": "1025",
-			"occurrence": 1,
-			"reason": "it only raises the buffer above 64 MiB, so seeing it needs more than 64 MiB of load check answers, tens of millions of texts"
-		},
-		{
-			"file": "{tools}/mutation/lua-lane.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "1024",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "it only raises the buffer above 64 MiB, so seeing it needs more than 64 MiB of load check answers, tens of millions of texts"
 		}
 	]
 }
