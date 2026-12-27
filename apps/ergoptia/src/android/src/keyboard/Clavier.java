@@ -932,7 +932,8 @@ public class Clavier
 	private void apart(int remove, String text, String setting) {
 		String b = before(),
 			whole = b.substring(0, Math.max(0, b.length() - remove)) + text;
-		boolean space = spaces && Store.prefs(this).getBoolean(setting, true) && Apart.wanted(whole, following());
+		boolean space =
+			spaces && !quiet() && Store.prefs(this).getBoolean(setting, true) && Apart.wanted(whole, following());
 		put(remove, space ? text + " " : text);
 		if (space) spaced = before();
 	}
@@ -940,6 +941,25 @@ public class Clavier
 	/** Whether the cursor is still right after our own space. */
 	private boolean spaced() {
 		return spaced != null && spaced.equals(before());
+	}
+
+	/** Leaves the text as it is typed, or not any more; the bar says what it means the moment it starts. */
+	private void quiet(boolean yes) {
+		view.quiet = yes;
+		last = null;
+		said(yes ? "Texte laissé tel quel" : "");
+		auto();
+	}
+
+	private boolean quiet() {
+		return view != null && view.quiet;
+	}
+
+	/** It lasts as long as the keyboard is open: nobody should wonder tomorrow why nothing is corrected. */
+	@Override
+	public void onWindowHidden() {
+		super.onWindowHidden();
+		if (view != null) view.quiet = false;
 	}
 
 	/** The capitals of this field. */
@@ -963,7 +983,7 @@ public class Clavier
 	private boolean inside(Hotstrings.Edit e, String ch) {
 		if (e == null || ch.equals(Hotstrings.MAGIC)) return false;
 		String w = current();
-		return e.remove < w.length() && Token.named(w);
+		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
 	/** Types one character through the hotstrings. True when it has been written. */
@@ -1038,6 +1058,7 @@ public class Clavier
 				b.charAt(n - 1) == ' ' &&
 				Character.isLetterOrDigit(b.codePointBefore(n - 1)) &&
 				spaces &&
+				!quiet() &&
 				!Token.number(b.substring(0, n - 1)) &&
 				Store.prefs(this).getBoolean("point", true)
 			) {
@@ -1160,7 +1181,7 @@ public class Clavier
 		remember();
 		if (spaced()) put(1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = hot().match(before(), "\n");
+			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
@@ -1309,6 +1330,7 @@ public class Clavier
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
 		else if (a.equals("stand")) stands();
+		else if (a.equals(KeyboardView.QUIET)) quiet(!view.quiet);
 		else if (a.equals("hands")) {
 			SharedPreferences p = Store.prefs(this);
 			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);
@@ -1950,6 +1972,12 @@ public class Clavier
 
 	/** How a mistake is corrected in this application. */
 	private String corrects() {
+		// Only offered: a tap in the bar is asked for.
+		if (quiet() && !correcting().equals(CORRECTS[2])) return CORRECTS[1];
+		return correcting();
+	}
+
+	private String correcting() {
 		SharedPreferences p = Store.prefs(this);
 		return PerApp.get(p, app, PerApp.CORRECT, p.getString(CORRECT, CORRECTS[0]));
 	}
@@ -2238,6 +2266,7 @@ public class Clavier
 
 	/** Ends the word with the first learned suggestion, when the user chose this key for it. */
 	private boolean accept(String before, String ch) {
+		if (quiet() && !ch.equals(Hotstrings.MAGIC)) return false;
 		String how = Store.prefs(this).getString(Learned.TAKE, Learned.TAKES[0]);
 		if (!(how.equals("star") && ch.equals(Hotstrings.MAGIC)) && !(how.equals("space") && ch.equals(" "))) return false;
 		String w = Learned.last(before);
@@ -2541,6 +2570,7 @@ public class Clavier
 			typing == null &&
 			!mailField &&
 			!siteField &&
+			!quiet() &&
 			a.inputType != 0 &&
 			Store.prefs(this).getBoolean("caps", true) &&
 			capitals.opens(

@@ -227,7 +227,7 @@ public class HideTest extends Bench {
 			open("w411dp-h914dp-port-420dpi", 1080);
 			words();
 			Assert.assertTrue(off, box("hideBox").isEmpty());
-			Assert.assertEquals(off, (float) g("barTo"), box("gearBox").right, 1);
+			Assert.assertEquals(off, (float) g("barTo"), box("quietBox").right, 1);
 		}
 	}
 }

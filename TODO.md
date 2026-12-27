@@ -488,8 +488,7 @@ of 2026-12-27; each line of faults starts by a test that fails.
 
 Faults others are blamed for, and we deserve too:
 
-- [ ] **High.** A site, a file or the start of an address keeps its letters: done on Android (`Token`). (iOS, then the computers, whose
-      dot corrects too; S)
+- [ ] **High.** A site, a file or the start of an address keeps its letters: done on Android (`Token`). (iOS; check the computers; S)
 - [ ] **High.** The space after a picked word is only lent: done on Android (`Apart`); left: before « ? ! : ; » the language of the
       sentence should decide, not that of the settings. (Android, iOS; S)
 - [ ] **High.** No capital after « etc. » nor where it was refused, one after « « »: done on Android (`Capitals`). Left: the words
@@ -511,7 +510,7 @@ New, by use:
 - [ ] **Medium.** Learned words: see, search, add, remove, export; a long press on a word unknown to all learns it. (SwiftKey,
       HeliBoard; Android, then the computers; M)
 - [ ] **Medium.** Search in the settings; simple and advanced; profiles (simple, complete, large keys, developer). (Android, iOS; M)
-- [ ] **Medium.** « Leave my text alone »: one key stops corrections and capitals until the keyboard closes. (AnySoftKeyboard; all; S)
+- [ ] **Medium.** « Leave my text alone », a button in the bar: done on Android. (AnySoftKeyboard; iOS, then the computers; S)
 - [ ] **Medium.** Slow typing, or the same letter erased twice, is trusted as typed. (Windows Phone; all; M)
 - [ ] **Medium.** b, n or v hit instead of Space, and the reverse, is a missed space. (all phones; engine; M)
 - [ ] **Medium.** TalkBack: a long press as an action of each key. (Android; M)
