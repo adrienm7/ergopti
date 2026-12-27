@@ -5,7 +5,7 @@
 //! DESCRIPTION:
 //! The result of what is written before « = »: numbers, + − × ÷, parentheses and
 //! percents, with their usual order. One implementation for every system, as
-//! docs/plans/shared-core.md proposes; it answers what Sum.java (Android) and
+//! the shared-core plan proposes; it answers what Sum.java (Android) and
 //! Sum.swift (iOS) answer for every case of sum_vectors.json.
 //!
 //! FEATURES & RATIONALE:

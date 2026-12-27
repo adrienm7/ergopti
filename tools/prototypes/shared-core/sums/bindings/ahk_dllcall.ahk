@@ -6,14 +6,14 @@
 ; Loads ergopti_core.dll once, takes the address of its entry point once (a
 ; lookup per call costs more than the call: windows-ahk memory,
 ; project-native-export-lookup-is-not-for-the-keystroke-path), replays
-; sum_vectors.json and times one call per key.
+; sum_vectors.json and times one call per key. ahk_wine.cjs runs it behind a
+; wrapper that includes the driver's JSON codec first (JsonParse, JSON_NULL).
 ;
 ; USAGE: AutoHotkey64.exe ahk_dllcall.ahk <ergopti_core.dll> <sum_vectors.json> <report file>
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #NoTrayIcon
-#Include ../../../../../apps/ergoptia/src/windows/core/text/engine/json.ahk
 
 ABI_VERSION := 1
 CAPACITY := 64

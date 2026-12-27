@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The default of every phone setting lives once, in the touch-keyboard module's
  * settings/pages.json: iOS reads it there, and Android compiles it as
- * Shared.Defaults (apps/ergoptia/src/android/tools/make-data.cjs). This gate
+ * Shared.Defaults (the Android tools' make-data.cjs). This gate
  * refuses a second copy in the Android sources:
  *   1. a default typed in Java that disagrees with pages.json, always;
  *   2. more copies in a file than the baseline allows, a literal
@@ -25,8 +25,8 @@
  * the iOS keyboard reads.
  *
  * USAGE:
- *   node tools/test/test-phone-setting-defaults.cjs           check
- *   node tools/test/test-phone-setting-defaults.cjs --shrink  lower the baseline to today's copies
+ *   npm run test:phone-setting-defaults              check
+ *   npm run test:phone-setting-defaults -- --shrink  lower the baseline to today's copies
  * ==============================================================================
  */
 
@@ -35,10 +35,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { readsIn, scan } = require('../lib/phone-setting-defaults.cjs');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { ANDROID_SOURCES, readsIn, scan } = require('../lib/phone-setting-defaults.cjs');
 
-const BASELINE = 'tools/lint/baselines/phone-setting-default-copies.json';
+const BASELINE = path.join(
+	REPO_ROOT,
+	rel('tools.lint'),
+	'baselines',
+	'phone-setting-default-copies.json'
+);
 
 /** The detector must find what it guards against, or a green run proves nothing. */
 function selfCheck() {
@@ -72,20 +77,22 @@ function selfCheck() {
 	]);
 }
 
-/** Copies per file: literals and hand constants together. */
+/** Copies per file, by its path below the Android sources: literals and hand constants together. */
 function copiesPerFile(result) {
 	const counts = {};
-	for (const { file } of [...result.literal_reads, ...result.constant_reads])
-		counts[file] = (counts[file] ?? 0) + 1;
+	for (const { file } of [...result.literal_reads, ...result.constant_reads]) {
+		const below = path.posix.relative(ANDROID_SOURCES, file);
+		counts[below] = (counts[below] ?? 0) + 1;
+	}
 	return counts;
 }
 
 function readBaseline() {
-	return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, BASELINE), 'utf8'));
+	return JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 }
 
 function writeBaseline(baseline) {
-	fs.writeFileSync(path.join(REPO_ROOT, BASELINE), `${JSON.stringify(baseline, null, '\t')}\n`);
+	fs.writeFileSync(BASELINE, `${JSON.stringify(baseline, null, '\t')}\n`); // host-bound: --shrink, on request
 }
 
 /** Every complaint about today's tree; empty when the gate passes. */

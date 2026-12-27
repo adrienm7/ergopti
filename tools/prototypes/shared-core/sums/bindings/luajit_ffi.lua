@@ -1,4 +1,4 @@
---- tools/prototypes/shared-core/sums/bindings/luajit_ffi.lua
+-- tools/prototypes/shared-core/sums/bindings/luajit_ffi.lua
 
 --- ==============================================================================
 --- MODULE: Sums core through LuaJIT FFI (Linux driver)
@@ -6,12 +6,12 @@
 --- Loads the shared core's shared library and replays sum_vectors.json, then
 --- times one call per key, the way the Linux driver would call it.
 ---
---- USAGE: luajit luajit_ffi.lua <libergopti_core.so> <sum_vectors.json> <repository root>
+--- USAGE: luajit luajit_ffi.lua <libergopti_core.so> <sum_vectors.json> <shared Lua root>
 --- ==============================================================================
 
 local ffi = require("ffi")
-local library_path, vectors_path, root = arg[1], arg[2], arg[3]
-package.path = root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
+local library_path, vectors_path, shared_root = arg[1], arg[2], arg[3]
+package.path = shared_root .. "/?.lua;" .. package.path
 local json = require("core.text.engine.json")
 
 ffi.cdef([[

@@ -1,4 +1,4 @@
---- tools/prototypes/shared-core/sums/bindings/lua_everywhere_bench.lua
+-- tools/prototypes/shared-core/sums/bindings/lua_everywhere_bench.lua
 
 --- ==============================================================================
 --- MODULE: Option (b) measure: one Lua engine run by every interpreter
@@ -7,11 +7,10 @@
 --- sums) per call under whichever interpreter runs this file: LuaJIT (Linux),
 --- Lua 5.4 (Hammerspoon), LuaJ (what Android would embed).
 ---
---- USAGE: <lua> lua_everywhere_bench.lua <repository root>
+--- USAGE: <lua> lua_everywhere_bench.lua <calc.lua of the hotstrings package>
 --- ==============================================================================
 
-local root = arg[1]
-local calc = dofile(root .. "/packages/features/hotstrings/src/common/template/calc.lua")
+local calc = dofile(arg[1])
 local INTEGER_MAX = 2 ^ 53
 local ROUNDS = 100000
 local EXPRESSION = "100 - 37.5 * (2 + 1) / 4"

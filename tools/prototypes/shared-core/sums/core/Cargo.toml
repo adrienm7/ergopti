@@ -1,6 +1,6 @@
 # tools/prototypes/shared-core/sums/core/Cargo.toml
 #
-# The shared « = » sums core of docs/plans/shared-core.md: one Rust crate, no
+# The shared « = » sums core of the shared-core plan: one Rust crate, no
 # dependency, built as a C library for every system.
 
 [package]
