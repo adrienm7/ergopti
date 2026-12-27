@@ -8,7 +8,7 @@ import android.os.SystemClock;
  */
 final class Opening {
 
-	/** The steps, in the order they are met; those after DRAWN go on threads of their own. */
+	/** The steps, in the order they are met; those after DRAWN go on threads of their own, those after WORDS are parts of the first. */
 	static final int CREATED = 0,
 		VIEW = 1,
 		SHOWN = 2,
@@ -16,8 +16,25 @@ final class Opening {
 		HOTSTRINGS = 4,
 		LEARNED = 5,
 		EMOJIS = 6,
-		WORDS = 7;
-	static final String[] NAMES = { "created", "view", "shown", "drawn", "hotstrings", "learned", "emojis", "words" };
+		WORDS = 7,
+		WINDOW = 8,
+		SETTINGS = 9,
+		CLIPS = 10,
+		LANGUAGES = 11;
+	static final String[] NAMES = {
+		"created",
+		"view",
+		"shown",
+		"drawn",
+		"hotstrings",
+		"learned",
+		"emojis",
+		"words",
+		"window",
+		"settings",
+		"clips",
+		"languages",
+	};
 
 	private static final long[] BEGAN = new long[NAMES.length],
 		ENDED = new long[NAMES.length];

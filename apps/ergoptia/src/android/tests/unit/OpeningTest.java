@@ -18,11 +18,12 @@ public class OpeningTest extends Bench {
 			)
 		);
 		String first = Opening.told();
+		Assert.assertFalse("the emojis are no part of an opening", first.contains(Opening.NAMES[Opening.EMOJIS]));
 		String[] steps = first.split(";");
-		Assert.assertEquals(first, Opening.NAMES.length, steps.length);
+		Assert.assertEquals(first, Opening.NAMES.length - 1, steps.length);
 		for (int i = 0; i < steps.length; i++) {
 			String[] f = steps[i].split(" ");
-			Assert.assertEquals(Opening.NAMES[i], f[0]);
+			Assert.assertEquals(Opening.NAMES[i < Opening.EMOJIS ? i : i + 1], f[0]);
 			Assert.assertTrue(steps[i], Long.parseLong(f[1]) >= 0 && Long.parseLong(f[2]) >= Long.parseLong(f[1]));
 		}
 		start(1170);

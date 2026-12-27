@@ -11,7 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. After an install the words are unpacked and prepared once; after a restart
  *    they only open. Both are told apart, since a person meets the first one once.
- * 2. No time is judged: an emulated phone is as slow as the machine that runs it.
+ * 2. The emojis are read at the first word that may name one: they are no part of
+ *    an opening, and a step that shows them there tells they are read too early.
+ * 3. No time is judged: an emulated phone is as slow as the machine that runs it.
  *    A step that never ends fails, since the keyboard would wait for it for ever.
  *
  * USAGE:  node {ergoptia.android}/tools/measure-opening.cjs   (after build-probe.cjs)
@@ -32,7 +34,7 @@ const RESTARTS = 6;
 const MICROSECONDS = 1000;
 /** What holds the main thread, then what other threads read meanwhile. */
 const MAIN = ['created', 'view', 'shown', 'drawn'];
-const BESIDE = ['hotstrings', 'learned', 'emojis', 'words'];
+const BESIDE = ['hotstrings', 'learned', 'words'];
 const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
 
 /**
