@@ -14,13 +14,7 @@ import java.util.Locale;
 final class Emoji {
 
 	/** The names of the skin tones, in the order of their characters. */
-	private static final String[] TONES = {
-		"peau claire",
-		"peau moyennement claire",
-		"peau légèrement mate",
-		"peau mate",
-		"peau foncée",
-	};
+	private static final String[] TONES = Shared.Emoji.TONES;
 	/** Words of the search that stand in every sentence and would bring an emoji each time. */
 	private static final String VAGUE =
 		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
