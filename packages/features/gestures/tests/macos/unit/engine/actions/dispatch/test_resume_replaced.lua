@@ -71,6 +71,27 @@ for _, case in ipairs(PARENTS) do
 			assert_open(world, parent, binding, "after the refused one")
 		end)
 
+		Dispatch.children_it("keeps a question asked since that one opened", function(world)
+			local answer, done = nil, 0
+			package.loaded["gestures.engine.action_confirm"] = { ask = function(_, on_confirmed)
+				answer = on_confirmed
+				return true
+			end }
+			package.loaded["gestures.engine.system_actions"] = { empty_trash = function()
+				done = done + 1
+				return true
+			end }
+			world.faults["text.resume"] = function(_, normal)
+				world.faults = {}
+				eq(world.actions.resume_after_cleanup(parent), true)
+				eq(world.actions.execute_single("empty_trash", binding), true)
+				return normal(parent)
+			end
+			eq(world.actions.resume_after_cleanup(parent), false)
+			answer("editor")
+			eq(done, 1, "the parent has not been closed since the question")
+		end)
+
 		Dispatch.children_it("still closes its children when a pause followed that one", function(world)
 			world.faults["apps.resume"] = function(_, normal)
 				world.faults = {}
