@@ -16,19 +16,16 @@ local RENDERER = "menu.engine.manifest_menu"
 local FINDER = "gestures.adapters.touchpad_finder"
 local CONFLICTS = "gestures.ui.conflicts"
 
---- A gesture manager whose touchpad stops at three fingers.
+--- A gesture manager whose touchpad stops at three fingers, every action unbound.
 --- @return table
 local function fake_gestures()
-	return {
-		DEFAULT_GESTURES = { tap_3 = "none", swipe_5_up = "none" },
-		DEFAULT_MODES = {},
-		is_enabled = function() return true end,
-		is_reading = function() return false end,
-		touchpad = function() return { max_fingers = 3 } end,
-		slot_label = function(slot) return "slot " .. slot end,
-		get_action = function() return "none" end,
-		get_action_label = function() return "none" end,
-	}
+	local function answers(value) return function() return value end end
+	local manager = { DEFAULT_GESTURES = { tap_3 = "none", swipe_5_up = "none" }, DEFAULT_MODES = {} }
+	manager.is_enabled, manager.is_reading = answers(true), answers(false)
+	manager.touchpad = answers({ max_fingers = 3 })
+	manager.get_action, manager.get_action_label = answers("none"), answers("none")
+	manager.slot_label = function(slot) return "slot " .. slot end
+	return manager
 end
 
 --- Runs a case on a freshly loaded submenu with some modules replaced.
