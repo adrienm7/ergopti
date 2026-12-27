@@ -33,6 +33,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `tap-hold` (Linux and macOS, branch `mutation/tap-hold-end`): no official score yet. Quick loops leave 3 known
+    survivors, in `home_row_waiting.lua`; `deployed_tap.lua`, `home_row_keys.lua` and `keyboards_apart.lua` (macOS) are
+    not measured. Four macOS home row bugs are seen and not fixed, among them a modifier that stays on once every key is
+    up (rule of the opposite hand off). The causes, the idea of the fix and how to resume are in
+    [its page](docs/plans/mutation-lots/tap-hold.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

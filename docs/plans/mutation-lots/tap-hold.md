@@ -7,19 +7,21 @@ Lua of `packages/features/tap-hold/src` (`common`, `linux`, `macos`). Lanes
 
 ## The work of 27 December
 
-Branch `mutation/tap-hold-end`, 09:25 (Paris). It replaces the numbers below for the files it names. They come from quick
+Branch `mutation/tap-hold-end`, 09:35 (Paris), stopped there because the quota ran out. It replaces the numbers below for the files it names. They come from quick
 loops that ran each mutant against the few tests aimed at the file; **the official run has not confirmed them yet**.
 
-| File (under `src/`)                                         | Open / mutants | Note                                                   |
-| ----------------------------------------------------------- | -------------: | ------------------------------------------------------ |
-| `linux/engine/engine.lua`                                   |       0 / 2167 | 25 listed as equivalents                               |
-| `linux/engine/manager.lua`                                  |       0 / 1620 | 26 listed as equivalents                               |
-| `linux/engine/writer.lua`, `loader.lua`                     |       0 / 1573 | the survivors are killed or proven equivalent          |
-| `linux/engine/dance_keys.lua`, `scope.lua`, `key_table.lua` |       0 / 1057 | the survivors are killed or proven equivalent          |
-| `macos/engine/file.lua`                                     |        0 / 417 | 18 listed as equivalents                               |
-| `macos/engine/home_row_waiting.lua`                         |      under way | 11 listed as equivalents; a fix changes the file again |
-| `macos/engine/home_row_rules.lua`                           |      under way | about 24 open of 457, expected equivalent              |
-| `macos/engine/home_row_events.lua`                          |   not measured | 77 mutants                                             |
+| File (under `src/`)                                         | Open / mutants | Note                                                    |
+| ----------------------------------------------------------- | -------------: | ------------------------------------------------------- |
+| `linux/engine/engine.lua`                                   |       0 / 2167 | 25 listed as equivalents                                |
+| `linux/engine/manager.lua`                                  |       0 / 1620 | 26 listed as equivalents                                |
+| `linux/engine/writer.lua`, `loader.lua`                     |       0 / 1573 | the survivors are killed or proven equivalent           |
+| `linux/engine/dance_keys.lua`, `scope.lua`, `key_table.lua` |       0 / 1057 | the survivors are killed or proven equivalent           |
+| `macos/engine/file.lua`                                     |        0 / 417 | 18 equivalents; its confirming loop stopped at 140      |
+| `macos/engine/home_row_rules.lua`                           |        0 / 457 | 18 listed as equivalents                                |
+| `macos/engine/home_row_events.lua`                          |         0 / 77 | all killed                                              |
+| `macos/engine/home_row_waiting.lua`                         |        3 / 313 | line 224, bug 1 below; no full loop on the final source |
+| `macos/engine/home_row_keys.lua`, `keyboards_apart.lua`     |   not measured | tests published for lines 39 and 45                     |
+| `macos/engine/deployed_tap.lua`                             |   not measured |                                                         |
 
 The broad entries of the list were judged place by place: six also named mutants the tests kill. Each now names the
 equivalent places only.
@@ -30,12 +32,36 @@ Bugs fixed, each in its own commit with a test seen red first:
 - Linux: a layer key did not repeat when another keyboard held the same key.
 - macOS: two letters of one hand rolled slowly lost the first. Fifteen such rolls joined the shared corpus, green on the
   three systems; not tried on a real Mac. One case stays different there, with its `macos` answer.
+- Linux: each reload kept 50 to 170 KB. The fix rests on the lot `keyboard-linux`, so it is on the branch
+  `mutation/keyboard-linux-after`, not on this one.
 
-Bug proved, not fixed yet: each reload keeps about 170 KB, the retired pair source and configuration (`manager.lua`). Its
-fix rests on two others of the lot `keyboard-linux` (`2b1fae29df`): apply it once they are on `dev`.
+### Bugs seen, not fixed
 
-Bug proved, fix under way: on macOS, with the rule of the opposite hand off, a modifier could stay on once every key of
-the home row was up (14 of 8,000 random sequences). The original rules did the same.
+All on macOS, in the model of Karabiner the tests use, never on a real Mac; the original rules did the same. The first
+three need the rule of the opposite hand off (14 of 8,000 random sequences keep a modifier on). Times are in
+milliseconds since the event before; `+` presses, `-` releases.
+
+1. A modifier stays on once every key is up: `+f 300 +d 20 -f`, tap S, `-d`, then A gives Ctrl+A. Line 224 of
+   `home_row_waiting.lua` clears what is held only while a letter is pending.
+2. The same by another path, and for good: `+f 20 +s 20 +r 20 -s 220 -f -r`, then every key comes with Ctrl+Alt. In
+   `home_row_rules.lua`, `withheld`, R writes the combination of its key-down into `nested` at its own release.
+3. A letter comes late: `+a 120 +f 220 +s -f -a -s`, tap S, then a lone A types « a f ». The ranks of the letters outlive
+   the last release.
+4. With the rule on, a plain slow roll makes shortcuts: `+s 300 +d 300 +f 20 -s 20 -d 20 -f` gives Shift+S, Shift+D,
+   Shift+F. Not replayed since the last fix.
+
+Idea for the first three: in `released`, when no home row key **of either hand** is down or holds, clear the ranks,
+`waiting`, `wanted`, `count`, `held`, `real`, `alone` and `rolled`, and drop the condition of line 224. Looking at one
+hand only made 24 right answers wrong. Dropping the condition alone leaves the second path. Prove it on random sequences
+of 5 to 16 events against the shared machine (no modifier left on, no right answer lost), then add the sequences to
+`home_row/vectors.json` for the three systems.
+
+### How to resume
+
+1. Merge `dev`, once `keyboard-linux` and `mutation/keyboard-linux-after` are on it. `linux/engine/engine.lua` then has
+   exactly its 1,800 lines allowed, and the leak fix changes lines of `manager.lua` the list of equivalents may name.
+2. Fix the first three bugs, or say they stay.
+3. Run the whole lot with `--check-equivalents`: nothing below is official before that.
 
 ### Where the macOS home row still differs
 
@@ -53,7 +79,8 @@ deserves its own work.
 | A letter lost                                    |       218 | `d f`, then `s d f`                |
 | A letter too many                                |         4 | `s a f j`, then `s a f`            |
 
-With the rule off, 13,708 sequences differ, 472 of them losing a letter.
+With the rule off, 13,708 sequences differ, 472 of them losing a letter. Struck twice, a letter can be lost too: `+f 20 +s 220 -f +f -f -s` types
+nothing, where the others type `f s f`.
 
 ## Command
 
