@@ -30,6 +30,10 @@ public class ReaderTest extends Bench {
 		v.shift = 0;
 		ViewGroup above = new FrameLayout(k);
 		above.addView(fr);
+		// Only a view of a window counts the time a finger stays.
+		Robolectric.buildActivity(android.app.Activity.class).setup().get().setContentView(above);
+		ShadowLooper.idleMainLooper();
+		lay();
 		fr.setAccessibilityDelegate(
 			new View.AccessibilityDelegate() {
 				@Override
@@ -132,10 +136,17 @@ public class ReaderTest extends Bench {
 		hover(ENTER, n.centerX(), n.centerY());
 		hover(MOVE, e.centerX(), e.centerY());
 		ShadowLooper.idleMainLooper(Spoken.STAY_MS + 50, java.util.concurrent.TimeUnit.MILLISECONDS);
-		Rect to = place("é");
+		// The layout has no key for this one: only the letter held gives it.
+		Rect to = place("ë");
+		Assert.assertEquals("the others are out of the way", -1, find("a"));
 		hover(MOVE, to.centerX(), to.centerY());
 		hover(LEAVE, to.centerX(), to.centerY());
-		eq("né");
+		eq("në");
+		// A finger that left before opens nothing.
+		hover(ENTER, e.centerX(), e.centerY());
+		hover(LEAVE, e.centerX(), v.getHeight() + 5);
+		ShadowLooper.idleMainLooper(Spoken.STAY_MS + 50, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertTrue(find("a") >= 0);
 		// In the gap between two keys, the nearest one; beyond the keyboard, none.
 		hover(ENTER, n.right + 1, n.centerY());
 		hover(LEAVE, n.right + 1, n.centerY());
@@ -147,6 +158,35 @@ public class ReaderTest extends Bench {
 		hover(ENTER, n.centerX(), n.centerY());
 		hover(LEAVE, n.centerX(), n.centerY());
 		Assert.assertEquals("two taps instead", 3, k.f.e.length());
+	}
+
+	/** The case of a word, a new line where Enter sends, and what a key without a long press answers. */
+	@Test
+	public void otherLongPresses() throws Exception {
+		text("mot");
+		Assert.assertTrue(nodes().performAction(find("Majuscule"), AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
+		eq("Mot");
+		Assert.assertFalse(nodes().performAction(find("Effacer"), AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
+		Assert.assertFalse(nodes().performAction(find("Effacer"), 0x7e000063, null));
+		k.i.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND;
+		field(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+		for (AccessibilityNodeInfo.AccessibilityAction a : node("Envoyer").getActionList())
+			if ("Aller à la ligne".contentEquals("" + a.getLabel())) nodes().performAction(find("Envoyer"), a.getId(), null);
+		eq("\n");
+	}
+
+	/** The buttons of the bar answer as the keys do. */
+	@Test
+	public void theBar() throws Exception {
+		draw();
+		nodes().performAction(find("Presse-papiers"), AccessibilityNodeInfo.ACTION_CLICK, null);
+		Assert.assertTrue(fr.getChildAt(fr.getChildCount() - 1) instanceof ClipPage);
+		k.close();
+		nodes().performAction(find("Réglages du clavier"), AccessibilityNodeInfo.ACTION_CLICK, null);
+		Assert.assertEquals(
+			Reglages.class.getName(),
+			Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getComponent().getClassName()
+		);
 	}
 
 	/** Shift, its lock, the page and the layout are told once, when they change. */
