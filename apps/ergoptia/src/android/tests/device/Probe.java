@@ -44,6 +44,15 @@ public final class Probe extends Instrumentation {
 	}
 
 	private String answer(String what) throws Exception {
+		if (what.equals("write-french")) {
+			// What the page of the languages does: a phone in English has the words of English alone.
+			getTargetContext()
+				.getSharedPreferences("clavier", Context.MODE_PRIVATE)
+				.edit()
+				.putBoolean("words_fr", true)
+				.commit();
+			return "done";
+		}
 		View window = keyboard();
 		if (window == null) return "null";
 		if (!what.equals("state")) throw new IllegalArgumentException(what);

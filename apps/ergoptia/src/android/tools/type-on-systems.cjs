@@ -37,6 +37,8 @@ const MISTAKE = "j'ai manger.";
 const CORRECTED = "j'ai mangé.";
 /** Whether the build under test carries its words; without them nothing corrects a word. */
 const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
+/** The time a slow phone takes to unpack and read the words of a language just chosen. */
+const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
 /** Android has gestures since its version 10. */
 const GESTURES_SINCE = 29;
@@ -251,9 +253,10 @@ function reopen() {
 function correct(api) {
 	const name = `${api}-corrected`;
 	try {
+		ask('KEYBOARD', 'write-french');
 		openField();
 		until('The keyboard', shown);
-		sleep(SETTLE_MS);
+		sleep(WORDS_MS);
 		const text = type(look(), [...MISTAKE]);
 		keep(name);
 		const said = text.trim().toLowerCase().replaceAll('’', "'");

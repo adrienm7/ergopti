@@ -145,6 +145,34 @@ jobs:
           ANDROID_CARRY_WORDS: '1'
         run: node apps/*/src/android/tools/type-on-systems.cjs
 
+      # For this branch alone: turned with the keyboard open, then Home: which keyboards stay?
+      - name: Compare what stays over the home screen
+        if: always() && steps.phone.outcome == 'success' && matrix.api >= 35
+        timeout-minutes: 8
+        run: |
+          set -uo pipefail
+          out="$(echo apps/*/src/android)/out/systems"
+          field="$(adb shell pm list packages | tr -d '\r' | sed -n 's/^package:\(.*[.]probe\)$/\1/p')/probe.Field"
+          for keyboard in $(adb shell ime list -s | tr -d '\r' | grep -E 'LatinIME|Clavier'); do
+            name="$(basename "$keyboard" | tr -d '.')"
+            for turn in 1 2 3 4; do
+              adb shell wm user-rotation lock 0
+              adb shell ime set "$keyboard" > /dev/null
+              sleep 2
+              adb shell am start -W -n "$field" > /dev/null
+              adb shell am broadcast -a probe.FIELD --es what show > /dev/null
+              sleep 3
+              adb shell wm user-rotation lock 1
+              sleep 4
+              adb exec-out screencap -p > "$out/home-$name-$turn-open.png"
+              adb shell input keyevent KEYCODE_HOME
+              sleep 6
+              echo "$name, try $turn: $(adb shell dumpsys input_method | tr -d '\r' | grep -oE 'mInputShown=[a-z]+|mWindowVisible=[a-z]+|mDecorViewVisible=[a-z]+' | sort -u | tr '\n' ' ')"
+              adb exec-out screencap -p > "$out/home-$name-$turn-home.png"
+            done
+          done
+          adb shell wm user-rotation lock 0
+
       - name: Install from the App Bundle and type
         timeout-minutes: 5
         if: always() && steps.phone.outcome == 'success'
