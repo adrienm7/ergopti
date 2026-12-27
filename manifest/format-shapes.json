@@ -5674,6 +5674,7 @@
 				"pages.*[].rows[].label": ["string"],
 				"pages.*[].rows[].max": ["number"],
 				"pages.*[].rows[].min": ["number"],
+				"pages.*[].rows[].more": ["boolean"],
 				"pages.*[].rows[].perMode": ["boolean"],
 				"pages.*[].rows[].redraws": ["boolean"],
 				"pages.*[].rows[].slot": ["string"],
@@ -5692,7 +5693,8 @@
 				"pages.*[].when.default": ["string"],
 				"pages.*[].when.id": ["string"],
 				"pages.*[].when.in": ["list"],
-				"pages.*[].when.in[]": ["boolean", "string"]
+				"pages.*[].when.in[]": ["boolean", "string"],
+				"pages.*[].wide": ["boolean"]
 			}
 		},
 		"touch-keyboard-shapes": {

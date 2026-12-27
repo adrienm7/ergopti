@@ -143,6 +143,7 @@ final class Sorted extends LinearLayout {
 					scrolled = page == null ? 0 : page.getScrollY();
 					to = at();
 					carried = false;
+					setPressed(true);
 					getParent().requestDisallowInterceptTouchEvent(true);
 					break;
 				case MotionEvent.ACTION_MOVE:
@@ -154,24 +155,29 @@ final class Sorted extends LinearLayout {
 						row.setBackgroundColor(ui.card);
 						post(scroll);
 					}
-					if (carried) {
-						carry();
-						return true;
-					}
+					if (carried) carry();
 					break;
 				case MotionEvent.ACTION_UP:
+					setPressed(false);
+					if (carried) drop(true);
+					else performClick();
+					break;
 				case MotionEvent.ACTION_CANCEL:
-					if (!carried) break;
-					carried = false;
-					int at = at();
-					boolean kept = e.getActionMasked() == MotionEvent.ACTION_UP;
-					rest();
-					if (kept) go(at, to);
-					return true;
+					setPressed(false);
+					if (carried) drop(false);
+					break;
 				default:
 					break;
 			}
-			return super.onTouchEvent(e);
+			return true;
+		}
+
+		/** The finger leaves the row, which takes its new place unless Android took the gesture away. */
+		private void drop(boolean kept) {
+			carried = false;
+			int at = at();
+			rest();
+			if (kept) go(at, to);
 		}
 
 		/** Every row in its own place again. */

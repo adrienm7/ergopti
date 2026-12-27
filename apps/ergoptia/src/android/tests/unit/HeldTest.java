@@ -165,7 +165,7 @@ public class HeldTest extends Options {
 	@Test
 	public void movedWithoutDrag() throws Exception {
 		open(1170);
-		handle(0).performClick();
+		drag(handle(0), 0, MotionEvent.ACTION_UP);
 		settle(a);
 		ListView l = dialog().getListView();
 		l.performItemClick(l.getAdapter().getView(3, null, l), 3, 3);

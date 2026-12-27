@@ -520,7 +520,8 @@ public final class Reglages
 			},
 			POINTED_MS
 		);
-		v.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+		// A keyboard, a switch and a screen reader go on from this line; a finger never sees that focus.
+		v.requestFocus();
 	}
 
 	/** What the search asks of the pages. */
