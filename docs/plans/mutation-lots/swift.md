@@ -70,15 +70,28 @@ run it again alone.
 Tests only, in new files under `Tests/ErgoptiPlusTests/`, pushed on
 `mutation/swift-end`, then one repair seen red first:
 `ManagedOllamaConnection.line` refused a line within its limit when a read
-stopped between CR and LF (Linux and Windows parse no chunk by hand).
-A full run is under way on the head that holds them; its score replaces the one
-below. To start it again, in a worktree of `mutation/swift-lane` with the
-launcher folder of `mutation/swift-end`:
+stopped between CR and LF (Linux and Windows parse no chunk by hand). A second
+repair: an install beginning while the Console looked at its child reported that
+child's signature as refused.
+A full run on these tests was stopped on 27 December, about halfway (13,556 of
+25,368 mutants replayed), so the score below is still the last complete one. Of
+the 14,901 mutants judged by then, 11,728 were killed, 894 timed out and 2,279
+survived; mutants no test reaches are not in that count. To start it again, in a
+worktree of `mutation/swift-lane` with the launcher folder of
+`mutation/swift-end` (about eight hours on four cores):
 
     node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=4 --report=<outside the checkout>.json
 
 Lane faults met, to repair on `mutation/swift-lane`:
 
+- A run of many tests passes their names as one argument, and the start fails
+  with `E2BIG` past 128 KiB: split the runs in `chunks` of `swift-lane.cjs`.
+- One test red without a mutant stops the whole run after half an hour of
+  compiling. In the woven build two tests still depend on time:
+  `ManagedHTTPRoleEdgeTests/testAWaitAndABudgetOfOneSecondOrLessAreServed` and
+  `OwnedProgramEdgeTests/testAClosedStandardInputKeepsTheGuardianFromEverRunning`
+  (also `ManagedPACCallbackTests/testLessThanASecondIsStillTimeToRead`, once).
+  Fix them or set them aside before measuring.
 - The test package may fail to compile with « 'stat' has no member
   'st_mtimespec' », depending on how many test files there are. Declaring the two
   names of `module/NativeFieldNames.swift` again in
