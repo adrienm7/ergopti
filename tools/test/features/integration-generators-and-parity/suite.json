@@ -261,6 +261,38 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
 			"repro": "node tools/test/test-mutation-kbd-s-cleanup.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-assets",
+			"ordinal": 1309,
+			"name": "behavior of the android tools assets",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-assets.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-assets.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-build",
+			"ordinal": 1310,
+			"name": "behavior of the android tools build",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-build.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-hotstrings",
+			"ordinal": 1311,
+			"name": "behavior of the android tools hotstrings",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-hotstrings.cjs"
+		},
+		{
+			"id": "js-mutation-android-tools-resources",
+			"ordinal": 1312,
+			"name": "behavior of the android tools resources",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
+			"repro": "node tools/test/test-mutation-android-tools-resources.cjs"
 		}
 	]
 }
