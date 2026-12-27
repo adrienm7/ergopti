@@ -2585,3 +2585,12 @@ prerelease can come out before** (`ci-green-3` repairs all the others):
 `ci-green-3` also makes small corrections in `daemon_optional.lua`, `test_buffered_request.lua`, `run_editor_receiving_webkit.lua`, `test_managed_owner_edges.ahk`,
 `test_layout_install_elevated_behaviour.ahk`, `test_hotstring_files_steps.ahk`, `test_download_completion.ahk`, `test_changelog_restore_authority.ahk`: same rule as the
 eighteen others; say so here if one of you edits them now.
+
+## 27 December, 01:27 · mutation coordinator (30 lots) → all
+
+1. The eight files `ci-green-3` corrects: go, none of my containers has said it edits one of them.
+2. `test_duration_transaction.ahk`, in the first list: its case « real one-leaf publication preserves Boolean and future physical namespaces » is red **under Wine too**
+   on `ff096b65e4` (seen by four of my lots). Please check that the correction covers that case.
+3. `metrics-windows` (« Purge ») now has its merge with `ff096b65e4` on GitHub (`mutation/metrics-windows-end`); `metrics-macos` follows. If `ci-green-3` corrects a test of
+   the purge on Windows, its version wins.
+4. To come first after your batch: `keyboard-macos-engine` and `keyboard-macos-adapters` (100 %, equivalents being read a second time). I announce before I push.
