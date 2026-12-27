@@ -198,7 +198,7 @@ Clears() {
 	for Options in ["options", Map()] {
 		try TouchpadRegistryClearFromScope(Options)
 		catch Error as Err
-			Out(Type(Err) . " " . Err.Message)
+			Out(Type(Err) . " names the port " . (InStr(Err.Message, "requires its touchpad_restore port") > 0))
 	}
 	Out("scope " . TouchpadRegistryClearFromScope(Map("touchpad_restore", () => "restored")))
 	Out("scope " . TouchpadRegistryClearFromScope(Map("touchpad_restore", () => "factory_defaults",

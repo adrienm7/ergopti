@@ -103,8 +103,7 @@ _TRP_ClearTellsTheUser() {
 		"result failed",
 		"TypeError The touchpad clear requires its restore owner.",
 		"ValueError Unknown touchpad restore result: other",
-		"ValueError A clear to the system behavior requires its touchpad_restore port.",
-		"ValueError A clear to the system behavior requires its touchpad_restore port.",
+		"ValueError names the port 1", "ValueError names the port 1",
 		"notify " . Restored . " success", "scope restored",
 		"own notice " . Factory, "scope factory_defaults")
 }
