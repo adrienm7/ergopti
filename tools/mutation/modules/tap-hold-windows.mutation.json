@@ -2340,6 +2340,20 @@
 			"replacement": "(true)",
 			"occurrence": 2,
 			"reason": "TimerCancel accepts 0 and does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_settings.ahk",
+			"source": "if (Root.Get(Name, \"\") is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both defaults are a String and not a Map, so a home row without that table moves nothing either way. Tried: \"\" is Map and \"mutated\" is Map are both false."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "Source := unset",
+			"original": "Source := unset",
+			"replacement": "",
+			"reason": "A local of a function starts unset in AutoHotkey v2, so IsSet(Source) in the catch is false until FSReadStrict has answered, with or without the statement."
 		}
 	]
 }
