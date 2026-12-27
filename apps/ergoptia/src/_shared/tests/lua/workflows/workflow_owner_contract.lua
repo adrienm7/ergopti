@@ -204,42 +204,6 @@ function M.register(helpers, shared_path)
 			helpers.assert_true(world.notices[1]:find("workflows.reason.workflow_loop", 1, true) ~= nil, world.notices[1])
 		end)
 
-		--- Runs Body while the approvals file cannot be read, so a start raises.
-		local function with_broken_approvals(world, body)
-			world.files["/cfg/workflow_approvals.json"] = "{broken"
-			body()
-			world.files["/cfg/workflow_approvals.json"] = nil
-		end
-
-		helpers.it("workflows: a start that raises keeps no listener (workflow-failed-start)", function()
-			local owner, world = harness(catalogue, vocabulary, files_of({ typed("a") }))
-			local seen = 0
-			with_broken_approvals(world, function()
-				helpers.assert_eq(pcall(owner.start, "wf_1", { on_end = function() seen = seen + 1 end }), false)
-			end)
-			helpers.assert_eq(owner.run({ id = "wf_1" }), true)
-			helpers.assert_eq(seen, 0, "the failed start's listener is told nothing later")
-		end)
-
-		helpers.it("workflows: a nested start that raises fails the step and leaves no parent (workflow-failed-start)", function()
-			local owner, world = harness(catalogue, vocabulary, files_of(
-				{ { kind = "wait", duration_ms = 5 }, run_step("wf_2"), typed("never") }, { typed("b") }))
-			owner.run({ id = "wf_1" })
-			with_broken_approvals(world, function()
-				for _, timer in ipairs(world.timers) do
-					if timer.live and timer.ms == 5 then timer.live = false; pcall(timer.fn) end
-				end
-			end)
-			helpers.assert_eq(owner.is_running(), false, "the waiting workflow ends")
-			helpers.assert_eq(#world.notices, 1)
-			helpers.assert_true(world.notices[1]:find("<workflows.reason.step_failed>", 1, true) ~= nil, world.notices[1])
-			-- The file changes: the second workflow now runs the first one.
-			world.files["/cfg/workflows.json"] = files_of({ typed("a") }, { run_step("wf_1") })["/cfg/workflows.json"]
-			helpers.assert_eq(owner.run({ id = "wf_2" }), true)
-			helpers.assert_eq(typed_texts(world), "a", "no record of the failed run makes this a loop")
-			helpers.assert_eq(#world.notices, 1)
-		end)
-
 		helpers.it("workflows: a missing workflow and an invalid file are told", function()
 			local owner, world = harness(catalogue, vocabulary, {})
 			helpers.assert_eq(owner.run({ id = "gone" }), false)

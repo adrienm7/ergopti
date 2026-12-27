@@ -134,7 +134,7 @@ function M.new(ports)
 		if reason then return done({ ok = false, reason = reason }) end
 		local id = fields.id
 		parents[id], children[effect] = workflow.id, id
-		local ok, started = pcall(owner.start, id, { on_end = function(outcome)
+		local started = owner.start(id, { on_end = function(outcome)
 			parents[id] = nil
 			-- Cancelled by its parent, which is ending already.
 			if children[effect] == nil then return end
@@ -143,14 +143,7 @@ function M.new(ports)
 			if outcome.op == "aborted" then runner.abort(workflow.id) return end
 			done({ ok = outcome.op == "done", reason = RUN_REASON.step_failed })
 		end })
-		if not ok then
-			-- A child that did start, or already answered, keeps its records.
-			if runner.is_running(id) or children[effect] == nil then error(started, 0) end
-			-- Raised into the parent's run, it would leave the step waiting for ever.
-			Logger.error(LOG, "Workflow %s could not start from workflow %s: %s", id, workflow.id, tostring(started))
-		elseif started then
-			return
-		end
+		if started then return end
 		parents[id], children[effect] = nil, nil
 		done({ ok = false, reason = RUN_REASON.step_failed })
 	end
