@@ -44,7 +44,8 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			[
 				...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 				...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
-				...['-I', '/libraries/api.jar', '-F', 'out/raw.apk', '-0', 'arsc']
+				...['-I', '/libraries/api.jar', '-F', 'out/raw.apk', '-0', 'arsc'],
+				...['--output-text-symbols', 'out']
 			],
 			inApp
 		],
@@ -226,8 +227,11 @@ fs.chmodSync(at('bin', 'javac'), 0o755);
 const script = `const build = require(${JSON.stringify(toolSource('build-apk.cjs'))});
 build.run('aapt', ['one']);
 build.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
-const { run, ...values } = build;
-console.log(JSON.stringify({ ...values, frozen: Object.isFrozen(build) }));`;
+// A tool given with its path is run as it is, not looked for on PATH.
+build.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
+const { run, releaseKey, testKey, ...values } = build;
+const keys = [typeof releaseKey, typeof testKey];
+console.log(JSON.stringify({ ...values, keys, frozen: Object.isFrozen(build) }));`;
 fs.rmSync(at('calls.log'), { force: true });
 const required = box.node(['-e', script], {
 	PATH: at('bin'),
@@ -242,6 +246,7 @@ assert.deepEqual(JSON.parse(required.stdout), {
 	TEST_APK: 'test.apk',
 	VERSION: { name: '1.2.3', code: 45 },
 	VERSION_NAME: '1.2.3-alpha',
+	keys: ['function', 'function'],
 	frozen: true
 });
 assert.deepEqual(
@@ -253,7 +258,8 @@ assert.deepEqual(
 		.map((call) => [call.argv[0], call.cwd]),
 	[
 		['one', inApp],
-		['two', at('bin')]
+		['two', at('bin')],
+		['three', inApp]
 	],
 	'requiring the module builds nothing; run() works in the app unless told otherwise'
 );
