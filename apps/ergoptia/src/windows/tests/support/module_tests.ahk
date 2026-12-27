@@ -1017,6 +1017,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_owned_hold.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_pair_hotkeys_sync.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_pause_between_guards.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_press_tracker.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_script_chords_follow_their_slot.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_semantic_scope.ahk"] := true
@@ -2754,6 +2755,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_owned_hold.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pair_hotkeys_sync.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pause_between_guards.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_press_tracker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_script_chords_follow_their_slot.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_semantic_scope.ahk
