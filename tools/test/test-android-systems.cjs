@@ -79,6 +79,10 @@ function checkCovered() {
 		'Android announces its arrow and its globe but draws them no more'
 	);
 	assert.deepEqual(covered(answer({ key: last, navigation: bar, barFrame: 'hidden' })), ['Espace']);
+	// Android 14 counts the arrow and the globe in its navigation bar, twice as high as its line.
+	const old14 = { api: 34, navigation: bar, barFrame: 'hidden', line: 75 };
+	assert.deepEqual(covered(answer({ key: [300, 1800, 700, 1925], ...old14 })), []);
+	assert.deepEqual(covered(answer({ key: [300, 1800, 700, 1926], ...old14 })), ['Espace']);
 	const beside = [850, 1700, 1000, 1850];
 	assert.deepEqual(
 		covered(answer({ key: beside, navigation: { ...none, right: 100 } })),

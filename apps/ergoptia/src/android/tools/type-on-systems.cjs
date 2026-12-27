@@ -73,17 +73,20 @@ function look() {
  * @param {object} state An answer of the probe.
  * @returns {{left: number, top: number, right: number, bottom: number}}
  */
-function barsOf({ api, barFrame, insets, screen, usable, window }) {
+function barsOf({ api, barFrame, insets, line, screen, usable, window }) {
 	const free = { left: 0, top: 0, right: 0, bottom: 0 };
 	if (api < BARS_SINCE) {
 		// These systems keep their bar out of what an application may use, below or beside it
 		const [right, bottom] = [0, 1].map((i) => Math.max(0, window[i + 2] - usable[i]));
 		return screen[0] === usable[0] ? { ...free, bottom } : { ...free, right };
 	}
-	// Android still announces its arrow and its globe once their frame is hidden, and draws nothing there
-	const drawn = barFrame === 'hidden' ? ['navigationBars'] : ['navigationBars', 'captionBar'];
+	const { navigationBars, captionBar } = insets;
+	// Once their frame is hidden, Android still announces its arrow and its globe but draws the line alone:
+	// before its version 15 it counts them in the navigation bar, from then on in a bar of their own
+	if (barFrame === 'hidden')
+		return { ...navigationBars, bottom: Math.min(navigationBars.bottom, line || Infinity) };
 	return Object.fromEntries(
-		Object.keys(free).map((side) => [side, Math.max(...drawn.map((bar) => insets[bar][side]))])
+		Object.keys(free).map((side) => [side, Math.max(navigationBars[side], captionBar[side])])
 	);
 }
 
@@ -201,6 +204,7 @@ function figures(state) {
 					captionBar: px(state.insets.captionBar),
 					captionVisible: state.insets.captionBar.visible
 				}),
+		line: state.line,
 		barFrame: state.barFrame,
 		buttons: buttonsOf(state).map(({ says }) => says ?? '?'),
 		covered: covered(state).length

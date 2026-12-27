@@ -97,9 +97,17 @@ public final class Probe extends Instrumentation {
 			.put("shown", window.getWindowVisibility() == View.VISIBLE && window.isShown())
 			.put("window", place(window))
 			.put("insets", insets(window.getRootWindowInsets()))
+			.put("line", dimension("navigation_bar_height"))
 			.put("barFrame", bar == null ? "absent" : bar.isShown() ? "shown" : "hidden")
 			.put("keys", keys)
 			.put("tree", tree);
+	}
+
+	/** A length of Android itself, in pixels, or 0 when this one has none of that name. */
+	private int dimension(String name) {
+		android.content.res.Resources r = getTargetContext().getResources();
+		int id = r.getIdentifier(name, "dimen", "android");
+		return id == 0 ? 0 : r.getDimensionPixelSize(id);
 	}
 
 	private static JSONObject insets(WindowInsets w) throws JSONException {
