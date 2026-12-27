@@ -1386,7 +1386,7 @@ public final class WordEngine {
 			// A name is written with its capital: a word without one is no mistake for it. One with a capital may be
 			// another name, which no list has.
 			if (!capital && vocabulary.isOnlyName(vocabulary.word(word))) continue;
-			if (isBareHead(vocabulary, word)) {
+			if (vocabulary.isBareHead(word)) {
 				// No answer, but a doubt: « ll » may be « l’ » as well as « il ».
 				contest.add(typed, typed, null, place.score(word) - costs.costAt(slot));
 				continue;
@@ -1400,12 +1400,6 @@ public final class WordEngine {
 	/** Whether a word typed with a capital could be this name; where every noun has one, a capital tells nothing. */
 	private boolean isName(Vocabulary vocabulary, int word, boolean capital) {
 		return capital && capitalNouns == 0 && letters.shape(vocabulary.shown(word)) == Letters.Shape.TITLE;
-	}
-
-	/** Whether these letters are only the start of another word most of the time: « qu » is « qu’ ». */
-	private static boolean isBareHead(Vocabulary vocabulary, int word) {
-		int head = vocabulary.placeOf(vocabulary.word(word) + Letters.APOSTROPHE);
-		return head >= 0 && vocabulary.alone(head) > vocabulary.alone(word);
 	}
 
 	/** The words that sound like these letters: « restorant », « farmacie ». */

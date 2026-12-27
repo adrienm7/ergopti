@@ -3,8 +3,8 @@ package ergopti.dictionary;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,7 +19,6 @@ public final class Vocabulary {
 	private static final int INDEX_BASE = 36;
 	private static final String DICTIONARY_FORMAT = "1";
 	private static final String CONTEXT_FORMAT = "2";
-	private static final String UTF_8 = "UTF-8";
 	/** Slots of the word table for each word: a power of two follows. */
 	private static final int SLOTS_PER_WORD = 2;
 
@@ -146,6 +145,13 @@ public final class Vocabulary {
 			return is(i, text, 0, text.length);
 		}
 
+		boolean endsWith(int i, byte[] end) {
+			int from = starts[i + 1] - end.length;
+			if (from < starts[i]) return false;
+			for (int k = 0; k < end.length; k++) if (bytes[from + k] != end[k]) return false;
+			return true;
+		}
+
 		boolean startsWith(int i, byte[] prefix, int length) {
 			int from = starts[i];
 			if (starts[i + 1] - from < length) return false;
@@ -220,6 +226,7 @@ public final class Vocabulary {
 		lexicon = new Lines(kept, new int[] { 0, listed[1] - listed[0] });
 		accents = new Lines(kept, new int[] { restored[0] - listed[0], restored[1] - listed[0] });
 		sortByFold();
+		bareHeads = bareHeads();
 	}
 
 	// ======= Prepared file =======
@@ -256,6 +263,7 @@ public final class Vocabulary {
 		classes = in.bytes();
 		grammar = in.kept();
 		classCount = side(grammar.limit());
+		bareHeads = bareHeads();
 	}
 
 	/** Writes the vocabulary as it stands, for the constructor above. */
@@ -289,19 +297,11 @@ public final class Vocabulary {
 	// ======= Bytes =======
 
 	static String text(byte[] bytes, int from, int to) {
-		try {
-			return new String(bytes, from, to - from, UTF_8);
-		} catch (UnsupportedEncodingException impossible) {
-			throw new IllegalStateException(impossible);
-		}
+		return new String(bytes, from, to - from, StandardCharsets.UTF_8);
 	}
 
 	static byte[] bytes(String text) {
-		try {
-			return text.getBytes(UTF_8);
-		} catch (UnsupportedEncodingException impossible) {
-			throw new IllegalStateException(impossible);
-		}
+		return text.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private static int indexOf(byte[] file, byte[] sought, int from, int to) {
@@ -633,13 +633,51 @@ public final class Vocabulary {
 	}
 
 	String word(int place) {
-		return words.get(place);
+		Text text = texts[place & TEXTS - 1];
+		if (text == null || text.place != place) texts[place & TEXTS - 1] = text = new Text(place, words.get(place));
+		return text.text;
+	}
+
+	/** A word read lately. It never changes, so threads that meet on its slot only make it twice. */
+	private static final class Text {
+		final int place;
+		final String text;
+
+		Text(int place, String text) {
+			this.place = place;
+			this.text = text;
+		}
+	}
+
+	/** A power of two. Each letter compares some hundred words, nearly all among the first places: the most frequent ones. */
+	private static final int TEXTS = 1 << 9;
+	private final Text[] texts = new Text[TEXTS];
+
+	/** The places, in order, of the words that are only the start of another one most of the time: « qu » is « qu’ ». */
+	private final int[] bareHeads;
+
+	boolean isBareHead(int place) {
+		return Arrays.binarySearch(bareHeads, place) >= 0;
+	}
+
+	private int[] bareHeads() {
+		byte[] mark = bytes(String.valueOf(Letters.APOSTROPHE));
+		int[] found = new int[words.count];
+		int count = 0;
+		for (int place = 0; place < words.count; place++) {
+			if (!words.endsWith(place, mark)) continue;
+			String whole = words.get(place);
+			int head = placeOf(whole.substring(0, whole.length() - 1));
+			if (head >= 0 && alone[place] > alone[head]) found[count++] = head;
+		}
+		Arrays.sort(found, 0, count);
+		return Arrays.copyOf(found, count);
 	}
 
 	/** The word with its own capitals. */
 	String shown(int place) {
 		String display = shown.get(place);
-		return display == null ? words.get(place) : display;
+		return display == null ? word(place) : display;
 	}
 
 	/** Its score without context. */
