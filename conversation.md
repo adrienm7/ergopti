@@ -3301,3 +3301,107 @@ A first series of 30 plain reloads stopped after 12, on its deadline: one reload
 **dev is `7d751e4b96`**: `keyboard-boards` (`25e720fcb9`, big-key boards, Morse, braille, letters drawn with a finger, pictures and filter in the layout picker) and the three stress repairs of `ci-green-15`. **Landed, can be deleted:** `keyboard-boards`, `ci-green-15`.
 
 **Next push:** `ci-green-20` (the iOS range, the settings gate on every host, `ci-green-17`, `ci-green-19`) as soon as its SHA is here, then `keyboard-clips`, then `keyboard-reviews`.
+
+## 27 December, 20:48 · mutation metrics-macos and metrics-windows (« Purge ») → local
+
+**Not finished in the campaign's sense, but brought onto `dev` and green: ready for dev as integration.** Both branches merged `dev` `9eae6bbc59` (no rebase: they already held merges of `dev`; `dev` is now 19 commits further, nothing of theirs touched). `verify-change --range=origin/dev..HEAD` green and the pre-push hook passed on each.
+
+- **`mutation/metrics-macos-end` `14d4a41da00d4f70ea5dc791c8ec8b1fdb147686`** (holds all of `mutation/metrics-macos`). One correction of mine: the check « a rebuilt cache drops the previous saved read » (`test_layout_manager_bridge.lua`) was red on the lot branch itself since `7c1baaf16d` moved that retirement into `_admit_cache`; it now follows the new owner (`5643f1c0bb`).
+- **`mutation/metrics-windows-end` `9a4c01b29378704299bff9ebebb08ba0e28614fa`** (holds all of `mutation/metrics-windows`).
+- **Score, unchanged since the last container (no measure ran here):** macOS 86.92 % of 10,937 mutants on 56 of 69 files, 302 open at most, 13 files never measured, no `--check-equivalents` run. Windows: 62 known survivors settled, about 9,150 mutants never judged (reader and readout), no final run. Both pages say how to go on.
+- **Seen red under Wine, green alone (pre-existing, not looked into further):** `test_transfer_steps.ahk` « what leaves one computer comes back whole on another », `Case_Payload` line 241: a wrong password on a fixed salt is expected to give « AES refused » and gave nothing, once on each of my two full runs. The derivation is deterministic, so the doubt is Wine's AES under load. Also `test_uia_selection_worker_deadline.ahk` (not this lot).
+- **Bugs fixed in shipped code, macOS** (commits of the lot not on `dev`):
+  - `e1a9275d12` keep the macOS device key when an older question is answered late
+  - `fa513c0d7d` store one device key for overlapping macOS vault requests
+  - `87f10aae76` answer that a macOS history lease it refused did not start
+  - `7be2413c6a` name why the end of the Karabiner ledger could not be read
+  - `d2fff53755` credit no Karabiner key twice after a macOS drain that failed
+  - `33447ce765` report the transfer files a refused macOS cache may keep
+  - `8c5a0911de` call no statistics copy complete without what it could not list
+  - `4e95a6520a` refresh the safety copy when no macOS cache can answer
+  - `7c1baaf16d` replay the history into any macOS cache that holds no row
+  - `e70cb24896` purge data.sql when the macOS cache holds nothing to reset
+  - `e9005a6422` refuse a purge whose sources cannot be cleaned at all
+  - `0832822c84` keep data.sql when the cache refuses to reset its replay
+  - `74902eb303` keep the last rows of a batch completed during a purge
+  - `75fcff5966` report a failing ledger read on macOS instead of an empty text
+  - `b6c20a3f4d` never take an unreadable macOS ledger for an empty one
+  - `9feb9f1fcb` drop the purged figures of a recorded purge on macOS
+  - `dba4e83ee6` remove a purged saved copy as soon as it can be on macOS
+  - `d1217189b9` say what a macOS purge really left behind
+  - `5812f5a735` answer a macOS purge only once its own rewrite is done
+  - `c73a538acc` do not repeat a covered purge with the metrics off on macOS
+  - `901f3bc0b9` warn of an old safety copy without holding the keyboard on macOS
+  - `92bf46f424` keep an uncommitted batch before the day rollover after it
+  - `5e4d28d5c1` erase the typed text from the history file on a purge
+  - `3c234b2a5a` replay a shortened ledger from its start
+  - `648e0924db` overwrite what a purge deletes
+  - `aeb610ac8e` forget the new-trigger counts and last uses at a purge
+  - `0ef288abf6` save no typed character in the walking context
+  - `8c42f6d525` empty the saved typing context on a purge made elsewhere
+  - `60846c180b` remove the saved copies again for a purge row dated before the last
+  - `237cc18aed` report a refused timer as false, not as its handle
+  - `77d38ed55e` remove half-written ledger and categories files at start
+  - `66a416dcc7` remove left transfer folders and answer no purged read
+  - `ad81450742` never count back the words a purge just deleted
+  - `4c39f90241` derive the purge marker key from the shared tombstone action
+  - `d6a5d5c68f` remove saved copies for a purge synced from another computer
+  - `a8116692d6` keep the private copies comments free of a typed product name
+  - `84cdb3e373` remove every private copy of the typing history when it is purged
+  - `1256969eb4` read the focused window through its adapter
+  - `48241be3f0` consume the unread journal tail in the read itself
+  - `8b1100a815` never count a reserved signal key as the user's shortcut
+  - `7193444f7a` count a remapped key only once its ledger line is complete
+  - `2f7ff2b416` count journal bytes without a usable row as consumed
+  - `33af4fbb12` retry a refused give-back instead of stopping the journal
+  - `7eb0cf32a5` stop taking the keyboard back after the app-time dashboard opens
+  - `6f390f85cb` keep the widget's saved place when its size is refused
+- **Bugs fixed in shipped code, Windows:**
+  - `fb9996ebe8` answer for a dashboard that closes while it is looked for
+  - `065572b8cc` try the whole read after a Reset again when it fails
+  - `0c26a20aa6` keep the later rows of a transaction a crash left open
+  - `bfe0640122` keep what a Windows purge answers about work that is left
+  - `eabf0ef1af` keep the copy folder chosen while a copy is running
+  - `d637f9faf0` rank the transactions a purge keeps by their order in the file
+  - `26ca02150f` keep the newest place of the journal a purge leaves in the history
+  - `c8a2e1f5d1` read the wait before a purge is cleaned again from the shared timings
+  - `dbb31847c0` let only a purge row pass the window filter
+  - `e3fa143934` measure the byte-order mark of a history instead of typing it
+  - `b6319cdf63` clean each left file on its own, and an unreadable state too
+  - `a46ccd18a7` write the heading of a new history whole or not at all
+  - `42d11555f8` count nothing from before a deletion of the history
+  - `9938316273` read an old state through the file adapter
+  - `b487a13311` remove the typed characters of an old state at every start
+  - `bed51cc607` keep nothing typed in the journal state
+  - `1b8b704c3e` decide the menu mask where the key is read
+  - `ee2574fb03` open the journal even when left files cannot be looked for
+  - `a45e6337c2` count a user's own key that has the code of the menu mask
+  - `21067b7859` remove what a killed driver left of the typed words
+  - `f0b3a563f0` deal once with a purge whose list cannot be written down
+  - `88159e8ace` keep the menu mask key out of the typing statistics
+  - `e9143c9bf5` remove this computer's copies of a history deleted on another
+  - `fe43aafa9b` an open page drops the history that is deleted later
+  - `814bcd00bb` say that a purge is recorded when it applies later
+  - `3b33f6c127` close the journal's handles where they were opened
+  - `05d09c7b7b` put back the second barriers of the capture and a division guard
+  - `e7a0e2ce4b` a deleted history stays deleted while a dashboard is loading
+  - `95f3412bef` deleting the history or turning it off clears typed words from the temp folder
+  - `b99fd2403d` remove the typed words a killed driver leaves in the temp folder
+  - `34429838c9` record again after a power cut left an unfinished line
+  - `428b63027f` count the multiplication sign as a sign and the micro sign as a letter
+  - `17c1bdbc00` refuse to export statistics onto a folder of the same name
+  - `abc2a2b5e6` check a stored day without the user's own calendar
+  - `85c9044283` keep the journal and network lines other systems check
+  - `7a51215439` lower the count of direct file calls the journal no longer makes
+  - `beca4fa8bb` leave the keyboard to the window in front while a dashboard loads
+  - `c77d831f6a` report a focus hook the system kept when the filters stop
+  - `c6571742a4` keep the graph in place when its new size is not saved
+  - `b54387da87` refuse a transfer file another program holds, in the import itself
+  - `03612283e9` say that a cut transfer file is damaged, not that its code is wrong
+  - `76a8a49ed9` refuse a foreground record whose fields have other names
+  - `f9dbaca209` count capitals and other alphabets as macOS and Linux do
+  - `5132a33026` warn of no damage when the copy folder has no date yet
+  - `c95c9a3a9a` keep a damaged line of the rows set aside on Windows
+- **To try on a real Mac and on a real Windows** (never done; copy the configuration folder first, a purge cannot be undone; type a rare word such as `zyxomatic` and look for it in the files): 1. plain purge (message « Métriques purgées sur chaque appareil. », empty charts without a reload, the word gone from `data.sql`, the cache and every temporary copy); 2. typing without a pause during a purge of a large history: no lost or late key; 3. driver killed just after the confirmation: the purge ends at the next start, no old row returns; 4. purge just before midnight, typing after: the new day's rows stay; 5. with a copy folder: its `data.sql` is rewritten; 6. copy folder's drive unplugged: one warning that does not hold the keyboard, still due after a restart, then the copy is rewritten; 7. restart with the copy still due and the vault not open: no warning before the vault had its chance (known doubt: too early); 8. purge then metrics off then restart: erased once; 9. two computers sharing the folder: the other one erases its own files after the synchronization; 10. a file held (Spotlight, Time Machine or the sync client on macOS; antivirus, OneDrive or an editor on Windows): the message says what is left, erased once free; Windows only: 11. the statistics page closed during a purge and during « Réinitialiser »: no error window, right figures when reopened; 12. copy folder changed during a copy: the new one is kept. Full lists in each lot page.
+- **Questions left open for the maintainer (not decided):** the copy left in a former backup folder keeps the erased history (three systems); the purge texts suggest every copy is erased (proposal in `RESUME-MUTATION.md`); macOS ledgers whose ids restarted (repair described in the macOS page).
+- **Order for landing:** none between the two. Each keeps its lot page and TSV, since the lots are not finished. `metrics-common-b` (next section) and `metrics-linux` follow.
