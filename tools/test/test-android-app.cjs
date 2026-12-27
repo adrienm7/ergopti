@@ -136,8 +136,9 @@ function checkDownloads() {
 	assert.deepEqual(wrong.kept, []);
 	// A server that answers and then sends nothing held a push for nine minutes.
 	const bounded = fetchWith(
-		'case " $* " in *" --connect-timeout "*" --speed-time "*) echo bounded >&2;; esac; exit 28'
+		'case " $* " in *" --connect-timeout "*" --speed-time "*" --max-time "*" --retry-max-time "*) echo bounded >&2;; esac; exit 28'
 	);
+	// Another one asked for a wait that lasted fourteen minutes.
 	assert.match(bounded.stderr, /bounded/, 'A download that stands still is given up');
 	const kept = new Map(LOCK.libraries.map((library) => [library.path, library.sha256]));
 	const names = [...kept.keys()].map((file) => path.posix.basename(file));

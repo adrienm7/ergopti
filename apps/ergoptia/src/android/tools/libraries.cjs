@@ -35,6 +35,8 @@ const LOCK = require('./libraries.json');
  * ever: under this many bytes a second for this many seconds, the attempt is given up.
  */
 const STALL = ['--connect-timeout', '20', '--speed-limit', '1000', '--speed-time', '30'];
+/** A busy server may ask for a long wait before the next try, which curl grants without a limit of its own. */
+const WHOLE = ['--max-time', '120', '--retry-max-time', '240'];
 
 /** A download that failed for the network's reasons. */
 class NetworkError extends Error {}
@@ -67,6 +69,7 @@ function download(library) {
 		[
 			...['-fsSL', '--retry', '4', '--retry-delay', '2', '--retry-all-errors'],
 			...STALL,
+			...WHOLE,
 			...['-o', partial, url]
 		],
 		{ encoding: 'utf8' }
