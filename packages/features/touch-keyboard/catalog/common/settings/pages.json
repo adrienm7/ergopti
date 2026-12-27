@@ -50,6 +50,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "glideWords",
+						"label": "Écrire un mot en le traçant",
+						"help": "Un doigt glisse de lettre en lettre sans se lever. Passe avant les autres glissés sur une touche. Effacer juste après retire le mot",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "glide",
 						"label": "Glisser sur Espace",
 						"help": "Déplace le curseur",

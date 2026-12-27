@@ -276,6 +276,19 @@ final class Predictor {
 		return r;
 	}
 
+	/** The words expected after this text, in small letters, each with its score. */
+	Map<String, Integer> expected(String before, int count) {
+		Map<String, Integer> r = new HashMap<String, Integer>();
+		if (engine != null) for (WordEngine.Suggestion s : engine.suggest(fresh(before), strength(), count))
+			r.put(Hotstrings.lower(s.text), s.score);
+		return r;
+	}
+
+	/** The word as the languages write it, with its own capital: « Paris ». */
+	String written(String word) {
+		return mark(word, "");
+	}
+
 	/** What the word that ends this text could have been. */
 	List<String> alternatives(String before, int count) {
 		List<String> r = new ArrayList<String>();

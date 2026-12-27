@@ -2359,14 +2359,6 @@ public final class Reglages
 	public void tool(int i) {}
 
 	@Override
-	public boolean cased(boolean held) {
-		return false;
-	}
-
-	@Override
-	public void raise() {}
-
-	@Override
 	public void voice() {}
 
 	@Override

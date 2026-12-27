@@ -74,6 +74,7 @@ public class Clavier
 	private Lecture lecture;
 	private Predictor words;
 	private Names.Reader named;
+	private Drawn drawing;
 	private Sparing battery;
 	/** Whether the battery is low, and the user wants less work then. */
 	private boolean sparing;
@@ -95,10 +96,13 @@ public class Clavier
 		Languages.arrived = new Runnable() {
 			public void run() {
 				reread();
+				drawing.refresh(true);
 			}
 		};
 		reread();
 		battery = new Sparing(this);
+		drawing = new Drawn(this);
+		drawing.refresh(false);
 		named = new Names.Reader(this);
 		named.refresh(false);
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
@@ -132,6 +136,8 @@ public class Clavier
 			changed = true;
 			// No key: everything was put back at once.
 			if (key == null || key.startsWith("words")) reread();
+			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
+			if (Drawn.ON.equals(key) && view != null) drawable();
 			if (key == null || key.equals("clipDays")) clips.save();
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) named.refresh(true);
 			if (LEARNED.equals(key)) {
@@ -571,6 +577,8 @@ public class Clavier
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
 		numbers = Pad.of(a.inputType) != null;
+		drawable();
+		others = null;
 		signs();
 		showing = true;
 		try {
@@ -676,6 +684,7 @@ public class Clavier
 	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
 	void aside(PageInput s) {
 		typing = s;
+		drawable();
 		read = null;
 	}
 
@@ -1185,6 +1194,78 @@ public class Clavier
 		c.setSelection(t.startOffset + r[0], t.startOffset + r[1]);
 	}
 
+	private void drawable() {
+		// The search of a page takes letters one by one.
+		view.drawable = !secret && !numbers && prose && typing == null && Drawn.on(Store.prefs(this));
+	}
+
+	/** The word just drawn, and what else the trace could be; null once the text went on. */
+	private String traced;
+	private List<String> others;
+
+	/** A word was drawn over the keys: it is written after a space, and Backspace takes it back whole. */
+	@Override
+	public void drew(float[] x, float[] y, int n, Glide.Keys keys) {
+		if (getCurrentInputConnection() == null) return;
+		unhear(getCurrentInputConnection());
+		words.lift();
+		String b = before();
+		boolean apart = !chosen && joins(b);
+		if (apart && studies()) learn(b);
+		List<String> all = new ArrayList<String>();
+		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
+			if (learned().offers(w)) all.add(cased(words.written(w)));
+		if (all.isEmpty()) {
+			said("Aucun mot reconnu");
+			return;
+		}
+		Hotstrings.Edit e = new Hotstrings.Edit();
+		e.insert = (apart ? " " : "") + all.get(0);
+		e.restore = "";
+		put(0, e.insert);
+		last = e;
+		lastAt = SystemClock.uptimeMillis();
+		traced = all.get(0);
+		others = all.subList(1, all.size());
+		done();
+	}
+
+	/** Whether a space stands between this text and the next word. */
+	private static boolean joins(String b) {
+		if (b.isEmpty()) return false;
+		int c = b.codePointBefore(b.length());
+		return Character.isLetterOrDigit(c) || ",;:!?.…)]»%".indexOf(c) >= 0;
+	}
+
+	/** The capital that Shift asked for, or that begins a sentence. */
+	private String cased(String w) {
+		if (view.shift == 0) return w;
+		if (view.shift == 2) return Hotstrings.upper(w);
+		int first = Character.charCount(w.codePointAt(0));
+		return Hotstrings.upper(w.substring(0, first)) + w.substring(first);
+	}
+
+	/** What else the word just drawn could be, first in the bar until the text goes on. */
+	private boolean drawn(List<Tip> l, int most) {
+		if (others == null) return false;
+		if (!before().endsWith(traced) || !following().trim().isEmpty()) {
+			others = null;
+			return false;
+		}
+		for (final String s : others.subList(0, Math.min(others.size(), 2 * most)))
+			l.add(
+				new Word(s) {
+					public void run() {
+						int n = traced.length();
+						traced = s;
+						others = null;
+						instead(n, 0, s);
+					}
+				}
+			);
+		return !others.isEmpty();
+	}
+
 	static final String CASES = "shiftCase";
 	/** A longer selection is no word, and may be a whole page. */
 	private static final int CASED_MOST = 2000;
@@ -1357,7 +1438,7 @@ public class Clavier
 		);
 		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
-		if (touched(l, most)) return;
+		if (drawn(l, most) || touched(l, most)) return;
 		if (mails) for (final String s : Mails.suggest(Store.prefs(this), Store.letters(this), w, mailField, most))
 			l.add(
 				new Tip("", s, null) {
@@ -2320,6 +2401,7 @@ public class Clavier
 	@Override
 	public void typing(PageInput s) {
 		typing = s;
+		drawable();
 		int above = s == null ? 0 : ((Page) list).height();
 		frame.above = Math.max(0, above - (int) view.keysTop);
 		list.getLayoutParams().height = s == null ? view.high() : above;
@@ -2373,6 +2455,7 @@ public class Clavier
 			frame.removeView(list);
 			list = null;
 			typing = null;
+			drawable();
 			frame.above = 0;
 		}
 	}

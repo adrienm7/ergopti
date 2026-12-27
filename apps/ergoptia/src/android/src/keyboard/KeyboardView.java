@@ -114,10 +114,18 @@ final class KeyboardView extends View {
 		void clips();
 		void paste(String text);
 		void act(String action);
+
 		/** Shift was tapped, or held: whether it changed the case of a text, instead of waiting for a letter. */
-		boolean cased(boolean held);
+		default boolean cased(boolean held) {
+			return false;
+		}
+
+		/** A finger drew this over the keys, in key widths. */
+		default void drew(float[] x, float[] y, int n, Glide.Keys keys) {}
+
 		/** Brings the keys back over a bar left alone. */
-		void raise();
+		default void raise() {}
+
 		/** A key was tapped in the preview. */
 		void edit(String code);
 	}
@@ -155,7 +163,30 @@ final class KeyboardView extends View {
 		int at;
 		Runnable hold;
 		RectF pop;
+		/** Where it went, in pixels, while a word may be drawn; null when none may. */
+		float[] tx, ty;
+		int tn;
+		/** Whether it left its key: it draws a word. */
+		boolean draws;
+
+		void went(float px, float py) {
+			if (tn == tx.length) {
+				tx = java.util.Arrays.copyOf(tx, 2 * tn);
+				ty = java.util.Arrays.copyOf(ty, 2 * tn);
+			}
+			tx[tn] = px;
+			ty[tn++] = py;
+		}
 	}
+
+	/** Whether the user draws words and this field takes some: asked once for each field, so that a key costs nothing more. */
+	boolean drawable;
+	private static final int TRACE = 128;
+	/** How far from its beginning a trace draws a word, in keys: nearer, it is a tap that slipped. */
+	private static final float LEFT = .8f;
+	/** How wide the trace is drawn, in dp. */
+	private static final float INK = 6;
+	private static final int SEEN = 170;
 
 	final Host host;
 	private final Handler hand = new Handler();
@@ -1017,7 +1048,7 @@ final class KeyboardView extends View {
 		for (int i = 0; i < board.keys.size(); i++) {
 			Board.Key k = board.keys.get(i);
 			boolean hit = false;
-			for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
+			for (Finger f : fingers.values()) hit |= f.key == k && !f.done && !f.draws;
 			// The star moves by itself.
 			if (drawn == null || hit || k.kind == Board.STAR) {
 				drawKey(c, k, r, lv, hit);
@@ -1031,7 +1062,8 @@ final class KeyboardView extends View {
 			drawn[i].draw(c);
 		}
 		for (Finger f : fingers.values())
-			if (f.pick != null) drawPick(c, f);
+			if (f.draws && !f.done) trace(c, f);
+			else if (f.pick != null) drawPick(c, f);
 			else if (bubble && !f.done && f.key.kind == Board.CHAR && value(f.key, lv) != null) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
@@ -1763,7 +1795,11 @@ final class KeyboardView extends View {
 				down(id, e.getX(i), e.getY(i));
 				break;
 			case MotionEvent.ACTION_MOVE:
-				for (int j = 0; j < e.getPointerCount(); j++) slide(fingers.get(e.getPointerId(j)), e.getX(j), e.getY(j));
+				for (int j = 0; j < e.getPointerCount(); j++) if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
+					fingers.get(e.getPointerId(j)),
+					e.getX(j),
+					e.getY(j)
+				);
 				break;
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
@@ -1805,6 +1841,8 @@ final class KeyboardView extends View {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
 		release(true);
+		// A word is drawn by one finger: the next one ends it.
+		for (Finger o : fingers.values()) if (o.draws) drew(o);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
 		if (join(id, x, y)) return;
@@ -1861,6 +1899,11 @@ final class KeyboardView extends View {
 		f.at0 = SystemClock.uptimeMillis();
 		if (f.key == null) return;
 		fingers.put(id, f);
+		if (drawable && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
+			f.tx = new float[TRACE];
+			f.ty = new float[TRACE];
+			f.went(x, y);
+		}
 		buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 		final int kind = f.key.kind;
 		if (
@@ -2101,6 +2144,65 @@ final class KeyboardView extends View {
 		}
 	}
 
+	/** Follows a finger that may draw a word; whether it does. */
+	private boolean draw(Finger f, MotionEvent e, int at) {
+		if (f == null || f.tx == null || f.done || f.pick != null || group.contains(f)) return false;
+		// What the finger did since the last frame: without it, a fast trace would cut its corners.
+		for (int h = 0; h < e.getHistorySize(); h++) f.went(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+		float x = e.getX(at),
+			y = e.getY(at);
+		f.went(x, y);
+		if (!f.draws && (Math.abs(x - f.sx) > LEFT * unit || Math.abs(y - f.sy) > LEFT * rowH)) {
+			f.draws = f.moved = true;
+			if (f.hold != null) hand.removeCallbacks(f.hold);
+		}
+		return f.draws;
+	}
+
+	/** The word is drawn. */
+	private void drew(Finger f) {
+		if (f.done) return;
+		f.done = true;
+		float[] x = new float[f.tn],
+			y = new float[f.tn];
+		for (int i = 0; i < f.tn; i++) {
+			x[i] = (f.tx[i] - side) / unit;
+			y[i] = (f.ty[i] - keysTop) / unit;
+		}
+		final Map<Character, float[]> middles = new HashMap<Character, float[]>();
+		for (Board.Key k : board.keys) {
+			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : null;
+			if (v == null || v.length() != 1 || !Character.isLetter(v.charAt(0))) continue;
+			// Where this user touches the key, once it is known.
+			float[] m = aims.shift(k);
+			middles.put(v.charAt(0), new float[] { k.x + k.w / 2 + m[0], ((k.y + k.h / 2 + m[1]) * rowH) / unit });
+		}
+		host.drew(
+			x,
+			y,
+			f.tn,
+			new Glide.Keys() {
+				public float[] of(char letter) {
+					return middles.get(letter);
+				}
+			}
+		);
+	}
+
+	private void trace(Canvas c, Finger f) {
+		android.graphics.Path l = new android.graphics.Path();
+		l.moveTo(f.tx[0], f.ty[0]);
+		for (int i = 1; i < f.tn; i++) l.lineTo(f.tx[i], f.ty[i]);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeCap(Paint.Cap.ROUND);
+		p.setStrokeJoin(Paint.Join.ROUND);
+		p.setStrokeWidth(INK * dp);
+		// The letters stay readable under it.
+		p.setColor(Palette.clear(Palette.readable(colors.accent, colors.key, Palette.SIGN), SEEN));
+		c.drawPath(l, p);
+		p.setStyle(Paint.Style.FILL);
+	}
+
 	/** Does the action the user gave to this move of one finger from a letter, which is then not written. */
 	private boolean alone(Finger f, float x, float y) {
 		String move = Gestes.move(x - f.sx, y - f.sy, SWIPE_DP * dp);
@@ -2123,6 +2225,7 @@ final class KeyboardView extends View {
 		}
 		if (f == null) return;
 		if (group.contains(f)) lifted(f);
+		else if (f.draws) drew(f);
 		else fire(f);
 	}
 
