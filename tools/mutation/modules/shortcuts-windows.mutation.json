@@ -132,5 +132,2200 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 0 or 1 is replaced by the real function because neither has a Call method.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 0 or 1 is replaced by the real function because neither has a Call method.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 0 or 1 is replaced by the real function because neither has a Call method.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "_TimedPauseMinutes := Minutes",
+			"original": "_TimedPauseMinutes := Minutes",
+			"replacement": "",
+			"reason": "_TimedPauseMinutes is written and never read, so removing the write changes nothing."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "TimedPause_Changed(Suspended, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 0 or 1 is replaced by the real function because neither has a Call method."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "TimedPause_Stop(ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default of 0 or 1 is replaced by the real function because neither has a Call method."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "_TimedPauseTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The timer slot is only tested with IsObject, false for both 0 and 1.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "_TimedPauseTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The timer slot is only tested with IsObject, false for both 0 and 1.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "global _TimedPauseTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The timer slot is only tested with IsObject, false for both 0 and 1."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "global _TimedPauseOwned := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The ownership flag is reset by TimedPause_Start before anything reads it."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/timed_pause.ahk",
+			"source": "global _TimedPauseMinutes := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_TimedPauseMinutes is written and never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "static Shared := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not a Map, so the shared file is read on the first call either way."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "|| !(Registry.Get(\"keys\", 0) is Map) || !(Registry.Get(\"forms\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both neither a Map nor an Array, so the registry is refused alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "|| !(Registry.Get(\"keys\", 0) is Map) || !(Registry.Get(\"forms\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both neither a Map nor an Array, so the registry is refused alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "this.Native.CaseSense := \"On\"",
+			"original": "this.Native.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "An AutoHotkey v2 Map is case-sensitive by default."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "if Record.Get(\"kind\", \"\") != \"key\" || PhysicalSlots.MODIFIER_KEYS.Has(Code)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any kind other than \"key\" is skipped, whatever the default text is."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "if !this.Native.Has(Code)",
+			"original": "!this.Native.Has(Code)",
+			"replacement": "(false)",
+			"reason": "Encode returns \"\" for an unknown code, so the canonical comparison still refuses the slot."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "if !PhysicalSlots._IsModifier(Name) || ModSet.Has(Name)",
+			"original": "!PhysicalSlots._IsModifier(Name) || ModSet.Has(Name)",
+			"replacement": "(false)",
+			"reason": "Unknown or repeated modifiers still fail Encode or the canonical spelling comparison."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "if !PhysicalSlots._IsModifier(Name) || ModSet.Has(Name)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Unknown or repeated modifiers still fail Encode or the canonical spelling comparison."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "static MODIFIER_KEYS := Map(\"ShiftLeft\", 1, \"ShiftRight\", 1, \"ControlLeft\", 1, \"ControlRight\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "static MODIFIER_KEYS := Map(\"ShiftLeft\", 1, \"ShiftRight\", 1, \"ControlLeft\", 1, \"ControlRight\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "static MODIFIER_KEYS := Map(\"ShiftLeft\", 1, \"ShiftRight\", 1, \"ControlLeft\", 1, \"ControlRight\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "static MODIFIER_KEYS := Map(\"ShiftLeft\", 1, \"ShiftRight\", 1, \"ControlLeft\", 1, \"ControlRight\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "\"AltLeft\", 1, \"AltRight\", 1, \"MetaLeft\", 1, \"MetaRight\", 1, \"CapsLock\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "\"AltLeft\", 1, \"AltRight\", 1, \"MetaLeft\", 1, \"MetaRight\", 1, \"CapsLock\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "\"AltLeft\", 1, \"AltRight\", 1, \"MetaLeft\", 1, \"MetaRight\", 1, \"CapsLock\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "\"AltLeft\", 1, \"AltRight\", 1, \"MetaLeft\", 1, \"MetaRight\", 1, \"CapsLock\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_slots.ahk",
+			"source": "\"AltLeft\", 1, \"AltRight\", 1, \"MetaLeft\", 1, \"MetaRight\", 1, \"CapsLock\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "MODIFIER_KEYS is only asked with Has, so its values are never read.",
+			"occurrence": 5
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_policy.ahk",
+			"source": "Reason := \"click\"",
+			"original": "Reason := \"click\"",
+			"replacement": "",
+			"reason": "AutoClickMayCapture already set Reason to \"click\" on the only path that reaches this line.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "Saved := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any non-object saved value means no saved document."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "Saved := Map(\"broken\", true)",
+			"original": "\"broken\"",
+			"replacement": "\"\"",
+			"reason": "Any Map without the starters' version is refused as an invalid document."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "Saved := Map(\"broken\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Any Map without the starters' version is refused as an invalid document."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "Doc := KeepAwakePresetsLoad(Starters, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any non-object saved value loads the starters."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "return MenuRenderer_Build(\"keep_awake_menu\", \"Anti-veille\", \"\", \"\", Map(",
+			"original": "\"Anti-veille\"",
+			"replacement": "\"\"",
+			"reason": "keep_awake_menu has no feature, group or action row, so these arguments are never used."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "return MenuRenderer_Build(\"keep_awake_menu\", \"Anti-veille\", \"\", \"\", Map(",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "keep_awake_menu has no feature, group or action row, so these arguments are never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "return MenuRenderer_Build(\"keep_awake_menu\", \"Anti-veille\", \"\", \"\", Map(",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "keep_awake_menu has no feature, group or action row, so these arguments are never used.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "static doc := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The document slot is only tested with IsObject."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "static session := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The session slot is only tested with IsObject."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "static coupled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "coupled is read only during a session, and AutoClickStart sets it first."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "static ports := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ports slot is only tested with IsObject."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click.ahk",
+			"source": "static timer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The timer is read only during a session, and AutoClickStart sets it first."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "PhysicalConflictsCheck(Request, Claims, &Binding := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Binding is assigned \"\" on the first statement of the function."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Request is Map) || !(Claims is Array) || !(Request.Get(\"slot\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "|| !(Request.Get(\"action\", 0) is String) || !(Request.Get(\"code\", \"\") is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "|| !(Request.Get(\"action\", 0) is String) || !(Request.Get(\"code\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "|| !(Request.Get(\"mods\", 0) is Map) || !(Request.Get(\"aliases\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "|| !(Request.Get(\"mods\", 0) is Map) || !(Request.Get(\"aliases\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim is Map) || !(Claim.Get(\"binding\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Kind := Claim.Get(\"kind\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both defaults are unknown claim kinds and answer unproven."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim.Get(\"key\", 0) is String) || !(Claim.Get(\"mods\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim.Get(\"key\", 0) is String) || !(Claim.Get(\"mods\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim.Get(\"code\", \"\") is Integer) || !(Claim.Get(\"mods\", 0) is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim.Get(\"code\", \"\") is Integer) || !(Claim.Get(\"mods\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if !(Claim.Get(\"codes\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default still fails the same type check."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Model := this._Port(\"model\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not a PhysicalSlots model, so the registry is loaded alike."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Planned.CaseSense := \"On\"",
+			"original": "Planned.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "An AutoHotkey v2 Map is case-sensitive by default."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if Read.Get(\"mouse\", false)",
+			"original": "Read.Get(\"mouse\", false)",
+			"replacement": "(false)",
+			"reason": "A mouse claim has scan code 0, which no physical request has, so keeping it changes no answer."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if Read.Get(\"mouse\", false)",
+			"original": "\"mouse\"",
+			"replacement": "\"\"",
+			"reason": "A mouse claim has scan code 0, which no physical request has, so keeping it changes no answer."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Model := Ports.Get(\"model\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not a PhysicalSlots model, so the registry is loaded alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Model := Ports.Get(\"model\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not a PhysicalSlots model, so the registry is loaded alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "Spec := Parsed ? PhysicalShortcutSpec(Parsed, Model) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No bound hotkey is named \"\" or by the placeholder, so nothing is unbound either way.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/physical_delivery.ahk",
+			"source": "if (Spec != \"\" && PhysicalShortcutDelivery.Handles.Has(Spec)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No bound hotkey is named \"\" or by the placeholder, so nothing is unbound either way."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static Keys := Map(\"keep_awake\", true, \"auto_click\", true, \"enabled\", true, \"ok\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static Keys := Map(\"keep_awake\", true, \"auto_click\", true, \"enabled\", true, \"ok\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static Keys := Map(\"keep_awake\", true, \"auto_click\", true, \"enabled\", true, \"ok\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static Keys := Map(\"keep_awake\", true, \"auto_click\", true, \"enabled\", true, \"ok\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "KeepAwakeLibraryJson(Value, Key := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default is a boolean key."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "_KALPushDoc(Host, Extra := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not objects, so no extra field is added."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "Used[Target[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "ScreenVisionImport(Picked, Out, (Answer, Reason := \"\") => IsObject(Answer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ScreenVision always calls back with both Answer and Reason."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "if !IsSet(Imported) || !(Imported is Map) || Imported.Get(\"format\", \"\") != Data[\"export_format\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default equals the export format."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "|| Imported.Get(\"version\", 0) != Data[\"export_version\"] || !(Imported.Get(\"preset\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default is still not a Map.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "|| !(Imported.Get(\"images\", 0) is Map) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default is still not a Map."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "Encoded := Imported[\"images\"].Get(Image[\"file\"], \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default decodes to PNG bytes."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "Bytes := Encoded is String ? CryptoBase64Decode(Encoded) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both refused as PNG bytes."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "case \"edit\": return _KALEdit(Host, Message.Get(\"op\", \"\"), Message.Get(\"args\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not an argument Array."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The window host is stored and never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_library_window.ahk",
+			"source": "static data := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The data slot is only tested with IsObject."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsLoad(Starters, Saved, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Reason is assigned \"\" on the first statement of the function."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "Seen[Preset[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "Shipped[Preset[\"name_key\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsSetActive(Doc, Id, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsSetSwitch(Doc, Id, SwitchName, Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsDuplicate(Doc, Id, NewId, Name, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsAdd(Doc, Preset, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsRename(Doc, Id, Name, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsRemove(Doc, Id, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsSetApps(Doc, Id, OsName, Apps, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsPutTarget(Doc, Id, Kind, Target, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "KeepAwakePresetsRemoveTarget(Doc, Id, TargetId, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only applies when no variable is passed, and the local is then never returned."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/keep_awake_presets.ahk",
+			"source": "return Scale is Number && Scale > 0 && Scale < 1.0e308",
+			"original": "1.0e308",
+			"replacement": "1e+308",
+			"reason": "1.0e308 and 1e+308 are the same number."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Fold := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not objects, so the folding table is read on the first call either way."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 5
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 6
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 7
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "static Codes := Map(0xA0, 1, 0x202F, 1, 0x2009, 1, 0x2026, 1, 0xAB, 1, 0xBB, 1, 0x2018, 1, 0x2019, 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 8
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 5
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 6
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 7
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "0x201C, 1, 0x201D, 1, 0x2013, 1, 0x2014, 1, 0x200B, 1, 0x200C, 1, 0x200D, 1, 0xFEFF, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The separator Map is only asked with Has, so its values are never read.",
+			"occurrence": 8
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 2))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Ord reads only the first code point, so a third unit changes nothing."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "Loop Cb.Length + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The extra trailing cell of the first row is never read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "Best := \"\", BestGap := 0, BestOrder := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The gap and order are read only after a first hit has overwritten them.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/text_target.ahk",
+			"source": "Best := \"\", BestGap := 0, BestOrder := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The gap and order are read only after a first hit has overwritten them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_chord.ahk",
+			"source": "this.DownAt := Map(), this.Pressed := Map(), this.Count := 0, this.Clean := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Down() resets Count and Clean on the first key, before anything can read them."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_chord.ahk",
+			"source": "this.DownAt := Map(), this.Pressed := Map(), this.Count := 0, this.Clean := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Down() resets Count and Clean on the first key, before anything can read them."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_chord.ahk",
+			"source": "this.DownAt[Key] := NowMs, this.Pressed[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Pressed is only read through Has(), so the stored value is never seen."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/layout_switch.ahk",
+			"source": "LayoutSwitchHotkey(ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is not an object either, so the default registry reader is still installed."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/layout_switch.ahk",
+			"source": "ReadFn := (Name) => RegRead(LAYOUT_SWITCH_REGISTRY_KEY, Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The absent-value default is only compared with \"2\", which neither string equals."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
+			"source": "if Subscribed",
+			"original": "Subscribed",
+			"replacement": "(false)",
+			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
+			"source": "Subscribed := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
+			"source": "ShortcutSequencesUnderPartner(KeyId, IsUp := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is not an object either, so KS_IsUp is still installed."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "ShortcutSequencesReadBindings(Cache, Rows := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is not an Array either, so the manifest rows are still read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Raw := (Cache is Map) ? Cache.Get(ConfigKey.SHORTCUTS_SEQUENCES, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Either default is not a Map and is replaced by an empty Map.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Raw := (Cache is Map) ? Cache.Get(ConfigKey.SHORTCUTS_SEQUENCES, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Either default is not a Map and is replaced by an empty Map.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime := Map(\"engine\", Engine, \"options\", Options, \"on\", On, \"handles\", [], \"generation\", 0, \"capture\", \"\",",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Generations are only compared for equality and every arm increments before binding, so no timer carries the start value of a running decision."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "\"watcher\", \"\", \"hints_shown\", false, \"modifier_down\", \"\", \"modifier_at\", 0, \"modifier_clean\", false,",
+			"original": "\"modifier_at\"",
+			"replacement": "\"\"",
+			"reason": "modifier_at and modifier_clean are only read after a modifier key-down has written both."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "\"watcher\", \"\", \"hints_shown\", false, \"modifier_down\", \"\", \"modifier_at\", 0, \"modifier_clean\", false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "modifier_at and modifier_clean are only read after a modifier key-down has written both."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "\"watcher\", \"\", \"hints_shown\", false, \"modifier_down\", \"\", \"modifier_at\", 0, \"modifier_clean\", false,",
+			"original": "\"modifier_clean\"",
+			"replacement": "\"\"",
+			"reason": "modifier_at and modifier_clean are only read after a modifier key-down has written both."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "\"watcher\", \"\", \"hints_shown\", false, \"modifier_down\", \"\", \"modifier_at\", 0, \"modifier_clean\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "modifier_at and modifier_clean are only read after a modifier key-down has written both.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime[\"generation\"] += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Stop discards the runtime right after, and any increment voids its timers.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "if Decision.Get(\"cancelled\", \"\") == \"unknown\" && Runtime[\"options\"][\"unknown\"] == \"report\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The absent-value default is only compared with \"unknown\", which neither string equals."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime[\"generation\"] += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The generation only has to differ from earlier ones, which any monotonic step does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime[\"generation\"] += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation only has to differ from earlier ones, which any monotonic step does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime[\"held_steps\"][Step] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "held_steps is only read through Has()."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "static Named := Map(\"space\", true, \"enter\", true, \"capslock\", true, \"escape\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Named map is only read through Has().",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "static Named := Map(\"space\", true, \"enter\", true, \"capslock\", true, \"escape\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Named map is only read through Has().",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "static Named := Map(\"space\", true, \"enter\", true, \"capslock\", true, \"escape\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Named map is only read through Has().",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "static Named := Map(\"space\", true, \"enter\", true, \"capslock\", true, \"escape\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Named map is only read through Has().",
+			"occurrence": 4
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "if Key == \"\" || Key == \"escape\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty key returns an empty step on both paths, since no slot is built from an empty key."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "return Slot is String ? Slot : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "SlotRoleFromNative always returns a String, so this branch value is never used."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "Runtime[\"held\"][Code] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "held is only read through Has()."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "if Id != \"\"",
+			"original": "Id != \"\"",
+			"replacement": "(true)",
+			"reason": "An empty id passed to the modifier edge matches no held key and returns without effect.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/runtime.ahk",
+			"source": "if Id != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty id passed to the modifier edge matches no held key and returns without effect.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Count > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A tap count is 0 or at least 2, so both comparisons agree."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "ShortcutSequenceId(Kind, Steps, Count := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A repeated tap needs at least 2, so 0 and 1 are both refused and other kinds ignore Count."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Head == \"\"",
+			"original": "Head == \"\"",
+			"replacement": "(false)",
+			"reason": "With an empty head the built id is refused by ShortcutSequenceParse, which also returns \"\"."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Head == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With an empty head the built id is refused by ShortcutSequenceParse, which also returns \"\"."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "Apps[StrLower(App)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Scope apps are only read through Has, Count and their keys."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Scope[\"mode\"] == \"all\"",
+			"original": "Scope[\"mode\"] == \"all\"",
+			"replacement": "(false)",
+			"reason": "For mode all the app set is empty, so the fall-through also answers true."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Scope[\"mode\"] == \"all\"",
+			"original": "\"all\"",
+			"replacement": "\"\"",
+			"reason": "For mode all the app set is empty, so the fall-through also answers true."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if A[\"mode\"] == \"all\" || B[\"mode\"] == \"all\"",
+			"original": "\"all\"",
+			"replacement": "\"\"",
+			"reason": "When only the first scope is all, the general branch still answers true for any other mode.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to the unset variable as to an empty string, and Steps is never empty."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "throw ValueError(\"sequences: invalid leader \" . Opts.Get(\"leader\", \"\") . \": \" . LeaderCheck[\"refusal\"], -1)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only used for an absent leader, which is never refused."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "Slots[Slot] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Slots is only read through Has()."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "else if Parsed[\"kind\"] == \"sequence\" && Other[\"kind\"] == \"sequence\" {",
+			"original": "Parsed[\"kind\"] == \"sequence\" && Other[\"kind\"] == \"sequence\"",
+			"replacement": "(true)",
+			"reason": "Two different kinds with different first steps, or two releases of equal length, never share a proper prefix."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "else if Parsed[\"kind\"] == \"sequence\" && Other[\"kind\"] == \"sequence\" {",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Two different kinds with different first steps, or two releases of equal length, never share a proper prefix."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if !_SeqListHas(ShortcutSequencesData().UnknownContinuation, Opts.Get(\"unknown\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty nor the mutated default is an accepted value, so an absent setting is refused the same way."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "this.Root := Map(\"children\", Map(), \"display\", [], \"leaves\", [], \"bindings\", [])",
+			"original": "\"display\"",
+			"replacement": "\"\"",
+			"reason": "The root node's display, leaves and bindings are never read: matching starts at its children."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "this.Root := Map(\"children\", Map(), \"display\", [], \"leaves\", [], \"bindings\", [])",
+			"original": "\"leaves\"",
+			"replacement": "\"\"",
+			"reason": "The root node's display, leaves and bindings are never read: matching starts at its children."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "this.Root := Map(\"children\", Map(), \"display\", [], \"leaves\", [], \"bindings\", [])",
+			"original": "\"bindings\"",
+			"replacement": "\"\"",
+			"reason": "The root node's display, leaves and bindings are never read: matching starts at its children."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Held != \"\" && (Earliest == \"\" || Held[\"deadline\"] < Earliest)",
+			"original": "\"deadline\"",
+			"replacement": "\"\"",
+			"reason": "At most one of the sequence deadline, the deferred press and the due binding is set at a time, so the comparison never decides."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Held != \"\" && (Earliest == \"\" || Held[\"deadline\"] < Earliest)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At most one of the sequence deadline, the deferred press and the due binding is set at a time, so the comparison never decides."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "if Held != \"\" && (Earliest == \"\" || Held[\"deadline\"] < Earliest)",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "At most one of the sequence deadline, the deferred press and the due binding is set at a time, so the comparison never decides."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "return Reached[\"last\"] > 0 ? Reached : \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The last bound count is 0 or at least 2."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/sequences/engine.ahk",
+			"source": "this.Counter.Interrupt()",
+			"original": "this.Counter.Interrupt()",
+			"replacement": "",
+			"reason": "The counter holds the held step's id, so tapping another step restarts at 1 anyway.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !(Source is Map) || !_StarSlotGeneration(Source.Get(\"generation\", -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "Status := Source.Get(\"status\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing status is neither \"unavailable\" nor \"ready\" with either default, so the same refusal follows."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if Status != \"ready\" || !(Source.Get(\"candidates\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !(Candidate is Map) || !(Candidate.Get(\"code\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !_StarSlotGeneration(Candidate.Get(\"native_code\", -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "|| !(Candidate.Get(\"identity\", 0) is String) || Candidate[\"identity\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "|| !(Candidate.Get(\"text\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "|| !_StarSlotBoolean(Candidate.Get(\"direct\", -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "|| !_StarSlotBoolean(Candidate.Get(\"dead\", -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !(Options is Map) || !HasMethod(Options.Get(\"is_action\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "Valid := Options[\"is_action\"], Default := Options.Get(\"default_action\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !_StarSlotGeneration(Options.Get(\"configuration_generation\", -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "|| !(Options.Get(\"explicit_claims\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "Admission := Options.Get(\"admission\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "if !_StarSlotBoolean(Admission.Get(Gate, -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The replacement default fails the same type or range check as the original one."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "&& State.Get(\"action\", \"\") == Decision[\"action\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a catalogue owning an action literally named like the mutant would differ; the shipped one has none."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "&& State.Get(\"source_generation\", -1) == Decision[\"source_generation\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A resolved decision holds a non-negative generation, so neither negative default ever matches it."
+		},
+		{
+			"file": "{shortcuts}/src/windows/shared/star_slot.ahk",
+			"source": "&& State.Get(\"configuration_generation\", -1) == Decision[\"configuration_generation\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A resolved decision holds a non-negative generation, so neither negative default ever matches it."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "if IsObject(R) && R.P != R.Q && Abs(Factor * R.Q - R.P) < 0.000000001",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Factor * Q minus an integer P is never exactly the double 1e-9."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "while F > 1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Halving once more and doubling back ends on the same value for every factor."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "AutoClickScale(Image, Factor, Known := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Known is only tested with IsObject, false for any string."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "return (N * Cross - Si * Prepared.Sum) / Sqrt((WindowVariance * 1.0) * Prepared.Variance)",
+			"original": "*",
+			"replacement": "/",
+			"reason": "Multiplying and dividing a float by 1.0 give the same value.",
+			"occurrence": 3
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "return A.Score > B.Score",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The comparison is only reached when the scores differ."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "return A.Y < B.Y",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison is only reached when the rows differ."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "if Index > Limit",
+			"original": "Index > Limit",
+			"replacement": "(false)",
+			"reason": "An entry inserted past the limit is popped at once."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "AutoClickFind(Image, Template, Options, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Reason is assigned again before any return that a caller can read."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "Cache := { Variants: Map(), Sum: \"\", Sq: \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Sum is only tested with IsObject, and Sq is assigned before it is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "Cache := { Variants: Map(), Sum: \"\", Sq: \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Sum is only tested with IsObject, and Sq is assigned before it is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "Known := Options.Has(\"display_scales\") ? Options[\"display_scales\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Known is only tested with IsObject, false for any string."
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "Attempts.Push({ Factor: Fixed, P: 0, Q: 0 })",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Q is never read while P is 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/windows/engine/auto_click_matcher.ahk",
+			"source": "|| (Score = Best.Score && (Y < Best.Y || (Y = Best.Y && X < Best.X))))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An equal position revisited rebuilds an identical match.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
+			"source": "W.Add(\"Text\", \"xm\", t(\"dialog.keyboard_shortcut.prompt\"))",
+			"original": "\"xm\"",
+			"replacement": "\"\"",
+			"reason": "It is the first control of the window, which lands on the margin with or without xm (measured)."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
+			"source": "if !(Slot.Get(\"items\", 0) is Array) || !HasMethod(Slot.Get(\"after_close\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both neither an Array nor callable, so the slot is refused alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
+			"source": "if !(Slot.Get(\"items\", 0) is Array) || !HasMethod(Slot.Get(\"after_close\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both neither an Array nor callable, so the slot is refused alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
+			"source": "Committed := false",
+			"original": "Committed := false",
+			"replacement": "",
+			"reason": "Committed is only read after the owner's call assigned it; a throw returns first."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk",
+			"source": "Committed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Committed is only read after the owner's call assigned it; a throw returns first."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"shortcuts_menu\", \"Shortcuts\", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,",
+			"original": "\"Shortcuts\"",
+			"replacement": "\"\"",
+			"reason": "Every group of shortcuts_menu has a builder and MenuRowFromManifest ignores the category, so it is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"personal_shortcuts_group\", \"Shortcuts\", \"\", \"\",",
+			"original": "\"Shortcuts\"",
+			"replacement": "\"\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"personal_shortcuts_group\", \"Shortcuts\", \"\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"personal_shortcuts_group\", \"Shortcuts\", \"\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"key_combinations_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters,",
+			"original": "\"Shortcuts\"",
+			"replacement": "\"\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"key_combinations_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"key_combinations_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"caps_word_auto_off_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters)",
+			"original": "\"Shortcuts\"",
+			"replacement": "\"\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"caps_word_auto_off_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"caps_word_auto_off_group\", \"Shortcuts\", \"\", \"\", ListProviders, Commands, Getters)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "Checked[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"script_control_group\", \"Shortcuts\", \"\", \"\", ListProviders,",
+			"original": "\"Shortcuts\"",
+			"replacement": "\"\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"script_control_group\", \"Shortcuts\", \"\", \"\", ListProviders,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "return MenuRenderer_Build(\"script_control_group\", \"Shortcuts\", \"\", \"\", ListProviders,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This menu's shipped declaration has no action, group or feature row, so the argument is never used.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "OwnedOptions.Get(\"path\", \"\"), OwnedOptions.Get(\"rebuild\", 0)),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "if DirExist(ExtShortcutsBaseDir) {",
+			"original": "DirExist(ExtShortcutsBaseDir)",
+			"replacement": "(true)",
+			"reason": "A file loop over a missing folder visits nothing, so the flag stays false."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "if FileExist(ManifestPath) {",
+			"original": "FileExist(ManifestPath)",
+			"replacement": "(true)",
+			"reason": "Reading a missing manifest throws inside try, so the folder name is kept."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "if !(ConstructorOwner is Func) || !(ObserverOwner is Func)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both names are declared functions and always a Func, so both halves are false either way."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "|| Object.Prototype.HasOwnProp.Call(ObserverOwner, \"Call\")",
+			"original": "\"Call\"",
+			"replacement": "\"\"",
+			"reason": "MenuRenderer_ConstructObservedMenu also refuses an observer with its own Call, so no rows result either way (tried)."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The mask is the OR of the three flags, which stays 0x803."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800",
+			"original": "0x800",
+			"replacement": "2049",
+			"reason": "The mask is the OR of the three flags, which stays 0x803."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "_WS_MenuRebuildAfterCommit(Committed, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "DeleteFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "static OpenBox := 0, OpenHwnd := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "OpenHwnd is assigned before every read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "Box.Show(\"AutoSize Center\")",
+			"original": "\"AutoSize Center\"",
+			"replacement": "\"\"",
+			"reason": "A new window's first Show autosizes and centers without options (same geometry measured)."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "OpenBox := 0, OpenHwnd := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "OpenHwnd is assigned before every read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/menu/shortcuts.ahk",
+			"source": "ShortcutsScopeFollow(Changes, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Found := (Cache is Map) ? Cache.Get(Key, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any non-Map default yields an empty section.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Found := (Cache is Map) ? Cache.Get(Key, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any non-Map default yields an empty section.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Listed[Binding[\"trigger\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has or enumerated by key, so its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Scope := Binding.Get(\"scope\", \"all\")",
+			"original": "\"all\"",
+			"replacement": "\"\"",
+			"reason": "An empty scope is turned into \"all\" on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "if ShortcutSequenceParse(Trigger).Has(\"refusal\")",
+			"original": "ShortcutSequenceParse(Trigger).Has(\"refusal\")",
+			"replacement": "(false)",
+			"reason": "ShortcutSequenceCheck reports every unreadable trigger too, and the page is only told \"refused\"."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "if ShortcutSequenceParse(Trigger).Has(\"refusal\")",
+			"original": "\"refusal\"",
+			"replacement": "\"\"",
+			"reason": "ShortcutSequenceCheck reports every unreadable trigger too, and the page is only told \"refused\"."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Swallow := Message.Get(\"swallow\", \"\"), Scope := Message.Get(\"scope\", \"\"), Apps := Message.Get(\"apps\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused exactly like the empty string.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Swallow := Message.Get(\"swallow\", \"\"), Scope := Message.Get(\"scope\", \"\"), Apps := Message.Get(\"apps\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused exactly like the empty string.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Swallow := Message.Get(\"swallow\", \"\"), Scope := Message.Get(\"scope\", \"\"), Apps := Message.Get(\"apps\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused exactly like the empty string.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Leaf := Message.Get(\"key\", \"\"), Value := Message.Get(\"value\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unknown leaf is refused alike, and the value default is unreachable behind Message.Has.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Leaf := Message.Get(\"key\", \"\"), Value := Message.Get(\"value\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unknown leaf is refused alike, and the value default is unreachable behind Message.Has.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Prefix := Message.Get(\"prefix\", \"\"), Label := Message.Get(\"label\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused like the original: no sequence prefix, no text label."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Prefix := Message.Get(\"prefix\", \"\"), Label := Message.Get(\"label\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement default is refused like the original: no sequence prefix, no text label."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "if ShortcutSequenceParse(Prefix).Get(\"kind\", \"\") != \"sequence\" || !(Label is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused like the original: no sequence prefix, no text label."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "On := Message.Get(\"on\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused exactly like the empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Action := Message.Get(\"action\", \"\"), Token := Message.Get(\"session\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement default is refused exactly like the empty string.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Free[Role] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has or enumerated by key, so its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "ShortcutSequencesEditor_Open(OpenFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not callable, so the real opener is used."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "Window := { Host: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The host slot is assigned before the push port can run."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/sequences_editor.ahk",
+			"source": "static Sequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The session token is opaque; only its uniqueness within the process matters."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "_ActPickWeb_TryOpen(Title, Current, Items, OnConfirm, ShowNative := false, BindingId := \"\", AfterClose := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller passes it; a mutated default is neither a valid binding nor callable, so it behaves like the original."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "_ActPickWeb_TryOpen(Title, Current, Items, OnConfirm, ShowNative := false, BindingId := \"\", AfterClose := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every caller passes it; a mutated default is neither a valid binding nor callable, so it behaves like the original."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "g.Destroy()",
+			"original": "g.Destroy()",
+			"replacement": "",
+			"reason": "AutoHotkey destroys the released hidden window when the function returns (tried: the window is gone).",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "g.Destroy()",
+			"original": "g.Destroy()",
+			"replacement": "",
+			"reason": "AutoHotkey destroys the released hidden window when the function returns (tried: the window is gone).",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "g.Show(\"w\" . ACTPICK_WIDTH . \" h\" . ACTPICK_HEIGHT . \" Center\")",
+			"original": "\" Center\"",
+			"replacement": "\"\"",
+			"reason": "A first Show centers the window without the option (same position and size measured)."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Installed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both not an object, and Host is assigned before any other use."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if !_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The next step checks the same revocation and returns the same answer (tried at 212).",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if !_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The next step checks the same revocation and returns the same answer (tried at 212).",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if !_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The next step checks the same revocation and returns the same answer (tried at 212).",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if !_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_ActPickWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The next step checks the same revocation and returns the same answer (tried at 212).",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The local is only read after being assigned again, or never."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local is only read after being assigned again, or never.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local is only read after being assigned again, or never."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "Reading the unset message throws inside try, and the unset payload returns on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unknown action is ignored like an empty one."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Parameter := HasParameter ? Payload[\"parameter\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Parameter is only used when HasParameter is true."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "SetTimer(Deferred, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the delay of the one-shot timer changes, by one millisecond."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Offered[It.Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked with Has, so its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "SetTimer(_ActPickWeb_SessionCall.Bind(SessionEpoch, _ActPickWeb_PushInit), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the delay of the one-shot timer changes, by one millisecond."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "_ActPickWeb_Confirm(Id, HasParameter := false, Parameter := \"\", HasProvider := false, Provider := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Provider is only read when HasProvider is true, and those callers pass it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "_ActPickWeb_BuildInitJs(Title, Current, Items, ShowNative, BindingId := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty nor the mutated default names a binding with a value or a program."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "DisabledProgram := Kind == \"program\" && (!IsSet(ProgramActions_Available) || !IsSet(ProgramActions_BindingSupported)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both names are declared functions, so both IsSet tests are false either way."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "(BindingId = \"\") ? \"\" : GestureGetActionParameter(BindingId, It.Id))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No parameter is stored under an empty binding, so the read answers the same empty text.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "if IsSet(_ActPickWeb_Controller)",
+			"original": "IsSet(_ActPickWeb_Controller)",
+			"replacement": "(true)",
+			"reason": "Reading an unset controller throws inside try, so nothing happens either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Host := 0",
+			"original": "Host := 0",
+			"replacement": "",
+			"reason": "Reset assigns the by-reference host before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Reset assigns the by-reference host before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Controller := unset, View := unset, MessageSubscription := unset, NavigationSubscription := unset",
+			"original": "Controller := unset, View := unset, MessageSubscription := unset, NavigationSubscription := unset",
+			"replacement": "",
+			"reason": "The locals start unset without the statement too."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly like \"On\" (measured: A_IsCritical 16 both).",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_ResetDone  := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_SubscriptionOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_SessionEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_ProgramOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_OnConfirm  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_InitJs     := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "global _ActPickWeb_AfterClose := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		}
+	]
 }
