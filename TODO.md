@@ -33,6 +33,13 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - **gestures-windows** (branch `mutation/gestures-windows-tests`): in narrowed runs every mutant is
+    killed or listed equivalent but 8, to try on a real Windows. Left: the run of all files with
+    `--check-equivalents` and the repaired tool (stopped part-way), then remove the lot page and its list.
+    Resume with [the lot page](docs/plans/mutation-lots/gestures-windows.md).
+  - **ai-windows-ui**: not advanced since its handover (the equivalents have no second reading yet, 234
+    mutants of `menu/api_entries.ahk` not judged, 1 open in `menu/backend_lifecycle.ahk`). Resume with
+    [the lot page](docs/plans/mutation-lots/ai-windows-ui.md), from the latest `dev`.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
