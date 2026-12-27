@@ -3147,29 +3147,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
-			"original": "ok and type(receipt) == \"table\" and transaction ~= nil",
-			"replacement": "true",
-			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if transaction.committed == true and _state.enabled == true then",
 			"original": "and",
 			"replacement": "or",
@@ -3463,13 +3440,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.warn(LOG, \"Karabiner enable transaction remained disabled after teardown (%s).\",",
-			"original": "Logger.warn(LOG, \"Karabiner enable transaction remained disabled after teardown (%s).\",\n\t\t\t\t\ttostring(stop_reason))",
-			"replacement": "do end",
-			"reason": "A second line on a refusal already logged as an error and answered to the caller with its reason."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "settle_enabled_callbacks(transaction, false, enable_reason or \"enable-failed\")",
 			"original": "\"enable-failed\"",
 			"replacement": "\"\"",
@@ -3538,14 +3508,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "transaction.cancel_regeneration()",
-			"original": "transaction.cancel_regeneration()",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The abort just below ends the same transition, and a late start of its rules is then refused because its transition is over."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if _enabled_transition ~= transaction then return true end",
 			"original": "_enabled_transition ~= transaction",
 			"replacement": "false",
@@ -3579,13 +3541,6 @@
 			"original": "Logger.info(LOG, \"Karabiner integration disable requested; awaiting STOPPED.\")",
 			"replacement": "do end",
 			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.warn(LOG, \"Disable failed; the previous enabled state was restored after READY.\")",
-			"original": "Logger.warn(LOG, \"Disable failed; the previous enabled state was restored after READY.\")",
-			"replacement": "do end",
-			"reason": "A second line on a refusal already logged as an error and answered to the caller with its reason."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
