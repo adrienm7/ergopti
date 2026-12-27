@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED, STRAY }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED, STRAY, UNSPACED }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
 	private int wanted = 3000;
@@ -264,7 +264,7 @@ public final class MeasureMistakes {
 		made.right = word.lower;
 		made.next = word.next;
 		// The next word is one with this one for these two.
-		boolean isAlone = word.follower != null && kind != Kind.APOSTROPHE && kind != Kind.GLUED;
+		boolean isAlone = word.follower != null && kind != Kind.APOSTROPHE && kind != Kind.GLUED && kind != Kind.UNSPACED;
 		made.beyond = isAlone ? word.follower.next : null;
 		boolean isLong = word.lower.length() >= SHORTEST && word.lower.indexOf(Letters.APOSTROPHE) < 0;
 		String asTyped = word.lower;
@@ -283,6 +283,7 @@ public final class MeasureMistakes {
 				asTyped = made.right.replace("’", "");
 				break;
 			case GLUED:
+			case UNSPACED:
 				if (word.nextShown == null || word.lower.endsWith("’") || word.next.endsWith("’") || word.next.length() < 2 || word.lower.length() < 2) return null;
 				if (!word.next.equals(word.nextShown) || !vocabulary.knows(word.next)) return null;
 				made.right = word.lower + " " + word.next;
@@ -386,7 +387,8 @@ public final class MeasureMistakes {
 	}
 
 	private void count(Kind kind, Case asked, Tally tally) {
-		if (kind != Kind.STRAY) stray = Collections.<Stray>emptyList();
+		if (kind == Kind.UNSPACED) stray = Collections.singletonList(typist.besideBar(asked.right.indexOf(' '), new Random(tally.all)));
+		else if (kind != Kind.STRAY) stray = Collections.<Stray>emptyList();
 		String typed = asked.typed.text.toString();
 		String alone = lower(answer(asked, null));
 		tally.all++;
