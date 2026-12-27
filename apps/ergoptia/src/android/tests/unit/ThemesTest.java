@@ -276,22 +276,22 @@ public class ThemesTest extends Bench {
 	@Test
 	public void aStrangeTextIsRefused() throws Exception {
 		open();
-		StringBuilder page = new StringBuilder("Ergoptia:1 fond=000000 touches=111111 accent=ffffff ");
+		StringBuilder page = new StringBuilder("theme-clavier:1 fond=000000 touches=111111 accent=ffffff ");
 		while (page.length() < 5000) page.append("mots ");
 		for (String wrong : new String[] {
 			null,
 			"",
 			"bonjour",
-			"Ergoptia:1",
-			"Ergoptia:1 fond=0000",
-			"Ergoptia:2 fond=000000 touches=111111 accent=ffffff",
-			"Ergoptia:1 fond=000000 touches=zzzzzz accent=ffffff",
-			"Ergoptia:1 fond=000000 touches=111111",
+			"theme-clavier:1",
+			"theme-clavier:1 fond=0000",
+			"theme-clavier:2 fond=000000 touches=111111 accent=ffffff",
+			"theme-clavier:1 fond=000000 touches=zzzzzz accent=ffffff",
+			"theme-clavier:1 fond=000000 touches=111111",
 			page.toString(),
 		})
 			Assert.assertNull(wrong, ThemeText.read(wrong));
 		Map<String, Object> read = ThemeText.read(
-			"Ergoptia:1 fond=000000 touches=111111 accent=ffffff lettres=12 forme=étoile arrondi=999 espace=-4 theme=x mine=a"
+			"theme-clavier:1 fond=000000 touches=111111 accent=ffffff lettres=12 forme=étoile arrondi=999 espace=-4 theme=x mine=a"
 		);
 		Assert.assertEquals(new java.util.HashSet<String>(java.util.Arrays.asList("cBack", "cKey", "cHot")), read.keySet());
 	}
