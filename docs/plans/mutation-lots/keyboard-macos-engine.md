@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 01:22 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 01:42 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -21,16 +21,12 @@ npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mu
 ### Bugs
 
 - Corrected: a settings edit whose rules could not be deployed left `config.toml` at the refused values; a `tap_hold.toml` held by another program locked every keyboard setting until the next launch.
-- Corrected: a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded.
-- Open, minor: a refused disable can be answered `(false, "ready")` when the lease controller gives no reason (`init.lua`, `finish_recovery`).
+- Corrected, each with its test: a settings write that raised could leave the refused values on the disk; a layout change while the guardian awaited its approval ended the recovery for good; a resume overtaken by a quit was told that it had succeeded; a refused disable could be explained by « ready »; the log counted combinations never set; a layout change during a quit could bind shortcuts again.
 - Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
 - Open, minor: an accent inside a flag emoji counts as one cursor step (`composed_text.lua`, Windows counts two); pinned in `test_composed_text_boundaries.lua`.
-- Open, minor: after `M.revoke()` a layout change still arms a refresh, which can bind the shortcuts again while the application ends (`init.lua`, input source callback); no rule is written.
-- Open, log only: « N combo(s) deployed » counts a combination that has no entry in the settings (`M.regenerate`, `M.init`).
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
-The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
-The equivalents of `init.lua` were argued from the code and never judged again. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant.
+The equivalents were argued from the code; the run with `--check-equivalents` that judges them again is still to do. Those with an `occurrence` only fit a run of the whole file: on a slice by lines they can leave out another mutant. The equivalents of `revoke` about `onboarding-stop-rejected` deserve a second reading: they are a shutdown guard that its only provider cannot reach today.
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 
@@ -42,12 +38,11 @@ The equivalents of `init.lua` were argued from the code and never judged again. 
   test_disable*{after*installer,refused,file_recovery}, test_enable*{refused,file_recovery}, test_legacy_rules_refusals, test_setting_accessors,
   test_remap_state_readers, test_owned_runtime_requests, test_recommended_refusals; support in
   `tests/support/keyboard/{enabled_state_world,remap_setting_cases}.lua`.
-- Screened with a one-process runner (not the lane): all 1,836 mutants of the part; 1,693 killed, 143 named equivalent with their reason in
-  a1.equivalents.json (143 entries, checked by the reader of tools/mutation/config.cjs), none left without an answer.
-
-**Under way**
-
-- The lane itself over the same lines, with only this folder's tests, to turn the screening into verdicts.
+- Measured by the lane with this folder's tests only: 1,836 mutants, 1,693 killed, 143 listed equivalent, 0 alive, 0 not run. By part (killed + equivalent):
+  296-361 65 + 10; legacy rules 3289-3444 138 + 4; readers 3676-3742 71 + 0; M.set_enabled 3743-4219 760 + 72; setters 4938-5701 659 + 57.
+- The equivalents are in a1.equivalents.json, « occurrence » counted over the whole init.lua. The lane left them out; a screening
+  saw each survive, --check-equivalents was not run. A run limited by LINES counts occurrences among its own lines only, so entries can miss their mutant
+  there: a1_renum.cjs renumbers them for such a run.
 
 **Left**
 
@@ -136,30 +131,31 @@ All tests are committed on lot-a3 (last commit 18f80d86d3), green, quality 0. No
 
 **Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants)**
 
-Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (17 files, 126 cases, all green and committed).
-Support: tests/support/keyboard/settings_edit_fixture.lua (recorded save, files, deploy, log) and navigation_inventory_fixture.lua.
+Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (18 files, all green and committed).
+Support: tests/support/keyboard/settings_edit_fixture.lua and navigation_inventory_fixture.lua.
 
-**Done**
+**Done (killed / judged, with only the settings_edit tests selected)**
 
-- Tests written for every function of the part, the navigation inventory (5735-6012) included.
-- Measured with an early version of the tests: 5702-5734 + 6013-6078 + 4220-4267: 135 killed of 140. The 5 alive got tests since, except
-  6078 `return 0 -> nil` (equivalent: `tonumber(nil) or 0` is 0).
-- 4268-4600 (save, deploy, recovery, lifecycle boundary): 334 killed of 339, the 5 alive are equivalent (a5.equivalents.json).
-- 4601-4937 (backup, bulk owner, one setting): test_admitted_source.lua written for the survivors of the first measure.
+- 4220-4267 + 5702-5734 + 6013-6078 (clone, publish, snapshot, restore): 139 / 140, 1 equivalent.
+- 4268-4600 (save, deploy, recovery, lifecycle boundary): 334 / 339, 5 equivalent.
+- 6079-6339 (clear, reset, scope, copy): 215 / 222; 6 debug lines equivalent; 6208 has a test since (test_admitted_source), measured again.
+- 5735-5850 (inventory: settings, catalogues): 305 / 324. 5851-6012 (inventory: file, layer, switch-on): 390 / 412.
+  test_navigation_edges.lua was written for these survivors (commit b6ba218168 says 306 by mistake: it is 305).
 
 **Under way**
 
-- Measuring 4601-4937, then 6079-6339, 5702-5734 + 6013-6078 + 4220-4267, 5735-5850, 5851-6012, with only the settings_edit tests selected (a5.mutation.json).
+- a5loop.sh measures 4601-4937, 6079-6339 and 5735-6012 again with the two new files.
 
 **Left**
 
-- Whatever a5.<range>.log does not show complete (5735-6012 has 736 mutants); list the equivalents.
-- a5.full.mutation.json also selects the older tests that reach these lines: run the last survivors with it.
+- Equivalents of the inventory (checks that owned() or current() asks again before anything is given): a5.eq.list.json, then
+  `node a5.eq.cjs` rewrites a5.equivalents.json.
+- The full test list was not run on this part.
 
 **To know**
 
-- The three bugs are in a5.bugs.md; the tests pin none of the wrong behavior.
-- Editing a test file throws away the kills it gave: add cases in a new file while measuring.
+- The three bugs are in a5.bugs.md; bug 3 (caller answered before the inverse deploy) is still open; no test pins the wrong behavior.
+- A test that forces a private state (desk.force) stands for the lifecycle changing while a port is asked.
 
 ### Every other file of the lot
 

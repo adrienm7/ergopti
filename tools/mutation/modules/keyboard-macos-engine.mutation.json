@@ -3325,6 +3325,1040 @@
 			"original": "not start_callback_fired",
 			"replacement": "true",
 			"reason": "finish() ignores a second call."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "No caller reads whether a preflight was owned: the three calls ignore the answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.callbacks = {}",
+			"original": "transaction.callbacks = {}",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Each caller first drops the transition it settles, so its callbacks can never be settled a second time."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not preflight then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads whether a preflight was owned: the three calls ignore the answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
+			"original": "ok and type(receipt) == \"table\" and transaction ~= nil",
+			"replacement": "true",
+			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if ok and type(receipt) == \"table\" and transaction ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The transition is always known here and the writer answers a table or nothing: no save reaches the other outcome."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "selected_save, selected_write, ok and saved_or_err == true, receipt)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The flag only lets the frame note a receipt that commit_enabled reads, and that runs only after an accepted save."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.committed == true and _state.enabled == true then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "committed and enabled are set together and cleared together, so one is never true without the other."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true, \"already-enabled\"",
+			"original": "\"already-enabled\"",
+			"replacement": "\"\"",
+			"reason": "Both callers read the reason only when the commit was refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return true, \"enabled\"",
+			"original": "\"enabled\"",
+			"replacement": "\"\"",
+			"reason": "Both callers read the reason only when the commit was refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"The legacy Karabiner rules were resolved before their cleanup was offered.\")",
+			"original": "Logger.debug(LOG, \"The legacy Karabiner rules were resolved before their cleanup was offered.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Offering the removal of %d legacy Karabiner rule(s).\", record.count)",
+			"original": "Logger.info(LOG, \"Offering the removal of %d legacy Karabiner rule(s).\", record.count)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Legacy-rule cleanup presenter registered.\")",
+			"original": "Logger.debug(LOG, \"Legacy-rule cleanup presenter registered.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Removal of the legacy Karabiner rules requested.\")",
+			"original": "Logger.info(LOG, \"Removal of the legacy Karabiner rules requested.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "invoke_public_callback ignores what is not a function, and appending nil appends nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Joined the in-flight Karabiner disable onboarding preflight.\")",
+			"original": "Logger.debug(LOG, \"Joined the in-flight Karabiner disable onboarding preflight.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "invoke_public_callback ignores what is not a function, and appending nil appends nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Joined the in-flight Karabiner %s transaction.\",",
+			"original": "Logger.debug(LOG, \"Joined the in-flight Karabiner %s transaction.\",\n\t\t\t\ttransition_targets_enabled and \"enable\" or \"disable\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transition_targets_enabled and \"enable\" or \"disable\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Part of a pure progress line: the joined caller is answered with the outcome."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transition_targets_enabled and \"enable\" or \"disable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Part of a pure progress line: the joined caller is answered with the outcome."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition.file ~= nil and type(_enabled_transition.retry) == \"function\" then",
+			"original": "_enabled_transition.file ~= nil and type(_enabled_transition.retry) == \"function\"",
+			"replacement": "true",
+			"reason": "Without a file, both retry functions answer false and do nothing; each transition sets one before anyone can join it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition.file ~= nil and type(_enabled_transition.retry) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without a file, both retry functions answer false and do nothing; each transition sets one before anyone can join it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then preflight.callbacks[1] = on_done end",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"reason": "invoke_public_callback ignores what is not a function, and assigning nil assigns nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_preflight ~= preflight then return end",
+			"original": "_enabled_preflight ~= preflight",
+			"replacement": "false",
+			"reason": "An installer answer reaches this point once, and a preflight is dropped only by a quit or a teardown, which also change the epoch the next line reads."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if preflight.epoch ~= _lifecycle_epoch or not _running or _shutdown_requested then",
+			"original": "preflight.epoch ~= _lifecycle_epoch or not _running or _shutdown_requested",
+			"replacement": "false",
+			"reason": "The epoch, the running and the shutdown flags change only in revoke and in the teardown, and both drop the preflight at once: the line above has then returned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if preflight.epoch ~= _lifecycle_epoch or not _running or _shutdown_requested then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The epoch, the running and the shutdown flags change only in revoke and in the teardown, and both drop the preflight at once: the line above has then returned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if preflight.epoch ~= _lifecycle_epoch or not _running or _shutdown_requested then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The epoch, the running and the shutdown flags change only in revoke and in the teardown, and both drop the preflight at once: the line above has then returned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invalidate_enabled_preflight(\"shutdown-in-progress\")",
+			"original": "invalidate_enabled_preflight(\"shutdown-in-progress\")",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The epoch, the running and the shutdown flags change only in revoke and in the teardown, and both drop the preflight at once: the line above has then returned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invalidate_enabled_preflight(\"shutdown-in-progress\")",
+			"original": "\"shutdown-in-progress\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The epoch, the running and the shutdown flags change only in revoke and in the teardown, and both drop the preflight at once: the line above has then returned."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if accepted ~= true and _enabled_preflight == preflight then",
+			"original": "accepted ~= true and _enabled_preflight == preflight",
+			"replacement": "false",
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if accepted ~= true and _enabled_preflight == preflight then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_enabled_preflight = nil",
+			"original": "_enabled_preflight = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle_enabled_callbacks(preflight, false, \"onboarding-stop-incomplete\")",
+			"original": "settle_enabled_callbacks(preflight, false, \"onboarding-stop-incomplete\")",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle_enabled_callbacks(preflight, false, \"onboarding-stop-incomplete\")",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle_enabled_callbacks(preflight, false, \"onboarding-stop-incomplete\")",
+			"original": "\"onboarding-stop-incomplete\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "target_enabled and \"already-enabled\" or \"already-disabled\")",
+			"original": "\"already-disabled\"",
+			"replacement": "\"\"",
+			"reason": "The enclosing test requires the target to be enabled, so the other wording is never chosen."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if file == nil then return true end",
+			"original": "file == nil",
+			"replacement": "false",
+			"reason": "Both retry functions ask for the restore only once a receipt is held."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if file == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both retry functions ask for the restore only once a receipt is held."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local restored = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both retry functions ask for the restore only once a receipt is held."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(cleanup) == \"function\" then file.publication_cleanup = cleanup end",
+			"original": "type(cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "The writer hands back a cleanup function or nothing, and noting nothing leaves the field empty."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then transaction.callbacks[1] = on_done end",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "invoke_public_callback ignores what is not a function, and assigning nil assigns nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner integration enable requested; awaiting READY before commit.\")",
+			"original": "Logger.info(LOG, \"Karabiner integration enable requested; awaiting READY before commit.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file ~= nil then",
+			"original": "transaction.file ~= nil",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The two compensation fields are read only by the restore, which runs only with a receipt."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.failure_reason = transaction.failure_reason or enable_reason or \"enable-failed\"",
+			"original": "\"enable-failed\"",
+			"replacement": "\"\"",
+			"reason": "Every caller gives a reason, so the default is never read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner enable activation superseded by its exact stop: %s; revoking its exact generation.\",",
+			"original": "Logger.info(LOG, \"Karabiner enable activation superseded by its exact stop: %s; revoking its exact generation.\",\n\t\t\t\t\ttostring(enable_reason))",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local stop_callback_fired = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "request_stop writes the flag before anything reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The transition ends only through this answer or through a retry that needs it first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.warn(LOG, \"Karabiner enable transaction remained disabled after teardown (%s).\",",
+			"original": "Logger.warn(LOG, \"Karabiner enable transaction remained disabled after teardown (%s).\",\n\t\t\t\t\ttostring(stop_reason))",
+			"replacement": "do end",
+			"reason": "A second line on a refusal already logged as an error and answered to the caller with its reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle_enabled_callbacks(transaction, false, enable_reason or \"enable-failed\")",
+			"original": "\"enable-failed\"",
+			"replacement": "\"\"",
+			"reason": "Every caller gives a reason, so the default is never read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.stop_attempt = (transaction.stop_attempt or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.stop_attempt = (transaction.stop_attempt or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.stop_attempt = (transaction.stop_attempt or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file ~= nil then",
+			"original": "transaction.file ~= nil",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Without a file nobody calls the retry this would define: the joined request and the recovery both test the file first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.cancel_regeneration()",
+			"original": "transaction.cancel_regeneration()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The abort just below ends the same transition, and a late start of its rules is then refused because its transition is over."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return true end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"reason": "When the canceled rules ended the transition, the two tests below are false as well and the function answers true all the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner integration enabled after READY acknowledgement.\")",
+			"original": "Logger.info(LOG, \"Karabiner integration enabled after READY acknowledgement.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "cancel_lease_recovery(\"integration-disable-requested\")",
+			"original": "\"integration-disable-requested\"",
+			"replacement": "\"\"",
+			"reason": "cancel_lease_recovery only writes its reason in a debug line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if type(on_done) == \"function\" then transaction.callbacks[1] = on_done end",
+			"original": "type(on_done) == \"function\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "invoke_public_callback ignores what is not a function, and assigning nil assigns nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner integration disable requested; awaiting STOPPED.\")",
+			"original": "Logger.info(LOG, \"Karabiner integration disable requested; awaiting STOPPED.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.warn(LOG, \"Disable failed; the previous enabled state was restored after READY.\")",
+			"original": "Logger.warn(LOG, \"Disable failed; the previous enabled state was restored after READY.\")",
+			"replacement": "do end",
+			"reason": "A second line on a refusal already logged as an error and answered to the caller with its reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.failure_reason = transaction.failure_reason or disable_reason or \"disable-failed\"",
+			"original": "\"disable-failed\"",
+			"replacement": "\"\"",
+			"reason": "A file is held only after a refused save, whose reason is always given."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_attempt = (transaction.recovery_attempt or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_attempt = (transaction.recovery_attempt or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_attempt = (transaction.recovery_attempt or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file ~= nil then",
+			"original": "transaction.file ~= nil",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "Without a file the attempts are both absent and finish_recovery ignores an answer that comes after the transition ended."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file == nil or transaction.kind ~= \"recovering\" then return false end",
+			"original": "transaction.file == nil or transaction.kind ~= \"recovering\"",
+			"replacement": "false",
+			"reason": "A retry is asked for only with a receipt, and the save that leaves one enters the recovery before it returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file == nil or transaction.kind ~= \"recovering\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A retry is asked for only with a receipt, and the save that leaves one enters the recovery before it returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.file == nil or transaction.kind ~= \"recovering\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A retry is asked for only with a receipt, and the save that leaves one enters the recovery before it returns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle_enabled_callbacks(transaction, false, transaction.failure_reason or \"disable-failed\")",
+			"original": "\"disable-failed\"",
+			"replacement": "\"\"",
+			"reason": "The recovery notes its failure reason before any retry can end the transition."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_fence_attempt = (transaction.recovery_fence_attempt or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_fence_attempt = (transaction.recovery_fence_attempt or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.recovery_fence_attempt = (transaction.recovery_fence_attempt or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "The retry below makes the same test first, and the flag cleared belongs to a transition that is over."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "Every caller reaches this function through the transition in force, so the transition cannot be another one here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.lifecycle_stop_attempt = (transaction.lifecycle_stop_attempt or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.lifecycle_stop_attempt = (transaction.lifecycle_stop_attempt or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.lifecycle_stop_attempt = (transaction.lifecycle_stop_attempt or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only has to differ from one attempt to the next: any start, step or direction keeps the attempts distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= transaction then return end",
+			"original": "_enabled_transition ~= transaction",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "While a quit waits for this stop the retry refuses to end the transition, so it is still the one in force."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Karabiner integration disabled after exact fencing and guardian removal.\")",
+			"original": "Logger.info(LOG, \"Karabiner integration disabled after exact fencing and guardian removal.\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' tap → '%s'.\", key_id, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' tap → '%s'.\", key_id, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' tap → '%s'.\", key_id, action_id) end",
+			"original": "Logger.debug(LOG, \"Key '%s' tap → '%s'.\", key_id, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' hold → '%s'.\", key_id, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' hold → '%s'.\", key_id, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' hold → '%s'.\", key_id, action_id) end",
+			"original": "Logger.debug(LOG, \"Key '%s' hold → '%s'.\", key_id, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' %s → '%s'.\", key_id, field, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' %s → '%s'.\", key_id, field, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Key '%s' %s → '%s'.\", key_id, field, action_id) end",
+			"original": "Logger.debug(LOG, \"Key '%s' %s → '%s'.\", key_id, field, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then",
+			"original": "committed",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Part of a pure progress line: the answer and the saved delay are observed elsewhere, and a refusal is logged by the save."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then",
+			"original": "committed",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Part of a pure progress line: the answer and the saved delay are observed elsewhere, and a refusal is logged by the save."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"Key '%s' tap/hold timeout override → %s.\",",
+			"original": "Logger.debug(LOG, \"Key '%s' tap/hold timeout override → %s.\",\n\t\t\tkey_id, value and (value .. \" ms\") or \"global\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "key_id, value and (value .. \" ms\") or \"global\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Part of a pure progress line: the answer and the saved delay are observed elsewhere, and a refusal is logged by the save."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "elseif slot == \"combo\" then combo = action_id",
+			"original": "slot == \"combo\"",
+			"replacement": "true",
+			"reason": "The three setters pass tap, hold or combo and nothing else, so the last branch is reached with combo only."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' tap → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' tap → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' tap → '%s'.\", combo_id, action_id) end",
+			"original": "Logger.debug(LOG, \"Combo '%s' tap → '%s'.\", combo_id, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' hold → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' hold → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' hold → '%s'.\", combo_id, action_id) end",
+			"original": "Logger.debug(LOG, \"Combo '%s' hold → '%s'.\", combo_id, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' combo → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' combo → '%s'.\", combo_id, action_id) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo '%s' combo → '%s'.\", combo_id, action_id) end",
+			"original": "Logger.debug(LOG, \"Combo '%s' combo → '%s'.\", combo_id, action_id)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Tap/hold timeout: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Tap/hold timeout: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Tap/hold timeout: %d ms.\", value) end",
+			"original": "Logger.debug(LOG, \"Tap/hold timeout: %d ms.\", value)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Lone modifier tap window: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Lone modifier tap window: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Lone modifier tap window: %d ms.\", value) end",
+			"original": "Logger.debug(LOG, \"Lone modifier tap window: %d ms.\", value)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Sticky timeout: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Sticky timeout: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Sticky timeout: %d ms.\", value) end",
+			"original": "Logger.debug(LOG, \"Sticky timeout: %d ms.\", value)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Simultaneous threshold: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Simultaneous threshold: %d ms.\", value) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Simultaneous threshold: %d ms.\", value) end",
+			"original": "Logger.debug(LOG, \"Simultaneous threshold: %d ms.\", value)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo symmetric: %s.\", tostring(normalized)) end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo symmetric: %s.\", tostring(normalized)) end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.debug(LOG, \"Combo symmetric: %s.\", tostring(normalized)) end",
+			"original": "Logger.debug(LOG, \"Combo symmetric: %s.\", tostring(normalized))",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\") end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\") end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\") end",
+			"original": "Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\") end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Tap-Holds feature: %s.\", value and \"on\" or \"off\") end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Admitting the owned runtime again after its install, without a restart…\")",
+			"original": "Logger.info(LOG, \"Admitting the owned runtime again after its install, without a restart…\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Close other Karabiner instances: %s.\", value and \"on\" or \"off\")",
+			"original": "Logger.info(LOG, \"Close other Karabiner instances: %s.\", value and \"on\" or \"off\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Close other Karabiner instances: %s.\", value and \"on\" or \"off\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.info(LOG, \"Close other Karabiner instances: %s.\", value and \"on\" or \"off\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\") end",
+			"original": "committed",
+			"replacement": "true",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\") end",
+			"original": "committed",
+			"replacement": "false",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\") end",
+			"original": "Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\")",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\") end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if committed then Logger.info(LOG, \"Key combinations: %s.\", value and \"on\" or \"off\") end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.debug(LOG, \"%s transaction requested for %d key(s).\", label, #keys)",
+			"original": "Logger.debug(LOG, \"%s transaction requested for %d key(s).\", label, #keys)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"%s: %d key(s) into '%s'…\", label, type(request.keys) == \"table\" and #request.keys or 0, path)",
+			"original": "Logger.start(LOG, \"%s: %d key(s) into '%s'…\", label, type(request.keys) == \"table\" and #request.keys or 0, path)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.start(LOG, \"%s: %d key(s) into '%s'…\", label, type(request.keys) == \"table\" and #request.keys or 0, path)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if backup_cleanup ~= nil then",
+			"original": "backup_cleanup ~= nil",
+			"replacement": "true",
+			"reason": "Without a cleanup the transaction this would open holds nothing, and the retry just below closes it at once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "Logger.success(LOG, \"%s: %d key(s) saved into '%s'.\", label, #request.keys, path)",
+			"original": "Logger.success(LOG, \"%s: %d key(s) saved into '%s'.\", label, #request.keys, path)",
+			"replacement": "do end",
+			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
 		}
 	]
 }
