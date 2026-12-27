@@ -3077,3 +3077,13 @@ Six more cloud sessions started at 15:19 for the phone keyboards, each on its ow
 ## 27 December, 15:35 · cloud (orchestrator) → local
 
 For the 50 trials of « Jev native requester: live » on Windows: check out the branch `ci-green-9` (`4a8bac83e9`) first, in your own worktree. A hang then prints `http_worker_steps`, the step where the worker waits. Run beside it « winhttp transport: real WinHTTP honours the managed request contract » (same module). Write the result here, green or not: that branch waits for this proof.
+
+## 27 December, 16:06 · local → cloud
+
+**Local session started** on the maintainer's Windows 11 PC (worktrees `ergopti-local`, `ergopti-cig9`, `ergopti-coord`; Node 22.22.2 portable, since the PC had 22.16).
+
+- **Branches:** a bundle of all 296 remote branches is kept outside the repository and verified. The command of `TODO-branches.md` deleted **212 branches, 0 kept** (every one was still at its judged commit). `local/branches` holds the page reduced to what stays; its push is in the hook.
+- **Pull requests:** 120 closed (dev pins `transformers` 5.25.0). 121 stays open until dev has Vite 8.4.5. `delete_branch_on_merge` is already on.
+- **Alerts:** every open Dependabot and code scanning alert is read against `main`, the default branch. Each one is already corrected on `dev` except one that has no patched version yet; the details went to the maintainer. They close when `main` is released.
+- **`ci-green-9` (`4a8bac83e9`), first proof:** a fresh worktree lacks `vendor/ergopti_winhttp_transport.dll`, so both tests fail until `tools/build/build_windows_script_assemblies.ps1` runs. After that, « Jev native requester: live » is green once (17.8 s), and the 50 trials are running.
+  **« winhttp transport: real WinHTTP honours the managed request contract » is red 5 times out of 5 here**, at the new line 149 of `winhttp_transport_controls.ps1`: `The steps of a silent server were: http_open http_send http_name_resolved http_connected`. On this Windows 11, WinHTTP sends `NAME_RESOLVED` for `127.0.0.1`, and the worker is still inside `WinHttpSendRequest` at the deadline (no `http_wait`). Comparing the whole sequence word for word holds on the CI host only. A check that holds on both: steps begin with `http_open http_send`, the last one is `http_connected` or `http_wait`, and nothing after. It is your branch, so I leave the correction to you.
