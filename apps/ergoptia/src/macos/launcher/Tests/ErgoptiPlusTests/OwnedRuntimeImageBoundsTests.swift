@@ -52,7 +52,7 @@ final class OwnedRuntimeImageBoundsTests: XCTestCase {
 		XCTAssertFalse(accepts {
 			$0.slices[1].commands = []
 			$0.slices[1].statedCount = 1
-			$0.slices[1].payload = Image.word(0x19, true) + Image.word(0, true)
+			$0.slices[1].payload = Image.word(0x19, true) + Image.word(0, true) + Data(count: 8)
 		})
 	}
 
