@@ -107,6 +107,8 @@ _TACP_EachRefusal() {
 	AssertEqual("false:app_not_allowed", _TACP_Capture(Map("app_id", "other.exe")))
 	AssertEqual("false:app_not_allowed", _TACP_Capture(Map("app_id", "-")))
 	AssertEqual("false:app_not_allowed", _TACP_Capture(Map("app_id", 7)))
+	AssertEqual("false:app_not_allowed", _TACP_Capture(Map("app_id", 7, "allowed_apps", ["mutated"])),
+		"an unreadable identity matches no entry")
 	AssertEqual("true:click", _TACP_Capture(Map("app_id", "-", "allowed_apps", [])))
 }
 Test("auto-click policy: each guard refuses the capture on its own", _TACP_EachRefusal)
