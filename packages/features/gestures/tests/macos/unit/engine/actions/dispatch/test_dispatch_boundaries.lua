@@ -201,7 +201,8 @@ helpers.describe("an action that asks first", function()
 		end)
 	end
 
-	for _, case in ipairs({ { "cannot be loaded" }, { "is not a table", "broken owner" }, { "cannot ask", {} } }) do
+	for _, case in ipairs({ { "cannot be loaded" }, { "is not a table", "broken owner" }, { "is a number", 42 },
+		{ "cannot ask", {} } }) do
 		it("does not run when the confirmation " .. case[1], function(world)
 			questions(world, true)
 			local name = "gestures.engine.action_confirm"

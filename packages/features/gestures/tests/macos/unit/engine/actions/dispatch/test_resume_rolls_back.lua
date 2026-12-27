@@ -67,6 +67,7 @@ local function assert_closed_then_reopens(world)
 	world.faults = {}
 	eq(world.actions.resume_after_cleanup("gestures"), true)
 	eq(world.actions.execute_single("open_config", "tap_3"), true)
+	world.begin()
 end
 
 helpers.describe("a resume that every child accepts", function()
@@ -74,6 +75,18 @@ helpers.describe("a resume that every child accepts", function()
 		eq(world.actions.resume_after_cleanup("gestures"), true)
 		eq(world.trace, add_pass(add_pass(cleanup_steps({}), #IDS, OPENING), #IDS, CHECKING))
 		eq(world.logged("error"), 0)
+		eq(world.actions.execute_single("open_config", "tap_3"), true)
+	end)
+
+	Dispatch.children_it("still opens after another resume ran inside its cleanup", function(world)
+		local nested
+		world.faults["screenshot.pending"] = function()
+			world.faults = {}
+			nested = world.actions.resume_after_cleanup("gestures")
+			return false
+		end
+		eq(world.actions.resume_after_cleanup("gestures"), true)
+		eq(nested, true)
 		eq(world.actions.execute_single("open_config", "tap_3"), true)
 	end)
 
@@ -109,30 +122,33 @@ helpers.describe("a resume that one child does not accept", function()
 		{ "raises when asked about pending work", "pending", throws },
 	}
 	for index, id in ipairs(IDS) do
-		for _, case in ipairs(FIRST_PASS) do
-			Dispatch.children_it(id .. " " .. case[1], function(world)
+		Dispatch.children_it("closes the children opened up to " .. id, function(world)
+			for _, case in ipairs(FIRST_PASS) do
 				watch_resume(world)
 				if case[2] == "resume" then
 					world.faults[id .. ".resume"] = case[3]
 				else
 					after_resume(world, id, case[2], 0, case[3])
 				end
-				eq(world.actions.resume_after_cleanup("gestures"), false)
-				eq(world.trace, add_rollback(add_pass(cleanup_steps({}), index, OPENING), index))
-				eq(world.logged("error", id, "resume", "gestures"), case[4] and 1 or 0)
+				eq(world.actions.resume_after_cleanup("gestures"), false, case[1])
+				eq(world.trace, add_rollback(add_pass(cleanup_steps({}), index, OPENING), index), case[1])
+				eq(world.logged("error", id, "resume", "gestures"), case[4] and 1 or 0, case[1])
 				assert_closed_then_reopens(world)
-			end)
-			if case[2] ~= "resume" then
-				Dispatch.children_it(id .. " " .. case[1] .. " once all are open", function(world)
+			end
+		end)
+
+		Dispatch.children_it("closes all children when " .. id .. " changes its answer", function(world)
+			for _, case in ipairs(FIRST_PASS) do
+				if case[2] ~= "resume" then
 					watch_resume(world)
 					after_resume(world, id, case[2], 1, case[3])
-					eq(world.actions.resume_after_cleanup("gestures"), false)
+					eq(world.actions.resume_after_cleanup("gestures"), false, case[1])
 					local steps = add_pass(cleanup_steps({}), #IDS, OPENING)
-					eq(world.trace, add_rollback(add_pass(steps, index, CHECKING), #IDS))
+					eq(world.trace, add_rollback(add_pass(steps, index, CHECKING), #IDS), case[1])
 					assert_closed_then_reopens(world)
-				end)
+				end
 			end
-		end
+		end)
 	end
 
 	Dispatch.children_it("refuses an action asked for while it closes again", function(world)

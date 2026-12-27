@@ -78,6 +78,7 @@ helpers.describe("a broken action catalogue", function()
 	end
 	for _, case in ipairs({
 		{ "that cannot be loaded", nil }, { "that is not a table", "broken catalogue" },
+		{ "that is a number", 42 },
 		{ "without actions", without("actions") }, { "without single actions", without("sg_items") },
 		{ "without axes", without("ax_items") },
 	}) do

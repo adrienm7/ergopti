@@ -115,6 +115,12 @@ local function new_world(fresh, options)
 	record_logger(world)
 	function world.logged(level, ...) return count_logs(world, level, ...) end
 	function world.install_children() install_children(world) end
+	--- Forgets what the previous scenario of this world did.
+	function world.begin()
+		world.logs, world.answers, world.parents = {}, {}, {}
+		world.faults, world.trace, world.resuming = {}, {}, nil
+		world.calls.open = {}
+	end
 	--- Removes one edge of a child, or replaces it as is.
 	function world.set_edge(id, edge, value)
 		for _, child in ipairs(CHILDREN) do

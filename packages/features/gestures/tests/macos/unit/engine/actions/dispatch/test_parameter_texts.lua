@@ -172,7 +172,8 @@ helpers.describe("the wrap pairs", function()
 		eq({ world.actions.wrap_pair_for("<<|>>") }, { "<<", ">>" })
 	end)
 
-	for _, case in ipairs({ { "cannot be loaded" }, { "is not a table", "broken owner" }, { "has no pairs", {} } }) do
+	for _, case in ipairs({ { "cannot be loaded" }, { "is not a table", "broken owner" }, { "is a number", 42 },
+		{ "has no pairs", {} } }) do
 		it("keep only custom pairs, and say why, when the text owner " .. case[1], function(world)
 			local name = "shortcuts.engine.actions.text"
 			package.loaded[name] = case[2]

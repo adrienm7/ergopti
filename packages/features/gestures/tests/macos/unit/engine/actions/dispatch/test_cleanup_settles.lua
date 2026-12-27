@@ -28,19 +28,22 @@ helpers.describe("cleanup settles the lifecycle children", function()
 		{ "raises when asked about pending work", "pending", throws },
 	}
 	for _, id in ipairs(Dispatch.CHILD_IDS) do
-		for _, case in ipairs(CASES) do
-			Dispatch.children_it(id .. " " .. case[1], function(world)
+		Dispatch.children_it("waits for " .. id, function(world)
+			for _, case in ipairs(CASES) do
+				local what = id .. " " .. case[1]
+				world.begin()
 				world.faults[id .. "." .. case[2]] = case[3]
-				eq(world.actions.force_cleanup("gestures"), false)
-				eq(world.logged("error", id, "pause", "gestures"), case[4] and 1 or 0)
-				eq(world.logged("error"), case[4] and 1 or 0)
+				eq(world.actions.force_cleanup("gestures"), false, what)
+				eq(world.logged("error", id, "pause", "gestures"), case[4] and 1 or 0, what)
+				eq(world.logged("error"), case[4] and 1 or 0, what)
 				for _, sibling in ipairs(Dispatch.CHILD_IDS) do
-					eq(world.child_paused[sibling].gestures, true, sibling .. " is paused all the same")
+					eq(world.child_paused[sibling].gestures, true, sibling .. " is paused although " .. what)
 				end
 				world.faults = {}
-				eq(world.actions.force_cleanup("gestures"), true, "a later cleanup settles")
-			end)
-		end
+				eq(world.actions.force_cleanup("gestures"), true, "a later cleanup settles: " .. what)
+				eq(world.actions.resume_after_cleanup("gestures"), true, what)
+			end
+		end)
 	end
 
 	for _, edge in ipairs({ "pause", "paused", "pending" }) do
