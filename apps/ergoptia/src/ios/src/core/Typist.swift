@@ -1,5 +1,7 @@
 // apps/ergoptia/src/ios/src/core/Typist.swift
 
+import Foundation
+
 /// The text being written, as an app lets a keyboard see and change it.
 public protocol TextTarget: AnyObject {
 	/// What stands before the cursor, as far as the app shows it.
@@ -27,6 +29,8 @@ public struct Tip: Equatable, Sendable {
 		case instead(after: String)
 		/// An emoji that the word before the cursor names: it stands beside the word.
 		case emoji
+		/// The result of the sum before the cursor.
+		case sum
 	}
 
 	public let label: String
@@ -50,6 +54,9 @@ public final class Typist {
 		public var pointsOnDoubleSpace = true
 		public var undoes = true
 		public var learns = true
+		public var sums = true
+		/// What parts the decimals of a result, when the sum has none.
+		public var decimalSeparator = Locale.current.decimalSeparator ?? "."
 		/// Whether the field takes sentences: neither an address, nor a code.
 		public var takesWords = true
 
@@ -358,6 +365,7 @@ public final class Typist {
 			let new = tips.filter { tip in !out.contains { $0.label.isSame(as: tip.label) } }
 			out.insert(contentsOf: new, at: min(place ?? out.count, out.count))
 		}
+		if let sum = sum(line) { offer([sum]) }
 		if options.correction != .off, let word = doubtful(line), let good = words?.correct(line), !good.isSame(as: word) {
 			let isSure = options.correction == .auto
 			offer([Tip(label: good, kind: isSure ? .correction : .word, removed: word)])
@@ -382,6 +390,14 @@ public final class Typist {
 			offer(named.map { Tip(label: $0, kind: .emoji, removed: "") }, at: behind)
 		}
 		return out
+	}
+
+	/// The result of the sum that ends the line, for the page of signs too, which offers no word.
+	public func sum() -> Tip? { options.takesWords ? sum(line) : nil }
+
+	private func sum(_ line: String) -> Tip? {
+		guard options.sums, line.contains("=") else { return nil }
+		return Sum.result(of: line, separator: options.decimalSeparator).map { Tip(label: $0, kind: .sum, removed: "") }
 	}
 
 	/// Whether the star would write a hotstring here.
@@ -431,6 +447,7 @@ public final class Typist {
 			if options.learns {
 				words?.learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
 			}
+		case .sum: return put(0, tip.label)
 		case .hotstring: break
 		}
 		put(tip.removed.utf16.count, options.hasSpaceAfterTip ? tip.label + " " : tip.label)

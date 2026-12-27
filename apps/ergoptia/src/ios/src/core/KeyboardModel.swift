@@ -76,6 +76,7 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
+		typist.options.sums = settings.flag("sums")
 	}
 
 	// ======= Places =======

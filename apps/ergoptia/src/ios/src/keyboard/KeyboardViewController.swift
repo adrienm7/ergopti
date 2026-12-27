@@ -222,7 +222,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		bar.keysHaveEmojis = model.keysHaveEmojis
 		switch model.page {
 		case .letters: bar.show(model.typist.tips())
-		case .signs, .numbers: bar.show([])
+		case .signs: bar.show(model.typist.sum().map { [$0] } ?? [])
+		case .numbers: bar.show([])
 		case .emojis, .clips: bar.showPageButtons()
 		}
 		placeWords()
