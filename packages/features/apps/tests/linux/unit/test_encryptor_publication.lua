@@ -10,44 +10,11 @@
 
 local helpers = require("tests.helpers")
 local Core = require("apps.encryptor_core")
-local Commands = require("core.process.engine.system_commands")
-local quote = require("core.text.engine.utils_core").shell_quote
+local World = require("tests.support.apps.encryptor_fixture")
 
-local FORMAT = {}
-for key, value in pairs(Core.load_format()) do FORMAT[key] = value end
-FORMAT.iterations = 1000
-
-local function write(path, bytes) local f = assert(io.open(path, "wb")); f:write(bytes); f:close() end
-local function read(path) local f = io.open(path, "rb"); if not f then return nil end local b = f:read("*a"); f:close(); return b end
-local function output_of(command)
-	local pipe = assert(io.popen(command))
-	local text = pipe:read("*a")
-	pipe:close()
-	return text
-end
-
-local function scratch(body)
-	local dir = output_of("mktemp -d"):gsub("\n$", "")
-	write(dir .. "/plain", "secret")
-	local ok, err = pcall(body, dir)
-	os.execute("rm -rf " .. quote(dir))
-	if not ok then error(err, 0) end
-end
-
-local function program(dir, name, script)
-	local path = dir .. "/." .. name
-	write(path, "#!/bin/sh\n" .. script .. "\n")
-	os.execute("chmod 755 " .. quote(path))
-	return path
-end
-
-local function with_programs(replacements, body)
-	local path = Commands.path
-	Commands.path = function(name) return replacements[name] or path(name) end
-	local ok, err = pcall(body)
-	Commands.path = path
-	if not ok then error(err, 0) end
-end
+local quote, write, read = World.quote, World.write, World.read
+local output_of, scratch, program, with_programs = World.output_of, World.scratch, World.program, World.with_programs
+local FORMAT = World.cheap_format()
 
 local function encrypt(dir, openssl)
 	return Core.convert(FORMAT, "encrypt", dir .. "/plain", dir .. "/out", "pw", openssl or "openssl")
@@ -57,7 +24,7 @@ local function assert_refused(dir, reason, ok, got, extra)
 	helpers.assert_eq(ok, false)
 	helpers.assert_eq(got, reason)
 	local expected = extra and (extra .. "\nplain\n") or "plain\n"
-	helpers.assert_eq(output_of("ls -A " .. quote(dir)), expected)
+	helpers.assert_eq(World.listing(dir), expected)
 end
 
 --- Answers the shell's umask with a given text.
@@ -72,10 +39,7 @@ local function with_umask(printed, body)
 	if not ok then error(err, 0) end
 end
 
-helpers.describe("Linux Encryptor publication (encryptor-publication)", function()
-	local probe = os.execute("command -v openssl >/dev/null 2>&1")
-	if probe ~= true and probe ~= 0 then return end
-
+local function refusal_cases()
 	helpers.it("rejects a missing password and an unknown mode by name", function()
 		for _, password in ipairs({ "", false }) do
 			local ok, err = pcall(Core.convert, FORMAT, "encrypt", "/a", "/b", password, "openssl")
@@ -115,10 +79,10 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 		for _, failing in ipairs({ 1, 2 }) do
 			scratch(function(dir)
 				local count = dir .. "/.count"
-				local mktemp = program(dir, "mktemp", "[ \"$1\" = -d ] && exec /usr/bin/mktemp -d\n"
+				local mktemp = program(dir, "mktemp", "[ \"$1\" = -d ] && exec " .. helpers.program("mktemp") .. " -d\n"
 					.. "echo x >> " .. quote(count) .. "\n"
 					.. "[ $(" .. helpers.program("wc") .. " -l < " .. quote(count) .. ") -eq " .. failing .. " ] && exit 1\n"
-					.. "exec /usr/bin/mktemp \"$@\"")
+					.. "exec " .. helpers.program("mktemp") .. " \"$@\"")
 				with_programs({ mktemp = mktemp }, function()
 					local ok, reason = encrypt(dir)
 					os.remove(count)
@@ -128,13 +92,15 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 			end)
 		end
 	end)
+end
 
+local function publishing_cases()
 	helpers.it("publishes with the permissions of a new file under the umask", function()
 		for _, case in ipairs({ { "0022", "644" }, { "0027", "640" }, { "0000", "666" }, { "0077", "600" },
 			{ "0777", "0" }, { "0111", "666" } }) do
 			scratch(function(dir)
 				with_umask(case[1], function() helpers.assert_true((encrypt(dir))) end)
-				helpers.assert_eq(output_of("stat -c %a " .. quote(dir .. "/out")), case[2] .. "\n", case[1])
+				helpers.assert_eq(output_of(helpers.program("stat") .. " -c %a " .. quote(dir .. "/out")), case[2] .. "\n", case[1])
 			end)
 		end
 	end)
@@ -167,13 +133,13 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 			local bytes = read(dir .. "/out")
 			write(dir .. "/old.enc", bytes:sub(#Core.header(FORMAT) + 1, -FORMAT.mac_bytes - 1))
 			os.remove(dir .. "/out")
-			local real = output_of("command -v openssl"):gsub("\n$", "")
+			local real = World.openssl_path()
 			local late = program(dir, "openssl", "printf keep > " .. quote(dir .. "/old") .. "\nexec " .. quote(real) .. " \"$@\"")
 			local ok, reason = Core.convert(FORMAT, "decrypt", dir .. "/old.enc", dir .. "/old", "pw", late)
 			helpers.assert_eq(ok, false)
 			helpers.assert_eq(reason, "legacy_keeps_destination")
 			helpers.assert_eq(read(dir .. "/old"), "keep")
-			helpers.assert_eq(output_of("ls -A " .. quote(dir)), ".openssl\nold\nold.enc\nplain\n")
+			helpers.assert_eq(World.listing(dir), ".openssl\nold\nold.enc\nplain\n")
 		end)
 	end)
 
@@ -189,7 +155,9 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 			helpers.assert_eq(read(seen), nil)
 		end)
 	end)
+end
 
+local function system_cases()
 	helpers.it("names the private file it cannot write, with the system's reason", function()
 		for _, failing in ipairs({ "open", "close" }) do
 			scratch(function(dir)
@@ -233,30 +201,29 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 	-- would name the user's files.
 	helpers.it("lets no program write on its error output", function()
 		scratch(function(dir)
-			local real = output_of("command -v openssl"):gsub("\n$", "")
+			local real = World.openssl_path()
 			local noisy = program(dir, "openssl", "echo openssl-noise >&2\nexec " .. quote(real) .. " \"$@\"")
-			local mktemp = program(dir, "mktemp", "echo mktemp-noise >&2\nexec /usr/bin/mktemp \"$@\"")
-			local script = dir .. "/.child.lua"
-			write(script, "package.path = " .. string.format("%q", package.path) .. "\n"
-				.. "local C = require('core.process.engine.system_commands')\n"
-				.. "C.path = function(n) return n == 'mktemp' and " .. string.format("%q", mktemp) .. " or '/usr/bin/' .. n end\n"
+			local mktemp = program(dir, "mktemp", "echo mktemp-noise >&2\nexec " .. helpers.program("mktemp") .. " \"$@\"")
+			local paths = {}
+			for _, name in ipairs({ "cat", "head", "tail", "chmod", "mv" }) do
+				paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
+			end
+			paths[#paths + 1] = string.format("mktemp = %q", mktemp)
+			local printed = World.child_output("local paths = { " .. table.concat(paths, ", ") .. " }\n"
+				.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
 				.. "local Core = require('apps.encryptor_core')\n"
 				.. "local f = Core.load_format() f.iterations = 1000\n"
-				.. "local d = " .. string.format("%q", dir) .. "\n"
-				.. "local o = " .. string.format("%q", noisy) .. "\n"
+				.. string.format("local d, o = %q, %q\n", dir, noisy)
 				.. "print(Core.convert(f, 'encrypt', d .. '/plain', d .. '/box.enc', 'pw', o))\n"
 				.. "print(Core.convert(f, 'decrypt', d .. '/box.enc', d .. '/back', 'pw', o))\n")
-			local interpreter, index = arg[-1], -1
-			while arg[index - 1] do index = index - 1 interpreter = arg[index] end
-			local printed = output_of(helpers.program(interpreter:match("[^/]*$")) .. " " .. quote(script) .. " 2>&1")
-			helpers.assert_eq(printed, "true\tnil\ntrue\tnil\n")
+			helpers.assert_eq(printed, "true\tnil\ntrue\tnil\nstatus 0\n")
 		end)
 	end)
 
 	helpers.it("creates the stages beside a destination given without a folder", function()
 		local templates = {}
 		scratch(function(dir)
-			local mktemp = program(dir, "mktemp", "[ \"$1\" = -d ] && exec /usr/bin/mktemp -d\n"
+			local mktemp = program(dir, "mktemp", "[ \"$1\" = -d ] && exec " .. helpers.program("mktemp") .. " -d\n"
 				.. "echo \"$1\" >> " .. quote(dir .. "/.templates") .. "\nexit 1")
 			with_programs({ mktemp = mktemp }, function()
 				Core.convert(FORMAT, "encrypt", dir .. "/plain", "bare", "pw", "openssl")
@@ -265,4 +232,12 @@ helpers.describe("Linux Encryptor publication (encryptor-publication)", function
 		end)
 		helpers.assert_eq(templates, { "./.bare.XXXXXX" })
 	end)
+end
+
+helpers.describe("Linux Encryptor publication (encryptor-publication)", function()
+	local probe = os.execute("command -v openssl >/dev/null 2>&1")
+	if probe ~= true and probe ~= 0 then return end
+	refusal_cases()
+	publishing_cases()
+	system_cases()
 end)
