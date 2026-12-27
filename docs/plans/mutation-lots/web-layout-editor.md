@@ -143,8 +143,14 @@ Editor page survivors up to line 1264 each have a killing test (checked in memor
 138, 217 (four), 218 (two), 222, 223 (two), 266, 322, 337, 346, 352, 359, 401, 484, 495, 565, 597, 710, 724, 729,
 743 (two), 759, 816, 835, 847, 858, 1114 (two), 1149. None of them has had its second reading.
 
-Lines 3800 to 4899 of `editor_page.js` are taken by another session (`mutation/web-layout-editor-3800-tests`,
-tests named `test-mutation-layout-editor-L3800-*`) and 4900 to the end by the `web-metrics` session.
+The tests of lines 3800 to 4899 of `editor_page.js` (`test-mutation-layout-editor-L3800-*`, 88 alive when they
+stopped) were brought in from `mutation/web-layout-editor-3800-tests` on 2026-12-27 at 11:50; 4900 to the end is
+held by the `web-metrics` session.
+
+Killed since the survivors file was written, so to skip there: lines 2233 to 2238, the keys of the tab bar
+(`test-mutation-layout-editor-tab-arrows.cjs`). Next: the other rows in state `survived`, then the partial ones.
+`test-mutation-layout-editor-{layers,panels}.cjs` already cover many rows of lines 2399 to 2935, which the
+file still lists: replay a row before writing a test for it.
 
 `editor_view.js` exists because the fixes that keep typed text and choices over a redraw did not fit under the
 length limit of `editor_page.js`: it is new code, not a split of existing behavior.
