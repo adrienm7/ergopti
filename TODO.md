@@ -36,7 +36,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **`hotstrings-macos`** (branch `mutation/hotstrings-macos-end`): every file measured once, no whole-lot
       score yet; most survivors are proposed equivalents to read again, 88 are open in `extension_packs`,
       `language_filter` and `magic_key_display`. A damaged hotstring line still needs its message in the settings
-      window, the editor and on Windows. Resume from
+      window, the editor and on Windows; Linux tolerates it only in `personal_hotstrings.toml`, and a truncated
+      personal file no longer keeps its last healthy version (check before shipping). Resume from
       [the lot page](docs/plans/mutation-lots/hotstrings-macos.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`

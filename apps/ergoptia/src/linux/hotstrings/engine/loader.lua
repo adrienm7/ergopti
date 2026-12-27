@@ -217,7 +217,6 @@ function M.load(paths, options)
 	return catalogue.mappings
 end
 
-
 --- Loads hotstring definitions AND the metadata the menu needs to describe them.
 ---
 --- One pass, because the two answers come from the same parse: splitting them

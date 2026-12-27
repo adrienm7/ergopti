@@ -34,6 +34,11 @@ Left: the settings window does not show the damaged line; the editor says a dama
 file is open elsewhere (`err_file_line` and `err_file_invalid` exist); Windows does not
 tell the user which line it left out.
 
+Damaged lines: macOS tolerates them in every file of the user's own; Linux only in
+`personal_hotstrings.toml` (copies of shipped categories and packs are refused there).
+On both, a truncated personal file now loads without the unreadable lines instead of
+keeping the last healthy version: no test covers it, decide before shipping.
+
 Seen, not fixed: an override header followed by a comment refuses every change to its
 category; `set_override` does not check that `show_tooltip` is a boolean;
 `hotstring_editor/init.lua` defines `M.is_open` twice; `menu/custom.lua` still handles
