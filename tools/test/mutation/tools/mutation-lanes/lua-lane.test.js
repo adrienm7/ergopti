@@ -267,3 +267,9 @@ test('a Lua lane names no file it did not measure', () => {
 	assert.equal(lane.interpreter, 'lua');
 	assert.equal(lane.root, 'apps/ergoptia/src/macos');
 });
+
+test('a command that cannot be started is refused, its time limit dropped', { skip }, async () => {
+	const options = { cwd: path.join(os.tmpdir(), 'ergopti-no-such-folder'), timeoutMs: 200 };
+	await assert.rejects(run('true', [], options), { code: 'ENOENT' });
+	await new Promise((resolve) => setTimeout(resolve, 600));
+});

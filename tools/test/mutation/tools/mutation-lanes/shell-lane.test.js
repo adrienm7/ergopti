@@ -138,3 +138,11 @@ test('a lane no check names, or none green, is refused', { skip }, async () => {
 		/no check of the shell lane is green/
 	);
 });
+
+test('a check that cannot be started is refused, its time limit dropped', { skip }, () =>
+	withLane({ 'checks/test-run.sh': RUNS }, async ({ lane, root }) => {
+		fs.rmSync(root, { recursive: true });
+		await assert.rejects(lane.run(0, 'checks/test-run.sh', 200), { code: 'ENOENT' });
+		await new Promise((resolve) => setTimeout(resolve, 600));
+	})
+);

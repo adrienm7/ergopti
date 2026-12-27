@@ -79,7 +79,11 @@ function run(command, args, options) {
 			timedOut = true;
 			stopTree(child.pid);
 		}, options.timeoutMs);
-		child.on('error', reject);
+		// Nothing started: the time limit must not fire on a process that never was.
+		child.on('error', (error) => {
+			clearTimeout(timer);
+			reject(error);
+		});
 		child.on('exit', (status) => {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
