@@ -10,10 +10,11 @@ FileAppend("inert", _VendorDir . "\64bit\WebView2Loader.dll")
 ; The wizard's row of the manifest, under an id only UTF-8 reads back.
 _WVO_Manifest(Width := 1000, Height := 700) {
 	global ONBOARDING_APP_ID
+	static Row := "onboarding★"
 	Path := _SharedDir . "\ui\apps.manifest.json"
 	if FileExist(Path)
 		FileDelete(Path)
-	FileAppend('{"apps":{"' . ONBOARDING_APP_ID . '★":{"width":' . Width . ',"height":' . Height
+	FileAppend('{"apps":{"' . Row . '":{"width":' . Width . ',"height":' . Height
 		. ',"min_width":820,"min_height":300}}}', Path, "UTF-8-RAW")
 	ONBOARDING_APP_ID .= "★"
 }
@@ -41,6 +42,7 @@ _WVO_Whole() {
 	_WVO_Manifest()
 	_OnbWeb_ResetDone := true, _OnbWeb_Ready := true, _OnbWeb_Queue := ["old();"]
 	_WVO_Open("whole")
+	_WVP_Say("steps nothing interrupts=" . _WVP.guards)
 	Window := _ob_gui
 	Window.Events["Size"].Call(Window, 0, 5, 5)
 	_WVP_RunTimers()
@@ -49,11 +51,14 @@ _WVO_Whole() {
 	Window.Events["Size"].Call(Window, 0, 5, 5)
 }
 
-; A screen larger than the wizard leaves the manifest's own size.
+; A screen larger than the wizard leaves the manifest's own size; the same one
+; twice as dense holds half as many points.
 _WVO_Sizes() {
 	_WVO_Manifest(640, 480)
-	Size := _OnbWeb_Geometry()
-	_WVP_Say(Size.w . "x" . Size.h . " at least " . Size.min_w . "x" . Size.min_h)
+	for Dpi in [A_ScreenDPI, A_ScreenDPI * 2] {
+		Size := _OnbWeb_Geometry(Dpi)
+		_WVP_Say(Size.w . "x" . Size.h . " at least " . Size.min_w . "x" . Size.min_h)
+	}
 }
 
 _WVO_Refused() {
