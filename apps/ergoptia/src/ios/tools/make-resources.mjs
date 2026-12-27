@@ -82,7 +82,8 @@ function words() {
 			charset,
 			catalog('common', 'dictionaries', `${language}.txt`),
 			catalog('languages', folder, 'context.txt'),
-			to(`${language}.words`)
+			to(`${language}.words`),
+			to(`${language}.tree`)
 		]);
 }
 

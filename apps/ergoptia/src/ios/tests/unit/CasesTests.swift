@@ -18,7 +18,7 @@ final class CasesTests: XCTestCase {
 		let typist = try typist()
 		(field.before, field.after) = ("un é", "té chaud")
 		for word in ["É|té", "É|TÉ", "é|té"] {
-			XCTAssertTrue(typist.recase())
+			XCTAssertTrue(typist.recase(isHeld: true))
 			XCTAssertEqual("\(field.before)|\(field.after)", "un \(word) chaud", "the cursor stays in its word")
 		}
 	}
@@ -27,32 +27,37 @@ final class CasesTests: XCTestCase {
 		let typist = try typist()
 		(field.before, field.selected, field.after) = ("dire à ", "jean-pierre d’abord", ", puis")
 		for text in ["Jean-Pierre D’abord", "JEAN-PIERRE D’ABORD", "jean-pierre d’abord"] {
-			XCTAssertTrue(typist.recase())
+			XCTAssertTrue(typist.recase(isHeld: false))
 			XCTAssertEqual(field.before + field.after, "dire à \(text), puis")
 		}
 		(field.before, field.after) = ("dire à je", "an-pierre d’abord, puis")
-		XCTAssertTrue(typist.recase())
+		XCTAssertTrue(typist.recase(isHeld: true))
 		XCTAssertEqual(field.before + field.after, "dire à Jean-pierre d’abord, puis", "the cursor went into another word")
 	}
 
-	func testAtTheEdgeOfAWordShiftIsShift() throws {
+	/// A tap in a word is for the next key; held at its end, Shift changes the word just written.
+	func testATapInAWordIsForTheNextKey() throws {
 		let typist = try typist()
-		for (before, after) in [("", "un mot"), ("un", " mot"), ("un ", "mot"), ("un mot", "")] {
+		for (before, after) in [("", "un mot"), ("un", " mot"), ("un m", "ot"), ("un mot", "")] {
 			(field.before, field.after) = (before, after)
-			XCTAssertFalse(typist.recase(), "\(before)|\(after)")
+			XCTAssertFalse(typist.recase(isHeld: false), "\(before)|\(after)")
 		}
+		XCTAssertTrue(typist.recase(isHeld: true))
+		XCTAssertEqual(field.before, "un Mot")
+		field.before = "un "
+		XCTAssertFalse(typist.recase(isHeld: true), "no word stands there")
 	}
 
 	func testItIsLeftAloneWhereItMayNot() throws {
 		let typist = try typist()
 		(field.before, field.after) = ("un m", "ot")
 		typist.options.recases = false
-		XCTAssertFalse(typist.recase())
+		XCTAssertFalse(typist.recase(isHeld: true))
 		(typist.options.recases, typist.options.takesWords) = (true, false)
-		XCTAssertFalse(typist.recase())
+		XCTAssertFalse(typist.recase(isHeld: true))
 		typist.options.takesWords = true
 		field.selected = "12 34"
-		XCTAssertFalse(typist.recase(), "nothing there has a case")
+		XCTAssertFalse(typist.recase(isHeld: true), "nothing there has a case")
 	}
 
 	func testAWordWithBothCasesBecomesSmall() {

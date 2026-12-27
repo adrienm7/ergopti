@@ -47,6 +47,8 @@ public struct Tip: Equatable, Sendable {
 		case instead(after: String)
 		/// An emoji that the word before the cursor names: it stands beside the word.
 		case emoji
+		/// What else the word just drawn could be.
+		case drawn
 		/// The result of the sum before the cursor.
 		case sum
 	}
@@ -145,6 +147,8 @@ public final class Typist {
 	private let words: WordService?
 	private weak var target: TextTarget?
 	private var last: Change?
+	/// The word just drawn, and what else the trace could be; nil once the text went on.
+	private var drawn: (word: String, others: [String])?
 	/// A selection whose case just changed. iOS lets no keyboard select it again: the next tap finds it before the cursor.
 	private var recased: String?
 	/// A longer selection is no word, and may be a whole page.
@@ -180,13 +184,14 @@ public final class Typist {
 	public func moved() {
 		last = nil
 		recased = nil
+		drawn = nil
 		words?.lift()
 	}
 
-	/// Shift was tapped: changes the case of the selection, or of the word around the cursor. At the end of a word Shift
-	/// waits for the next sign, often « ? » or « ! », and before one for a capital.
+	/// Shift was pressed: changes the case of the selection, or of the word at the cursor once Shift is held. A tap in a
+	/// word is for the next key, « ? » at its end.
 	/// - Returns: Whether something changed, and Shift has nothing more to do.
-	public func recase() -> Bool {
+	public func recase(isHeld: Bool) -> Bool {
 		guard options.recases, options.takesWords, deadKey == nil, let target else { return false }
 		// The cursor may have gone elsewhere since: iOS does not always tell.
 		if let text = recased, !target.before.hasSuffix(text) { recased = nil }
@@ -199,10 +204,11 @@ public final class Typist {
 			recased = changed
 			return true
 		}
+		guard isHeld else { return false }
 		let head = String(String.UnicodeScalarView(target.before.unicodeScalars.reversed().prefix(while: \.isLetter).reversed()))
 		let tail = String(String.UnicodeScalarView(target.after.unicodeScalars.prefix(while: \.isLetter)))
 		let changed = Casing.next(head + tail)
-		guard !head.isEmpty, !tail.isEmpty, !changed.isSame(as: head + tail) else { return false }
+		if changed.isSame(as: head + tail) { return false }
 		moved()
 		target.move(tail.count)
 		put((head + tail).utf16.count, changed)
@@ -244,6 +250,7 @@ public final class Typist {
 	/// - Parameter touch: Where the finger fell, in key widths, when it says something of the letter meant.
 	public func type(_ value: String, touch: (x: Float, y: Float)? = nil) {
 		recased = nil
+		drawn = nil
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
 		if let waiting = deadKey {
@@ -295,6 +302,7 @@ public final class Typist {
 	/// Backspace: just after a replacement, it takes it back.
 	public func back() {
 		deadKey = nil
+		drawn = nil
 		if let change = last, options.undoes, line.hasSuffix(change.insert.split(separator: "\n").last ?? "") {
 			put(change.insert.utf16.count, change.restore)
 			if let mend = change.mend { refuse(mend) }
@@ -510,6 +518,8 @@ public final class Typist {
 		guard options.takesWords, options.tips > 0, deadKey == nil else { return [] }
 		let line = line
 		if let around = around(line) { return around }
+		let others = otherDrawn(line)
+		if !others.isEmpty { return others }
 		let token = token
 		var out: [Tip] = []
 		func offer(_ tips: [Tip], at place: Int? = nil) {
@@ -600,9 +610,46 @@ public final class Typist {
 		case .word, .correction:
 			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
 		case .sum: return put(0, tip.label)
+		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .hotstring, .name: break
 		}
 		put(tip.removed.utf16.count, options.hasSpaceAfterTip ? tip.label + " " : tip.label)
+	}
+
+	// ======= Drawn words =======
+
+	/// What may stand right before a word without a space, besides a letter or a digit: a word drawn after it has one.
+	private static let joined = Set(",;:!?.…)]»%".unicodeScalars)
+
+	/// Whether a finger that slides over the keys may draw a word here.
+	public var canDraw: Bool { options.takesWords && deadKey == nil && words?.draws == true }
+
+	/// A word was drawn over the keys: it is written after a space, and Backspace takes it back whole.
+	/// - Parameters:
+	///   - trace: Where the finger went, in key widths.
+	///   - keys: The middle of the key that writes each letter.
+	///   - cased: Gives a word the capitals that Shift asked for.
+	/// - Returns: Whether a word was recognized.
+	func draw(_ trace: [SIMD2<Float>], keys: [String: SIMD2<Float>], cased: (String) -> String) throws -> Bool {
+		guard canDraw, let words else { return false }
+		moved()
+		let line = line
+		let isApart = target?.selected == nil
+			&& (line.unicodeScalars.last.map { $0.isLetterOrDigit || Typist.joined.contains($0) } ?? false)
+		if isApart { learn(line, endedBy: " ") }
+		let found = try words.drawn(trace, keys: keys, after: isApart ? line + " " : line, names: names.texts).map(cased)
+		guard let word = found.first else { return false }
+		let text = (isApart ? " " : "") + word
+		put(0, text)
+		last = Change(insert: text, restore: "", mend: nil)
+		drawn = (word, Array(found.dropFirst()))
+		return true
+	}
+
+	/// What else the word just drawn could be, first in the bar until the text goes on.
+	private func otherDrawn(_ line: String) -> [Tip] {
+		guard let (word, others) = drawn, line.hasSuffix(word), target?.after.allSatisfy(\.isWhitespace) ?? true else { return [] }
+		return others.prefix(Typist.alternatives * options.tips).map { Tip(label: $0, kind: .drawn, removed: word) }
 	}
 
 	/// The letters expected next, each with its share.
