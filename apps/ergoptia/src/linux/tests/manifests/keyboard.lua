@@ -68,4 +68,5 @@ return {
 	"tests.unit.shortcuts.caps_word.test_auto_off_kinds",
 	"tests.unit.shortcuts.caps_word.test_auto_off_reads",
 	"tests.unit.shortcuts.caps_word.test_auto_off_writes",
+	"tests.unit.shortcuts.text_actions.test_wrap_on_type_reentry",
 }
