@@ -138,4 +138,12 @@ final class Layout {
 		Map<String, String> t = deadKey == null || v == null ? null : dead.get(deadKey);
 		return t == null ? null : t.get(v);
 	}
+
+	/** What a value writes after a dead key: their combination, else what the dead key writes alone, then the value. */
+	String combined(String deadKey, String v) {
+		String r = after(deadKey, v);
+		if (r != null) return r;
+		String alone = after(deadKey, " ");
+		return (alone == null || isDead(alone) ? "" : alone) + (isDead(v) ? "" : v);
+	}
 }
