@@ -132,3 +132,32 @@ helpers.describe("verified archive during an install", function()
 		end)
 	end)
 end)
+
+helpers.describe("channel change while something moves", function()
+	helpers.it("(change-install) installs nothing while the channel changes", function()
+		World.run(function(h)
+			h.verify()
+			h.use("appimage")
+			h.manager.download_release(h.release)
+			local accepted
+			h.on_cancel = function()
+				h.use("standalone")
+				accepted = h.install()
+			end
+			h.manager.set_channel(h.manager.get_channel() == "dev" and "main" or "dev")
+			helpers.assert_eq({ accepted, h.installs }, { false, 0 })
+		end)
+	end)
+
+	helpers.it("(change-offer) keeps an offer that appeared during the change", function()
+		World.run(function(h)
+			h.use("appimage")
+			h.update()
+			local before, newer = h.manager.get_channel(), { tag = "v9.0.0" }
+			h.on_cancel = function() h.manager._test_set_cached_release(newer) end
+			helpers.assert_eq(h.manager.set_channel(before == "dev" and "main" or "dev"), false)
+			helpers.assert_eq({ h.manager.get_channel(), h.persisted }, { before, 0 })
+			helpers.assert_true(h.manager.get_cached_release() == newer)
+		end)
+	end)
+end)
