@@ -45,20 +45,30 @@ _LSR_RowFailure() {
 }
 Test("number row reports: an unreadable state is logged only once the driver is ready", _LSR_RowFailure)
 
+; Waits until Count() reaches Wanted, or the native settle bound ends a hang.
+_LSR_Settle(Count, Wanted) {
+	Started := A_TickCount
+	while Count.Call() < Wanted && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	AssertTrue(Count.Call() >= Wanted, "the timer fired " . Count.Call() . " time(s)")
+}
+
 _LSR_Schedule() {
-	Ticks := 0
+	Ticks := 0, Witness := 0
 	Tick() {
 		Ticks += 1
 	}
+	Other() {
+		Witness += 1
+	}
 	_LayoutRegistryWatchSchedule(Tick, 15)
-	try {
-		Deadline := A_TickCount + 2000
-		while Ticks < 2 && A_TickCount < Deadline
-			Sleep(15)
-		AssertTrue(Ticks >= 2, "the watch polls again and again")
-	} finally _LayoutRegistryWatchSchedule(Tick, 0)
+	try _LSR_Settle(() => Ticks, 2)
+	finally _LayoutRegistryWatchSchedule(Tick, 0)
 	Stopped := Ticks
-	Sleep(80)
+	; A second timer of the same period shows that time enough to tick has passed.
+	SetTimer(Other, 15)
+	try _LSR_Settle(() => Witness, 4)
+	finally SetTimer(Other, 0)
 	AssertEqual(Stopped, Ticks, "a period of zero ends the poll")
 }
 Test("layout registry watch behavior: its poll repeats until it is canceled", _LSR_Schedule)
