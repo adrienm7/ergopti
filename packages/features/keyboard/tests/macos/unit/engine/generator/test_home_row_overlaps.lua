@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Events = require("tap_hold.engine.home_row_events")
 local HomeRow = require("tests.support.keyboard.engine.home_row_karabiner")
 
 -- { keys struck, what is typed }. A number waits that many ms.
@@ -45,6 +46,10 @@ local OPPOSITE_HAND = {
 	{ "+f 20 +j 20 +r 20 -j -r 200 +d 20 +k 20 -k -d 20 +l -l -f", "f j r shift+k l" },
 	{ "+f 20 +j 20 -j +d 20 +right_command 20 -right_command 20 +k 20 -k -d -f", "ctrl+j ctrl+shift+k" },
 	{ "LAYER +f -f BASE +j -j 200 +f 20 +j 20 -j 20 +k 20 -k -f", "ctrl+j ctrl+j ctrl+k" },
+	{ "LAYER +f -f BASE +j -j 200 +f 20 +j 20 -j 20 +k 20 -k 20 +l -l -f", "ctrl+j ctrl+j ctrl+k ctrl+l" },
+	{ "+j 20 +spacebar 20 -spacebar 20 +k 20 +s 20 -s 20 +f 20 -f -k -j", "ctrl+spacebar ctrl+shift+s ctrl+shift+f" },
+	{ "+d 300 +s 20 +l 20 -l 20 +f 300 +k -k -f -s -d", "shift+alt+l ctrl+shift+alt+k" },
+	{ "+s 120 +f 220 -s 20 +d 20 -f 20 -d", "s f d" },
 	{ "+left_arrow -left_arrow 20 +f 300 +j -j -f", "left_arrow ctrl+j" },
 }
 
@@ -98,5 +103,17 @@ helpers.describe("home row keys that overlap longer (home-row-overlaps)", functi
 
 	helpers.it("leaves a letter to a layer without one-shots", function()
 		typed({ { "LAYER +f 300 +j -j -f", "f j" }, { "LAYER +f 300 -f BASE 200 +f 300 +j -j -f", "f ctrl+j" } }, { one_shot = {} })
+	end)
+
+	helpers.it("counts a letter as typing up to the last instant of the term, not one more", function()
+		-- 150 ms after another letter, 175 ms after itself.
+		typed({ { "+r -r 149 +f 300 +j -j -f", "r f j" }, { "+r -r 150 +f 300 +j -j -f", "r ctrl+j" },
+			{ "+f -f 174 +f 300 +j -j -f", "f f j" }, { "+f -f 175 +f 300 +j -j -f", "f ctrl+j" } })
+	end)
+
+	helpers.it("writes the start of a term and a sum as Karabiner reads them", function()
+		helpers.assert_eq(Events.past("x"),
+			{ type = "expression_if", expression = "system.now.milliseconds >= ke_held_hr_x + 1" })
+		helpers.assert_eq(Events.any_of("x", "y"), { type = "expression_if", expression = "ke_held_hr_x + ke_held_hr_y >= 1" })
 	end)
 end)
