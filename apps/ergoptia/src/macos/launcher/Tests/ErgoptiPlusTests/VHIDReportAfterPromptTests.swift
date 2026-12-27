@@ -50,9 +50,10 @@ final class VHIDReportAfterPromptTests: XCTestCase {
 		XCTAssertEqual(fixture.written.count, 1)
 	}
 
+	/// The helper may be seen running from its executable, not only from its bundle.
 	func testTheStagedProgramItselfMayAnswer() throws {
 		fixture.prompted = { [unowned self] fixture in
-			fixture.place = fixture.stage?.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer")
+			fixture.place = fixture.stage?.appendingPathComponent("Contents/MacOS/\(Identifiers.App.name)-Runtime-Installer")
 			try fixture.answer(report, 0); return nil
 		}
 		XCTAssertEqual(try run(), 0)
