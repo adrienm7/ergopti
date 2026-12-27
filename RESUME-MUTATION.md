@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:31 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:34 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -99,7 +99,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
 - `shortcuts-macos`: `2c750f438b` on GitHub, `7c7b874e` pushing; 218 of 557 equivalents were false; complete measure running; still to answer: AI switch in `script_control.lua`.
 - `tools-build-python-a`: `d2006faf9f` on GitHub, hook green; equivalents being tried again, signing lines left. A push killed for lack of memory passes with `taskset -c 0,1 git push`.
-- `tools-diagnostics-rest`: `07369547ee` on GitHub; Node part 100 % proven again on a fresh install (5,225 mutants: 5,091 killed, 4 timeouts, 130 equivalents). Left: two Lua files, final SHA.
 - **Batch 2 verified on `97bbb845ee`, all green: `a76dccfa5a`**, saved on `mutation/integration-2`; the whole Windows suite runs. It waits for the orchestrator, then rebase, verify, push.
 - `hotstrings-macos`: damaged line alone in `a1f9e48deb`, pushing on `mutation/hotstrings-macos-end`.
 - **`keyboard-windows`: FINISHED, 100 % on 46 files, `209769ed2d` on `mutation/keyboard-windows-tests`** (take this SHA, not the head: the same branch now carries `ai-windows-engine`). Based on `ff096b65e4`, dev not merged. Every shipped change read and accepted, third batch. To try on a real Windows: fast typing with key chords, Caps Lock light, Caps Word touchpad.
@@ -113,7 +112,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, corrected (`594120b4da`, next push). `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
 - Product question for Adrien: on Linux the menu refuses an update while paused, the update window accepts it.
 - **Tool**: `6eb8649e` (`tools-maintainer-mutation`) holds the Node and Lua repairs; `9111a20c` the Windows one. To verify still: `judgeStage`.
-- `tools-build-node`: a sample of 400 kills to judge again with `6eb8649e`, asked of `tools-diagnostics-rest`. `settings-windows` is being written on `mutation/keyboard-macos-runtime-tests`. Only `layouts-windows` has no container.
+- `tools-build-node`: a sample of 400 kills to judge again with `6eb8649e`, asked of `tools-diagnostics-rest`. `settings-windows` is being written on `mutation/keyboard-macos-runtime-tests`.
+- `tools-diagnostics-rest`: main part finished, `716b89788d` on GitHub, to read for the next batch. Left: `hs274-helper-environment.lua`, `apple_shortcuts_*`, the ahk files; then its container takes `layouts-windows` (the last lot without a container).
 
 ## Branches
 
@@ -150,11 +150,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 07:14 | 86 | `4f0a0fb96e` | test(tools): spell the decoy package as the stager imports it |
+| `mutation/tools-build-python-a-tests` | 27/12 07:20 | 88 | `55f11ce5cb` | test(tools): change a signature only once nothing rewrites it |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
-| `mutation/tools-diagnostics-rest-tests` | 27/12 07:05 | 58 | `816d315f25` | chore(site): regenerate the test counts with the switcher probe tests |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
 | `mutation/updater-lua-end` | 27/12 06:44 | 24 | `af44ae64af` | test(updater): cover installer signals, ports and the backup core |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
