@@ -119,6 +119,10 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"Downloads": {
+			"lines": 97,
+			"branches": 94.8
+		},
 		"Drawn": {
 			"lines": 100,
 			"branches": 88.8
@@ -136,8 +140,16 @@
 			"branches": 91.2
 		},
 		"Emojis": {
-			"lines": 94.3,
+			"lines": 94.4,
 			"branches": 80.4
+		},
+		"EmojiStyle": {
+			"lines": 94.2,
+			"branches": 85.4
+		},
+		"EmojiStyles": {
+			"lines": 97.6,
+			"branches": 100
 		},
 		"EmojiTones": {
 			"lines": 100,
@@ -380,7 +392,7 @@
 			"branches": 97
 		},
 		"Web": {
-			"lines": 93.3,
+			"lines": 93.6,
 			"branches": 70.2
 		},
 		"WordEngine": {

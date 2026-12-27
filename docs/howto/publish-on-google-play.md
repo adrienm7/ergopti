@@ -61,8 +61,8 @@ page for the keyboard yet: [network connections](../network-connections.md) hold
 Read in the code: a search sends its words, the user's own key for the site, the language
 and the country. Before that, the page proposes the last words written, four at most, and sends
 them only when the user starts the search. Imgflip receives no word: its list is searched on the phone.
-The words of a language chosen in the settings are one file downloaded from our release on GitHub, which learns
-the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
+The words of a language and the font of a style of emojis chosen in the settings are files downloaded from our
+releases on GitHub, which learns the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
 
 ## Permissions
 

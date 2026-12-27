@@ -231,4 +231,30 @@ public abstract class Options extends Bench {
 	void pages(int from, int to) throws Exception {
 		for (int i = from; i < to; i++) page(i);
 	}
+
+	void press(int page, String row) throws Exception {
+		a.show(page);
+		settle(a);
+		for (View w : body())
+			if (words(w).startsWith(row)) {
+				w.performClick();
+				settle(a);
+				return;
+			}
+		Assert.fail(Reglages.PAGES[page] + " has no " + row);
+	}
+
+	/** The first view of this kind that says this. */
+	static <T extends View> T find(View w, Class<T> kind, String says) {
+		CharSequence said =
+			w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
+		if (
+			kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription()))
+		) return kind.cast(w);
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
+			if (f != null) return f;
+		}
+		return null;
+	}
 }

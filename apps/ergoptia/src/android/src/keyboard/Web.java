@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -81,6 +82,11 @@ final class Web {
 		default byte[] read(String address, int most, Progress told) throws IOException {
 			return read(address, most);
 		}
+
+		/** The same, written as it comes. */
+		default void save(String address, int most, OutputStream to, Progress told) throws IOException {
+			to.write(read(address, most, told));
+		}
 	}
 
 	/** Told on the thread that reads. */
@@ -95,6 +101,12 @@ final class Web {
 		}
 
 		public byte[] read(String address, int most, Progress told) throws IOException {
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			save(address, most, out, told);
+			return out.toByteArray();
+		}
+
+		public void save(String address, int most, OutputStream to, Progress told) throws IOException {
 			URL u = new URL(address);
 			if (!u.getProtocol().equals("https")) throw new IOException("not https");
 			HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -105,15 +117,15 @@ final class Web {
 				int code = c.getResponseCode();
 				if (code != 200) throw new Refused(code);
 				InputStream in = c.getInputStream();
-				ByteArrayOutputStream out = new ByteArrayOutputStream();
 				byte[] b = new byte[16384];
-				int n;
+				int n,
+					all = 0;
 				while ((n = in.read(b)) > 0) {
-					out.write(b, 0, n);
-					if (out.size() > most) throw new IOException("too large");
-					if (told != null) told.read(out.size());
+					all += n;
+					if (all > most) throw new IOException("too large");
+					to.write(b, 0, n);
+					if (told != null) told.read(all);
 				}
-				return out.toByteArray();
 			} finally {
 				c.disconnect();
 			}
