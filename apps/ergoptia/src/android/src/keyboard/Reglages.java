@@ -1972,6 +1972,7 @@ public final class Reglages
 			say[i] = e.get(i)[1];
 		}
 		ui.choice("Moteur", "", "dictation", who, say, Dictee.engine(this), null);
+		Offline.row(this, ui);
 	}
 
 	private void readers() {

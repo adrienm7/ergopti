@@ -22,6 +22,8 @@ public class SpeechTest extends Bench {
 		Store.prefs(k)
 			.edit()
 			.putBoolean("caps", false)
+			// One sentence at a time here; DictationTest goes on after a pause.
+			.putBoolean(Dictee.GOES_ON, false)
 			.putBoolean("words_fr", false)
 			.putBoolean("words_en", false)
 			.commit();

@@ -19,6 +19,8 @@ has none.
 - `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
   carried, and `FeelRows` tries both in the settings.
 - `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.
+- `Dictee`: the dictation with an engine of the phone; `Dictated` tells the signs and the orders said aloud (their names are
+  `dictation.json` of the touch-keyboard package), `Speech` puts them in the field, `Offline` says what works without the network.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means

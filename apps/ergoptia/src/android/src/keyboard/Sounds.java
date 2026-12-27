@@ -2,6 +2,8 @@ package keyboard;
 
 import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
 import android.media.SoundPool;
 import android.util.Log;
 import java.io.File;
@@ -154,6 +156,44 @@ final class Sounds {
 			waited = t;
 			loud = volume;
 		}
+	}
+
+	/** Plays one sound now, whatever set the keys have, and keeps nothing of it. */
+	static void once(String name, Feel.Touch t, float volume) {
+		float[] all = made(name, t);
+		short[] s = new short[all.length];
+		for (int i = 0; i < s.length; i++) s[i] = (short) Math.round(all[i] * volume * Short.MAX_VALUE);
+		AudioTrack a = new AudioTrack.Builder()
+			.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build())
+			.setAudioFormat(
+				new AudioFormat.Builder()
+					.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+					.setSampleRate(RATE)
+					.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+					.build()
+			)
+			.setTransferMode(AudioTrack.MODE_STATIC)
+			.setBufferSizeInBytes(2 * s.length)
+			.build();
+		a.write(s, 0, s.length);
+		// Android gives a limited number of players to all applications together.
+		if (a.getState() != AudioTrack.STATE_INITIALIZED) {
+			a.release();
+			return;
+		}
+		a.setNotificationMarkerPosition(s.length - 1);
+		a.setPlaybackPositionUpdateListener(
+			new AudioTrack.OnPlaybackPositionUpdateListener() {
+				@Override
+				public void onMarkerReached(AudioTrack a) {
+					a.release();
+				}
+
+				@Override
+				public void onPeriodicNotification(AudioTrack a) {}
+			}
+		);
+		a.play();
 	}
 
 	private File file(String name, Feel.Touch t) throws IOException {

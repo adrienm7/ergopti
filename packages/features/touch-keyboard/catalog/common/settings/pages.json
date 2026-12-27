@@ -991,7 +991,36 @@
 						"label": "Langue",
 						"help": "Aussi pour la lecture",
 						"choices": "choices.dictationLanguage",
-						"default": "fr-FR"
+						"default": "fr-FR",
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationGoesOn",
+						"label": "Continuer après une pause",
+						"help": "Jusqu’à un nouvel appui sur le micro, ou un long silence",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationSigns",
+						"label": "Signes dits à voix haute",
+						"help": "« virgule », « point d’interrogation », « à la ligne »…",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationOrders",
+						"label": "Ordres à voix haute",
+						"help": "Entre deux pauses : « efface le dernier mot », « efface ça », « annule », « arrête la dictée »",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationSound",
+						"label": "Son au départ",
+						"help": "Dit que le micro écoute",
+						"default": false
 					}
 				]
 			},

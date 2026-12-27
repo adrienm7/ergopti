@@ -658,6 +658,13 @@ public class Clavier
 		secret = locked || password;
 		if (view != null) view.dead = null;
 		hearing = false;
+		speech.field(a);
+		// What was said for a field goes to no other one, and never to a password.
+		if (dictee.on() && (!restarting || secret)) {
+			dictee.stop();
+			notice = "";
+			if (view != null) view.listening = false;
+		}
 		if (!restarting || secret) history.clear();
 	}
 
@@ -2381,17 +2388,27 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		last = null;
-		if (!hearing) remember(History.OTHER);
+		if (!hearing) {
+			remember(History.OTHER);
+			speech.begins(before(), view.shift);
+		}
 		hearing = !end;
 		if (!end) {
-			c.setComposingText(lead(t), 1);
+			c.setComposingText(speech.text(t), 1);
 			return;
 		}
+		view.listening = dictee.on();
+		Dictated.Order order = speech.order(t);
 		if (t.isEmpty()) c.finishComposingText();
-		else c.commitText(lead(t), 1);
-		view.listening = false;
+		else c.commitText(order == null ? speech.ends(t, following()) : "", 1);
+		if (order == Dictated.Order.WORD) word();
+		else if (order == Dictated.Order.UNDO) tool(0);
+		else if (order == Dictated.Order.STOP) dictee.stop();
+		else if (order == Dictated.Order.PHRASE) put(speech.takesBack(before()), "");
 		done();
 	}
+
+	private final Speech speech = new Speech(this);
 
 	/** Whether a tap on the message opens the page that settles it. */
 	private boolean toFix;
@@ -2420,29 +2437,11 @@ public class Clavier
 		);
 	}
 
-	private boolean led;
-
-	/** A space before what was heard when it follows a word. */
-	private String lead(String t) {
-		InputConnection c = getCurrentInputConnection();
-		if (!led) {
-			CharSequence b = c.getTextBeforeCursor(1, 0);
-			space = b != null && b.length() > 0 && !Character.isWhitespace(b.charAt(0)) ? " " : "";
-		}
-		led = view.listening && dictee.on();
-		return t.isEmpty() ? "" : space + t;
-	}
-
-	private String space = "";
-
 	@Override
 	public void said(String message) {
 		notice = message;
 		toFix = false;
-		if (message.isEmpty() || !dictee.on()) {
-			view.listening = false;
-			led = false;
-		}
+		if (message.isEmpty() || !dictee.on()) view.listening = false;
 		tips();
 		view.invalidate();
 		if (!message.isEmpty() && !dictee.on()) view.postDelayed(
