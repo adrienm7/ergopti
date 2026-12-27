@@ -56,8 +56,10 @@ final class Backup {
 			texts = new JSONObject(),
 			layouts = new JSONObject();
 		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet()) {
-			if (local(e.getKey())) continue;
 			Object v = e.getValue();
+			// Only what is known to be a setting: a copied text or a password another part of the keyboard would keep here
+			// under a name of its own never leaves the phone.
+			if (local(e.getKey()) || !Known.takes(e.getKey(), v)) continue;
 			(v instanceof Boolean ? yes : v instanceof Integer ? numbers : texts).put(
 				e.getKey(),
 				v instanceof Boolean || v instanceof Integer ? v : v.toString()

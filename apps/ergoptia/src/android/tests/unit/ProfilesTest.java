@@ -143,6 +143,20 @@ public class ProfilesTest extends Options {
 		}
 	}
 
+	/** Neither a copied text nor what is stored under a name that is no setting enters a file, learned words asked for or not. */
+	@Test
+	public void secretsStay() throws Exception {
+		open(1170);
+		((Clips) f(k, "clips")).add("Tr0ub4dor-secret");
+		written();
+		p.edit().putString("rememberedPassword", "Tr0ub4dor-secret").putInt("text", 90).commit();
+		for (boolean words : new boolean[] { false, true }) {
+			String file = Backup.write(k, words);
+			Assert.assertTrue(file.contains("\"text\": 90"));
+			Assert.assertFalse(file, file.contains("Tr0ub4dor") || file.contains("rememberedPassword"));
+		}
+	}
+
 	/** Each change is said with the name and the values its page shows; what has no such words is counted. */
 	@Test
 	public void changesInWords() throws Exception {
@@ -157,11 +171,13 @@ public class ProfilesTest extends Options {
 		b.put("tool1", true);
 		b.put("tool2", true);
 		b.put("unheard", 1);
+		// The name of a size before each mode had its own.
+		b.put("height", 60);
 		String all = String.join("\n", Changes.between(a, b));
 		Assert.assertTrue(all, all.contains("Vibration : oui → non"));
 		Assert.assertTrue(all, all.contains("Hauteur des touches : 54 → 60 (écran étroit)"));
 		Assert.assertTrue(all, all.contains("Boutons de la barre : 2 changements"));
-		Assert.assertTrue(all, all.contains("Autres réglages : 1 changement"));
+		Assert.assertTrue(all, all.contains("Autres réglages : 2 changements"));
 		Assert.assertFalse("already so", all.contains("Majuscule en début de phrase"));
 		Assert.assertTrue(all, (all + "\n").contains("Marge sous le clavier : 4 → 9\n"));
 		Assert.assertEquals(6, all.split("\n").length);
