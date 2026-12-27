@@ -130,7 +130,7 @@ KL_Backup_Now(MetricsDir, ConfigDir) {
 		}
 	} catch as Err {
 		LoggerError("Keystats", "Statistics copy failed on {1}: {2}.", Current, RTrim(Err.Message, "."))
-		return Finish(KL_BACKUP_COPY_FAILED . Current)
+		return Finish(KL_BACKUP_COPY_FAILED . (HasProp(Err, "Reason") ? Err.Reason : Current))
 	} finally KLBackup.running := false
 	return Finish(_KL_Backup_Remember(Folder, _KL_Backup_Now()) ? "" : KL_BACKUP_COPY_FAILED . "state")
 }

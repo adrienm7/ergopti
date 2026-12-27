@@ -116,11 +116,29 @@ KL_TransferFiles_RemoveFolder(Folder) {
 	return false
 }
 
-; The names in a folder, empty when it does not exist.
+; Throws when something stands at Folder that Windows does not list: « loop files »
+; finds nothing there, as in an empty folder. The error's Reason names it.
+_KL_TransferFiles_RequireListed(Folder) {
+	if !FileExist(Folder)
+		return
+	; WIN32_FIND_DATAW
+	Found := Buffer(592)
+	Search := DllCall("FindFirstFileW", "Str", Folder . "\*", "Ptr", Found, "Ptr")
+	if Search == -1 {
+		Refusal := OSError(A_LastError)
+		Refusal.Reason := "unreadable-folder"
+		throw Refusal
+	}
+	DllCall("FindClose", "Ptr", Search)
+}
+
+; The names in a folder, empty when it does not exist. Throws when Windows refuses
+; to list it.
 ; @param Mode {String} "D" for folders, "F" for files.
 ; @param Pattern {String} A file pattern.
 ; @returns {Array} Names; links are left out.
 KL_TransferFiles_Names(Folder, Mode, Pattern := "*") {
+	_KL_TransferFiles_RequireListed(Folder)
 	Names := []
 	loop files Folder . "\" . Pattern, Mode
 		if !InStr(A_LoopFileAttrib, "L")
