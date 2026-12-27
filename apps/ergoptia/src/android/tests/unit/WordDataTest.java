@@ -351,9 +351,11 @@ public class WordDataTest {
 	public void coarse() throws IOException {
 		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
 		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
-		french.setCoarse(java.util.Arrays.asList("putain", "bonjour"));
+		french.setCoarse(Collections.singletonMap("fr", java.util.Arrays.asList("putain", "bonjour")));
 		Assert.assertNull(corrected(french, "fr", "oh putian", "il"));
 		Assert.assertNull(corrected(french, "fr", "oh putain", "il"));
+		// A letter held too long: the user wrote the word.
+		Assert.assertEquals("putain", corrected(french, "fr", "oh puttain", "il"));
 		Assert.assertNull(joined(french, "bon jour"));
 		Assert.assertNull(mended(french, "bon,our", null, null));
 		Context at = Context.of("oh pu", rules().elisions("fr"), letters());
@@ -362,7 +364,7 @@ public class WordDataTest {
 		Assert.assertFalse(
 			french.alternatives(Context.of("oh putian", rules().elisions("fr"), letters()), 20).contains("putain")
 		);
-		french.setCoarse(Collections.<String>emptyList());
+		french.setCoarse(Collections.<String, List<String>>emptyMap());
 		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
 	}
 

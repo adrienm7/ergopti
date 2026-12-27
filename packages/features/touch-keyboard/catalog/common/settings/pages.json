@@ -711,6 +711,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "wordsCoarse",
+						"label": "Proposer aussi les gros mots",
+						"help": "Sans cela, ils s’écrivent en entier et restent tels quels, mais aucune suggestion ni correction n’en écrit",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "tipSpace",
 						"label": "Espace après une suggestion",
 						"default": true

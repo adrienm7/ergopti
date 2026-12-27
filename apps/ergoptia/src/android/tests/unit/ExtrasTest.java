@@ -82,6 +82,10 @@ public class ExtrasTest extends Bench {
 		typed("oui!", "oui!");
 		// The sign still ends its sentence for the correction.
 		typed("j’ai manger !", "j’ai mangé\u202f!");
+		// The sentence tells its language where two are written.
+		typed("I think they know !", "I think they know !");
+		typed("je crois qu’ils savent !", "je crois qu’ils savent\u202f!");
+		typed("super !", "super\u202f!");
 		set(Predictor.LANGUAGE + "fr", false);
 		typed("yes !", "yes !");
 	}

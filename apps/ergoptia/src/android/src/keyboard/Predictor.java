@@ -18,9 +18,11 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Future;
 
 /**
@@ -49,6 +51,9 @@ final class Predictor {
 		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
 	}
 
+	/** Whether coarse words are offered like any other; off. */
+	static final String COARSE = "wordsCoarse";
+
 	private static final int LONGEST = 40;
 
 	private final Context c;
@@ -62,6 +67,8 @@ final class Predictor {
 	private Rules rules;
 	private UserWords user;
 	private List<String> elisions = new ArrayList<String>();
+	/** What a dot shortens in the languages the user writes. */
+	private volatile String[] shortened = {};
 	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
 	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
 	private final StringBuilder touched = new StringBuilder();
@@ -97,13 +104,18 @@ final class Predictor {
 		List<Vocabulary> offered = new ArrayList<Vocabulary>();
 		List<String> cut = new ArrayList<String>(),
 			codes = new ArrayList<String>();
+		Set<String> dots = new LinkedHashSet<String>();
+		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
 		for (String[] g : Languages.ALL) {
+			if (!uses(c, g[0])) continue;
+			Collections.addAll(dots, r.shortened(g[0]));
 			File words = Languages.stored(c, g[0]);
-			if (words == null || !uses(c, g[0])) continue;
+			if (words == null) continue;
 			try {
 				offered.add(vocabulary(words, l));
 				codes.add(g[0]);
 				Collections.addAll(cut, r.elisions(g[0]));
+				if (!Store.prefs(c).getBoolean(COARSE, false)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -117,9 +129,12 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
+			shortened = dots.toArray(new String[0]);
 			read = null;
 			french = uses(c, "fr");
-			engine = new WordEngine(l, r, offered, offered, keys, u);
+			WordEngine made = new WordEngine(l, r, offered, offered, keys, u);
+			made.setCoarse(coarse);
+			engine = made;
 			loaded = codes;
 			notifyAll();
 		}
@@ -219,7 +234,28 @@ final class Predictor {
 	}
 
 	private ergopti.dictionary.Context fresh(String before) {
-		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), shortened, letters);
+	}
+
+	/** What a dot shortens without ending the sentence, in lower case and without its last dot; none until it is read. */
+	String[] shortened() {
+		return shortened;
+	}
+
+	/**
+	 * Whether the signs of this text take the spaces of French: French is written on this phone, and the last words are not
+	 * plainly in another of its languages.
+	 */
+	synchronized boolean french(String before) {
+		return uses(c, "fr") && (engine == null || !engine.isForeign("fr", context(before)));
+	}
+
+	/** The words of a language that are only offered on request. */
+	private List<String> coarse(String code) throws IOException {
+		List<String> words = new ArrayList<String>();
+		for (String line : Store.asset(c, "words/never_" + code + ".txt").split("\n"))
+			if (!line.isEmpty() && line.charAt(0) != '#') words.add(line);
+		return words;
 	}
 
 	private Rules.Strength strength() {
