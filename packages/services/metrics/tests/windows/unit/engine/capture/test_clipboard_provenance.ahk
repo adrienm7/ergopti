@@ -236,6 +236,7 @@ _KCP_PasteChordsKeepTheirExactModifiers() {
 	AssertFalse(_KL_Clip_IsPasteChord(Ins, _KCP_KeysDown("Ctrl", "Shift")),
 		"Ctrl+Shift+Insert is another chord, as it was for the +Insert hotkey")
 	AssertFalse(_KL_Clip_IsPasteChord(Ord("C"), _KCP_KeysDown("Ctrl")), "Ctrl+C is not a paste")
+	AssertFalse(_KL_Clip_IsPasteChord(Ord("C"), _KCP_KeysDown("Shift")), "nor is a capital")
 }
 Test("keystats clipboard: the paste observer keeps the exact Ctrl+V and Shift+Insert chords",
 	_KCP_PasteChordsKeepTheirExactModifiers)

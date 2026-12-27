@@ -179,5 +179,7 @@ _KLCR_NoCipher(Home) {
 	AssertEqual("", KL_Enc_Decrypt(Seal("AAEC")), "a ciphertext that is no whole block")
 	AssertEqual("", KL_Enc_Decrypt(KL_ENC_MARKER . ":" . _KLCR_IV . ":AAEC"))
 	AssertEqual("former é", KL_Enc_Decrypt(OpenVault_FormerSeal(3, "former é"), true), "a former value beside them still reads")
+	Whole := KL_Enc_Decrypt(OpenVault_FormerSeal(3, "a" . Chr(0) . "b"), true)
+	AssertEqual("3 98", StrLen(Whole) . " " . NumGet(StrPtr(Whole), 4, "UShort"), "what follows a NUL is read too")
 }
 Test("Text cipher: a damaged ciphertext reads as nothing (cipher-reading)", VaultHome_Run.Bind(_KLCR_NoCipher))

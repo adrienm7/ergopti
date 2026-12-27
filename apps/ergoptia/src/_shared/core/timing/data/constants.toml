@@ -834,6 +834,12 @@ initial_ingest_delay_ms = 250
 # once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
 typing_journal_interval_ms = 30000
 
+# Windows: when the files of a metrics purge are cleaned again after another
+# program held one of them (a synchronization, an antivirus). Each attempt reads
+# the whole history, so it stays rare; the next start tries as well.
+# AHK: metrics/engine/privacy/ledger_purge.ahk.
+ledger_purge_retry_ms = 600000
+
 # Hard deadline for one private SQLite script, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
 # separate scripts of one long-lived worker; past the deadline the worker is

@@ -288,8 +288,12 @@ _KLEnc_NeverClear() {
 		MetricsFilters.never_clear := true
 		KL_Enc_SetMachineIdOverride("00000000-0000-0000-0000-0000000000AA")
 		AssertFalse(KL_Enc_IsEnabled(), "the vault is still closed: the ledger waits for its pass")
-		Stored := KL_Enc_Encrypt("secret")
+		Lines := []
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		try Stored := KL_Enc_Encrypt("secret")
+		finally LoggerClearTestSink()
 		AssertTrue(KL_Enc_IsVersion1(Stored))
+		AssertEqual(0, Lines.Length, "a vault that is closed is not asked, so it fails nothing")
 		AssertTrue(Stored !== KL_Enc_Encrypt("secret"), "each value has its own random IV")
 		AssertEqual("secret", KL_Enc_Decrypt(Stored))
 		Journaled := KL_JournalSealEntry(Entry)

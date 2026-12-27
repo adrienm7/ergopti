@@ -102,6 +102,13 @@ _PHN_Left() {
 	Stack.Open(3), Stack.Open(5), Stack.Open(6), Stack.Close("deep", 6, 26, 5)
 	AssertEqual("2 0 0 deep<none 20.0/20.0 @5.0", Stack.Sweep() . " " . Stack.Depth . " " . Stack.Nested[1] . " " . Said())
 	AssertEqual("0 ", Stack.Sweep() . " " . Said())
+	Stack.Open(0), Stack.Open(1)
+	AssertEqual("1 0 inner<outer 29.0/29.0 @30.0", Stack.Close("inner", 1, 30, 5) . " " . Stack.Close("outer", 0, 30, 5) . " " . Said(), "the next ones carry nothing of it")
+	Halves := HotPathNesting((Report, Now) => AssertEqual("deep 20.0 5.0", Report.Segment . " " . Report.OwnMs . " " . Now), 0.5)
+	Halves.Open(6), Halves.Open(10), Halves.Close("deep", 10, 50, 5)
+	AssertEqual("6 1", Halves.Starts[1] . " " . Halves.Depth)
+	Halves.Open(10)
+	AssertEqual(2, Halves.Sweep(), "told in milliseconds, whatever the clock's own unit")
 	loop 32
 		Stack.Open(A_Index)
 	AssertEqual("32 33 1 33", Stack.Depth . " " . Stack.Open(33) . " " . Stack.Depth . " " . Stack.Starts[1], "a stack that never closes starts over")

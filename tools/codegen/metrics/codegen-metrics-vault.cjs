@@ -53,6 +53,7 @@ const AHK_NAMES = {
 	KL_BACKUP_STATE_FILE: 'backup.state_file',
 	KL_BACKUP_INTERVAL_SECONDS: 'backup.interval_seconds',
 	KL_BACKUP_RETRY_SECONDS: 'backup.retry_seconds',
+	KL_BACKUP_PURGE_RETRY_SECONDS: 'backup.purge_retry_seconds',
 	KL_BACKUP_NO_FOLDER: 'backup.no_folder',
 	KL_BACKUP_VAULT_LOCKED: 'backup.vault_locked',
 	KL_BACKUP_COPY_FAILED: 'backup.copy_failed',

@@ -213,3 +213,22 @@ _KMC_Native64Invalid(Start, Now) {
 for _KMC_Native64Row in [[100, 99], [-1, 100], [0, -1]]
 	Test("keystats mouse native64: rejects invalid dwell " . _KMC_Native64Row[1] . "/" . _KMC_Native64Row[2],
 		_KMC_Native64Invalid.Bind(_KMC_Native64Row*))
+
+; A pointer that drifts a little at each look has moved, though no step was a move.
+_KMC_SlowDrift() {
+	State := _KMC_NewState(), Recorder := {Distance: 0, Events: []}
+	Step := KLMouseConst.PARK_JITTER_PX - 2, Looks := 3 * KLMouseConst.PARK_IDLE_MS // KLMouseConst.PARK_CHECK_MS
+	loop Looks
+		_KMC_Process(State, Recorder, 500 + A_Index * Step, 40, 100000 + A_Index * KLMouseConst.PARK_CHECK_MS)
+	AssertEqual(0, Recorder.Events.Length, "it never rested")
+}
+Test("Mouse rest: a slow drift is no rest (mouse-slow-drift)", _KMC_SlowDrift)
+
+; Right after the start of the computer, a rest in the corner of the screen is one.
+_KMC_FirstRest() {
+	State := _KMC_NewState(), Recorder := {Distance: 0, Events: []}
+	_KMC_Process(State, Recorder, 3, 3, 1000)
+	_KMC_Process(State, Recorder, 3, 3, 1000 + KLMouseConst.PARK_IDLE_MS)
+	AssertEqual(1, Recorder.Events.Length, "no rest came before it")
+}
+Test("Mouse rest: the first one counts wherever it is (mouse-first-rest)", _KMC_FirstRest)

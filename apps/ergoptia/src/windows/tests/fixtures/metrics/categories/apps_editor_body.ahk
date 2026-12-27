@@ -136,6 +136,9 @@ Case_QueueRefused() {
 			Entry[Name] := Bad
 			Same("0 1", Ask() . " " . (Entry.Get("apps_editor_request", 0) == Request), Name . " " . A_Index)
 		}
+		Reset()
+		Entry.Delete(Name)
+		Same("0 1", Ask() . " " . (Entry.Get("apps_editor_request", 0) == Request), "no " . Name)
 	}
 	Reset()
 	Same(false, Suspended(Ask))
@@ -252,6 +255,7 @@ Case_Pick() {
 		Request["action"] := "pick"
 		Child.answers["picker"] := Row[1]
 		Same(Row[2], _KLWAE_Run(Entry, 3, Request) . " " . Calls() . " " . Gone(), "a list that is not open is not waited for " . A_Index)
+		Same("", Logs(), "nor is it an error " . A_Index)
 	}
 	Child.answers["stored"] := 0
 	Reset()
@@ -261,6 +265,7 @@ Case_Pick() {
 	Same("0 `n0 store root`n0 store root`n0 store root, picker, retire list", ClosedAnywhere(() => (Request["action"] := "pick", _KLWAE_Run(Entry, 3, Request))))
 	Child.answers["picker"] := 0
 	Same("0 store root, picker", StrSplit(ClosedAnywhere(() => (Request["action"] := "pick", _KLWAE_Run(Entry, 3, Request))), "`n")[4])
+	Same("", Logs())
 }
 
 Case_Picked() {

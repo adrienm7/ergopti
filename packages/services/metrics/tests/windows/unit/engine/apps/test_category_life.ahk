@@ -46,6 +46,18 @@ _KCL_FirstStart(Home) {
 Test("App category life: the first start writes what the driver ships (category-life)",
 	CategoryHome_Run.Bind(_KCL_FirstStart))
 
+; An edit that a kill cut leaves its file: the next start removes it, not one just begun.
+_KCL_LeftEdit(Home) {
+	Left := Home.Path . ".appcat.4294967295-1.tmp", Begun := Home.Path . ".appcat.4294967295-2.tmp"
+	for Path in [Left, Begun]
+		FileAppend("apps", Path)
+	FileSetTime("20250101", Left)
+	AssertTrue(KL_AppCat_Init(Home.Root))
+	AssertEqual("0 1", FSExists(Left) . " " . FSExists(Begun))
+}
+Test("App category life: the start removes the file of an edit that was cut (category-life)",
+	CategoryHome_Run.Bind(_KCL_LeftEdit))
+
 _KCL_RefusedFiles(Home) {
 	Throwing := (*) => _KCL_Throw("no access")
 	AssertFalse(KL_AppCat_InitWithIo(Home.Root, 0, Throwing))

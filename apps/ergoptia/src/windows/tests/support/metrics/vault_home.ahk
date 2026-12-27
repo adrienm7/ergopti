@@ -57,6 +57,7 @@ _VaultHome_Forget() {
 	KLVaultKeeper.ports := Map(), KLVaultKeeper.next_attempt := 0, KLVaultKeeper.refused := ""
 	KLVaultKeeper.noted := 0, KLVaultKeeper.reminded := false
 	KLBackup.state := "", KLBackup.running := false, KLBackup.tried_at := 0
+	KLBackup.refreshed_at := 0, KLBackup.purges := 0, KLBackup.told := false
 }
 
 ; Starts the process again, as the device whose local folder is Name.

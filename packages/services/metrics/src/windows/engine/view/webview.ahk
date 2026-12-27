@@ -531,10 +531,14 @@ KLWV_AbortOpen(gui, controller, udir) {
 }
 
 KLWV_IsCurrent(which, Epoch := 0) {
-	if !KLWV.windows.Has(which)
-		return false
-	entry := KLWV.windows[which]
-	return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	; Nothing closes the window between two looks at the table
+	PreviousCritical := Critical("On")
+	try {
+		if !KLWV.windows.Has(which)
+			return false
+		entry := KLWV.windows[which]
+		return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	} finally Critical(PreviousCritical)
 }
 
 KLWV_IsAlive(entry) {
@@ -714,6 +718,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 												-KLWV.FULL_BUILD_DELAY_MS)
 						}
 		case "request_refresh":
+			KLWV_ClaimFullBuild(entry)
 			KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 				KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		case "range":
@@ -785,7 +790,9 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 						; Before the rebuild: its publication must find the Reset settled.
 						KLWV_SendCacheReset(which, Epoch, ResetId, true)
 						; Projection runs in a detached worker; a late pre-clear result is
-						; fenced by the generation held by KLPF_RequestBuild.
+						; fenced by the generation held by KLPF_RequestBuild. Its failure is
+						; one of today's rows, not of the last whole read: it is tried again.
+						KLWV_ClaimFullBuild(entry)
 						KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 								KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		}
@@ -985,6 +992,26 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 				return false
 		}
 		return true
+}
+
+; Tells the open dashboards that their history was deleted by no request of theirs: a
+; page keeps what it showed until then. Each is read again in full.
+; @param MetricsDir {String} The store that was purged.
+KLWV_HistoryDeleted(MetricsDir) {
+		for which, entry in KLWV.windows.Clone() {
+				if !(entry is Map) || !KLWV_WarmSameStore(entry.Get("metrics_dir", ""), MetricsDir)
+						continue
+				Epoch := entry.Get("epoch", 0)
+				entry["full_build_done"] := false
+				KLWV_MarkIngestDirty(which, Epoch)
+				KLWV_ScheduleIngestDrain(which, Epoch)
+				; The other page holds no history of its own: the next push replaces it whole
+				if which != "typing"
+						continue
+				try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, '{"type":"history_deleted"}'))
+				catch as err
+						LoggerError("Keystats", "KLWV_HistoryDeleted: '{1}' could not be told: {2}", which, err.Message)
+		}
 }
 
 ; Hands the hotstrings used in a range to the page that asked. The stage is small,

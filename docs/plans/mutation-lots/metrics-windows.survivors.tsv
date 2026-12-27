@@ -180,7 +180,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/apps/editor.ahk	252	killed-by-later-test	condition	!_KLWAE_Owns(Entry, Epoch, Request)	(false)
 {metrics}/src/windows/engine/apps/editor.ahk	253	killed-by-later-test	boolean	false	true
 {metrics}/src/windows/engine/apps/editor.ahk	316	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/apps/editor.ahk	318	survived	condition	!_KLWAE_Owns(Entry, Epoch, Request)	(false)
+{metrics}/src/windows/engine/apps/editor.ahk	318	killed-by-later-test	condition	!_KLWAE_Owns(Entry, Epoch, Request)	(false)
 {metrics}/src/windows/engine/apps/editor.ahk	319	killed-by-later-test	boolean	false	true
 {metrics}/src/windows/engine/apps/editor.ahk	361	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/apps/editor.ahk	364	equivalent-recorded	string	"On"	""
@@ -200,7 +200,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/capture/clipboard.ahk	122	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/clipboard.ahk	140	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/clipboard.ahk	192	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/capture/clipboard.ahk	261	survived	condition	(Vk != KLClipConst.VK_V && Vk != KLClipConst.VK_INSERT)	(false)
+{metrics}/src/windows/engine/capture/clipboard.ahk	261	killed-by-later-test	condition	(Vk != KLClipConst.VK_V && Vk != KLClipConst.VK_INSERT)	(false)
 {metrics}/src/windows/engine/capture/clipboard.ahk	302	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/clipboard.ahk	377	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/clipboard.ahk	396	equivalent-recorded	string	"On"	""
@@ -218,7 +218,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/capture/hook.ahk	443	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	449	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	468	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/capture/hook.ahk	509	survived	boolean	false	true
+{metrics}/src/windows/engine/capture/hook.ahk	509	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/capture/hook.ahk	531	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	557	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	567	equivalent-recorded	string	"On"	""
@@ -235,9 +235,9 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/capture/hook.ahk	1000	killed-by-later-test	comparison	&&	||
 {metrics}/src/windows/engine/capture/hook.ahk	1004	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	1082	equivalent-recorded	condition	HasOpen	(true)
-{metrics}/src/windows/engine/capture/hook.ahk	1090	survived	condition	!KLHook.HasOwnProp("live_push_timer") || !IsObject(KLHook.live_push_timer)	(true)
+{metrics}/src/windows/engine/capture/hook.ahk	1090	killed-by-later-test	condition	!KLHook.HasOwnProp("live_push_timer") || !IsObject(KLHook.live_push_timer)	(true)
 {metrics}/src/windows/engine/capture/hook.ahk	1090	killed-by-later-test	negation	!	
-{metrics}/src/windows/engine/capture/hook.ahk	1090	survived	string	"live_push_timer"	""
+{metrics}/src/windows/engine/capture/hook.ahk	1090	killed-by-later-test	string	"live_push_timer"	""
 {metrics}/src/windows/engine/capture/hook.ahk	1131	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/hook.ahk	1160	killed-by-later-test	boolean	true	false
 {metrics}/src/windows/engine/capture/hook.ahk	1172	equivalent-recorded	string	"On"	""
@@ -250,7 +250,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/capture/mouse.ahk	544	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/mouse.ahk	573	equivalent-recorded	comparison	>	>=
 {metrics}/src/windows/engine/capture/mouse.ahk	665	killed-by-later-test	assignment	dx   := mx - State.park_last_x	
-{metrics}/src/windows/engine/capture/mouse.ahk	682	survived	condition	State.park_fired	(true)
+{metrics}/src/windows/engine/capture/mouse.ahk	682	killed-by-later-test	condition	State.park_fired	(true)
 {metrics}/src/windows/engine/capture/mouse.ahk	801	equivalent-recorded	condition	KLMouse.HasOwnProp("park_timer_fn") && IsObject(KLMouse.park_timer_fn)	(true)
 {metrics}/src/windows/engine/capture/mouse.ahk	805	equivalent-recorded	condition	KLMouse.HasOwnProp("scroll_flush_fn") && IsObject(KLMouse.scroll_flush_fn)	(true)
 {metrics}/src/windows/engine/capture/mouse.ahk	812	equivalent-recorded	condition	KLMouse.HasOwnProp("hk_ldown")	(true)
@@ -261,14 +261,14 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/capture/password.ahk	137	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	148	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	197	equivalent-recorded	number	0	1
-{metrics}/src/windows/engine/capture/password.ahk	237	survived	condition	!CallbackPtr	(false)
+{metrics}/src/windows/engine/capture/password.ahk	237	killed-by-later-test	condition	!CallbackPtr	(false)
 {metrics}/src/windows/engine/capture/password.ahk	239	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	279	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	297	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	323	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	332	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/capture/password.ahk	387	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/capture/password.ahk	389	survived	condition	!Separator	(false)
+{metrics}/src/windows/engine/capture/password.ahk	389	killed-by-later-test	condition	!Separator	(false)
 {metrics}/src/windows/engine/capture/password.ahk	405	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/capture/password.ahk	421	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/capture/password.ahk	422	equivalent-recorded	string	""	"mutated"
@@ -345,17 +345,17 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/hotstring_units.ahk	85	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/hotstring_units.ahk	111	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/journal/hotstring_units.ahk	118	equivalent-recorded	number	0	1
-{metrics}/src/windows/engine/journal/ingest.ahk	21	survived	string	"UTF-8"	""
+{metrics}/src/windows/engine/journal/ingest.ahk	21	killed-by-later-test	string	"UTF-8"	""
 {metrics}/src/windows/engine/journal/ingest.ahk	124	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/ingest.ahk	168	killed-by-later-test	string	""	"mutated"
-{metrics}/src/windows/engine/journal/ingest.ahk	232	survived	number	0	1
-{metrics}/src/windows/engine/journal/ingest.ahk	240	survived	number	0	1
-{metrics}/src/windows/engine/journal/ingest.ahk	248	survived	statement	KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))	
-{metrics}/src/windows/engine/journal/ingest.ahk	248	survived	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	232	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	240	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	248	killed-by-later-test	statement	KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))	
+{metrics}/src/windows/engine/journal/ingest.ahk	248	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/ingest.ahk	282	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/ingest.ahk	287	survived	statement	Critical(previous_critical)	
-{metrics}/src/windows/engine/journal/ingest.ahk	478	survived	number	0	1
-{metrics}/src/windows/engine/journal/ingest.ahk	478	survived	comparison	>=	>
+{metrics}/src/windows/engine/journal/ingest.ahk	287	killed-by-later-test	statement	Critical(previous_critical)	
+{metrics}/src/windows/engine/journal/ingest.ahk	478	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/journal/ingest.ahk	478	killed-by-later-test	comparison	>=	>
 {metrics}/src/windows/engine/journal/io.ahk	21	equivalent-recorded	statement	Fh.Close()	
 {metrics}/src/windows/engine/journal/io.ahk	44	equivalent-recorded	statement	fh.Close()	
 {metrics}/src/windows/engine/journal/io.ahk	87	equivalent-recorded	comparison	||	&&
@@ -390,9 +390,9 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/journal.ahk	333	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/journal.ahk	333	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/journal.ahk	335	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/journal.ahk	349	survived	assignment	Reason := "sql_append_debt"	
+{metrics}/src/windows/engine/journal/journal.ahk	349	killed-by-later-test	assignment	Reason := "sql_append_debt"	
 {metrics}/src/windows/engine/journal/journal.ahk	349	killed-by-later-test	string	"sql_append_debt"	""
-{metrics}/src/windows/engine/journal/journal.ahk	362	survived	condition	Empty	(false)
+{metrics}/src/windows/engine/journal/journal.ahk	362	killed-by-later-test	condition	Empty	(false)
 {metrics}/src/windows/engine/journal/journal.ahk	363	killed-by-later-test	string	""	"mutated"
 {metrics}/src/windows/engine/journal/journal.ahk	391	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/journal.ahk	392	equivalent-recorded	string	"On"	""
@@ -405,12 +405,12 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/journal.ahk	458	equivalent-recorded	string	"journal append port rejected the line"	""
 {metrics}/src/windows/engine/journal/journal.ahk	466	killed-by-later-test	number	0	1
 {metrics}/src/windows/engine/journal/journal.ahk	468	killed-by-later-test	string	"journal_repair_pending"	""
-{metrics}/src/windows/engine/journal/ledger_version.ahk	46	survived	boolean	false	true
-{metrics}/src/windows/engine/journal/ledger_version.ahk	49	survived	condition	Reported.Has(Path)	(false)
-{metrics}/src/windows/engine/journal/ledger_version.ahk	53	survived	condition	!Reported.Has(Path)	(true)
-{metrics}/src/windows/engine/journal/ledger_version.ahk	53	survived	condition	!Reported.Has(Path)	(false)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	46	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/journal/ledger_version.ahk	49	killed-by-later-test	condition	Reported.Has(Path)	(false)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	53	killed-by-later-test	condition	!Reported.Has(Path)	(true)
+{metrics}/src/windows/engine/journal/ledger_version.ahk	53	killed-by-later-test	condition	!Reported.Has(Path)	(false)
 {metrics}/src/windows/engine/journal/ledger_version.ahk	53	killed-by-later-test	negation	!	
-{metrics}/src/windows/engine/journal/ledger_version.ahk	54	survived	assignment	Reported[Path] := true	
+{metrics}/src/windows/engine/journal/ledger_version.ahk	54	killed-by-later-test	assignment	Reported[Path] := true	
 {metrics}/src/windows/engine/journal/ledger_version.ahk	54	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/llm_journal.ahk	28	equivalent-recorded	condition	!(Expected is Map)	(false)
 {metrics}/src/windows/engine/journal/llm_journal.ahk	31	equivalent-recorded	number	1	2
@@ -426,33 +426,33 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/llm_journal.ahk	123	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/llm_journal.ahk	127	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/journal/llm_journal.ahk	128	equivalent-recorded	number	0	1
-{metrics}/src/windows/engine/journal/maintenance.ahk	47	survived	string	".sqlite"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	69	survived	string	"yyyy-MM-dd_HH-mm-ss"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	84	survived	statement	KL_FlushBuffer()	
-{metrics}/src/windows/engine/journal/maintenance.ahk	132	survived	boolean	false	true
+{metrics}/src/windows/engine/journal/maintenance.ahk	47	killed-by-later-test	string	".sqlite"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	69	killed-by-later-test	string	"yyyy-MM-dd_HH-mm-ss"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	84	killed-by-later-test	statement	KL_FlushBuffer()	
+{metrics}/src/windows/engine/journal/maintenance.ahk	132	killed-by-later-test	boolean	false	true
 {metrics}/src/windows/engine/journal/maintenance.ahk	148	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/maintenance.ahk	148	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/journal/maintenance.ahk	170	survived	assignment	KLMaintenance.active := true	
-{metrics}/src/windows/engine/journal/maintenance.ahk	170	survived	boolean	true	false
-{metrics}/src/windows/engine/journal/maintenance.ahk	171	survived	statement	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)	
-{metrics}/src/windows/engine/journal/maintenance.ahk	173	survived	number	0	1
-{metrics}/src/windows/engine/journal/maintenance.ahk	174	survived	assignment	Tombstone := 0	
-{metrics}/src/windows/engine/journal/maintenance.ahk	174	survived	number	0	1
-{metrics}/src/windows/engine/journal/maintenance.ahk	187	survived	condition	!db	(false)
-{metrics}/src/windows/engine/journal/maintenance.ahk	188	survived	string	"the reader image could not be built"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	170	killed-by-later-test	assignment	KLMaintenance.active := true	
+{metrics}/src/windows/engine/journal/maintenance.ahk	170	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/journal/maintenance.ahk	171	killed-by-later-test	statement	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)	
+{metrics}/src/windows/engine/journal/maintenance.ahk	173	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	174	killed-by-later-test	assignment	Tombstone := 0	
+{metrics}/src/windows/engine/journal/maintenance.ahk	174	killed-by-later-test	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	187	killed-by-later-test	condition	!db	(false)
+{metrics}/src/windows/engine/journal/maintenance.ahk	188	killed-by-later-test	string	"the reader image could not be built"	""
 {metrics}/src/windows/engine/journal/maintenance.ahk	192	equivalent-recorded	string	";"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	201	survived	boolean	true	false
-{metrics}/src/windows/engine/journal/maintenance.ahk	201	survived	string	"\/"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	condition	(Folder = "" || !DirExist(Folder))	(true)
-{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	condition	(Folder = "" || !DirExist(Folder))	(false)
-{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	comparison	=	!=
+{metrics}/src/windows/engine/journal/maintenance.ahk	201	killed-by-later-test	boolean	true	false
+{metrics}/src/windows/engine/journal/maintenance.ahk	201	killed-by-later-test	string	"\/"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	killed-by-later-test	condition	(Folder = "" || !DirExist(Folder))	(true)
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	killed-by-later-test	condition	(Folder = "" || !DirExist(Folder))	(false)
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	killed-by-later-test	comparison	=	!=
 {metrics}/src/windows/engine/journal/maintenance.ahk	202	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	comparison	||	&&
-{metrics}/src/windows/engine/journal/maintenance.ahk	202	survived	negation	!	
-{metrics}/src/windows/engine/journal/maintenance.ahk	203	survived	string	"the Downloads folder does not exist"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	204	survived	string	"\"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	206	survived	string	"VACUUM INTO refused the copy"	""
-{metrics}/src/windows/engine/journal/maintenance.ahk	216	survived	return	Refused	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	killed-by-later-test	comparison	||	&&
+{metrics}/src/windows/engine/journal/maintenance.ahk	202	killed-by-later-test	negation	!	
+{metrics}/src/windows/engine/journal/maintenance.ahk	203	killed-by-later-test	string	"the Downloads folder does not exist"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	204	killed-by-later-test	string	"\"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	206	killed-by-later-test	string	"VACUUM INTO refused the copy"	""
+{metrics}/src/windows/engine/journal/maintenance.ahk	216	killed-by-later-test	return	Refused	""
 {metrics}/src/windows/engine/journal/owner.ahk	14	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/owner.ahk	15	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/owner.ahk	21	equivalent-recorded	string	"On"	""
@@ -474,9 +474,9 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/prefetch.ahk	960	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	"_purges_"	""
 {metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	".txt"	""
-{metrics}/src/windows/engine/journal/purge_receipts.ahk	73	survived	statement	LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")	
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	73	killed-by-later-test	statement	LoggerInfo("Keystats", "A metrics purge asked on another device was read; this computer's saved copies are removed.")	
 {metrics}/src/windows/engine/journal/purge_receipts.ahk	83	killed-by-later-test	return	Found	""
-{metrics}/src/windows/engine/journal/purge_receipts.ahk	91	survived	statement	LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again after the next start.")	
+{metrics}/src/windows/engine/journal/purge_receipts.ahk	91	killed-by-later-test	statement	LoggerWarn("Keystats", "The purges that are dealt with could not be written down; the copies are removed again after the next start.")	
 {metrics}/src/windows/engine/journal/rollover.ahk	10	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/rollover.ahk	12	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/rollover.ahk	14	equivalent-recorded	number	0	1
@@ -489,7 +489,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/rollover.ahk	85	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/rollover.ahk	86	equivalent-recorded	string	"ok"	""
 {metrics}/src/windows/engine/journal/rollover.ahk	86	equivalent-recorded	boolean	false	true
-{metrics}/src/windows/engine/journal/rollover.ahk	87	survived	condition	!Observed.Get("ok", false) || !Snapshot.Get("ok", false)	(false)
+{metrics}/src/windows/engine/journal/rollover.ahk	87	killed-by-later-test	condition	!Observed.Get("ok", false) || !Snapshot.Get("ok", false)	(false)
 {metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	comparison	||	&&
 {metrics}/src/windows/engine/journal/rollover.ahk	87	equivalent-recorded	boolean	false	true
@@ -499,22 +499,22 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/rollover.ahk	127	equivalent-recorded	assignment	Published := false	
 {metrics}/src/windows/engine/journal/rollover.ahk	127	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/journal/rollover.ahk	148	equivalent-recorded	condition	IsSet(Reader)	(false)
-{metrics}/src/windows/engine/journal/rollover.ahk	171	survived	assignment	Keystats.rollover_in_progress := true	
+{metrics}/src/windows/engine/journal/rollover.ahk	171	killed-by-later-test	assignment	Keystats.rollover_in_progress := true	
 {metrics}/src/windows/engine/journal/rollover.ahk	171	killed-by-later-test	boolean	true	false
 {metrics}/src/windows/engine/journal/rollover.ahk	189	killed-by-later-test	boolean	true	false
-{metrics}/src/windows/engine/journal/rollover.ahk	212	survived	string	"reason"	""
+{metrics}/src/windows/engine/journal/rollover.ahk	212	killed-by-later-test	string	"reason"	""
 {metrics}/src/windows/engine/journal/rollover.ahk	212	killed-by-later-test	string	"state_failed"	""
 {metrics}/src/windows/engine/journal/row_format.ahk	57	killed-by-later-test	string	""	"mutated"
 {metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/journal/set_aside.ahk	35	survived	string	")."	""
-{metrics}/src/windows/engine/journal/set_aside.ahk	48	survived	string	")."	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	35	killed-by-later-test	string	")."	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	48	killed-by-later-test	string	")."	""
 {metrics}/src/windows/engine/journal/set_aside.ahk	58	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	62	equivalent-recorded	boolean	true	false
-{metrics}/src/windows/engine/journal/set_aside.ahk	62	survived	comparison	+=	-=
+{metrics}/src/windows/engine/journal/set_aside.ahk	62	killed-by-later-test	comparison	+=	-=
 {metrics}/src/windows/engine/journal/set_aside.ahk	68	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/set_aside.ahk	78	equivalent-recorded	string	"The sealed row set aside holds no event."	""
-{metrics}/src/windows/engine/journal/set_aside.ahk	79	survived	condition	Entry.Has("_event_id")	(true)
+{metrics}/src/windows/engine/journal/set_aside.ahk	79	killed-by-later-test	condition	Entry.Has("_event_id")	(true)
 {metrics}/src/windows/engine/journal/set_aside.ahk	99	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/set_aside.ahk	142	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	143	equivalent-recorded	string	"On"	""
@@ -531,7 +531,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/sql.ahk	204	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/sql.ahk	206	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/sql.ahk	214	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/journal/sql.ahk	313	survived	string	""	"mutated"
+{metrics}/src/windows/engine/journal/sql.ahk	313	killed-by-later-test	string	""	"mutated"
 {metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	sign	-	
 {metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/journal/sql_append.ahk	27	equivalent-recorded	number	1	2
@@ -555,7 +555,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/sql_append.ahk	186	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/sql_append.ahk	207	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
 {metrics}/src/windows/engine/journal/sql_append.ahk	207	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/sql_append.ahk	220	survived	boolean	false	true
+{metrics}/src/windows/engine/journal/sql_append.ahk	220	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/journal/sql_append.ahk	225	equivalent-recorded	condition	IsSet(Fh)	(false)
 {metrics}/src/windows/engine/journal/sql_append.ahk	226	equivalent-recorded	statement	Fh.Close()	
 {metrics}/src/windows/engine/journal/sql_append.ahk	227	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
@@ -567,7 +567,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/keystats.ahk	614	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/keystats.ahk	631	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/keystats.ahk	678	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/keystats.ahk	702	survived	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	702	killed-by-later-test	boolean	false	true
 {metrics}/src/windows/engine/keystats.ahk	712	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/keystats.ahk	748	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/keystats.ahk	765	equivalent-recorded	boolean	false	true
@@ -585,12 +585,12 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/keystats.ahk	1268	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/keystats.ahk	1286	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/keystats.ahk	1322	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/keystats.ahk	1332	survived	statement	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")	
-{metrics}/src/windows/engine/keystats.ahk	1343	survived	condition	!DirExist(MetricsDir)	(false)
+{metrics}/src/windows/engine/keystats.ahk	1332	killed-by-later-test	statement	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")	
+{metrics}/src/windows/engine/keystats.ahk	1343	killed-by-later-test	condition	!DirExist(MetricsDir)	(false)
 {metrics}/src/windows/engine/keystats.ahk	1380	equivalent-recorded	comparison	<	<=
 {metrics}/src/windows/engine/keystats.ahk	1380	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/keystats.ahk	1394	equivalent-recorded	condition	!Keystats.initialized	(false)
-{metrics}/src/windows/engine/keystats.ahk	1398	survived	boolean	false	true
+{metrics}/src/windows/engine/keystats.ahk	1398	killed-by-later-test	boolean	false	true
 {metrics}/src/windows/engine/keystats.ahk	1400	equivalent-recorded	condition	!Keystats.initialized	(false)
 {metrics}/src/windows/engine/keystats.ahk	1401	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/keystats.ahk	1454	equivalent-recorded	number	0	1
@@ -617,7 +617,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	563	killed-by-later-test	string	""	"mutated"
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	566	killed-by-later-test	comparison	>	>=
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	566	killed-by-later-test	number	0	1
-{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	567	survived	number	0.0	1
+{metrics}/src/windows/engine/perf/hotpath_profiler.ahk	567	killed-by-later-test	number	0.0	1
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	571	killed-by-later-test	string	""	"mutated"
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	574	killed-by-later-test	string	"Unknown hot-path breakdown operation."	""
 {metrics}/src/windows/engine/perf/hotpath_profiler.ahk	619	killed-by-later-test	string	"Latency statistics limit must be a positive integer"	""

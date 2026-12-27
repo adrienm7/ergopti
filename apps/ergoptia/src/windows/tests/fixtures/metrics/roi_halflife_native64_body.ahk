@@ -20,6 +20,8 @@ LoggerError(Source, Message, Values*) {
 	_RHL.Errors += 1
 	FileAppend("error " . Source . " " . Format(Message, Values*) . "`n", _RHL.Log, "UTF-8")
 }
+; The history is not deleted here.
+KL_MetricsPurgeGeneration() => 0
 LoggerWarn(Source, Message, Values*) {
 	LoggerError(Source, Message, Values*)
 }

@@ -14,6 +14,12 @@ figure below comes from runs with the ten second budget and without that check.
 
 ## State
 
+- **27 December:** the lot stopped for lack of quota. The branch is `mutation/metrics-windows-end`.
+  The 62 open survivors are settled: 56 killed, seen red by hand, and 6 equivalents. No
+  mutant was measured since; the table below is older. Go on with the files « mostly or
+  wholly not judged », with the `tools/mutation/ahk-runner.cjs` of commit `9111a20c`
+  (tests that include from `%A_ScriptDir%` lost their sources before it). Nothing ran on
+  a real Windows computer.
 - 40051 mutants in 94 files: 29986 killed (184 of them by hand, against
   tests written after the run), 62 open survivors, 833 listed equivalents,
   20 invalid, 9150 not judged.
@@ -61,31 +67,52 @@ Mostly or wholly not judged:
 
 ## Product work left
 
-- **Safety copy after a purge** (maintainer's decision, 26 December 2026). Once
-  `data.sql` is purged, « Purger » must also replace the copy made by « Garder
-  une copie de mes statistiques dans… », this device's file only. When the folder
-  cannot be reached the refresh stays due, survives a restart, and the user is
-  told that the copy still holds the old history. Not started here. The Linux lot
-  writes the text and the shared cases first. One way in: `copied_at` at 0 in the
-  copy's state file, so that `KL_Backup_Daily` tries again.
-- **« Recorded, finished later »**. When the rewrite is refused, the purge answers
-  `ok` false with the state `recorded`; the page says that the purge is recorded
-  and will apply later. Check that text against the one the other systems show.
-- The shared cases of `purge_rewrite_vectors.json` (`mutation/metrics-linux`,
-  bf34eddde7) were replayed on the Windows writer: all 19 cases passed. That
-  commit is not merged here, so no test of this branch replays them.
-- **A failed whole read after « Reset » is never tried again** (reproduced on a
-  WebView double). Open a dashboard, let its whole read end, let one live read of
-  newer rows pass, press Reset and have the whole read fail: no timer, no job, and
-  the page stays without its history until the next stored row or a reopening.
-  `clear_cache` in `engine/view/webview.ahk` starts the build without
-  `KLWV_ClaimFullBuild`, so `KLWV_ScheduleFullBuildRetry` takes the failure for
-  outdated work.
-- `KLWV_IsCurrent` reads `KLWV.windows[which]` after `Has`: a window closed between
-  the two throws instead of answering false (reproduced with a watched table only).
+- `KLWV_IsCurrent` no longer throws for a window that closes during its look, but
+  its callers read `KLWV.windows[which]` again after it: a window closed there
+  still throws.
+- A crash that cuts a write inside a text and also loses `state.json` leaves an
+  open quote in `data.sql`: what follows cannot be told apart from that text, by
+  the reader or by a purge. Nothing repairs it.
 - Read, not reproduced: `PerfProcessState` (`core/events/boot_clock.ahk`) writes 0
   and not -1 for the GDI and USER counts when `GetGuiResources` fails, and
   `_HotPathNestingOwner` divides by the clock frequency without a check.
+
+## To try on a real Windows computer
+
+Nothing of this lot ran on a real Windows computer: the tests run under Wine, and the ones Wine cannot run
+are listed as impossible. Use a
+copy of the configuration folder, since a purge cannot be undone. Type a rare
+word first (for example `zyxomatic`), then look for it in the files.
+
+1. **Plain purge.** Type the word, purge from the statistics page. Expected:
+   « Métriques purgées sur chaque appareil. », empty charts without a reload,
+   and the word absent from `data.sql`, from the cache and from every temporary
+   copy (with the vault off, so that the text is readable).
+2. **Typing during the purge.** Type without a pause while it runs, on a
+   large history (several months). Expected: no lost or late key, and what was
+   typed after the purge is counted.
+3. **Stop during the purge.** Kill the driver just after the confirmation, then
+   start it. Expected: the purge finishes at the start, and no old row returns.
+4. **Day change.** Purge just before midnight, type just after. Expected: the
+   rows of the new day stay.
+5. **Safety copy.** With a copy folder chosen, purge. Expected: the `data.sql` of
+   the copy is rewritten without the word.
+6. **Copy folder away.** Unplug the drive of the copy folder, purge, plug it back.
+   Expected: one warning that does not hold the keyboard, still due after a
+   restart, then the copy is rewritten.
+7. **Vault closed at the start.** Restart with a purge still due for the copy and
+   the vault not opened yet. Expected: no warning before the vault had its
+   chance to open. Known doubt: the warning may come too early.
+8. **Metrics off.** Purge, turn the metrics off, restart. Expected: the erasure
+   still happens, once.
+9. **Two computers.** Purge on one of two computers that share the folder.
+   Expected: the other one erases its own files after the synchronization.
+10. **File in use.** Purge while the antivirus, OneDrive or an editor holds
+    `data.sql` or the cache. Expected: the message says what is left, and it is
+    erased as soon as the file is free.
+11. **Page closed.** Close the statistics page during the purge, then during
+    « Réinitialiser ». Expected: no error window, right figures when reopened.
+12. **Copy folder changed during a copy.** Expected: the new folder is kept.
 
 ## Pitfalls
 
@@ -102,6 +129,8 @@ Mostly or wholly not judged:
 - A purge test left a real three second timer armed; it fired in a later test and
   ended the process, which the runner hid by replaying. `Dashboard_MetricsOn`
   disarms it now.
+- `test_page_receivers` (page-receiver-reopened) races a 1 ms timer and fails now
+  and then on a loaded host.
 - `test_wpm_empty_source_hold_owner` fails now and then on a shared desktop (mouse
   activity) and passes alone.
 - A random salt made a transfer test fail once in about 256 runs. A test that
@@ -218,18 +247,3 @@ Killed over killed plus open, without equivalents and invalid mutants.
 | `{metrics}/src/windows/engine/walker/events.ahk`                | 100.00 % of 1266          | 0              | 1                  | 4          | yes                          |
 | `{metrics}/src/windows/engine/walker/sql.ahk`                   | 100.00 % of 305           | 0              | 0                  | 2          | 0 of 305                     |
 | `{metrics}/src/windows/engine/walker/walker_core.ahk`           | 100.00 % of 570           | 0              | 0                  | 17         | 0 of 570                     |
-
-## What the open survivors need
-
-- `engine/journal/maintenance.ahk`: older than the present purge. Judge the file
-  again first; then cover the refused export (no Downloads folder, `VACUUM INTO`
-  refused, no reader image) and the text the user reads in each case.
-- `engine/journal/ledger_version.ahk`: a ledger of a newer version is reported
-  once per path, and again for another path.
-- `engine/journal/ingest.ahk`, `set_aside.ahk`, `rollover.ahk`, `journal.ahk`: the
-  idle limits at their exact value, the count of rows taken back, and the reason
-  given by a refused step.
-- `engine/capture`: the refusal of a callback and of a separator that Windows does
-  not give (`password.ahk`), paste keys (`clipboard.ahk`), a parked pointer
-  (`mouse.ahk`), the live push timer (`hook.ahk`).
-- Others are one or two a file: see the TSV file.

@@ -32,6 +32,12 @@ _PGE_ReadBefore(Home) {
 		AssertEqual(1, KLPF_RequestRange("typing", Home.Root, Map("start_date", "", "end_date", "", "apps", []), 0, Home.Listen))
 		KLMaintenance.purge_generation += 2
 		AssertEqual("canceled: 0", _PGE_Ends(Home, "range:typing"))
+		Query := Map("start_date", "", "end_date", "", "apps", [])
+		for Key, Ask in Map("usage:typing", () => KLPF_RequestHotstringUsage(Home.Root, Query, Home.Listen), "studio:typing", () => KLPF_RequestStudio(Home.Root, Home.Listen)) {
+			AssertEqual(1, Ask())
+			KLMaintenance.purge_generation += 2
+			AssertEqual("canceled: 0", _PGE_Ends(Home, Key), Key)
+		}
 		; The purge comes while the file is moved
 		KLPFWorker.publish_fn := (From, To) => (KLMaintenance.purge_generation += 2, KLPF_MoveAtomic(From, To))
 		AssertEqual(1, _PGE_Build(Home, "typing"))

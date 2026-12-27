@@ -48,6 +48,10 @@ StopTimers() => KL_TimerGroupStop(Keystats, ["_initial_ingest_timer", "_ingest_t
 Case_NewComputer() {
 	Folder := Closed_()
 	Child.answers["categories-ready"] := 0
+	Cut := Folder . "\.device-a.importing", Running := Folder . "\.device-b.importing"
+	for Import in [Cut, Running]
+		DirCreate(Import), FileAppend("typed", Import . "\data.sql")
+	FileSetTime("20250101", Cut, "M", "D")
 	Keystats.health_events_session := 4, Keystats.health_privacy_hits := 5, Keystats._shutting_down := true, KLW.batch := 5
 	Same(true, KL_Init(Folder))
 	Id := Keystats.device_id
@@ -63,6 +67,8 @@ Case_NewComputer() {
 	Same("1 0 0 0 6 1 " . KL_Today(), Keystats.initialized . " " . Keystats._shutting_down . " " . Keystats.health_events_session . " "
 		. Keystats.health_privacy_hits . " " . Keystats.lifecycle_generation . " " . Keystats.next_event_id . " " . Keystats.today_log_date)
 	Same("categories-ready, categories-init store, span KL.IngestTick", Calls())
+	Same(Folder, LeftCopiesOf, "what an unfinished write left beside the copies is looked for")
+	Same("- D", (FileExist(Cut) || "-") . " " . FileExist(Running), "an import that was cut goes, one that may still run stays")
 	Same("111 0", HasTimers() . " " . Keystats._ingest_deferred)
 	Same(true, KLW.batch is Map)
 	Same(0, A_IsCritical)
@@ -71,9 +77,60 @@ Case_NewComputer() {
 	Same(true, StopTimers())
 }
 
+; What an older version kept in the state leaves at the start, with the metrics on or off.
+Case_TypedState() {
+	Old := '{"next_event_id":7,"ngram_ctx":{"contexts":{"editor.exe":{"prev_word":"secret"}}}}'
+	Folder := Closed_()
+	Same(true, KL_Init(Folder, true)), StopTimers()
+	Path := Keystats.state_json_path, Mine := Keystats.by_device_dir
+	Write(Text) => (FileOpen(Path, "w", "UTF-8-RAW").Write(Text), Path)
+	Keystats.initialized := false, Write(Old)
+	Same(true, KL_Init(Folder, true)), StopTimers()
+	Same(0, InStr(FileRead(Path), "secret"), "before anything is counted")
+	Keystats.initialized := false, Write(Old)
+	Other := Folder . "\by_device\other", Cut := Folder . "\.device-a.importing"
+	DirCopy(RTrim(Mine, "\"), Other), DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D")
+	FileOpen(Other . "\device.json", "w").Write('{"host_signature":"elsewhere"}')
+	KL_CleanWhileOff(Folder)
+	Same("0 1", (InStr(FileRead(Path), "secret") ? 1 : 0) . " " . (InStr(FileRead(Other . "\state.json"), "secret") ? 1 : 0),
+		"this computer's own, not another's")
+	Same("-", FileExist(Cut) || "-", "and what a stopped driver left")
+	Same(Folder, LeftCopiesOf)
+	Child.logs := [], KL_CleanWhileOff(Folder . "\absent")
+	Same(0, Child.logs.Length, "metrics that never ran")
+	; One that fails keeps none of the others from being cleaned
+	Third := Folder . "\by_device\zother"
+	DirCopy(RTrim(Mine, "\"), Third)
+	for Device in [Path, Third . "\state.json"]
+		FileOpen(Device, "w", "UTF-8-RAW").Write(Old)
+	DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D"), Child.answers["left-copies"] := "a file is missing"
+	Keystats.initialized := false, Held := FileOpen(Path, "r-wd")
+	try KL_CleanWhileOff(Folder)
+	finally Held.Close()
+	Same("1 0", (InStr(FileRead(Path), "secret") ? 1 : 0) . " " . (InStr(FileRead(Third . "\state.json"), "secret") ? 1 : 0))
+	Same("-", FileExist(Cut) || "-")
+	Lines := Child.logs.Clone(), Said(Text) => (Child.logs := Lines.Clone(), Logged(Text))
+	Same("1 1 0", Said("error Keystats The clean-up of the saved copies failed (a file is missing).") . " "
+		. Said("error Keystats The clean-up of by_device\" . Keystats.device_id . "\state.json failed (") . " " . Said("secret"),
+		"each is named, never what it holds")
+	Child.logs := [], Held := FileOpen(Path, "r-r")
+	try KL_CleanWhileOff(Folder)
+	finally Held.Close()
+	Same(1, Logged("error Keystats The clean-up of by_device\" . Keystats.device_id . "\state.json failed (a file is in use)."))
+	FileDelete(Path), DirDelete(Third, true)
+	; The start with the metrics on goes on as well
+	Keystats.initialized := false, DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D")
+	Write(Old), Held := FileOpen(Path, "r-wd")
+	try KL_Init(Folder, true)
+	finally Held.Close(), StopTimers()
+	Same("-", FileExist(Cut) || "-", "what follows a state that is held")
+}
+
 Case_Deferred() {
 	Same(false, (Keystats.initialized := false) || KL_IngestStart(), "metrics are off")
-	Same(true, KL_Init(Closed_(), true))
+	Child.answers["left-copies"] := "a file is missing"
+	Same(true, KL_Init(Closed_(), true), "it opens whatever could not be cleaned")
+	Same("error Keystats The clean-up of the saved copies failed (a file is missing).", Child.logs[1])
 	Same("111 1", HasTimers() . " " . Keystats._ingest_deferred)
 	Same("categories-ready, span KL.IngestTick", Calls())
 	Critical(23)
@@ -163,6 +220,28 @@ Case_NoLedger() {
 	Same(Size, FileGetSize(Keystats.data_sql_path), "an existing ledger is left as it is")
 }
 
+; A first start that was cut leaves a part of the heading: what is written after half a
+; statement could never be read again.
+Case_HalfLedger() {
+	Folder := Closed_()
+	Keystats.device_id := "d"
+	KL_ResolvePaths(Folder, "d"), DirCreate(Keystats.by_device_dir)
+	Path := Keystats.data_sql_path
+	Write(Text) => (FileOpen(Path, "w", "UTF-8").Write(Text), Path)
+	Same(true, KL_BootstrapDataSql())
+	Whole := FileRead(Path, "UTF-8")
+	for Part in ["", SubStr(Whole, 1, 5), SubStr(Whole, 1, -9), SubStr(Whole, 1, -1)] {
+		Write(Part)
+		Same(true, KL_BootstrapDataSql())
+		Same(Whole, FileRead(Path, "UTF-8"), StrLen(Part) . " characters")
+	}
+	for Other in [Whole . "INSERT", "-- another heading", StrUpper(SubStr(Whole, 1, 9))] {
+		Write(Other)
+		Same(true, KL_BootstrapDataSql())
+		Same(Other, FileRead(Path, "UTF-8"), "anything else is a history")
+	}
+}
+
 
 
 
@@ -203,6 +282,7 @@ Case_Modules() {
 	Same(true, KL_LiveStop())
 	Same("categories-stop", Modules("stop") == "prefetch-stop, " . STOPS . ", categories-stop" ? "categories-stop" : Modules("stop"))
 	Same("leftovers", Calls("leftovers"), "turned off, a dead driver's typed words go at once")
+	Same(1, Logged("info Metrics are off: "), "and the log says what stays")
 	Same("0 0 8 0 000", Keystats.initialized . " " . Keystats._shutting_down . " " . Keystats.lifecycle_generation . " "
 		. KLHook.registered . " " . HasTimers())
 	; The same process opens it again
@@ -212,6 +292,7 @@ Case_Modules() {
 	Same(0, KL_CaptureStart().Length)
 	KLWatch.wts_registered := false
 	Same(true, KL_LiveStop())
+	Same(0, Logged("The next driver ingests"), "no other driver waits: this one stored its last rows")
 }
 
 
@@ -361,6 +442,6 @@ Case_Midnight() {
 	KL_Stop()
 }
 
-Child_Main([Case_NewComputer, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_Modules, Case_Stop, Case_StopRefused,
+Child_Main([Case_NewComputer, Case_TypedState, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_HalfLedger, Case_Modules, Case_Stop, Case_StopRefused,
 	Case_StopDebts, Case_StopHandedOver, Case_StopWhilePaused, Case_Midnight])
 ExitApp(0)
