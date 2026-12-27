@@ -2577,7 +2577,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/logger/edges/test_queue_and_sweep_edges.ahk
 #Include unit/core/logger/edges/test_streak_date_edge.ahk
 #Include unit/core/logger/edges/test_text_without_values.ahk
+#Include unit/core/network/refusals/test_exact_inputs_and_refused_child.ahk
 #Include unit/core/network/refusals/test_failure_host_openers.ahk
+#Include unit/core/network/refusals/test_interrupted_end_and_references.ahk
 #Include unit/core/network/refusals/test_network_information_over_windows.ahk
 #Include unit/core/network/refusals/test_proxy_override_steps.ahk
 #Include unit/core/network/refusals/test_request_and_lookup_reentry.ahk
