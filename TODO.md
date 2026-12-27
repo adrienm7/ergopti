@@ -33,6 +33,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+- [ ] **`hotstrings-macos`** (branch `mutation/hotstrings-macos-end`): every file measured once, no whole-lot
+      score yet; most survivors are proposed equivalents to read again, 88 are open in `extension_packs`,
+      `language_filter` and `magic_key_display`. A damaged hotstring line still needs its message in the settings
+      window, the editor and on Windows. Resume from
+      [the lot page](docs/plans/mutation-lots/hotstrings-macos.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
