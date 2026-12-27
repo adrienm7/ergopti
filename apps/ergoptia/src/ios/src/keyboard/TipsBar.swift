@@ -40,6 +40,10 @@ final class TipsBar: UIView {
 		didSet { if keysHaveEmojis != oldValue { shown = nil } }
 	}
 	var onTip: ((Tip) -> Void)?
+	/// An offer was held: the bar asks whether to forget it.
+	var onForget: ((Tip) -> Void)?
+	/// Whether an offer may be forgotten.
+	var canForget: ((Tip) -> Bool)?
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
@@ -167,6 +171,26 @@ final class TipsBar: UIView {
 		fill([label])
 	}
 
+	/// Asks whether to forget an offer, in its place, until the next key.
+	private func ask(_ tip: Tip) {
+		shown = nil
+		func answer(_ text: String, _ id: String, _ isYes: Bool) -> UIButton {
+			var configuration = UIButton.Configuration.plain()
+			configuration.title = text
+			configuration.titleLineBreakMode = .byTruncatingMiddle
+			configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
+			let button = UIButton(
+				configuration: configuration,
+				primaryAction: UIAction { [weak self] _ in if isYes { self?.onForget?(tip) } else { self?.onKeep?() } })
+			button.accessibilityIdentifier = id
+			return button
+		}
+		fill([answer("Oublier « \(tip.label) »", "tip-forget", true), answer("Garder", "tip-keep", false)])
+	}
+
+	/// The offer that was held stays.
+	var onKeep: (() -> Void)?
+
 	/// The right end beside the offers: the way to the emojis, and the buttons that stay.
 	private func fillAlways(_ kinds: [KeyKind]) {
 		always.isHidden = kinds.isEmpty
@@ -263,6 +287,7 @@ final class TipsBar: UIView {
 	private func offer(_ tip: Tip) -> UIView {
 		let offer = OfferView(tip: tip, look: look, choices: choices)
 		offer.addAction(UIAction { [weak self] _ in self?.onTip?(tip) }, for: .touchUpInside)
+		if canForget?(tip) == true { offer.onHold = { [weak self] in self?.ask(tip) } }
 		return offer
 	}
 }

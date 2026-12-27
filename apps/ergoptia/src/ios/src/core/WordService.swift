@@ -24,7 +24,12 @@ public final class WordService {
 	/// What stands before two words that the user parted again, in the text of `learned`.
 	private static let partedMark = "parted\t"
 
+	/// What stands before a word never to offer again, in the same text.
+	private static let bannedMark = "banned\t"
+
 	private let engine: WordEngine
+	/// The words that the user asked never to see again, in lower case.
+	private var banned: Set<String> = []
 	/// The words cut in two that the user gave back, in lower case: they stay two.
 	private var parted: Set<String> = []
 	/// The words to draw, nil while the user does not want them.
@@ -59,7 +64,9 @@ public final class WordService {
 		user.setMinTimes(learnedAfter)
 		let lines = learned.split(separator: "\n")
 		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
-		try user.load(lines.filter { !$0.hasPrefix(WordService.partedMark) }.map { $0 + "\n" }.joined())
+		banned = Set(lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { String($0.dropFirst(WordService.bannedMark.count)) })
+		let marks = [WordService.partedMark, WordService.bannedMark]
+		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
 		engine = try WordEngine(
@@ -71,7 +78,23 @@ public final class WordService {
 	}
 
 	/// What the user's typing taught, to keep for the next time.
-	public var learned: String { user.save() + parted.sorted().map { "\(WordService.partedMark)\($0)\n" }.joined() }
+	public var learned: String {
+		user.save() + parted.sorted().map { "\(WordService.partedMark)\($0)\n" }.joined()
+			+ banned.sorted().map { "\(WordService.bannedMark)\($0)\n" }.joined()
+	}
+
+	/// Never offers a word again, and forgets that it was learned. It may still be typed.
+	public func ban(_ word: String) {
+		forget(word)
+		banned.insert(word.lowercased())
+	}
+
+	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(word.lowercased()) }
+
+	/// The first words that may be offered, among more than asked: a word sent away leaves its place to the next one.
+	private func allowed(_ words: [String], _ max: Int) -> [String] { Array(words.lazy.filter(isAllowed).prefix(max)) }
+	private var spare: Int { min(banned.count, WordService.mostSpare) }
+	private static let mostSpare = 6
 
 	/// Where the letters stand, in key widths.
 	public func place(_ keys: [KeyNeighbours.Key]) { engine.neighbours = KeyNeighbours(keys) }
@@ -103,19 +126,20 @@ public final class WordService {
 	/// The likeliest words: the next one after a space, else the ends of the one being typed.
 	public func suggest(_ before: String, max: Int) -> [String] {
 		guard max > 0 else { return [] }
-		return engine.suggest(context(before), strength, count: max).map { written($0.text, before) }
+		return allowed(engine.suggest(context(before), strength, count: max + spare).map { written($0.text, before) }, max)
 	}
 
 	/// The word the user types most among those that go on with the one that ends a text, in its capitals; or nil.
 	func learned(from before: String) -> String? {
 		let typed = context(before).typed
 		guard let lower = letters.toLower(typed), let word = user.usual(from: lower) else { return nil }
-		return written(String(decoding: letters.write(word, letters.shape(typed)), as: UTF16.self), before)
+		let text = written(String(decoding: letters.write(word, letters.shape(typed)), as: UTF16.self), before)
+		return isAllowed(text) ? text : nil
 	}
 
 	/// What the word that ends a text could have been, right or not.
 	public func alternatives(_ before: String, max: Int) -> [String] {
-		max > 0 ? engine.alternatives(context(before), count: max).map { written($0, before) } : []
+		max > 0 ? allowed(engine.alternatives(context(before), count: max + spare).map { written($0, before) }, max) : []
 	}
 
 	/// The share of each letter to come.
@@ -149,7 +173,7 @@ public final class WordService {
 		for word in engine.suggest(context(before), strength, count: Drawn.expected) {
 			if let lower = letters.toLower(WordService.units(word.text)) { next[lower] = word.score }
 		}
-		return drawing.find(trace, keys: keys, next: next, knows: engine.knows).map { written($0, before) }
+		return drawing.find(trace, keys: keys, next: next, knows: engine.knows).map { written($0, before) }.filter(isAllowed)
 	}
 
 	/// What follows a word, as the engine is told it; nil when it is a word that no language has.
@@ -180,7 +204,8 @@ public final class WordService {
 			}
 			if isBegun { return nil }
 		}
-		return written(made.text, before)
+		let text = written(made.text, before)
+		return isAllowed(text) ? text : nil
 	}
 
 	/// What the word that ends a text should have been, now that the word after it is known; or nil.
@@ -253,7 +278,10 @@ public final class WordService {
 	}
 
 	/// The user took back the correction of a word.
-	public func keep(_ word: String) { user.keep(WordService.units(word)) }
+	public func keep(_ word: String) {
+		banned.remove(word.lowercased())
+		user.keep(WordService.units(word))
+	}
 
 	public var words: [String] { user.all() }
 

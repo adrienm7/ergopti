@@ -451,7 +451,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard star.glows, let since = look.glowsAlways ? now : readied.map({ now - $0 }) else {
 			return drawText(Hotstrings.magic, center, size, frame.width, ink)
 		}
-		let isStill = UIAccessibility.isReduceMotionEnabled
+		let isStill = UIAccessibility.isReduceMotionEnabled || look.isCalm
 		let isMoving = star.turns && !isStill
 		let risen = look.glowsAlways || isStill ? 1 : min(1, since / KeyboardView.glowIn)
 		let turn = isMoving ? (1 - cos(2 * .pi * since / look.glowTurn)) / 2 : 0

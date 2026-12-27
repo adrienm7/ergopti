@@ -5802,6 +5802,16 @@
 				"themes[].name": ["string"]
 			}
 		},
+		"touch-keyboard-mail": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"domains": ["list"],
+				"domains[]": ["string"],
+				"most": ["number"],
+				"shortest": ["number"]
+			}
+		},
 		"touch-keyboard-morse": {
 			"version": 1,
 			"shape": {

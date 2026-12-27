@@ -159,7 +159,8 @@ function sharedClass() {
 		'morse',
 		'braille',
 		'chords',
-		'emoji'
+		'emoji',
+		'mail'
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages())

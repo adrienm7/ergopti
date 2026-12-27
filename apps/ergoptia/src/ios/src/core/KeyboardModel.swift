@@ -20,8 +20,10 @@ public enum Page: Sendable {
 /// What a field asks of the keyboard.
 public enum FieldKind: Equatable, Sendable {
 	case text
-	/// An address: no capital, no word of the dictionary.
+	/// The address of a site, or a search of ours: no capital, no word of the dictionary.
 	case address
+	/// An e-mail address: the same, and those typed before are offered.
+	case mail
 	/// Digits only, with the sign the field takes besides.
 	case numbers(sign: String?)
 }
@@ -94,6 +96,7 @@ public final class KeyboardModel {
 		typist.options.taker = settings.choice("learnTake")
 		typist.options.sums = settings.flag("sums")
 		typist.options.recases = settings.flag("shiftCase")
+		(typist.options.knowsAddresses, typist.options.learnsAddresses) = (settings.flag("mail"), settings.flag("mailLearn"))
 	}
 
 	/// Changes a setting over the keys, and notes it among those the keyboard keeps for itself.
@@ -199,7 +202,10 @@ public final class KeyboardModel {
 	/// - Parameter isCode: Whether it asks for no correction: a space of ours would be wrong there.
 	public func start(_ field: FieldKind, isCode: Bool = false) {
 		self.field = field
+		// What the field before held is settled by what that one was.
+		typist.leave()
 		typist.options.takesSpaces = field == .text && !isCode
+		typist.options.isAddress = field == .mail
 		if case .numbers = field, settings.flag("pad") { page = .numbers } else { page = .letters }
 		typist.options.takesWords = field == .text
 		typist.startField()

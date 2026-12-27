@@ -61,6 +61,9 @@ enum Fixtures {
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 
+	/// The stories of learned words and addresses, which every system replays.
+	static func learnedCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/learned_vectors.json")) }
+
 	/// - Parameter drawn: The languages whose words may be drawn.
 	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {
 		try WordService(

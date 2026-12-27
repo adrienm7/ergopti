@@ -87,6 +87,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			let typist = Typist(
 				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
 				words: words, wraps: try Store.wraps(), target: target)
+			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -144,7 +145,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var look: Look {
 		let screen = UIScreen.main.bounds
 		let sizes = Sizes(model.settings, model.mode, isLying: screen.width > screen.height)
-		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark)
+		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark, isCalm: isSparing)
 	}
 
 	private var screenWidth: CGFloat { view.safeAreaLayoutGuide.layoutFrame.width }
@@ -194,6 +195,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			self?.model.take(tip)
 			self?.changed()
 		}
+		bar.canForget = { [weak self] in self?.model.typist.canForget($0) ?? false }
+		bar.onForget = { [weak self] tip in
+			self?.model.typist.forget(tip)
+			self?.changed()
+		}
+		bar.onKeep = { [weak self] in self?.changed() }
 		bar.onButton = { [weak self] kind in self?.press(kind) }
 		view.backgroundColor = UIColor(look.palette.back)
 		for part in [bar!, keys!] {
@@ -237,11 +244,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		Pace.log()
+		model.typist.leave()
 		do {
-			// The user may have asked to forget them while this keyboard was open.
-			guard try Store.settings(Store.catalog()).forgotten == model.settings.forgotten else { return }
+			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
+			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
+			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), now.unlearned == before.unlearned
+			else { return }
 			try Store.save(learned: words.learned)
-		} catch { Store.log.error("learned words not kept: \(error)") }
+			let addresses = model.typist.addresses
+			if let addresses { try Store.save(addresses) }
+			if hasFullAccess { try Store.save(Store.Known(words: words.words, addresses: addresses?.all ?? [])) }
+		} catch { Store.log.error("what was learned is not kept: \(error)") }
+	}
+
+	/// Whether to do less because the battery is low, when the user asked for it.
+	private var isSparing: Bool {
+		guard model.settings.flag("lowBattery") else { return false }
+		let device = UIDevice.current
+		device.isBatteryMonitoringEnabled = true
+		return ProcessInfo.processInfo.isLowPowerModeEnabled
+			|| Battery.isLow(level: device.batteryLevel, isPlugged: device.batteryState == .charging || device.batteryState == .full)
 	}
 
 	override func viewWillLayoutSubviews() {
@@ -304,7 +326,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		switch textDocumentProxy.keyboardType {
 		case .numberPad, .asciiCapableNumberPad: return .numbers(sign: nil)
 		case .decimalPad: return .numbers(sign: Locale.current.decimalSeparator)
-		case .emailAddress, .URL: return .address
+		case .emailAddress: return .mail
+		case .URL: return .address
 		default: return .text
 		}
 	}
@@ -312,6 +335,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
+		model.typist.options.guesses = !isSparing
 		model.start(field, isCode: textDocumentProxy.autocorrectionType == .no)
 		changed()
 	}

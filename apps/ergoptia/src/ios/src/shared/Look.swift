@@ -58,10 +58,12 @@ struct Look {
 	/// A full turn of the glow, in seconds, and its strength.
 	let glowTurn: Double
 	let glowForce: Double
+	/// Whether nothing moves by itself: the battery is low.
+	let isCalm: Bool
 
 	@MainActor
-	init(_ settings: Settings, sizes: Sizes, isDark: Bool) {
-		self.sizes = sizes
+	init(_ settings: Settings, sizes: Sizes, isDark: Bool, isCalm: Bool = false) {
+		(self.sizes, self.isCalm) = (sizes, isCalm)
 		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		shape = settings.choice("look")

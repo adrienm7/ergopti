@@ -32,6 +32,8 @@ const TOUCH = path.join(
 );
 /** The cases every phone keyboard answers. */
 const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+/** What learned words and addresses do, on every system. */
+const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -118,7 +120,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, given to the keyboard as it is. */
-const TEXTS = ['emoji'];
+const TEXTS = ['emoji', 'mail'];
 const FILES = {
 	clipboard: { ...clipboard, days: clipboard.days.map(({ count, name }) => ({ id: count, name })) },
 	look: common('look'),
@@ -262,7 +264,11 @@ function checkedPages() {
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
-			action: () => row.default === undefined && (row.restores ?? []).every((id) => ids.has(id)),
+			action: () =>
+				row.default === undefined &&
+				(row.restores
+					? row.restores.every((id) => ids.has(id))
+					: ['words', 'addresses'].includes(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
@@ -283,6 +289,7 @@ function settings() {
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
 	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
+	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
 	return countOf(pages);
 }
 

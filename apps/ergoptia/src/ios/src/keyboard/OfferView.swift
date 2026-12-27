@@ -21,6 +21,22 @@ final class OfferView: UIControl {
 
 	private static let space = "␣"
 
+	/// The offer was held.
+	var onHold: (() -> Void)? {
+		didSet {
+			guard onHold != nil, oldValue == nil else { return }
+			addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+			accessibilityCustomActions = [
+				UIAccessibilityCustomAction(name: "Oublier") { [weak self] _ in
+					self?.onHold?()
+					return true
+				}
+			]
+		}
+	}
+
+	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { onHold?() } }
+
 	private let tip: Tip
 	private let look: Look
 	private let key: BarChoices.TipKey

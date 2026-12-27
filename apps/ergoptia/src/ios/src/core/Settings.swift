@@ -41,6 +41,11 @@ public struct SettingsCatalog: Decodable, Sendable {
 		case slot
 	}
 
+	/// What the keyboard learned from the user, and the app can only ask it to forget.
+	public enum Kept: String, Decodable, Sendable {
+		case words, addresses
+	}
+
 	/// Shows a row only while another setting has one of these values, or none of those.
 	public struct Condition: Decodable, Sendable {
 		public let id: String
@@ -58,6 +63,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let `default`: Value?
 		/// The settings a button puts back.
 		public let restores: [String]?
+		/// What it makes the keyboard forget instead.
+		public let forgets: Kept?
 		public let label: String
 		public let help: String?
 		/// The choices, and how each is called.
@@ -168,8 +175,11 @@ public struct Settings: Sendable {
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
-		/// When the user asked to forget the words learned.
+		/// When the user asked to forget the words learned, and the addresses.
 		var forgotten: Date?
+		var forgottenAddresses: Date?
+		/// The words and the addresses to forget one by one, each with the time it was asked.
+		var unlearned: [String: Date]?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
@@ -356,9 +366,23 @@ public struct Settings: Sendable {
 		set { saved.forgotten = newValue }
 	}
 
-	/// Everything as it was at first; the words forgotten stay so.
+	/// The same for the addresses typed.
+	public var forgottenAddresses: Date? {
+		get { saved.forgottenAddresses }
+		set { saved.forgottenAddresses = newValue }
+	}
+
+	/// The words and the addresses to forget one by one.
+	public var unlearned: [String: Date] {
+		get { saved.unlearned ?? [:] }
+		set { saved.unlearned = newValue.isEmpty ? nil : newValue }
+	}
+
+	/// Everything as it was at first; what was forgotten stays so.
 	public mutating func reset() {
-		saved = Saved(values: [:], families: [:], forgotten: saved.forgotten, turns: saved.turns)
+		saved = Saved(
+			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses, unlearned: saved.unlearned,
+			turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

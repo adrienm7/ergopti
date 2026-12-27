@@ -49,6 +49,8 @@ public struct Tip: Equatable, Sendable {
 		case emoji
 		/// What else the word just drawn could be.
 		case drawn
+		/// An e-mail address typed before, or a domain for the one being typed.
+		case address
 		/// The result of the sum before the cursor.
 		case sum
 		/// What was just copied, or the code a copied message holds.
@@ -99,6 +101,13 @@ public final class Typist {
 		public var recases = true
 		/// What parts the decimals of a result, when the sum has none.
 		public var decimalSeparator = Locale.current.decimalSeparator ?? "."
+		/// Whether an address is recognized: no capital at its start, nothing corrected in it, and those typed before offered.
+		public var knowsAddresses = true
+		public var learnsAddresses = true
+		/// Whether the field takes an e-mail address.
+		public var isAddress = false
+		/// Whether words are guessed, which the keyboard gives up while the battery is low.
+		public var guesses = true
 		/// Whether the field takes sentences: neither an address, nor a code.
 		public var takesWords = true
 
@@ -186,6 +195,10 @@ public final class Typist {
 	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
 	public var emojisNamed: ((String, Int) -> [String])?
+	/// The addresses typed before; nil while nothing holds them.
+	public var addresses: Addresses?
+	/// The address being typed, which nothing ended yet.
+	private var address = ""
 	/// The names of the contacts, none while the user does not want them.
 	public var names = Names()
 
@@ -202,11 +215,18 @@ public final class Typist {
 
 	/// Another field, or another place in it: nothing before can be taken back.
 	public func startField() {
+		leave()
 		refused = []
 		mended = [:]
 		ended = []
 		moved()
 		deadKey = nil
+	}
+
+	/// The field is left: an address that nothing ended is whole.
+	public func leave() {
+		if options.learnsAddresses, options.knowsAddresses, !address.isEmpty { addresses?.learn(address) }
+		address = ""
 	}
 
 	/// The cursor moved without a key of ours.
@@ -310,6 +330,7 @@ public final class Typist {
 			last = nil
 			return
 		}
+		if writesAddress(key) { return }
 		let line = line
 		if options.takesWords {
 			var edit = hotstrings.match(line, key)
@@ -338,6 +359,41 @@ public final class Typist {
 		} else {
 			put(0, key)
 		}
+	}
+
+	// ======= Addresses =======
+
+	/// Whether an address may be written here: a field of codes or of the address of a site takes none.
+	private var takesAddresses: Bool { options.knowsAddresses && (options.takesWords || options.isAddress) }
+
+	/// Whether the end of the text is the beginning of an address.
+	private func isInAddress(_ token: String) -> Bool {
+		options.isAddress || token.unicodeScalars.dropFirst().contains("@")
+	}
+
+	/// Writes a key inside an address, where nothing is replaced nor corrected.
+	private func writesAddress(_ key: String) -> Bool {
+		guard takesAddresses, key != Hotstrings.magic else { return false }
+		let token = token
+		if key == "@", !token.isEmpty {
+			last = nil
+			let small = Addresses.small(token)
+			if small.isSame(as: token) { put(0, key) } else { put(token.utf16.count, small + key) }
+			address = self.token
+			return true
+		}
+		guard isInAddress(token) else { return false }
+		last = nil
+		put(0, key)
+		if key == " " || key == "\n" { leave() } else { address = self.token }
+		return true
+	}
+
+	/// The addresses that go on with what is typed.
+	private func addressTips() -> [Tip] {
+		guard takesAddresses, let addresses else { return [] }
+		let token = token
+		return addresses.starting(token, isField: options.isAddress, max: options.tips).map { Tip(label: $0, kind: .address, removed: token) }
 	}
 
 	/// Ends the word with the first learned one it begins, when the user chose this key for it.
@@ -398,6 +454,7 @@ public final class Typist {
 			words?.erase()
 			put(1, "")
 		}
+		if !address.isEmpty { address = isInAddress(token) ? token : "" }
 		last = nil
 	}
 
@@ -620,7 +677,11 @@ public final class Typist {
 	/// What to offer now, the best first: what the end of the word will write, what the star writes, the
 	/// words, then the emojis and the hotstrings with letters left to type.
 	public func tips() -> [Tip] {
-		guard options.takesWords, options.tips > 0, deadKey == nil else { return [] }
+		guard options.tips > 0, deadKey == nil else { return [] }
+		let known = addressTips()
+		// Inside an address no word is expected.
+		if takesAddresses, isInAddress(token) { return known }
+		guard options.takesWords else { return [] }
 		let line = line
 		if let around = around(line) { return around }
 		let others = otherDrawn(line)
@@ -646,7 +707,7 @@ public final class Typist {
 		let isStarred = { (tip: Tip) in tip.kind == .hotstring(left: Hotstrings.magic) }
 		offer(hotstrings.filter(isStarred))
 		let first = out.count
-		if let words {
+		if let words, options.guesses {
 			let typed = words.word(line)
 			let suggests = !typed.isEmpty || options.offersNext
 			offer(!suggests ? [] : words.suggest(line, max: options.tips).map { Tip(label: $0, kind: .word, removed: typed) })
@@ -656,6 +717,8 @@ public final class Typist {
 		}
 		let behind = min(out.count, first + Typist.ahead)
 		offer(hotstrings.filter { !isStarred($0) }, at: behind)
+		// In a text, an address is the least likely of what these letters begin: one alone, behind the words.
+		offer(Array(known.prefix(1)), at: behind)
 		if let word = lastWord(line), let named = emojisNamed?(word, Typist.emojis) {
 			offer(named.map { Tip(label: $0, kind: .emoji, removed: "") }, at: behind)
 		}
@@ -699,6 +762,14 @@ public final class Typist {
 		}
 	}
 
+	/// Whether the user may ask never to see this offer again.
+	public func canForget(_ tip: Tip) -> Bool { tip.kind == .word || tip.kind == .address }
+
+	/// Never offers this again: the word leaves what was learned, and no correction writes it.
+	public func forget(_ tip: Tip) {
+		if tip.kind == .address { addresses?.forget(tip.label) } else { words?.ban(tip.label) }
+	}
+
 	/// Writes what the bar offered.
 	public func take(_ tip: Tip) {
 		moved()
@@ -719,6 +790,10 @@ public final class Typist {
 		case .sum, .copied: return put(0, tip.label)
 		case .pad: preconditionFailure("the pad is a page, not a text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
+		case .address:
+			put(tip.removed.utf16.count, tip.label)
+			address = tip.label
+			return
 		case .hotstring, .name: break
 		}
 		put(tip.removed.utf16.count, tip.label)
@@ -763,6 +838,6 @@ public final class Typist {
 
 	/// The letters expected next, each with its share.
 	public func nextLetters() -> [String: Float] {
-		options.takesWords && deadKey == nil ? words?.nextLetters(line) ?? [:] : [:]
+		options.takesWords && options.guesses && deadKey == nil ? words?.nextLetters(line) ?? [:] : [:]
 	}
 }

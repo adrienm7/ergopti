@@ -11,7 +11,7 @@
 # give a value to each way of showing the keyboard, as on Android; « each » makes
 # one switch for each group of the catalog it names; « slot:name » is what only
 # code can draw. A row of type « action » is a button: restores = the settings it
-# puts back, and without them it forgets the words learned. asNarrow gives a wide
+# puts back, forgets = what it makes the keyboard forget. asNarrow gives a wide
 # screen the value of the narrow one until it has its own.
 
 # The texts are French only for now, like those of the Android keyboard.
@@ -180,7 +180,13 @@ rows = [
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
 	{ id = "learnTake" },
-	{ id = "slot:forget", type = "action", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
+	{ id = "slot:learned" },
+	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
+	{ id = "mail" },
+	{ id = "mailLearn", help = "Gardées dans le clavier seulement" },
+	{ id = "slot:addresses" },
+	{ id = "slot:forgetAddresses", type = "action", forgets = "addresses", label = "Oublier les adresses tapées" },
+	{ id = "lowBattery", help = "Sous 15 % hors charge, ou en mode économie d’énergie : ni animation, ni mots devinés. Correction et hotstrings restent." },
 ]
 
 [[pages]]
@@ -241,10 +247,6 @@ gifSafe = "see gifs"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"
-"slot:learned" = "the list of the words learned"
-mail = "recognizing an address in any field"
-mailLearn = "offering the addresses typed"
-"slot:addresses" = "see mailLearn"
 "slot:ai" = "a prediction by a model"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
@@ -252,4 +254,3 @@ voiceRate = "see readers"
 "slot:background" = "a picture behind the keys"
 veil = "see background"
 solid = "see background"
-lowBattery = "doing less in the low power mode of iOS"

@@ -35,6 +35,9 @@ enum Store {
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
+	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
+	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
+	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
@@ -154,12 +157,14 @@ enum Store {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
 		let drawn = settings.flag("glideWords") ? offered : []
-		return try WordService(
+		let words = try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
 			learned: learned(settings))
+		for word in unlearned(settings, addresses: false) { words.ban(word) }
+		return words
 	}
 
 	/// The words learned, but for those the user asked to forget since they were written.
@@ -173,6 +178,36 @@ enum Store {
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
+
+	/// Forgets one by one what the user asked to since a file was written.
+	static func unlearned(_ settings: Settings, addresses isAddress: Bool) -> [String] {
+		let written = date(isAddress ? addressesFile : learnedFile) ?? .distantPast
+		return settings.unlearned.filter { $0.value >= written && Addresses.isAddress($0.key) == isAddress }.map(\.key)
+	}
+
+	static func addresses(_ settings: Settings) throws -> Addresses {
+		let isForgotten = settings.forgottenAddresses.map { date in self.date(addressesFile).map { $0 <= date } ?? false } ?? false
+		let kept = isForgotten ? nil : try optional(addressesFile).map { try JSONDecoder().decode([String].self, from: $0) }
+		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
+		for address in unlearned(settings, addresses: true) { addresses.forget(address) }
+		return addresses
+	}
+
+	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
+
+	/// What the keyboard learned from the user.
+	struct Known: Codable {
+		var words: [String] = []
+		var addresses: [String] = []
+	}
+
+	static func save(_ known: Known) throws { try JSONEncoder().encode(known).write(to: knownFile, options: .atomic) }
+
+	/// What the keyboard wrote last for the app, and when; nil when it never could.
+	static func known() throws -> (known: Known, date: Date)? {
+		guard let data = try optional(knownFile), let written = date(knownFile) else { return nil }
+		return (try JSONDecoder().decode(Known.self, from: data), written)
+	}
 
 	// ======= Pages =======
 
