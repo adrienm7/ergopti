@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Edit = require("tests.support.keyboard.settings_edit_fixture")
+local with_settings_files = require("tests.support.keyboard.real_settings_files")
 
 local KEYS = '# my keys\n[tap_holds.caps_lock]\ntap = "escape"\n'
 local ROWS = "# my delays\n[tap_holds]\nsticky_timeout_ms = 1111\n\n[mod_combos]\nsimultaneous_threshold_ms = 77\n"
@@ -22,18 +23,7 @@ local function worker_lost(on_done) on_done(false, "worker-lost"); return true e
 --- @param rows string|nil The config.toml the user has, nil for none.
 --- @param body function Receives the desk.
 local function with_files(rows, body)
-	Edit.with_desk(function(desk)
-		-- The real files name a combination by its pair, which the desk's sample has not.
-		desk.seed({ mod_combos_config = {} })
-		desk.config.build_recommended_state = function()
-			local settings = Edit.recommended_settings()
-			settings.mod_combos_config = {}
-			return settings
-		end
-		desk.config.save_user_config = helpers.load_with_stubs("keyboard.engine.runtime.config").save_user_config
-		desk.files = { [Edit.SETTINGS] = KEYS, [Edit.ROWS] = rows }
-		body(desk)
-	end)
+	with_settings_files(KEYS, rows, body)
 end
 
 --- Resets every keyboard setting and answers its deployment.

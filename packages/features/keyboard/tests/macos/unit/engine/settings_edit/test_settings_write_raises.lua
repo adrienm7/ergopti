@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Edit = require("tests.support.keyboard.settings_edit_fixture")
+local with_settings_files = require("tests.support.keyboard.real_settings_files")
 
 local KEYS = '# my keys\n[tap_holds.caps_lock]\ntap = "escape"\n'
 local ROWS = "# my delays\n[tap_holds]\nsticky_timeout_ms = 1111\n"
@@ -19,15 +20,7 @@ local ROWS = "# my delays\n[tap_holds]\nsticky_timeout_ms = 1111\n"
 --- @param published boolean Whether the bytes reached the disk before it raised.
 --- @param body function Receives the desk.
 local function with_raising_writer(path, published, body)
-	Edit.with_desk(function(desk)
-		desk.seed({ mod_combos_config = {} })
-		desk.config.build_recommended_state = function()
-			local settings = Edit.recommended_settings()
-			settings.mod_combos_config = {}
-			return settings
-		end
-		desk.config.save_user_config = helpers.load_with_stubs("keyboard.engine.runtime.config").save_user_config
-		desk.files = { [Edit.SETTINGS] = KEYS, [Edit.ROWS] = ROWS }
+	with_settings_files(KEYS, ROWS, function(desk)
 		desk.writes[path] = function(content)
 			desk.writes[path] = nil
 			if published then desk.files[path] = content end
