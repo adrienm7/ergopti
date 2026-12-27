@@ -13,13 +13,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { APP, ENGINE, PKG, PREPARED, SHARED, world } from './lib/package-world.js';
+import {
+	APP,
+	CODE,
+	COMPETITORS,
+	COVERAGE,
+	ENGINE,
+	FORM,
+	GUIDE,
+	LINT,
+	PKG,
+	PLANNED,
+	PREPARED,
+	QUIET,
+	READER,
+	SHARED,
+	world
+} from './lib/package-world.js';
 
 const SCRIPT = 'move-to-package.cjs';
 const PLAN = [
 	`3 files into ${PKG}:`,
 	`  ${SHARED}/feature/data -> catalog/common`,
-	`  ${ENGINE} -> src/windows/engine`,
+	`  ${ENGINE} -> ${CODE}/windows/engine`,
 	`  ${SHARED}/feature/gen -> _generated`
 ];
 
@@ -56,7 +72,7 @@ function assertModule(repo) {
 		name: 'feature',
 		kind: 'package',
 		description: 'A feature.',
-		entry: 'src/windows/engine/x.ahk',
+		entry: `${CODE}/windows/engine/x.ahk`,
 		test: 'none',
 		platforms: ['windows'],
 		where: 'menu'
@@ -64,7 +80,7 @@ function assertModule(repo) {
 	const npm = repo.json(`${PKG}/package.json`);
 	assert.deepEqual(
 		[npm.name, npm.version, npm.private, npm.license, npm.main],
-		['@ergopti/feature', '0.0.0', true, 'MIT', 'src/windows/engine/x.ahk']
+		['@ergopti/feature', '0.0.0', true, 'MIT', `${CODE}/windows/engine/x.ahk`]
 	);
 	const changelog = repo.read(`${PKG}/CHANGELOG.md`);
 	assert.ok(changelog.startsWith(`<!-- ${PKG}/CHANGELOG.md -->\n\n# @ergopti/feature\n`));
@@ -94,48 +110,38 @@ function assertManifest(repo) {
 /** What named a moved file. */
 function assertReferences(repo) {
 	// What named a moved file.
-	assert.equal(repo.read('docs/guide.md'), `Read ${PKG}/src/windows/engine/x.ahk now.\n`);
+	assert.equal(repo.read(GUIDE), `Read ${PKG}/src/windows/engine/x.ahk now.\n`);
 	for (const kept of [
-		'docs/plans/p.md',
+		PLANNED,
 		'history/h.md',
 		'CHANGELOG.md',
 		'.claude/skills/s.md',
 		'kept.txt',
-		'docs/tooling/f-field-report-coverage.md'
+		COVERAGE
 	])
 		assert.equal(repo.read(kept), `${ENGINE}/x.ahk\n`, kept);
-	assert.equal(
-		repo.read('docs/quiet.md'),
-		'*  untouched  *\n',
-		'a file not changed is not formatted'
-	);
+	assert.equal(repo.read(QUIET), '*  untouched  *\n', 'a file not changed is not formatted');
 	assert.equal(
 		repo.read(`${PKG}/catalog/common/NOTES.md`),
 		`See [other](https://git.test/o/r/blob/dev/${SHARED}/other.md) and [a](a.json) in \`_shared/feature/data/NOTES.md\`.\n`
 	);
-	assert.equal(repo.read('tools/test/reader.cjs'), `read('${PKG}/catalog/common/a.json');\n`);
+	assert.equal(repo.read(READER), `read('${PKG}/catalog/common/a.json');\n`);
 	assert.deepEqual(repo.json('manifest/products.json').literal_holders.include, [
 		`${PKG}/src/windows/engine/x.ahk`,
 		'kept.md'
 	]);
-	assert.deepEqual(Object.keys(repo.json('tools/lint/name-baseline.json').files), [
+	assert.deepEqual(Object.keys(repo.json(`${LINT}/name-baseline.json`).files), [
 		`${PKG}/src/windows/engine/x.ahk`
 	]);
-	assert.deepEqual(Object.keys(repo.json('tools/lint/baselines/hex-literal-baseline.json').files), [
+	assert.deepEqual(Object.keys(repo.json(`${LINT}/baselines/hex-literal-baseline.json`).files), [
 		`${ENGINE}/x.ahk`
 	]);
 	assert.equal(
 		repo.read('.prettierignore'),
 		'# Package mounts: copies\n**/_shared/old/\n**/_shared/feature/data/\n**/windows/feature/engine/\n**/_shared/feature/gen/\n'
 	);
-	assert.match(
-		repo.read('tools/lib/site/competitors/competitors.cjs'),
-		/'feature': "No one's choice\.",|feature.*No one's choice/
-	);
-	assert.match(
-		repo.read('.github/ISSUE_TEMPLATE/contributor_task.yml'),
-		/- corpus\n {8}- feature\n {8}- zeta\n/
-	);
+	assert.match(repo.read(COMPETITORS), /'feature': "No one's choice\.",|feature.*No one's choice/);
+	assert.match(repo.read(FORM), /- corpus\n {8}- feature\n {8}- zeta\n/);
 	assert.deepEqual(
 		repo.json('manifest/formats.json').formats.map((f) => [f.id, f.version]),
 		[['feature-a', 2]]

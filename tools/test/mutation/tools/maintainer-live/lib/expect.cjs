@@ -14,6 +14,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { expandJournal, keptJournal } = require('./journal-text.cjs');
 const { makeWorld } = require('./world.cjs');
 
 const JOURNALS = path.join(__dirname, 'journals');
@@ -67,8 +68,8 @@ async function assertPass(id, options, detail) {
 	assert.deepEqual(neutral(verdict), { state: 'PASS', detail });
 	const file = path.join(JOURNALS, `${id}.txt`);
 	const journal = [`# The conversation of ${id} with its driver`, ...lines];
-	if (process.env.WRITE_JOURNALS) fs.writeFileSync(file, `${journal.join('\n')}\n`);
-	assert.deepEqual(journal, fs.readFileSync(file, 'utf8').split('\n').slice(0, -1));
+	if (process.env.WRITE_JOURNALS) fs.writeFileSync(file, keptJournal(`${journal.join('\n')}\n`));
+	assert.deepEqual(journal, expandJournal(fs.readFileSync(file, 'utf8')).split('\n').slice(0, -1));
 }
 
 module.exports = { assertPass, assertVerdict, neutral, runCheck };

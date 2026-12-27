@@ -17,11 +17,13 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { write } from './lib/repository.js';
 
 const HARNESS = fileURLToPath(
 	new URL('../../../../mutation/modules/generator.harness.cjs', import.meta.url)
 );
+const MODULES_REL = repoPaths.rel('tools', 'mutation/modules');
 const PASSING = "require('node:test')('passes', () => {});\n";
 const FAILING = "require('node:test')('fails', () => { throw new Error('seen'); });\n";
 
@@ -30,9 +32,9 @@ function harness(tests, source = '') {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-harness-'));
 	try {
 		write(base, {
-			'tools/lib/repo-paths.cjs':
+			[repoPaths.rel('tools.lib', 'repo-paths.cjs')]:
 				"exports.abs = () => require('node:path').resolve(__dirname, '../../t');\n",
-			'tools/mutation/modules/generator.harness.cjs': fs.readFileSync(HARNESS, 'utf8'),
+			[`${MODULES_REL}/generator.harness.cjs`]: fs.readFileSync(HARNESS, 'utf8'),
 			't/.keep': '',
 			...Object.fromEntries(Object.entries(tests).map(([name, text]) => [`t/${name}`, text]))
 		});
@@ -40,7 +42,7 @@ function harness(tests, source = '') {
 		delete env.NODE_TEST_CONTEXT;
 		return spawnSync(
 			process.execPath,
-			[path.join(base, 'tools/mutation/modules/generator.harness.cjs'), source],
+			[path.join(base, MODULES_REL, 'generator.harness.cjs'), source],
 			{ encoding: 'utf8', env, timeout: 30000 }
 		);
 	} finally {

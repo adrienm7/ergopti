@@ -19,18 +19,22 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import ui from '../../../../mutation/modules/ui-pages.check.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { write } from './lib/repository.js';
 
+const MODULES_REL = repoPaths.rel('tools', 'mutation/modules');
+const TESTS = repoPaths.rel('tools.test');
+const REPO_PATHS = repoPaths.rel('tools.lib', 'repo-paths.cjs');
 const MODULES = fileURLToPath(new URL('../../../../mutation/modules/', import.meta.url));
 
-/** A tree holding one harness in tools/mutation/modules, with these files around. */
+/** A tree holding one harness in the mutation modules folder, with these files around. */
 function inTree(harness, files, body) {
 	const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-harnesses-')));
 	try {
 		write(base, files);
-		const copy = path.join(base, 'tools/mutation/modules', harness);
+		const copy = path.join(base, MODULES_REL, harness);
 		write(base, {
-			[`tools/mutation/modules/${harness}`]: fs.readFileSync(path.join(MODULES, harness), 'utf8')
+			[`${MODULES_REL}/${harness}`]: fs.readFileSync(path.join(MODULES, harness), 'utf8')
 		});
 		const run = (args = [], extra = {}) => {
 			const env = { ...process.env, ...extra };
@@ -50,10 +54,10 @@ function inTree(harness, files, body) {
 }
 
 const FORMATS = {
-	'tools/lib/repo-paths.cjs':
+	[REPO_PATHS]:
 		"const root = require('node:path').resolve(__dirname, '../..');\n" +
-		"exports.REPO_ROOT = root;\nexports.rel = () => 'tools/test';\n",
-	'tools/test/test-analyzer-formats-behaviour.cjs': `exports.testFiles = (names) => names;
+		`exports.REPO_ROOT = root;\nexports.rel = () => '${TESTS}';\n`,
+	[`${TESTS}/test-analyzer-formats-behaviour.cjs`]: `exports.testFiles = (names) => names;
 exports.run = async (names) => {
 	for (const name of names) {
 		if (name === 'throws') throw new Error('behaviour failed');
@@ -61,13 +65,13 @@ exports.run = async (names) => {
 	}
 };
 `,
-	'tools/test/child.cjs': "if (process.env.CHILD_FAILS) throw new Error('child saw it');\n",
-	'tools/test/armed.cjs': `const vm = require('node:vm');
+	[`${TESTS}/child.cjs`]: "if (process.env.CHILD_FAILS) throw new Error('child saw it');\n",
+	[`${TESTS}/armed.cjs`]: `const vm = require('node:vm');
 const read = 'typeof __stryker__ === "object" ? __stryker__.activeMutant : "none"';
 const got = [vm.runInContext(read, vm.createContext({})), vm.runInNewContext(read)];
 if (got.join() !== process.env.EXPECT) throw new Error(got.join());
 `,
-	'tools/mutation/modules/analyzer-formats.targets.cjs': `module.exports = {
+	[`${MODULES_REL}/analyzer-formats.targets.cjs`]: `module.exports = {
 	passes: { tests: [], existing: ['child.cjs'] },
 	throws: { tests: ['throws'], existing: [] },
 	hangs: { tests: ['hangs'], existing: [] },
@@ -163,9 +167,9 @@ const entry = (original, extra = {}) => ({
 function verdict(mutants, equivalents) {
 	const report = { files: { 'optimizer/a.js': { source: 'const x = a + b;\n', mutants } } };
 	const files = {
-		'tools/lib/repo-paths.cjs': PATHS,
-		'tools/mutation/modules/optimizer.preload.cjs': '',
-		'tools/mutation/modules/optimizer.equivalents.json': JSON.stringify(equivalents),
+		[REPO_PATHS]: PATHS,
+		[`${MODULES_REL}/optimizer.preload.cjs`]: '',
+		[`${MODULES_REL}/optimizer.equivalents.json`]: JSON.stringify(equivalents),
 		'reports/mutation/optimizer.json': JSON.stringify(report)
 	};
 	return inTree('optimizer.harness.cjs', files, ({ run }) => run(['--verdict']));
@@ -217,7 +221,7 @@ test('the page verdict command ends non-zero on what it names', () => {
 		inTree(
 			'ui-pages.check.cjs',
 			{
-				'tools/mutation/modules/ui-pages.equivalents.json': JSON.stringify(equivalents),
+				[`${MODULES_REL}/ui-pages.equivalents.json`]: JSON.stringify(equivalents),
 				'reports/.keep': '',
 				...files
 			},

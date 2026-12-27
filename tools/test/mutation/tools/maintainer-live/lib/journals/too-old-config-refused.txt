@@ -1,4 +1,4 @@
 # The conversation of too-old-config-refused with its driver
-tooold: seed autohotkey/config.toml "# from ErgoptiPlus 1.0.8\n[_meta]\nschema_version = 16\n[script]\nlocale = 'en'\n"
+tooold: seed autohotkey/config.toml "# from {app.former.file_stem} 1.0.8\n[_meta]\nschema_version = 16\n[script]\nlocale = 'en'\n"
 tooold: start
 tooold: restart

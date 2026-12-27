@@ -14,6 +14,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 const { fakeProcess, load, until } = require('../lib/load.cjs');
 
 const H = 'https://';
@@ -84,7 +85,7 @@ test('every link of a file is asked once, with a redirect followed and a timeout
 		{
 			dir: 'one',
 			file: {
-				ergopti: [{ source: `${H}ours` }, { source: 'docs/local.md' }],
+				ergopti: [{ source: `${H}ours` }, { source: `${repoPaths.rel('docs')}/local.md` }],
 				competitors: [
 					{
 						product: {

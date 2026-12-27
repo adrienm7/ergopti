@@ -23,7 +23,8 @@ import sandboxes from '../../../../mutation/sandbox.cjs';
 const { openFolders, openSandboxes, removeTree, treeFiles, twins } = sandboxes;
 const ROOT = repoPaths.REPO_ROOT;
 const posix = process.platform === 'win32' && 'POSIX modes and links';
-const SELF = 'tools/mutation/sandbox.cjs';
+const TOOLS = repoPaths.rel('tools');
+const SELF = `${TOOLS}/mutation/sandbox.cjs`;
 
 /** Runs a body with a temporary folder. */
 function inFolder(body) {
@@ -39,7 +40,7 @@ function inFolder(body) {
 const mode = (file) => fs.statSync(file).mode & 0o7777;
 
 test('the tree holds tracked and new files, and only those present', { skip: posix }, () => {
-	const fresh = `tools/mutation-tree-${process.pid}.tmp`;
+	const fresh = `${TOOLS}/mutation-tree-${process.pid}.tmp`;
 	const dangling = `${fresh}.link`;
 	try {
 		fs.writeFileSync(path.join(ROOT, fresh), 'x');
@@ -72,7 +73,7 @@ test('each worker gets its own copy of the listed files, then none stays', () =>
 					fs.readFileSync(path.join(root, file)),
 					fs.readFileSync(path.join(ROOT, file))
 				);
-			assert.equal(fs.existsSync(path.join(root, 'tools/mutation/cache.cjs')), false);
+			assert.equal(fs.existsSync(path.join(root, `${TOOLS}/mutation/cache.cjs`)), false);
 			const modules = path.join(ROOT, 'node_modules');
 			if (fs.existsSync(modules))
 				assert.equal(fs.readlinkSync(path.join(root, 'node_modules')), modules);
@@ -168,7 +169,7 @@ test('the twins of a file share its name and its bytes', () => {
 
 test('a source and its mount are twins, the source first', () => {
 	const { roots, dispose } = openSandboxes(1, []);
-	const folder = `tools/mutation-twins-${process.pid}`;
+	const folder = `${TOOLS}/mutation-twins-${process.pid}`;
 	try {
 		for (const [name, text] of [
 			['a/x.lua', 'same'],
@@ -207,10 +208,10 @@ test('a checkout without packages gives copies without any link to them', () => 
 	inFolder((base) => {
 		const tree = path.join(base, 'tree');
 		const files = {
-			'tools/mutation/sandbox.cjs': fs.readFileSync(path.join(ROOT, SELF), 'utf8'),
-			'tools/lib/host/git-bash.cjs': "exports.bashExecutable = () => 'bash';\n",
-			'tools/lib/host/git-paths.cjs': 'exports.gitPaths = () => [];\n',
-			'tools/lib/repo-paths.cjs':
+			[SELF]: fs.readFileSync(path.join(ROOT, SELF), 'utf8'),
+			[repoPaths.rel('tools.lib', 'host/git-bash.cjs')]: "exports.bashExecutable = () => 'bash';\n",
+			[repoPaths.rel('tools.lib', 'host/git-paths.cjs')]: 'exports.gitPaths = () => [];\n',
+			[repoPaths.rel('tools.lib', 'repo-paths.cjs')]:
 				"exports.REPO_ROOT = require('node:path').resolve(__dirname, '../..');\n",
 			'a.txt': 'a'
 		};

@@ -21,29 +21,34 @@ import isolated from '../../../../lib/isolated-git-env.cjs';
 import repoPaths from '../../../../../lib/repo-paths.cjs';
 
 const REPO = repoPaths.REPO_ROOT;
+const TOOLS = repoPaths.rel('tools');
+const MAINTAINER = repoPaths.rel('tools.maintainer');
 const SCRIPTS = [
-	'tools/maintainer/move-folder.cjs',
-	'tools/maintainer/move-to-package.cjs',
-	'tools/maintainer/split-folder.cjs',
-	'tools/maintainer/rename-product.cjs',
-	'tools/ci/publishing/pack-package.cjs'
+	...['move-folder', 'move-to-package', 'split-folder', 'rename-product'].map(
+		(name) => `${MAINTAINER}/${name}.cjs`
+	),
+	repoPaths.rel('tools.ci', 'publishing/pack-package.cjs')
 ];
-const FOLDERS = ['tools/lib', 'tools/test/lib'];
+const FOLDERS = [repoPaths.rel('tools.lib'), repoPaths.rel('tools.test', 'lib')];
+/** The real folders the copied movers look up, under their own ids. */
+const SHARED_IDS = [
+	'tools',
+	'tools.build',
+	'tools.codegen',
+	'tools.lib',
+	'tools.lint',
+	'tools.test',
+	'tools.maintainer',
+	'github',
+	'docs.plans',
+	'docs.tooling'
+];
 
 /** The roots and anchors every copied library asks for. */
 const manifestOf = (extra = {}) => ({
 	schema: 1,
 	roots: {
-		tools: 'tools',
-		'tools.build': 'tools/build',
-		'tools.codegen': 'tools/codegen',
-		'tools.lib': 'tools/lib',
-		'tools.lint': 'tools/lint',
-		'tools.test': 'tools/test',
-		'tools.maintainer': 'tools/maintainer',
-		github: '.github',
-		'docs.plans': 'docs/plans',
-		'docs.tooling': 'docs/tooling',
+		...Object.fromEntries(SHARED_IDS.map((id) => [id, repoPaths.rel(id)])),
 		app: 'old/app',
 		...extra.roots
 	},
@@ -103,7 +108,7 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 	linkPackages(root);
 	// File by file: Git refuses to add a tracked file below an ignored folder.
 	const copies = fs
-		.readdirSync(path.join(root, 'tools'), { recursive: true, withFileTypes: true })
+		.readdirSync(path.join(root, TOOLS), { recursive: true, withFileTypes: true })
 		.filter((entry) => entry.isFile())
 		.map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)));
 	put(root, { 'manifest/paths.json': json(manifest), ...files, ...untracked });
@@ -146,7 +151,7 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 		has: (file) => fs.existsSync(path.join(root, file)),
 		status: () => git('status', '--porcelain').split('\n').filter(Boolean).sort(),
 		run: (script, args, extra = {}) =>
-			spawnSync(process.execPath, [path.join(root, 'tools/maintainer', script), ...args], {
+			spawnSync(process.execPath, [path.join(root, MAINTAINER, script), ...args], {
 				cwd: root,
 				env: { ...env, ...extra },
 				encoding: 'utf8'

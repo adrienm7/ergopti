@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 import learn from '../../../lib/learn-content-check.cjs';
 import prints from '../../../lib/learn-translation-check.cjs';
@@ -35,9 +36,12 @@ const PRODUCTS = {
 	manual_actions: ['Tell the store.', 'Tell the users.']
 };
 
-const BASELINE = 'tools/lint/baselines/product-name-literal-baseline.json';
+const BASELINES = repoPaths.rel('tools.lint', 'baselines');
+const BASELINE = `${BASELINES}/product-name-literal-baseline.json`;
+const GEN = repoPaths.rel('tools.build', 'gen-all.cjs');
+const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
 const OTHER_BASELINES = ['repo-path-literal', 'css-quality', 'code-quality'].map(
-	(name) => `tools/lint/baselines/${name}-baseline.json`
+	(name) => `${BASELINES}/${name}-baseline.json`
 );
 
 const FILES = {
@@ -57,11 +61,10 @@ const FILES = {
 
 /** Fakes of the three commands a rename ends with, each able to fail. */
 const tools = (fail = {}) => ({
-	'tools/build/gen-all.cjs': "require('fs').writeFileSync('generated.txt','g');" + (fail.gen ?? ''),
-	'tools/agents/sync-skills.cjs':
+	[GEN]: "require('fs').writeFileSync('generated.txt','g');" + (fail.gen ?? ''),
+	[`${repoPaths.rel('tools')}/agents/sync-skills.cjs`]:
 		"require('fs').writeFileSync('skills.txt',process.argv[2]);" + (fail.skills ?? ''),
-	'tools/test/test-product-name-literals.cjs':
-		"console.log('ratchet',process.argv[2]);" + (fail.ratchet ?? '')
+	[RATCHET]: "console.log('ratchet',process.argv[2]);" + (fail.ratchet ?? '')
 });
 
 const world = (t, { files = FILES, fail } = {}) =>
@@ -103,10 +106,7 @@ test('a dry run prints the plan and writes nothing', (t) => {
 		].sort()
 	);
 	assert.ok(lines[7].startsWith('Files rewritten: manifest/products.json, '));
-	assert.equal(
-		lines[8],
-		'Then: node tools/build/gen-all.cjs; node tools/test/test-product-name-literals.cjs --totals'
-	);
+	assert.equal(lines[8], `Then: node ${GEN}; node ${RATCHET} --totals`);
 	assert.ok(run.stdout.endsWith(`${MANUAL}`));
 	assert.deepEqual(repo.snapshot(), before);
 	assert.deepEqual(repo.status(), []);

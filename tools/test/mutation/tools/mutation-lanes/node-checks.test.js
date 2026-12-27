@@ -16,7 +16,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { nodeChecks, reachingScripts } from '../../../../mutation/node-checks.cjs';
+
+const TESTS = repoPaths.rel('tools.test');
 
 /** Runs a body on a folder holding files. */
 function inTree(files, body) {
@@ -43,7 +46,7 @@ function suite(checks) {
 		...check
 	}));
 	return {
-		'tools/test/features/sample/suite.json': JSON.stringify({
+		[`${TESTS}/features/sample/suite.json`]: JSON.stringify({
 			schema_version: 1,
 			feature: 'sample',
 			checks: list
@@ -76,23 +79,23 @@ test('the checks are those Node runs here, once each, with the script they start
 });
 
 test('a test file not registered yet judges too, a registered one only once', () => {
-	const files = suite([{ args: ['tools/test/test-known.cjs'] }]);
+	const files = suite([{ args: [`${TESTS}/test-known.cjs`] }]);
 	const tree = [
-		'tools/test/test-known.cjs',
-		'tools/test/test-new.cjs',
-		'tools/test/lot/one.test.mjs',
-		'tools/test/lot/helper.mjs',
-		'tools/test/fixtures/x.test.js',
-		'tools/test/lot/test-thing.py',
+		`${TESTS}/test-known.cjs`,
+		`${TESTS}/test-new.cjs`,
+		`${TESTS}/lot/one.test.mjs`,
+		`${TESTS}/lot/helper.mjs`,
+		`${TESTS}/fixtures/x.test.js`,
+		`${TESTS}/lot/test-thing.py`,
 		'other/test-new.cjs'
 	];
 	const found = inTree(files, (root) => nodeChecks(root, tree));
 	assert.deepEqual(
 		found.map(({ args, exclusive, seconds }) => [args.join(), exclusive, seconds > 0]),
 		[
-			['tools/test/test-known.cjs', false, true],
-			['tools/test/test-new.cjs', false, false],
-			['tools/test/lot/one.test.mjs', false, false]
+			[`${TESTS}/test-known.cjs`, false, true],
+			[`${TESTS}/test-new.cjs`, false, false],
+			[`${TESTS}/lot/one.test.mjs`, false, false]
 		]
 	);
 });
@@ -140,11 +143,11 @@ test('two scripts naming each other end the walk, and a long name is read whole'
 });
 
 test('a test file a registered check already starts with a flag is not added again', () => {
-	const files = suite([{ args: ['--test', 'tools/test/lot/one.test.mjs'] }]);
-	const found = inTree(files, (root) => nodeChecks(root, ['tools/test/lot/one.test.mjs']));
+	const files = suite([{ args: ['--test', `${TESTS}/lot/one.test.mjs`] }]);
+	const found = inTree(files, (root) => nodeChecks(root, [`${TESTS}/lot/one.test.mjs`]));
 	assert.deepEqual(
 		found.map(({ name }) => name),
-		['--test tools/test/lot/one.test.mjs']
+		[`--test ${TESTS}/lot/one.test.mjs`]
 	);
 });
 

@@ -18,6 +18,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertVerdict, runCheck } from './lib/expect.cjs';
 import scopes from './lib/scope-driver.cjs';
 import worldModule from './lib/world.cjs';
+import layoutIds from './lib/layout-ids.cjs';
 
 const { makeWorld } = worldModule;
 const { scopeWorld } = scopes;
@@ -112,7 +113,7 @@ test('one registry layout missing from the picker is named', async () => {
 		fs.readFileSync(repoPaths.abs('layouts.registry', 'index.json'), 'utf8')
 	);
 	const offered = index.layouts
-		.filter((layout) => !['ergopti', 'ergopti_plus'].includes(layout.id))
+		.filter((layout) => ![layoutIds.ERGOPTI_ID, layoutIds.PLUS_ID].includes(layout.id))
 		.map((layout) => ({ id: layout.id, label: layout.name || layout.id }));
 	const last = offered.pop();
 	const world = makeWorld({

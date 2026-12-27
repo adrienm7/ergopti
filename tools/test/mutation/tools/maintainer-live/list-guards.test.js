@@ -16,8 +16,10 @@ import test from 'node:test';
 
 import { assertVerdict } from './lib/expect.cjs';
 import worldModule from './lib/world.cjs';
+import journals from './lib/journal-text.cjs';
 
 const { makeWorld } = worldModule;
+const { expandJournal, keptJournal } = journals;
 const LIST = path.join(import.meta.dirname, 'lib', 'journals', 'list.txt');
 
 test('each check is listed once, under the title a person reads', () => {
@@ -27,8 +29,8 @@ test('each check is listed once, under the title a person reads', () => {
 			'# The identifier and title of every check, as --list prints them',
 			...world.list.CHECKS.map((check) => `${check.id}  ${check.title}`)
 		].map((line) => line.replace(/\bgr[ae]y/g, 'dim'));
-		if (process.env.WRITE_JOURNALS) fs.writeFileSync(LIST, `${lines.join('\n')}\n`);
-		assert.deepEqual(lines, fs.readFileSync(LIST, 'utf8').split('\n').slice(0, -1));
+		if (process.env.WRITE_JOURNALS) fs.writeFileSync(LIST, keptJournal(`${lines.join('\n')}\n`));
+		assert.deepEqual(lines, expandJournal(fs.readFileSync(LIST, 'utf8')).split('\n').slice(0, -1));
 		const ids = world.list.CHECKS.map((check) => check.id);
 		assert.equal(new Set(ids).size, ids.length);
 		assert.ok(world.list.CHECKS.every((check) => typeof check.run === 'function'));

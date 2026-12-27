@@ -13,19 +13,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
-const BASELINE = 'tools/lint/baselines/repo-path-literal-baseline.json';
+const BASELINE = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
+const DOCS = repoPaths.rel('docs');
+const GUIDE = `${DOCS}/guide.md`;
+const GEN = repoPaths.rel('tools.build', 'gen-all.cjs');
+const OUTPUTS = repoPaths.rel('tools.build', 'generators.cjs');
+const MIRRORS = repoPaths.rel('tools.build', 'build-remote-mirrors.cjs');
+const RATCHET = repoPaths.rel('tools.test', 'test-repo-path-literals.cjs');
 
 /** A generator, the list of its outputs and the mirror builder, as fakes. */
 const BUILD = {
-	'tools/build/gen-all.cjs':
+	[GEN]:
 		"console.log('generating');const fs=require('fs');fs.mkdirSync('gen',{recursive:true});" +
 		"fs.writeFileSync('gen/out.txt',require('../lib/repo-paths.cjs').rel('app')+'\\n');",
-	'tools/build/generators.cjs': "exports.allOutputs=()=>['gen/out.txt'];",
-	'tools/build/build-remote-mirrors.cjs':
+	[OUTPUTS]: "exports.allOutputs=()=>['gen/out.txt'];",
+	[MIRRORS]:
 		"console.log('mirroring');const fs=require('fs');fs.mkdirSync('frozen',{recursive:true});" +
 		"fs.writeFileSync('frozen/copy.json','{}\\n');"
 };
@@ -35,7 +42,7 @@ const MANIFEST = () =>
 		anchors: { 'app.ui': '{app}/ui' },
 		rest: {
 			remote_contracts: { app: { frozen: ['frozen/copy.json'] } },
-			literal_holders: ['docs/**'],
+			literal_holders: [`${DOCS}/**`],
 			history: ['history/**']
 		}
 	});
@@ -45,13 +52,13 @@ const FILES = {
 	'old/app/main.js': `import '${UP}/${UP}/web/x.js';\n`,
 	'old/app/ui/page.js': 'export default 1;\n',
 	'web/x.js': `load('${UP}/old/app/main.js');\n`,
-	'docs/guide.md': 'See old/app/ui/page.js.\n',
+	[GUIDE]: 'See old/app/ui/page.js.\n',
 	'notes.txt': 'old/app stays here\n',
 	'history/log.md': `old/app and ${UP}/old/app\n`,
 	'art.bin': Buffer.from(`\0 ${UP}/old/app/main.js`),
 	[BASELINE]: json({
 		files: {
-			'docs/guide.md': { slash: 3 },
+			[GUIDE]: { slash: 3 },
 			'web/x.js': { slash: 1 },
 			'old/app/main.js': { slash: 2 }
 		}
@@ -76,10 +83,10 @@ test('a dry run prints the plan and writes nothing', (t) => {
 			'  app: old/app -> pkg/core/app',
 			'Folder moves: old/app -> pkg/core/app',
 			'Files rewritten: 3',
-			'  docs/guide.md',
+			`  ${GUIDE}`,
 			'  pkg/core/app/main.js',
 			'  web/x.js',
-			'Then: npm run gen; node tools/test/test-repo-path-literals.cjs',
+			`Then: npm run gen; node ${RATCHET}`,
 			''
 		].join('\n')
 	);
@@ -92,7 +99,7 @@ test('a dry run prints the plan and writes nothing', (t) => {
 test('a long list of rewritten files is cut after forty', (t) => {
 	const names = (count) =>
 		Object.fromEntries(
-			Array.from({ length: count }, (_, i) => [`docs/p${100 + i}.md`, 'old/app/main.js\n'])
+			Array.from({ length: count }, (_, i) => [`${DOCS}/p${100 + i}.md`, 'old/app/main.js\n'])
 		);
 	for (const [count, tail] of [
 		[40, null],
@@ -100,7 +107,7 @@ test('a long list of rewritten files is cut after forty', (t) => {
 	]) {
 		const repo = world(t, { files: { 'old/app/main.js': '\n', ...names(count) } });
 		const lines = repo.run(SCRIPT, MOVE).stdout.split('\n');
-		assert.equal(lines.filter((line) => line.startsWith('  docs/')).length, 40);
+		assert.equal(lines.filter((line) => line.startsWith(`  ${DOCS}/`)).length, 40);
 		assert.equal(lines.find((line) => line.startsWith('  ...')) ?? null, tail);
 	}
 });
@@ -118,7 +125,7 @@ test('a move carries every reference, records the former path and stages it all'
 	assert.equal(repo.has('old/app'), false);
 	assert.equal(repo.read('pkg/core/app/main.js'), `import '${UP}/${UP}/${UP}/web/x.js';\n`);
 	assert.equal(repo.read('web/x.js'), `load('${UP}/pkg/core/app/main.js');\n`);
-	assert.equal(repo.read('docs/guide.md'), 'See pkg/core/app/ui/page.js.\n');
+	assert.equal(repo.read(GUIDE), 'See pkg/core/app/ui/page.js.\n');
 	for (const file of ['notes.txt', 'history/log.md', 'art.bin'])
 		assert.equal(repo.read(file), String(FILES[file]), file);
 	const manifest = repo.json('manifest/paths.json');
@@ -131,7 +138,7 @@ test('a move carries every reference, records the former path and stages it all'
 		repo.read(BASELINE),
 		json({
 			files: {
-				'docs/guide.md': { slash: 3 },
+				[GUIDE]: { slash: 3 },
 				'pkg/core/app/main.js': { slash: 2 },
 				'web/x.js': { slash: 1 }
 			}
@@ -142,7 +149,7 @@ test('a move carries every reference, records the former path and stages it all'
 		'A  gen/out.txt',
 		'A  pkg/core/app/main.js',
 		'D  old/app/main.js',
-		'M  docs/guide.md',
+		`M  ${GUIDE}`,
 		'M  manifest/paths.json',
 		`M  ${BASELINE}`,
 		'M  web/x.js',
@@ -152,8 +159,8 @@ test('a move carries every reference, records the former path and stages it all'
 });
 
 test('a file a generator adds to a moved folder is staged with it', (t) => {
-	const gen = `${BUILD['tools/build/gen-all.cjs']}fs.writeFileSync('pkg/core/app/made.txt','m');`;
-	const repo = world(t, { build: { ...BUILD, 'tools/build/gen-all.cjs': gen } });
+	const gen = `${BUILD[GEN]}fs.writeFileSync('pkg/core/app/made.txt','m');`;
+	const repo = world(t, { build: { ...BUILD, [GEN]: gen } });
 	const run = repo.run(SCRIPT, [...MOVE, '--apply']);
 	assert.equal(run.status, 0, run.stderr);
 	assert.ok(repo.status().includes('A  pkg/core/app/made.txt'), repo.status().join('\n'));
@@ -191,8 +198,8 @@ test('--allow-remote-break builds no mirror', (t) => {
 
 test('a failing mirror builder or generator fails the command', (t) => {
 	for (const [file, message] of [
-		['tools/build/build-remote-mirrors.cjs', 'The remote contract mirrors could not be written.'],
-		['tools/build/gen-all.cjs', 'npm run gen failed.']
+		[MIRRORS, 'The remote contract mirrors could not be written.'],
+		[GEN, 'npm run gen failed.']
 	]) {
 		const repo = world(t, { build: { ...BUILD, [file]: 'process.exit(3);' } });
 		const run = repo.run(SCRIPT, [...MOVE, '--apply']);
@@ -202,7 +209,7 @@ test('a failing mirror builder or generator fails the command', (t) => {
 });
 
 test('an output list that cannot be read stages nothing generated', (t) => {
-	const build = { ...BUILD, 'tools/build/generators.cjs': 'process.exit(3);' };
+	const build = { ...BUILD, [OUTPUTS]: 'process.exit(3);' };
 	const repo = world(t, { build });
 	const run = repo.run(SCRIPT, [...MOVE, '--apply']);
 	assert.equal(run.status, 0, run.stderr);
@@ -236,12 +243,12 @@ test('a taken target refuses the whole plan before any folder moves', (t) => {
 	const manifest = manifestOf({ roots: { site: 'web' } });
 	const files = { 'old/app/a.js': '1\n', 'web/x.js': '2\n' };
 	const plan = [
-		{ id: 'app', to: 'src/app' },
-		{ id: 'site', to: 'src/site' }
+		{ id: 'app', to: 'dest/app' },
+		{ id: 'site', to: 'dest/site' }
 	];
 	// The shallower folder moves first: the taken place is the second one.
-	const prepare = (repo) => repo.put({ 'plan.json': json(plan), 'src/app/kept.txt': 'k\n' });
-	const message = /^move-folder: src\/app already exists\.\n$/;
+	const prepare = (repo) => repo.put({ 'plan.json': json(plan), 'dest/app/kept.txt': 'k\n' });
+	const message = /^move-folder: dest\/app already exists\.\n$/;
 	refused(t, ['--plan', 'plan.json'], message, { files, manifest, prepare });
 });
 
@@ -249,11 +256,11 @@ test('two folders sent to one place are refused before any folder moves', (t) =>
 	const manifest = manifestOf({ roots: { site: 'web' } });
 	const files = { 'old/app/a.js': '1\n', 'web/x.js': '2\n' };
 	const plan = [
-		{ id: 'app', to: 'src/one' },
-		{ id: 'site', to: 'src/one' }
+		{ id: 'app', to: 'dest/one' },
+		{ id: 'site', to: 'dest/one' }
 	];
 	const prepare = (repo) => repo.put({ 'plan.json': json(plan) });
-	const message = /^move-folder: src\/one already exists\.\n$/;
+	const message = /^move-folder: dest\/one already exists\.\n$/;
 	refused(t, ['--plan', 'plan.json'], message, { files, manifest, prepare });
 });
 
@@ -262,13 +269,13 @@ test('a place an earlier move of the plan leaves free can be taken', (t) => {
 	const repo = world(t, { files: { 'old/app/a.js': '1\n', 'web/x.js': '2\n' }, manifest });
 	const plan = [
 		{ id: 'app', to: 'web' },
-		{ id: 'site', to: 'src/web' }
+		{ id: 'site', to: 'dest/web' }
 	];
 	repo.put({ 'plan.json': json(plan) });
 	const run = repo.run(SCRIPT, ['--plan', 'plan.json', '--apply', '--no-gen']);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(repo.read('web/a.js'), '1\n');
-	assert.equal(repo.read('src/web/x.js'), '2\n');
+	assert.equal(repo.read('dest/web/x.js'), '2\n');
 });
 
 test('a folder that leaves with its parent is refused before anything moves', (t) => {
@@ -288,7 +295,7 @@ test('a folder without a tracked file is refused before anything moves', (t) => 
 	const manifest = manifestOf({ roots: { ghost: 'ghost' } });
 	const plan = [
 		{ id: 'app', to: 'pkg/core/app' },
-		{ id: 'ghost', to: 'src/ghost' }
+		{ id: 'ghost', to: 'dest/ghost' }
 	];
 	refused(t, ['--plan', 'plan.json'], /^move-folder: ghost holds no tracked file\.\n$/, {
 		files: { 'old/app/a.js': '1\n' },

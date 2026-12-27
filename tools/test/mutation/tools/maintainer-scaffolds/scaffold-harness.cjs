@@ -20,7 +20,7 @@ const { fakeProcess, load } = require('../lib/load.cjs');
 
 /**
  * Loads one scaffold.
- * @param {string} name The file name below tools/maintainer.
+ * @param {string} name The file name below {tools.maintainer}.
  * @param {{argv?: string[], texts?: object, existing?: string[], isMain?: boolean,
  *   stubs?: object, readTexts?: Function}} [world] `texts` answers every read by
  *   repository path; `existing` names the files already on the fake disk.

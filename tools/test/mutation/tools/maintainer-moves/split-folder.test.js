@@ -14,12 +14,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeConsole, fakeProcess, load } from '../lib/load-source.js';
 import { assertRefused, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'split-folder.cjs';
 const UP = '..';
-const RECORD = 'tools/data/check-scans.json';
+const RECORD = repoPaths.rel('tools', 'data/check-scans.json');
 const MAP = 'kit/a.cjs\tkit/one/a.cjs\nkit/gone.cjs\tkit/one/gone.cjs\n';
 
 const FILES = {
@@ -235,7 +236,7 @@ function onWindows(rows, argv) {
 	const written = {};
 	const calls = [];
 	const console_ = fakeConsole();
-	load('tools/maintainer/split-folder.cjs', {
+	load(repoPaths.rel('tools.maintainer', SCRIPT), {
 		console: console_,
 		process: fakeProcess({ argv: ['node', 'split', ...argv] }),
 		fakes: {

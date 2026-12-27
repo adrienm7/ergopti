@@ -17,6 +17,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import lanes from '../../../../mutation/lanes.cjs';
 
 const { LISTERS, openLane } = lanes;
@@ -114,7 +115,7 @@ test(
 	'a Go file is listed by the Go toolchain from its place in the checkout',
 	{ skip: noGo },
 	() => {
-		const mutants = LISTERS['.go']('', 'tools/mutation/go/main.go');
+		const mutants = LISTERS['.go']('', repoPaths.rel('tools', 'mutation/go/main.go'));
 		assert.ok(mutants.length > 0);
 		for (const mutant of mutants) assert.equal(typeof mutant.original, 'string');
 	}

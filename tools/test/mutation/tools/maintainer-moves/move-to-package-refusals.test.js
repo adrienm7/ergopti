@@ -18,7 +18,19 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { assertRefused, json } from './lib/repo.js';
-import { ENGINE, PKG, PREPARED, SHARED, move, world } from './lib/package-world.js';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import {
+	COMPETITORS,
+	ENGINE,
+	FORM,
+	GUIDE,
+	PKG,
+	PREPARED,
+	READER,
+	SHARED,
+	move,
+	world
+} from './lib/package-world.js';
 
 const SCRIPT = 'move-to-package.cjs';
 
@@ -93,7 +105,9 @@ test('a folder that is a module mount already is not moved again', (t) => {
 	const from = `${SHARED}/feature/data`;
 	for (const to of [`${SHARED}/feature`, from]) {
 		const repo = world(t, { extra: { mounts: [{ to, from: ['history'] }] } });
-		const { checkReady } = createRequire(`${repo.root}/`)('./tools/maintainer/move-to-package.cjs');
+		const { checkReady } = createRequire(`${repo.root}/`)(
+			`./${repoPaths.rel('tools.maintainer', SCRIPT)}`
+		);
 		const planned = { dir: PKG, rules: [{ from }] };
 		assert.throws(() => checkReady(planned, []), { message: `${from} is a module mount already.` });
 		assert.doesNotThrow(() =>
@@ -105,7 +119,7 @@ test('a folder that is a module mount already is not moved again', (t) => {
 test('a prepared edit of a file the move writes waits for it', (t) => {
 	const edits = [
 		{ file: `${PKG}/package.json`, replace: [['0.0.0', '1.0.0']] },
-		{ file: 'docs/guide.md', replace: [[`${PKG}/src`, 'there']] },
+		{ file: GUIDE, replace: [[`${PKG}/src`, 'there']] },
 		// The second replacement reads what the first one wrote.
 		{ file: '{tools.test}/reader.cjs', replace: [['read(', 'load(']] },
 		{ file: '{tools.test}/reader.cjs', replace: [['load(', 'open(']] }
@@ -114,7 +128,7 @@ test('a prepared edit of a file the move writes waits for it', (t) => {
 	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
 	assert.equal(run.status, 0, run.stderr + run.stdout);
 	assert.equal(repo.json(`${PKG}/package.json`).version, '1.0.0');
-	assert.match(repo.read('tools/test/reader.cjs'), /^open\(/);
+	assert.match(repo.read(READER), /^open\(/);
 });
 
 test('a plan the mounts could not serve is refused', (t) => {
@@ -141,23 +155,23 @@ test('a plan the mounts could not serve is refused', (t) => {
 test('a prepared edit whose text is gone refuses the move before anything moves', (t) => {
 	for (const file of ['{tools.test}/reader.cjs', `${PKG}/src/windows/engine/x.ahk`]) {
 		const moved = move({ edits: [{ file, replace: [['gone text', 'new']] }] });
-		const named = file.replace('{tools.test}', 'tools/test');
+		const named = file.replace('{tools.test}', repoPaths.rel('tools.test'));
 		refused(t, exactly(`${named}: « gone text » is not there any more.`), { moved });
 	}
 });
 
 test('a list the move must enter and cannot find refuses it before anything moves', (t) => {
 	refused(t, exactly('competitors.cjs: no INTERNAL_MODULES list.'), {
-		more: { 'tools/lib/site/competitors/competitors.cjs': '// empty\n' }
+		more: { [COMPETITORS]: '// empty\n' }
 	});
 	refused(t, exactly('the contributor form lists no module.'), {
-		more: { '.github/ISSUE_TEMPLATE/contributor_task.yml': 'body:\n' }
+		more: { [FORM]: 'body:\n' }
 	});
 });
 
 test('a move into an existing package writes no module file', (t) => {
 	const moved = move({ id: 'held', dir: undefined, module: undefined, internal: undefined });
-	moved.edits = [{ file: 'docs/guide.md', replace: [[`${PKG}/src`, 'there']] }];
+	moved.edits = [{ file: GUIDE, replace: [[`${PKG}/src`, 'there']] }];
 	const repo = world(t, {
 		moved,
 		extra: { anchors: undefined },
@@ -175,7 +189,7 @@ test('a move into an existing package writes no module file', (t) => {
 		'ergoptia.shared',
 		'held'
 	]);
-	assert.equal(repo.read('docs/guide.md'), 'Read there/windows/engine/x.ahk now.\n');
+	assert.equal(repo.read(GUIDE), 'Read there/windows/engine/x.ahk now.\n');
 });
 
 test('the move applies where no npm command can be started, as on Windows', (t) => {

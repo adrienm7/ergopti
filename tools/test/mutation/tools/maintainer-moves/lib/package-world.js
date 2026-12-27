@@ -9,19 +9,34 @@
  * ==============================================================================
  */
 
+import repoPaths from '../../../../../lib/repo-paths.cjs';
 import { json, manifestOf, repository } from './repo.js';
 
-const APP = 'apps/ergoptia';
-const SHARED = `${APP}/src/_shared`;
-const ENGINE = `${APP}/src/windows/feature/engine`;
-const PREPARED = 'tools/maintainer/package-moves/feat';
-const PKG = 'packages/feature';
-const LINT = 'tools/lint';
+const APP = repoPaths.rel(repoPaths.APP_ID);
+const SHARED = repoPaths.rel('ergoptia.shared');
+const ENGINE = repoPaths.rel('ergoptia.windows', 'feature/engine');
+const PREPARED = repoPaths.rel('tools.maintainer', 'package-moves/feat');
+const PACKAGES = repoPaths.rel('packages');
+const PKG = `${PACKAGES}/feature`;
+/** The code folder inside a package, which move.json writes {src}. */
+const CODE = 'src';
+const LINT = repoPaths.rel('tools.lint');
+const DOCS = repoPaths.rel('docs');
+const TOOLS = repoPaths.rel('tools');
+const BUILD = repoPaths.rel('tools.build');
+const TESTS = repoPaths.rel('tools.test');
+const GUIDE = `${DOCS}/guide.md`;
+const QUIET = `${DOCS}/quiet.md`;
+const PLANNED = `${repoPaths.rel('docs.plans')}/p.md`;
+const COVERAGE = `${repoPaths.rel('docs.tooling')}/f-field-report-coverage.md`;
+const READER = `${TESTS}/reader.cjs`;
+const COMPETITORS = repoPaths.rel('tools.lib', 'site/competitors/competitors.cjs');
+const FORM = repoPaths.rel('github', 'ISSUE_TEMPLATE/contributor_task.yml');
 
 /** The paths manifest of the world. */
 function manifest(extra = {}) {
 	const made = manifestOf({
-		roots: { ergoptia: APP, updater: 'updater' },
+		roots: { [repoPaths.APP_ID]: APP, updater: 'updater' },
 		rest: { history: ['history/**'], ...extra }
 	});
 	made.anchors = { 'ergoptia.shared': '{ergoptia}/src/_shared' };
@@ -67,7 +82,7 @@ function files({ moved = move(), more = {} } = {}) {
 		'.prettierrc': '{ "useTabs": true, "singleQuote": true }\n',
 		'.gitignore': 'node_modules/\n*.tmp\n',
 		'.prettierignore': '# Package mounts: copies\n**/_shared/old/\n',
-		'.github/ISSUE_TEMPLATE/contributor_task.yml':
+		[FORM]:
 			'body:\n  - attributes:\n      label: Module\n      options:\n        - corpus\n        - zeta\n',
 		'manifest/products.json': json({
 			schema: 1,
@@ -88,8 +103,8 @@ function files({ moved = move(), more = {} } = {}) {
 			name: 'world',
 			version: '0.0.0',
 			private: true,
-			workspaces: ['packages/*'],
-			scripts: { 'sync:agent-skills': 'node tools/agents/sync.cjs' }
+			workspaces: [`${PACKAGES}/*`],
+			scripts: { 'sync:agent-skills': `node ${TOOLS}/agents/sync.cjs` }
 		}),
 		[`${SHARED}/feature/data/a.json`]: '{ "schema_version": 2 }\n',
 		[`${SHARED}/feature/data/NOTES.md`]:
@@ -97,21 +112,20 @@ function files({ moved = move(), more = {} } = {}) {
 		[`${SHARED}/other.md`]: 'Other.\n',
 		[`${SHARED}/feature/gen/list_data.lua`]: 'return {}\n',
 		[`${ENGINE}/x.ahk`]: '; engine\n',
-		'docs/guide.md': `Read ${ENGINE}/x.ahk now.\n`,
-		'docs/quiet.md': '*  untouched  *\n',
-		'docs/plans/p.md': `${ENGINE}/x.ahk\n`,
-		'docs/tooling/f-field-report-coverage.md': `${ENGINE}/x.ahk\n`,
+		[GUIDE]: `Read ${ENGINE}/x.ahk now.\n`,
+		[QUIET]: '*  untouched  *\n',
+		[PLANNED]: `${ENGINE}/x.ahk\n`,
+		[COVERAGE]: `${ENGINE}/x.ahk\n`,
 		'history/h.md': `${ENGINE}/x.ahk\n`,
 		'CHANGELOG.md': `${ENGINE}/x.ahk\n`,
 		'.claude/skills/s.md': `${ENGINE}/x.ahk\n`,
 		'kept.txt': `${ENGINE}/x.ahk\n`,
 		'kept.md': 'Nothing to say.\n',
-		'tools/test/reader.cjs': `read('${SHARED}/feature/data/a.json');\n`,
+		[READER]: `read('${SHARED}/feature/data/a.json');\n`,
 		[`${LINT}/name-baseline.json`]: json({ files: { [`${ENGINE}/x.ahk`]: 1 } }),
 		[`${LINT}/note-baseline.json`]: json({ files: { 'kept.md': 1 } }),
 		[`${LINT}/baselines/hex-literal-baseline.json`]: json({ files: { [`${ENGINE}/x.ahk`]: 1 } }),
-		'tools/lib/site/competitors/competitors.cjs':
-			'const INTERNAL_MODULES = Object.freeze({\n\tcorpus: 1\n});\n',
+		[COMPETITORS]: 'const INTERNAL_MODULES = Object.freeze({\n\tcorpus: 1\n});\n',
 		[`${PREPARED}/move.json`]: json(moved),
 		[`${PREPARED}/README.md`]: README,
 		[`${PREPARED}/README.fr.md`]: FRENCH,
@@ -127,19 +141,22 @@ const logs = (name, more = '') =>
 
 /** The fake generators, ratchets and gates, each able to fail or do more. */
 const fakes = (more = {}) => ({
-	'tools/codegen/repository/codegen-competitors-readme.cjs': logs('codegen', more.codegen),
-	'tools/build/gen-all.cjs': logs(
+	[repoPaths.rel('tools.codegen', 'repository/codegen-competitors-readme.cjs')]: logs(
+		'codegen',
+		more.codegen
+	),
+	[`${BUILD}/gen-all.cjs`]: logs(
 		'gen',
 		"require('fs').writeFileSync('gen-out.txt','g');" + (more.gen ?? '')
 	),
-	'tools/build/generators.cjs': `exports.allOutputs=()=>${JSON.stringify(more.outputs ?? ['gen-out.txt'])};`,
-	'tools/agents/sync.cjs': logs(
+	[`${BUILD}/generators.cjs`]: `exports.allOutputs=()=>${JSON.stringify(more.outputs ?? ['gen-out.txt'])};`,
+	[`${TOOLS}/agents/sync.cjs`]: logs(
 		'sync',
 		"require('fs').mkdirSync('.claude/skills',{recursive:true});"
 	),
-	'tools/test/test-repo-path-literals.cjs': logs('paths', more.paths),
-	'tools/test/test-product-name-literals.cjs': logs('names'),
-	'tools/test/test-format-versions.cjs': logs('formats')
+	[`${TESTS}/test-repo-path-literals.cjs`]: logs('paths', more.paths),
+	[`${TESTS}/test-product-name-literals.cjs`]: logs('names'),
+	[`${TESTS}/test-format-versions.cjs`]: logs('formats')
 });
 
 /**
@@ -151,7 +168,7 @@ const fakes = (more = {}) => ({
 function world(t, { moved, more, fake, extra, drop = [] } = {}) {
 	const tracked = files({ moved, more });
 	for (const file of drop) delete tracked[file];
-	const builder = 'tools/build/build-module-mounts.cjs';
+	const builder = `${BUILD}/build-module-mounts.cjs`;
 	const repo = repository(t, {
 		files: tracked,
 		manifest: manifest(extra),
@@ -161,4 +178,21 @@ function world(t, { moved, more, fake, extra, drop = [] } = {}) {
 	return repo;
 }
 
-export { APP, ENGINE, PKG, PREPARED, SHARED, move, world };
+export {
+	APP,
+	CODE,
+	COMPETITORS,
+	COVERAGE,
+	ENGINE,
+	FORM,
+	GUIDE,
+	LINT,
+	PKG,
+	PLANNED,
+	PREPARED,
+	QUIET,
+	READER,
+	SHARED,
+	move,
+	world
+};
