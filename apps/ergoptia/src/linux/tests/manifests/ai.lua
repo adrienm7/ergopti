@@ -290,4 +290,5 @@ return {
 	"tests.unit.ai.engine.settings.entries.test_api_entries_receipt_refusals",
 	"tests.unit.ai.engine.settings.entries.test_profiles_storage_refusals",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_environment_lost",
+	"tests.unit.ai.ui.test_ai_menu_origin_outcomes",
 }
