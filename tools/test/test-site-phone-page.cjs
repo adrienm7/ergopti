@@ -129,6 +129,9 @@ const settings = shared(
 );
 const hotstrings = shared('features', 'touch-keyboard', 'catalog', 'common', 'hotstrings.json');
 assert.equal(named(settings, 'aims').default, true, 'the areas are learned at first');
+for (const id of ['barBelow', 'digitsBelow'])
+	assert.equal(named(settings, id).default, false, 'the letters move up once it is asked');
+assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
 assert.equal(
 	named(hotstrings, 'distances_reduction.qu').on,
 	true,
@@ -145,6 +148,16 @@ assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
 assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
+
+/** The corrections the page shows, each made by a test of the keyboard. */
+const EXAMPLES = [
+	['il faut ls prendre', 'il faut les prendre'],
+	['derierre', 'derrière'],
+	['elles on dit', 'elles ont dit']
+];
+const typed = android('tests', 'unit', 'SearchBarTest.java');
+for (const [before, after] of EXAMPLES)
+	assert.ok(typed.includes(before) && typed.includes(after), `no test corrects « ${before} »`);
 
 const folder = repoPaths.abs('site_img', 'phone');
 const scenes = Object.keys(texts.en.phone.pictures).sort();
@@ -164,6 +177,9 @@ for (const [code, words] of Object.entries(texts)) {
 	assert.doesNotMatch(JSON.stringify(about).replaceAll('","', '. '), PROMISE, code);
 	assert.deepEqual(unknown(phone.guide, pages), [], `${code}: a setting the app does not have`);
 	assert.deepEqual(unknown({ items: { x: { menu: 'Nulle part' } } }, pages), ['Nulle part']);
+	const corrections = JSON.stringify(phone.words.items).toLowerCase();
+	for (const example of EXAMPLES.flat())
+		assert.ok(corrections.includes(example), `${code}: the page shows « ${example} »`);
 	const said = words.site.numbers[shapes];
 	assert.ok(
 		phone.adjust.items.shapes.title.toLowerCase().startsWith(said),

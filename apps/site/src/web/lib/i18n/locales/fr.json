@@ -2262,7 +2262,7 @@
 		},
 		"words": {
 			"kicker": "Corrections",
-			"title": "Les accents et les mots collés, corrigés.",
+			"title": "Les fautes de frappe, corrigées.",
 			"lead": "La touche Espace termine le mot et le corrige, en français et en anglais. La barre montre la correction avant qu’elle soit faite.",
 			"items": {
 				"accents": {
@@ -2273,13 +2273,21 @@
 					"title": "Les mots collés",
 					"text": "Deux mots courants tapés sans leur espace sont séparés, comme dans « tout lemonde »."
 				},
+				"next": {
+					"title": "Les mots d’avant",
+					"text": "Le mot suivant éclaire parfois celui d’avant : « il faut ls prendre » devient « il faut les prendre »."
+				},
+				"slips": {
+					"title": "Deux fautes dans un mot",
+					"text": "« Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi."
+				},
+				"sound": {
+					"title": "Les mots qui sonnent pareil",
+					"text": "Les mots voisins les distinguent : « elles on dit » devient « elles ont dit »."
+				},
 				"back": {
 					"title": "Le dernier mot",
-					"text": "Un appui sur Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte."
-				},
-				"left": {
-					"title": "Seulement au besoin",
-					"text": "Les corrections peuvent être faites, seulement proposées, ou coupées."
+					"text": "Un appui sur Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées."
 				}
 			}
 		},
@@ -2319,6 +2327,14 @@
 				"aims": {
 					"title": "Les doigts",
 					"text": "Après 200 appuis, les zones des touches se décalent là où les doigts se posent. Le dessin ne bouge pas."
+				},
+				"bar": {
+					"title": "La barre du haut",
+					"text": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont leur place. Le clavier prend moins de hauteur, et un réglage les remet en dessous."
+				},
+				"thumbs": {
+					"title": "Des lettres à hauteur des pouces",
+					"text": "Les suggestions et les chiffres peuvent passer sous les lettres, qui remontent alors vers les pouces. Ce réglage est coupé au départ."
 				}
 			}
 		},

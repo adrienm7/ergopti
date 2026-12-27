@@ -17,8 +17,11 @@
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
 	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo'];
 	const HANDS = ['center', 'joined', 'apart', 'one'];
-	const WORDS = ['accents', 'glued', 'back', 'left'];
-	const ADJUST = ['shapes', 'keys', 'computer', 'touch', 'aims', 'gestures', 'colors', 'bluetooth'];
+	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'back'];
+	const ADJUST = [
+		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
+		...['touch', 'aims', 'gestures', 'colors', 'bluetooth']
+	];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];

@@ -2262,7 +2262,7 @@
 		},
 		"words": {
 			"kicker": "Corrections",
-			"title": "Accents and glued words, put right.",
+			"title": "Your slips, put right.",
 			"lead": "Space ends the word and corrects it, in French and in English. The bar shows the correction before it is made.",
 			"items": {
 				"accents": {
@@ -2273,13 +2273,21 @@
 					"title": "Glued words",
 					"text": "Two common words typed without their space are separated, as in “tout lemonde”."
 				},
+				"next": {
+					"title": "The words before",
+					"text": "The next word can tell what the one before was: “il faut ls prendre” becomes “il faut les prendre”."
+				},
+				"slips": {
+					"title": "Two slips in a word",
+					"text": "“Derierre” becomes “derrière”: a letter is missing, and the accent too."
+				},
+				"sound": {
+					"title": "Words that sound alike",
+					"text": "In French, the words around tell them apart: “elles on dit” becomes “elles ont dit”."
+				},
 				"back": {
 					"title": "You decide",
-					"text": "Backspace gives back the word you typed, and it is then left alone in that text."
-				},
-				"left": {
-					"title": "Only if you want",
-					"text": "The corrections can be made, only suggested, or turned off."
+					"text": "Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off."
 				}
 			}
 		},
@@ -2319,6 +2327,14 @@
 				"aims": {
 					"title": "Your fingers",
 					"text": "After 200 touches, the areas of the keys move to where your fingers land. The drawing stays still."
+				},
+				"bar": {
+					"title": "The top bar",
+					"text": "On recent versions of Android, the buttons that hide the keyboard and change it sit there. The keyboard takes less height, and one setting puts them back below."
+				},
+				"thumbs": {
+					"title": "Letters near the thumbs",
+					"text": "Suggestions and digits can go below the letters, which move up toward your thumbs. This is off until you turn it on."
 				}
 			}
 		},
