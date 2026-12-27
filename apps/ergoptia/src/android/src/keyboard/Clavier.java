@@ -293,8 +293,14 @@ public class Clavier
 	 * keys used to move down when Android gave the band back, under the finger that typed the first word.
 	 */
 	private int room() {
-		if (view.signs) return line;
+		if (view.signs) return banded ? line : gestures(line);
 		return banded ? Math.max(line, band) : under(line);
+	}
+
+	/** The line of the gestures alone: Android 14 tells keyboards of a bar as high as its two signs, that we have taken. */
+	private int gestures(int bar) {
+		int id = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+		return id == 0 ? bar : Math.min(bar, getResources().getDimensionPixelSize(id));
 	}
 
 	/** On its side, a phone with three buttons has them beside the keys. */
@@ -390,6 +396,18 @@ public class Clavier
 					around(w);
 					return w;
 				}
+			}
+		);
+		// It tells its measures to the views that are there, and this one may come after them.
+		frame.addOnAttachStateChangeListener(
+			new View.OnAttachStateChangeListener() {
+				@Override
+				public void onViewAttachedToWindow(View v) {
+					v.requestApplyInsets();
+				}
+
+				@Override
+				public void onViewDetachedFromWindow(View v) {}
 			}
 		);
 		// Android shows its two signs again when it feels like it, for instance once the screen has turned.

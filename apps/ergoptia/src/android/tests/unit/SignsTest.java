@@ -55,6 +55,33 @@ public class SignsTest extends Bench {
 		Assert.assertEquals(first, fr.getPaddingBottom());
 	}
 
+	/** Android 14 counts the two signs in the bar it tells of: taken, they leave the line of the gestures alone. */
+	@Test
+	public void theBarThatCountsTheSignsGivesTheirRoomBack() {
+		start(1080);
+		int id = k.getResources().getIdentifier("navigation_bar_height", "dimen", "android"),
+			gestures = k.getResources().getDimensionPixelSize(id);
+		tells(Insets.of(0, 0, 0, 2 * gestures), 0);
+		Assert.assertEquals("not taken yet", Math.max(SIGNS, 2 * gestures), fr.getPaddingBottom());
+		adds();
+		tells(Insets.of(0, 0, 0, 2 * gestures), 0);
+		Assert.assertTrue(v.signs);
+		Assert.assertEquals(gestures, fr.getPaddingBottom());
+	}
+
+	/** The screen turns, or the keyboard opens again: the new keys stand above the line although Android says nothing new. */
+	@Test
+	public void newKeysKeepTheRoomAndroidToldBefore() {
+		start(1080);
+		adds();
+		tells(Insets.of(0, 0, 0, LINE), 2 * LINE);
+		tells();
+		android.widget.FrameLayout again = (android.widget.FrameLayout) k.onCreateInputView();
+		Assert.assertEquals(0, again.getPaddingBottom());
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals(LINE, again.getPaddingBottom());
+	}
+
 	private Stage stage() throws Exception {
 		Stage s = new Stage(k, fr, v, k);
 		java.lang.reflect.Field f = Clavier.class.getDeclaredField("stage");
