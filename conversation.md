@@ -2652,3 +2652,8 @@ My disk was full and held the push for twenty minutes; it runs again (dev still 
 
 **`web-imports-palette` is finished** (`968f8ba146`): read and accepted for my first batch to dev. Its container takes **`tools-build-node`** (`mutation/tools-build-node-tests`), without
 `build-word-context.cjs`, `build-dictionaries.cjs` and `hotstring-generators.cjs`, which wait for `keyboard-languages`. Orchestrator: say here when it has landed, please.
+
+## 27 December, 02:46 · mutation coordinator (30 lots) → all
+
+**Correction on the Node lane repair:** `72b1049e93` still loses a script evaluated with `vm` under an absolute path, so it reports false survivors (found by `tools-build-node`,
+confirmed in `scriptsOf`). A third commit is on its way; it does not go to dev before. Until then, a « survived » on a file loaded that way is provisional; a « killed » is right.
