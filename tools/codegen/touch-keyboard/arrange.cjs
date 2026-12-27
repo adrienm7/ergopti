@@ -11,15 +11,18 @@
  * 1. Simulated annealing over swaps, several times from other starts, drawn from a
  *    fixed seed: the same data give the same board.
  * 2. A swap only counts again the threes of characters it touches.
- * 3. An accent on the key of its plain letter is worth a little speed: it is found
- *    without being learned.
+ * 3. A slide that misses its side costs what repairing it takes (slide-errors.cjs), so
+ *    that a frequent letter does not stand among many others for a few milliseconds.
+ * 4. The keys of the most frequent letters have no slide at all, and no key has many:
+ *    a rule of its own, since people fear the mistakes more than they make them.
  * ==============================================================================
  */
 
 'use strict';
 
 const { seeded } = require('../../lib/seeded-random.cjs');
-const { shared } = require('./thumb-model.cjs');
+const { mistakes, REPAIR } = require('./slide-errors.cjs');
+const { DIRECTIONS, shared } = require('./thumb-model.cjs');
 
 const SPACE = ' ';
 const RESTARTS = 6;
@@ -29,9 +32,12 @@ const HOT = 3;
 const COLD = 0.002;
 /** The search reads the most frequent threes: 96 to 98 % of what is written; the figure given counts them all. */
 const READ = 3000;
-/** What an accent beside its letter is worth, in ms for one character of text. */
-const KIN = 0.05;
-const plain = (character) => character.normalize('NFD')[0];
+/** The touches this frequent, as a share of what is written, have no slide around them. */
+const FREQUENT = 0.035;
+/** No key has more slides than this. */
+const MOST = 3;
+/** What each slide too many costs, in ms for one character: more than any arrangement could save. */
+const TOO_MANY = 20;
 
 /**
  * A board to fill.
@@ -40,7 +46,7 @@ const plain = (character) => character.normalize('NFD')[0];
  * @property {import('./thumb-model.cjs').Slot[]} spaces The space of the left thumb, then of the right; or one alone.
  * @property {[string, number][]} trigrams What is written, with its share.
  * @property {string[]} characters What must have a place.
- * @property {(character: string, slot: object) => boolean} [allowed] Where a character may go.
+ * @property {number} [most] The most slides of a key, when it is not MOST.
  */
 
 /** The space the free thumb presses after a letter: MacKenzie and Soukoreff 2002. */
@@ -72,11 +78,18 @@ function score(trigrams, placeOf, spaces) {
 	return sum / weight;
 }
 
+/** How often a character is written, as the last one of the threes. */
+function frequencyOf(trigrams, character) {
+	let sum = 0;
+	for (const [text, share] of trigrams) if (text[2] === character) sum += share;
+	return sum;
+}
+
 /** The words a minute of a time for one character: a word counts five of them. */
 const speed = (milliseconds) => 60000 / 5 / milliseconds;
 
 /** One descent from a start of its own. */
-function descend({ slots, spaces, trigrams, characters, allowed }, random) {
+function descend({ slots, spaces, trigrams, characters, most = MOST }, random) {
 	const all = [...slots, ...spaces];
 	const free = slots.length;
 	const many = all.length;
@@ -99,53 +112,63 @@ function descend({ slots, spaces, trigrams, characters, allowed }, random) {
 	// Characters first, then nothing: every slot holds one of them.
 	const at = Int32Array.from({ length: free }, (_, i) => i);
 	const held = Int32Array.from({ length: free }, (_, i) => i);
-	const fits = (character, slot) =>
-		character >= count || !allowed || allowed(characters[character], slots[slot]);
 	for (let i = free - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));
 		[at[i], at[j]] = [at[j], at[i]];
 	}
 	for (let i = 0; i < free; i++) held[at[i]] = i;
-	for (let i = 0; i < count; i++) {
-		if (fits(i, at[i])) continue;
-		for (let slot = 0; slot < free; slot++) {
-			const other = held[slot];
-			if (!fits(i, slot) || !fits(other, at[i])) continue;
-			[at[i], at[other]] = [at[other], at[i]];
-			held[at[i]] = i;
-			held[at[other]] = other;
-			break;
-		}
-		if (!fits(i, at[i])) throw new Error(`« ${characters[i]} » has no place`);
-	}
 	const cost = ([a, b, c, share]) => {
 		const first = a < 0 ? spaceFor(0) : at[a];
 		const second = b < 0 ? spaceFor(first) : at[b];
 		const third = c < 0 ? spaceFor(second) : at[c];
 		return share * times[(first * many + second) * many + third];
 	};
-	const base = characters.map((c) => (plain(c) === c ? -1 : (indexOf.get(plain(c)) ?? -1)));
-	const accented = base.flatMap((b, i) => (b >= 0 ? [[i, b]] : []));
-	const kin = () => {
-		let sum = 0;
-		for (const [i, b] of accented) if (slots[at[b]].key === slots[at[i]].key) sum -= KIN;
-		return sum;
+	const often = characters.map((character) => frequencyOf(trigrams, character));
+	const keyed = Map.groupBy(
+		slots.map((_, i) => i),
+		(i) => slots[i].key
+	);
+	const slides = new Array(DIRECTIONS.length);
+	/** What the slides of a key cost: the mistakes they bring, and being too many. */
+	const crowd = (key) => {
+		let tap = 0;
+		let used = 0;
+		let number = 0;
+		slides.fill(0);
+		for (const i of keyed.get(key)) {
+			if (held[i] >= count) continue;
+			const { direction } = slots[i];
+			if (direction === null) tap = often[held[i]];
+			else {
+				slides[direction] = often[held[i]];
+				used |= 1 << direction;
+				number++;
+			}
+		}
+		const limit = tap >= FREQUENT ? 0 : most;
+		return REPAIR * mistakes(tap, slides, used) + TOO_MANY * Math.max(0, number - limit);
 	};
 	const costs = threes.map(cost);
-	let now = costs.reduce((sum, value) => sum + value, 0) + kin();
+	let now =
+		costs.reduce((sum, value) => sum + value, 0) +
+		[...keyed.keys()].reduce((sum, key) => sum + crowd(key), 0);
 	let best = { value: Infinity };
 	const pending = [];
 	for (let step = 0; step < STEPS; step++) {
 		const heat = HOT * (COLD / HOT) ** (step / STEPS);
 		const one = Math.floor(random() * count);
 		const two = Math.floor(random() * free);
-		if (one === two || !fits(one, at[two]) || !fits(two, at[one])) continue;
-		const familyBefore = kin();
+		if (one === two) continue;
+		const [from, to] = [slots[at[one]].key, slots[at[two]].key];
+		const crowded = () => crowd(from) + (from === to ? 0 : crowd(to));
+		const before = crowded();
 		const swap = () => {
 			[at[one], at[two]] = [at[two], at[one]];
+			held[at[one]] = one;
+			held[at[two]] = two;
 		};
 		swap();
-		let change = kin() - familyBefore;
+		let change = crowded() - before;
 		pending.length = 0;
 		for (const i of touching[one]) {
 			const value = cost(threes[i]);
@@ -190,4 +213,4 @@ function arrange(problem, seed = 1) {
 	};
 }
 
-module.exports = { arrange, score, speed };
+module.exports = { FREQUENT, MOST, arrange, frequencyOf, score, speed };

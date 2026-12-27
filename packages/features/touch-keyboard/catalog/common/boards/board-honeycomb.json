@@ -15,8 +15,13 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "g",
-			"slides": {},
+			"tap": ".",
+			"slides": {
+				"n": ",",
+				"e": "é",
+				"s": "-"
+			},
+			"seldom": ["s"],
 			"numbers": {
 				"tap": "1",
 				"w": "(",
@@ -29,7 +34,7 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "h",
+			"tap": "o",
 			"slides": {},
 			"numbers": {
 				"tap": "2",
@@ -43,7 +48,7 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": ".",
+			"tap": "u",
 			"slides": {},
 			"numbers": {
 				"tap": "3",
@@ -57,7 +62,7 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "p",
+			"tap": "s",
 			"slides": {},
 			"numbers": {
 				"tap": "4",
@@ -71,10 +76,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "m",
-			"slides": {
-				"sw": ","
-			},
+			"tap": "r",
+			"slides": {},
 			"numbers": {
 				"tap": "5",
 				"w": "«",
@@ -87,10 +90,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "c",
-			"slides": {
-				"sw": "ç"
-			},
+			"tap": "l",
+			"slides": {},
 			"numbers": {
 				"tap": "6",
 				"w": "…",
@@ -103,11 +104,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "o",
-			"slides": {
-				"ne": "ô",
-				"se": "-"
-			},
+			"tap": "i",
+			"slides": {},
 			"numbers": {
 				"tap": "7",
 				"w": "*",
@@ -120,11 +118,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "i",
-			"slides": {
-				"e": "î",
-				"se": "'"
-			},
+			"tap": "e",
+			"slides": {},
 			"numbers": {
 				"tap": "8",
 				"w": "\"",
@@ -137,9 +132,11 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "l",
+			"tap": "p",
 			"slides": {
-				"sw": "q"
+				"n": "x",
+				"s": "z",
+				"w": "q"
 			},
 			"numbers": {
 				"tap": "9",
@@ -153,12 +150,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "s",
-			"slides": {
-				"ne": "z",
-				"sw": "y",
-				"nw": "x"
-			},
+			"tap": "t",
+			"slides": {},
 			"numbers": {
 				"tap": "0",
 				"w": "|",
@@ -171,10 +164,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "r",
-			"slides": {
-				"sw": "k"
-			},
+			"tap": "n",
+			"slides": {},
 			"numbers": {
 				"tap": "-",
 				"w": "_",
@@ -187,11 +178,12 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "u",
+			"tap": "g",
 			"slides": {
-				"e": "û",
-				"se": "ù"
+				"n": "ç",
+				"e": "è"
 			},
+			"seldom": ["n", "e"],
 			"numbers": {
 				"tap": "@",
 				"w": "^",
@@ -204,12 +196,8 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "e",
-			"slides": {
-				"e": "è",
-				"se": "é",
-				"w": "ê"
-			},
+			"tap": "a",
+			"slides": {},
 			"numbers": {
 				"tap": "#",
 				"w": "§",
@@ -222,11 +210,13 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "a",
+			"tap": "h",
 			"slides": {
-				"se": "?",
-				"sw": "â"
+				"n": "'",
+				"e": "?",
+				"s": "ê"
 			},
+			"seldom": ["s"],
 			"numbers": {
 				"tap": "€",
 				"w": "$",
@@ -239,11 +229,11 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "t",
+			"tap": "d",
 			"slides": {
-				"ne": "b",
-				"sw": "w",
-				"nw": "!"
+				"n": "w",
+				"s": "j",
+				"w": "y"
 			},
 			"numbers": {
 				"tap": "%",
@@ -257,12 +247,11 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "n",
+			"tap": "m",
 			"slides": {
-				"ne": "f",
-				"sw": "v",
-				"w": "j",
-				"nw": "à"
+				"n": "f",
+				"s": "v",
+				"w": "b"
 			},
 			"numbers": {
 				"tap": "/"
@@ -274,8 +263,12 @@
 			"w": 1,
 			"h": 1,
 			"shape": "hexagon",
-			"tap": "d",
-			"slides": {},
+			"tap": "c",
+			"slides": {
+				"n": "à",
+				"s": "!",
+				"w": "k"
+			},
 			"numbers": {
 				"tap": "="
 			}

@@ -2,28 +2,31 @@
 	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs. Speeds are words a minute of the model.",
 	"boards": {
 		"board-thumb-fr": {
-			"size": [15.5, 10.2],
+			"size": [15.5, 8.6],
 			"speed": {
-				"fr": 53.7,
-				"en": 51.9
+				"fr": 53.6,
+				"en": 50.3
 			},
-			"touched": 67.2
+			"slid": 15.4,
+			"missed": 0.18
 		},
 		"board-thumb": {
-			"size": [15.5, 10.2],
+			"size": [15.5, 8.6],
 			"speed": {
-				"fr": 53.4,
-				"en": 52.6
+				"fr": 52.3,
+				"en": 52.9
 			},
-			"touched": 65.1
+			"slid": 17.5,
+			"missed": 0.19
 		},
 		"board-thumbs": {
 			"size": [13.3, 10.2],
 			"speed": {
-				"fr": 91.6,
-				"en": 92.2
+				"fr": 89.1,
+				"en": 91.5
 			},
-			"touched": 88.5
+			"slid": 11.4,
+			"missed": 0.16
 		},
 		"board-nine": {
 			"size": [15.5, 10.2],
@@ -40,7 +43,7 @@
 			"size": [15.5, 10.2],
 			"speed": {
 				"fr": 58.3,
-				"en": 59.3
+				"en": 59.2
 			},
 			"found": {
 				"fr": [98.6, 100],
@@ -50,26 +53,29 @@
 		"board-ergopti": {
 			"size": [12.4, 9.2],
 			"speed": {
-				"fr": 70.8,
+				"fr": 70.9,
 				"en": 72.8
 			},
-			"touched": 61.9
+			"slid": 37,
+			"missed": 0.55
 		},
 		"board-honeycomb": {
 			"size": [10.3, 11.4],
 			"speed": {
-				"fr": 92.1,
-				"en": 91.6
+				"fr": 90.3,
+				"en": 90.3
 			},
-			"touched": 87
+			"slid": 12.9,
+			"missed": 0.17
 		},
 		"board-wheel": {
-			"size": [8.2, 8.2],
+			"size": [6.8, 6.8],
 			"speed": {
-				"fr": 54.1,
-				"en": 52.9
+				"fr": 55.5,
+				"en": 55.8
 			},
-			"touched": 65.1
+			"slid": 17.2,
+			"missed": 0.19
 		}
 	},
 	"today": {
@@ -80,40 +86,40 @@
 				"en": 47.2
 			},
 			"two": {
-				"fr": 68.8,
+				"fr": 68.9,
 				"en": 72.3
 			}
 		},
 		"QWERTY": {
 			"size": [6.2, 8.6],
 			"one": {
-				"fr": 46.5,
+				"fr": 46.6,
 				"en": 49.7
 			},
 			"two": {
-				"fr": 72.5,
+				"fr": 72.7,
 				"en": 77.4
 			}
 		},
 		"BÉPO": {
 			"size": [5.2, 8.6],
 			"one": {
-				"fr": 47.1,
+				"fr": 47.2,
 				"en": 47
 			},
 			"two": {
-				"fr": 81.1,
+				"fr": 81.3,
 				"en": 81
 			}
 		},
 		"Ergopti": {
 			"size": [5.6, 8.6],
 			"one": {
-				"fr": 46.1,
+				"fr": 46.2,
 				"en": 47.1
 			},
 			"two": {
-				"fr": 82.3,
+				"fr": 82.6,
 				"en": 83.5
 			}
 		}

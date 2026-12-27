@@ -56,6 +56,18 @@
 						"default": false
 					},
 					{
+						"type": "slider",
+						"id": "bigSlide",
+						"label": "Longueur d’un glissé",
+						"help": "Sur les claviers à grandes touches, en part de la hauteur d’une touche",
+						"unit": " %",
+						"default": 28,
+						"min": 15,
+						"max": 50,
+						"step": 1,
+						"platforms": ["android"]
+					},
+					{
 						"type": "switch",
 						"id": "glide",
 						"label": "Glisser sur Espace",
