@@ -32,6 +32,10 @@ helpers.describe("config_keys: every constant answers the spelling its name anno
 			local write = tostring(helpers.assert_throws(function() ConfigKeys[label].EXTRA_CONSTANT = "extra" end))
 			helpers.assert_true(write:find("config_keys." .. label .. " is read-only (EXTRA_CONSTANT)", 1, true) ~= nil,
 				write)
+			-- Both point at the caller's own line, where the misspelling is to be fixed.
+			local here = debug.getinfo(1, "S").short_src
+			helpers.assert_eq(missing:sub(1, #here), here)
+			helpers.assert_eq(write:sub(1, #here), here)
 		end)
 	end
 end)
