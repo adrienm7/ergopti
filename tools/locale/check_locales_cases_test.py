@@ -28,6 +28,12 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_locales as owner  # noqa: E402
+from tools.lib import paths  # noqa: E402
+
+# Where the checker, its path resolver and the catalogue stand in a checkout.
+TOOL = HERE.relative_to(paths.REPO_ROOT)
+LIB = TOOL.parent / "lib"
+CATALOGUE = owner.LOCALES_DIR.relative_to(paths.SHARED_DIR)
 
 BOM = b"\xef\xbb\xbf"
 HEADER = "Locale     Total   Missing   Extra   Untranslated"
@@ -261,17 +267,18 @@ class Script(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="check-locales-script-")
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
-        for folder in ("tools/locale", "tools/lib", "shared/core/i18n/data/locales"):
-            (root / folder).mkdir(parents=True)
-        self.script = root / "tools" / "locale" / "check_locales.py"
+        self.root = root
+        self.locales = root / "shared" / CATALOGUE
+        for folder in (root / TOOL, root / LIB, self.locales):
+            folder.mkdir(parents=True)
+        self.script = root / TOOL / "check_locales.py"
         shutil.copyfile(HERE / "check_locales.py", self.script)
-        (root / "tools" / "lib" / "paths.py").write_text(
+        (root / LIB / "paths.py").write_text(
             "from pathlib import Path\n"
             "def shared(*parts):\n"
-            "    return Path(__file__).parents[2].joinpath('shared', *parts)\n",
+            f"    return Path({str(root / 'shared')!r}).joinpath(*parts)\n",
             encoding="utf-8",
         )
-        self.locales = root / "shared" / "core" / "i18n" / "data" / "locales"
         (self.locales / "en.json").write_text('{"a": "é"}', encoding="utf-8")
 
     def launch(self, *argv, **env):
@@ -300,9 +307,9 @@ class Script(unittest.TestCase):
         self.assertEqual(locale.read_bytes(), '{\n\t"a": "é"\n}\n'.encode("utf-8"))
 
     def test_a_foreign_tools_package_does_not_replace_the_repository_one(self):
-        elsewhere = self.script.parents[2] / "elsewhere"
-        (elsewhere / "tools" / "lib").mkdir(parents=True)
-        (elsewhere / "tools" / "lib" / "paths.py").write_text("raise SystemExit(7)\n", "utf-8")
+        elsewhere = self.root / "elsewhere"
+        (elsewhere / LIB).mkdir(parents=True)
+        (elsewhere / LIB / "paths.py").write_text("raise SystemExit(7)\n", "utf-8")
         launch = "import runpy, sys; runpy.run_path(sys.argv[1])"
         result = subprocess.run(
             [sys.executable, "-c", launch, str(self.script)],

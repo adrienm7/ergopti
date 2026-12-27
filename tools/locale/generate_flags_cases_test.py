@@ -23,6 +23,11 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import generate_flags as owner  # noqa: E402
+import paths  # noqa: E402
+
+# Where the generator and its path resolver stand in a checkout.
+TOOL = HERE.relative_to(paths.REPO_ROOT)
+LIB = TOOL.parent / "lib"
 
 
 class Palette(unittest.TestCase):
@@ -46,14 +51,14 @@ class Script(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="flags-script-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.tool = self.root / "tools" / "locale"
+        self.tool = self.root / TOOL
         self.tool.mkdir(parents=True)
-        (self.root / "tools" / "lib").mkdir()
+        (self.root / LIB).mkdir()
         shutil.copyfile(HERE / "generate_flags.py", self.tool / "generate_flags.py")
-        (self.root / "tools" / "lib" / "paths.py").write_text(
+        (self.root / LIB / "paths.py").write_text(
             "from pathlib import Path\n"
             "def repo(path_id, *parts):\n"
-            "    return Path(__file__).parents[2].joinpath('out', path_id, *parts)\n",
+            f"    return Path({str(self.root / 'out')!r}).joinpath(path_id, *parts)\n",
             encoding="utf-8",
         )
         self.out = self.root / "out" / "site_img" / "flags"

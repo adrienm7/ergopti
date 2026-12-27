@@ -21,6 +21,13 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "lib"))
+import paths  # noqa: E402
+
+# Where the repair tool, its path resolver and the catalogue stand in a checkout.
+TOOL = HERE.relative_to(paths.REPO_ROOT)
+LIB = TOOL.parent / "lib"
+CATALOGUE = Path("core") / "i18n" / "data" / "locales"
 
 
 class Script(unittest.TestCase):
@@ -28,17 +35,17 @@ class Script(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="fix-locale-script-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for folder in ("tools/locale", "tools/lib", "shared/core/i18n/data/locales"):
-            (self.root / folder).mkdir(parents=True)
-        self.script = self.root / "tools" / "locale" / "fix_locale_control_chars.py"
+        self.locales = self.root / "shared" / CATALOGUE
+        for folder in (self.root / TOOL, self.root / LIB, self.locales):
+            folder.mkdir(parents=True)
+        self.script = self.root / TOOL / "fix_locale_control_chars.py"
         shutil.copyfile(HERE / "fix_locale_control_chars.py", self.script)
-        (self.root / "tools" / "lib" / "paths.py").write_text(
+        (self.root / LIB / "paths.py").write_text(
             "from pathlib import Path\n"
             "def shared(*parts):\n"
-            "    return Path(__file__).parents[2].joinpath('shared', *parts)\n",
+            f"    return Path({str(self.root / 'shared')!r}).joinpath(*parts)\n",
             encoding="utf-8",
         )
-        self.locales = self.root / "shared" / "core" / "i18n" / "data" / "locales"
 
     def launch(self, *argv, cwd=None):
         return subprocess.run(
