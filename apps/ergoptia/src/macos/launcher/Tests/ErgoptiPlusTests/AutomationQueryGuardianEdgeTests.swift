@@ -16,7 +16,8 @@ import XCTest
 final class AutomationQueryGuardianEdgeTests: XCTestCase {
 	private var folder: URL!
 
-	override func setUpWithError() throws { folder = try OwnedRuntimeFixtureDirectory.create() }
+	/// A child that died early must fail its test, not end this process by a pipe's signal.
+	override func setUpWithError() throws { _ = Darwin.signal(SIGPIPE, SIG_IGN); folder = try OwnedRuntimeFixtureDirectory.create() }
 	override func tearDownWithError() throws { try FileManager.default.removeItem(at: folder) }
 
 	private func path(_ name: String) -> String { folder.appendingPathComponent(name).path }
@@ -138,8 +139,9 @@ final class AutomationQueryGuardianEdgeTests: XCTestCase {
 
 	func testAGuardianNobodyCanHearEndsTheHeldQueryAtOnce() throws {
 		let was = Darwin.signal(SIGPIPE, SIG_DFL)
-		defer { _ = Darwin.signal(SIGPIPE, was) }
-		let guardian = try held("printf x")
+		let started = Result { try held("printf x") }
+		_ = Darwin.signal(SIGPIPE, was)
+		let guardian = try started.get()
 		guardian.stopListening()
 		XCTAssertEqual(quickly { guardian.exit() }, 74)
 		guardian.end()
@@ -253,26 +255,29 @@ final class AutomationQueryGuardianEdgeTests: XCTestCase {
 	/// The whole chain: bridge, guardian and the process that would ask macOS.
 	func testTheBridgeOutlivesTheSignalsThatWouldDropItsQuery() throws {
 		let kinds = [SIGTERM, SIGINT, SIGPIPE]
+		// The child starts with the system's own answers; this process has its back at once.
 		let before = kinds.map { Darwin.signal($0, SIG_DFL) }
-		defer { for (kind, was) in zip(kinds, before) { _ = Darwin.signal(kind, was) } }
-		let bridge = try bridge()
-		XCTAssertEqual(bridge.next(), "Q1 HELD")
-		for kind in kinds { XCTAssertEqual(kill(bridge.process, kind), 0) }
+		let started = Result { try bridge() }
+		for (kind, was) in zip(kinds, before) { _ = Darwin.signal(kind, was) }
+		let running = try started.get()
+		XCTAssertEqual(running.next(), "Q1 HELD")
+		for kind in kinds { XCTAssertEqual(kill(running.process, kind), 0) }
 		usleep(LauncherTimings.testGuardianSettle.microseconds)
-		bridge.say("ACTIVATE\n")
-		let said = setupTold(bridge.rest())
+		running.say("ACTIVATE\n")
+		let said = setupTold(running.rest())
 		XCTAssertEqual(said.first?.hasPrefix("Q1 DATA "), true, "\(said)")
 		XCTAssertEqual(said.last, "Q1 RETIRED 0")
-		XCTAssertEqual(bridge.exit(), 0)
-		bridge.end()
+		XCTAssertEqual(running.exit(), 0)
+		running.end()
 	}
 
 	func testABridgeNobodyCanHearSaysSoByItsExit() throws {
 		let was = Darwin.signal(SIGPIPE, SIG_DFL)
-		defer { _ = Darwin.signal(SIGPIPE, was) }
-		let bridge = try bridge()
-		bridge.stopListening()
-		XCTAssertEqual(quickly { bridge.exit() }, 74)
-		bridge.end()
+		let started = Result { try bridge() }
+		_ = Darwin.signal(SIGPIPE, was)
+		let running = try started.get()
+		running.stopListening()
+		XCTAssertEqual(quickly { running.exit() }, 74)
+		running.end()
 	}
 }

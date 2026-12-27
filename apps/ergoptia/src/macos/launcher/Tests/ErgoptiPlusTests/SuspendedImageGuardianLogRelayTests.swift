@@ -17,7 +17,8 @@ import XCTest
 final class SuspendedImageGuardianLogRelayTests: XCTestCase {
 	private var scene: SuspendedImageGuardianScene!
 
-	override func setUpWithError() throws { scene = try SuspendedImageGuardianScene() }
+	/// A child that died early must fail its test, not end this process by a pipe's signal.
+	override func setUpWithError() throws { _ = Darwin.signal(SIGPIPE, SIG_IGN); scene = try SuspendedImageGuardianScene() }
 	override func tearDownWithError() throws { try scene.remove() }
 
 	private func keepLogs() { scene.request["log_directory"] = scene.logs }
@@ -129,10 +130,11 @@ final class SuspendedImageGuardianLogRelayTests: XCTestCase {
 	}
 
 	func testAnEngineWhoseReadinessCannotBeToldIsEndedAtOnce() throws {
-		let was = Darwin.signal(SIGPIPE, SIG_DFL)
-		defer { _ = Darwin.signal(SIGPIPE, was) }
 		scene.request["remaining_ms"] = 30_000
-		let guardian = try LauncherRoleProcess([OwnedSuspendedImageGuardian.flag])
+		let was = Darwin.signal(SIGPIPE, SIG_DFL)
+		let started = Result { try LauncherRoleProcess([OwnedSuspendedImageGuardian.flag]) }
+		_ = Darwin.signal(SIGPIPE, was)
+		let guardian = try started.get()
 		guardian.stopListening()
 		guardian.say(try scene.line())
 		XCTAssertEqual(guardian.exit(), 74, "it ends by itself, long before the admission would")

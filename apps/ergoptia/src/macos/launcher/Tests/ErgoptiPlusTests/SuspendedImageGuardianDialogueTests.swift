@@ -19,7 +19,8 @@ final class SuspendedImageGuardianDialogueTests: XCTestCase {
 	private var scene: SuspendedImageGuardianScene!
 	private let ready = "V1 IMAGE_READY "
 
-	override func setUpWithError() throws { scene = try SuspendedImageGuardianScene() }
+	/// A child that died early must fail its test, not end this process by a pipe's signal.
+	override func setUpWithError() throws { _ = Darwin.signal(SIGPIPE, SIG_IGN); scene = try SuspendedImageGuardianScene() }
 	override func tearDownWithError() throws { try scene.remove() }
 
 	/// What the guardian says and how it ends, apart from saying that it still waits.
@@ -47,9 +48,11 @@ final class SuspendedImageGuardianDialogueTests: XCTestCase {
 	/// Its caller cannot end it by a signal while it holds an engine.
 	func testItOutlivesTheSignalsThatWouldDropItsEngine() throws {
 		let kinds = [SIGTERM, SIGINT, SIGPIPE]
+		// The child starts with the system's own answers; this process has its back at once.
 		let before = kinds.map { Darwin.signal($0, SIG_DFL) }
-		defer { for (kind, was) in zip(kinds, before) { _ = Darwin.signal(kind, was) } }
-		let guardian = try scene.start()
+		let started = Result { try scene.start() }
+		for (kind, was) in zip(kinds, before) { _ = Darwin.signal(kind, was) }
+		let guardian = try started.get()
 		XCTAssertEqual(guardian.next()?.hasPrefix(ready), true)
 		for kind in kinds { XCTAssertEqual(kill(guardian.process, kind), 0) }
 		usleep(LauncherTimings.testGuardianSettle.microseconds)
