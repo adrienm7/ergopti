@@ -330,6 +330,27 @@ public class GlideTest extends Bench {
 		Assert.assertNull(f(k, "others"));
 	}
 
+	/** The next word keeps its distance, whether it stood there before or is typed after. */
+	@Test
+	public void aDrawnWordSticksToNothing() throws Exception {
+		open();
+		k.f.e.insert(0, "le demain");
+		k.f.setSelection(3, 3);
+		k.onUpdateSelection(0, 0, 3, 3, -1, -1);
+		draw("maison");
+		Assert.assertEquals("le maison demain", k.f.e.toString().toLowerCase());
+		k.back();
+		eq("le demain");
+		k.f.e.clear();
+		k.onUpdateSelection(0, 0, 0, 0, -1, -1);
+		draw("maison");
+		type("a");
+		Assert.assertEquals("maison a", k.f.e.toString().toLowerCase());
+		draw("merci");
+		k.value("'");
+		Assert.assertEquals("maison a merci'", k.f.e.toString().toLowerCase().replace('’', '\''));
+	}
+
 	/** The word before the drawn one is learned as any other, unless nothing is learned. */
 	@Test
 	public void theWordBeforeIsLearnedOnlyWhereWordsAre() throws Exception {

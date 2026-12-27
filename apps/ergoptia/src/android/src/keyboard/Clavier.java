@@ -648,6 +648,7 @@ public class Clavier
 		spaces = prose && !siteField && a.inputType != InputType.TYPE_NULL;
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
+		capitals.forget();
 		mended.clear();
 		ended.clear();
 		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
@@ -766,6 +767,8 @@ public class Clavier
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
 		if (seen != null && seen.equals(around())) return;
+		// The cursor went elsewhere: Backspace erases there, and gives nothing back.
+		if (seen != null) last = null;
 		auto();
 		tips();
 		view.invalidate();
@@ -943,9 +946,39 @@ public class Clavier
 		return spaced != null && spaced.equals(before());
 	}
 
+	/** The capitals of this field. */
+	private final Capitals capitals = new Capitals();
+
+	/**
+	 * A letter right after the sign that ended a word: it was the name of a site, of a file or the start of an address, and
+	 * what was typed comes back with it.
+	 */
+	private boolean reopened(String ch) {
+		if (last == null || chosen || typing != null || last.insert.isEmpty()) return false;
+		String sign = last.insert.substring(last.insert.length() - 1);
+		if (!Token.goesOn(sign, ch) || !last.restore.endsWith(sign) || !stands(last.insert)) return false;
+		if (last == corrected) for (Part p : undoing.parts) mended.remove(p.good);
+		put(last.insert.length(), last.restore + ch);
+		last = null;
+		return true;
+	}
+
+	/** A hotstring that would open inside the name of a site, of a file or of a user; the magic key is always meant. */
+	private boolean inside(Hotstrings.Edit e, String ch) {
+		if (e == null || ch.equals(Hotstrings.MAGIC)) return false;
+		String w = current();
+		return e.remove < w.length() && Token.named(w);
+	}
+
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
 		lesson = null;
+		capitals.typed(ch, before());
+		if (reopened(ch)) return true;
+		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
+		if (
+			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
+		) put(0, " ");
 		if (spaced()) {
 			if (ch.equals(" ")) {
 				// The one that is there: it is now a space like another.
@@ -985,6 +1018,7 @@ public class Clavier
 		if (!secret) {
 			String b = before();
 			Hotstrings.Edit e = hot().match(b, ch);
+			if (inside(e, ch)) e = null;
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
@@ -1008,9 +1042,15 @@ public class Clavier
 				n > 1 &&
 				b.charAt(n - 1) == ' ' &&
 				Character.isLetterOrDigit(b.codePointBefore(n - 1)) &&
+				spaces &&
+				!Token.number(b.substring(0, n - 1)) &&
 				Store.prefs(this).getBoolean("point", true)
 			) {
 				put(1, ". ");
+				last = new Hotstrings.Edit();
+				last.insert = ". ";
+				last.restore = "  ";
+				lastAt = SystemClock.uptimeMillis();
 				return true;
 			}
 			if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
@@ -1465,6 +1505,7 @@ public class Clavier
 
 	/** The word just drawn, and what else the trace could be; null once the text went on. */
 	private String traced;
+	private Hotstrings.Edit tracedAs;
 	private List<String> others;
 
 	/** A word was drawn over the keys: it is written after a space, and Backspace takes it back whole. */
@@ -1485,12 +1526,16 @@ public class Clavier
 			return;
 		}
 		Hotstrings.Edit e = new Hotstrings.Edit();
-		e.insert = (apart ? " " : "") + all.get(0);
+		String after = following(),
+			word = (apart ? " " : "") + all.get(0);
+		// In the middle of a text the next word keeps its distance.
+		e.insert = !after.trim().isEmpty() && Apart.wanted(b + word, after) ? word + " " : word;
 		e.restore = "";
 		put(0, e.insert);
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
 		traced = all.get(0);
+		tracedAs = e;
 		others = all.subList(1, all.size());
 		done();
 	}
@@ -2584,7 +2629,7 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (!led) {
 			CharSequence b = c.getTextBeforeCursor(1, 0);
-			space = b != null && b.length() > 0 && !Character.isWhitespace(b.charAt(0)) ? " " : "";
+			space = b != null && Apart.wanted(b.toString(), "") ? " " : "";
 		}
 		led = view.listening && dictee.on();
 		return t.isEmpty() ? "" : space + t;
@@ -2643,7 +2688,11 @@ public class Clavier
 			!siteField &&
 			a.inputType != 0 &&
 			Store.prefs(this).getBoolean("caps", true) &&
-			c.getCursorCapsMode(a.inputType) != 0;
+			capitals.opens(
+				before(),
+				c.getCursorCapsMode(a.inputType) != 0,
+				(a.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0
+			);
 		view.shift = up ? 1 : 0;
 	}
 
