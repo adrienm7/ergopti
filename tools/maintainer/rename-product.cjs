@@ -253,6 +253,9 @@ function refuseDirty() {
 		encoding: 'utf8',
 		maxBuffer: 1 << 28
 	});
+	// An answer past the cap can end Git and still read as status 0: the cut text
+	// would look like a clean tree.
+	if (out.error) throw new Error(`git status failed: ${out.error.message}`);
 	if (out.status !== 0) throw new Error(`git status failed: ${out.stderr}`);
 	if (out.stdout.trim()) throw new Error(`Commit or discard these changes first:\n${out.stdout}`);
 }

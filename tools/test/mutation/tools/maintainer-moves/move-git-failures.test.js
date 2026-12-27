@@ -62,6 +62,7 @@ test('a state of the tree longer than 256 MiB refuses the rename', shell, (t) =>
 	const env = standIn(repo, `if [ "$1" = status ]; then ${flood}; fi`);
 	const run = repo.run('rename-product.cjs', RENAME, env);
 	assert.equal(run.status, 1);
-	assert.equal(run.stderr, 'rename-product: git status failed: \n');
+	// Node may end Git or find it already done; either way the cap is named.
+	assert.equal(run.stderr, 'rename-product: git status failed: spawnSync git ENOBUFS\n');
 	assert.ok(repo.has('Oldapp.md'));
 });
