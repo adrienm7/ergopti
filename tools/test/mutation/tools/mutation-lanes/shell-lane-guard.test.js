@@ -26,6 +26,24 @@ const CHECK = 'checks/test-run.sh';
 const where = (name) =>
 	spawnSync(bashExecutable(), ['-c', `command -v ${name}`], { encoding: 'utf8' }).stdout.trim();
 
+/** The live processes of this machine running `sleep` for a given duration. */
+function sleepers(duration) {
+	const found = [];
+	for (const id of fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name))) {
+		let command;
+		try {
+			command = fs.readFileSync(`/proc/${id}/cmdline`, 'utf8');
+		} catch (error) {
+			// A process may end between the listing and the read.
+			if (error.code === 'ENOENT' || error.code === 'ESRCH') continue;
+			throw error;
+		}
+		const [program, argument] = command.split('\0');
+		if (path.basename(program) === 'sleep' && argument === duration) found.push(Number(id));
+	}
+	return found;
+}
+
 /** A lane that is refused before it reads anything. */
 const refused = () => openShellLane({ files: [], roots: [os.tmpdir()] });
 
@@ -102,6 +120,24 @@ test('a script without an interpreter line stops before its first command', { sk
 	)
 );
 
+test('a script whose first line is a command stops before that line', { skip }, () =>
+	// Without an interpreter line nothing may run ahead of the stop: the greeting
+	// would leave the check green and the script judged by nothing.
+	withLane({ 'install.sh': 'echo hello\n', [CHECK]: RUNS }, ({ lane }) =>
+		assert.deepEqual(lane.select(['install.sh']), [CHECK])
+	)
+);
+
+test('a folder outside the private ones is not carried into a check', { skip }, () =>
+	withLane({ [CHECK]: RUNS }, async ({ lane }) => {
+		// Only what the private folders hide is mounted again: a folder elsewhere,
+		// here one the machine lacks, is left to the machine as it is.
+		lane.tree = path.join(path.parse(os.tmpdir()).root, `ergopti-missing-${process.pid}`);
+		const { status, timedOut } = await lane.run(0, CHECK, 10000);
+		assert.deepEqual({ status, timedOut }, { status: 0, timedOut: false });
+	})
+);
+
 test('a stopped script keeps its interpreter line first and ends with status 97', { skip }, () =>
 	withLane(
 		{
@@ -153,6 +189,34 @@ test('a check past its time is ended at once, with all it started', { skip }, ()
 		const started = Date.now();
 		assert.equal((await lane.run(0, CHECK, 1000)).timedOut, true);
 		assert.ok(Date.now() - started < 15000);
+	})
+);
+
+test('a check past its time ends though it ignores SIGTERM and its parent', { skip }, () =>
+	withLane({ [CHECK]: RUNS }, async ({ lane, root }) => {
+		// A unique duration names the check among the processes of the machine.
+		const marker = `600.${process.pid}`;
+		// Ending only the outer unshare relies on the signal its child gets when
+		// its parent dies, which any process may clear: SIGKILL to the whole group
+		// is all that reaches such a check.
+		write(root, {
+			[CHECK]: `trap '' TERM\nexec setpriv --pdeathsig clear -- sleep ${marker}\n`
+		});
+		let timer;
+		try {
+			// A signal the check ignores would leave the run waiting forever.
+			const stuck = new Promise((resolve) => {
+				timer = setTimeout(() => resolve({ timedOut: 'never ended' }), 10000);
+			});
+			assert.equal((await Promise.race([lane.run(0, CHECK, 1000), stuck])).timedOut, true);
+			const until = Date.now() + 3000;
+			while (sleepers(marker).length > 0 && Date.now() < until)
+				await new Promise((resolve) => setTimeout(resolve, 50));
+			assert.deepEqual(sleepers(marker), []);
+		} finally {
+			clearTimeout(timer);
+			for (const id of sleepers(marker)) process.kill(id, 'SIGKILL');
+		}
 	})
 );
 

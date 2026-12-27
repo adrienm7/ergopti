@@ -91,6 +91,22 @@ ${RUNS}`
 	)
 );
 
+test('a check names a script by its text read as UTF-8', { skip }, () => {
+	// A byte that is no UTF-8 reads as the replacement character, as it does in a
+	// script's name: compared as raw bytes, this check would name nothing.
+	const name = 'odd\uFFFD.sh';
+	const check = Buffer.concat([
+		Buffer.from('# odd'),
+		Buffer.from([0xff]),
+		Buffer.from('.sh\n[ "$(bash odd*.sh)" = hello ]\n')
+	]);
+	return withLane(
+		{ [name]: SCRIPT, 'checks/test-odd.sh': check },
+		({ lane }) => assert.deepEqual(lane.select([name]), ['checks/test-odd.sh']),
+		{ mutated: [name] }
+	);
+});
+
 test('a lane no check names, or none green, is refused', { skip }, async () => {
 	await assert.rejects(
 		withLane({ 'checks/test-run.sh': 'true\n' }, () => {}),
