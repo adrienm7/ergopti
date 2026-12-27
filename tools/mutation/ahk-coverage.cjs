@@ -36,7 +36,7 @@ const CHILD_LOG = '.child.';
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
-const COVERAGE_FORMAT = 5;
+const COVERAGE_FORMAT = 6;
 const QUOTED_OUTPUT = 2000;
 const QUOTED_FAULT = 300;
 
