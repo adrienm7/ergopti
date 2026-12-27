@@ -48,9 +48,6 @@ local Timings     = require("core.timing.engine.timings")
 local FileSystem  = require("core.fs.adapters.file_system")
 local Manifest    = require("menu.engine.manifest_reader")
 local TomlWriter  = require("core.text.engine.toml_codec.writer")
-local NavigationInventory = { config = Config.load_user_config, save = Config.save_user_config,
-	write = FileSystem.write_if_unchanged, read = FileSystem.read_with_status,
-	load = NavLayer.load, observe = NavLayer.capture_configured_inputs }
 
 -- The managed-output classifier is a lease prerequisite even when the
 -- keystats feature is disabled. A load failure must keep generated rules
@@ -237,6 +234,8 @@ local GUARDIAN_READY_REGENERATION = {}
 local RESUME_SUPERSEDING_REASONS = {
 	["script-pause-requested"] = true,
 	["explicit-lease-stop-requested"] = true,
+	["lease-revocation-requested"] = true,
+	["local-teardown"] = true,
 	["shutdown-in-progress"] = true,
 	["disable-in-progress"] = true,
 	["enabled-transition-in-progress"] = true,
@@ -323,14 +322,10 @@ local function persist_enabled_flag(enabled, transaction)
 	local persisted = {}
 	for key, item in pairs(_state) do persisted[key] = item end
 	persisted.enabled = enabled == true
-	local navigation_publication = NavigationInventory.begin_enable_save(transaction)
-	local selected_save, selected_write = Config.save_user_config, FileSystem.write_if_unchanged
-	local ok, saved_or_err, _, receipt = pcall(selected_save, persisted, resolve_user_config())
+	local ok, saved_or_err, _, receipt = pcall(Config.save_user_config, persisted, resolve_user_config())
 	if ok and type(receipt) == "table" and transaction ~= nil then
 		transaction.file = receipt
 	end
-	NavigationInventory.finish_enable_save(navigation_publication, transaction,
-		selected_save, selected_write, ok and saved_or_err == true, receipt)
 	if not ok or saved_or_err ~= true then
 		Logger.error(LOG, "Karabiner enabled preference could not be persisted: %s.",
 			tostring(ok and saved_or_err or saved_or_err))
@@ -353,7 +348,6 @@ local function commit_enable_transition(transaction)
 	if not persist_enabled_flag(true, transaction) then return false, "persistence-failed" end
 	_state.enabled = true
 	transaction.committed = true
-	NavigationInventory.commit_enabled(transaction)
 	return true, "enabled"
 end
 
@@ -1238,10 +1232,12 @@ local function run_async_step(label, callback)
 end
 
 --- Returns whether an async callback still belongs to the initialized lifecycle.
+--- A quit accepted during init() leaves later captures with the current epoch, so
+--- the shutdown request is read too.
 --- @param epoch integer Epoch captured when work was scheduled.
 --- @return boolean current
 local function is_current_lifecycle(epoch)
-	return _running and _lifecycle_epoch == epoch and _state ~= nil
+	return _running and not _shutdown_requested and _lifecycle_epoch == epoch and _state ~= nil
 end
 
 -- The user's virtual keyboard choice and its resolver share one block scope: the
@@ -1696,9 +1692,15 @@ local function defer_lease_recovery_for_layout(recovery)
 		return
 	end
 	recovery.timer = nil
-	-- Arming reserves an attempt number; a layout deferral happens before that
-	-- attempt runs, so it must not consume the bounded failure budget.
-	recovery.attempt = math.max(0, recovery.attempt - 1)
+	if recovery.waiting_for_guardian then
+		-- This timer was the guardian poll, which reserved no attempt. Nothing is
+		-- asked anymore: left set, the flag would refuse the settled layout's restart.
+		recovery.waiting_for_guardian = false
+	else
+		-- Arming reserves an attempt number; a layout deferral happens before that
+		-- attempt runs, so it must not consume the bounded failure budget.
+		recovery.attempt = math.max(0, recovery.attempt - 1)
+	end
 	local ok, cancelled_or_err = pcall(TimerScheduler.cancel, timer)
 	if not ok or cancelled_or_err ~= true then
 		_lease_recovery_timer_cleanup_backlog[
@@ -2251,7 +2253,10 @@ local function queue_guardian_regeneration(context)
 	end
 	wait.contexts[#wait.contexts + 1] = context
 	if wait.probe ~= nil or wait.timer ~= nil then return true end
-	return start_guardian_regeneration_probe(wait, "regeneration-preflight")
+	if start_guardian_regeneration_probe(wait, "regeneration-preflight") then return true end
+	-- No question is open: nothing would ever answer this caller.
+	context:settle(false, "guardian-readiness-cancelled")
+	return false
 end
 --- Runs one side-effect-free native status observation for this exact launcher.
 --- Only `ready` advances the retained recovery. Every other result polls without
@@ -2727,7 +2732,9 @@ begin_lease_recovery = function(failed_token, wait_for_phase)
 			cancelled = false,
 			exhausted = false,
 			capability = LEASE_FAILURE_RECOVERY_CAPABILITY,
-			waiting_for_layout = false,
+			-- No record existed when that layout changed, so nothing deferred this one:
+			-- unmarked, the settled layout would not restart it once its fence is over.
+			waiting_for_layout = _pending_layout_refresh ~= nil,
 			layout_barrier_exhausted = false,
 			waiting_for_phase = false,
 			waiting_for_guardian = false,
@@ -2751,10 +2758,6 @@ begin_lease_recovery = function(failed_token, wait_for_phase)
 		return
 	end
 	if recovery.in_flight or recovery.timer ~= nil or recovery.exhausted then return end
-	if _pending_layout_refresh ~= nil then
-		recovery.waiting_for_layout = true
-		return
-	end
 	schedule_lease_recovery(recovery,
 		pause_ok and "unexpected-worker-loss" or "pause-state-unavailable")
 end
@@ -3547,8 +3550,10 @@ end
 --- A scheduler refusal is rolled back exactly before the bounded successor
 --- attempt; a queued predecessor callback remains fenced by identity and epoch.
 --- @param wizard_epoch number Lifecycle epoch owning the deferred wizard.
---- @return boolean committed True only when one exact timer was armed.
+--- @return boolean settled False when a timer was wanted and none could be armed;
+--- a lifecycle that ended during init() wants none.
 local function schedule_first_run_wizard(wizard_epoch)
+	if not is_current_lifecycle(wizard_epoch) then return true end
 	if cancel_first_run_wizard_timer("First-run wizard replacement") ~= true then
 		return false
 	end
@@ -4043,8 +4048,9 @@ function M.set_enabled(value, on_done, onboarding_gate)
 		else
 			Logger.error(LOG, "Disable rollback failed before READY: %s.", tostring(recovery_reason))
 		end
+		-- The reason of a return that succeeded explains nothing to the caller.
 		settle_enabled_callbacks(transaction, false,
-			disable_reason or recovery_reason or "disable-failed")
+			disable_reason or (not recovered and recovery_reason) or "disable-failed")
 		if not recovered and _enabled_transition == nil and _state.enabled == true then
 			local status_ok, phase, snapshot = pcall(LeaseController.status)
 			local seed_token = type(snapshot) == "table" and snapshot.token
@@ -5729,288 +5735,6 @@ local function clone_persisted_settings(source)
 	}
 end
 
--- Configured-map receipts stay private to the original regeneration attempt.
--- Preparation is observational; only its original successful final fence admits
--- an inventory, and no receipt grants native installation or output authority.
-(function(ports)
-	local function snapshot(source)
-		if type(source) ~= "table" or getmetatable(source) ~= nil
-			or type(source.enabled) ~= "boolean" or (source.tap_holds_enabled ~= nil and type(source.tap_holds_enabled) ~= "boolean")
-			or (source.key_combinations_enabled ~= nil and type(source.key_combinations_enabled) ~= "boolean")
-			or (source.mod_combos_enabled ~= nil and type(source.mod_combos_enabled) ~= "boolean")
-			or type(source.combo_symmetric) ~= "boolean" then return nil end
-		local result = { enabled = source.enabled, tap_holds_enabled = source.tap_holds_enabled ~= false,
-			key_combinations_enabled = source.key_combinations_enabled ~= false,
-			mod_combos_enabled = source.mod_combos_enabled ~= false, combo_symmetric = source.combo_symmetric }
-		for _, name in ipairs({ "tap_hold_config", "mod_combos_config" }) do
-			local entries = rawget(source, name)
-			if entries and name == "tap_hold_config" then entries = require("tap_hold.engine.keyboards_apart").all_bindings(source) end
-			if type(entries) ~= "table" or getmetatable(entries) ~= nil then return nil end
-			local rows = {}
-			for id, cfg in pairs(entries) do
-				if type(id) ~= "string" or type(cfg) ~= "table" or getmetatable(cfg) ~= nil then return nil end
-				local row = {}
-				for key, value in pairs(cfg) do
-					if (key == "tap" or key == "hold" or key == "combo"
-						or require("keyboard.engine.runtime.key_binding").is_dance_field(key))
-						and type(value) == "string" then row[key] = value
-					elseif key == "timeout_ms" and type(value) == "number" and value == value
-						and value > 0 and value % 1 == 0 then row[key] = value
-					else return nil end
-				end
-				rows[id] = row
-			end
-			result[name] = rows
-		end
-		return result
-	end
-	local equal = require("core.text.engine.table_util").deep_equal
-
-	local function capture_metadata()
-		local taps, combos, noncanonical, actions = M.TAP_HOLD_KEYS, M.MOD_COMBOS, M.NON_CANONICAL_COMBOS, M.AVAILABLE_ACTIONS
-		if type(taps) ~= "table" or getmetatable(taps) ~= nil or type(combos) ~= "table" or getmetatable(combos) ~= nil
-			or type(noncanonical) ~= "table" or getmetatable(noncanonical) ~= nil then return nil end
-		local rows = {}
-		for _, definitions in ipairs({ taps, combos }) do
-			local entries, count = {}, 0
-			for index, definition in pairs(definitions) do
-				if type(index) ~= "number" or index < 1 or index % 1 ~= 0 or type(definition) ~= "table"
-					or getmetatable(definition) ~= nil or type(rawget(definition, "id")) ~= "string" then return nil end
-				local from = rawget(definition, "from")
-				if from ~= nil and (type(from) ~= "table" or getmetatable(from) ~= nil) then return nil end
-				entries[index] = { definition = definition, id = definition.id, from = from,
-					key = from and rawget(from, "key_code"), hidden = rawget(definition, "menu_hidden") }
-				count = count + 1
-			end
-			for index = 1, count do if rawget(definitions, index) == nil then return nil end end
-			rows[#rows + 1] = { definitions = definitions, entries = entries, count = count }
-		end
-		local symmetric_halves = {}
-		for id, value in pairs(noncanonical) do
-			if type(id) ~= "string" or type(value) ~= "boolean" then return nil end
-			symmetric_halves[id] = value
-		end
-		local function activation_snapshot()
-			if M.AVAILABLE_ACTIONS ~= actions or type(actions) ~= "table" or getmetatable(actions) ~= nil then return nil end
-			local result, count = {}, 0
-			for index, action in pairs(actions) do
-				if type(index) ~= "number" or index < 1 or index % 1 ~= 0 or type(action) ~= "table"
-					or getmetatable(action) ~= nil or type(rawget(action, "id")) ~= "string"
-					or result[action.id] ~= nil then return nil end
-				local activates, events = false, rawget(action, "karabiner_to")
-				if events ~= nil then
-					if type(events) ~= "table" or getmetatable(events) ~= nil then return nil end
-					for _, event in ipairs(events) do
-						if type(event) ~= "table" or getmetatable(event) ~= nil then return nil end
-						local variable = rawget(event, "set_variable")
-						if variable ~= nil then
-							if type(variable) ~= "table" or getmetatable(variable) ~= nil then return nil end
-							if rawget(variable, "name") == "layer_active" and rawget(variable, "value") == 1 then activates = true end
-						end
-					end
-				end
-				result[action.id] = activates
-				count = count + 1
-			end
-			for index = 1, count do if rawget(actions, index) == nil then return nil end end
-			return result
-		end
-		local activators = activation_snapshot()
-		if activators == nil then return nil end
-		local function definitions_current()
-			if M.TAP_HOLD_KEYS ~= taps or M.MOD_COMBOS ~= combos then return false end
-			for _, cohort in ipairs(rows) do
-				if getmetatable(cohort.definitions) ~= nil then return false end
-				local count = 0
-				for index, definition in pairs(cohort.definitions) do
-					local original = cohort.entries[index]
-					if not original or definition ~= original.definition or getmetatable(definition) ~= nil
-						or rawget(definition, "id") ~= original.id or rawget(definition, "from") ~= original.from
-						or rawget(definition, "menu_hidden") ~= original.hidden then return false end
-					if original.from ~= nil and (getmetatable(original.from) ~= nil or rawget(original.from, "key_code") ~= original.key) then return false end
-					count = count + 1
-				end
-				if count ~= cohort.count then return false end
-			end
-			local actual = activation_snapshot()
-			if actual == nil then return false end
-			for id, value in pairs(activators) do if actual[id] ~= value then return false end end
-			for id, value in pairs(actual) do if activators[id] ~= value then return false end end
-			if M.NON_CANONICAL_COMBOS ~= noncanonical or getmetatable(noncanonical) ~= nil then return false end
-			for id, value in pairs(symmetric_halves) do if rawget(noncanonical, id) ~= value then return false end end
-			for id, value in pairs(noncanonical) do if symmetric_halves[id] ~= value then return false end end
-			return true
-		end
-		return { taps = taps, combos = combos, activators = activators,
-			symmetric_halves = symmetric_halves, current = definitions_current }
-
-	end
-
-	local function source_ports_current()
-		return package.loaded["keyboard.engine"] == M and getmetatable(M) == nil
-			and M.capture_configured_navigation_inventory == ports.capture
-			and package.loaded["keyboard.engine.runtime.config"] == Config and getmetatable(Config) == nil
-			and Config.load_user_config == ports.config and Config.save_user_config == ports.save
-			and package.loaded["core.fs.adapters.file_system"] == FileSystem and getmetatable(FileSystem) == nil
-			and FileSystem.read_with_status == ports.read and FileSystem.write_if_unchanged == ports.write
-			and package.loaded["keyboard.engine.layers.nav_layer"] == NavLayer and getmetatable(NavLayer) == nil
-			and NavLayer.load == ports.load and NavLayer.capture_configured_inputs == ports.observe
-	end
-
-	function ports.invalidate() ports.record = nil end
-
-	--- Prepares optional source facts before the original compiler consumes them.
-	--- The opaque observation is exactly the same Nav.load second return.
-	function ports.prepare(layer, observation, epoch)
-		ports.record = nil
-		if not source_ports_current() or _state == nil or _state.nav_layer ~= layer
-			or _lifecycle_epoch ~= epoch then return nil end
-		local frame = { owner = setmetatable({ _state }, { __mode = "v" }), epoch = epoch,
-			layer = layer, metadata = capture_metadata(), settings = snapshot(_state), eligible = false,
-			enable_transaction = _enabled_transition and _enabled_transition.kind == "enabling"
-				and _state.enabled == false and _enabled_transition or nil }
-		if frame.metadata == nil or frame.settings == nil then return nil end
-		local function owned(expected)
-			local state = frame.owner[1]
-			return source_ports_current() and state ~= nil and _state == state
-				and _lifecycle_epoch == frame.epoch and _state.nav_layer == layer
-				and frame.metadata.current() and equal(expected or frame.settings, snapshot(state))
-		end
-		if not owned() then return nil end
-		local path = resolve_user_config()
-		if type(path) ~= "string" or not owned() then return nil end
-		local called, parsed, status, source = pcall(ports.config, frame.metadata.taps, frame.metadata.combos, path)
-		if not called or not owned() or not equal(frame.settings, snapshot(parsed))
-			or (status ~= "ok" and status ~= "absent") or type(source) ~= "table" or source.path ~= path
-			or source.status ~= status or (status == "ok" and type(source.content) ~= "string") then return nil end
-		local content = source.content
-		local function settings_current()
-			if not owned() then return false end
-			local actual_path = resolve_user_config()
-			if actual_path ~= path or not owned() then return false end
-			local actual, actual_status = ports.read(path)
-			return actual_status == status and actual == content and owned()
-		end
-		if not settings_current() then return nil end
-		local captured, nav = pcall(ports.observe, layer, observation)
-		if not captured or type(nav) ~= "table" or type(nav.codes) ~= "table"
-			or type(nav.current) ~= "function" or type(nav.sealed) ~= "function"
-			or not settings_current() then return nil end
-		frame.codes = {}; for index, code in ipairs(nav.codes) do frame.codes[index] = code end
-		frame.current = function()
-			if ports.record ~= frame or not settings_current() or nav.current() ~= true then return false end
-			return settings_current() and nav.sealed() == true and ports.record == frame
-		end
-		-- This handoff accepts only the original acknowledged save from the exact
-		-- enabling transaction. Later reads validate its candidate; they never
-		-- establish a replacement baseline for a compile made from older settings.
-		frame.commit_enabled = function(transaction, receipt)
-			if ports.record ~= frame or transaction ~= frame.enable_transaction
-				or _enabled_transition ~= transaction or transaction.kind ~= "enabling"
-				or transaction.committed ~= true or transaction.file ~= receipt
-				or frame.enable_receipt ~= receipt or type(receipt) ~= "table" or getmetatable(receipt) ~= nil
-				or receipt.path ~= path or type(receipt.candidate) ~= "string"
-				or receipt.verify_absence ~= true or receipt.publication_cleanup ~= nil
-				or type(receipt.source) ~= "table" or getmetatable(receipt.source) ~= nil
-				or receipt.source.status ~= status or receipt.source.content ~= content
-				or frame.settings.enabled ~= false then return false end
-			local expected = {}
-			for name, value in pairs(frame.settings) do expected[name] = value end
-			expected.enabled = true
-			if not owned(expected) or nav.current() ~= true or ports.record ~= frame then return false end
-			local called, parsed, actual_status, actual_source = pcall(ports.config,
-				frame.metadata.taps, frame.metadata.combos, path)
-			if not called or actual_status ~= "ok" or type(actual_source) ~= "table"
-				or actual_source.path ~= path or actual_source.status ~= "ok"
-				or actual_source.content ~= receipt.candidate or not equal(expected, snapshot(parsed))
-				or not owned(expected) or nav.current() ~= true or ports.record ~= frame then return false end
-			content, status, frame.settings = receipt.candidate, "ok", expected
-			return frame.current()
-		end
-		ports.record = frame
-		if not frame.current() then
-			if ports.record == frame then ports.record = nil end
-			return nil
-		end
-		return frame
-	end
-
-	function ports.begin_enable_save(transaction)
-		local frame = ports.record
-		if frame == nil or transaction == nil or frame.enable_transaction ~= transaction
-			or _enabled_transition ~= transaction or transaction.kind ~= "enabling"
-			or transaction.committed == true or frame.settings.enabled ~= false then return nil end
-		local called, current = pcall(frame.current)
-		if not called or current ~= true or ports.record ~= frame then return nil end
-		return frame
-	end
-
-	function ports.finish_enable_save(frame, transaction, save, write, accepted, receipt)
-		if frame == nil or ports.record ~= frame or transaction ~= frame.enable_transaction
-			or _enabled_transition ~= transaction or transaction.kind ~= "enabling"
-			or transaction.committed == true or accepted ~= true or receipt ~= transaction.file
-			or save ~= ports.save or write ~= ports.write or not source_ports_current() then return end
-		frame.enable_receipt = receipt
-	end
-
-	function ports.commit_enabled(transaction)
-		local frame = ports.record
-		if frame == nil or frame.enable_transaction ~= transaction then return end
-		local called, accepted = pcall(frame.commit_enabled, transaction, transaction.file)
-		if ports.record == frame and (not called or accepted ~= true) then ports.record = nil end
-	end
-
-	--- Settles only the exact optional preparation after original final admission.
-	function ports.settle(frame, accepted)
-		if frame == nil or ports.record ~= frame then return end
-		local called, current = pcall(frame.current)
-		if ports.record ~= frame then return end
-		if accepted == true and called and current == true then frame.eligible = true
-		else ports.record = nil end
-	end
-
-	--- Returns reservations from the original successful configured compilation.
-	--- Later reads compare the original facts; they never establish a baseline.
-	--- @return table|nil inventory Detached native input codes with a currency join.
-	function M.capture_configured_navigation_inventory()
-		local frame = ports.record
-		if frame == nil or not frame.eligible or not _running or _shutdown_requested
-			or _enabled_preflight or _enabled_transition or _bulk_settings_transaction then return nil end
-		local function current()
-			return ports.record == frame and frame.eligible and _running and not _shutdown_requested
-				and not _enabled_preflight and not _enabled_transition and not _bulk_settings_transaction
-				and frame.current()
-		end
-		if not current() then return nil end
-		local baseline, metadata, enters = frame.settings, frame.metadata, false
-		if baseline.enabled then
-			for id, cfg in pairs(baseline.tap_hold_config) do
-				-- Right Command stays generated for Script-Control with Tap-Holds off.
-				if baseline.tap_holds_enabled or id == "right_command" then
-					local Binding = require("keyboard.engine.runtime.key_binding")
-					for _, field in ipairs(Binding.action_fields()) do
-						if metadata.activators[Binding.action(cfg, field)] == true then enters = true end
-					end
-				end
-			end
-			if baseline.key_combinations_enabled then
-				for _, definition in ipairs(metadata.combos) do
-					local cfg = baseline.mod_combos_config[definition.id] or {}
-					if not definition.menu_hidden and (metadata.activators[cfg.tap or "none"] == true
-						or metadata.activators[cfg.hold or "none"] == true
-						or metadata.activators[cfg.combo or "none"] == true and baseline.mod_combos_enabled
-							and not (baseline.combo_symmetric and metadata.symmetric_halves[definition.id])) then enters = true end
-				end
-			end
-		end
-		local codes = {}
-		if enters then for index, code in ipairs(frame.codes) do codes[index] = code end end
-		if not current() then return nil end
-		return { codes = codes, current = current }
-	end
-	ports.capture = M.capture_configured_navigation_inventory
-end)(NavigationInventory)
-
 --- Captures one detached, persistence-only settings snapshot.
 --- A parent transaction must never snapshot an enabled/bulk candidate in flight.
 --- @return table|nil snapshot
@@ -6419,8 +6143,6 @@ function M.regenerate(
 	context.attempt_finished = false
 	context.layout_invalidated = false
 	local callback_settled = false
-	local navigation_receipt
-	NavigationInventory.invalidate()
 	local function finish(ok, reason)
 		if callback_settled then return end
 		callback_settled = true
@@ -6440,7 +6162,6 @@ function M.regenerate(
 				context.built_layout_serial
 			)
 		end
-		NavigationInventory.settle(navigation_receipt, ok == true)
 		context:settle(ok == true, reason)
 	end
 	local function fail(reason)
@@ -6492,6 +6213,7 @@ function M.regenerate(
 		"Karabiner regeneration pause-state query"
 	)
 	if not pause_ok then return fail("pause-state-unavailable") end
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	if script_is_paused and not is_disable_recovery and not is_enable_transition
 		and not is_resume_regeneration then
 		Logger.info(LOG, "Regenerate skipped — script is paused (« pause = tout éteint »).")
@@ -6550,17 +6272,12 @@ function M.regenerate(
 	-- Re-resolve the layout-dependent key codes against the layout that is active
 	-- NOW, immediately before the table is consumed.
 	--
-	-- The refresh and the consumer used to live on different paths. The layout
-	-- watcher refreshed M.AVAILABLE_ACTIONS and then hit the pause guard and
-	-- returned; regenerate() consumed the table and never refreshed. So a layout
-	-- change while paused — which is the normal case, because the pause-layout
-	-- feature switches the user off Ergopti as part of pausing — left the table
-	-- resolved for the PAUSE layout, and the resume deployed a Karabiner config
-	-- built for a layout that was no longer active.
+	-- A layout change while paused is the normal case: the pause-layout feature
+	-- leaves Ergopti as part of pausing. Refreshed anywhere else, the table stayed
+	-- resolved for the pause layout and the resume deployed rules for it.
 	--
-	-- Cheap enough to do unconditionally: load_available_actions memoises the
-	-- built list, so this walks the logical_char entries and mutates their key
-	-- codes in place rather than rebuilding 673 action tables.
+	-- Cheap: load_available_actions memoizes the list, so this only mutates the key
+	-- codes of the logical_char entries in place.
 	-- Each stage is a phase: a late run loop or a hold names the stage that cost
 	-- (2026-10-31: 360 ms for a layout-settle regeneration that changed nothing).
 	local Phases = require("metrics.engine.perf.phase_stats")
@@ -6570,12 +6287,16 @@ function M.regenerate(
 		if not layout_ok then return fail("layout-resolution-failed") end
 	end
 	Phases.stop("karabiner.layout_actions", stage_started)
+	-- A quit run by one of the modules asked here must not leave a prepared lease.
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	context.built_layout_serial = _layout_event_serial
 	context.built_after_tis_settle = _layout_settled_serial >= context.built_layout_serial
 
-	local lease_token = LeaseController.token()
-	if type(lease_token) ~= "string" then
-		Logger.error(LOG, "Karabiner generation refused — no exact Ergopti lease token is available.")
+	-- A raise here would leave the request unanswered and its context in the way of the next one.
+	local token_ok, lease_token = pcall(LeaseController.token)
+	if not token_ok or type(lease_token) ~= "string" then
+		Logger.error(LOG, "Karabiner generation refused — no exact Ergopti lease token is available: %s.",
+			tostring(lease_token))
 		return fail("token-unavailable")
 	end
 	context.lease_token = lease_token
@@ -6584,14 +6305,12 @@ function M.regenerate(
 	-- The navigation layer is data: layers.toml is read again for every
 	-- regeneration, so an edited file applies with the next one.
 	stage_started = Phases.now()
-	local ok_nav, nav_layer, nav_observation = pcall(NavLayer.load)
+	local ok_nav, nav_layer = pcall(NavLayer.load)
 	if not ok_nav then
 		Logger.error(LOG, "The navigation layer could not be read: %s.", tostring(nav_layer))
 		return fail("nav-layer-unavailable")
 	end
 	_state.nav_layer = nav_layer
-	local observed, receipt = pcall(NavigationInventory.prepare, nav_layer, nav_observation, context.epoch)
-	if observed then navigation_receipt = receipt end
 
 	-- Until the taps run, no signal is sent, no script chord takes its keys and Caps Lock is the system's.
 	local signals_heard = require("keyboard.adapters.event_tap_gate").is_open()
@@ -6628,6 +6347,10 @@ function M.regenerate(
 	local sequences = package.loaded["shortcuts.engine.sequences"]
 	_state.release_pairs = sequences and sequences.pairs_for_rules() or {}
 
+	-- The inputs above come from other modules: a quit one of them ran must not
+	-- be followed by relay keys, new rules and a new lease.
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
+
 	-- Before the rules that type them: the keys that relay actions, if any key does.
 	-- Loaded only for a file that sets a keyboard apart.
 	if _state.keyboards_apart or package.loaded["keyboard.engine.runtime.relayed_actions"] then
@@ -6654,6 +6377,7 @@ function M.regenerate(
 	end
 
 	Phases.stop("karabiner.build", stage_started)
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	-- Counted before the call: a failed deploy may still have written.
 	_deploy_serial = _deploy_serial + 1
 	stage_started = Phases.now()
@@ -6691,14 +6415,9 @@ function M.regenerate(
 	-- starts writing to it via shell_command echo redirects
 	local kc_parent = Generator.KE_PHYSICAL_KC_LOG and require("core.fs.engine.native_path").dirname(Generator.KE_PHYSICAL_KC_LOG)
 	if kc_parent and not _kc_parent_ensured then
-		-- POSIX single-quoting, not Lua's %q. %q escapes for a LUA literal — it leaves
-		-- $, backticks and ! untouched — so a config dir containing any of them was
-		-- interpolated straight into /bin/sh. The path is user-configurable, so this
-		-- is the same shell-quoting rule the generator applies 150 lines away, and the
-		-- generator's own regression test covers only that file. Memoised because this
-		-- runs on every regenerate: the directory does not stop existing.
-		-- An existing folder needs no shell fork (about 40 ms on the Mac, inside
-		-- the boot regeneration).
+		-- POSIX single-quoting, not Lua's %q, which leaves $, backticks and ! to /bin/sh:
+		-- the path is user-configurable. Memoized because this runs on every regenerate,
+		-- and an existing folder needs no shell fork (about 40 ms on the Mac at boot).
 		local ok_mode, mode = pcall(hs.fs.attributes, kc_parent, "mode")
 		if not (ok_mode and mode == "directory") then
 			pcall(hs.execute, "/bin/mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
@@ -6710,7 +6429,7 @@ function M.regenerate(
 	for _, combo_def in ipairs(M.MOD_COMBOS) do
 		local cfg = _state.mod_combos_config[combo_def.id] or {}
 		if type(cfg) == "table"
-			and (cfg.tap ~= "none" or cfg.hold ~= "none" or cfg.combo ~= "none") then
+			and ((cfg.tap or "none") ~= "none" or (cfg.hold or "none") ~= "none" or (cfg.combo or "none") ~= "none") then
 			active_combos = active_combos + 1
 		end
 	end
@@ -6746,6 +6465,12 @@ function M.regenerate(
 			return M._owned.owner.ensure_peers(function(ready, why)
 				if ready ~= true then
 					on_ready(false, "owned-runtime-" .. tostring(why))
+					return
+				end
+				-- A quit, a stop or a disable accepted meanwhile ended this generation:
+				-- the controller would prepare another one, which the deployed rules do not carry.
+				if exact_generation_phase(lease_token) == nil then
+					on_ready(false, LeaseContract.STOPPED_BEFORE_READY)
 					return
 				end
 				if prepared_start(on_ready) ~= true then on_ready(false, "activation-request-rejected") end
@@ -7472,15 +7197,17 @@ function M.init(file_system)
 	-- here would intercept or mutate a personal Karabiner setup while Ergopti is
 	-- disabled/starting; READY starts them through start_lease_bound_inputs().
 
+	-- A quit ends this lifecycle before the watcher stops: a change seen in
+	-- between must not bind shortcuts again.
+	local input_source_epoch = _lifecycle_epoch
 	local input_source_watcher_started = timed("start_input_source_watcher", function()
 		return Watchers.start_input_source_watcher(function(layout_name)
 			run_async_step("Input-source callback", function()
-				local epoch = _lifecycle_epoch
-				if not is_current_lifecycle(epoch) then return end
+				if not is_current_lifecycle(input_source_epoch) then return end
 				_layout_event_serial = _layout_event_serial + 1
 				Logger.start(LOG, "Layout change detected — scheduling settled refresh for layout '%s'…",
 					tostring(layout_name))
-				schedule_layout_refresh(layout_name, "Layout-change", epoch)
+				schedule_layout_refresh(layout_name, "Layout-change", input_source_epoch)
 			end)
 		end)
 	end)
@@ -7489,6 +7216,8 @@ function M.init(file_system)
 		_shutdown_requested = true
 		_lifecycle_epoch = _lifecycle_epoch + 1
 		_state.enabled = false
+		-- An edit left waiting would make the next quit refuse itself.
+		cancel_guardian_regeneration_wait("local-teardown")
 		clear_ke_variables_recovery_observer()
 		Logger.error(LOG,
 			"Karabiner bridge initialization refused because layout observation is unavailable.")
@@ -7497,18 +7226,11 @@ function M.init(file_system)
 
 	-- Wake-from-sleep refresh of the layout-dependent key codes.
 	--
-	-- Every action carrying a logical_char is resolved against whatever layout was
-	-- active when the list was built, and the only thing that re-resolves them is
-	-- the input-source watcher above. That fires on
-	-- AppleSelectedInputSourcesChangedNotification, which is NOT delivered for a
-	-- layout that changed while the machine was asleep — and the TIS layer can
-	-- settle differently across a wake. So the list could hold the key codes of a
-	-- layout that is no longer active, Karabiner would be handed a config remapping
-	-- the wrong physical keys, and nothing re-derived it until the user switched
-	-- layout by hand.
-	--
-	-- The gestures module carries this same pattern for its touch device, for the
-	-- same reason: after a wake the OS reports state the process still believes.
+	-- The input-source watcher above is the only other thing that resolves them, and
+	-- its notification is NOT delivered for a layout that changed while the machine
+	-- was asleep; the TIS layer can also settle differently across a wake. Karabiner
+	-- then remapped the wrong physical keys until the user switched layout by hand.
+	-- The gestures module does the same for its touch device.
 	local ok_cw, cw = pcall(require, "hs.caffeinate.watcher")
 	if ok_cw and type(cw) == "table" and type(cw.new) == "function" then
 		local wake_epoch = _lifecycle_epoch
@@ -7583,7 +7305,7 @@ function M.init(file_system)
 	for _, combo_def in ipairs(M.MOD_COMBOS) do
 		local cfg = _state.mod_combos_config[combo_def.id] or {}
 		if type(cfg) == "table"
-			and (cfg.tap ~= "none" or cfg.hold ~= "none" or cfg.combo ~= "none") then
+			and ((cfg.tap or "none") ~= "none" or (cfg.hold or "none") ~= "none" or (cfg.combo or "none") ~= "none") then
 			active_combos = active_combos + 1
 		end
 	end
@@ -7766,10 +7488,6 @@ function M.revoke(reason, on_done)
 	local lease_succeeded = false
 	local lease_detail = nil
 	local function settle_revoke(ok, detail)
-		if callback_fired then
-			Logger.warn(LOG, "Duplicate Ergopti Karabiner revocation completion ignored.")
-			return
-		end
 		callback_fired = true
 		callback_succeeded = ok == true
 		invoke_public_callback("revoke", on_done, ok == true, detail)

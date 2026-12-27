@@ -60,6 +60,7 @@ return {
 	"tests.unit.onboarding.test_publication_refusal_detail",
 	"tests.unit.onboarding.test_startup_mutation",
 	"tests.unit.settings.migration.test_cleanup_session_mutation",
+	"tests.unit.settings.migration.test_file_inverse_companion",
 	"tests.unit.settings.migration.test_file_inverse_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_clones_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_followers",

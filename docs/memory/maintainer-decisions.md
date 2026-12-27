@@ -3330,8 +3330,8 @@ existing `ConfigOutdated` notice. Do not rebuild the window, and do not delete t
 delivery owners) without a migration of the saved slots decided by the maintainer.
 Left dead on purpose, to remove in a separate change: the position-capture ports
 (`keyboard_hook.capture_position` on Linux, `KHCapturePosition` on Windows,
-`physical_capture` on macOS) and macOS `platform.remap.capture_configured_navigation_inventory`,
-whose only consumer was the window.
+`physical_capture` on macOS), whose only consumer was the window. The macOS
+navigation inventory of the remap bridge, left the same way, was removed on 2026-12-27.
 
 ## A superseded site deployment stays red (2026-11-11)
 
