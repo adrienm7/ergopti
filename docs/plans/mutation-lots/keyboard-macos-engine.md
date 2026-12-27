@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-**Last pushed SHA the hook accepted: `886384550e8e5528fe1de874c666993867dcc10c`.** One Windows test was red there under Wine, `test_duration_transaction.ahk`; it is red on ff096b65e4 too, and dev corrects it (57f8b571a6). 244 Windows test files were left to the Windows CI.
+**Last pushed SHA the hook accepted: `99d9ca1e2b180b552c45940c94c21a3c1a41940b`.** One Windows test was red there under Wine, `test_duration_transaction.ahk`; it is red on ff096b65e4 too, and dev corrects it (57f8b571a6). 244 Windows test files were left to the Windows CI.
 
 Corrections of the shipped code, each in its own commit with a test seen red first (`git log --grep='^fix(keyboard)' ff096b65e4..`):
 
@@ -18,22 +18,38 @@ Corrections of the shipped code, each in its own commit with a test seen red fir
 8. ignore a layout change once Ergopti is quitting
 9. end a regeneration whose lease token raises
 10. recover a lease lost while a new layout settles
+11. start no work after a quit accepted midway
+12. start no lease once a stop overtook the runtime
 
-State on 27 December, 06:28 (Paris). Branch `mutation/keyboard-macos-engine-tests`.
+State on 27 December, 09:22 (Paris). Branch `mutation/keyboard-macos-engine-tests`.
 
-### Official measurement, equivalents judged too, on 886384550e
+### Official measurement, equivalents judged too, on the code of this branch
 
 - The eleven other files: 100.00 %, 1621 mutants, {"killed": 1598, "equivalent": 20, "timeout": 3}.
-- `init.lua`, shard 8 of 8: {"killed": 1006, "equivalent": 71, "survived": 3}.
-- `init.lua`, shard 7 of 8: {"killed": 994, "equivalent": 86}.
-- `init.lua`, shard 6 of 8: {"killed": 998, "equivalent": 79, "survived": 3}.
-- `init.lua`, shard 5 of 8: {"killed": 988, "equivalent": 88, "survived": 3, "invalid": 1}.
+- `init.lua`, shard 8 of 8: {"killed": 1001, "equivalent": 79, "survived": 4}.
+- `init.lua`, shard 7 of 8: not finished.
+- `init.lua`, shard 6 of 8: not finished.
+- `init.lua`, shard 5 of 8: not finished.
 - `init.lua`, shard 4 of 8: not finished.
-- `init.lua`, shard 3 of 8: not finished.
-- `init.lua`, shard 2 of 8: not finished.
-- `init.lua`, shard 1 of 8: not finished.
+- `init.lua`, shard 3 of 8: {"killed": 1004, "equivalent": 77, "survived": 4}.
+- `init.lua`, shard 2 of 8: {"killed": 1001, "equivalent": 82, "survived": 2}.
+- `init.lua`, shard 1 of 8: {"killed": 1014, "equivalent": 65, "survived": 6}.
 
-Survivors so far: lines 981, 1155, 1189 (twice) and 2563 are equivalents, now in the configuration; line 7486 is dead code, to remove in the last edit of `init.lua`; lines 846, 1191 and 1326 are to study. That last edit throws the verdicts away: the eight shards are judged once more after it.
+The first pass over shards 8 to 4, on 886384550e, left nine survivors: one missing test, one piece of dead code and seven claims of equivalence. A second reader then refuted four of those claims and 32 of 89 older ones. Each refuted claim has a test, or fell with the bugs that made it false.
+`init.lua` was judged on 99d9ca1e2b: 4,339 of its 8,677 mutants, 16 survivors, none of them a bug seen so far.
+
+- Seven (lines 2258, 2640, 3556, 6216, 6352 and 6380 twice) have a test since, seen red on the mutant.
+- Five (lines 810, 1155, 1189, 2760, 3558) are listed as equivalents, the last five of the configuration. Nobody but their author has read them: a second reader refuted four of the seven claims made the same way before.
+- Four are to study: 2258 `false -> true` (the answer of a refused guardian question), 2929 `return false -> true`, 6216 `not is_current_lifecycle(context.epoch) -> false` after the pause query, 6473 `false -> true` (the answer of a runtime ready after a stop).
+
+### What is left
+
+1. Kill or explain the four survivors above, and have the five new equivalents read by someone else.
+2. Judge shards 7, 6, 5 and 4, then the others again: the configuration and three test files changed since, and a changed JSON file discards every verdict of a checkout. Keep the configuration outside the checkout to avoid that.
+3. Run the whole lot once with `--check-equivalents`, without `--file` nor `--shard`: only that run names the stale equivalents.
+4. Merge `dev`, then delete this page and `keyboard-macos-engine.survivors.tsv` (its lines are those of 25 December) and run `npm run -s test:code-quality-ratchet` on the whole tree.
+
+`init.lua` holds 7,598 lines and the ratchet refuses more than 7,600. `keyboard-macos-runtime` adds its AI lines there after this lot.
 
 ### How to resume
 
@@ -58,6 +74,9 @@ node -r <path>/nearest-killers.cjs tools/mutation/run.cjs tools/mutation/modules
 - To decide: a resume that a disable overtakes is still told `true, "no-live-lease"`.
 
 Three readers who had written none of the equivalents tried to refute each of them (27 December): 23 fell and have a test or left with dead code. The run with `--check-equivalents` over the whole lot is still to do. An `occurrence` only fits a run of the whole file.
+
+- Corrected after a second review: with the owned runtime, a quit, a stop or a disable accepted while a build waited for its processes did not prevent a new lease (« start no lease once a stop overtook the runtime »); a quit accepted inside the startup or inside a build left a layout refresh, a wizard timer, a build or an unanswered caller behind (« start no work after a quit accepted midway »). Read in the real controller and reproduced with doubles, not seen on a Mac.
+- Open, minor: a settings edit and a layout change both received inside a startup that then fails make the next quit refuse itself. Nothing in the code produces that order.
 
 ### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
 

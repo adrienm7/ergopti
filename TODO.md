@@ -50,6 +50,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] **`keyboard-macos-engine`** (branch `mutation/keyboard-macos-engine-tests`): eleven files at 100 %. `init.lua`:
+        half judged (4,339 of 8,677 mutants), 16 survivors, of which 4 to study and 5 equivalents to have read again.
+        Left: shards 4 to 7, then one last run. Three minor bugs open. How to resume:
+        [its page](docs/plans/mutation-lots/keyboard-macos-engine.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
