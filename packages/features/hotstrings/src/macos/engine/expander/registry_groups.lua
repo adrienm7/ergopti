@@ -651,6 +651,7 @@ local function merge_section_sources(data, section_sources, toml_reader)
 	end
 	for _, source in ipairs(section_sources) do
 		local bound, names, refusal = require("hotstrings.engine.catalogue.damaged_files").bound(source, toml_reader.parse)
+		if not bound then return nil, refusal end
 		if refusal then Logger.error(LOG, "%s", refusal) end
 		local bound_meta = type(bound.meta) == "table" and bound.meta or {}
 		for _, name in ipairs(names) do

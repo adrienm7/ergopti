@@ -18,7 +18,8 @@
 --- 4. A stretch is read behind the metadata and its section header only. The
 ---    whole of what was kept is read once more at the end, and if that refuses,
 ---    the file is gone through again behind everything kept.
---- 5. This module touches no file and no desktop: a driver gives `M.new` the
+--- 5. Only a damaged file is stood in for: a missing one stays refused.
+--- 6. This module touches no file and no desktop: a driver gives `M.new` the
 ---    ports that read, find the shipped catalogue and notify.
 --- ==============================================================================
 
@@ -253,9 +254,15 @@ local function admitted(state, category, path, projection)
 	return true, document, true
 end
 
+--- A missing file is a broken installation, not a damaged one.
+local function is_missing(state, path)
+	local _, status = state.ports.read(path)
+	return status == "absent"
+end
+
 --- @see stand_in in the object M.new returns.
 local function stand_in(state, category, path, parse)
-	local shipped = not is_shipped(state, path) and counterpart(state, path, category)
+	local shipped = not is_shipped(state, path) and not is_missing(state, path) and counterpart(state, path, category)
 	if not shipped then return nil end
 	local ok, document, committed = pcall(parse, shipped)
 	if not ok or committed ~= true then return nil end
@@ -271,11 +278,8 @@ local function read(state, category, path, parse)
 	return admitted(state, category, path, ok and committed == true and document or nil)
 end
 
---- @see bound in the object M.new returns.
-local function bound(state, source, parse)
-	local ok, data, committed = pcall(parse, source.path)
-	local whole = ok and committed == true and type(data) == "table" and data or nil
-	if whole and not whole.refused_lines then return whole, source.sections end
+--- What a broken bound file still gives: the sections that read.
+local function damaged_bound(state, source, whole)
 	local _, document, _, numbers = registered(state, source.path, whole)
 	local names = {}
 	for _, name in ipairs(source.sections) do
@@ -286,6 +290,17 @@ local function bound(state, source, parse)
 	local refusal = #names < #source.sections
 		and "cannot parse the bound file '" .. source.path .. "': the category keeps its own sections." or nil
 	return document or {}, names, refusal
+end
+
+--- @see bound in the object M.new returns.
+local function bound(state, source, parse)
+	local ok, data, committed = pcall(parse, source.path)
+	local whole = ok and committed == true and type(data) == "table" and data or nil
+	if whole and not whole.refused_lines then return whole, source.sections end
+	if not whole and is_missing(state, source.path) then
+		return nil, nil, "cannot parse the bound file '" .. source.path .. "': the file is missing."
+	end
+	return damaged_bound(state, source, whole)
 end
 
 --- The reading of the files a driver registers, over that driver's ports.
@@ -340,8 +355,8 @@ function M.new(ports)
 	--- its own sections for the rest.
 	--- @param source table { path, sections }.
 	--- @param parse function The reader's parse(path).
-	--- @return table document
-	--- @return table names The sections to take from it.
+	--- @return table|nil document nil when the file is missing: the caller refuses.
+	--- @return table|nil names The sections to take from it.
 	--- @return string|nil refusal What the caller logs when a section cannot be taken.
 	function reading.bound(source, parse) return bound(state, source, parse) end
 

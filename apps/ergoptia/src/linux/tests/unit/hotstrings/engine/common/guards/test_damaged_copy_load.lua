@@ -87,6 +87,16 @@ helpers.describe("a broken copy of a shipped category (damaged-copy-load)", func
 		end)
 	end)
 
+	helpers.it("still refuses a bound file that is missing", function()
+		with_catalogue(function(_, root)
+			local catalogue = require("hotstrings.engine.loader").load_catalogue({
+				{ path = root .. "/user/gone.toml", category = "rolls", only_sections = { "a" } },
+			})
+			helpers.assert_eq(catalogue.committed, false)
+			helpers.assert_eq(#catalogue.mappings, 0)
+		end)
+	end)
+
 	helpers.it("leaves to the damaged copy the bound section it declares", function()
 		with_catalogue(function(load, root)
 			load("rolls.toml", source(row("zzfirst"), BAD))

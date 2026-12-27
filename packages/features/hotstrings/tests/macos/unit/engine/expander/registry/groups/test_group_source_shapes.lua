@@ -74,6 +74,7 @@ helpers.describe("group loaders: what a reader hands back", function()
 
 	case("keeps the category beside a bound file that is no committed table", function(w)
 		base(w)
+		w.files["/b.toml"] = "partial" -- present but broken: a missing one is refused
 		local answers = { text = { "junk", true }, uncommitted = { { sections = { one = { cc = "dd" } } }, false } }
 		for label, answer in pairs(answers) do
 			reads("/b.toml", answer[1], answer[2])
