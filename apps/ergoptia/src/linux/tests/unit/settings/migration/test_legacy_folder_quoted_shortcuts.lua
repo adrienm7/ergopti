@@ -28,13 +28,19 @@ helpers.describe("legacy folder quoted shortcuts", function()
 			local text = old:sub(1, #old - #completed) .. old .. "\n"
 			local launcher = old .. "/launch.sh"
 			local report, effects = { moved = {}, backed_up = {}, kept = {}, removed = {} }, {}
+			local function recorded(verb)
+				return function(path)
+					effects[#effects + 1] = verb .. " " .. path
+					return true
+				end
+			end
 			Migration.move_clones(data_home, report, {
 				exists = function(path) return path == root or path == launcher end,
 				list = function() return { id } end,
 				read = function() return text end,
-				write = function(path) effects[#effects + 1] = "write " .. path; return true end,
+				write = recorded("write"),
 				make_dir = function() return true end,
-				rename = function(from) effects[#effects + 1] = "rename " .. from; return true end,
+				rename = recorded("rename"),
 				remove_empty_dir = function() return false end,
 			}, { profile_folder = profile, window_class_prefix = "app-clone-" })
 			helpers.assert_eq(report.clones_kept, { { from = old, shortcut = launcher } })
