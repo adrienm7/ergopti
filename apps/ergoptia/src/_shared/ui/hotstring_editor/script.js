@@ -1963,6 +1963,7 @@ function isTemplateMode() {
 
 /** Shows or hides what only a template has, and judges the output as typed. */
 function refreshTemplateState() {
+	refreshTransformSamples();
 	const on = isTemplateMode();
 	const pending = templatePendingReason() !== null;
 	document.getElementById('results-box').hidden = pending;
@@ -2174,7 +2175,6 @@ function buildDateTokens() {
 function initTemplatePanel() {
 	// The host may send its data again: rebuild the lists, wire the controls once.
 	buildTemplatePanel();
-	refreshTransformSamples();
 	buildDateTokens();
 	if (!tplPanelWired) wireTemplatePanel();
 	applyTemplatePlatformGate();
