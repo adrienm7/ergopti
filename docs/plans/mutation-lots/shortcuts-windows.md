@@ -17,8 +17,10 @@ Tests are on `mutation/shortcuts-windows-tests` (not on `mutation/keyboard-windo
   - Survivor tests added since: 23 of 60 in the five anti-sleep files (37 read as equivalent), 35 of 66 in
     `menu/shortcuts` (31 read as equivalent). Not measured again. These runs may also count false survivors: the tool
     did not follow `#Include %A_ScriptDir%/...` (see `conversation.md`, 27 December 02:53).
-- **Left**: `action_picker_webview` (running), `auto_click_matcher` (next), the survivors of `sequences_editor` and
-  `action_picker/init` (under way), the equivalents to put in the configuration, and one final run of every file.
+  - Since: `action_picker_webview` 91.74 % (1177 killed, 107 survivors), `auto_click_matcher` 95.84 % (820 killed,
+    36 survivors). Survivor tests added for 21 of 46 in `sequences_editor` and `action_picker/init`.
+- **Left**: survivors of `action_picker_webview` and `auto_click_matcher` (under way), the equivalents to put in the
+  configuration, and one final run of every file.
 - **Bugs fixed (Windows)**: anti-sleep preset number written as a string accepted; refused anti-sleep image left on
   disk (and two sibling import faults); symbol dialog closed while opening raised; modifier released during a pause
   cost the next tap; releasing the first chord during a sequence raised; a longer sequence of another app blocked
