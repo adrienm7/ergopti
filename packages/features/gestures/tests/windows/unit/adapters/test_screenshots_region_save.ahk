@@ -127,11 +127,22 @@ Test("screenshots region save: a stale worker is ignored", _GShot_Clip(_GShot_Re
 
 ; The end of a capture leaves no expected clipboard change behind.
 _GShot_RegionNoPendingChange(World) {
-	AssertTrue(_GShot_Region(World, 0, "C:\gshot\region.png", false))
-	AssertTrue(GestureRegionCaptureFinish(_GShot_Current()["epoch"], "given up"))
-	_GShot_ClipboardBack()
-	AssertEqual(0, CBClipboardOwner.pending.Length)
-	AssertEqual(0, World.Count("completion callback failed"), "no owner means no call")
+	Observed := CBClipboardOwner.observer_active
+	Pending := CBClipboardOwner.pending
+	CBClipboardOwner.observer_active := true
+	CBClipboardOwner.pending := []
+	try {
+		AssertTrue(_GShot_Region(World, 0, "C:\gshot\region.png", false))
+		Expected := _GShot_Current()["expected_change"]
+		AssertTrue(GestureRegionCaptureFinish(_GShot_Current()["epoch"], "given up"))
+		_GShot_ClipboardBack()
+		for Change in CBClipboardOwner.pending
+			AssertTrue(Change["id"] != Expected, "the selection tool is no longer expected")
+		AssertEqual(0, World.Count("completion callback failed"), "no owner means no call")
+	} finally {
+		CBClipboardOwner.observer_active := Observed
+		CBClipboardOwner.pending := Pending
+	}
 }
 Test("screenshots region save: ending releases the expected change", _GShot_Clip(_GShot_RegionNoPendingChange))
 
