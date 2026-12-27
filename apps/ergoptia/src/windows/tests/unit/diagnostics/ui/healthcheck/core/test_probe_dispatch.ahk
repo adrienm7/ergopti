@@ -1,4 +1,4 @@
-﻿; tests/unit/diagnostics/ui/healthcheck/test_probe_dispatch.ahk
+﻿; tests/unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
 
 ; ==============================================================================
 ; MODULE: Diagnostics Probe Dispatch Tests
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include ../../../../fixtures/diagnostics_page_host.ahk
+#Include ../../../../../fixtures/diagnostics_page_host.ahk
 
 
 
@@ -61,11 +61,11 @@ _HCPD_Starters(Seen) {
 }
 
 _HCPD_Starts(Published, Run, Page) {
-	global _HC_ProbeRun
+	global _HC_ProbeRun, HC_PROBE_USER_AGENT
 	Seen := []
 	_HC_ProbeRun := 0
 	_HCPW_WithStubs(_HCPD_Starters(Seen), () => AssertTrue(HealthCheck_StartProbes(3, _HCPD_Schema(), (*) => 0)))
-	AssertEqual("configuration 1,github_api https://probe.invalid ErgoptiPlus-Diagnostics,proxy_pac 2,ai_health 3,cpu_load 4",
+	AssertEqual("configuration 1,github_api https://probe.invalid " . HC_PROBE_USER_AGENT . ",proxy_pac 2,ai_health 3,cpu_load 4",
 		_HC_Join(Seen, ","), "an extensive run starts every probe of the schema")
 	AssertEqual(3, _HC_ProbeRun.Epoch)
 	Seen := []

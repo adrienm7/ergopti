@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_keyboard_hook_guard_bounds.ahk
+﻿; tests/unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 
 ; ==============================================================================
 ; MODULE: Keyboard hook guard bounds
@@ -106,7 +106,7 @@ _KHGB_StartSender(Message, &Pid) {
 	Ready := A_Temp . "\khgb-ready-" . DllCall("GetCurrentProcessId") . "-" . Message . "-" . A_TickCount
 	Quote := Chr(34), Pid := 0
 	Run(Quote . A_AhkPath . Quote . " /ErrorStdOut " . Quote . A_LineFile
-		. "\..\..\..\..\fixtures\platform_child_hook_sender.ahk" . Quote . " " . A_ScriptHwnd . " "
+		. "\..\..\..\..\..\fixtures\platform_child_hook_sender.ahk" . Quote . " " . A_ScriptHwnd . " "
 		. Message . " " . Quote . Ready . Quote, A_Temp, "Hide", &Pid)
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !FileExist(Ready) {

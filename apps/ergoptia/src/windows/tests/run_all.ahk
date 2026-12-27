@@ -1627,11 +1627,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_lifecycle.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_answers.ahk
 #Include unit/platform/input/test_key_state_probes.ahk
-#Include unit/platform/input/test_key_state_refusals.ahk
+#Include unit/platform/input/dispatch/test_key_state_refusals.ahk
 #Include unit/platform/input/test_text_sender_output_guards.ahk
 #Include unit/platform/input/test_text_sender_paste_endings.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
-#Include unit/platform/input/test_keyboard_hook_guard_bounds.ahk
+#Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include ../shortcuts/engine/sequences/runtime.ahk
@@ -2200,7 +2200,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_collection_session_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_completion_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_exact_report_values_behaviour.ahk
-#Include unit/diagnostics/ui/healthcheck/test_probe_dispatch.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_worker_signals.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_window_new_host.ahk
 #Include unit/diagnostics/ui/healthcheck/test_report_boundaries.ahk

@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_key_state_refusals.ahk
+﻿; tests/unit/platform/input/dispatch/test_key_state_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: KeyState refusals
