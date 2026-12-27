@@ -117,3 +117,31 @@ _GShot_ScreenMetrics(*) {
 	AssertEqual(79, GESTURE_SM_CYVIRTUALSCREEN, "SM_CYVIRTUALSCREEN")
 }
 Test("screenshots release: the full screen reads the virtual screen metrics", _GShot_ScreenMetrics)
+
+_GShot_StaleCaptureSaysWhy(World) {
+	Id := _GShot_Worker(World)
+	GestureScreenshotCancelWorker(Id, "canceled")
+	try World.Handles[1]["capture"].Call()
+	catch as Err {
+		AssertContains(Err.Message, "no longer current")
+		return
+	}
+	Assert(false, "a canceled worker must refuse to capture")
+}
+Test("screenshots release: a canceled worker says why it captures nothing",
+	_GShot_With.Bind(_GShot_StaleCaptureSaysWhy))
+
+_GShot_UnsavedIsLogged(World) {
+	State := _GShot_Saving(World)
+	State["save_timeout_ms"] := 0
+	GestureRegionCapturePoll(State["epoch"])
+	AssertEqual(1, World.Count("Region screenshot: clipboard image was not saved."))
+}
+Test("screenshots release: a selection that was not saved is logged", _GShot_Clip(_GShot_UnsavedIsLogged))
+
+_GShot_ThirtySeconds(World) {
+	AssertTrue(_GShot_Region(World))
+	AssertEqual(30000, _GShot_Current()["selection_timeout_ms"],
+		"the user has thirty seconds to make a selection")
+}
+Test("screenshots release: a selection is waited for thirty seconds", _GShot_Clip(_GShot_ThirtySeconds))
