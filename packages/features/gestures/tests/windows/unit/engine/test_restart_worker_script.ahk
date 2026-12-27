@@ -69,12 +69,13 @@ _GRS_UnderWine() => DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", 
 
 ; Runs ScriptName in Folder and returns its exit code. A Linux process started
 ; from Wine is not awaited, so its shell writes the code to a file.
+; PowerShell is searched: each Linux machine installs it in its own folder.
 _GRS_Execute(Folder, ScriptName) {
 	if !_GRS_UnderWine()
 		return RunWait('"' . A_WinDir . '\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile '
 			. '-NonInteractive -ExecutionPolicy Bypass -File "' . Folder . "\" . ScriptName . '"', Folder, "Hide")
 	Unix := StrReplace(SubStr(Folder, 3), "\", "/")
-	Run('"Z:\bin\sh" -c "cd ' . Unix . ' && /usr/local/bin/pwsh -NoProfile -NonInteractive -File ' . ScriptName
+	Run('"Z:\bin\sh" -c "cd ' . Unix . ' && PATH=/usr/local/bin:/usr/bin:/snap/bin pwsh -NoProfile -NonInteractive -File ' . ScriptName
 		. ' > output.txt 2>&1; echo $? > code.tmp; mv code.tmp code.txt"', , "Hide")
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !FileExist(Folder . "\code.txt") {
