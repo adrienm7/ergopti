@@ -47,5 +47,4 @@ function M.boot(outcome, setup)
 	return h, m
 end
 
-
 return M
