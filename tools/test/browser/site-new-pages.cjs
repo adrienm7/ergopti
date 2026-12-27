@@ -54,6 +54,7 @@ const APP_SECTIONS = Object.freeze([
 /** The pages about the app, which each of them lists. */
 const APP_PAGES = Object.freeze([
 	'',
+	'/features',
 	'/text-expansion',
 	'/keys',
 	'/actions',

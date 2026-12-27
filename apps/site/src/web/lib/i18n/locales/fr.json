@@ -2809,5 +2809,72 @@
 			"none": "Pas encore disponible",
 			"partly": "{system} en partie"
 		}
+	},
+	"features": {
+		"name": "Fonctions",
+		"title": "Tout ce que fait {@app}, système par système",
+		"description": "Les {count} fonctions d’{@app}, comparées sur Windows, macOS, Linux, Android et iOS : ce que fait chacune, où elle marche, et pourquoi elle manque ailleurs.",
+		"heading": "Toutes les fonctions, sur tous les systèmes.",
+		"lead": "{count} fonctions. Chaque ligne vient de l’application elle-même : cette page ne peut pas promettre ce qu’elle ne fait pas.",
+		"systems": {
+			"kicker": "Par système",
+			"title": "Une page pour chaque système.",
+			"count": {
+				"one": "{count} fonction",
+				"other": "{count} fonctions"
+			},
+			"stage": "{name} ({stage})",
+			"coming": "En préparation"
+		},
+		"find": {
+			"label": "Un mot, comme « accents » ou « flèches »",
+			"results": "Fonctions trouvées",
+			"none": "Aucune fonction ne contient ces mots.",
+			"one": "1 fonction trouvée.",
+			"other": "# fonctions trouvées.",
+			"first": "# fonctions trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être lue. Il faut recharger la page.",
+			"tries": ["presse-papiers", "accents", "fenêtre"]
+		},
+		"columns": {
+			"feature": "Fonction",
+			"does": "Ce qu’elle fait"
+		},
+		"facts": {
+			"kicker": "Partout",
+			"title": "Ce qui ne change jamais."
+		},
+		"system": {
+			"title": "Ce que fait {@app} sur {system}",
+			"description": "Les {count} fonctions d’{@app} sur {system} : ce que fait chacune, si elle est active au départ, ses réglages, et ce qui manque à ce système.",
+			"heading": "{@app} sur {system}.",
+			"lead": "{count} fonctions. Ce qui sert s’active, le reste peut rester éteint.",
+			"compare": "Comparer les systèmes",
+			"download": "Télécharger pour {system}",
+			"example": "Par exemple :",
+			"on": "Active au départ",
+			"off": "Coupée au départ",
+			"since": "Depuis la version {version}",
+			"more": "En savoir plus : {page}",
+			"settings": {
+				"one": "{count} réglage",
+				"other": "{count} réglages"
+			},
+			"repeated": {
+				"one": "Et {count} autre, un par touche, geste ou liste.",
+				"other": "Et {count} autres, un par touche, geste ou liste."
+			},
+			"lacks": {
+				"kicker": "Franchement",
+				"title": "Ce que {system} n’a pas."
+			},
+			"see": "Fait autrement : « {name} ».",
+			"news": {
+				"kicker": "Version par version",
+				"title": "Ce que chaque version a apporté.",
+				"version": "Version {version}"
+			},
+			"plus": "{@layout_plus}"
+		}
 	}
 }
