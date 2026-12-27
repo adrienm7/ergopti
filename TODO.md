@@ -33,6 +33,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] **Android build tools** (`web-packages`): the tests of `build-apk.cjs` and `make-assets.mjs`
+        (`tools/test/test-mutation-android-tools-*.cjs`, commit `b0db5d865e`) were written before the words became a
+        download. Give their stand-ins `#products` and `ANDROID_RELEASE_TAG`, then bring them to `dev`.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

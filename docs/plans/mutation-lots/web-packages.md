@@ -153,7 +153,7 @@ Imitate: test-network-pac-helpers.cjs.
 #### Agent F
 
 Sources: `android/tools/build-apk.cjs`, `android/tools/make-assets.mjs`.
-New tests: `test-mutation-android-tools-*.cjs`.
+New tests: `test-mutation-android-tools-*.cjs`, left out of `dev`: see `TODO.md`.
 Imitate: test-lib-layout-source.cjs.
 
 - Refuses a missing tool with its name; resource, icon and manifest output of a small input.
