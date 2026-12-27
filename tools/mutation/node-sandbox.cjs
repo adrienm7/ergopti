@@ -155,7 +155,11 @@ class NodeSandbox {
 				timedOut = true;
 				stopTree(child.pid);
 			}, timeoutMs);
-			child.on('error', reject);
+			// Nothing started: the time limit must not fire on a process that never was.
+			child.on('error', (error) => {
+				clearTimeout(timer);
+				reject(error);
+			});
 			child.on('exit', (status) => {
 				clearTimeout(timer);
 				stopGroup(child.pid);
