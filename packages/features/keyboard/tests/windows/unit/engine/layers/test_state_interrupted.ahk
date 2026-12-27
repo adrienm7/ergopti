@@ -150,3 +150,73 @@ _STI_WheelOfAnEndedLayer() {
 	}
 }
 Test("nav layer: a layer that ends while its wheel keys go on leaves them off", _STI_WheelOfAnEndedLayer)
+
+
+
+
+
+; ====================================
+; ====================================
+; ======= 2/ Listeners at work =======
+; ====================================
+; ====================================
+
+; Runs Event on a CapsWord that ends as soon as the event has found it active.
+_STI_EndedOnceFound(Event) {
+	Ended := false
+	_CWAO_ArmWith(["space"], Map(), 3600)
+	Policy := CapsWordAutoOff.Armed
+	Read(*) {
+		if Ended
+			return ""
+		Ended := InStr(Error("").Stack, "_CapsWordAutoOffActive") > 0
+		return Policy
+	}
+	try {
+		CapsWordAutoOff.DefineProp("Armed", {Get: Read, Set: (*) => 0})
+		Event.Call(CapsWordAutoOff.Generation)
+		AssertTrue(Ended, "the event did ask")
+		return "nothing"
+	} catch as Err {
+		return Err.Message
+	} finally {
+		CapsWordAutoOff.DefineProp("Armed", {Value: ""})
+		_CWAO_Reset()
+	}
+}
+
+_STI_ListenersOutliveTheirPolicy() {
+	Events := Map(
+		"a character", (Generation) => _CapsWordAutoOff_OnChar(Generation, 0, " "),
+		"a key", (Generation) => _CapsWordAutoOff_OnKeyDown(Generation, 0, 0x74, 0),
+		"the delay", (Generation) => _CapsWordAutoOff_OnIdle(Generation),
+		"text sent", (Generation) => CapsWordAutoOffObserveOutput(" "),
+		"a key sent", (Generation) => CapsWordAutoOffObserveKeystroke("{F5}"),
+		"an action", (Generation) => CapsWordAutoOffRunAction("backspace", () => 0),
+		"a shortcut", (Generation) => CapsWordAutoOffRunShortcut(() => 0))
+	for Name, Event in Events
+		AssertEqual("nothing", _STI_EndedOnceFound(Event), Name . " fails on no CapsWord that has just ended")
+}
+Test("capsword auto-off: an event overtaken by the end of CapsWord goes by", _STI_ListenersOutliveTheirPolicy)
+
+_STI_TouchOfAnEndedCapsWord() {
+	Pad := 0
+	Point() {
+		Pad.Listen()
+		Pad.Reader.DefineProp("Point", {Call: (*) => CapsWordTouch.Release()})
+		Pad.Report(1, [[1, 1, 10, 10, true, true]])
+		AssertEqual(0, Pad.Landed, "CapsWord ended while the report was read")
+	}
+	Clock() {
+		Pad.Listen()
+		CapsWordTouch.NowFn := () => (CapsWordTouch.Release(), Pad.Now)
+		Pad.Report(1, [[1, 1, 10, 10, true, true]])
+		AssertEqual(0, Pad.Landed, "CapsWord ended while the finger was judged")
+	}
+	for Body in [Point, Clock] {
+		Pad := _CWET_Pad(CapsWordTouch.TOUCH_PAD)
+		Run := Body
+		AssertEqual("", _CWET_Join(_CWET_With(Pad, (*) => Run())), "no report is refused aloud")
+	}
+}
+Test("capsword touch: a finger that lands as CapsWord ends is no error", _STI_TouchOfAnEndedCapsWord)
