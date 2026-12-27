@@ -257,6 +257,606 @@
 			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
 		},
 		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(_KeyCombinationChordTimerFn)",
+			"original": "!IsObject(_KeyCombinationChordTimerFn)",
+			"replacement": "(true)",
+			"reason": "it gives the timer the same function again",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
+			"original": "!_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
+			"replacement": "(false)",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "the critical section just below asks the same again before anything is written, with no call between: tried with a pause during the reading of the time",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if (_KeyCombinationChordWaiting != \"\") {",
+			"original": "(_KeyCombinationChordWaiting != \"\")",
+			"replacement": "(true)",
+			"reason": "with no key waiting the policy selects nothing for an empty name and the flush below sends nothing: tried with a third key",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "IsNumber(Delay) ? Delay + 0 : Delay, Symmetric ? 1 : 0)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "both turn the text of a number into that number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "ClearKeyCombination(PairId, Path := \"\", RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordCopyRows(Snapshot, AllowedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordDrain(Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordHandle(KeyId, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordInterrupt(Sc, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordOwns(KeyId, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordPickerItems(Items := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationChordTick(Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationFire(Second, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationFireAltGrSuffix(Passthrough, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationHeldFirstKey(Second, IsDownFn := 0, PressSequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationOwns(Second, IsDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationOwnsAltGrSuffix(Passthrough, IsDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationShowHoldPicker(PairId, PairLabel, OpenFn := 0, Path := \"\", RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationShowPairMenu(PairId, PairLabel, ShowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Outcome := { rows: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Stored := Cache.Get(Section, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "_KeyCombinationBuildChordCopyPlan(Path, Outcome, AllowedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "_KeyCombinationChordEndWait(Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "_KeyCombinationChordSendKey(KeyId, Held, Ports, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "for Key in (ParameterTable.Get(\"value\", 0) is Map ? ParameterTable[\"value\"] : Map()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only answers for an absent table, and only a Map is read from it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "for PairId in (Table.Get(\"value\", 0) is Map ? Table[\"value\"] : Map()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only answers for an absent table, and only a Map is read from it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !(Entry is Map) || !_KeyCombinationChordToken(Entry.Get(\"id\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing name is refused because it is no text, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if (First != Second && Policy.Choose(First, Second, 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "while (At > 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a separator found at the first character leaves no first key before it, and no key id starts with one, so the pair is refused either way: tried with \"_then_tab\"",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "|| !_KeyCombinationChordToken(Entry.Get(\"first\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing name is refused because it is no text, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "|| !_KeyCombinationChordToken(Entry.Get(\"second\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing name is refused because it is no text, whatever the number",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "At := InStr(PairId, KEY_COMBINATION_PAIR_SEPARATOR, , At + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "two separators cannot start one character apart, so the search finds the same next one",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if Queue.Length > 0 && Queue[1] == \"key:\" . First",
+			"original": "Queue.Length > 0 && Queue[1] == \"key:\" . First",
+			"replacement": "(true)",
+			"reason": "the first key was put first in this queue, and only the drain takes from it, which is not asked for while a key waits",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Raw := Trim(TOML_StripInlineComment(Row.Raw), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"reason": "the comment remover has already trimmed the value: tried with a comment after it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if Row.Typed is Integer && (Raw == \"0\" || Raw == \"1\")",
+			"original": "\"1\"",
+			"replacement": "\"\"",
+			"reason": "a 1 read here answers true, and so does the line below for anything else: tried with a comment after it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if (_KeyCombinationChordWaiting != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "with no key waiting the policy selects nothing for an empty name and the flush below sends nothing: tried with a third key",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Known[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Table := _TOML_DocumentLookup(Stored, TOML_ParseKeyPath(Section, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the section name is made of bare dotted words, which the strict and the usual reading split alike",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "_KeyCombinationHandled[Second] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the value is never read: the table only answers Has",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the queue is only replaced with its owner, and a batch that is over is thrown away whole: tried with a pause and with another batch",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordTaken != Taken",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 10
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 11
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
+			"occurrence": 12
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 12
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 13
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "the sender of the key asks the same first: tried with a pause at each step",
+			"occurrence": 14
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 14
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "the same is asked again after the next reading, before anything is done",
+			"occurrence": 15
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"occurrence": 17
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner)",
+			"original": "!_KeyCombinationChordIsCurrent(Owner)",
+			"replacement": "(false)",
+			"reason": "each of these checks follows the other with only readings of the keyboard between, and one is enough to leave a batch alone: tried with a pause and with another batch at each step",
+			"occurrence": 18
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
+			"original": "!_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
+			"replacement": "(false)",
+			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if (_KeyCombinationChordWaiting != \"\") {",
+			"original": "(_KeyCombinationChordWaiting != \"\")",
+			"replacement": "(true)",
+			"reason": "with no key waiting the flush sends nothing: only the keyboard and the time are read for nothing",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "KeyCombinationHeldFirstKey(Second, IsDownFn := 0, PressSequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to be no object: the function asks IsObject or HasMethod of it and then takes its own, whatever the number",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "for PairId in (Table.Get(\"value\", 0) is Map ? Table[\"value\"] : Map()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only answers for an absent table, and only a Map is read from it",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if (_KeyCombinationChordWaiting != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "with no key waiting the flush sends nothing: only the keyboard and the time are read for nothing",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "_KeyCombinationChordBusy := true",
+			"original": "_KeyCombinationChordBusy := true",
+			"replacement": "",
+			"reason": "the criterion asked a few lines above has already turned it on",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the send below asks the same again before anything goes out, and what is taken from a batch that is over is thrown away with it: tried with a pause at each step",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(Owner)",
+			"original": "!IsObject(Owner)",
+			"replacement": "(false)",
+			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(Owner)",
+			"original": "!IsObject(Owner)",
+			"replacement": "(false)",
+			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "return PairId",
+			"original": "PairId",
+			"replacement": "\"\"",
+			"reason": "a pair is made of two keys of the catalogue, so the loop has returned at one of them",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(Owner)",
+			"original": "!IsObject(Owner)",
+			"replacement": "(false)",
+			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "if !IsObject(Owner)",
+			"original": "!IsObject(Owner)",
+			"replacement": "(false)",
+			"reason": "with no batch the next check refuses the owner 0 before anything is done: tried",
+			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 8
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
+			"occurrence": 9
+		},
+		{
 			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
 			"source": "if !TapHoldSyntheticKeyDown(\"LCtrl\", Companion)",
 			"original": "!",
@@ -974,14 +1574,6 @@
 			"original": "Ok",
 			"replacement": "(true)",
 			"reason": "the list is only told in the log of a press that went through",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
-			"source": "ReleaseProved := false",
-			"original": "ReleaseProved := false",
-			"replacement": "",
-			"reason": "the finally block below gives the verdict on every path before it is read, and the first line already gave this one",
 			"occurrence": 2
 		},
 		{
@@ -2413,6 +3005,14 @@
 			"replacement": "false",
 			"reason": "only the presence of the key in the map is asked, never its value",
 			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
+			"source": "if !_CapsWordAutoOffActive(Generation)",
+			"original": "!_CapsWordAutoOffActive(Generation)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "the ending it calls asks the same question before it does anything: a late pointer event was tried on a retired and on an unarmed CapsWord"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",

@@ -6,7 +6,7 @@ Keys, combinations, layers, Caps Word, wrapping symbols. Branch `mutation/keyboa
 
 ## Progress
 
-Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alone or with the older tests that reach them (`--quick --mutant-budget=60`); « open » counts survived, unreached and not judged mutants, among them the 343 proposed as equivalents and not yet in the configuration. A file missing here has no new measure. The table below this section is the first measure, before these tests.
+Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alone or with the older tests that reach them (`--quick --mutant-budget=60`); « open » counts survived, unreached and not judged mutants, among them the 418 proposed as equivalents and not yet in the configuration. A file missing here has no new measure. The table below this section is the first measure, before these tests.
 
 | File                                         | Killed | Open |
 | -------------------------------------------- | -----: | ---: |
@@ -21,7 +21,8 @@ Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alon
 | `engine/keys/backspace.ahk`                  |     36 |    0 |
 | `engine/keys/capslock.ahk`                   |     73 |    2 |
 | `engine/keys/combination_keys.ahk`           |      4 |    0 |
-| `engine/keys/constants.ahk`                  |   2240 |  119 |
+| `engine/keys/combinations.ahk`               |   2039 |   76 |
+| `engine/keys/constants.ahk`                  |   2246 |  113 |
 | `engine/keys/context_menu.ahk`               |     33 |    0 |
 | `engine/keys/copilot/copilot.ahk`            |     41 |    0 |
 | `engine/keys/copilot/copilot_chord.ahk`      |    100 |    6 |
@@ -53,6 +54,7 @@ Branch `mutation/keyboard-windows-tests`. Files measured with the new tests alon
 | `engine/wrap_symbols_config.ahk`             |   1251 |   64 |
 | `shared/layers/script_chord_hint.ahk`        |     30 |    1 |
 | `shortcuts/capsword.ahk`                     |      3 |    0 |
+| `shortcuts/capsword_auto_off.ahk`            |    760 |   44 |
 | `shortcuts/capsword_touch.ahk`               |     86 |    9 |
 
 To resume a file, write a configuration that names it with its tests, then run `node tools/mutation/run.cjs <file>.mutation.json --quick --mutant-budget=60 --report=<outside the checkout>`. The files of `engine/keys/` and the other static hotkeys are pressed in a child script by `KeyFileExpect` (`unit/engine/keys/key_file_support.ahk`).
