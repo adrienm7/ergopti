@@ -90,6 +90,17 @@ helpers.describe("keyboard shortcuts: file and key names", function()
 		end)
 	end)
 
+	helpers.it("claims several physical keys as one gapless list", function()
+		desk.run({ store = { physical_ctrl_KeyJ = "copy", physical_alt_KeyQ = "cut" } }, function(subject, ctx)
+			subject.configure_star_slot(gates())
+			helpers.assert_eq(subject.start(), true)
+			local seen = {}
+			for index, row in ipairs(ctx.claims) do seen[index] = row.binding_id end
+			table.sort(seen)
+			helpers.assert_eq(seen, { "keyboard__physical_alt_KeyQ", "keyboard__physical_ctrl_KeyJ" })
+		end)
+	end)
+
 	helpers.it("binds the chord name the catalogue gives a key", function()
 		desk.run({ store = { alt_odd = "copy" }, keys = { { id = "odd", chord_key = "f13" } } },
 			function(subject, ctx)
