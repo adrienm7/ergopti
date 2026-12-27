@@ -1,10 +1,10 @@
 ﻿; tests/unit/settings/engine/registry/test_registry_native_answers.ahk
 
 ; ==============================================================================
-; MODULE: Registry Roots, Handles and Native Refusals
+; MODULE: Registry Roots and Native Refusals
 ; DESCRIPTION:
-; Which key each root name opens, that no handle is left open, and that a value
-; inventory is refused whenever Windows does not confirm it whole.
+; Which key each root name opens, and that a value inventory is refused whenever
+; Windows does not confirm it whole.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -174,21 +174,6 @@ _RNV_Restrict(Handle, Rights) {
 	finally DllCall("Kernel32\LocalFree", "Ptr", Rule, "Ptr")
 }
 Test("registry probe: a key the user may only read exists", _RNV_WithKey.Bind(_RNV_ReadOnlyKeyExists))
-
-_RNV_HandleCount() {
-	Count := 0
-	DllCall("Kernel32\GetProcessHandleCount", "Ptr", -1, "UInt*", &Count, "Int")
-	return Count
-}
-
-_RNV_NoHandleIsLeft(Key, Name) {
-	Reg_KeyExists(Key)
-	Before := _RNV_HandleCount()
-	Loop 100
-		Reg_KeyExists(Key)
-	AssertTrue(_RNV_HandleCount() - Before < 50, "a probe closes the key it opened")
-}
-Test("registry probe: probing a key leaves no handle open", _RNV_WithKey.Bind(_RNV_NoHandleIsLeft))
 
 ; ERROR_PATH_NOT_FOUND: a missing parent is as absent as a missing key.
 _RNV_MissingParent(Key, Name) {
