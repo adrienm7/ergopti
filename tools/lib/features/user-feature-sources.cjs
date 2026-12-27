@@ -19,6 +19,7 @@ const toml = require('smol-toml');
 const repoPaths = require('../repo-paths.cjs');
 const { fillCatalogue } = require('../product/products.cjs');
 const { loadModules } = require('../modules/modules.cjs');
+const { readPhoneSources } = require('./phone-network.cjs');
 const { loadFeatureModel } = require('../../build/build-features-manifest.js');
 
 /** The driver of each computer system, as the features manifest names it. */
@@ -139,6 +140,7 @@ function readSources(languages) {
 	const { features } = loadFeatureModel();
 	return {
 		settings: new Map(features.map((feature) => [feature.path, feature])),
+		network: readPhoneSources(),
 		phone: phoneRows(),
 		phoneWords: readJson(touch('settings', 'en.json')).rows,
 		ios: iosSettings(),

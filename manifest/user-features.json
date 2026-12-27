@@ -170,18 +170,52 @@
 			"fr": "Aucun pistage dans l’application, et aucun serveur du projet derrière elle."
 		},
 		{
-			"id": "internet",
-			"systems": ["android"],
-			"en": "The Internet is used for two things only: the words of the languages you choose, and the search of GIFs, which is off until you turn it on.",
-			"fr": "Internet ne sert qu’à deux choses : télécharger les mots des langues choisies, et chercher des GIF, une recherche coupée au départ."
-		},
-		{
 			"id": "offline",
 			"systems": ["ios"],
 			"en": "The keyboard never uses the Internet.",
 			"fr": "Le clavier n’utilise jamais Internet."
 		}
 	],
+	"internet": {
+		"system": "android",
+		"doors": ["Web", "Downloads"],
+		"sites": {
+			"github.com": "GitHub",
+			"klipy.com": "Klipy",
+			"giphy.com": "GIPHY",
+			"imgflip.com": "Imgflip"
+		},
+		"uses": [
+			{
+				"class": "Languages",
+				"sites": ["github.com"],
+				"en": "to download the words of the languages you choose",
+				"fr": "télécharger les mots des langues choisies"
+			},
+			{
+				"class": "EmojiStyle",
+				"since": "0.47.0",
+				"sites": ["github.com"],
+				"en": "to download the style of emojis you choose",
+				"fr": "télécharger le style d’emojis choisi"
+			},
+			{
+				"class": "Gifs",
+				"switch": "gifs",
+				"sites": ["klipy.com", "giphy.com", "imgflip.com"],
+				"en": "to search for GIFs and memes",
+				"fr": "chercher des GIF et des mèmes"
+			}
+		],
+		"off": {
+			"en": ", a search that is off until you turn it on",
+			"fr": ", une recherche coupée au départ"
+		},
+		"sentence": {
+			"en": "The Internet is used for {count} things only: {list}.",
+			"fr": "Internet ne sert qu’à {count} choses : {list}."
+		}
+	},
 	"without": {
 		"analyzer": "Measures layouts for the Lab, whose feature is layout-lab.",
 		"corpus": "The texts the measures count.",
