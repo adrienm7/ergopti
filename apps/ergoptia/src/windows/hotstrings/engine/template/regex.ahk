@@ -100,17 +100,14 @@ _HsTplRegexAt(Characters, Index) {
 ; @returns {Object|String} { Value, Next }, or "" when no digit is there.
 _HsTplRegexNumber(Characters, Index) {
 	First := Index
-	Digits := ""
-	while (RegExMatch(_HsTplRegexAt(Characters, Index), "^[0-9]\z")) {
-		Digits .= Characters[Index]
+	while (RegExMatch(_HsTplRegexAt(Characters, Index), "^[0-9]\z"))
 		Index += 1
-	}
 	if (Index == First)
 		return ""
-	; A longer count is above every bound: a smaller number that is above them too
-	; stands for it, so that none is ever taken for « without limit ».
-	Digits := LTrim(Digits, "0")
-	return { Value: StrLen(Digits) > 15 ? 10 ** 15 : Integer("0" . Digits), Next: Index }
+	; A longer count is above every bound: its first digits, which are above them too,
+	; stand for it, so that none is ever taken for « without limit ».
+	Digits := SubStr(LTrim(HsTplJoin(Characters, First, Index - 1), "0"), 1, 15)
+	return { Value: Integer("0" . Digits), Next: Index }
 }
 
 ; Parses a brace quantifier at an index pointing at "{".
@@ -191,7 +188,7 @@ _HsTplRegexClass(Characters, Index) {
 			continue
 		HighCode := LowCode
 		Following := _HsTplRegexAt(Characters, Index + 1)
-		if (_HsTplRegexAt(Characters, Index) == "-" && Following != "" && Following != "]") {
+		if (_HsTplRegexAt(Characters, Index) == "-" && Following != "]") {
 			Upper := Following
 			if (Upper == "\") {
 				Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index + 2), true)
@@ -229,11 +226,8 @@ _HsTplRegexAtom(Characters, &Index) {
 	if (Character == "$")
 		return { t: "eol" }
 	if (Character == "\") {
-		Escaped := _HsTplRegexEscape(_HsTplRegexAt(Characters, Index), false)
-		if !IsObject(Escaped)
-			return ""
 		Index += 1
-		return Escaped
+		return _HsTplRegexEscape(_HsTplRegexAt(Characters, Index - 1), false)
 	}
 	if (Character == "*" || Character == "+" || Character == "?")
 		return ""
@@ -287,7 +281,7 @@ HsTplRegexCompile(Pattern, QuantifierMax) {
 	Characters := HsTplChars(Pattern)
 	Size := Characters.Length
 	Groups := 0
-	Stack := [{ slot: 0, branches: [], items: [] }]
+	Stack := [{ branches: [], items: [] }]
 	Index := 1
 	while (Index <= Size) {
 		Character := Characters[Index]
@@ -300,8 +294,6 @@ HsTplRegexCompile(Pattern, QuantifierMax) {
 		}
 		if (Character == "(") {
 			Index += 1
-			if (_HsTplRegexAt(Characters, Index) == "?")
-				return ""
 			Groups += 1
 			Stack.Push({ slot: Groups, branches: [], items: [] })
 			continue
@@ -511,10 +503,10 @@ _HsTplRegexRepeatFrom(Repetition, Count, Cursor, &Node, &Next, Choices, Depth, C
 ; @param {Integer} MaxDepth The depth budget (the Lua `run` nesting).
 ; @param {Boolean} Complex Set to true when a budget ran out.
 ; @returns {String} Group 1 (or the whole match), "" when nothing matches or a budget ran out.
-HsTplRegexFind(Program, Source, MaxSteps, MaxDepth, &Complex := false) {
+HsTplRegexFind(Program, Source, MaxSteps, MaxDepth, &Complex := unset) {
 	Complex := false
 	Characters := HsTplChars(Source)
-	State := { Characters: Characters, Steps: 0, MaxSteps: MaxSteps, MaxDepth: MaxDepth, Captures: "" }
+	State := { Characters: Characters, Steps: 0, MaxSteps: MaxSteps, MaxDepth: MaxDepth }
 	try {
 		Start := 1
 		while (Start <= Characters.Length + 1) {

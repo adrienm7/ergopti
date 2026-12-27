@@ -30,16 +30,10 @@ final class KeyboardView extends View {
 		TIP_ROUND = "tipRound";
 	/** How a suggestion shows the key that writes it: a small key, a part of the suggestion, or its color alone. */
 	static final String TIP_KEY = "tipKey";
-	static final String[] TIP_KEYS = { "key", "part", "light_part", "light_key", "light" },
-		TIP_KEY_NAMES = {
-			"Petite touche devant le mot",
-			"Coupée en deux, touche en couleur",
-			"Coupée en deux, toute en couleur",
-			"Petite touche, toute en couleur",
-			"Signe seul, toute en couleur",
-		};
-	static final String[] TIP_PLACES = { "center", "left" },
-		TIP_PLACE_NAMES = { "Au milieu", "À gauche" };
+	static final String[] TIP_KEYS = Shared.Choices.TIP_KEY_ID,
+		TIP_KEY_NAMES = Shared.Choices.TIP_KEY_NAME;
+	static final String[] TIP_PLACES = Shared.Choices.TIP_PLACE_ID,
+		TIP_PLACE_NAMES = Shared.Choices.TIP_PLACE_NAME;
 
 	/** What is drawn on the AltGr key: an icon by its name, else the text itself. */
 	static final String[] THIRDS = {
@@ -120,6 +114,18 @@ final class KeyboardView extends View {
 		void clips();
 		void paste(String text);
 		void act(String action);
+
+		/** Shift was tapped, or held: whether it changed the case of a text, instead of waiting for a letter. */
+		default boolean cased(boolean held) {
+			return false;
+		}
+
+		/** A finger drew this over the keys, in key widths. */
+		default void drew(float[] x, float[] y, int n, Glide.Keys keys) {}
+
+		/** Brings the keys back over a bar left alone. */
+		default void raise() {}
+
 		/** A key was tapped in the preview. */
 		void edit(String code);
 	}
@@ -157,7 +163,30 @@ final class KeyboardView extends View {
 		int at;
 		Runnable hold;
 		RectF pop;
+		/** Where it went, in pixels, while a word may be drawn; null when none may. */
+		float[] tx, ty;
+		int tn;
+		/** Whether it left its key: it draws a word. */
+		boolean draws;
+
+		void went(float px, float py) {
+			if (tn == tx.length) {
+				tx = java.util.Arrays.copyOf(tx, 2 * tn);
+				ty = java.util.Arrays.copyOf(ty, 2 * tn);
+			}
+			tx[tn] = px;
+			ty[tn++] = py;
+		}
 	}
+
+	/** Whether the user draws words and this field takes some: asked once for each field, so that a key costs nothing more. */
+	boolean drawable;
+	private static final int TRACE = 128;
+	/** How far from its beginning a trace draws a word, in keys: nearer, it is a tap that slipped. */
+	private static final float LEFT = .8f;
+	/** How wide the trace is drawn, in dp. */
+	private static final float INK = 6;
+	private static final int SEEN = 170;
 
 	final Host host;
 	private final Handler hand = new Handler();
@@ -169,10 +198,25 @@ final class KeyboardView extends View {
 	private boolean bubble, still;
 	private float unit, rowH, side, gap, shiftX;
 	float bar;
+	/** Where the bar and the keys begin: the bar is over the keys, or under them so that the letters come up to the thumbs. */
+	float barTop, keysTop;
+	/** Whether the bar and the row of digits are under the letters. */
+	static final String BAR_BELOW = "barBelow",
+		DIGITS_BELOW = "digitsBelow";
+	/** How high the keys are beside the usual, for a floating keyboard. */
+	private float tall = 1;
+	/** Where the keyboard stands (Stand), and where the fingers touch its keys there; without its bar, for a picture. */
+	private String place = Stand.FULL;
+	final Aims aims;
+	boolean barless;
+	/** Ctrl and Alt, while they wait for the next key. */
+	final Modifiers mods = new Modifiers();
 	int shift, alt;
 	private long shiftAt, altAt;
 	String dead;
 	List<Tip> tips = new ArrayList<Tip>();
+	/** The suggestions in the boxes of the bar: `tips` may have changed since. */
+	private final List<Tip> drawn = new ArrayList<Tip>();
 	boolean listening;
 	private final List<RectF> tipBoxes = new ArrayList<RectF>(),
 		toolBoxes = new ArrayList<RectF>();
@@ -187,6 +231,9 @@ final class KeyboardView extends View {
 			Icons.HANDS,
 			Icons.EMOJI,
 			Icons.GIF,
+			Icons.STAND,
+			Icons.WORLD,
+			Icons.HIDE,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -199,14 +246,58 @@ final class KeyboardView extends View {
 			"Deux mains ou fusionné",
 			"Emojis",
 			"GIF et mèmes",
+			"À une main ou flottant",
+			"Changer de clavier",
+			"Masquer le clavier",
 		};
 	/** The tools from left to right, and those the bar shows until the user chooses. */
 	private static final int EMOJI_TOOL = 8,
-		GIF_TOOL = 9;
+		GIF_TOOL = 9,
+		STAND_TOOL = 10;
+	/** The two signs of Android, when they are here instead of under the keys. */
+	static final int KEYBOARDS_TOOL = 11,
+		HIDE_TOOL = 12;
+	boolean signs;
+	/** Whether nothing moves by itself: the star keeps still. */
+	boolean calm;
+	/** The bar without the keys, for who types on a physical keyboard; and the button that brings the keys back. */
+	boolean alone;
+	private final RectF keysBox = new RectF();
+	/** What to press with the number of a suggestion to choose it, or empty while the numbers are not shown. */
+	private String chord = "";
+	/** The chord of the function keys, which count to 10. */
+	static final String FUNCTION = "F";
+	/** The side of the small key that holds this number, in dp. */
+	private static final int NUMBER = 18;
+	/** The digits of a keyboard. */
+	static final int NUMBERS = 10;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
-	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL, GIF_TOOL);
+	private static final int[] TOOL_ORDER = {
+		EMOJI_TOOL,
+		GIF_TOOL,
+		STAND_TOOL,
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7,
+		KEYBOARDS_TOOL,
+		HIDE_TOOL,
+	};
+	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(
+		4,
+		6,
+		7,
+		EMOJI_TOOL,
+		GIF_TOOL,
+		STAND_TOOL,
+		KEYBOARDS_TOOL,
+		HIDE_TOOL
+	);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
@@ -223,10 +314,10 @@ final class KeyboardView extends View {
 	Palette colors;
 	private Runnable repeat;
 	/** How the keys are drawn. */
-	static final String[] LOOKS = { "relief", "flat", "outline", "bare" },
-		LOOK_NAMES = { "En relief", "Plates", "Contour seul", "Lettres sans touche" };
-	static final String[] FONTS = { "sans-serif", "sans-serif-condensed", "serif", "monospace", "casual" },
-		FONT_NAMES = { "Simple", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite" };
+	static final String[] LOOKS = Shared.Choices.LOOK_ID,
+		LOOK_NAMES = Shared.Choices.LOOK_NAME;
+	static final String[] FONTS = Shared.Choices.FONT_ID,
+		FONT_NAMES = Shared.Choices.FONT_NAME;
 	private String look,
 		style = Dress.STYLES[0],
 		wordSign = WORD_SIGNS[0];
@@ -247,6 +338,7 @@ final class KeyboardView extends View {
 	KeyboardView(Context c, Host h) {
 		super(c);
 		host = h;
+		aims = new Aims(c);
 		dp = getResources().getDisplayMetrics().density;
 		setClickable(true);
 		setHapticFeedbackEnabled(true);
@@ -275,10 +367,41 @@ final class KeyboardView extends View {
 		return true;
 	}
 
+	/** The keys, then the bar: suggestions that come and go leave each key its number, by which a screen reader holds it. */
 	private List<Spoken.Part> parts() {
-		List<Spoken.Part> l = new ArrayList<Spoken.Part>();
-		if (board == null) return l;
+		List<Spoken.Part> all = new ArrayList<Spoken.Part>(),
+			l = new ArrayList<Spoken.Part>();
+		if (board == null) return all;
 		RectF r = new RectF();
+		if (alone) l.add(
+			part(
+				KEYS_BACK,
+				keysBox,
+				new Runnable() {
+					public void run() {
+						host.raise();
+					}
+				}
+			)
+		);
+		else for (final Board.Key k : board.keys) {
+			box(k, r);
+			all.add(
+				part(
+					said(k),
+					r,
+					new Runnable() {
+						public void run() {
+							if (still) {
+								if (k.kind == Board.CHAR) host.edit(k.code);
+								return;
+							}
+							press(k);
+						}
+					}
+				)
+			);
+		}
 		if (!nameBox.isEmpty()) l.add(
 			part(
 				"Disposition : " + layout.name,
@@ -290,9 +413,9 @@ final class KeyboardView extends View {
 				}
 			)
 		);
-		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) {
-			final Tip t = tips.get(i);
-			l.add(part(spoken(t), tipBoxes.get(i), t));
+		for (int i = 0; i < tipBoxes.size(); i++) {
+			final Tip t = drawn.get(i);
+			l.add(part(spoken(t) + (chord.isEmpty() || i >= NUMBERS ? "" : ", " + chord + digit(i)), tipBoxes.get(i), t));
 		}
 		for (int i = 0; i < toolBoxes.size(); i++) {
 			final int t = tools.get(i);
@@ -353,25 +476,29 @@ final class KeyboardView extends View {
 				}
 			)
 		);
-		for (final Board.Key k : board.keys) {
-			box(k, r);
-			l.add(
-				part(
-					said(k),
-					r,
-					new Runnable() {
-						public void run() {
-							if (still) {
-								if (k.kind == Board.CHAR) host.edit(k.code);
-								return;
-							}
-							press(k);
-						}
-					}
-				)
-			);
-		}
-		return l;
+		all.addAll(l);
+		return all;
+	}
+
+	private static final String KEYS_BACK = "Afficher les touches";
+
+	/** Leaves the bar alone, its suggestions numbered for this chord; or shows the keys, for null. */
+	void alone(String chord) {
+		boolean yes = chord != null;
+		String now = yes ? chord : "";
+		if (yes == alone && now.equals(this.chord)) return;
+		alone = yes;
+		this.chord = now;
+		stop();
+		rebuild();
+		requestLayout();
+	}
+
+	/** The suggestion that wears this number, from 0; null when none is in sight. */
+	Tip numbered(int i) {
+		// The bar may not be drawn yet with the last suggestions.
+		List<Tip> l = barTips == tips ? drawn : tips;
+		return shownTools || i >= l.size() ? null : l.get(i);
 	}
 
 	private static Spoken.Part part(String name, RectF r, Runnable press) {
@@ -390,7 +517,7 @@ final class KeyboardView extends View {
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
 		if (other != null) return Gestes.name(other);
-		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + on;
+		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		String v = value(k, level()),
 			s = layout.show(v);
 		return s.isEmpty()
@@ -425,6 +552,15 @@ final class KeyboardView extends View {
 		build(getWidth());
 		requestLayout();
 		invalidate();
+	}
+
+	/** The keyboard stands there, its keys this high beside the usual; told before each measure. */
+	void stand(String place, float tall) {
+		if (tall == this.tall && place.equals(this.place)) return;
+		this.place = place;
+		this.tall = tall;
+		stale = true;
+		requestLayout();
 	}
 
 	/** Makes the keys again: a setting they are drawn from changed. */
@@ -557,7 +693,10 @@ final class KeyboardView extends View {
 		float h = rowH / unit;
 		for (Board.Key k : board.keys) {
 			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : k.kind == Board.SPACE ? " " : null;
-			if (v != null && v.length() == 1) r.add(new KeyNeighbours.Key(v, k.x, k.y * h, k.w, k.h * h));
+			float[] m = aims.shift(k);
+			if (v != null && v.length() == 1) r.add(
+				new KeyNeighbours.Key(v, k.x, k.y * h, k.w, k.h * h).aimed(m[0], m[1] * h)
+			);
 		}
 		return r;
 	}
@@ -600,15 +739,19 @@ final class KeyboardView extends View {
 	/** Whether something the keys are made from changed since they were, their width aside. */
 	private boolean stale = true;
 	private int builtFor;
+	/** Whether the screen was on its side then. */
+	private boolean lying;
 
 	private void build(int w) {
 		// Each display measures and lays out several times; a preview follows the settings, which change under it.
-		if (!stale && !still && board != null && w == builtFor) return;
+		boolean lies = Lying.lies(getContext());
+		if (!stale && !still && board != null && w == builtFor && lies == lying) return;
+		lying = lies;
 		stale = false;
 		builtFor = w;
 		recorded.clear();
 		barDrawn = null;
-		SharedPreferences s = prefs();
+		SharedPreferences s = Lying.of(prefs(), lies);
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
@@ -650,10 +793,22 @@ final class KeyboardView extends View {
 			if (units > 0) board = board(s, mode, shape, digits, row, last, between + 2 * units, between + 2 * units);
 			Center.draw(board, center, units);
 		}
+		if (!padded) Modifiers.row(board, s, mode);
+		if (!padded && s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
+		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
+		aims.at(
+			layout.id +
+				"/" +
+				mode.key +
+				"/" +
+				place +
+				(size < 1 && hand > 0 && !padded ? "-" + hand : "") +
+				(s instanceof Lying ? Lying.END : "")
+		);
 		shiftX = hand == 1 ? 0 : hand == 2 ? all - used : (all - used) / 2;
 		side += shiftX;
 		unit = used / board.width;
-		bar = s.getBoolean("bar", true) ? s.getInt("barHeight", 48) * dp : 0;
+		bar = !barless && s.getBoolean("bar", true) ? s.getInt("barHeight", 48) * dp : 0;
 		below = s.getInt("below" + e, 4) * dp;
 		named = s.getBoolean("barName", true);
 		geared = s.getBoolean("barGear", true);
@@ -667,16 +822,20 @@ final class KeyboardView extends View {
 		bold = Typeface.create(font, Typeface.BOLD);
 		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(
-			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp,
+			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp * tall,
 			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
 		);
+		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, false);
+		keysTop = under ? 3 * dp : bar;
+		barTop = under ? keysTop + board.height() * rowH : 0;
 		round = s.getInt("round", ROUND) * dp;
 		space = (s.getInt("space", SPACE) * dp) / 2;
 		lines = (s.getInt("lines", LINES) * dp) / 2;
 		// The bar ends where the keys do, and its buttons stand over the columns at both ends.
-		barFrom = (padded ? side - shiftX : side) + space;
-		barTo = padded ? w - barFrom : side + board.width * unit - space;
-		barKey = padded ? 44 * dp : unit - 2 * space;
+		boolean whole = padded || alone;
+		barFrom = (whole ? side - shiftX : side) + space;
+		barTo = whole ? w - barFrom : side + board.width * unit - space;
+		barKey = whole ? 44 * dp : unit - 2 * space;
 		scale = (padded ? s.getInt(Pad.TEXT, Pad.TEXT_USUAL) : s.getInt("text", 100)) / 100f;
 		padShape = padded ? s.getString(Pad.SHAPE, Pad.SHAPES[0]) : "";
 		cornerShift = s.getBoolean(CORNER_SHIFT, true);
@@ -701,12 +860,21 @@ final class KeyboardView extends View {
 	protected void onMeasure(int ws, int hs) {
 		int w = MeasureSpec.getSize(ws);
 		build(w);
-		setMeasuredDimension(w, board == null ? (int) bar : (int) (bar + board.height() * rowH + below + 4 * dp));
+		setMeasuredDimension(w, alone ? (int) bar : high());
+	}
+
+	/** How high the bar and the keys are, which the pages over them take. */
+	int high() {
+		return board == null ? (int) bar : (int) (bar + board.height() * rowH + below + 4 * dp);
 	}
 
 	@Override
 	protected void onSizeChanged(int w, int h, int ow, int oh) {
 		build(w);
+	}
+
+	private boolean onBar(float y) {
+		return bar > 0 && y >= barTop && y < barTop + bar;
 	}
 
 	private void box(Board.Key k, RectF r) {
@@ -715,9 +883,9 @@ final class KeyboardView extends View {
 			over = Math.round(lines);
 		r.set(
 			Math.round(side + k.x * unit) + in,
-			Math.round(bar + k.y * rowH) + over,
+			Math.round(keysTop + k.y * rowH) + over,
 			Math.round(side + (k.x + k.w) * unit) - in,
-			Math.round(bar + (k.y + k.h) * rowH) - over
+			Math.round(keysTop + (k.y + k.h) * rowH) - over
 		);
 	}
 
@@ -842,7 +1010,7 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + dead;
+		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead;
 		Picture[] l = recorded.get(state);
 		if (l != null) return l;
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
@@ -872,13 +1040,15 @@ final class KeyboardView extends View {
 		if (board == null) return;
 		if (still) drawBar(c);
 		else bar().draw(c);
+		spoken.told();
+		if (alone) return;
 		RectF r = new RectF();
 		int lv = level();
 		Picture[] drawn = still ? null : keys();
 		for (int i = 0; i < board.keys.size(); i++) {
 			Board.Key k = board.keys.get(i);
 			boolean hit = false;
-			for (Finger f : fingers.values()) hit |= f.key == k && !f.done;
+			for (Finger f : fingers.values()) hit |= f.key == k && !f.done && !f.draws;
 			// The star moves by itself.
 			if (drawn == null || hit || k.kind == Board.STAR) {
 				drawKey(c, k, r, lv, hit);
@@ -892,7 +1062,8 @@ final class KeyboardView extends View {
 			drawn[i].draw(c);
 		}
 		for (Finger f : fingers.values())
-			if (f.pick != null) drawPick(c, f);
+			if (f.draws && !f.done) trace(c, f);
+			else if (f.pick != null) drawPick(c, f);
 			else if (bubble && !f.done && f.key.kind == Board.CHAR && value(f.key, lv) != null) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
@@ -910,7 +1081,7 @@ final class KeyboardView extends View {
 					b.centerY(),
 					30 * dp,
 					w - 8 * dp,
-					colors.back,
+					colors.onInk,
 					false
 				);
 			}
@@ -929,6 +1100,7 @@ final class KeyboardView extends View {
 			(k.kind == Board.SHIFT && shift > 0) ||
 			(k.kind == Board.CAPS && shift == 2) ||
 			(k.kind == Board.ALT && alt > 0) ||
+			mods.on(k.kind) ||
 			(isDead && v.substring(1).equals(dead));
 		boolean letter = k.kind == Board.CHAR || k.kind == Board.TEXT;
 		String how = k.kind == Board.STAR ? starStyle() : "";
@@ -939,9 +1111,14 @@ final class KeyboardView extends View {
 				? Dress.star(how, style, colors)
 				: Dress.of(style, colors, k.kind, (k.x + k.w / 2) / board.width, on);
 		int fill = letter ? (on ? colors.ink : colors.key) : dress.fill,
-			ink = letter ? (on ? colors.back : colors.ink) : dress.ink;
+			ink = letter ? (on ? colors.onInk : colors.ink) : dress.ink;
 		if (hit && !still) fill = k.kind == Board.STAR ? Palette.mix(colors.accent, Palette.WHITE, .4f) : colors.pressed;
 		if (k.kind == Board.CHAR && v == null) fill = Palette.clear(fill, 85);
+		if (Modifiers.label(k.kind) != null) {
+			// A text must read better than a sign: its color moves first, then the key when that is not enough.
+			ink = Palette.readable(ink, fill, Palette.TEXT);
+			fill = Palette.readable(fill, ink, Palette.TEXT);
+		}
 		if (letter || !dress.bare || hit) key(
 			c,
 			r,
@@ -953,6 +1130,7 @@ final class KeyboardView extends View {
 		if (look.equals("bare") || look.equals("outline")) {
 			if (!on && k.kind != Board.STAR && k.kind != Board.ENTER) ink = around;
 		}
+		if (hit && !still) ink = Palette.readable(ink, fill, Palette.TEXT);
 		float x = r.centerX(),
 			y = r.centerY(),
 			w = r.width() - 4 * dp,
@@ -964,17 +1142,14 @@ final class KeyboardView extends View {
 			if (then != null) isDead = Layout.isDead(then);
 			String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
 				a =
-					cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR
-						? bare(layout.show(layout.at(k.code, 2)))
-						: "",
+					cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 2))) : "",
 				both =
 					cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
 				u = "";
 			String b0 = layout.at(k.code == null ? "" : k.code, 0),
 				b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
-			if (
-				cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
-			) u = bare(layout.show(b1));
+			if (cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u =
+				bare(layout.show(b1));
 			if (a.equals(s)) a = "";
 			if (both.equals(s) || both.equals(a)) both = "";
 			boolean small = r.width() < 30 * dp;
@@ -990,19 +1165,10 @@ final class KeyboardView extends View {
 				k.under == null || k.under.isEmpty() ? y : y - 6 * dp,
 				big,
 				w,
-				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on ? colors.mark : ink,
+				fades ? Palette.mix(ink, fill, .65f) : (isDead || then != null) && !on && !hit ? colors.mark : ink,
 				false
 			);
-			if (k.under != null && !k.under.isEmpty()) text(
-				c,
-				k.under,
-				x,
-				r.bottom - 11 * dp,
-				10 * dp,
-				w,
-				colors.dim,
-				false
-			);
+			if (k.under != null && !k.under.isEmpty()) text(c, k.under, x, r.bottom - 11 * dp, 10 * dp, w, colors.dim, false);
 			float t = Math.max(11 * dp, r.height() * .24f);
 			if (!a.isEmpty() && !small) text(c, a, r.right - 8 * dp, r.bottom - 9 * dp, t, 14 * dp, colors.dim, false);
 			if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
@@ -1050,6 +1216,10 @@ final class KeyboardView extends View {
 				false
 			);
 			if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
+		} else if (Modifiers.label(k.kind) != null) {
+			p.setTypeface(face);
+			float room = r.width() - 2 * Modifiers.MARGIN * dp;
+			text(c, Modifiers.label(k.kind), x, y, Modifiers.size(p, 14 * dp * scale, room), room, ink, false);
 		} else Icons.draw(
 			c,
 			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
@@ -1059,12 +1229,15 @@ final class KeyboardView extends View {
 			ink,
 			k.kind == Board.SHIFT && shift > 0
 		);
-		if ((k.kind == Board.SHIFT && shift == 2) || (k.kind == Board.ALT && alt == 2)) {
-			p.setColor(colors.accent);
-			c.drawRect(r.left + 9 * dp, r.bottom - 7 * dp, r.right - 9 * dp, r.bottom - 4 * dp, p);
+		int layer = k.kind == Board.SHIFT ? shift : k.kind == Board.ALT ? alt : 0;
+		// Shift fills its arrow for one letter; the other signs have nothing to fill, and take a short bar.
+		if (layer == 2 || (layer == 1 && k.kind == Board.ALT)) {
+			// In the ink of the sign: a color of its own would tell nothing to an eye that does not see it.
+			p.setColor(ink);
+			float half = layer == 2 ? r.width() / 2 - 9 * dp : r.width() / 6;
+			c.drawRect(r.centerX() - half, r.bottom - 8 * dp, r.centerX() + half, r.bottom - 4 * dp, p);
 		}
 	}
-
 
 	private static boolean code(Board.Key k, String code) {
 		return code.equals(k.code);
@@ -1092,6 +1265,8 @@ final class KeyboardView extends View {
 				return Icons.REDO;
 			case Board.SELECT:
 				return Icons.SELECT;
+			case Board.STAND:
+				return Icons.STAND;
 			case Board.DELETE:
 				return Icons.DELETE;
 			case Board.ARROW_UP:
@@ -1143,15 +1318,23 @@ final class KeyboardView extends View {
 
 	private void drawBar(Canvas c) {
 		tipBoxes.clear();
+		drawn.clear();
 		toolBoxes.clear();
 		tools.clear();
 		nameBox.setEmpty();
 		gearBox.setEmpty();
 		if (bar == 0) return;
-		float top = 5 * dp,
-			bottom = bar - 3 * dp,
+		float top = barTop + 5 * dp,
+			bottom = barTop + bar - 3 * dp,
 			w = getWidth(),
+			barTo = this.barTo,
 			round = Math.min(this.round, (bottom - top) / 2);
+		keysBox.setEmpty();
+		if (alone) {
+			over(keysBox, barTo - barKey / 2, top, bottom);
+			Icons.draw(c, Icons.KEYS, keysBox.centerX(), keysBox.centerY(), 23 * dp, colors.contrastOnBack(), false);
+			barTo = keysBox.left;
+		}
 		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
 		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", false),
 			all = !typing || shownTools;
@@ -1193,7 +1376,7 @@ final class KeyboardView extends View {
 			p.setColor(see(colors.special));
 			c.drawRoundRect(nameBox, round, round, p);
 			edge(c, nameBox, see(colors.special), round);
-			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.ink, true);
+			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
 		}
 		float x = named && all ? nameBox.right + 6 * dp : left;
 		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
@@ -1237,7 +1420,8 @@ final class KeyboardView extends View {
 					s = cut(e.label, 210 * dp);
 				float fw = p.measureText(from),
 					lw = p.measureText(s),
-					sw = fw + lw + 24 * dp + pic;
+					number = chord.isEmpty() || drawn.size() >= NUMBERS ? 0 : (NUMBER + 6) * dp,
+					sw = fw + lw + 24 * dp + pic + number;
 				// The hotstrings stand apart from the other suggestions.
 				if (prior != null && (e.left != null) != (prior.left != null)) x += 10 * dp;
 				prior = e;
@@ -1264,9 +1448,14 @@ final class KeyboardView extends View {
 				);
 				if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
 				float at = x + 12 * dp + pic + wider / 2;
+				if (number > 0) {
+					number(c, at + (NUMBER * dp) / 2, r.centerY(), digit(drawn.size()));
+					at += number;
+				}
 				if (!from.isEmpty()) text(c, from, at + fw / 2, r.centerY(), 14 * dp, sw, ink, false);
 				text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, ink, false);
 				tipBoxes.add(r);
+				drawn.add(e);
 				x = r.right + 5 * dp;
 			}
 		}
@@ -1276,7 +1465,8 @@ final class KeyboardView extends View {
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
 				prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) &&
-				(wide || i != HANDS_TOOL)
+				(wide || i != HANDS_TOOL) &&
+				(signs || i < KEYBOARDS_TOOL)
 			) tools.add(i);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
 		while (!tools.isEmpty() && (gearBox.left - x) / tools.size() < 40 * dp)
@@ -1310,8 +1500,8 @@ final class KeyboardView extends View {
 		GLOW_REST_MS = 60000;
 	/** When it glows: only while ★ would write a hotstring, blue and still the rest of the time; or always. */
 	static final String GLOW_WHEN = "glowWhen";
-	static final String[] GLOW_WHENS = { "useful", "always" },
-		GLOW_WHEN_NAMES = { "Quand un raccourci existe", "Toujours" };
+	static final String[] GLOW_WHENS = Shared.Choices.GLOW_WHEN_ID,
+		GLOW_WHEN_NAMES = Shared.Choices.GLOW_WHEN_NAME;
 	private static final float GLOW_IN_MS = 700;
 	/** When the text before the cursor became one that ★ completes; 0 while it is not. */
 	private long readied;
@@ -1363,7 +1553,7 @@ final class KeyboardView extends View {
 			}
 			p.clearShadowLayer();
 			if (how.equals("shift_edge")) outline(c, r, color);
-			if ((live || risen < 1) && !glowing && now - touched < GLOW_REST_MS) {
+			if ((live || risen < 1) && !calm && !glowing && now - touched < GLOW_REST_MS) {
 				glowing = true;
 				hand.postDelayed(glow, GLOW_STEP_MS);
 			}
@@ -1434,6 +1624,20 @@ final class KeyboardView extends View {
 		else Icons.draw(c, Icons.SPACE, x, r.centerY() - dp, 15 * dp, ink, false);
 	}
 
+	/** The digit of a suggestion, from 0: the tenth has 0, except on the function keys. */
+	private String digit(int i) {
+		return String.valueOf(i + 1 < NUMBERS || chord.equals(FUNCTION) ? i + 1 : 0);
+	}
+
+	/** The number of a suggestion, on a small key of its own. */
+	private void number(Canvas c, float x, float y, String n) {
+		float half = (NUMBER * dp) / 2;
+		RectF r = new RectF(x - half, y - half, x + half, y + half);
+		p.setColor(colors.special);
+		c.drawRoundRect(r, 4 * dp, 4 * dp, p);
+		text(c, n, x, y, 12 * dp, r.width(), colors.specialInk, true);
+	}
+
 	/** What a suggestion is and what writes it, for a screen reader. */
 	private static String spoken(Tip t) {
 		if (t.left != null) return "Hotstring : " + t.label + (t.starred() ? ", touche " + t.left : "");
@@ -1454,7 +1658,7 @@ final class KeyboardView extends View {
 				b.bottom - 3 * dp
 			);
 			if (i == f.at) {
-				p.setColor(colors.accent);
+				p.setColor(colors.chosen(colors.ink));
 				c.drawRoundRect(r, round, round, p);
 			}
 			text(
@@ -1464,7 +1668,7 @@ final class KeyboardView extends View {
 				r.centerY(),
 				23 * dp,
 				cell - 8 * dp,
-				i == f.at ? colors.accentInk : colors.back,
+				i == f.at ? colors.chosenInk(colors.ink) : colors.onInk,
 				false
 			);
 		}
@@ -1477,6 +1681,8 @@ final class KeyboardView extends View {
 
 	/** The key a touch means. In the heart of a key it is always that key; near an edge, the likelier letter wins. */
 	private Board.Key find(float x, float y) {
+		Board.Key middle = aims.ready() && !still ? middle(x, y) : null;
+		if (middle != null) return middle;
 		Board.Key near = nearest(x, y);
 		int reach = prefs().getInt("reach", REACH);
 		if (near == null || still || reach == 0 || near.kind != Board.CHAR || likely.isEmpty()) return near;
@@ -1485,8 +1691,9 @@ final class KeyboardView extends View {
 			spread = reach / 100f;
 		for (Board.Key k : board.keys) {
 			if (k.kind != Board.CHAR) continue;
-			float dx = (x - side) / unit - k.x - k.w / 2,
-				dy = (y - bar - (k.y + k.h / 2) * rowH) / unit,
+			float[] m = aims.shift(k);
+			float dx = (x - side) / unit - k.x - k.w / 2 - m[0],
+				dy = (y - keysTop - (k.y + k.h / 2 + m[1]) * rowH) / unit,
 				far = dx * dx + dy * dy;
 			if (k == near && far < HEART * HEART) return near;
 			String v = value(k, level());
@@ -1513,15 +1720,39 @@ final class KeyboardView extends View {
 		return p == null ? 0 : p;
 	}
 
+	/** The key whose drawn middle is there: wherever the areas go, it stays its own. */
+	private Board.Key middle(float x, float y) {
+		for (Board.Key k : board.keys) {
+			float dx = (x - side) / unit - k.x - k.w / 2,
+				dy = (y - keysTop - (k.y + k.h / 2) * rowH) / unit;
+			if (dx * dx + dy * dy < HEART * HEART) return k;
+		}
+		return null;
+	}
+
+	List<Board.Key> placed() {
+		return board.keys;
+	}
+
+	/** Every key, as it is drawn and as it is touched. */
+	List<AimsPicture.Area> areas() {
+		List<AimsPicture.Area> l = new ArrayList<AimsPicture.Area>();
+		if (board != null) for (Board.Key k : board.keys) {
+			RectF r = new RectF();
+			box(k, r);
+			l.add(new AimsPicture.Area(r, aims.shift(k), k.kind == Board.CHAR ? aims.spot(k.code) : null, unit, rowH));
+		}
+		return l;
+	}
+
 	private Board.Key nearest(float x, float y) {
 		Board.Key best = null;
 		float d = 1e9f;
 		RectF r = new RectF();
 		for (Board.Key k : board.keys) {
 			box(k, r);
-			float dx = Math.max(0, Math.max(r.left - x, x - r.right)),
-				dy = Math.max(0, Math.max(r.top - y, y - r.bottom)),
-				q = dx * dx + dy * dy * 4;
+			if (!still) r.offset(aims.shift(k)[0] * unit, aims.shift(k)[1] * rowH);
+			float q = Aims.away(r, x, y);
 			if (q < d) {
 				d = q;
 				best = k;
@@ -1552,7 +1783,7 @@ final class KeyboardView extends View {
 			if (e.getActionMasked() == MotionEvent.ACTION_UP && board != null) {
 				Board.Key k = find(e.getX(), e.getY());
 				if (k != null && k.kind == Board.CHAR) host.edit(k.code);
-				else if (e.getY() < bar) host.list();
+				else if (onBar(e.getY())) host.list();
 			}
 			return true;
 		}
@@ -1564,7 +1795,11 @@ final class KeyboardView extends View {
 				down(id, e.getX(i), e.getY(i));
 				break;
 			case MotionEvent.ACTION_MOVE:
-				for (int j = 0; j < e.getPointerCount(); j++) slide(fingers.get(e.getPointerId(j)), e.getX(j), e.getY(j));
+				for (int j = 0; j < e.getPointerCount(); j++) if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
+					fingers.get(e.getPointerId(j)),
+					e.getX(j),
+					e.getY(j)
+				);
 				break;
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
@@ -1596,11 +1831,9 @@ final class KeyboardView extends View {
 		hand.postDelayed(repeat, 400);
 	}
 
-	/** What the suggestion under this point writes; null elsewhere. */
+	/** What the suggestion drawn under this point writes, even when others were found since; null elsewhere. */
 	private String offered(float x, float y) {
-		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) if (tipBoxes.get(i).contains(x, y)) return tips
-			.get(i)
-			.label;
+		for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) return drawn.get(i).label;
 		return null;
 	}
 
@@ -1608,6 +1841,8 @@ final class KeyboardView extends View {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
 		release(true);
+		// A word is drawn by one finger: the next one ends it.
+		for (Finger o : fingers.values()) if (o.draws) drew(o);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
 		if (join(id, x, y)) return;
@@ -1617,8 +1852,12 @@ final class KeyboardView extends View {
 			if (
 				!o.done && o.pick == null && (o.key.kind == Board.CHAR || o.key.kind == Board.TEXT || o.key.kind == Board.SPACE)
 			) fire(o);
-		if (y < bar) {
+		if (onBar(y)) {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+			if (keysBox.contains(x, y)) {
+				host.raise();
+				return;
+			}
 			if (moreBox.contains(x, y)) {
 				shownTools = !shownTools;
 				return;
@@ -1652,6 +1891,7 @@ final class KeyboardView extends View {
 			}
 			return;
 		}
+		if (alone) return;
 		final Finger f = new Finger();
 		f.key = find(x, y);
 		f.x = f.sx = x;
@@ -1659,6 +1899,11 @@ final class KeyboardView extends View {
 		f.at0 = SystemClock.uptimeMillis();
 		if (f.key == null) return;
 		fingers.put(id, f);
+		if (drawable && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
+			f.tx = new float[TRACE];
+			f.ty = new float[TRACE];
+			f.went(x, y);
+		}
 		buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 		final int kind = f.key.kind;
 		if (
@@ -1707,6 +1952,16 @@ final class KeyboardView extends View {
 					}
 				}
 			);
+		} else if (kind == Board.SHIFT) {
+			f.hold = new Runnable() {
+				public void run() {
+					if (!host.cased(true)) return;
+					f.done = true;
+					buzz(HapticFeedbackConstants.LONG_PRESS);
+					invalidate();
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
 		} else if (kind == Board.CHAR || kind == Board.TEXT || kind == Board.GLOBE) {
 			f.hold = new Runnable() {
 				public void run() {
@@ -1727,7 +1982,7 @@ final class KeyboardView extends View {
 	/** Adds a finger that lands with the others; the keys wait until the gesture is known. */
 	private boolean join(int id, float x, float y) {
 		if (
-			y < bar ||
+			onBar(y) ||
 			fingers.isEmpty() ||
 			group.size() >= Gestes.MOST ||
 			(group.isEmpty() && fingers.size() > 1) ||
@@ -1762,18 +2017,7 @@ final class KeyboardView extends View {
 		String move = null;
 		float far = SWIPE_DP * dp;
 		for (Finger f : group) {
-			float dx = f.x - f.sx,
-				dy = f.y - f.sy;
-			String m =
-				Math.max(Math.abs(dx), Math.abs(dy)) < far
-					? null
-					: Math.abs(dx) > Math.abs(dy)
-						? dx < 0
-							? Gestes.LEFT
-							: Gestes.RIGHT
-						: dy < 0
-							? Gestes.UP
-							: Gestes.DOWN;
+			String m = Gestes.move(f.x - f.sx, f.y - f.sy, far);
 			if (m == null || (move != null && !move.equals(m))) return;
 			move = m;
 		}
@@ -1886,6 +2130,7 @@ final class KeyboardView extends View {
 			return;
 		}
 		if (f.pick != null) f.at = Math.max(0, Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp))));
+		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
@@ -1899,6 +2144,78 @@ final class KeyboardView extends View {
 		}
 	}
 
+	/** Follows a finger that may draw a word; whether it does. */
+	private boolean draw(Finger f, MotionEvent e, int at) {
+		if (f == null || f.tx == null || f.done || f.pick != null || group.contains(f)) return false;
+		// What the finger did since the last frame: without it, a fast trace would cut its corners.
+		for (int h = 0; h < e.getHistorySize(); h++) f.went(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+		float x = e.getX(at),
+			y = e.getY(at);
+		f.went(x, y);
+		if (!f.draws && (Math.abs(x - f.sx) > LEFT * unit || Math.abs(y - f.sy) > LEFT * rowH)) {
+			f.draws = f.moved = true;
+			if (f.hold != null) hand.removeCallbacks(f.hold);
+		}
+		return f.draws;
+	}
+
+	/** The word is drawn. */
+	private void drew(Finger f) {
+		if (f.done) return;
+		f.done = true;
+		float[] x = new float[f.tn],
+			y = new float[f.tn];
+		for (int i = 0; i < f.tn; i++) {
+			x[i] = (f.tx[i] - side) / unit;
+			y[i] = (f.ty[i] - keysTop) / unit;
+		}
+		final Map<Character, float[]> middles = new HashMap<Character, float[]>();
+		for (Board.Key k : board.keys) {
+			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : null;
+			if (v == null || v.length() != 1 || !Character.isLetter(v.charAt(0))) continue;
+			// Where this user touches the key, once it is known.
+			float[] m = aims.shift(k);
+			middles.put(v.charAt(0), new float[] { k.x + k.w / 2 + m[0], ((k.y + k.h / 2 + m[1]) * rowH) / unit });
+		}
+		host.drew(
+			x,
+			y,
+			f.tn,
+			new Glide.Keys() {
+				public float[] of(char letter) {
+					return middles.get(letter);
+				}
+			}
+		);
+	}
+
+	private void trace(Canvas c, Finger f) {
+		android.graphics.Path l = new android.graphics.Path();
+		l.moveTo(f.tx[0], f.ty[0]);
+		for (int i = 1; i < f.tn; i++) l.lineTo(f.tx[i], f.ty[i]);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeCap(Paint.Cap.ROUND);
+		p.setStrokeJoin(Paint.Join.ROUND);
+		p.setStrokeWidth(INK * dp);
+		// The letters stay readable under it.
+		p.setColor(Palette.clear(Palette.readable(colors.accent, colors.key, Palette.SIGN), SEEN));
+		c.drawPath(l, p);
+		p.setStyle(Paint.Style.FILL);
+	}
+
+	/** Does the action the user gave to this move of one finger from a letter, which is then not written. */
+	private boolean alone(Finger f, float x, float y) {
+		String move = Gestes.move(x - f.sx, y - f.sy, SWIPE_DP * dp);
+		if (move == null) return false;
+		String a = Gestes.action(prefs(), Gestes.ALONE, move);
+		if (a.equals(Gestes.NONE)) return false;
+		f.done = true;
+		if (f.hold != null) hand.removeCallbacks(f.hold);
+		buzz(HapticFeedbackConstants.LONG_PRESS);
+		host.act(a);
+		return true;
+	}
+
 	private void up(int id) {
 		if (pressed != null && id == presser) release(true);
 		Finger f = fingers.remove(id);
@@ -1908,6 +2225,7 @@ final class KeyboardView extends View {
 		}
 		if (f == null) return;
 		if (group.contains(f)) lifted(f);
+		else if (f.draws) drew(f);
 		else fire(f);
 	}
 
@@ -1942,7 +2260,12 @@ final class KeyboardView extends View {
 			case Board.CHAR: {
 				String v = value(f.key, f.swipe > 0 ? f.swipe : level());
 				if (v == null) v = value(f.key, level());
-				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - bar) / unit);
+				if (v != null && f.swipe == 0 && dead == null && level() < 2) {
+					float ax = (f.sx - side) / unit,
+						ay = (f.sy - keysTop) / rowH;
+					aims.touch(f.key.code, v, ax, ay, ax - f.key.x - f.key.w / 2, ay - f.key.y - f.key.h / 2);
+				}
+				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - keysTop) / unit);
 				break;
 			}
 			case Board.SPACE:
@@ -1955,6 +2278,7 @@ final class KeyboardView extends View {
 				host.value(Hotstrings.MAGIC);
 				break;
 			case Board.SHIFT:
+				if (shift == 0 && host.cased(false)) break;
 				shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0;
 				shiftAt = t;
 				byHand = shift > 0;
@@ -2015,6 +2339,16 @@ final class KeyboardView extends View {
 				break;
 			case Board.SELECT:
 				host.act("selectword");
+				break;
+			case Board.CTRL:
+			case Board.META:
+				mods.tap(f.key.kind);
+				break;
+			case Board.ESCAPE:
+				host.act("escape");
+				break;
+			case Board.STAND:
+				host.act("stand");
 				break;
 			case Board.LAYOUTS:
 				host.list();

@@ -22,7 +22,7 @@ function M.new(options)
 	assert(type(collector) == "table" and type(widget) == "table" and type(readout) == "table",
 		"metrics scope requires all runtime owners")
 	local function capture(source)
-		if source then Preferences.resolve(Codec.decode(source.content or "")) end
+		if source then Preferences.resolve((Codec.decode(source.content or ""))) end
 		local state = { collector = collector.configuration_snapshot(),
 			widget = widget.configuration_snapshot(), readout = readout.configuration_snapshot() }
 		for _, key in ipairs({ "collector", "widget", "readout" }) do

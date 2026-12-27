@@ -28,6 +28,51 @@ final class Words {
 		return new int[] { 0, text.length() };
 	}
 
+	/** Where the letter or digit that ends at `end` begins, with the accents and vowels written after it; `end` for none. */
+	static int letterBefore(String text, int end) {
+		int i = end;
+		while (i > 0 && mark(text.codePointBefore(i))) i -= Character.charCount(text.codePointBefore(i));
+		if (i == 0 || !Character.isLetterOrDigit(text.codePointBefore(i))) return end;
+		return i - Character.charCount(text.codePointBefore(i));
+	}
+
+	/** Where the letter or digit that begins at `start` ends, with the accents and vowels written after it; `start` for none. */
+	static int letterAfter(String text, int start) {
+		if (start == text.length() || !Character.isLetterOrDigit(text.codePointAt(start))) return start;
+		int i = start + Character.charCount(text.codePointAt(start));
+		while (i < text.length() && mark(text.codePointAt(i))) i += Character.charCount(text.codePointAt(i));
+		return i;
+	}
+
+	/** Where the sign that begins at `start` ends, with all the pieces of an emoji: joined ones, skin tones, both letters of a flag. */
+	static int signAfter(String text, int start) {
+		if (start == text.length()) return start;
+		int c = text.codePointAt(start),
+			i = start + Character.charCount(c);
+		if (flag(c) && i < text.length() && flag(text.codePointAt(i))) return i + 2;
+		while (i < text.length()) {
+			c = text.codePointAt(i);
+			boolean joined = text.charAt(i - 1) == JOINER;
+			if (!joined && c != JOINER && !mark(c) && (c < FIRST_TONE || c > FIRST_TONE + 4)) break;
+			i += Character.charCount(c);
+		}
+		return i;
+	}
+
+	private static boolean flag(int c) {
+		return c >= 0x1f1e6 && c <= 0x1f1ff;
+	}
+
+	/** What ties several emojis into one, and the first of the five skin tones. */
+	private static final char JOINER = '\u200d';
+	private static final int FIRST_TONE = 0x1f3fb;
+
+	/** Whether this sign is written on the letter before it. */
+	private static boolean mark(int c) {
+		int t = Character.getType(c);
+		return t == Character.NON_SPACING_MARK || t == Character.COMBINING_SPACING_MARK || t == Character.ENCLOSING_MARK;
+	}
+
 	private static boolean inside(String text, int i) {
 		char c = text.charAt(i);
 		return Character.isLetterOrDigit(c) || Character.isSurrogate(c) || c == '-' || c == '_';
@@ -42,6 +87,24 @@ final class Words {
 	}
 
 	/** A text in small letters without its accents. */
+	/** The next case of a text: small letters, then a capital to each word, then capitals alone, and small again. */
+	static String recased(String s) {
+		String small = Hotstrings.lower(s),
+			large = Hotstrings.upper(s);
+		StringBuilder b = new StringBuilder();
+		boolean inside = false;
+		for (int i = 0; i < small.length(); ) {
+			int n = Character.charCount(small.codePointAt(i));
+			String x = small.substring(i, i + n);
+			b.append(inside ? x : Hotstrings.upper(x));
+			i += n;
+			// « d’abord » has one capital, « jean-pierre » two.
+			inside = Character.isLetterOrDigit(x.codePointAt(0)) || x.equals("'") || x.equals("’");
+		}
+		String first = b.toString();
+		return s.equals(small) ? first : s.equals(first) && !first.equals(large) ? large : small;
+	}
+
 	static String fold(String s) {
 		boolean plain = true;
 		for (int i = 0; i < s.length(); i++) plain &= s.charAt(i) < 128;

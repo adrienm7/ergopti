@@ -2,9 +2,22 @@
 
 # @ergopti/hotstrings
 
-<!-- translates: 7931fda4a375 -->
+<!-- translates: 4600c14ddca6 -->
 
-Le moteur de hotstrings commun aux pilotes macOS et Linux : reconnaissance des abréviations, cascades, modèles, sources personnelles. Le paquet contient aussi les vecteurs de test que rejouent les moteurs de tous les pilotes.
+Les hotstrings d’Ergopti dans une page web : autocorrection du français et de l’anglais, abréviations, émojis et symboles.
+
+## Licences
+
+<!-- translates: 52ab5be6885e -->
+
+Le code et les hotstrings sont sous licence MIT, sauf trois familles de données :
+
+- Les accents français oubliés (`french_autocorrection.forgotten_accents` et sa section jumelle en `_shared`) :
+  CC BY-SA 4.0, tirés de [Lexique](https://www.lexique.org).
+- Les noms des symboles de Typst : Apache 2.0, tirés de [codex](https://github.com/typst/codex).
+- Les codes des émojis : MIT, communs avec [gemoji](https://github.com/wooorm/gemoji).
+
+Le fichier `NOTICE.txt` du paquet contient les textes, et `section_licenses.json` donne la même liste à un programme.
 
 ## Rôle
 

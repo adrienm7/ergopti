@@ -19,7 +19,7 @@ class HotstringFilesPiece {
 	static Skipped := ": an entry is skipped, its action fields are refused ("
 	static Template := ": a template entry is skipped (brace at 4, -); it is never typed with its braces.>"
 	static Ended := " unreadable 0 owners 0 |"
-	static Locked := "': (32) Sharing violation.. Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
+	static Locked := "': " . OSError(32).Message . ". Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
 	static Blank := "{Color='',Delay='',Priority='',Sections={"
 	static Half := ",TimeActivationSeconds=0.5})"
 	static None := ",TimeActivationSeconds=0})"
@@ -36,7 +36,7 @@ _HotstringFiles_Entries() {
 		"line of a flag in the output", "k|is_word = true, priority = 9|||||| |",
 		"line of a long language", "none |",
 		"line of a loose line", "k|o||true|||| |",
-		"line of a priority in letters", "none |",
+		"line of a priority in letters", "k|o|||||| |",
 		"line of a quoted trigger", 'a \" b|x \" y|||||| |',
 		"line of a space before", "none |",
 		"line of a tight line", "k|o|true|||||3 |",
@@ -55,7 +55,7 @@ _HotstringFiles_Entries() {
 		"line of the output last", "k|o|false|||||7 |",
 		"hints of a comment", "'' template 0 off 0 priority 4 |",
 		"hints of a list alone", "'' template 0 off 0 priority 'usual' |",
-		"hints of a list never closed", "raised ValueError Unterminated TOML inline table |",
+		"hints of a list never closed", "'' template 1 off 1 priority 'usual' |",
 		"hints of a negative one", "'' template 0 off 0 priority 'usual' |",
 		"hints of a pick", "'' template 1 off 0 priority 'usual' |",
 		"hints of a table alone", "'' template 1 off 1 priority 'usual' |",
@@ -67,12 +67,12 @@ _HotstringFiles_Entries() {
 		"hints of as text", "'' template 1 off 1 priority 'usual' |",
 		"hints of capitals", "'' template 1 off 1 priority 4 |",
 		"hints of in the output", "'' template 0 off 0 priority 'usual' |",
-		"hints of no assignment", "raised ValueError Unterminated TOML inline table |",
-		"hints of no table", "raised ValueError Unterminated TOML inline table |",
+		"hints of no assignment", "'' template 1 off 1 priority 'usual' |",
+		"hints of no table", "'' template 1 off 1 priority 'usual' |",
 		"hints of not a template", "'' template 0 off 0 priority 'usual' |",
 		"hints of one language as text", "'' template 0 off 0 priority 'usual' | E<Hotstring entry ignores unknown conflicts languages: de.>",
 		"hints of unknown languages", "'de' template 0 off 0 priority 'usual' | E<Hotstring entry ignores unknown conflicts languages: xx, Integer, yy.>",
-		"hints of unreadable", "raised ValueError Empty TOML inline table member |"]
+		"hints of unreadable", "'' template 1 off 1 priority 'usual' |"]
 }
 
 ; What an entry line gives its options.
@@ -127,7 +127,7 @@ _HotstringFiles_Applied() {
 ; One section of a file, one category, one whole file.
 _HotstringFiles_Sections() {
 	P := HotstringFilesPiece
-	return ["section", "'' raw 1 counts {}" . P.Ended . " resolve(Cat,One) cache T<Loading section [Cat.One]…>" . P.Read . " add(0,*,'a✦','✦b',{Category='Cat',FinalResult=1,IsPrivate=1,Priority=31,Section='One',SourceTrigger='a★'" . P.Half . " add(1,?,'plain','p',{Category='Cat',FinalResult=0,IsPrivate=1,Priority=12,Section='One',SourceTrigger='plain'" . P.Half . " add(0,C,'strict','s',{Category='Cat',ConflictMask=5,FinalResult=0,IsPrivate=1,Priority=31,Section='One',SourceTrigger='strict'" . P.Half . " add(0,?,'act','',{Action={action='run'},Category='Cat',FinalResult=1,IsPrivate=1,Priority=31,Section='One',SourceTrigger='act'" . P.Half . " W<Section [Cat.One]" . P.Skipped . "unknown_action).> add(0,?,'again','3',{Category='Cat',FinalResult=0,IsPrivate=1,Priority=31,Section='One',SourceTrigger='again'" . P.Half . " D<Section [Cat.One]: 5 entry(ies) loaded.>",
+	return ["section", "'' raw 1 counts {}" . P.Ended . " resolve(Cat,One) cache T<Loading section [Cat.One]…>" . P.Read . " add(0,*,'a✦','✦b',{Category='Cat',FinalResult=1,IsPrivate=1,Priority=31,Section='One',SourceTrigger='a★'" . P.Half . " add(1,?,'plain','p',{Category='Cat',FinalResult=0,IsPrivate=1,Priority=12,Section='One',SourceTrigger='plain'" . P.Half . " add(0,C,'strict','s',{Category='Cat',ConflictMask=5,FinalResult=0,IsPrivate=1,Priority=31,Section='One',SourceTrigger='strict'" . P.Half . " add(0,?,'act','',{Action={action='run'},Category='Cat',FinalResult=1,IsPrivate=1,Priority=31,Section='One',SourceTrigger='act'" . P.Half . " W<Section [Cat.One]" . P.Skipped . "unknown_action).> add(0,,'quoted" . '"' . "','u',{Category='Cat',FinalResult=1,IsPrivate=1,Priority=31,Section='One',SourceTrigger='quoted" . '"' . "'" . P.Half . " add(0,?,'again','3',{Category='Cat',FinalResult=0,IsPrivate=1,Priority=31,Section='One',SourceTrigger='again'" . P.Half . " D<Section [Cat.One]: 6 entry(ies) loaded.>",
 		"section of the menu", "'' raw 1 counts {}" . P.Ended . " resolve(cat,two) cache T<Loading section [cat.two]…>" . P.Read . " add(0,?,'z','2',{Category='cat',FinalResult=0,Priority=31,Section='two',SourceTrigger='z'" . P.Half . " D<Section [cat.two]: 1 entry(ies) loaded.>",
 		"section with a delay of its own", "'' raw 1 counts {}" . P.Ended . " resolve(cat,two) cache T<Loading section [cat.two]…>" . P.Read . " add(0,?,'z','2',{Category='cat',FinalResult=0,Priority=10,Section='two',SourceTrigger='z',TimeActivationSeconds=3}) D<Section [cat.two]: 1 entry(ies) loaded.>",
 		"section unresolved", "'' raw 1 counts {}" . P.Ended . " resolve(cat,two) cache T<Loading section [cat.two]…>" . P.Read . " add(0,?,'z','2',{Category='cat',FinalResult=0,Priority=10,Section='two',SourceTrigger='z'" . P.None . " D<Section [cat.two]: 1 entry(ies) loaded.>",
@@ -135,8 +135,8 @@ _HotstringFiles_Sections() {
 		"section absent", "'' raw 1 counts {}" . P.Ended . " resolve(cat,none) cache T<Loading section [cat.none]…>" . P.Read . " D<Section [cat.none]: 0 entry(ies) loaded.>",
 		"section without a file", "'' raw 0 counts {}" . P.Ended . " resolve(missing,one) cache W<Section [*missing.one]: file *V:\shared\missing.toml not found.>",
 		"section of the user", "'' raw 1 counts {}" . P.Ended . " resolve(Personal,two) cache T<Loading section [*Personal.two]…> +toml.file_read read(C:\own.toml,UTF-8) add(0,?,'z','2',{Category='Personal',FinalResult=0,Priority=31,Section='two'" . P.Half . " D<Section [*Personal.two]: 1 entry(ies) loaded.>",
-		"section bound", "'' raw 1 counts {}" . P.Ended . " resolve(cat,one) cache T<Loading section [cat.one]…> +toml.file_read read(C:\bound.toml,UTF-8) add(0,?,'#b','4',{Category='cat',FinalResult=0,Priority=31,Section='one',SourceTrigger='#b'" . P.Half . " add(0,?,'#d','6',{Category='cat',FinalResult=0,Priority=31,Section='one',SourceTrigger='#d'" . P.Half . " D<Section [cat.one]: 2 entry(ies) loaded.>",
-		"section with a word never corrected", "'' raw 1 counts {}" . P.Ended . " resolve(cat,One) cache T<Loading section [cat.One]…>" . P.Read . " add(0,*,'a✦','✦b',{Category='cat',FinalResult=1,Priority=31,Section='One',SourceTrigger='a★'" . P.Half . " add(0,C,'strict','s',{Category='cat',ConflictMask=5,FinalResult=0,Priority=31,Section='One',SourceTrigger='strict'" . P.Half . " add(0,?,'act','',{Action={action='run'},Category='cat',FinalResult=1,Priority=31,Section='One',SourceTrigger='act'" . P.Half . " W<Section [cat.One]" . P.Skipped . "unknown_action).> add(0,?,'again','3',{Category='cat',FinalResult=0,Priority=31,Section='One',SourceTrigger='again'" . P.Half . " D<Section [cat.One]: 4 entry(ies) loaded.>",
+		"section bound", "'' raw 1 counts {}" . P.Ended . " resolve(cat,one) cache T<Loading section [cat.one]…> +toml.file_read read(C:\bound.toml,UTF-8) add(0,,'b3','3',{Category='cat',FinalResult=1,Priority=31,Section='one',SourceTrigger='b3'" . P.Half . " add(0,?,'#b','4',{Category='cat',FinalResult=0,Priority=31,Section='one',SourceTrigger='#b'" . P.Half . " add(0,,'#c','5',{Category='cat',FinalResult=1,Priority=31,Section='one',SourceTrigger='#c'" . P.Half . " add(0,?,'#d','6',{Category='cat',FinalResult=0,Priority=31,Section='one',SourceTrigger='#d'" . P.Half . " D<Section [cat.one]: 4 entry(ies) loaded.>",
+		"section with a word never corrected", "'' raw 1 counts {}" . P.Ended . " resolve(cat,One) cache T<Loading section [cat.One]…>" . P.Read . " add(0,*,'a✦','✦b',{Category='cat',FinalResult=1,Priority=31,Section='One',SourceTrigger='a★'" . P.Half . " add(0,C,'strict','s',{Category='cat',ConflictMask=5,FinalResult=0,Priority=31,Section='One',SourceTrigger='strict'" . P.Half . " add(0,?,'act','',{Action={action='run'},Category='cat',FinalResult=1,Priority=31,Section='One',SourceTrigger='act'" . P.Half . " W<Section [cat.One]" . P.Skipped . "unknown_action).> add(0,,'quoted" . '"' . "','u',{Category='cat',FinalResult=1,Priority=31,Section='One',SourceTrigger='quoted" . '"' . "'" . P.Half . " add(0,?,'again','3',{Category='cat',FinalResult=0,Priority=31,Section='One',SourceTrigger='again'" . P.Half . " D<Section [cat.One]: 5 entry(ies) loaded.>",
 		"section cached", "'' raw 0 counts {}" . P.Ended . " resolve(Cat,One) cache T<Using generated loader for [Cat.One].> generated({Enabled=1,TimeActivationSeconds=0.5},{x=1},31) D<Generated section [Cat.One] loaded.>",
 		"rows cached", "'['r1','r2']' raw 0 counts {}" . P.Ended . " resolve(Cat,One) cache rows(cat.one,['r1','r2'],{Enabled=1,TimeActivationSeconds=0.5},{x=1},31)",
 		"rows cached alone", "'['r1','r2']' raw 0 counts {}" . P.Ended . " resolve(Cat,One) cache rows(cat.one,['r1','r2'],{Enabled=1,TimeActivationSeconds=0.5},{},31)",

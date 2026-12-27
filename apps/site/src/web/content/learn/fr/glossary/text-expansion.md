@@ -2,7 +2,7 @@
 type: term
 slug: text-expansion
 locale: fr
-translates: '7a5f7c814989'
+translates: '2e4988f875ac'
 title: Développement d’abréviations
 term: Développement d’abréviations
 aliases:
@@ -24,13 +24,13 @@ connue, il les efface et tape le texte développé.
 
 La même idée porte bien des noms :
 
-| Outil                         | Nom                    | Systèmes                                                      |
-| ----------------------------- | ---------------------- | ------------------------------------------------------------- |
-| Réglages de macOS et d’iOS    | Remplacements de texte | Appareils Apple                                               |
-| [AutoHotkey](term:autohotkey) | hotstrings             | Windows                                                       |
-| Espanso                       | matches                | Windows, macOS, Linux                                         |
-| Micrologiciel QMK             | autocorrect            | dans le clavier                                               |
-| Ergoptia                      | hotstrings             | Windows, macOS, Linux {{data:platforms.ergoptia.linux.badge}} |
+| Outil                         | Nom                    | Systèmes                                                                                                         |
+| ----------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Réglages de macOS et d’iOS    | Remplacements de texte | Appareils Apple                                                                                                  |
+| [AutoHotkey](term:autohotkey) | hotstrings             | Windows                                                                                                          |
+| Espanso                       | matches                | Windows, macOS, Linux                                                                                            |
+| Micrologiciel QMK             | autocorrect            | dans le clavier                                                                                                  |
+| Ergoptia                      | hotstrings             | Windows, macOS, Linux {{data:platforms.ergoptia.linux.badge}}, Android {{data:platforms.ergoptia.android.badge}} |
 
 Le texte développé peut être statique, donc figé, ou dynamique. Les variables d’Espanso
 et les actions d’AutoHotkey peuvent insérer la date du jour ou lancer une commande. Les

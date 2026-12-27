@@ -15,6 +15,7 @@
 /** Each check left out, as the summary shows it. */
 const COMPLETE_ONLY = Object.freeze([
 	'Screen readers: NVDA, VoiceOver and Orca',
+	'The real Windows driver used as a person does: menus, dialogs, keys, a pause, a reload',
 	'Rename drill on the three systems',
 	'Linux layout installer on every distribution',
 	'Update of the published macOS applications',

@@ -670,7 +670,7 @@ _HsCacheCommonSplitNative(Selection, ThroughTsv := false, ThroughRegistrar := fa
 			{ Section: "acronyms_tech", Trigger: "api", Output: "API" },
 			{ Section: "data_science", Trigger: "adaboost", Output: "AdaBoost" }] {
 			HSE_Buffer := ExpansionCase.Trigger . " ", HSE_StartIsWordBoundary := true
-			Match := HSE_FindMatchAtEnd(" ")
+			Match := HSE_FindMatchAtEnd()
 			if Selection == "all" || Selection == ExpansionCase.Section {
 				AssertTrue(Match is Object, "the real matcher executes the selected section")
 				Assert(Match.Replacement == ExpansionCase.Output, "actual native matching keeps the independent typed result")

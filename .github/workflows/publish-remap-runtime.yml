@@ -128,7 +128,7 @@ jobs:
           set -euo pipefail
           [ -n "$GH_TOKEN" ] || { echo "::error::PAT_ERGOPTI is not set: the tag cannot be created."; exit 1; }
           # Captured, never piped: a failing ls-remote must fail the step, not read as "tag free".
-          taken=$(git ls-remote --tags origin "refs/tags/$TAG")
+          taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$TAG")
           [ -z "$taken" ] || { echo "::error::$TAG already exists; bump RUNTIME_VERSION for a new artifact."; exit 1; }
           gh release create "$TAG" "$FILE" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
               --title "Remap runtime $VERSION" --prerelease --latest=false \

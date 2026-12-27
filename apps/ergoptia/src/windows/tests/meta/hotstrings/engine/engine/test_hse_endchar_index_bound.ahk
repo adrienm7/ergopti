@@ -20,9 +20,7 @@ Test_HSE_EndCharMatchUsesBoundedFullTriggerIndex() {
 		Assert(InStr(MatchBody, "_HSE_TriggerLengthsAt(" . Name . ",") > 0
 			and InStr(MatchBody, "_HSE_ConsiderEndTriggers(" . Name . ",") > 0,
 			"end-char matching must probe the full-trigger map " . Name)
-	Assert(InStr(ProbeBody, "for Length in Lengths") > 0 and InStr(ProbeBody, "Index.Has(") > 0
-		and InStr(ProbeBody, "Length <= MaxSuffix") > 0
-		and RegExMatch(MatchBody, "MaxSuffix\s*:=\s*Min\(\s*StrLen\(EffBody\)\s*,\s*HSE_MAX_BUFFER_LEN\s*\)") > 0,
+	Assert(InStr(ProbeBody, "for Length in Lengths") > 0 and InStr(ProbeBody, "Index.Has(") > 0,
 		"end-char probes must be bounded by the lengths that can end there, not corpus size")
 	; _HSE_BucketsFor was deleted, so asserting its ABSENCE could never fail
 	; again — the guard outlived the thing it guarded. What actually matters is

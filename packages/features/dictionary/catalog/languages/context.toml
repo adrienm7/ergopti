@@ -7,6 +7,18 @@
 # What a word loses each time the longer context says nothing about it.
 fallback_cost = 4
 
+# How much each witness counts when a word is corrected, in percent: having been
+# seen after the words before, having been seen before the next one, and what the
+# kinds of words around say (word-grammar.cjs). Between two forms of one word
+# (« parlez », « parler ») the grammar counts more: the rarer form was often not
+# seen at all beside this neighbor.
+[shares]
+sentence = { before = 70, next = 70, grammar = 90 }
+form = { before = 60, next = 40, grammar = 180 }
+# And for the ends offered to the word being typed. For the next word the kinds
+# of words brought nothing.
+ending = { before = 100, next = 0, grammar = 120 }
+
 [detection]
 # Several languages: the last words typed tell which one this text is in. The
 # words of another one then lose what separates the two, up to this. A word a
@@ -21,23 +33,64 @@ count = 3
 # A word is offered only when a choice scores at least this, by strength:
 # « quiet » interrupts seldom, « eager » nearly always offers something.
 min_score = { quiet = 65, normal = 40, eager = 25 }
+# How many of the most frequent ends of a word are compared in their context.
+compared = 16
 # From this many letters, a mistake among those typed is forgiven.
 min_length_mistake = 3
 
 [correction]
 # A shorter word is never corrected.
-min_word_length = 3
+min_word_length = 2
 # A correction is at least this likely in its context.
 min_score = 15
 # How far the best correction must be ahead of the second, by strength.
 margin = { quiet = 10, normal = 6, eager = 3 }
+# A word that exists changes only when the words on both sides are this much
+# likelier around another (« un pru de », « il faut fairr attention »). A
+# language may have its own numbers for this, for those below and for the accents.
+margin_real = { quiet = 46, normal = 33, eager = 25 }
+# The same between two short words the hand mixes up (« sa va », « il et la »).
+margin_mixed = { quiet = 36, normal = 24, eager = 17 }
+# An apostrophe left out that wrote another word (« elle ma dit »).
+margin_elided = { quiet = 26, normal = 18, eager = 13 }
+# And between two words that sound alike but for their endings (« une foi »),
+# which start with this many same letters.
+margin_homophone = { quiet = 60, normal = 45, eager = 34 }
+# Only who writes knows which of these two endings is right (« je suis arrivé »,
+# « je suis arrivée »), unless the words around leave no doubt.
+margin_chosen = { quiet = 75, normal = 60, eager = 50 }
+min_stem = 2
+# They win over an unlike word that fits this much better.
+homophone_ahead = 8
+# What is written short on purpose, or as a sound, in every language: never a mistake.
+abbreviations = ["api", "apk", "asap", "bdd", "brr", "btw", "bzz", "cb", "cm", "css", "csv", "ctrl", "cv", "dc", "dj", "dm", "dns", "dr", "ds", "dsl", "etc", "exe", "ftp", "gb", "gg", "gps", "gpt", "gpu", "grr", "hmm", "html", "http", "https", "ia", "idk", "imo", "ios", "ip", "irl", "jpg", "js", "json", "kb", "kg", "km", "lgbt", "lol", "mb", "mg", "ml", "mm", "mmh", "mp", "mr", "ns", "omg", "pc", "pdf", "pff", "php", "plz", "pm", "png", "ps", "psg", "psst", "ram", "rn", "shh", "sms", "sql", "ssd", "svg", "tbh", "tgv", "tp", "tss", "tv", "txt", "url", "usb", "vlc", "vpn", "vs", "wc", "wifi", "wtf", "xml", "zip"]
+# The same for a word that takes two mistakes, or a mistake and its accents, while
+# no next one tells more; and the score it needs, then and once the next is known.
+margin_far = { quiet = 12, normal = 6, eager = 4 }
+min_score_far = 24
+min_score_far_before = 20
+# The same for a word shorter than min_length_accent, which more words resemble:
+# once the next one is known, and before.
+margin_brief = { quiet = 16, normal = 9, eager = 5 }
+margin_brief_alone = { quiet = 28, normal = 18, eager = 12 }
+# A word of min_length_accent letters, before the next one is known and when
+# nothing says where the fingers fell (« ren »).
+margin_short_alone = { quiet = 18, normal = 11, eager = 7 }
 # A word written without its accents (« regle », « concu ») is given them, from
 # this many letters. The best accented word has to be this far ahead only when
 # the letters typed are a word themselves (« marche », « marché »), by strength.
 min_length_accent = 3
 accent_margin = { quiet = 28, normal = 20, eager = 9 }
+# The same while the next word is not known.
+accent_alone_margin = { quiet = 34, normal = 26, eager = 14 }
 # Half of that is enough when the bare word is this much rarer (« voila »).
 accent_seldom = 13
+# A bare word of another language that no text shows (« derriere ») gives way to
+# an accented one of this score.
+accent_usual = 45
+# A shorter word waits for the next one, and both its neighbors judge it
+# (« ca va », « il va a Paris »).
+accent_before_margin = { quiet = 18, normal = 10, eager = 7 }
 # When they are a word of another language, the accented word only has to be as
 # likely in the text; when that language is off, less likely by this at most
 # (« cafe » is « café », « the » is not « thé »).
@@ -45,18 +98,37 @@ accent_foreign = 5
 # What each mistake costs: a letter of a key beside, a letter typed twice or
 # once instead of twice, two letters swapped, a missing letter, another letter.
 cost_neighbour = 4
+# A letter too many, of a key brushed beside the right one, when nothing says
+# where the finger fell (« chein » is not « hein »).
+cost_brushed = 12
 cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
 cost_other = 40
+# Two mistakes in a word of this many letters cost this besides each of them;
+# in a shorter one, a mistake and the accents left out.
+min_length_two = 6
+cost_second = 18
+# The next word, once known, tells more: then they cost this.
+cost_second_before = 12
+# A letter too many among two mistakes, away from the keys around.
+cost_added = 20
+# A sound written another way (« restorant », « farmacie »).
+cost_sound = 12
+# A name nobody listed, typed for one that is (« Ganon », « Gabon »).
+cost_name = 10
 # A word stopped before its end (« bonj »): the longer word it starts competes
 # at this cost, and wins by leaving it alone.
 cost_unfinished = 15
+# Two words that one space too many makes of one (« bon jour »): the whole has at
+# least this many letters, and is this much likelier than the two.
+min_length_joined = 5
+margin_joined = { quiet = 50, normal = 38, eager = 28 }
 # An apostrophe left out: « jai », « quil », « dont » in English.
-cost_apostrophe = 2
+cost_apostrophe = -4
 # Where the finger fell, when it is known: a letter costs this for each square
 # of a key width its centre is further from the touch than the typed one is.
-cost_touch_square = 9
+cost_touch_square = 20
 # A missing space, or a key beside the space bar typed instead of it: each part
 # has at least this many letters and this score.
 cost_space = 10
@@ -110,6 +182,34 @@ min_gain = 3
 discount = 0.5
 doubt = 5
 
+# How word-grammar.cjs learns which kinds of words follow which.
+[grammar]
+# How many classes of words, the marks included, and how many of the most
+# frequent words have a class of their own.
+classes = 128
+alone = 60
+# A word is described by the words beside it that are among these most frequent
+# ones, in this many numbers, and by its last letters: they count for half as
+# much once it was seen three times this often.
+landmarks = 400
+dimensions = 96
+ending_weight = 0.72
+rare = 200
+rounds = 12
+# The words it is told from: this many with another ending of at most this many
+# letters, and as many one letter away, up to this length.
+rivals = 12
+ending_letters = 3
+longest = 12
+# How the tables are learned: times over the texts, size of a step, share of the
+# words judged before the next one is known, and how much of a light text is read.
+passes = 3
+rate = 0.15
+alone_share = 0.3
+reading = 1.5
+# A smaller score is none.
+least = 2
+
 [held_out]
 # One sentence in this many is never learned from; the first ones, in the order
 # of their hash, are committed to measure the quality.
@@ -131,16 +231,122 @@ vocabulary = { max_words = 25000, min_count_unlisted = 60 }
 # The first and the second person, greetings and answers.
 chatty = ["je", "j’", "tu", "t’", "moi", "toi", "on", "vous", "mon", "ma", "mes", "ton", "ta", "tes", "oui", "non", "merci", "salut", "bonjour"]
 ligature = true
+abbreviations = ["ajd", "auj", "bcp", "bg", "bjr", "bsr", "cc", "cdd", "cdi", "dl", "go", "hs", "ht", "jsp", "jtm", "ko", "mdp", "mdr", "mo", "msg", "nb", "np", "oklm", "osef", "pb", "pcq", "pk", "pp", "pq", "ptdr", "ptn", "qcm", "qd", "qqch", "qqn", "rdv", "rh", "rtt", "slt", "stp", "svp", "tel", "tg", "tkt", "tlm", "tt", "ttc", "yt"]
+# As accent_seldom, for a short word that no next one explains yet (« ca »).
+accent_seldom_brief = 9
+margin_homophone = { quiet = 55, normal = 42, eager = 32 }
+margin_real = { quiet = 35, normal = 26, eager = 20 }
+margin_mixed = { quiet = 51, normal = 32, eager = 22 }
+homophones = ["et est es", "on ont", "son sont", "ces ses", "ce se", "ça sa", "ma", "ou où", "a à", "la là", "peu peux peut", "leur leurs", "quel quelle quels quelles", "tout tous", "sur sûr", "du dû", "mai mais mes", "quand quant", "voie voix vois voit"]
+chosen_endings = ["é ée", "és ées", "i ie", "is ies", "u ue", "us ues"]
+silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aient", "is it i ie ies", "us ut u ue ues"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
+sounds = ["o au", "o eau", "au eau", "f ph", "s ss", "ss c", "s c", "k qu", "c qu", "c k", "an en", "am em", "in ain", "in ein", "ain ein", "e ai", "ai ei", "g j", "g gu", "z s", "i y", "t th", "sion tion", "x cs", "r rh", "eu oeu", "ill y", "ou ew", "ch sh"]
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
 glued = { cost_space = 10, min_part_score = 45 }
 pairs = { min_context = 5, min_count = 3 }
 triples = { min_context = 20, min_count = 4 }
+# The dictionary is American; what is written the British way is right too.
+spellings = ["is iz", "ys yz", "our or", "lled led", "lling ling", "ller ler", "tre ter", "ogue og", "ence ense", "ae e"]
+# A word the dictionary forgot.
+vocabulary = { forgotten = ["a"] }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
 ligature = false
 elisions = []
+margin_homophone = { quiet = 69, normal = 53, eager = 40 }
+margin_real = { quiet = 46, normal = 34, eager = 26 }
+margin_mixed = { quiet = 29, normal = 18, eager = 13 }
+homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
+silent_endings = ["- s", "- d"]
+sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
+
+[languages.de]
+# A compound no list has is a word: letters are parted only when the two words are
+# common, and « anlegte » stays whole.
+glued = { cost_space = 0, min_part_score = 45 }
+# A noun has its capital anywhere: a word with one inside a sentence is corrected
+# too, from this many letters. A shorter one is more often a foreign name.
+capital_nouns = 5
+# A noun has a capital anywhere: « leben » and « Leben » are one word here, shown
+# the way the sentences write it most.
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+# A spelling no dictionary has, but which is a listed word without its accents, is
+# left out: « Strasse » is « Straße », not a name.
+vocabulary = { max_words = 25000, capital_share = 0.5, refuse_bare = true }
+chatty = ["ich", "mich", "mir", "mein", "meine", "meinen", "du", "dich", "dir", "dein", "deine", "deinen", "wir", "uns", "ihr", "euch", "ja", "nein", "danke", "bitte", "hallo", "tschüss", "okay", "ok"]
+ligature = false
+elisions = []
+margin_homophone = { quiet = 83, normal = 64, eager = 48 }
+margin_real = { quiet = 65, normal = 48, eager = 36 }
+margin_mixed = { quiet = 51, normal = 32, eager = 22 }
+homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
+silent_endings = ["e en", "em en", "er en", "- e", "t te"]
+sounds = ["f v", "f ph", "ei ai", "s ss", "d t", "ie i", "k ck", "z tz", "eu au", "v w", "b p", "g k", "ks x", "chs x", "e a", "i y", "t th", "k c"]
+stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
+
+[languages.es]
+glued = { cost_space = -12, min_part_score = 38 }
+pairs = { min_context = 5, min_count = 7 }
+triples = { min_context = 40, min_count = 9 }
+vocabulary = { refuse_bare = true }
+chatty = ["yo", "me", "mí", "mi", "mis", "tú", "te", "ti", "tu", "tus", "nos", "nosotros", "sí", "no", "gracias", "hola", "adiós", "vale", "buenos", "buenas"]
+ligature = false
+elisions = []
+accent_before_margin = { quiet = 22, normal = 14, eager = 9 }
+margin_homophone = { quiet = 91, normal = 70, eager = 52 }
+margin_real = { quiet = 68, normal = 50, eager = 38 }
+margin_mixed = { quiet = 35, normal = 22, eager = 15 }
+homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
+silent_endings = ["- s", "o ó", "e é", "- n"]
+sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
+stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
+
+[languages.it]
+glued = { cost_space = -12, min_part_score = 38 }
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+vocabulary = { refuse_bare = true }
+chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
+ligature = false
+elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
+homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
+silent_endings = ["a à", "o ò", "o a", "i e"]
+sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
+stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
+
+[languages.pt]
+glued = { cost_space = -12, min_part_score = 38 }
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+vocabulary = { refuse_bare = true }
+chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
+ligature = false
+elisions = []
+margin_mixed = { quiet = 22, normal = 14, eager = 10 }
+homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
+silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
+sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
+stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
+
+[languages.nl]
+# Compounds again, but OpenTaal lists most of them.
+glued = { cost_space = -6, min_part_score = 42 }
+pairs = { min_context = 3, min_count = 3 }
+triples = { min_context = 9, min_count = 3 }
+vocabulary = { refuse_bare = true }
+chatty = ["ik", "me", "mij", "mijn", "jij", "je", "jou", "jouw", "we", "wij", "ons", "jullie", "ja", "nee", "bedankt", "dank", "hallo", "hoi", "doei", "oké"]
+ligature = false
+elisions = []
+margin_homophone = { quiet = 65, normal = 50, eager = 38 }
+margin_real = { quiet = 59, normal = 44, eager = 33 }
+margin_mixed = { quiet = 51, normal = 32, eager = 22 }
+homophones = ["jou jouw", "hen hun", "zei zij", "wil wilt", "als dan", "vind vindt", "word wordt", "kan kun", "na naar", "dat die", "noch nog"]
+silent_endings = ["- t", "d dt", "- n", "- e"]
+sounds = ["ei ij", "au ou", "d t", "g ch", "f v", "s z", "c k", "ie i", "dt d", "dt t", "uw u", "k c", "e a", "sch s"]
+stock_names = ["boston", "john", "layla", "maria", "mary", "sami", "tom", "toms", "tatoeba", "yanni", "ziri"]

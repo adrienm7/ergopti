@@ -121,7 +121,7 @@ end
 
 --- The tap of a press: its own, or the single tap as many times.
 local function tap_of(key, count)
-	if count > 1 and key.dance.taps[count] then return key.dance.taps[count] end
+	if key.dance.taps[count] then return key.dance.taps[count] end
 	if count == 1 or key.at_once then return key.tap end
 	local once = #events_of(key.tap) > 0 and key.tap.karabiner_to or { key.native }
 	local events = {}

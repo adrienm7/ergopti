@@ -37,7 +37,9 @@ where it was measured to help phone messages, speech is added to what is written
 | French   | 25,000 | 2.55 MB | 1.02 MB    | 8.0 MB |
 | English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
-The files are not mounted in the desktop applications.
+The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below. The
+Android app holds no language: each is a file of 1.1 to 1.8 MB beside the APK in its release, which comes by itself
+once its language is chosen. The app weighs 1.3 MB; with the seven languages it would weigh 12.
 
 ## Measured quality
 
@@ -92,3 +94,192 @@ How to read it:
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
+
+## The kinds of words around
+
+Pairs of words cannot say that a participle follows « j’ai » or a plural « les »: most pairs were
+never seen. `tools/lib/word-grammar.cjs` learns it from the same texts and puts it in two sections of
+`context.txt`:
+
+- `@classes`: the class of each word, 128 in all. The 60 most frequent words are the tools of the
+  grammar and have one each; the others share theirs with the words used like them.
+- `@grammar`: how much a class three, two or one word before, or one after, speaks for each class. The
+  tables are learned by telling each word of the texts from those a hand writes in its place.
+
+It is 57 to 74 KB compressed per language, whole numbers only: four reads for each word compared. A file without
+these sections is refused. The shares of each witness are in `[shares]` of `context.toml`: between two
+forms of one word the grammar counts most, since a rare form that was never seen before the next word
+proves nothing (« vous parlez allemand »).
+
+The kinds of words also choose which end of a word to offer, but at the start of a sentence, which says too
+little: « das Ha » offers « Haus » first. They brought nothing to the next word. Keys saved, in percent,
+before and with them:
+
+|                   | French      | French talk | English     | German      | Spanish     | Italian     | Portuguese  | Dutch       |
+| ----------------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| One suggestion    | 33.3 → 38.9 | 32.5 → 36.6 | 34.0 → 37.4 | 29.5 → 33.4 | 27.7 → 32.7 | 35.7 → 39.5 | 31.6 → 36.3 | 31.6 → 34.4 |
+| Three suggestions | 42.7 → 49.2 | 42.5 → 47.5 | 43.4 → 47.9 | 39.7 → 43.9 | 37.5 → 43.4 | 45.6 → 50.0 | 41.4 → 46.8 | 41.3 → 44.8 |
+
+Tried and left out: 256 or 512 classes (one or two more words repaired out of a hundred, for three to
+ten times the size), classes learned with the tables, positions further away, and tables of two
+classes together, which brought nothing on sentences kept aside.
+
+A language in the download, words included, compressed: French 1.75 MB, English 1.22 MB, German 1.96 MB, Spanish 1.98 MB, Italian 1.85 MB, Portuguese 1.70 MB, Dutch 1.96 MB.
+
+## Each kind of mistake
+
+`MeasureMistakes` makes each mistake alone, with touches that fall around the keys, on the sentences
+kept aside. In percent, repaired once the next word or the end of the sentence is known, by the
+engine of 2026-12-26 then by this one. The thresholds were chosen on other sentences, never learned
+from either; some were then made stricter to keep the right words of these.
+
+|                               | French      | French talk | English    | German      | Spanish     | Italian    | Portuguese  | Dutch       |
+| ----------------------------- | ----------- | ----------- | ---------- | ----------- | ----------- | ---------- | ----------- | ----------- |
+| A letter left out             | 82 → 89     | 78 → 88     | 82 → 92    | 79 → 88     | 80 → 86     | 86 → 91    | 83 → 89     | 82 → 88     |
+| A letter twice                | 99 → 99     | 99 → 99     | 98 → 100   | 99 → 100    | 99 → 100    | 99 → 100   | 99 → 100    | 99 → 99     |
+| A letter three times          | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   |
+| Two letters swapped           | 95 → 97     | 95 → 98     | 96 → 98    | 95 → 97     | 93 → 95     | 96 → 97    | 95 → 96     | 95 → 97     |
+| The key beside                | 93 → 95     | 96 → 97     | 95 → 98    | 96 → 97     | 92 → 94     | 96 → 97    | 95 → 96     | 95 → 96     |
+| The key beside too            | 96 → 97     | 98 → 98     | 98 → 98    | 97 → 98     | 95 → 96     | 98 → 98    | 96 → 97     | 97 → 98     |
+| Accents left out              | 79 → 88     | 77 → 87     |            | 83 → 86     | 70 → 77     | 78 → 85    | 86 → 91     |             |
+| Apostrophe left out           | 80 → 92     | 84 → 97     | 67 → 98    |             |             | 65 → 92    |             |             |
+| No space                      | 82 → 85     | 88 → 90     | 65 → 72    | 76 → 79     | 75 → 80     | 83 → 86    | 83 → 86     | 70 → 73     |
+| A space too many              | 0 → 92      | 0 → 94      | 1 → 95     | 0 → 94      | 1 → 94      | 1 → 96     | 1 → 94      | 1 → 93      |
+| Two mistakes                  | 48 → 61     | 46 → 62     | 51 → 61    | 44 → 54     | 45 → 57     | 53 → 63    | 49 → 60     | 47 → 55     |
+| Words that sound alike        | 38 → 62     | 42 → 66     | 13 → 48    | 3 → 25      | 8 → 25      | 8 → 48     | 11 → 49     | 11 → 34     |
+| Another word written          | 37 → 66     | 30 → 58     | 26 → 60    | 15 → 20     | 21 → 21     | 27 → 51    | 17 → 42     | 22 → 29     |
+| A word of two letters         | 95 → 96     | 92 → 94     | 86 → 87    | 91 → 94     | 96 → 97     | 94 → 99    | 91 → 95     | 85 → 89     |
+| Written as it is heard        | 20 → 92     | 20 → 95     | 51 → 94    | 65 → 87     | 56 → 90     | 83 → 95    | 62 → 94     | 55 → 90     |
+| Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.02 | 0.62 → 0.4 | 0.87 → 0.47 | 0.58 → 0.44 | 0.7 → 0.35 | 1.56 → 1.42 | 0.93 → 0.54 |
+
+- The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
+- Before the next word is known, two mistakes are repaired for 39 % of the French words
+  (20 before) and words that exist are hardly touched.
+- A word written as it is heard (« restorant », « farmacie ») is looked for with the other ways to write its
+  sounds (`sounds` of each language in `context.toml`). The sounds measured are another list, but by the same
+  hand: real spelling mistakes are to be measured.
+- « A space too many » needs a question of its own (`join`), which the keyboard has to ask.
+- Nobody can tell some of the words that sound alike apart (« je suis arrivé », « arrivée »): 100 % is
+  out of reach.
+- A correction takes under a millisecond 99 times out of 100 on a server's processor, two mistakes
+  included; a phone is to be measured.
+
+## German
+
+**Words**: the inflected forms of UniMorph (CC BY-SA 3.0, from the English
+Wiktionary) and the words at least three sentences of Tatoeba use, ranked by film
+subtitles (FrequencyWords, CC BY-SA 4.0): 200,817 words, 3.34 MB. **Pairs and
+triples**: Tatoeba (640,000 sentences, counting three times) and Global Voices
+(90,000): 2.62 MB, 1.11 MB compressed. In memory, 11.2 MB for the two.
+
+Measured on 2026-12-26 on a QWERTZ keyboard with « ü », « ö » and « ä », on sentences
+kept aside. The articles are 700 sentences of Global Voices, measured with data
+built without them. Nothing is measured on conversation or on messages: no free
+German text of that kind was found.
+
+|                                      | German | Articles |
+| ------------------------------------ | ------ | -------- |
+| Next word, first choice right        | 14.8   | 8.1      |
+| Next word, among three               | 25.3   | 16.7     |
+| Keys saved, one suggestion           | 29.5   | 19.0     |
+| Keys saved, three suggestions        | 39.7   | 27.5     |
+| Mistakes repaired                    | 78.1   | 75.8     |
+| Mistakes turned into another word    | 1.4    | 1.5      |
+| Accents restored                     | 68.6   | 74.0     |
+| Right words changed (15,265; 11,188) | 11     | 24       |
+
+What an engine should know:
+
+- A word is kept without its capital and shown, offered and corrected with the one the
+  sentences give it most: « strasse » becomes « Straße ». « leben » and « Leben », « morgen »
+  and « Morgen » are one word, shown one way.
+- A noun has its capital inside a sentence too, where other languages only have names
+  (`capital_nouns`): from five letters such a word is corrected, by another word with a
+  capital only. Two letters swapped, 69 % of the nouns are repaired (none before) and 6
+  right ones of 2,666 change; in the articles, full of foreign names, 31 of 6,645.
+- « ß » reads « ss » without its accent, and its capital is « ẞ ». « gross », « weiss » and
+  « strasse » are not words here, nor is the old « daß »: they become « groß », « weiß »,
+  « straße » and « dass ». Swiss German, which never writes « ß », would need its own list.
+  Where both spellings are words, both stay: « Masse » and « Maße », « Busse » and « Buße »,
+  « schoss » and « Schoß », « floss » and « Floß ».
+- These bare spellings are common words themselves, so only the sentence can tell:
+  wurde/würde, hatte/hätte, schon/schön, konnte/könnte, wurden/würden, hatten/hätten,
+  lasst/lässt, waren/wären, war/wär, hattest/hättest, halt/hält, konnten/könnten,
+  warst/wärst, musst/müsst, musste/müsste, toten/töten, nahe/nähe, gute/Güte,
+  wusste/wüsste, konntest/könntest, fahrt/fährt, Bruder/Brüder, wurdest/würdest,
+  langer/länger, mussten/müssten, tote/töte, mochte/möchte, Falle/Fälle, Spuren/spüren,
+  zahlen/zählen, alter/älter.
+- These are words too, but so rare that the accented one is nearly always meant:
+  ware/wäre, gluck/Glück, Hort/hört, spat/spät, gefallt/gefällt, wahrend/während,
+  stuck/Stück, fallt/fällt, horte/hörte, mochtest/möchtest, schone/schöne, arger/Ärger,
+  fuhrt/führt, lugen/Lügen, rucken/Rücken, naher/näher, hangen/hängen, Losung/Lösung,
+  schoner/schöner, langst/längst, muhe/Mühe. « fur », « uber », « naturlich » are no words.
+
+## Spanish, Italian, Portuguese and Dutch
+
+**Words**, ranked by film subtitles (FrequencyWords, CC BY-SA 4.0): the verbs, and in
+Spanish the nouns and adjectives, of UniMorph (CC BY-SA 3.0, from Wiktionary), or
+for Dutch the list of OpenTaal (CC BY 3.0); the words four sentences of Tatoeba or
+Global Voices use; the words only the subtitles have. The forms of a verb no text
+uses are left out. **Pairs and triples**: Tatoeba (CC BY 2.0 FR), counting three
+times (four in Spanish), and Global Voices (CC BY 3.0). Portuguese mixes Portugal and
+Brazil.
+
+|            | Words   | `words.txt` | Sentences         | `context.txt` | Compressed | Memory  |
+| ---------- | ------- | ----------- | ----------------- | ------------- | ---------- | ------- |
+| Spanish    | 230,807 | 3.51 MB     | 403,000 + 970,000 | 2.39 MB       | 0.95 MB    | 10.5 MB |
+| Italian    | 163,569 | 2.59 MB     | 869,000 + 148,000 | 2.74 MB       | 1.11 MB    | 8.3 MB  |
+| Portuguese | 182,638 | 2.81 MB     | 431,000 + 141,000 | 2.15 MB       | 0.89 MB    | 8.2 MB  |
+| Dutch      | 229,897 | 3.46 MB     | 178,000 + 48,000  | 2.00 MB       | 0.88 MB    | 8.0 MB  |
+
+Measured on 2026-12-26 on the usual QWERTY keyboard of each language, on 2,000
+sentences of Tatoeba kept aside, then on 700 of Global Voices with pairs and triples
+built without them (their words may be known from it, so these are a little
+flattering). Nothing is measured on conversation or on messages. In percent, except
+the last line.
+
+|                                   | Spanish    | Italian    | Portuguese | Dutch      |
+| --------------------------------- | ---------- | ---------- | ---------- | ---------- |
+| Next word, first choice right     | 15.9, 17.4 | 21.0, 11.8 | 17.0, 11.6 | 17.3, 12.5 |
+| Next word, among three            | 27.0, 29.0 | 33.5, 20.2 | 29.7, 21.8 | 29.1, 22.0 |
+| Keys saved, one suggestion        | 27.7, 28.1 | 35.7, 24.2 | 31.6, 22.6 | 31.6, 23.4 |
+| Keys saved, three suggestions     | 37.5, 36.6 | 45.6, 32.0 | 41.4, 30.4 | 41.3, 31.5 |
+| Mistakes repaired                 | 76.5, 77.5 | 80.5, 79.7 | 80.1, 77.9 | 74.1, 73.8 |
+| Mistakes turned into another word | 1.8, 1.2   | 0.9, 1.3   | 1.8, 1.7   | 1.2, 1.1   |
+| Accents restored                  | 65.6, 78.1 | 84.8, 90.7 | 82.0, 86.3 | 72.0, 71.7 |
+| Right words changed               | 6, 13      | 5, 16      | 14, 47     | 5, 9       |
+
+What an engine should know:
+
+- Texts lose accents, so a bare spelling they hardly have beside its accented form is
+  no word here: « tambien », « dia », « nao », « voce », « perche », « cosi ». First persons
+  of the present stay (« comento », « publico »), and so do words that differ by « ñ »
+  (« ano », « campana »).
+- Bare spellings that are common words, so only the sentence can tell. Spanish:
+  que/qué, el/él, esta/está, si/sí, como/cómo, se/sé, mi/mí, solo/sólo, tu/tú,
+  donde/dónde, estas/estás, quien/quién, cuando/cuándo, este/esté, cual/cuál,
+  cuanto/cuánto, hacia/hacía, aun/aún, porque/porqué, te/té, papa/papá, and first person
+  against past: paso/pasó, hablo/habló, llegue/llegué. Italian: e/è, si/sì, li/lì, la/là,
+  ne/né, da/dà, te/tè, se/sé, papa/papà. Portuguese: e/é, nos/nós, a/à, esta/está,
+  que/quê, as/às, tem/têm, da/dá, porque/porquê, estas/estás, de/dê, pais/país,
+  para/pára, por/pôr, vem/vêm, faca/faça, sai/saí, pode/pôde. Dutch: een/één.
+- Italian writes « l’ », « un’ », « dell’ » as words of their own, like French
+  (`elisions`).
+
+## Words stuck together
+
+When no other mistake explains the letters, two words typed without their space are
+parted. How freely is a line of each language (`glued`), measured on 2026-12-26 on
+every pair of neighboring words of the sentences kept aside, stuck, then on the words
+as written, which must stay whole (articles in brackets):
+
+|            | Space costs | Least score | Pairs parted | Right words parted        |
+| ---------- | ----------- | ----------- | ------------ | ------------------------- |
+| Spanish    | -12         | 38          | 74 % (66)    | 0 of 7,290 (0 of 18,828)  |
+| Italian    | -12         | 38          | 78 % (61)    | 1 of 6,290 (12 of 19,217) |
+| Portuguese | -12         | 38          | 77 % (58)    | 0 of 8,095 (6 of 19,408)  |
+| Dutch      | -6          | 42          | 67 % (55)    | 0 of 7,682 (5 of 19,548)  |
+| German     | 0           | 45          | 46 % (28)    | 0 of 10,559 (9 of 21,639) |
+
+German joins words and parts its verbs: with the values of French, 52 % are parted but
+« anlegte », « vorsieht » and « bereitlegen » are cut too, 26 right words in all.

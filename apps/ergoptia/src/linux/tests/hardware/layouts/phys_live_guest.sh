@@ -232,7 +232,7 @@ daemon_pid() {
 	local dir
 	for dir in /proc/[0-9]*; do
 		[ "$(stat -c %u "${dir}" 2>/dev/null)" = "${PHYS_UID}" ] || continue
-		tr '\0' ' ' < "${dir}/cmdline" 2>/dev/null | grep -q 'ergopti_hotstrings\.lua' && { echo "${dir#/proc/}"; return 0; }
+		grep -q 'ergopti_hotstrings\.lua' <<< "$(tr '\0' ' ' 2>/dev/null < "${dir}/cmdline")" && { echo "${dir#/proc/}"; return 0; }
 	done
 	return 1
 }

@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{application_id}" android:versionCode="{version_code}" android:versionName="{version_name}">
-  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <!-- Each is asked only when the user turns the matching option on. -->
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+  <!-- Told apart from the one above: with some photos only, a new screenshot is never among them. -->
+  <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-  <!-- Android grants it without a question. Only Web.java uses it, for the search of GIFs, off until the user turns it on. -->
+  <!-- Only Names.java uses it, for the names of the contacts as known words, off until the user turns it on. -->
+  <uses-permission android:name="android.permission.READ_CONTACTS"/>
+  <!-- Android grants it without a question. Only Web.java uses it: the search of GIFs, off until the user turns it on, and the words of the languages the user chose. -->
   <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- Without a question too: to wait for Wi-Fi when the data saver is on, and to try again when the network is back. -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    <!-- The names of the applications, as known words. -->
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
   </queries>
-  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:supportsRtl="true">
+  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:dataExtractionRules="@xml/transfer" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
@@ -19,6 +27,10 @@
     <service android:name="keyboard.Clavier" android:label="{app_label}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>
+    </service>
+    <service android:name="keyboard.Speller" android:label="{app_label}" android:exported="true" android:permission="android.permission.BIND_TEXT_SERVICE">
+      <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
+      <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
     <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>

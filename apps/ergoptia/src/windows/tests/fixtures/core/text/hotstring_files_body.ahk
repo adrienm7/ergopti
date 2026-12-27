@@ -56,7 +56,7 @@ HotstringsCacheSectionCounts(Path) => Story.Ask("counts", Counted.Get(Path, 0), 
 HotstringsCacheEnsure() => Story.Say("cache")
 HotstringsResolve(Category, Section := "") => Story.Ask("resolve", Levels.Get(StrLower(Section), {Delay: 0.5, Priority: 31}), Category . "," . Section)
 HotstringsResolveBumpGen() => Story.Say("bump")
-HotstringsTryPriority(Value, &Priority) => Value <= 100 ? (Priority := Value, true) : false
+HotstringsTryPriority(Value, &Priority) => Value is Integer && Value >= 0 && Value <= 100 ? (Priority := Value, true) : false
 _HSE_SourcePriority(Category) => StrLower(Category) == "personal" ? 50 : 10
 TickTryDurationMsFromSeconds(Seconds, &Ms) => Seconds <= 60 ? (Ms := Seconds * 1000, true) : false
 _HsCacheRegisterRows(Key, Rows, Config, Extra, Priority := "") => Story.Ask("rows", 1, Key . "," . Show(Rows) . "," . Show(Config) . "," . Show(Extra) . "," . Priority)

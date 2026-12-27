@@ -53,7 +53,6 @@ local DEFAULT_DEPS = {
 	notify = function(message) return require("platform.system.notifier").send(message, { level = "error" }) end,
 	message = function(key) return require("core.i18n.engine.i18n").get(key) end,
 	getenv = os.getenv,
-	focused_app = function() return require("platform.focus.window_info").getFocused().appId end,
 	focused_context = function()
 		local info, identity = require("platform.focus.window_info").focused_snapshot()
 		local app = info and type(info.appId) == "string" and info.appId ~= "" and info.appId or nil
@@ -233,11 +232,8 @@ function M.open(text)
 		report("file_name")
 		return false
 	end
-	if kind == "unsupported" then
-		report("windows_only")
-		return false
-	end
-	report("failed")
+	-- "unsupported" is the only kind left: a Windows-only target.
+	report("windows_only")
 	return false
 end
 

@@ -35,6 +35,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 // Files where a bare "Phase N" is a legitimate algorithm-step label (CAT-B),
 // not a refactor-plan reference. Verified by reading each site.
+const { rel } = require('../lib/repo-paths.cjs');
+
 const PHASE_ALLOWLIST = new Set([
 	'apps/ergoptia/src/linux/hotstrings/engine/injector.lua',
 	'apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_lifecycle.lua',
@@ -47,7 +49,9 @@ const PHASE_ALLOWLIST = new Set([
 	'apps/ergoptia/src/windows/keyboard/engine/keys/enter.ahk',
 	'apps/ergoptia/src/windows/keyboard/engine/keys/escape.ahk',
 	'apps/ergoptia/src/windows/keyboard/engine/keys/space.ahk',
-	'tools/compact_data_sql.py'
+	'tools/compact_data_sql.py',
+	// Quotes the progress lines the tool above prints.
+	`${rel('tools')}/compact_data_sql_mutation_test.py`
 ]);
 
 // Tokens that are never legitimate in source, matched everywhere.

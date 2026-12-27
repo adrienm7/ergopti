@@ -65,23 +65,40 @@ local function purge_there(collector, metrics_dir)
 		"the purge arrives")
 end
 
+--- Writes a file of its own under the temporary directory.
+--- @param text string
+--- @return string Its path.
+local function temporary(text)
+	local path = os.tmpname()
+	local file = assert(io.open(path, "w"))
+	assert(file:write(text) and file:close())
+	return path
+end
+
 --- Runs the body against a sqlite3 whose build leaves deleted rows in place: every
 --- connection starts with secure_delete off, as on a system compiled without it.
+--- The setting comes from a start file, the last one named being the one read: since
+--- SQLite 3.53, a `-cmd` holding SQL ends a `-bail` shell before its standard input.
 local function without_secure_delete(body)
 	local Owned = require("settings.engine.preferences.owned_programs")
 	local real_path = Owned.path
-	local wrapper = os.tmpname()
-	local file = assert(io.open(wrapper, "w"))
-	assert(file:write("#!/bin/sh\nexec '" .. real_path("sqlite3") .. "' -cmd '.output /dev/null' "
-		.. "-cmd 'PRAGMA secure_delete = OFF;' -cmd '.output stdout' \"$@\"\n") and file:close())
+	local start = temporary(".output /dev/null\nPRAGMA secure_delete = OFF;\n.output stdout\n")
+	local wrapper = temporary("#!/bin/sh\nexec '" .. real_path("sqlite3") .. "' \"$@\" -init '" .. start .. "'\n")
 	assert(os.execute("chmod 700 '" .. wrapper .. "'"))
 	Owned.path = function(name)
 		if name == "sqlite3" then return wrapper end
 		return real_path(name)
 	end
-	local ok, reason = xpcall(body, debug.traceback)
+	local ok, reason = xpcall(function()
+		local answer = assert(io.popen("echo 'PRAGMA secure_delete;' | '" .. wrapper .. "' -batch -bail -init /dev/null :memory:"))
+		local setting = answer:read("*a")
+		answer:close()
+		helpers.assert_eq(setting, "0\n", "this sqlite3 leaves deleted rows in place and still reads its input")
+		body()
+	end, debug.traceback)
 	Owned.path = real_path
 	os.remove(wrapper)
+	os.remove(start)
 	if not ok then error(reason, 0) end
 end
 

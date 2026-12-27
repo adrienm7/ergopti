@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What ci.yml runs beside its lanes and the release, written apart from the
  * workflow: the checks and the watch a complete run adds, and the site a dev push
- * sends, and the Android app. The tests of the run's graph read it.
+ * sends, and the phone keyboards. The tests of the run's graph read it.
  * ==============================================================================
  */
 
@@ -26,6 +26,12 @@ const BESIDE = Object.freeze({
 		name: 'Android',
 		needs: ['validate'],
 		when: "needs.validate.outputs.android == 'true'",
+		awaited: false
+	},
+	ios: {
+		name: 'iOS',
+		needs: ['validate'],
+		when: "needs.validate.outputs.ios == 'true'",
 		awaited: false
 	},
 	// It starts a watch that outlives the run, and must not hold it.
@@ -57,4 +63,23 @@ const WORKFLOWS = Object.freeze(
 	['ci-complete.yml', 'unstable-tests.yml'].map((name) => repoPaths.rel('github.workflows', name))
 );
 
-module.exports = { BESIDE, CONDITIONS, WORKFLOWS, isBeside };
+/**
+ * They saw that every pause of the Windows driver was refused while nothing waited
+ * for them (2026-12-26): Release waits for the complete checks, so they belong there.
+ * @param {Record<string, object>} jobs The jobs of the complete checks.
+ * @returns {string[]} Why a release could go out without the live checks.
+ */
+function liveCheckProblems(jobs) {
+	const live = jobs['windows-live'] || {};
+	const drives = (live.steps || []).filter((step) =>
+		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+	);
+	const unconditional = [live, ...drives].every(
+		(part) => part.if === undefined && part['continue-on-error'] === undefined
+	);
+	return /^windows-/.test(live['runs-on'] || '') && drives.length === 1 && unconditional
+		? []
+		: ['a release must wait for the live checks of the real Windows driver'];
+}
+
+module.exports = { BESIDE, CONDITIONS, WORKFLOWS, isBeside, liveCheckProblems };

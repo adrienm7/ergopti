@@ -70,6 +70,18 @@ const STRINGS = Object.fromEntries(
 );
 
 /**
+ * Reads a posted message, which is JSON text on every host: the web views of macOS
+ * and Linux lose the difference between an empty array and an empty object.
+ * @param {unknown} message
+ * @returns {object}
+ */
+function readMessage(message) {
+	if (typeof message !== 'string')
+		throw new Error(`the page posted ${typeof message}, not JSON text`);
+	return JSON.parse(message);
+}
+
+/**
  * Loads the window as its host does, up to its « ready » message.
  * @param {object} [options]
  * @param {Array<number>} [options.random] What Math.random() answers, in order.
@@ -87,7 +99,7 @@ function loadPage({ random = [] } = {}) {
 		},
 		webkit: {
 			messageHandlers: {
-				[BRIDGE_NAME]: { postMessage: (message) => messages.push(plain(message)) }
+				[BRIDGE_NAME]: { postMessage: (message) => messages.push(readMessage(message)) }
 			}
 		}
 	});

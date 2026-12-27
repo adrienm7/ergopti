@@ -447,8 +447,8 @@ lockfile, toolchain pins and unclassified paths run everything, and
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
 skipped. main, manual runs and every publishing run are complete:
-they keep every lane and add what `ci-complete.yml` holds (screen readers, rename
-drill, layout installer, macOS updates). No timer starts one (maintainer,
+they keep every lane and add what `ci-complete.yml` holds (screen readers, live
+checks of the Windows driver, rename drill, layout installer, macOS updates). No timer starts one (maintainer,
 2026-12-24: a full CI every night is computing for nothing). The run summary
 lists why each lane ran and what a push left out (`complete-only.cjs`).
 GitHub dispatches only a workflow file that exists on the default branch: to
@@ -646,6 +646,23 @@ one report only is a harness race, not a page defect. Orca's X server has no
 window manager (give the window the focus with `xdotool`), and Orca stays in
 a field's focus mode after the field loses the focus (read
 `DocumentPresenter.InFocusMode`).
+
+### project-manual-windows-probes
+
+Probes no command runs, kept on purpose for a question only a real Windows
+session answers (maintainer, 2026-12-26). Under `tools/diagnostics/`:
+
+- `ahk-line-sampler.ahk`: a running AHK script, the test runner included, is
+  slow or stuck and the hot line is unknown.
+- `run-windows-group7-window.ps1`: what a native tooltip costs in pixels, DPI
+  and GDI objects, for one window chosen by handle and process.
+- `run-windows-group7-send.ps1`: whether `SendEvent` or `SendInput` text
+  arrives intact behind the native arbiter, before a send backend changes.
+- `notepad-callers.ps1` (with `.ahk` and `.md`): whether the literal and AI
+  acceptance callers land exactly in the modern Notepad.
+
+Each runs on an interactive desktop with an idle keyboard and is manual
+evidence, never a CI verdict.
 
 ## Audit and documentation evidence
 

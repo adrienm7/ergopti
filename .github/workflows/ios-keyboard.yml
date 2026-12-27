@@ -1,0 +1,87 @@
+# .github/workflows/ios-keyboard.yml
+#
+# What the iOS keyboard needs beside the CI, whose job « iOS » runs its tests
+# without a screen for every change that reaches it. Building the app and typing
+# with it holds a scarce Mac for a quarter of an hour: it runs when the pushed
+# commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
+# does not follow, runs both. Nothing is signed and no secret is read.
+
+name: iOS keyboard
+
+on:
+  push:
+    branches: ['dev', 'ios-keyboard']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-keyboard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Test without a screen
+    if: github.event_name == 'push' && github.ref_name == 'ios-keyboard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Test the iOS keyboard
+        run: npm run test:ios
+
+      - name: Hold the Swift engine to the Android one
+        run: npm run test:word-context
+
+  simulator:
+    name: Build and type on a simulator
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Run-Simulator:')
+    # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          tool="$(node -p "require('#paths').rel('ergoptia.ios')")/tools/toolchain.json"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/xcodegen.zip" "$(jq -r .xcodegen.url "$tool")"
+          echo "$(jq -r .xcodegen.sha256 "$tool")  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Write the resources and the project
+        run: npm run build:ios
+
+      - name: Build the app and type with it
+        run: npm run test:ios-simulator
+
+      - name: Keep the pictures and the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-keyboard
+          path: |
+            apps/*/src/ios/out/shots/
+            apps/*/src/ios/out/results/*.log
+          if-no-files-found: warn
+          retention-days: 7

@@ -174,5 +174,645 @@
 				"!{ergoptia.macos}/tests/unit/hotstrings/**/*.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{packages}/features/actions/src/common/engine/actions/parameter_validation.lua",
+			"source": "local _, placeholders = value:gsub(\"%%s\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the second result of gsub, the match count, is read; the replaced text is dropped."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua",
+			"source": "if type(value) ~= \"string\" then return nil end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "decode_lossless answers nil for any value that is not a string, and nil is refused as not a table."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua",
+			"source": "if not ok or type(data) ~= \"table\" or Json.is_array(data) or Json.is_null(data) then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "An array holds only numeric keys or none and the null token holds no key: the key and count checks refuse both."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua",
+			"source": "if not allowed[key] then return nil end",
+			"original": "not allowed[key]",
+			"replacement": "false",
+			"reason": "Every required key and the version are checked afterwards, so an object with an unknown key that keeps the right count lacks one of them and is refused."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua",
+			"source": "while #cut > 0 and Unicode.len(cut) == nil do cut = cut:sub(1, -2) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Unicode.len answers 0 for an empty string, so the second condition ends the loop on an empty cut."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if #text > #open + #close and starts_with(text, open) and ends_with(text, close) then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A text made of one wrapper pair alone unwraps to an empty candidate, which no rule names; the search uses the trimmed text either way."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if #text > #open + #close and starts_with(text, open) and ends_with(text, close) then",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Both marks of every pair have the same length, so this only admits a lone wrapper mark, which unwraps to an empty candidate; the search uses the trimmed text either way."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "else wraps = not inner:find(open, 1, true) and not inner:find(close, 1, true) end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "No mark of these pairs holds a Lua pattern character, so a pattern find matches what a plain find matches."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "else wraps = not inner:find(open, 1, true) and not inner:find(close, 1, true) end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "No mark of these pairs holds a Lua pattern character, so a pattern find matches what a plain find matches."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if text:find(\".\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A dot only in the first position fails the IPv4 tail pattern and, skipped, fails the hex and colon check."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if compressed > 1 or text:find(\":::\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Three colons hold no Lua pattern character, so a pattern find matches what a plain find matches."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if has_control(text) then return nil end",
+			"original": "has_control(text)",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Falling through, the scheme check answers the same URL for the same text and refuses the same control bytes."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "return result(\"url\", text)",
+			"original": "result(\"url\", text)",
+			"replacement": "nil",
+			"reason": "Falling through, the scheme check answers the same URL for the same text."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if text:sub(3):find(\"[<>\\\"|?*:]\") then return nil end",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The third character of a drive path is a slash or nothing, and neither is in the refused set."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "return result(\"file_name\", text)",
+			"original": "result(\"file_name\", text)",
+			"replacement": "nil",
+			"reason": "A nil answer falls through to the bare file name check, which answers the same file name."
+		},
+		{
+			"file": "{packages}/features/actions/src/common/engine/open_target.lua",
+			"source": "if cleaned ~= candidate and cleaned ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty cleaned text names nothing, and a candidate spelled like the replacement has no punctuation to clean."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "local current, paused, generation, idle = nil, false, 0, {}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The starting generation is only compared for equality with the epoch of an operation."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if current ~= operation or operation.cancelled or paused or operation.epoch ~= generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "live only runs for the current operation: finish checks that first, and the worker drops a stage's callbacks before it ends."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if current ~= operation or operation.cancelled or paused or operation.epoch ~= generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "While an operation is current, only stop cancels or pauses, and it does both until the operation ends."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if current ~= operation or operation.cancelled or paused or operation.epoch ~= generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "While an operation is current, only stop pauses or changes the generation, and it does both."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "local fd = native.fs_open(file.path, read_flags, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mode of fs_open is ignored without O_CREAT."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if type(stat) == \"table\" then file.read_fd.dev, file.read_fd.ino, file.read_fd.type = stat.dev, stat.ino, stat.type end",
+			"original": "type(stat) == \"table\"",
+			"replacement": "true",
+			"reason": "A stat that is no table raises on indexing inside the pcall, or matches no identity: the same refusal."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "local fd = native.fs_open(file.path, write_flags, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The mode of fs_open is ignored without O_CREAT."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if type(stat) == \"table\" then file.write_fd.dev, file.write_fd.ino, file.write_fd.type = stat.dev, stat.ino, stat.type end",
+			"original": "type(stat) == \"table\"",
+			"replacement": "true",
+			"reason": "A stat that is no table raises on indexing inside the pcall, or matches no identity: the same refusal."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "local request = read_bytes(operation.files[3], 64)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A request over eight bytes fails the READY pattern just as the size limit refuses it."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if not phase then return false end",
+			"original": "not phase",
+			"replacement": "false",
+			"reason": "The nil phase raises inside the pulse, whose pcall cancels just the same."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "generation = generation + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A stop also cancels and pauses, so the generation never decides alone; it is only compared for equality."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "A stop also cancels and pauses, so the generation never decides alone; it is only compared for equality."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A stop also cancels and pauses, so the generation never decides alone; it is only compared for equality."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "operation.cancelled = true",
+			"original": "operation.cancelled = true",
+			"replacement": "do end",
+			"reason": "Held paused until the operation ends, after a generation change: both still refuse without the canceled flag."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "operation.cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Held paused until the operation ends, after a generation change: both still refuse without the canceled flag."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if operation.files[4] and not operation.files[4].removed then write_bytes(operation.files[4], \"REVOKED\\n\") end",
+			"original": "operation.files[4] and not operation.files[4].removed",
+			"replacement": "true",
+			"reason": "write_bytes refuses a missing or removed file by itself."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "process.when_settled(function() finish(operation, false) end)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A canceled operation is never live, so finish reports false whatever it is given."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "generation = generation + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "set_paused only gets here with no current operation, and the next one copies the generation as it then is."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "set_paused only gets here with no current operation, and the next one copies the generation as it then is."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "set_paused only gets here with no current operation, and the next one copies the generation as it then is."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "local fd = Native.fs_open(path, flags + Constants.O_NONBLOCK, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The open mode is ignored."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if stat.size < 0 or stat.size > LIMIT then return nil end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An empty record read as nil instead of an empty string is refused by every reader alike."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if stat.size < 0 or stat.size > LIMIT then return nil end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty record read as nil instead of an empty string is refused by every reader alike."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "local packet = stat.size == 0 and \"\" or Native.fs_read(fd, stat.size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A zero-length read answers the same empty string, and a one-byte record read as nil is refused like its byte."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "local packet = stat.size == 0 and \"\" or Native.fs_read(fd, stat.size, 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty record read as nil instead of an empty string is refused by every reader alike."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if type(packet) ~= \"string\" or #packet > LIMIT then return false end",
+			"original": "type(packet) ~= \"string\" or #packet > LIMIT",
+			"replacement": "false",
+			"reason": "Every caller has already proved a string within the limit (digest, READY line, parsed snapshot): a defensive bound."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if type(packet) ~= \"string\" or #packet > LIMIT then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller has already proved a string within the limit (digest, READY line, parsed snapshot): a defensive bound."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if type(packet) ~= \"string\" or #packet > LIMIT then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller has already proved a string within the limit (digest, READY line, parsed snapshot): a defensive bound."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if type(packet) ~= \"string\" or type(path) ~= \"string\" or path == \"\" or path:find(\"%z\") then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The next operation on the missing value raises, and the pcall around run gives the same exit 1."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if type(packet) ~= \"string\" or type(path) ~= \"string\" or path == \"\" or path:find(\"%z\") then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The run goes on to read directory.path, still nil: the pcall around run gives the same exit 1, before any effect."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if not dev or not ino or dev > 9007199254740991 or ino > 9007199254740991 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A record matches both halves or neither, so the two checks read the same."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if not dev or not ino or dev > 9007199254740991 or ino > 9007199254740991 then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The run goes on to read directory.path, still nil: the pcall around run gives the same exit 1, before any effect."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
+			"source": "if #identities ~= #Policy.TRANSPORT_NAMES + 1 then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The run goes on to read directory.path, still nil: the pcall around run gives the same exit 1, before any effect."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/background_commands.lua",
+			"source": "local _next_id = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only keeps receipt names unique: nothing names the first one."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/background_commands.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Any other step still keeps the receipt names unique."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/background_commands.lua",
+			"source": "_next_id = _next_id + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any other step still keeps the receipt names unique."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/chatgpt.lua",
+			"source": "local document = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only reached without a file: both texts decode to an empty table and log nothing."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/desktop_state_actions.lua",
+			"source": "for name in (session or \"\"):gmatch(\"[^:]+\") do running[name] = true end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No listed desktop is named mutated."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua",
+			"source": "if M.unavailable_reason() or require(\"platform.system.vision.tesseract_ocr\").available() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only reader of the problems, the status rows, reads nil as an empty list."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua",
+			"source": "local answer = result.ok and (result.stdout or \"\"):gsub(\"%s+\", \"\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Either fallback differs from no, so the session counts as locked."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua",
+			"source": "local answer = result.ok and (result.stdout or \"\"):gsub(\"%s+\", \"\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "Either fallback differs from no, so the session counts as locked."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua",
+			"source": "if not window then return nil end",
+			"original": "not window",
+			"replacement": "false",
+			"reason": "window_class answers nil for a nil window, and the session refuses a foreground without a window as it refuses none."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua",
+			"source": "if _session then M.stop() end",
+			"original": "_session",
+			"replacement": "true",
+			"reason": "Stopping without a session returns at once and logs nothing."
+		},
+		{
+			"file": "{packages}/features/actions/src/linux/engine/user_actions.lua",
+			"source": "local at = text:find(token, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A numbered placeholder such as {1} holds no Lua pattern character."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/interpreter.lua",
+			"source": "pending = nil",
+			"original": "pending = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Only releases a reference: once the status has left running, next, complete and abort return before reading it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/interpreter.lua",
+			"source": "frames = {}",
+			"original": "frames = {}",
+			"replacement": "do end",
+			"reason": "Only releases a reference: once the status has left running, next, complete and abort return before reading it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/interpreter.lua",
+			"source": "if steps and #steps > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The next turns pop an empty frame without executing or counting a step, so only the idle turns differ."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/interpreter.lua",
+			"source": "if #step.steps > 0 then",
+			"original": "#step.steps > 0",
+			"replacement": "true",
+			"reason": "The next turns pop an empty frame without executing or counting a step, so only the idle turns differ."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/interpreter.lua",
+			"source": "if #step.steps > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The next turns pop an empty frame without executing or counting a step, so only the idle turns differ."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "elseif byte >= 0xF0 and byte <= 0xF4 then extra, minimum = 3, 0x10000",
+			"original": "0xF4",
+			"replacement": "245",
+			"reason": "A lead byte of 0xF5 would decode above 0x10FFFF and is refused either way."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local code = extra == 0 and byte or (byte % (2 ^ (6 - extra)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The extra bit is already zero in every valid lead byte of that length, and ASCII code points are only compared with a minimum of 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local code = extra == 0 and byte or (byte % (2 ^ (6 - extra)))",
+			"original": "6",
+			"replacement": "7",
+			"reason": "The extra bit is already zero in every valid lead byte of that length, and ASCII code points are only compared with a minimum of 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "error({ [REFUSAL] = true, reason = reason, path = path }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error value is a table, so Lua adds no position at either level."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "error(\"workflows.model: no bound named \" .. tostring(name), 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Both levels point at a line inside model.lua; only that line number in the programming error changes."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "error(\"workflows.model: no field type \" .. tostring(kind), 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Both levels point at a line inside model.lua; only that line number in the programming error changes."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local state = { count = 0, depth = 0, images = images, variables = {}, variable_count = 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "check_step assigns the depth before any field reads it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local open = text:find(\"{{\", index, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Braces are literal in a Lua pattern here, and a later closing pair would leave a brace in the name, which is never an identifier."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local close = text:find(\"}}\", open + 2, true)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Braces are literal in a Lua pattern here, and a later closing pair would leave a brace in the name, which is never an identifier."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/model.lua",
+			"source": "local close = text:find(\"}}\", open + 2, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Braces are literal in a Lua pattern here, and a later closing pair would leave a brace in the name, which is never an identifier."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/owner.lua",
+			"source": "listeners[workflow.id] = nil",
+			"original": "listeners[workflow.id] = nil",
+			"replacement": "do end",
+			"reason": "Only releases a reference: every start writes the listener again before anything reads it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/owner.lua",
+			"source": "return owner.abort_all() > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Reached only while a run exists, so abort_all counts at least one."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "if state.cancel_timer then state.cancel_timer(); state.cancel_timer = nil end",
+			"original": "state.cancel_timer = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A finished state is not finished again, so the stale cancel function is never called again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "state.token = state.token + 1",
+			"original": "state.token = state.token + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "state.token = state.token + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "state.token = state.token + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "state.token = state.token + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "workflow = workflow, token = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/runner.lua",
+			"source": "state.token = state.token + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "Each step is performed only after an answer or a deadline raised the token, so this value or increment never lets a spent token match again."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/screen.lua",
+			"source": "if not live() then return end",
+			"original": "not live()",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "Capture guard: after a cancel the closed answer drops whatever the save callback computes, and no reason it can give raises."
+		},
+		{
+			"file": "{packages}/features/workflows/src/common/engine/store.lua",
+			"source": "if type(doc) ~= \"table\" or Json.is_array(doc) or Json.is_null(doc) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A decoded array or null has no schema_version, so the next check refuses it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/linux/engine/workflows.lua",
+			"source": "return function() if type(handle.cancel) == \"function\" then pcall(handle.cancel) end end",
+			"original": "type(handle.cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing cancel only returns false."
+		}
 	]
 }

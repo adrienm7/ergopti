@@ -70,14 +70,16 @@ TomlConfigSectionParts(Header) {
 		return false
 	Rest := Trim(Header)
 	Parts := []
-	Pattern := "^(?:([A-Za-z0-9_-]+)|" . Chr(34) . "((?:[^" . Chr(34) . "\\]|\\.)*)" . Chr(34) . "|'([^']*)')"
+	Pattern := "^(?:([A-Za-z0-9_-]+)|" . Chr(34) . "((?:[^" . Chr(34) . "\\]++|\\.)*+)" . Chr(34) . "|'([^']*)')"
 	while (Rest != "") {
 		if !RegExMatch(Rest, Pattern, &TokenMatch)
 			return false
 		Token := TokenMatch[0]
-		if SubStr(Token, 1, 1) == Chr(34)
-			Part := UnescapeTomlString(SubStr(Token, 2, -1))
-		else if SubStr(Token, 1, 1) == "'"
+		if SubStr(Token, 1, 1) == Chr(34) {
+			try Part := UnescapeTomlString(SubStr(Token, 2, -1))
+			catch
+				return false
+		} else if SubStr(Token, 1, 1) == "'"
 			Part := SubStr(Token, 2, -1)
 		else
 			Part := Token
@@ -350,8 +352,19 @@ TomlConfigForeignOwner(SectionPath, Key) {
 	if (Key == "combo" && RegExMatch(SectionPath, "^mod_combos\.config\.(?:" . TomlConfigKeyCombinationKeys()
 			. ")_then_(?:" . TomlConfigKeyCombinationKeys() . ")$"))
 		return "KeyCombinations"
+	; The groups and sections of an extension enter the tree with its pack. One
+	; that is absent, broken or removed for a while keeps the user's choices, as on
+	; macOS and Linux: they are neither unknown nor offered to the cleanup.
+	if ((SectionPath == "hotstrings.groups" || SectionPath == "hotstrings.modules") && RegExMatch(Key, TomlConfigExtensionCategoryPattern()))
+			|| (SubStr(SectionPath, 1, 19) == "hotstrings.modules."
+				&& RegExMatch(SubStr(SectionPath, 20), TomlConfigExtensionCategoryPattern()))
+		return "HotstringExtensions"
 	return ""
 }
+
+; A category of an extension, « ext:<pack>:<file> », as extensions.lua
+; parse_category_key reads it.
+TomlConfigExtensionCategoryPattern() => "^ext:[^:]+:.+$"
 
 ; Classifies a section header the loader deliberately does not apply.
 ; ``[_*]`` metadata and ``[updater]`` belong to other readers ("foreign");
@@ -457,6 +470,11 @@ TomlConfigTableArrayKind(Features, Section, Key) {
 TomlConfigOutdatedReason(Features, Section, Key, Value, RawValue, ForeignOwner := "") {
 	if !TomlConfigValueMatchesManifest(Section, Key, Value, &ExpectedType, RawValue)
 		return "its '" . ExpectedType . "' setting no longer accepts this value"
+	; The two switches of an absent extension are still booleans; only an inline
+	; table of its sections is not.
+	if (ForeignOwner == "HotstringExtensions")
+		return (RawValue == "true" || RawValue == "false" || (Section == "hotstrings.modules" && Value is Map))
+			? "" : "a switch of an extension is true or false"
 	; A key another module owns is not assigned into the Features tree.
 	if (ForeignOwner != "")
 		return ""
@@ -777,7 +795,7 @@ ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,
 	catch as Err {
 		if !TOML_UnreadableFile(FilePath) {
 			RejectedOverrides += 1
-			try LoggerError("TomlConfigLoader", "Semantic configuration at '{1}' could not be admitted; applying NOTHING.", FilePath)
+			try LoggerError("TomlConfigLoader", "Semantic configuration at '{1}' could not be admitted ({2}); applying NOTHING.", FilePath, Err.Message)
 			return -1
 		}
 	}

@@ -232,16 +232,14 @@ _HCW_BuildCategoryList(Publish := true) {
 _HCW_BuildGroupList() {
 	global _HCW_GROUP_LIST, _HCW_CATEGORY_LIST
 	Groups := []
-	SeenGroups := Map()
 
 	Groups.Push({ Key: "common",   Label: t("hs_config.group_common")   })
-	SeenGroups["common"]   := true
 	Groups.Push({ Key: "personal", Label: t("hs_config.group_personal") })
-	SeenGroups["personal"] := true
 
+	SeenGroups := Map()
 	for _, E in _HCW_CATEGORY_LIST {
 		if E.IsExtension and !SeenGroups.Has(E.Group) {
-			SeenGroups[E.Group] := true
+			SeenGroups[E.Group] := E
 			Groups.Push({ Key: E.Group, Label: E.ExtName })
 		}
 	}
@@ -290,16 +288,19 @@ OpenHotstringsConfigWindow() {
 ; ============================================================
 ; ============================================================
 
+; The texts of the patterns below repeat possessively: one that can be tried again
+; keeps one level of memory for each character, and a long text raises an error.
+
 ; Extract the locale-appropriate string from a TOML inline table body like:
 ;   fr = "texte", en = "text"
 _HCW_LocaleFromInlineTable(body) {
 	global _I18nLocale
 	lang := (IsSet(_I18nLocale) && _I18nLocale != "") ? StrLower(_I18nLocale) : "en"
 	for try_lang in [lang, "en", "fr"] {
-		if RegExMatch(body, try_lang . '\s*=\s*"((?:[^"\\]|\\.)*)"', &M)
+		if RegExMatch(body, try_lang . '\s*=\s*"((?:[^"\\]++|\\.)*+)"', &M)
 			return UnescapeTomlString(M[1])
 	}
-	if RegExMatch(body, '"((?:[^"\\]|\\.)*)"', &M)
+	if RegExMatch(body, '"((?:[^"\\]++|\\.)*+)"', &M)
 		return UnescapeTomlString(M[1])
 	return Trim(body)
 }
@@ -328,66 +329,37 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		return Sections
 	}
 
-	InMeta := false
-	InMetaSections := false
-	InMetaSecBlock := ""
+	Table := ""  ; The header the line stands under.
 	SectionsOrderRaw := ""
-	FileContent := ReadFn.Call(Path)
+	FileContent := TOML_OneLineTexts(ReadFn.Call(Path))
 	loop parse, FileContent, "`n`r" {
-		Line := Trim(A_LoopField, " `t")
-		if (Line == "" or SubStr(Line, 1, 1) == "#") {
-			continue
-		}
+		Line := TOML_StripInlineComment(A_LoopField)
 		if RegExMatch(Line, "^\[\[(.+)\]\]$", &SecMatch) {
 			Name := StrLower(SecMatch[1])
 			if !Seen.Has(Name) {
-				Seen[Name] := true
+				Seen[Name] := Name
 				SectionsOrder.Push(Name)
 			}
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := ""
-			continue
-		}
-		if RegExMatch(Line, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &SubSecMatch) {
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := StrLower(SubSecMatch[1])
-			continue
-		}
-		if (Line == "[_meta.sections]") {
-			InMeta := false
-			InMetaSections := true
-			InMetaSecBlock := ""
-			continue
-		}
-		if (Line == "[_meta]") {
-			InMeta := true
-			InMetaSections := false
-			InMetaSecBlock := ""
-			continue
 		}
 		if (SubStr(Line, 1, 1) == "[") {
-			InMeta := false
-			InMetaSections := false
-			InMetaSecBlock := ""
+			Table := Line
 			continue
 		}
 
-		if InMeta {
+		if (Table == "[_meta]") {
 			if RegExMatch(Line, "^sections_order\s*=\s*\[(.*)\]\s*$", &OrderMatch) {
 				SectionsOrderRaw := OrderMatch[1]
 			}
-		} else if InMetaSections {
+		} else if (Table == "[_meta.sections]") {
 			if RegExMatch(Line, "^([A-Za-z0-9_\-]+)\s*=\s*\{([^}]+)\}\s*$", &DM) {
-				Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
-			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]|\\.)*)"' . '\s*$', &DM) {
-				Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
+				; A description TOML refuses leaves the section its name.
+				try Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
+			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
+				try Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
 			}
-		} else if (InMetaSecBlock != "") {
-			if RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"' . '\s*$', &DM) {
-				Descs[InMetaSecBlock] := UnescapeTomlString(DM[1])
-			}
+		} else if RegExMatch(Table, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &Block)
+				&& RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
+			try Descs[StrLower(Block[1])] := UnescapeTomlString(DM[1])
 		}
 	}
 
@@ -401,7 +373,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 			if (BoundSection.Name != Section)
 				continue
 			if !Seen.Has(Section) {
-				Seen[Section] := true
+				Seen[Section] := Section
 				SectionsOrder.Push(Section)
 			}
 			Descs[Section] := BoundSection.Title
@@ -416,7 +388,7 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		TokenLower := StrLower(Tok[1])
 		if (Seen.Has(TokenLower) and !Ordered.Has(TokenLower)) {
 			Order.Push(TokenLower)
-			Ordered[TokenLower] := true
+			Ordered[TokenLower] := TokenLower
 		}
 		Pos := Tok.Pos + Tok.Len
 	}
@@ -446,9 +418,7 @@ _HCW_FallbackPriority(Entry) {
 	if Entry.IsPersonal {
 		return _HSE_SourcePriority("personal")
 	}
-	if Entry.IsExtension {
-		return _HSE_SourcePriority("ext." . StrLower(Entry.ExtId))
-	}
+	; An extension's key starts with « ext: », which has its own tier.
 	return _HSE_SourcePriority(Entry.Key)
 }
 

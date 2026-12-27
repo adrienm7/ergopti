@@ -91,7 +91,7 @@ end
 function M.snapshot()
 	local bytes, status, detail = Writer.read_classified(ConfigPaths.config("config.toml"))
 	assert(status == "ok" or status == "absent", "number-row preferences are unreadable: " .. tostring(detail))
-	return M.resolve(Codec.decode(bytes or "")), { status = status, content = bytes }
+	return M.resolve((Codec.decode(bytes or ""))), { status = status, content = bytes }
 end
 
 --- Reads the two settings.

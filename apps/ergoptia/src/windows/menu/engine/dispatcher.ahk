@@ -8,8 +8,8 @@
 ; the project memory file ``project_ahk_menu_dispatcher_drop.md``: WM_COMMAND
 ; arrives at AHK's hidden window but AHK's internal WM_COMMAND -> callback
 ; dispatcher fails to fire the registered callback, with no error or warning.
-; Bumping ``A_MaxThreads``, adding ``Critical``, and deferring with
-; ``SetTimer(-1)`` all failed to fix it in earlier attempts.
+; Adding ``Critical`` and deferring with ``SetTimer(-1)`` failed to fix it in earlier
+; attempts; ``A_MaxThreads``, tried too, is no variable of AutoHotkey v2.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Parallel dispatch table: every menu callback registered through
@@ -39,7 +39,7 @@
 ; existing item (per AHK 2.0 docs) rather than creating a duplicate, so
 ; the ID stays stable across the two calls.
 ;
-; DEPENDENCIES: ``A_MaxThreads`` should already be bumped well above the
+; DEPENDENCIES: ``#MaxThreads`` should already be bumped well above the
 ; default 10 in Ergoptia.ahk so the retry SetTimer can actually find a
 ; free slot to run on (otherwise the bypass itself would get dropped).
 ;

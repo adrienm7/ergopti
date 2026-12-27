@@ -124,11 +124,10 @@ class HsTplRun {
 		if this.Ended
 			return
 		this.Ended := true
-		Finished := this.Options.Get("finished", 0)
 		if !Ok
 			LoggerError("HsTemplate", "Template operation {1} failed: {2}.", this.Index, Reason)
-		if HasMethod(Finished)
-			Finished.Call(Ok, Reason, this.Index)
+		if this.Options.Has("finished")
+			this.Options["finished"].Call(Ok, Reason, this.Index)
 	}
 
 	; Resumes after an asynchronous operation, in the same destination only.
@@ -159,7 +158,7 @@ class HsTplRun {
 			if (Kind == "text" && !this.Options.Get("paste_text", false)) {
 				this.Keys .= HsTplLiteralKeys(Operation["text"])
 			} else if (Kind == "key") {
-				Chord := HasMethod(this.Sink.Get("chord", 0)) ? this.Sink["chord"] : HsTplChordKeys
+				Chord := this.Sink.Has("chord") ? this.Sink["chord"] : HsTplChordKeys
 				try this.Keys .= Chord.Call(Operation["key"])
 				catch
 					return this.End(false, "a chord cannot be pressed")
@@ -188,9 +187,8 @@ class HsTplRun {
 				} else if (Kind == "open") {
 					if !HsTplIsWebUrl(Operation["open"]) || !this.Sink["open"].Call(Operation["open"])
 						return this.End(false, "the address could not be opened")
-				} else if (Kind == "workflow") {
-					if !this.Sink["workflow"].Call(Operation["workflow"])
-						return this.End(false, "the workflow did not run")
+				} else if !this.Sink["workflow"].Call(Operation["workflow"]) {
+					return this.End(false, "the workflow did not run")
 				}
 			}
 			Index += 1

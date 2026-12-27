@@ -119,5 +119,880 @@
 				"{shortcuts}/tests/macos/unit/engine/text_actions/*.lua"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{keyboard.package}/src/macos/adapters/capsword_keys.lua",
+			"source": "[Keycodes.RETURN] = \"enter\", [Keycodes.ENTER] = \"enter\", [49] = \"space\",",
+			"original": "49",
+			"replacement": "50",
+			"reason": "The name « space » makes a key one that types and deletes nothing, which key_cause and the command test also conclude for a key without a name, so keys 49 and 50 get the same answer either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/capsword_touch.lua",
+			"source": "local listed, ids = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a touch API the list of ids stays nil, and its own type check gives the same empty list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/connected_keyboards.lua",
+			"source": "and not name:find(VIRTUAL_KEYBOARD_MAKER, 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The name searched for, « Karabiner », holds no pattern character, so a plain and a pattern search find the same names."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/connected_keyboards.lua",
+			"source": "local decoded, devices = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "When the reader was not called, the device list is nil, which alone gives the same warning and the same empty list."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/event_tap_gate.lua",
+			"source": "local _start_serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Start serials are only compared with one another, so the number they begin at changes no order and is never shown."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/event_tap_gate.lua",
+			"source": "_start_serial = _start_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Start serials are only compared with one another: any positive step keeps the same order."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/ke_lifecycle.lua",
+			"source": "local _karabiner_ready_notify_epoch   = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality, so its first value and the size of its step change nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/ke_lifecycle.lua",
+			"source": "_karabiner_ready_notify_epoch = _karabiner_ready_notify_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality, so its first value and the size of its step change nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/ke_lifecycle.lua",
+			"source": "_karabiner_ready_notify_epoch = _karabiner_ready_notify_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The epoch is only compared for equality, so its first value and the size of its step change nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/ke_variables.lua",
+			"source": "_active_handle = nil",
+			"original": "_active_handle = nil",
+			"replacement": "do end",
+			"reason": "The handle is read only when the active writer is detached, and start_batch writes the handle of each new active writer; clearing it only lets go of a finished child."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local GUARDIAN_STATUS_OUTPUT_MAX_BYTES = 32",
+			"original": "32",
+			"replacement": "33",
+			"reason": "The longest accepted status is 18 bytes and any other text is refused by the table of statuses, so a limit of 32 or 33 bytes refuses the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local GUARDIAN_SETTINGS_OUTPUT_MAX_BYTES = 32",
+			"original": "32",
+			"replacement": "33",
+			"reason": "The longest accepted result is 13 bytes and any other text is refused by the table of results, so a limit of 32 or 33 bytes refuses the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local GUARDIAN_REGISTRATION_OUTPUT_MAX_BYTES = 64",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The longest accepted status and note are 49 bytes together and any other text is refused by the two tables, so a limit of 64 or 65 bytes refuses the same answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "_state.guardian_observation_serial = _state.guardian_observation_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A serial is only compared for equality with the newest one, and any growing step keeps them distinct."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "_state.guardian_observation_serial = serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An invalidated serial only has to differ from the one it replaces, and every later one is allocated above it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if not _state.token_ledger_ready then return false end",
+			"original": "not _state.token_ledger_ready",
+			"replacement": "false",
+			"reason": "The only path here, current_or_prepare(), tests the same flag, which init() alone writes. Kept: it protects the stored list of used tokens from being overwritten when it could not be read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if not _state.token_ledger_ready then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only path here, current_or_prepare(), tests the same flag, which init() alone writes. Kept: it protects the stored list of used tokens from being overwritten when it could not be read."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if not selected_token or token < selected_token then selected_token = token end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The tokens compared are the distinct keys of one table, so two of them are never equal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "table.remove(_state.stop_barriers, index)",
+			"original": "table.remove(_state.stop_barriers, index)",
+			"replacement": "do end",
+			"reason": "A completed barrier has no generation left to wait for, so later fences pass over it: the removal only frees its memory."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.queued_command = nil",
+			"original": "generation.queued_command = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The queued command always has the kind of the latest intent, which status() tests first, its callbacks were just emptied, and nothing dispatches the queue of a failed generation."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local sequence = previous >= MAX_PING_SEQUENCE and 1 or previous + 1",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "The counter starts at 1 in each generation and grows by one per ping sent: its limit is 2,147,483,647 pings away, 340 years of heartbeats."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local sequence = previous >= MAX_PING_SEQUENCE and 1 or previous + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The counter starts at 1 in each generation and grows by one per ping sent: its limit is 2,147,483,647 pings away, 340 years of heartbeats."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local result = \"pong\"",
+			"original": "\"pong\"",
+			"replacement": "\"\"",
+			"reason": "The only reader tests that there is a result, then whether it is the text failed."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if not command or command.ack ~= ack or generation.awaiting ~= ack then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "send_command and the arming of its deadline write the live command and the awaited answer together, no ping is sent while a command is live, and a stop is refused before this test: the two values can only differ together. Kept: a refusal of an answer nobody asked for."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.recovery_phase = nil",
+			"original": "generation.recovery_phase = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The field is only read in the recovering phase, and the one statement that enters it writes the field just before. Kept: it lets the refusal of a recovery without its settled phase mean something."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.ping_sequence ~= ping_sequence or generation.awaiting ~= expected then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "send_ping writes the number and the awaited answer together, request_pause_state queues every command behind a ping, and a stopping or failed lease returned before this test: the two values change together. Kept: a refusal of a stale answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.phase ~= \"active\" and generation.phase ~= \"paused\" then",
+			"original": "generation.phase ~= \"active\" and generation.phase ~= \"paused\"",
+			"replacement": "false",
+			"reason": "send_ping refuses any phase but active, paused and recovering, no phase changes while a ping is in flight, and recovering lasts only until a clean answer or a command resets the count, so a failure met there is the second one and returned above. Kept: a safety refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "fail_generation(generation, \"heartbeat failed outside a settled live phase\")",
+			"original": "fail_generation(generation, \"heartbeat failed outside a settled live phase\")",
+			"replacement": "do end",
+			"reason": "send_ping refuses any phase but active, paused and recovering, no phase changes while a ping is in flight, and recovering lasts only until a clean answer or a command resets the count, so a failure met there is the second one and returned above. Kept: a safety refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "fail_generation(generation, \"heartbeat failed outside a settled live phase\")",
+			"original": "\"heartbeat failed outside a settled live phase\"",
+			"replacement": "\"\"",
+			"reason": "send_ping refuses any phase but active, paused and recovering, no phase changes while a ping is in flight, and recovering lasts only until a clean answer or a command resets the count, so a failure met there is the second one and returned above. Kept: a safety refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.recovery_phase = nil",
+			"original": "generation.recovery_phase = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The field is only read in the recovering phase, and the one statement that enters it writes the field just before. Kept: it lets the refusal of a recovery without its settled phase mean something."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if recovered_phase ~= \"active\" and recovered_phase ~= \"paused\" then",
+			"original": "recovered_phase ~= \"active\" and recovered_phase ~= \"paused\"",
+			"replacement": "false",
+			"reason": "The recovering phase is entered by one statement, just after the phase kept was written as active or paused, and only its end clears it. Kept: a safety refusal, as an unknown phase must not be published as live."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "fail_generation(generation, \"heartbeat recovery lost its settled phase\")",
+			"original": "fail_generation(generation, \"heartbeat recovery lost its settled phase\")",
+			"replacement": "do end",
+			"reason": "The recovering phase is entered by one statement, just after the phase kept was written as active or paused, and only its end clears it. Kept: a safety refusal, as an unknown phase must not be published as live."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "fail_generation(generation, \"heartbeat recovery lost its settled phase\")",
+			"original": "\"heartbeat recovery lost its settled phase\"",
+			"replacement": "\"\"",
+			"reason": "The recovering phase is entered by one statement, just after the phase kept was written as active or paused, and only its end clears it. Kept: a safety refusal, as an unknown phase must not be published as live."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local newline = generation.stdout_buffer:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline has no meaning in a Lua pattern, so a plain search finds the same place."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.failed or generation.stop_requested then",
+			"original": "generation.failed or generation.stop_requested",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.failed or generation.stop_requested then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+			"original": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+			"replacement": "do end",
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+			"original": "\"lease.command\"",
+			"replacement": "\"\"",
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+			"original": "\"generation-stopping\"",
+			"replacement": "\"\"",
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.failed or generation.stop_requested then return false end",
+			"original": "generation.failed or generation.stop_requested",
+			"replacement": "false",
+			"reason": "No caller reaches it with a failed or stopping lease: refresh_liveness tests the same flags just before, and both heartbeat timers lose their slot, which their callbacks test, when a lease ends. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.failed or generation.stop_requested then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "No caller reaches it with a failed or stopping lease: refresh_liveness tests the same flags just before, and both heartbeat timers lose their slot, which their callbacks test, when a lease ends. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if generation.failed or generation.stop_requested then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reaches it with a failed or stopping lease: refresh_liveness tests the same flags just before, and both heartbeat timers lose their slot, which their callbacks test, when a lease ends. Kept: a stop guard before a write to the worker."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local sequence = previous >= MAX_PING_SEQUENCE and 1 or previous + 1",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "The counter starts at zero and grows by one a ping, so reaching its limit of 2147483647 takes 340 years of heartbeats."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "local sequence = previous >= MAX_PING_SEQUENCE and 1 or previous + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The counter starts at zero and grows by one a ping, so reaching its limit of 2147483647 takes 340 years of heartbeats."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.intent_revision = (generation.intent_revision or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A revision is only compared for equality between two moments of one lease, and each variant still gives every request a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.intent_revision = (generation.intent_revision or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A revision is only compared for equality between two moments of one lease, and each variant still gives every request a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "generation.intent_revision = (generation.intent_revision or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A revision is only compared for equality between two moments of one lease, and each variant still gives every request a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if registration then _state.guardian_registration_requests[request] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is only read by next(), which finds a key whatever its value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "if exit_code == 0 and type(stdout) == \"string\" and #stdout <= max_bytes then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The answers accepted below are fixed words, all shorter than the limit, so an output of exactly that length is refused either way. Kept: a bound on what a process may send."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "and #stdout <= GUARDIAN_SETTINGS_OUTPUT_MAX_BYTES then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The answers accepted below are fixed words, all shorter than the limit, so an output of exactly that length is refused either way. Kept: a bound on what a process may send."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_controller.lua",
+			"source": "guardian_observation_serial = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A serial is only compared for equality with one taken from the same counter."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_helper.lua",
+			"source": "local source = ((debug.getinfo(1, \"S\") or {}).source or \"\"):gsub(\"^@\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default only stands for a chunk without a source, and neither text has the folders of the driver, so both are refused with the same answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/karabiner/lease_helper.lua",
+			"source": "or attributes.permissions:find(\"x\", 1, true) == nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The letter searched for has no special meaning in a pattern, so a plain and a pattern search find the same."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/one_shot_shift.lua",
+			"source": "if not owner:claims(code) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "claim_repeat and key_down, the only readers in the module, also require an absorbed press of the same key in the same expression, which is itself a claim, so this answer never decides."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/one_shot_shift.lua",
+			"source": "if control == nil and (flags.cmd or flags.ctrl) then control = \"shortcut\" end",
+			"original": "\"shortcut\"",
+			"replacement": "\"\"",
+			"reason": "The state owner only tells the spending names from any other control name, and « shortcut » is as unknown to it as an empty name."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/one_shot_shift.lua",
+			"source": "if first < 32 or first == 127 or (first >= 0xF700 and first <= 0xF8FF) then control = \"nontext\" end",
+			"original": "\"nontext\"",
+			"replacement": "\"\"",
+			"reason": "The state owner only tells the spending names from any other control name, and « nontext » is as unknown to it as an empty name."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/activation.lua",
+			"source": "local reconcile_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with a copy taken earlier: every request still gives it a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/activation.lua",
+			"source": "reconcile_epoch = reconcile_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The epoch is only compared for equality with a copy taken earlier: every request still gives it a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/activation.lua",
+			"source": "reconcile_epoch = reconcile_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality with a copy taken earlier: every request still gives it a new value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/artifact_fetch.lua",
+			"source": "if pin[key] == nil then return false end",
+			"original": "pin[key] == nil",
+			"replacement": "false",
+			"reason": "The final condition checks the type of each of the five fields, and an absent one fails it with the same false; the loop stays to refuse a field that would be added to the list without a check of its own."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/artifact_fetch.lua",
+			"source": "if name:sub(1, 1) == \"/\" or name:find(\"%.%.\") or name:sub(1, #M.HELPER + 1) ~= M.HELPER .. \"/\" then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The helper folder's name does not start with a slash, so a name that does is also outside that folder, which refuses it with the same name; the test stays as a refusal of absolute paths."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/artifact_fetch.lua",
+			"source": "if name:sub(1, 1) == \"/\" or name:find(\"%.%.\") or name:sub(1, #M.HELPER + 1) ~= M.HELPER .. \"/\" then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The helper folder's name does not start with a slash, so a name that does is also outside that folder, which refuses it with the same name; the test stays as a refusal of absolute paths."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/artifact_fetch.lua",
+			"source": "if name:sub(1, 1) == \"/\" or name:find(\"%.%.\") or name:sub(1, #M.HELPER + 1) ~= M.HELPER .. \"/\" then",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The helper folder's name does not start with a slash, so a name that does is also outside that folder, which refuses it with the same name, and no listed name is empty; the test stays as a refusal of absolute paths."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/custody_diagnostic.lua",
+			"source": "for line in (text or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The word stands for an absent listing, and it is neither an entry nor an ACL rule, so the parser reads no node from it, as from an empty text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/custody_diagnostic.lua",
+			"source": "for line in (text or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The word stands for an absent listing, and it is neither a header, an entry nor an ACL rule, so the scan reports no node, as from an empty text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "if bundle:find(\"/AppTranslocation/\", 1, true) then return \"translocated\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched folder name holds no pattern character, so a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "and not bundle:sub(#home + 15):find(\"/\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A slash is no pattern character, so a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "text = tostring(text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The word stands for an absent text and matches none of the signature patterns, so the parsed facts are those of an empty text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "adhoc = text:find(\"Signature=adhoc\", 1, true) ~= nil or text:find(\"flags=0x2%(adhoc%)\") ~= nil,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no pattern character, so a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "if rule:find(\" allow \", 1, true) then allows = true end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The listing parser drops the spaces before a rule, so a rule never starts with the space the searched word begins with."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "if rule:find(\" allow \", 1, true) then allows = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched word holds no pattern character, so a plain and a pattern search find the same place."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "signing = M.parse_signing(tostring(sign_out or \"\") .. \"\\n\" .. tostring(sign_err or \"\")),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The word stands on a line of its own before the error output and matches none of the signature patterns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua",
+			"source": "signing = M.parse_signing(tostring(sign_out or \"\") .. \"\\n\" .. tostring(sign_err or \"\")),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The word stands on the last line of its own and matches none of the signature patterns."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = string.format(\"invalid JSON at byte %d: %s\", position, detail) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = string.format(\"duplicate '%s' member in %s\", key, path) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = label .. \" does not decode: \" .. tostring(decode_err) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = \"karabiner.json must be a JSON object\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = \"profiles must be an array\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = string.format(\"profile %d must be an object\", profile_index) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = path .. \" complex_modifications must be an object\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = path .. \" complex_modifications.rules must be an array\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "path, rule_index) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "error({ scan_error = \"the stripped document differs beyond the selected rules\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "\"profile %d rule %d is not the classified legacy rule\", profile_index, rule_index) }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table error carries no position, so the level error() is given changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "local SURROGATE_OFFSET     = 0x10000",
+			"original": "0x10000",
+			"replacement": "65537",
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "code_point = SURROGATE_OFFSET",
+			"original": "code_point = SURROGATE_OFFSET\n\t\t\t\t\t\t+ (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)",
+			"replacement": "do end",
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "+ (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "+ (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)",
+			"original": "0x400",
+			"replacement": "1025",
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "+ (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "+ (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The combined code point only takes part in a member name, which is compared with three ASCII names; every value this change can give is a multi-byte character and equals none of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "while true do",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The run of plain characters is then cut into shorter runs that join to the same text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "if next_byte == nil or next_byte == 34 or next_byte == 92",
+			"original": "next_byte == nil or next_byte == 34 or next_byte == 92\n\t\t\t\t\tor next_byte < FIRST_PRINTABLE_BYTE",
+			"replacement": "true",
+			"reason": "The run of plain characters is then cut into shorter runs that join to the same text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "or next_byte < FIRST_PRINTABLE_BYTE then break end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The run of plain characters is then cut into shorter runs that join to the same text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "return { kind = \"string\", first = position, last = last }",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "A kind is only compared with « object » and « array », which this value is not either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "return { kind = \"number\", first = position, last = cursor - 1 }",
+			"original": "\"number\"",
+			"replacement": "\"\"",
+			"reason": "A kind is only compared with « object » and « array », which this value is not either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "while true do",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The run of plain characters is then cut into shorter runs that join to the same text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua",
+			"source": "if type(result) == \"table\" and result.scan_error then return nil, result.scan_error end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every table raised in the scan holds a scan_error, and reading that field of an error text gives nil, so both spellings choose alike."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/manifest.lua",
+			"source": "and not value:find(\"..\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern before it requires a digit first, so the two points can never stand at the first character."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/owner.lua",
+			"source": "if run ~= attempt then return end",
+			"original": "run ~= attempt",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Only settle_start follows this look, and its own « run ~= attempt » test refuses the same stale attempt; the test stays so that no answer read after a stop is acted on."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/vhid.lua",
+			"source": "if output:find(\"extension\", 1, true) then return { state = \"absent\" } end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched word holds no pattern character, so a plain search and a pattern search find the same text."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/runtime/vhid_update.lua",
+			"source": "continue(stdout or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the size and digest checks read a command's output, and the word holds neither a digit nor a leading hexadecimal digit, so both refuse it as they refuse an empty output."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if waiting.ordinal then",
+			"original": "waiting.ordinal",
+			"replacement": "true",
+			"reason": "An edge without an ordinal is only posted once the switch is canceled, which nothing undoes: its debt and its wait are already settled here, and the error the empty index raises ends the poll as the return would, on that canceled switch."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "entry.event_epoch = entry.event_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Epochs are only compared for equality and each event must merely give a new one, whatever the step or the first value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "entry.event_epoch = entry.event_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Epochs are only compared for equality and each event must merely give a new one, whatever the step or the first value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if not ok or event == nil or event == false then revoke(entry); return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A factory that raised is refused either way; reading a field of an event that is nil or false raises inside the protected call below, which revokes the switch the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if not ok or event == nil or event == false then revoke(entry); return end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Reading a field of an event that is false or true raises inside the protected call below, before any tag is asked, which revokes the switch the same way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if type(state) ~= \"number\" or state ~= state or state % 1 ~= 0",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A source that is no number raises in one of the next comparisons, inside the protected call, which refuses the event the same way, and one that is not itself has no whole remainder."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if command.down then",
+			"original": "command.down",
+			"replacement": "true",
+			"reason": "A release is only posted while the debt of its key is set, and that debt never exists without the session's, so setting both again changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "acquiring = true, observations = {}, next_edge = 1, event_epoch = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Epochs are only compared for equality and each event must merely give a new one, whatever the step or the first value."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if not entry.tap then return end",
+			"original": "not entry.tap",
+			"replacement": "false",
+			"reason": "Starting a tap that is nil or false raises inside the protected call, which gives the same refusal and keeps the same parts to free."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_input.lua",
+			"source": "if entry.timer_unknown or entry.lease_unknown or entry.cmd_debt or entry.tab_debt or entry.session_debt or entry.waiting",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Command's and Tab's debts never exist without the session's, which the same condition also refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "for name in pairs(expected) do if rawget(value, name) == nil then return false end end",
+			"original": "rawget(value, name) == nil",
+			"replacement": "false",
+			"reason": "take() checks again the value of every field both reports must have, and an absent one is refused there with the same answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "for name in pairs(expected) do if rawget(value, name) == nil then return false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "take() checks again the value of every field both reports must have, and an absent one is refused there with the same answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "if not input then return false end",
+			"original": "not input",
+			"replacement": "false",
+			"reason": "Reading a missing file handle raises inside the protected call, which gives the same refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "if not constructed or task == nil or task == false then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Configuring a task that is nil or false raises inside the protected call; the request is then refused without a process, as here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "if not constructed or task == nil or task == false then",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The process constructor answers a task or nothing: a task is neither true nor false, and configuring a false one raises inside the protected call, which leaves the same refused request without a process."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "local started, receipt = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A start that did not run leaves no receipt, and a missing receipt is refused on its own."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/adapters/system_switcher_sampler.lua",
+			"source": "if receipt[1] ~= 0 or type(receipt[2]) ~= \"string\" or #receipt[2] > 512",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 1,
+			"reason": "An output that is no string has no length or is no JSON text: measuring it or decoding it raises inside the protected call, which gives the same refusal."
+		}
 	]
 }

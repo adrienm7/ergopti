@@ -559,7 +559,9 @@ _KL_ResolveBinding(Binding, Os, Ctx, &Unavailable) {
 ; ====================================
 
 ; Parses the layer-file subset of TOML into nested Maps. Throws a ValueError
-; naming the line on anything outside the subset or on a redefinition.
+; naming the line on anything outside the subset or on a redefinition. A repeated
+; group is possessive (*+): one that can step back uses the stack at each turn, and
+; a few thousand characters then end the match with an error of the engine.
 _KL_ParseToml(Text) {
 	global KEYMAP_LAYERS_PATH_SEPARATOR, KEYMAP_LAYERS_CONTROL_PATTERN
 	if (SubStr(Text, 1, 1) == Chr(0xFEFF))
@@ -584,7 +586,7 @@ _KL_ParseToml(Text) {
 		if (SubStr(Line, 1, 1) == "[") {
 			if (SubStr(Line, 1, 2) == "[[")
 				throw ValueError("line " . LineNo . ": arrays of tables are not part of the layer-file format")
-			if !RegExMatch(Line, "^\[[ \t]*([A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*)[ \t]*\][ \t]*(?:#.*)?$", &Header)
+			if !RegExMatch(Line, "^\[[ \t]*([A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*+)[ \t]*\][ \t]*(?:#.*)?$", &Header)
 				throw ValueError("line " . LineNo . ": malformed table header")
 			Segments := []
 			for Segment in StrSplit(Header[1], ".")
@@ -597,7 +599,7 @@ _KL_ParseToml(Text) {
 		}
 		if RegExMatch(Line, "^([A-Za-z0-9_-]+)[ \t]*=[ \t]*(.*)$", &Pair)
 			Key := Pair[1]
-		else if RegExMatch(Line, '^"((?:[^"\\]|\\.)*)"[ \t]*=[ \t]*(.*)$', &Pair)
+		else if RegExMatch(Line, '^"((?:[^"\\]++|\\.)*+)"[ \t]*=[ \t]*(.*)$', &Pair)
 			Key := _KL_UnescapeBasic(Pair[1], LineNo)
 		else if RegExMatch(Line, "^'([^']*)'[ \t]*=[ \t]*(.*)$", &Pair)
 			Key := Pair[1]
@@ -641,7 +643,7 @@ _KL_OpenTable(Root, Kinds, Segments, LineNo) {
 ; or a float, with an optional trailing comment.
 _KL_ParseValue(Rest, LineNo) {
 	global KEYMAP_LAYERS_MAX_INTEGER_DIGITS
-	if RegExMatch(Rest, '^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$', &Match)
+	if RegExMatch(Rest, '^"((?:[^"\\]++|\\.)*+)"[ \t]*(?:#.*)?$', &Match)
 		return _KL_UnescapeBasic(Match[1], LineNo)
 	if RegExMatch(Rest, "^'([^']*)'[ \t]*(?:#.*)?$", &Match)
 		return Match[1]
@@ -649,7 +651,7 @@ _KL_ParseValue(Rest, LineNo) {
 		return TOML_Bool(Match[1] == "true")
 	; An integer is read as an integer or not at all: it never falls through
 	; to the float form, whatever its length.
-	if RegExMatch(Rest, "^([+-]?)(0|[1-9](?:_?[0-9])*)[ \t]*(?:#.*)?$", &Match) {
+	if RegExMatch(Rest, "^([+-]?)(0|[1-9](?:_?[0-9])*+)[ \t]*(?:#.*)?$", &Match) {
 		Digits := StrReplace(Match[2], "_")
 		if (StrLen(Digits) > KEYMAP_LAYERS_MAX_INTEGER_DIGITS)
 			throw ValueError("line " . LineNo . ": an integer has at most " . KEYMAP_LAYERS_MAX_INTEGER_DIGITS . " digits")
@@ -662,7 +664,7 @@ _KL_ParseValue(Rest, LineNo) {
 
 ; TOML knows exactly these escapes; any other backslash sequence is invalid TOML.
 _KL_UnescapeBasic(Raw, LineNo) {
-	if !RegExMatch(Raw, '^(?:[^\\]|\\[btnfr"\\]|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*$')
+	if !RegExMatch(Raw, '^(?:[^\\]++|\\[btnfr"\\]|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*+$')
 		throw ValueError("line " . LineNo . ": invalid escape sequence in a string")
 	try {
 		return TOML_UnescapeBasicStringContents(Raw)

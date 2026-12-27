@@ -968,14 +968,14 @@ _ensure_gnome_tray_host() {
 		ergopti_msg_with "  ⚠  " install.gnome_without_extensions >&2
 		return 0
 	fi
-	if gnome-extensions list --enabled 2>/dev/null | grep -qi "appindicator"; then
+	if grep -qi "appindicator" <<< "$(gnome-extensions list --enabled 2>/dev/null)"; then
 		ergopti_msg_with "  ✔  " install.gnome_extension_active
 		return 0
 	fi
 	local pkg_mgr
 	local package_name
 	pkg_mgr="$(_detect_pkg_manager)"
-	if ! gnome-extensions list 2>/dev/null | grep -qx "${GNOME_TRAY_EXTENSION}" \
+	if ! grep -qx "${GNOME_TRAY_EXTENSION}" <<< "$(gnome-extensions list 2>/dev/null)" \
 		&& package_name="$(_required_dependency_package "${pkg_mgr}" gnome-tray)"; then
 		ergopti_msg_with "  →  " install.gnome_extension_missing "${package_name}"
 		_install_required_package "${pkg_mgr}" "${package_name}" || true

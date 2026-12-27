@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Redigera hotstring — Avsnitt « %s »",
 	"editor.hotstrings.empty_hint": "Ingen hotstrings definierad. Klicka + Avsnitt för att komma igång. ☰ dra för att ordna om — klicka på titeln för att byta namn",
 	"editor.hotstrings.entry_modal_title_new": "Ny hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Inget sparades: filen personal_hotstrings.toml är inte giltig. Rätta den i en textredigerare, stäng sedan det här fönstret och öppna det igen.",
+	"editor.hotstrings.err_file_line": "⚠ Inget sparades: rad {1} i personal_hotstrings.toml är inte giltig. Rätta den i en textredigerare, stäng sedan det här fönstret och öppna det igen.",
 	"editor.hotstrings.err_write": "⚠ Skrivfel i personal_hotstrings.toml. Stäng alla program som har filen öppen och försök igen.",
 	"editor.hotstrings.kbd_help": "↩ = ny rad\n⌘ + ↩ = spara\n⇧ + ⌘ + ↩ = spara + ny hotstring",
 	"editor.hotstrings.meta_desc": "Personliga hotstrings",

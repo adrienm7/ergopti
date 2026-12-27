@@ -151,7 +151,6 @@ local function record(existing)
 		path_status = function(path) return (existing or {})[path] and "present" or "absent" end,
 		notify = function(message) world.notices[#world.notices + 1] = message; return true end,
 		getenv = function(name) return ({ HOME = "/home/ada" })[name] end,
-		focused_app = function() return "" end,
 		focused_context = function() return "", nil end,
 		active_frame_app = function() return nil end,
 	})
@@ -178,7 +177,6 @@ local function record_in(app, read, frame_app)
 		notify_success = function(message) world.successes[#world.successes + 1] = message; return true end,
 		message = function(key) return key == "shortcuts.copy_path_notif" and "Path copied: %s" or key end,
 		getenv = function(name) return ({ HOME = "/home/ada" })[name] end,
-		focused_app = function() return app end,
 		focused_context = function()
 			if app == "" then world.frame_queries = world.frame_queries + 1; return frame_app, "test:file-manager-window" end
 			return app, "test:file-manager-window"
@@ -291,7 +289,6 @@ helpers.describe("copy_selected_path copies the selected files' paths in a file 
 		local Subject = require("shortcuts.engine.open_selection")
 		local window, presses = "x11:first", 0
 		Subject._set_deps_for_test({
-			focused_app = function() window = "x11:second"; return "nautilus" end,
 			focused_identity = function() return window end,
 			focused_context = function()
 				local captured = window; window = "x11:second"; return "nautilus", captured
@@ -424,7 +421,6 @@ helpers.describe("copy_selected_path copies the selected files' paths in a file 
 		local Subject = require("shortcuts.engine.open_selection")
 		local app, emitted, written = "nautilus", 0, 0
 		Subject._set_deps_for_test({
-			focused_app = function() return app end,
 			focused_context = function() return app, "test:file-manager-window" end,
 			read_uri_list = function(admitted)
 				app = "gnome-terminal-server"
@@ -454,8 +450,7 @@ helpers.describe("copy_selected_path copies the selected files' paths in a file 
 		end }
 		package.loaded[names[2]] = { press = function() emitted = emitted + 1; return true end }
 		package.loaded[names[3]] = { sleep_ms = function() return true end }
-		Subject._set_deps_for_test({ focused_app = function() return app end,
-			focused_context = function() return app, "test:file-manager-window" end })
+		Subject._set_deps_for_test({ focused_context = function() return app, "test:file-manager-window" end })
 		local ok, err = pcall(function() helpers.assert_eq(Subject.copy_selected_path(function() return "" end), false) end)
 		Subject._set_deps_for_test(nil)
 		for _, name in ipairs(names) do package.loaded[name] = saved[name] end

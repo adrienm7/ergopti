@@ -1,0 +1,49 @@
+{
+	"name": "@ergopti/touch-keyboard",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Every emoji of Unicode with its skin tones and a search in seven languages, and the shapes, colors and settings of a phone keyboard.",
+	"keywords": [
+		"emoji",
+		"emoji-picker",
+		"emoji-search",
+		"unicode",
+		"cldr",
+		"virtual-keyboard",
+		"touch-keyboard",
+		"phone"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/touch-keyboard#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/touch-keyboard"
+	},
+	"license": "MIT AND Unicode-3.0",
+	"type": "commonjs",
+	"main": "catalog/common/emoji/list.txt",
+	"files": [
+		"src/node",
+		"catalog/common",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./data/*.json": "./catalog/common/*.json",
+			"./package.json": "./package.json"
+		}
+	}
+}
