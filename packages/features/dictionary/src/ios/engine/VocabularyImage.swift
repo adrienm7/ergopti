@@ -13,10 +13,13 @@ public enum VocabularyImage {
 		case shown, shownStarts, shownPlaces
 		case lexicon, lexiconStarts, accents, accentStarts
 		case pairs, pairStarts, triples, tripleStarts
+		case classes, grammar
 	}
 
-	/// « EWV1 »: changes with the sections, so that an image of another version is refused.
-	static let format: Int32 = 0x3156_5745
+	/// « EWV2 »: changes with the sections, so that an image of another version is refused.
+	static let format: Int32 = 0x3256_5745
+	private static let dictionaryFormat = "1"
+	private static let contextFormat = "2"
 	static let align = MemoryLayout<Int32>.size
 	/// Slots of the word table for each word: a power of two follows.
 	private static let slotsPerWord = 2
@@ -75,7 +78,8 @@ public enum VocabularyImage {
 		let language = try header(dictionary, "language ")
 		let named = try header(context, "language ")
 		guard language == named else { throw WordDataError("the context of \(named) beside the words of \(language)") }
-		for file in [dictionary, context] where try header(file, "format ") != "1" {
+		for (file, format) in [(dictionary, dictionaryFormat), (context, contextFormat)]
+		where try header(file, "format ") != format {
 			throw WordDataError("word data of another format")
 		}
 		var numbered = Numbered()
@@ -83,7 +87,14 @@ public enum VocabularyImage {
 		let predicted = numbered.words.count
 		try numbered.add(try section(dictionary, "frequent", "lexicon"), separator: tab, letters: letters)
 
+		let classes = try hexadecimal(section(context, "classes", "grammar"))
+		guard classes.count == numbered.words.count else {
+			throw WordDataError("\(classes.count) classes for \(numbered.words.count) words of \(language)")
+		}
+
 		var parts: [Section: [UInt8]] = [
+			.classes: classes,
+			.grammar: try hexadecimal(section(context, "grammar", "end")),
 			.language: Array(language.utf8),
 			.predicted: raw([Int32(predicted)]),
 			.alone: numbered.alone,
@@ -96,7 +107,7 @@ public enum VocabularyImage {
 			(dictionary, "lexicon", "accents", Section.lexicon, Section.lexiconStarts),
 			(dictionary, "accents", "completions", .accents, .accentStarts),
 			(context, "pairs", "triples", .pairs, .pairStarts),
-			(context, "triples", "end", .triples, .tripleStarts)
+			(context, "triples", "classes", .triples, .tripleStarts)
 		] {
 			let lines = Array(try section(from, name, next))
 			parts[content] = lines
@@ -162,6 +173,17 @@ public enum VocabularyImage {
 
 	private static func text(_ bytes: ArraySlice<UInt8>) -> String {
 		String(decoding: bytes, as: UTF8.self)
+	}
+
+	/// The bytes written as two hexadecimal digits each, in as many lines as wanted.
+	private static func hexadecimal(_ lines: ArraySlice<UInt8>) throws -> [UInt8] {
+		let digits = try lines.filter { $0 != lineFeed }.map { sign in
+			guard let digit = Character(Unicode.Scalar(sign)).hexDigitValue else {
+				throw WordDataError("no hexadecimal digit: \(sign)")
+			}
+			return UInt8(digit)
+		}
+		return stride(from: 0, to: digits.count - 1, by: 2).map { digits[$0] << 4 | digits[$0 + 1] }
 	}
 
 	private static func raw(_ numbers: [Int32]) -> [UInt8] {

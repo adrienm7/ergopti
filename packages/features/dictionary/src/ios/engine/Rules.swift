@@ -66,6 +66,11 @@ public final class Rules: Sendable {
 		return out
 	}
 
+	/// The numbers a language has of its own for the strengths, or nil.
+	func strengthsIfAny(_ key: String) throws -> [Strength: Int]? {
+		values["\(key).\(Strength.quiet.rawValue)"] == nil ? nil : try strengths(key)
+	}
+
 	/// A list of words, for instance « languages.fr.stock_names ».
 	public func list(_ key: String) throws -> [String] {
 		try text(key).filter { !"[]\" ".contains($0) }.split(separator: ",").map(String.init)
@@ -77,6 +82,11 @@ public final class Rules: Sendable {
 		return list.dropFirst().dropLast().split(separator: ",").map {
 			String(Rules.trim($0).filter { $0 != "\"" })
 		}.filter { !$0.isEmpty }
+	}
+
+	/// Texts of a list, each cut at its spaces: « ["o au", "f ph"] ».
+	func sets(_ key: String) throws -> [[Units]] {
+		try texts(key).map { $0.split(separator: " ").map { Units($0.utf16) } }
 	}
 
 	/// What stands before an apostrophe as a word of its own in a language.

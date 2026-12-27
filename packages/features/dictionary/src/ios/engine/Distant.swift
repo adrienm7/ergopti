@@ -2,82 +2,118 @@
 
 /// The words two mistakes away from the typed letters, or one mistake and their
 /// accents. Trying every pair of mistakes would make a hundred thousand
-/// spellings: the words are compared with the letters instead, and most of them
-/// are out at once by their length and by the letters they do not share.
+/// spellings: the sorted words are walked instead, those that start the same
+/// together, and a start already too far takes all its words away with it.
 struct Distant {
 	/// What the mistakes cost, one by one.
 	struct Costs {
-		let neighbour, doubled, swapped, missing, added: Int
+		let doubled, swapped, missing, added: Int
 	}
 
+	/// Added to the cost of each mistake: fewer mistakes win over cheaper ones, and the sum tells how many there are.
+	private static let one = 1 << 10
+	private static let far = 1 << 20
 	private static let letters: ClosedRange<UInt8> = 0x61...0x7A
 
-	let near: KeyNeighbours
-	let costs: Costs
+	private let doubled, swapped, missing, added: Int
+	private let typed: [UInt8]
+	private let mistakes: Int
+	/// What each typed letter costs when it is one too many.
+	private let extra: [Int]
+	/// What it costs to have meant each letter, for each typed one.
+	private let slips: [[Int]]
 
-	/// The letters of a text without accents, one bit each.
-	static func signature(_ text: some Sequence<UInt8>) -> UInt32 {
-		text.reduce(0) { letters.contains($1) ? $0 | 1 << UInt32($1 - letters.lowerBound) : $0 }
+	/// - Parameters:
+	///   - typed: The letters, without accents.
+	///   - mistakes: How many a word may be away.
+	///   - slip: What it costs to have hit a key for another beside it: the letter typed, the one meant, its position.
+	///   - brushed: The same for a letter too many beside the one aimed at.
+	init(
+		_ typed: [UInt8], mistakes: Int, near: KeyNeighbours, costs: Costs, slip: (UInt8, UInt8, Int) -> Int,
+		brushed: (UInt8, UInt8, Int) -> Int
+	) {
+		self.typed = typed
+		self.mistakes = mistakes
+		doubled = Distant.one + costs.doubled
+		swapped = Distant.one + costs.swapped
+		missing = Distant.one + costs.missing
+		added = Distant.one + costs.added
+		func touches(_ a: UInt8, _ b: UInt8) -> Bool { near.touching(UInt16(a), UInt16(b)) }
+		let (twice, most) = (doubled, added)
+		extra = typed.indices.map { i in
+			let beside = [i > 0 ? typed[i - 1] : nil, i + 1 < typed.count ? typed[i + 1] : nil].compactMap { $0 }
+			if beside.contains(typed[i]) { return twice }
+			let slipped = beside.contains { touches(typed[i], $0) }
+			return slipped ? min(most, Distant.one + beside.map { brushed(typed[i], $0, i) }.min()!) : most
+		}
+		slips = typed.enumerated().map { i, hit in
+			Distant.letters.map { meant in
+				hit == meant ? 0 : touches(hit, meant) ? Distant.one + slip(hit, meant, i) : Distant.far
+			}
+		}
 	}
 
-	/// The words of a vocabulary at most this many mistakes away, with what the mistakes cost together.
-	/// - Parameter signatures: Those of its folded words, by position.
-	func find(_ vocabulary: Vocabulary, _ signatures: [UInt32], _ typed: [UInt8], mistakes: Int) -> [Int: Int] {
-		let most = mistakes * costs.missing
-		let mine = Distant.signature(typed)
-		let extra = typed.indices.map { self.extra(typed, $0) }
-		var rows = [[Int]](repeating: [Int](repeating: 0, count: typed.count + 1), count: 3)
+	/// The words of a vocabulary near enough, with what the mistakes cost together.
+	func find(_ vocabulary: Vocabulary) -> [Int: Int] {
+		let most = (mistakes + 1) * Distant.one - 1
+		let longest = typed.count + mistakes
 		var found: [Int: Int] = [:]
-		for at in 0..<vocabulary.foldCount where (signatures[at] ^ mine).nonzeroBitCount <= 2 * mistakes {
+		// One row for each letter of the word compared: what it costs to have typed the first letters for its first ones.
+		var rows = [[Int]](repeating: [Int](repeating: 0, count: typed.count + 1), count: longest + 1)
+		for i in typed.indices { rows[0][i + 1] = rows[0][i] + extra[i] }
+		var word = [UInt8](repeating: 0, count: longest)
+		var shared = 0
+		var at = 0
+		while at < vocabulary.foldCount {
 			let fold = vocabulary.fold(at: at)
-			if abs(fold.count - typed.count) > mistakes { continue }
-			guard let cost = cost(fold, typed, extra, most, &rows) else { continue }
-			let word = vocabulary.placeAtFold(at)
-			found[word] = min(found[word] ?? cost, cost)
+			var depth = shared
+			var isNear = true
+			while isNear, depth < fold.count, depth < longest {
+				word[depth] = fold[depth]
+				isNear = fillRow(after: depth, word, &rows) <= most
+				depth += 1
+			}
+			if isNear, fold.count <= longest {
+				let cost = rows[fold.count][typed.count]
+				if cost <= most, fold.count >= typed.count - mistakes {
+					let place = vocabulary.placeAtFold(at)
+					found[place] = min(found[place] ?? Distant.far, cost % Distant.one)
+				}
+				at += 1
+			} else {
+				at = vocabulary.endOfFolds(from: at, word[..<depth])
+			}
+			// The letters just compared that the next word starts with too are not compared again.
+			shared = at < vocabulary.foldCount ? zip(vocabulary.fold(at: at), word[..<depth]).prefix { $0 == $1 }.count : 0
 		}
 		return found
 	}
 
-	private func touching(_ a: UInt8, _ b: UInt8?) -> Bool { b.map { near.touching(UInt16(a), UInt16($0)) } ?? false }
-
-	/// What a letter too many costs.
-	private func extra(_ typed: [UInt8], _ i: Int) -> Int {
-		let before = i > 0 ? typed[i - 1] : nil
-		let after = i + 1 < typed.count ? typed[i + 1] : nil
-		if typed[i] == before || typed[i] == after { return costs.doubled }
-		return touching(typed[i], before) || touching(typed[i], after) ? costs.neighbour : costs.added
-	}
-
-	/// What it costs to have typed these letters for a word, or nil when it is too far.
-	private func cost(
-		_ word: UnsafeBufferPointer<UInt8>, _ typed: [UInt8], _ extra: [Int], _ most: Int, _ rows: inout [[Int]]
-	) -> Int? {
-		var (before, last, row) = (0, 1, 2)
-		rows[last][0] = 0
-		for i in typed.indices { rows[last][i + 1] = rows[last][i] + extra[i] }
-		for j in word.indices {
-			let meant = word[j]
-			let previous = j > 0 ? word[j - 1] : nil
-			let isDouble = meant == previous || (j + 1 < word.count && meant == word[j + 1])
-			let left = isDouble ? costs.doubled : costs.missing
-			var least = rows[last][0] + left
-			rows[row][0] = least
-			for i in typed.indices {
-				let c = typed[i]
-				var best = min(rows[last][i + 1] + left, rows[row][i] + extra[i])
-				if c == meant {
-					best = min(best, rows[last][i])
-				} else {
-					if touching(c, meant) { best = min(best, rows[last][i] + costs.neighbour) }
-					if i > 0, c == previous, typed[i - 1] == meant { best = min(best, rows[before][i - 1] + costs.swapped) }
-				}
-				rows[row][i + 1] = best
-				least = min(least, best)
+	/// Fills the row after one more letter of the word, and answers the least any longer word can cost: two letters
+	/// swapped reach over a row.
+	private func fillRow(after j: Int, _ word: [UInt8], _ rows: inout [[Int]]) -> Int {
+		let meant = word[j]
+		let previous = j > 0 ? word[j - 1] : nil
+		let wasTwice = j > 1 && previous == word[j - 2]
+		let left = meant == previous ? doubled : missing
+		// No more letters may be missing or added than there are mistakes: the rest of the row is too far.
+		let from = max(0, j - mistakes)
+		let to = min(typed.count, j + 1 + mistakes)
+		rows[j + 1][from] = from == 0 ? rows[j][0] + left : Distant.far
+		var least = min(rows[j + 1][from], rows[j][from] + swapped)
+		for i in from..<max(from, to) {
+			// The last row stops one letter before this one.
+			let above = i + 1 > j + mistakes ? Distant.far : rows[j][i + 1]
+			var best = min(above + left, rows[j + 1][i] + extra[i])
+			best = min(best, rows[j][i] + slips[i][Int(meant - Distant.letters.lowerBound)])
+			if i > 0, typed[i] == previous, typed[i - 1] == meant, previous != meant {
+				best = min(best, rows[j - 1][i - 1] + swapped)
+				// « lycne » for « lycéen »: the letter written once is the one swapped.
+				if wasTwice, i < j + mistakes { best = min(best, rows[j - 2][i - 1] + doubled + swapped) }
 			}
-			if least > most { return nil }
-			(before, last, row) = (last, row, before)
+			rows[j + 1][i + 1] = best
+			least = min(least, best, above + swapped)
 		}
-		let total = rows[last][typed.count]
-		return total <= most ? total : nil
+		return least
 	}
 }

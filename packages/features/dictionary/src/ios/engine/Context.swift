@@ -11,6 +11,8 @@ public struct Context: Sendable {
 	private static let breaks = Set(",()«»\"“”–—".utf16)
 	private static let straightApostrophe: UInt16 = 0x27
 
+	/// The word before the first one, in lower case; empty when unknown.
+	public let third: Units
 	/// The word before the previous one, in lower case; empty when unknown.
 	public let first: Units
 	/// The previous word, in lower case, `start` or `break`.
@@ -20,7 +22,8 @@ public struct Context: Sendable {
 	/// The words of the text before, in lower case, the last one last: they tell the language.
 	public let earlier: [Units]
 
-	init(_ first: Units, _ second: Units, _ typed: Units, _ earlier: [Units] = []) {
+	init(_ first: Units, _ second: Units, _ typed: Units, _ earlier: [Units] = [], third: Units = []) {
+		self.third = third
 		self.first = first
 		self.second = second
 		self.typed = typed
@@ -33,6 +36,7 @@ public struct Context: Sendable {
 	public init(before: String, elisions: Set<Units>, letters: Letters) {
 		let text = Units(before.utf16)
 		var earlier: [Units] = []
+		var oldest = Units()
 		var older = Units()
 		var previous = Context.start
 		var i = 0
@@ -45,17 +49,19 @@ public struct Context: Sendable {
 				i = end
 				while let mark = word.firstIndex(of: Letters.apostrophe), mark > 0 {
 					guard let head = letters.toLower(Units(word[..<mark])), elisions.contains(head) else { break }
+					oldest = older
 					older = previous
 					previous = head + [Letters.apostrophe]
 					earlier.append(previous)
 					word = Units(word[(mark + 1)...])
 				}
 				if end == text.count {
-					self.init(Context.known(older, previous), previous, word, earlier)
+					self.init(oldest, older, previous, word, earlier)
 					return
 				}
 				if word.isEmpty { continue }
 				let lower = letters.toLower(word)
+				oldest = older
 				older = previous
 				previous = lower ?? Context.break
 				if let lower { earlier.append(lower) }
@@ -70,7 +76,13 @@ public struct Context: Sendable {
 			}
 			i += 1
 		}
-		self.init(Context.known(older, previous), previous, [], earlier)
+		self.init(oldest, older, previous, [], earlier)
+	}
+
+	/// The place read in a text, where an older word counts only beside a known one.
+	private init(_ oldest: Units, _ older: Units, _ previous: Units, _ typed: Units, _ earlier: [Units]) {
+		let first = Context.known(older, previous)
+		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first))
 	}
 
 	private static func isLetter(_ c: UInt16) -> Bool {
@@ -93,6 +105,12 @@ public struct Context: Sendable {
 	private static func known(_ older: Units, _ previous: Units) -> Units {
 		previous == start || previous == `break` ? [] : older
 	}
+
+	/// The context of the previous word, for another one in its place; what stood further away is forgotten.
+	var ofPrevious: Context { Context(third, first.isEmpty ? Context.break : first, []) }
+
+	/// Whether a word stands before the one being typed, not a mark.
+	var followsWord: Bool { second.first.map(Context.isLetter) ?? false }
 
 	/// Whether the next word starts a sentence.
 	public var startsSentence: Bool { second == Context.start }

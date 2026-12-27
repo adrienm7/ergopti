@@ -10,6 +10,8 @@ import Foundation
 
 /// The likelihood from which a letter counts as expected.
 let expectedShare: Float = 0.05
+/// More words than this are « many »: their number changes with every dictionary.
+let manyWords = 100_000
 
 final class Replay {
 	private let letters: Letters
@@ -64,11 +66,13 @@ final class Replay {
 		let context = Context(before: f[5], elisions: try rules.elisions(first), letters: letters)
 		let strength = Strength(rawValue: f[4])!
 		switch f[0] {
-		case "correct":
+		case "correct", "join":
 			let n = Replay.numbers(f[6])
 			let touches = n.isEmpty ? nil : stride(from: 0, to: n.count, by: 2).map { WordEngine.Touch(x: n[$0], y: n[$0 + 1]) }
 			let next = f.count > 8 && !f[8].isEmpty ? Replay.units(f[8]) : nil
-			return engine.correct(context, next: next, strength, touches: touches).map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
+			let made = f[0] == "join"
+				? engine.join(context, next: next, strength) : engine.correct(context, next: next, strength, touches: touches)
+			return made.map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
 		case "alternatives":
 			return engine.alternatives(context, count: Int(f[7])!).joined(separator: "|")
 		case "next-letters":
@@ -78,6 +82,17 @@ final class Replay {
 		default:
 			return engine.suggest(context, strength, count: Int(f[7])).map(\.text).joined(separator: "|")
 		}
+	}
+
+	/// The scores a walk through all the words gives to some of them; each word must be known and come once.
+	private func visited(_ vocabulary: Vocabulary, _ asked: [String]) -> String {
+		var found: [String: Int] = [:]
+		vocabulary.each { text, score in
+			precondition(vocabulary.knows(Replay.units(text)), "not a known word: \(text)")
+			precondition(found.updateValue(score, forKey: text) == nil, "twice: \(text)")
+		}
+		let count = found.count > manyWords ? "many" : String(found.count)
+		return ([count] + asked.map { "\($0) \(found[$0].map(String.init) ?? "null")" }).joined(separator: "|")
 	}
 
 	func answer(_ f: [String]) throws -> String {
@@ -96,8 +111,9 @@ final class Replay {
 		case "context":
 			let read = Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters)
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
+		case "each": return visited(languages[f[1]]!, f[2].split(separator: ",").map(String.init))
 		case "min-times": user.setMinTimes(Int(f[1])!)
-		case "suggest", "correct", "next-letters", "alternatives": return try ask(f)
+		case "suggest", "correct", "join", "next-letters", "alternatives": return try ask(f)
 		default: fatalError("unknown operation \(f[0])")
 		}
 		return ""
