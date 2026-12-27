@@ -1591,6 +1591,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_confirm.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
@@ -1609,6 +1610,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_menu_shortcuts_scope.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_wrap.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
+		Names["unit/shortcuts/ui/test_sequences_editor_boundaries.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_picker.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_state.ahk"] := true
@@ -3313,6 +3315,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_confirm.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
@@ -3331,6 +3334,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_scope.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_wrap.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_boundaries.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_picker.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_state.ahk
