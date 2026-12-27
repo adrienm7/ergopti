@@ -631,6 +631,7 @@ public class Clavier
 		mailAlone = mails && Mails.alone(a);
 		siteField = Mails.site(a);
 		prose = !mailField && (siteField || (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0);
+		spaces = prose && !siteField && a.inputType != InputType.TYPE_NULL;
 		plain = !siteField && !mailField && (a.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0;
 		refused.clear();
 		mended.clear();
@@ -744,6 +745,7 @@ public class Clavier
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
 		chosen = s != e;
 		read = null;
+		if (spaced != null && !spaced()) spaced = null;
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
 		if (seen != null && seen.equals(around())) return;
@@ -884,6 +886,7 @@ public class Clavier
 		if (c == null) return;
 		unhear(c);
 		chosen = false;
+		spaced = null;
 		// What a hotstring or the bar wrote is no word of the keys: nothing judges it again.
 		if (remove > 0 || text.length() > 2) ended.clear();
 		remember(kind(remove, text.toString()));
@@ -902,9 +905,39 @@ public class Clavier
 		lesson = lessons.of(before);
 	}
 
+	static final String STAR_SPACE = "starSpace",
+		TIP_SPACE = "tipSpace";
+	/** Whether a word is followed by a space in this field: neither an address, nor code, nor a terminal. */
+	private boolean spaces;
+	/** The line up to the cursor as our own space left it, while the next key may still take it back; or null. */
+	private String spaced;
+
+	/** Writes a text and the space after it, when this setting wants one there. */
+	private void apart(int remove, String text, String setting) {
+		String b = before(),
+			whole = b.substring(0, Math.max(0, b.length() - remove)) + text;
+		boolean space = spaces && Store.prefs(this).getBoolean(setting, true) && Apart.wanted(whole, following());
+		put(remove, space ? text + " " : text);
+		if (space) spaced = before();
+	}
+
+	/** Whether the cursor is still right after our own space. */
+	private boolean spaced() {
+		return spaced != null && spaced.equals(before());
+	}
+
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
 		lesson = null;
+		if (spaced()) {
+			if (ch.equals(" ")) {
+				// The one that is there: it is now a space like another.
+				spaced = null;
+				last = null;
+				return true;
+			}
+			if (Apart.takes(ch, spaced, Predictor.uses(this, "fr"))) put(1, "");
+		}
 		if (typing != null || (numbers && !ch.equals("\n"))) {
 			put(0, ch);
 			return true;
@@ -944,7 +977,8 @@ public class Clavier
 			if (e == null) count(b, ch);
 			else written = e.insert.trim();
 			if (e != null) {
-				put(e.remove, e.insert);
+				if (ch.equals(Hotstrings.MAGIC)) apart(e.remove, e.insert, STAR_SPACE);
+				else put(e.remove, e.insert);
 				last = e;
 				lastAt = SystemClock.uptimeMillis();
 				return true;
@@ -1057,6 +1091,7 @@ public class Clavier
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
+		if (spaced()) put(1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
@@ -1088,7 +1123,11 @@ public class Clavier
 		InputConnection c = hearing ? getCurrentInputConnection() : null;
 		if (c != null) unhear(c);
 		if (combined(null, Board.BACK)) return;
-		if (
+		if (spaced()) {
+			// The space first; what the hotstring replaced comes back with the next one.
+			put(1, "");
+			lastAt = SystemClock.uptimeMillis();
+		} else if (
 			last != null &&
 			Store.prefs(this).getBoolean("undo", true) &&
 			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
@@ -2135,7 +2174,8 @@ public class Clavier
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = l.get(0) + (ch.equals(" ") ? ch : "");
 		e.restore = w + (ch.equals(" ") ? ch : "");
-		put(w.length(), e.insert);
+		if (ch.equals(" ")) put(w.length(), e.insert);
+		else apart(w.length(), e.insert, TIP_SPACE);
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
 		return true;
@@ -2151,7 +2191,7 @@ public class Clavier
 		String b = before();
 		if (studies() && b.length() >= remove) learn(b.substring(0, b.length() - remove) + text);
 		words.lift();
-		put(remove, Store.prefs(this).getBoolean("tipSpace", true) ? text + " " : text);
+		apart(remove, text, TIP_SPACE);
 		done();
 	}
 
