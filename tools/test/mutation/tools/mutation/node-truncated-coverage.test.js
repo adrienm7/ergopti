@@ -24,14 +24,14 @@ const FILE = 'sample/limit.cjs';
 const SOUND = "if (require('./sample/limit.cjs') !== 5) process.exit(1);\n";
 
 /** A check that also leaves a cut report, every time or only the first. */
-const cut = (marker, always, text) => `const fs = require('node:fs');
+const cut = (marker, always, text, end = SOUND) => `const fs = require('node:fs');
 const folder = process.env.NODE_V8_COVERAGE;
 if (folder && (${always} || !fs.existsSync(${JSON.stringify(marker)}))) {
 	fs.mkdirSync(folder, { recursive: true });
 	fs.writeFileSync(folder + '/coverage-1-1-0.json', ${JSON.stringify(text)});
 }
 if (folder) fs.appendFileSync(${JSON.stringify(marker)}, 'run\\n');
-${SOUND}`;
+${end}`;
 
 /** Opens the lane on the checks built from a marker file, and returns what it says. */
 async function opened(build) {
@@ -43,6 +43,7 @@ async function opened(build) {
 	const said = [];
 	const { log } = console;
 	console.log = (...parts) => said.push(parts.join(' '));
+	const runs = () => fs.readFileSync(marker, 'utf8').split('\n').length - 1;
 	try {
 		const entries = new Map();
 		const check = (name) => ({
@@ -62,14 +63,15 @@ async function opened(build) {
 			each: async (items, job) => {
 				for (const item of items) await job(item, 0);
 			}
-		});
+		}).catch((error) => ({ error }));
+		if (lane.error) return { error: lane.error, runs: runs(), said: said.join('\n') };
 		const mutant = { file: FILE, paths: [FILE] };
 		lane.annotate([mutant]);
 		return {
 			judges: lane.select(mutant.paths, { reach: 0 }).sort(),
 			unrun: mutant.unrun,
 			cached: [...entries.keys()].sort(),
-			runs: fs.readFileSync(marker, 'utf8').split('\n').length - 1,
+			runs: runs(),
 			said: said.join('\n')
 		};
 	} finally {
@@ -95,6 +97,26 @@ test('a check whose report stays cut is named and left out, not the others', asy
 		assert.equal(found.runs, 2, 'run again once, no more');
 		assert.match(found.said, /ERROR cut: truncated coverage report .*left out/);
 	}
+});
+
+test('a red check is left out as red, whatever report it cut', async () => {
+	// Its report is never read: a red check executes nothing a mutant could be judged by.
+	const found = await opened((marker) =>
+		cut(marker, true, '{"result":[{"url":', `${SOUND}process.exit(1);\n`)
+	);
+	assert.deepEqual(found.judges, ['sound']);
+	assert.deepEqual(found.unrun, ['cut (red without any mutant)']);
+	assert.equal(found.runs, 1, 'a red check is not measured once more');
+	assert.doesNotMatch(found.said, /truncated/);
+});
+
+test('a report that fails otherwise than cut stops the lane at once', async () => {
+	// Whole JSON that is no V8 report is a fault of the run, not a cut to measure again.
+	const found = await opened((marker) => cut(marker, true, '{}'));
+	assert.ok(found.error instanceof TypeError, String(found.error));
+	assert.equal(found.error instanceof TruncatedCoverage, false);
+	assert.equal(found.runs, 1, 'never measured once more');
+	assert.doesNotMatch(found.said, /measured once more|left out/);
 });
 
 test('a cut report names its kind wherever the error is printed', () => {

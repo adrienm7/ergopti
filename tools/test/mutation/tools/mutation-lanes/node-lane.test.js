@@ -118,6 +118,23 @@ test('a survivor names only the left out checks that reach its file', async () =
 	}
 });
 
+test('the checks reaching a file are walked once for all its survivors', async () => {
+	// A run can leave hundreds of survivors in one file: the naming graph is walked once.
+	const made = await laneOf({ 'good.cjs': GOOD });
+	try {
+		const walked = [];
+		const { reaching } = made.lane;
+		made.lane.reaching = (file) => {
+			walked.push(file);
+			return reaching(file);
+		};
+		made.lane.annotate([{ file: SCRIPT }, { file: 'sample/other.cjs' }, { file: SCRIPT }]);
+		assert.deepEqual(walked, [SCRIPT, 'sample/other.cjs']);
+	} finally {
+		made.dispose();
+	}
+});
+
 test('a lane no check reaches is refused, and checks can be filtered', async () => {
 	await assert.rejects(
 		laneOf({ 'good.cjs': GOOD }, { options: { tests: () => false } }),
