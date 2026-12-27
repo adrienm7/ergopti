@@ -5010,6 +5010,43 @@
 			"replacement": "and",
 			"occurrence": 3,
 			"reason": "When the bridge stopped, its lease was fenced, so the phase or the token differs; a failed startup fences nothing but turns the integration off, which inputs_are_authorized refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not final_ok or not _running or _lifecycle_epoch ~= expected_epoch",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When the bridge stopped, its lease was fenced, so the phase or the token differs; a status that raised gives neither, and a failed startup turns the integration off, which inputs_are_authorized refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if accepted_or_err ~= true and not transaction.settled then",
+			"original": "not",
+			"replacement": "",
+			"reason": "An activation that is not accepted has always settled its transaction, and a second settle returns at once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _shutdown_requested or _state == nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every record keeps the epoch it was scheduled in, and every quit, teardown or failed startup advances it, so the last term refuses; the state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if recovery.in_flight or recovery.timer ~= nil or recovery.exhausted then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "schedule_lease_recovery refuses a recovery in flight or with a timer by the same terms, before it does anything."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 63,
+			"reason": "init() asks for this timer once per load, before any other exists, so there is never a former one to cancel."
 		}
 	]
 }
