@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/tooltip/test_render_answers_at_the_edges.ahk
+﻿; tests/unit/core/ui/tooltip/edges/test_render_answers_at_the_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Tooltip Render Answers at the Edges Tests

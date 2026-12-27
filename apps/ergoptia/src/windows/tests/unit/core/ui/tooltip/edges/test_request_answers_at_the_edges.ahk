@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/tooltip/test_request_answers_at_the_edges.ahk
+﻿; tests/unit/core/ui/tooltip/edges/test_request_answers_at_the_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Tooltip Request Answers at the Edges Tests
