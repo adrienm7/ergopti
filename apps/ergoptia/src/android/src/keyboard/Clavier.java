@@ -181,6 +181,13 @@ public class Clavier
 		}
 	}
 
+	/** What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for. */
+	private Hotstrings.Edit expansion(String before, String ch) {
+		Hotstrings.Edit e = hot().match(before, ch);
+		if (e != null || hotless || !Store.prefs(this).getBoolean(Dates.ON, Shared.Dates.ON)) return e;
+		return Dates.match(before, ch, java.util.Calendar.getInstance());
+	}
+
 	/** The hotstrings, waited for when a word needs them while they are still being read. */
 	private Hotstrings hot() {
 		return Store.waited(hotstrings);
@@ -979,7 +986,7 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = hot().match(b, ch);
+			Hotstrings.Edit e = expansion(b, ch);
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
@@ -1515,7 +1522,7 @@ public class Clavier
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && usable(hotstrings) && hot().match(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC) != null);
 		if (selected.making()) {
 			selected.ask(l);
 			return;

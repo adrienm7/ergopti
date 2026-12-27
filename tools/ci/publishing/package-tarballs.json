@@ -930,6 +930,7 @@
 							"list.txt": true,
 							"words.txt": true
 						},
+						"dates.json": true,
 						"hotstrings.json": true,
 						"look.json": true,
 						"settings": {
