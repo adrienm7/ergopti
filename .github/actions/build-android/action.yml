@@ -4,7 +4,7 @@
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs the APK with the one key of the app and
-# uploads it with its checksum as assets-android.
+# uploads it with its checksum, and the languages it downloads, as assets-android.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
 # ci-release.yml and prerelease-fast.yml run it for a release.
 # The caller checks out the source and sets Node up. A caller that releases
@@ -21,6 +21,10 @@ inputs:
   release:
     description: "'true' to sign and upload the APK of a release"
     required: true
+  tag:
+    description: Tag of the release, where the app finds the languages it downloads; empty outside a release
+    required: false
+    default: ''
   keystore_base64:
     description: Signing key of the app, a keystore in base64; empty outside a release or when unset
     required: false
@@ -104,6 +108,7 @@ runs:
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+        ANDROID_RELEASE_TAG: ${{ inputs.tag }}
       shell: bash
       run: |
         set -euo pipefail
@@ -122,6 +127,7 @@ runs:
         path: |
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
+          ${{ runner.temp }}/android-apk/*-android-words-*.gz
         if-no-files-found: error
         retention-days: 7
 

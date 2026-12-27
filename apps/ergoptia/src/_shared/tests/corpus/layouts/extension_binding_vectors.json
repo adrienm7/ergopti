@@ -181,6 +181,134 @@
 				}
 			],
 			"valid": false
+		},
+		{
+			"name": "a binding written as a dotted key of the extension table is the same binding",
+			"packs": [
+				{
+					"id": "geometry",
+					"manifest": "[extension]\nname = \"Geometry\"\nhotstring_bindings.magicrepeat = { category = \"magickey\", feature_section = \"hotstrings.magic_key\", sections = [\"repeat_corrections\"], source = \"common\" }\n",
+					"files": ["magicrepeat", "extra"]
+				}
+			],
+			"valid": true,
+			"bindings": {
+				"geometry/magicrepeat": {
+					"category": "magickey",
+					"feature_section": "hotstrings.magic_key",
+					"sections": ["repeat_corrections"],
+					"source": "common"
+				}
+			},
+			"unbound": ["geometry/extra"],
+			"queries": [
+				{
+					"category": "magickey",
+					"section": "repeat_corrections",
+					"source": "geometry/magicrepeat"
+				},
+				{
+					"category": "magickey",
+					"section": "",
+					"source": ""
+				}
+			]
+		},
+		{
+			"name": "a binding written field by field with dotted keys is the same binding",
+			"packs": [
+				{
+					"id": "geometry",
+					"manifest": "[extension.hotstring_bindings]\nmagicrepeat.category = \"magickey\"\nmagicrepeat.feature_section = \"hotstrings.magic_key\"\nmagicrepeat.sections = [\"repeat_corrections\"]\nmagicrepeat.source = \"common\"\n",
+					"files": ["magicrepeat", "extra"]
+				}
+			],
+			"valid": true,
+			"bindings": {
+				"geometry/magicrepeat": {
+					"category": "magickey",
+					"feature_section": "hotstrings.magic_key",
+					"sections": ["repeat_corrections"],
+					"source": "common"
+				}
+			},
+			"unbound": ["geometry/extra"],
+			"queries": [
+				{
+					"category": "magickey",
+					"section": "repeat_corrections",
+					"source": "geometry/magicrepeat"
+				},
+				{
+					"category": "magickey",
+					"section": "",
+					"source": ""
+				}
+			]
+		},
+		{
+			"name": "a binding written with dotted keys at the top is the same binding",
+			"packs": [
+				{
+					"id": "geometry",
+					"manifest": "extension.name = \"Geometry\"\nextension.hotstring_bindings.magicrepeat.category = \"magickey\"\nextension.hotstring_bindings.magicrepeat.feature_section = \"hotstrings.magic_key\"\nextension.hotstring_bindings.magicrepeat.sections = [\"repeat_corrections\"]\nextension.hotstring_bindings.magicrepeat.source = \"common\"\n",
+					"files": ["magicrepeat", "extra"]
+				}
+			],
+			"valid": true,
+			"bindings": {
+				"geometry/magicrepeat": {
+					"category": "magickey",
+					"feature_section": "hotstrings.magic_key",
+					"sections": ["repeat_corrections"],
+					"source": "common"
+				}
+			},
+			"unbound": ["geometry/extra"],
+			"queries": [
+				{
+					"category": "magickey",
+					"section": "repeat_corrections",
+					"source": "geometry/magicrepeat"
+				},
+				{
+					"category": "magickey",
+					"section": "",
+					"source": ""
+				}
+			]
+		},
+		{
+			"name": "a binding under a quoted header is the same binding",
+			"packs": [
+				{
+					"id": "geometry",
+					"manifest": "[\"extension\".hotstring_bindings.\"magicrepeat\"]\ncategory = \"magickey\"\nfeature_section = \"hotstrings.magic_key\"\nsections = [\"repeat_corrections\"]\nsource = \"common\"\n",
+					"files": ["magicrepeat", "extra"]
+				}
+			],
+			"valid": true,
+			"bindings": {
+				"geometry/magicrepeat": {
+					"category": "magickey",
+					"feature_section": "hotstrings.magic_key",
+					"sections": ["repeat_corrections"],
+					"source": "common"
+				}
+			},
+			"unbound": ["geometry/extra"],
+			"queries": [
+				{
+					"category": "magickey",
+					"section": "repeat_corrections",
+					"source": "geometry/magicrepeat"
+				},
+				{
+					"category": "magickey",
+					"section": "",
+					"source": ""
+				}
+			]
 		}
 	]
 }

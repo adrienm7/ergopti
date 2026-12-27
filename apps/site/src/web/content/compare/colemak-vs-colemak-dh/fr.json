@@ -90,7 +90,7 @@
 				"strong": [
 					"Les colonnes du milieu tombent à {quoted.center_dh} % dans ce même décompte.",
 					"Exactement aussi peu de paires sur un même doigt que Colemak : {en.sfb.colemak-dh}.",
-					"Des versions pour claviers ordinaires, inclinés ou en colonnes."
+					"Des versions pour claviers ordinaires, en grille ou à colonnes décalées."
 				],
 				"weak": [
 					"Plusieurs versions existent, et le conseil a changé deux fois avant de se fixer.",

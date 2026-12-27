@@ -30,7 +30,7 @@ global HSTPL_TYPOGRAPHY_SPACES := " " . Chr(0xA0) . Chr(0x202F) . Chr(0x2009)
 ; ====================================
 
 _HsTplIsSpace(Character) {
-	return Character != "" && InStr(HSTPL_TYPOGRAPHY_SPACES, Character, true) > 0
+	return Character != "" && InStr(HSTPL_TYPOGRAPHY_SPACES, Character) > 0
 }
 
 _HsTplIsBreak(Character) {
@@ -82,7 +82,7 @@ _HsTplIsPunctuation(Characters, Index) {
 	Following := _HsTplItemAt(Characters, Index + 1)
 	if (Following == "" || _HsTplIsSpace(Following) || _HsTplIsBreak(Following) || Following == "`t")
 		return true
-	return _HsTplIsDoubled(Characters[Index]) && (_HsTplIsDoubled(Following) || InStr('»)]”"’…' . "'", Following, true) > 0)
+	return _HsTplIsDoubled(Characters[Index]) && (_HsTplIsDoubled(Following) || InStr('»)]”"’…' . "'", Following) > 0)
 }
 
 ; Puts the space a high mark needs before it.
@@ -94,7 +94,7 @@ _HsTplSpaceMark(Out, Mark, Spaces) {
 	if (Before == "" || _HsTplIsBreak(Before) || Before == "`t")
 		return
 	Out.Length := Kept
-	if (!InStr("([¿¡", Before, true) && !_HsTplIsDoubled(Before))
+	if (!InStr("([¿¡", Before) && !_HsTplIsDoubled(Before))
 		Out.Push(Spaces[Mark == ":" ? "colon" : "high"])
 }
 
@@ -107,13 +107,13 @@ _HsTplFrenchTypography(Registry, Source) {
 	Index := 1
 	while (Index <= Characters.Length) {
 		Character := Characters[Index]
-		if (InStr(";!?:", Character, true) && _HsTplIsPunctuation(Characters, Index)) {
+		if (InStr(";!?:", Character) && _HsTplIsPunctuation(Characters, Index)) {
 			_HsTplSpaceMark(Out, Character, Spaces)
 		} else if (Character == "»") {
 			while _HsTplIsSpace(_HsTplItemAt(Out, Out.Length))
 				Out.Pop()
 			Out.Push(Spaces["quotes"])
-		} else if (InStr("%€$£¥‰°", Character, true) && _HsTplIsSpace(_HsTplItemAt(Out, Out.Length))
+		} else if (InStr("%€$£¥‰°", Character) && _HsTplIsSpace(_HsTplItemAt(Out, Out.Length))
 			&& HsTplIsDigit(_HsTplItemAt(Out, Out.Length - 1))) {
 			Out[Out.Length] := Spaces["units"]
 		}

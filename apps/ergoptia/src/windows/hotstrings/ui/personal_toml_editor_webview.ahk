@@ -69,6 +69,9 @@ global _HsEdWeb_OpenMode := "menu"
 ; The hotstring palette's New (filled) or Edit (by trigger) for the next
 ; opening, as the JSON the page's openIntent reads; "" when none.
 global _HsEdWeb_PendingIntentJs := ""
+; Whether the last save of the page now open is not on the disk: refused, or still
+; waiting behind another writer. The page has already forgotten the draft it came from.
+global _HsEdWeb_SavePending := false
 
 
 
@@ -373,7 +376,8 @@ _HsEdWeb_SessionCall(SessionEpoch, Callback, Params*) {
 }
 
 _HsEdWeb_PushInitData() {
-	global _HsEdWeb_WebView, _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch
+	global _HsEdWeb_WebView, _HsEdWeb_OpeningSource, _HsEdWeb_SessionEpoch, _HsEdWeb_SavePending
+	_HsEdWeb_SavePending := false
 	if !IsSet(_HsEdWeb_WebView) || !IsObject(_HsEdWeb_WebView)
 		return false
 	View := _HsEdWeb_WebView
@@ -413,13 +417,13 @@ _HsEdWeb_TakeOpenMode() {
 _HsEdWeb_OpenImport(&FailureReason := "") {
 	global _HsEdWeb_Gui, _HsEdWeb_OpenMode
 	if (_HsEdWeb_Gui != 0) {
-		if !_HsEdWeb_TryOpen("", &FailureReason)
+		if !_HsEdWeb_TryOpen(, &FailureReason)
 			return false
 		_HsEdWeb_Eval("HotstringImportWizard.open()")
 		return true
 	}
 	_HsEdWeb_OpenMode := "import"
-	if _HsEdWeb_TryOpen("", &FailureReason)
+	if _HsEdWeb_TryOpen(, &FailureReason)
 		return true
 	_HsEdWeb_OpenMode := "menu"
 	return false
@@ -446,8 +450,21 @@ _HsEdWeb_Eval(Js) {
 ; {description, entries: [...]}}}. That shape already matches WritePersonalToml's
 ; input (a keyed sections Map + an order Array), so we forward it directly after
 ; attaching the meta description.
-_HsEdWeb_ShowSaveFailure() {
-	_HsEdWeb_Eval(_HsEdWeb_SaveFailureJs(t("editor.hotstrings.err_write")))
+_HsEdWeb_ShowSaveFailure(Message := unset) {
+	_HsEdWeb_Eval(_HsEdWeb_SaveFailureJs(Message ?? _HsEdWeb_SaveFailureText()))
+}
+
+; Why the save failed. A save must find the file as this window read it, so a file
+; that was damaged then can never be saved from here: trying again is useless.
+_HsEdWeb_SaveFailureText() {
+	global _HsEdWeb_OpeningSource
+	Source := _HsEdWeb_OpeningSource
+	Content := Source is Map ? Source.Get("content", "") : ""
+	Fault := Content == "" ? 0 : PersonalTomlContentFault(Content)
+	if !IsObject(Fault)
+		return t("editor.hotstrings.err_write")
+	return Fault.Line ? StrReplace(t("editor.hotstrings.err_file_line"), "{1}", Fault.Line)
+		: t("editor.hotstrings.err_file_invalid")
 }
 
 ; Builds the script replacing the page's optimistic "Saved" toast with Message.
@@ -463,8 +480,9 @@ _HsEdWeb_SaveFailureJs(Message) {
 _HsEdWeb_ReportSaveFailure() {
 	try LoggerError("HsEditor",
 		"Personal-hotstring durable/live publication failed — the save did not complete.")
-	try _HsEdWeb_ShowSaveFailure()
-	try NotifierSend(t("editor.hotstrings.err_write"),
+	Message := _HsEdWeb_SaveFailureText()
+	try _HsEdWeb_ShowSaveFailure(Message)
+	try NotifierSend(Message,
 		Map("title", t("editor.hotstrings.save_error"), "level", "error"))
 }
 
@@ -476,13 +494,15 @@ _HsEdWeb_DeferredSaveCompleted(OpeningSource, Added, CommitResult) {
 		_HsEdWeb_ReportSaveFailure()
 		return
 	}
+	global _HsEdWeb_SavePending := false
 	try LoggerSuccess("HsEditor",
 		"Deferred personal hotstrings saved and reloaded.")
 	_HsEdWeb_EnableAdded(Added)
 }
 
 _HsEdWeb_Save(Data) {
-	global _HsEdWeb_OpeningSource
+	global _HsEdWeb_OpeningSource, _HsEdWeb_SavePending
+	_HsEdWeb_SavePending := true
 	OpeningSource := _HsEdWeb_OpeningSource
 	if !_PersonalTomlOpeningSessionCurrent(OpeningSource) {
 		_HsEdWeb_ShowSaveFailure()
@@ -517,6 +537,7 @@ _HsEdWeb_Save(Data) {
 	}
 	if !_PersonalTomlOpeningSessionCurrent(OpeningSource)
 		return
+	_HsEdWeb_SavePending := false
 	try LoggerSuccess("HsEditor", "Personal hotstrings saved and reloaded.")
 	_HsEdWeb_EnableAdded(Added)
 }
@@ -553,7 +574,7 @@ _HsEdWeb_SavePref(Data) {
 	} else if (key == "auto_close") {
 		_EditorPrefSet("close_on_add", _HsEdWeb_Truthy(val) ? "1" : "0")
 	} else if (key == "default_section") {
-		_EditorPrefSet("default_section", val == "" ? "" : String(val))
+		_EditorPrefSet("default_section", String(val))
 	}
 }
 
@@ -576,7 +597,7 @@ _HsEdWeb_NewClipboard(Data) {
 ; @returns {String} The page call carrying the text, or why there is none.
 _HsEdWeb_NewClipboardJs(Data) {
 	MaxChars := (Data is Map) ? Data.Get("max_chars", 0) : 0
-	Text := "", Reason := "invalid_request"
+	Reason := "invalid_request"
 	if (MaxChars is Number) && MaxChars >= 1 {
 		Text := CB_ReadForDisplay(&Reason)
 		; UTF-16 units: a text of rarer characters counts twice, still a long one.
@@ -599,8 +620,8 @@ _HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {
 }
 
 _HsEdWeb_ExportFileJs(Data, PickFn) {
-	Name := (Data is Map) ? Data.Get("name", "") : ""
-	Content := (Data is Map) ? Data.Get("content", "") : ""
+	Export := (Data is Map) ? Data : Map()
+	Name := Export.Get("name", ""), Content := Export.Get("content", "")
 	if !(Name is String) || Name == "" || !(Content is String) || Content == "" {
 		try LoggerWarn("HsEditor", "An export without its name or its content was refused.")
 		return _HsEdWeb_RefusalJs("exportResult", "invalid_request")
@@ -638,6 +659,7 @@ _HsEdWeb_StoreReadJs(Path) {
 }
 
 _HsEdWeb_StoreWrite(Data, Path := "") {
+	global _HsEdWeb_SavePending
 	Content := (Data is Map) ? Data.Get("content", "") : ""
 	if !(Content is String) || Content == "" {
 		try LoggerWarn("HsEditor", "A write of the editor's drafts and versions without its text was refused.")
@@ -645,11 +667,57 @@ _HsEdWeb_StoreWrite(Data, Path := "") {
 	}
 	if Path == ""
 		Path := _HsEdWeb_StorePath()
+	Present := FSReadWithStatus(Path)
+	if _HsEdWeb_SavePending && Present["status"] == FS_STATUS_OK
+		Content := _HsEdWeb_KeepDrafts(Present["content"], Content)
 	; Staged beside the file, then moved over it: a crash leaves one whole text.
-	if FSWriteIfUnchanged(Path, Content, FSReadWithStatus(Path))["committed"]
+	if FSWriteIfUnchanged(Path, Content, Present)["committed"]
 		return true
 	try LoggerError("HsEditor", "The editor's drafts and versions could not be written.")
+	; The page has closed its form and lists the draft already.
+	_HsEdWeb_Eval("showAlert(" . _HsEdWeb_JsStr(t("editor.hotstrings.save_error")) . ")")
 	return false
+}
+
+; The drafts file the page asks to write, holding again every draft of the present
+; one that the new text drops. The page forgets a draft as soon as it has sent its
+; save; used while that save is not written, the only copy stays. The shared Lua
+; editor does the same (keep_drafts).
+; @param Current {String} The present drafts file.
+; @param Proposed {String} The text the page sends.
+; @returns {String} Proposed itself when it drops nothing or either is no drafts file.
+_HsEdWeb_KeepDrafts(Current, Proposed) {
+	try {
+		Before := _HsEdWeb_DraftsOf(Current, &_Unused), After := _HsEdWeb_DraftsOf(Proposed, &List)
+	} catch
+		return Proposed
+	Present := Map(), Drafts := "", Restored := false
+	for Draft in After {
+		Present[_HsEdWeb_DraftIdentity(Draft)] := true
+		Drafts .= "," . Draft["text"]
+	}
+	for Draft in Before {
+		if Present.Has(_HsEdWeb_DraftIdentity(Draft))
+			continue
+		Drafts .= "," . Draft["text"], Restored := true
+	}
+	if !Restored
+		return Proposed
+	return SubStr(Proposed, 1, List["start"] - 1) . "[" . SubStr(Drafts, 2) . "]" . SubStr(Proposed, List["start"] + List["length"])
+}
+
+; The drafts of a drafts file, each with its own text; List is where they stand.
+; Throws for a text that is no drafts file.
+_HsEdWeb_DraftsOf(Text, &List) {
+	List := JsonObjectMemberSpans(Text)["drafts"]
+	return JsonArrayElementSpans(List["text"])
+}
+
+; A draft is the same one when it was made at the same time in the same section.
+_HsEdWeb_DraftIdentity(Draft) {
+	Value := Draft["value"]
+	try return Value["at"] . "`n" . Value["section"]
+	return Draft["text"]
 }
 
 ; S16 asks before overwriting.
@@ -663,7 +731,8 @@ _HsEdWeb_Close(ExpectedWindow := unset) {
 	PreviousCritical := Critical("On")
 	try {
 		Window := IsSet(ExpectedWindow) ? ExpectedWindow : _HsEdWeb_Gui
-		if !IsObject(Window) || _HsEdWeb_Gui != Window
+		; Closed before its window is made (0), an opening ends all the same.
+		if _HsEdWeb_Gui != Window
 			return false
 		SessionEpoch := _HsEdWeb_SessionEpoch
 	} finally Critical(PreviousCritical)
@@ -766,7 +835,7 @@ _HsEdWeb_InitDataJs() {
 	defSec    := _EditorPrefGet("default_section", "")
 	defSecJs  := (defSec == "") ? "null" : _HsEdWeb_JsStr(defSec)
 	defPrio   := _GetSharedPersonalDefault()
-	defPrioJs := (defPrio != "" && IsNumber(defPrio)) ? defPrio : "null"
+	defPrioJs := IsNumber(defPrio) ? defPrio : "null"
 
 	js := "window.initData({sections:[" . secsJs . "]"
 		. ",trigger_char:" . _HsEdWeb_JsStr(_HsEdWeb_TriggerChar())
@@ -865,10 +934,10 @@ _HsEdWeb_HtmlUrl() {
 ; =============================
 ; ==============================================================
 
-; Coerces a JSON-decoded value to a boolean (JsonParse may yield real booleans,
-; 0/1, or the strings "true"/"false").
+; Coerces a JSON-decoded value to a boolean (JsonParse may yield 0/1, as numbers
+; or as text, or the strings "true"/"false").
 _HsEdWeb_Truthy(v) {
-	return (v == true || v == 1 || v == "true" || v == "1")
+	return v == 1 || v == "true"
 }
 
 ; Escapes a string for safe injection into a JS double-quoted literal.

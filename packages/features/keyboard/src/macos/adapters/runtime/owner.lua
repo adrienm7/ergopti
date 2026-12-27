@@ -139,7 +139,7 @@ local ports
 local state = STATE.UNINITIALIZED
 local state_reason, state_explanation
 local run
-local capture_started, capture_settled = false, true
+local capture_settled = true
 -- Whether this Lua VM's single-use capture session was ever requested: only then
 -- does a new start need a reloaded driver (activation.lua).
 local capture_spent = false
@@ -148,10 +148,10 @@ local close_inflight
 local finish_stop
 local ready_waiters = {}
 local ready_poll
-local ready_polls = 0
+local ready_polls
 local capture_lost_handler
 -- True once this start's comparison found an installed runtime other than the pinned one.
-local installed_outdated = false
+local installed_outdated
 -- The start whose comparison may still answer, after its admission settled.
 local compared_attempt
 
@@ -272,8 +272,7 @@ end
 --- @param why string|nil Stable reason.
 --- @param detail string|nil Explanation sentence.
 local function settle_start(attempt, next_state, why, detail)
-	if run ~= attempt or attempt.done then return end
-	attempt.done = true
+	if run ~= attempt then return end
 	run = nil
 	set_state(next_state, why, detail)
 	if next_state == STATE.ADMITTED then
@@ -380,7 +379,7 @@ function M.start(options, on_settled)
 		return false
 	end
 	local attempt = { options = { close_other_instances = options.close_other_instances },
-		on_settled = on_settled, done = false }
+		on_settled = on_settled }
 	run = attempt
 	installed_outdated = false
 	compared_attempt = attempt
@@ -485,11 +484,16 @@ local function lose(why, detail)
 	-- A block the user can fix is explained by the menu, never an error.
 	local log = M.USER_BLOCKS[why] and Logger.warn or Logger.error
 	log(LOG, "Owned runtime lost (%s): %s", why, detail)
-	if capture_started and not capture_settled then
+	if not capture_settled then
 		-- A selected stream never falls back: revoke its credits now, the gap is
 		-- recorded by the capture owner.
-		local ok, failure = pcall(ports.capture.stop, function() capture_settled = true end)
-		if not ok then Logger.error(LOG, "Physical capture stop after a lost runtime failed: %s.", tostring(failure)) end
+		local ok, answer = pcall(ports.capture.stop, function() capture_settled = true end)
+		if not ok then
+			Logger.error(LOG, "Physical capture stop after a lost runtime failed: %s.", tostring(answer))
+		elseif answer == true then
+			-- A capture that never opened a session settles in its answer, without the callback.
+			capture_settled = true
+		end
 	end
 	flush_waiters(false, why)
 end
@@ -603,7 +607,7 @@ function M.ensure_peers(on_ready)
 		flush_waiters(false, REASON.CAPTURE_REFUSED)
 		return true
 	end
-	capture_started, capture_settled = true, false
+	capture_settled = false
 	capture_spent = true
 	ready_polls = 0
 	schedule_ready_poll()
@@ -629,8 +633,7 @@ finish_stop = function()
 	if state == STATE.STOPPED then return true end
 	if state ~= STATE.STOPPING then return false, "not_stopping" end
 	if close_inflight ~= nil then return false, "coexistence_close_pending" end
-	if capture_started and not capture_settled then return false, "capture_pending" end
-	capture_started, capture_settled = false, true
+	if not capture_settled then return false, "capture_pending" end
 	set_state(STATE.STOPPED)
 	Logger.success(LOG, "Owned runtime stopped.")
 	local observer = stop_observer
@@ -663,7 +666,7 @@ function M.stop(on_stopped)
 		set_state(STATE.STOPPING)
 		flush_waiters(false, "stopped")
 	end
-	if capture_started and not capture_settled then
+	if not capture_settled then
 		local settled = ports.capture.stop(function()
 			capture_settled = true
 			finish_stop()

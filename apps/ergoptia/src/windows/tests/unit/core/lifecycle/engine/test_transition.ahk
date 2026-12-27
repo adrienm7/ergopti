@@ -361,7 +361,7 @@ _LT_PauseForgetsTypedWord() {
 	AssertEqual(Footer, SubStr(Source, -StrLen(Footer)))
 	Source := SubStr(Source, 1, StrLen(Source) - StrLen(Footer))
 	; The engine's real reset, and the step it takes for a longer trigger.
-	for Name in ["HSE_HardReset", "HSE_LongerForget"] {
+	for Name in ["HSE_HardReset", "HSE_FeedReset", "_HSE_ForgetText", "HSE_LongerForget"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", Name . " must exist")
 		Source .= Body . "`n"

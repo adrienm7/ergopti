@@ -2,7 +2,7 @@
 type: term
 slug: ortholinear-keyboard
 locale: fr
-translates: 'ac7f540ce888'
+translates: 'c92d76dd0be6'
 title: Clavier orthogonal
 term: Clavier orthogonal
 aliases: [clavier ortholinéaire, clavier en grille, clavier matriciel, ortholinear, ortho]

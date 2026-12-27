@@ -2,7 +2,7 @@
 type: term
 slug: layer-tap
 locale: fr
-translates: '4d2d8d8cdf78'
+translates: '7c38b9ac4c81'
 title: Layer-tap
 term: Layer-tap
 aliases: [touche layer-tap, appui long pour une couche, layer tap, LT]
@@ -31,12 +31,11 @@ Retour arrière restent où ils sont, et le même pouce ouvre une
 Espace peut avaler une espace quand on tape vite. C’est pour cela que les outils
 ont des règles pour les touches frappées dans le fil du texte.
 
-[Ergoptia](page:ergoptia-features) offre la même chose par logiciel. Sur Windows
-et Linux, Alt gauche donne par défaut Retour arrière sur un appui bref et
-maintient la couche de navigation sur un appui long. Pour Espace, Entrée, Tab,
-Retour arrière, Suppr et Échap, quand ils ont un appui long, son moteur Linux
-attend les touches suivantes. Une deuxième touche frappée avant que l’une des
-deux ne soit relâchée montre que l’on est en train d’écrire, et c’est donc un
-appui bref.
+[Ergoptia](page:ergoptia-features) offre la même chose par logiciel. Sur Windows et
+Linux, Alt gauche donne par défaut Retour arrière sur un appui bref et maintient la
+couche de navigation sur un appui long. Pour Espace, Entrée, Tab, Retour arrière, Suppr
+et Échap, quand ils ont un appui long, elle attend les touches suivantes sur Windows et
+Linux. Si deux autres touches sont frappées avant qu’aucune ne soit relâchée, c’est que
+l’on est en train d’écrire : c’est donc un appui bref.
 
 ::demo{name="layer-switcher"}

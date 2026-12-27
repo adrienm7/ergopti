@@ -105,6 +105,44 @@ _TWFE_SaveIsCheckedAgain() {
 }
 Test("workflows editor: a save is checked again by the model (workflow-editor-host)", _TWFE_SaveIsCheckedAgain)
 
+; The options the editor's window is opened with, without opening it.
+_TWFE_WindowOptions() {
+	Opened := 0
+	Original := WebViewHost.GetOwnPropDesc("TryOpen")
+	WebViewHost.DefineProp("TryOpen", { Call: (Self, AppId, Opts) => (Opened := Opts, "") })
+	try WorkflowsEditorOpen()
+	finally WebViewHost.DefineProp("TryOpen", Original)
+	AssertTrue(Opened is Map, "the editor opens a page window")
+	return Opened
+}
+
+; The page posts JSON text on every system: WebView2 hands the text over, and the
+; window decodes it with an empty list and an empty object still told apart.
+_TWFE_PageTextIsSaved(Window) {
+	global JSON_TRUE
+	T := _TWFE_Host(Map())
+	Window.Opts := _TWFE_WindowOptions()
+	Window.Opts["OnMessage"] := (Page, Message) => T.Host.OnMessage(Message)
+	Window._Build()
+	Post := (Doc) => (Window.WebView.Message.Call(0, { TryGetWebMessageAsString: (*) => '{"action":"save","doc":' . Doc . '}' }),
+		TestTimersDue(30))
+	Head := '{"schema_version":1,"workflows":'
+	Post(Head . '[]}')
+	AssertTrue(_TWFE_Last(T.World, "onSaved")["ok"] == JSON_TRUE, "an empty list of workflows is a list")
+	AssertEqual(0, JsonParseLossless(T.World.Files["C:\cfg\workflows.json"])["workflows"].Length)
+	Post(Head . '[{"id":"wf_1","name":"Mine","origin":"local","steps":[],"images":{}}]}')
+	AssertTrue(_TWFE_Last(T.World, "onSaved")["ok"] == JSON_TRUE, "no step and no image are saved")
+	Saved := JsonParseLossless(T.World.Files["C:\cfg\workflows.json"])["workflows"][1]
+	AssertTrue(Saved["steps"] is Array && Saved["images"] is Map, "a list stays a list, an object an object")
+	T.Host.OnMessage(_TWFE_Message('{"action":"ready"}'))
+	Shown := _TWFE_Last(T.World, "initData")["doc"]["workflows"][1]
+	AssertTrue(Shown["steps"] is Array && Shown["images"] is Map, "and the saved file opens the same")
+	Post(Head . '{}}')
+	AssertEqual("bad_type", _TWFE_Last(T.World, "onSaved")["reason"], "an object where a list is due is still refused")
+}
+Test("workflows editor: the text the page posts is saved, empty lists included (workflow-editor-page-text)",
+	(*) => _HBCT_With(_HBCT_Entry(), Map(), _TWFE_PageTextIsSaved))
+
 _TWFE_ImportIsStamped() {
 	global JSON_TRUE
 	File := _TWFR_File('[{"kind":"shell","command":"ver"}]')["C:\cfg\workflows.json"]

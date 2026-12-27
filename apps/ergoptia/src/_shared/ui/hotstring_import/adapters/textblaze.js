@@ -21,7 +21,9 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('textblaze', (body, ctx) => {
+	// Looked up by what the file says: no name an object inherits may answer.
 	const KEYS = {
+		__proto__: null,
 		enter: 'enter',
 		tab: 'tab',
 		esc: 'escape',

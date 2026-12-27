@@ -177,8 +177,12 @@ console.log('\x1b[32m[OK] Private-AHK dev tools reference only live post-reorg p
 function testPrivateSyncEncoding() {
 	const date = '; Last modified on 2000-01-01 at 00:00 (UTC+0)\n';
 	const otherDate = '; Last modified on 2001-01-01 at 00:00 (UTC+0)\n';
+	// The sync refuses a file whose personal section it cannot delimit.
+	const banner = (title) => `; =====\n; =====\n; === ${title} ===\n; =====\n; =====\n`;
 	const body =
-		'#Requires AutoHotkey v2.0\n; Unicode: café / 漢\nglobal SyncFixture := "owned data"\n';
+		'#Requires AutoHotkey v2.0\n; Unicode: café / 漢\nglobal SyncFixture := "owned data"\n' +
+		banner('2/ PERSONAL SHORTCUTS') +
+		banner('3/ LAYOUT MODIFICATION');
 	const cases = [
 		{ name: 'BOM and existing date with LF', input: '\uFEFF' + date + body },
 		{ name: 'BOM without a date with LF', input: '\uFEFF' + body },

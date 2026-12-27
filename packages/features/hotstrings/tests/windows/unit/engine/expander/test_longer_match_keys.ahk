@@ -72,6 +72,9 @@ _HLK_Contains() {
 		AssertSameText("", _HLK_Longer("n"), "the last one")
 		AssertSameText("", _HLK_Longer("bx"), "two triggers never read as one")
 		AssertSameText("", _HLK_Longer(""), "a completed word replaces no trigger")
+		_HLK_Register(_HLK_Spec("xxa"), _HLK_Spec("ba"))
+		AssertSameText("", _HLK_Longer("ab"), "even when the first of them is long enough")
+		_HLK_Register(_HLK_Spec("Ab"), _HLK_Spec("xab"), _HLK_Spec("abc"), _HLK_Spec("aab"), _HLK_Spec("cd"), _HLK_Spec("zAba"), _HLK_Spec("aa"), _HLK_Spec("n"))
 		Spec := _HLK_Spec("ab"), Found := _HSE_LongerContaining(Spec), Index := _HSE_LongerIndexCurrent()
 		AssertTrue(_HSE_LongerContaining(Spec) == Found && _HSE_LongerIndexCurrent() == Index, "searched once")
 		HSE_RegistryByLastChar := Map("b", [_HLK_Spec("fab")], "c", [_HLK_Spec("abc")])
@@ -132,9 +135,9 @@ _HLK_Record() => { Spec: _HLK_Spec("ab"), Raw: "x ab", Boundary: true, Covered: 
 ; Presses Char over that record, the matcher answering Found on the letters.
 _HLK_Press(Char, Found, Possible := true, Buffer := "", Change := 0) {
 	Told := { Seen: "", Asked: 0 }
-	Find(Key) {
+	Find() {
 		global HSE_Buffer, HSE_StartIsWordBoundary
-		Told.Seen := Key . "|" . HSE_Buffer . "|" . HSE_StartIsWordBoundary
+		Told.Seen := HSE_Buffer . "|" . HSE_StartIsWordBoundary
 		return Found.Call()
 	}
 	_HLK_With([[HSE_FindMatchAtEnd, Find], [_HSE_LongerPossible, (Record) => (Told.Asked += 1, Possible)]], Body)
@@ -169,7 +172,7 @@ _HLK_Presses() {
 	None := _HLK_Finds("", "e", true)
 	Told := _HLK_Press("c", None)
 	AssertTrue(Told.Winner == "" && Told.Kept && Told.Asked == 1 && Told.Win == "old", "a longer one is still possible")
-	AssertSameText("c|x abc|1", Told.Seen, "the letters as typed are matched")
+	AssertSameText("x abc|1", Told.Seen, "the letters as typed are matched")
 	Record := Told.Record
 	AssertSameText("x abc|3|outc|x outc|2|1", _HUI_Join([Record.Raw, Record.Covered, Record.Shown, Record.After, Record.Stable, Record.Boundary]))
 	AssertSameText("|0", Told.End, "nothing fired")
@@ -279,6 +282,8 @@ _HLK_Settles() {
 		Told := _HLK_Settle("c", Short, true, Buffer)
 		AssertTrue(Told.Answer == Short && Told.Waiting == "" && Told.Asked == 0, "the text was edited: it is forgotten")
 		AssertSameText("e|0", Told.End)
+		Told := _HLK_Settle("c", _HLK_Spec("cc"), true, Buffer, "")
+		AssertTrue(Told.Answer is Object && Told.Asked == 0, "even one that covers less fires on the text as it is now")
 	}
 }
 Test("longer hotstring: the next key decides for the one that waits (longer-hotstring)", _HLK_Settles)

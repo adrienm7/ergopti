@@ -345,6 +345,7 @@ _UserHotstringsParseResult(Text) {
 }
 
 _UserHotstringsWindowProcess(Hwnd) {
+	; The native call writes into a variable that holds a number.
 	ProcessId := 0
 	if !Hwnd || !UHN_WindowProcessId(Hwnd, &ProcessId)
 		return 0

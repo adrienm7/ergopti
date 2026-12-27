@@ -466,7 +466,7 @@ if [ "$GNOME_DBUS" = true ]; then
     if ! have dbus-run-session || ! have gsettings; then
         die "--gnome-dbus requires dbus-run-session and gsettings"
     fi
-    gsettings list-schemas | grep -qx 'org.gnome.desktop.input-sources' || die "gsettings-desktop-schemas missing"
+    grep -qx 'org.gnome.desktop.input-sources' <<< "$(gsettings list-schemas)" || die "gsettings-desktop-schemas missing"
     mkdir -p /tmp/runtime-ergopti
     chown "$USER_NAME" /tmp/runtime-ergopti
     chmod 700 /tmp/runtime-ergopti
