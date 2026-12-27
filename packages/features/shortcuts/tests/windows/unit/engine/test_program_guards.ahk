@@ -163,7 +163,8 @@ _PAG_FreshDriver(Directory) {
 	Owner := _DriverProductionFileForSymbol("ProgramActions_Run", _DriverDir)
 	Script := Directory . "\fresh.ahk"
 	FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n#Include " . Owner . "`n"
-		. "ExitApp(_UserProgramPaused == false && _UserProgramEntries.Count == 0 ? 7 : 1)`n", Script, "UTF-8")
+		. "ExitApp(_UserProgramPaused == false && _UserProgramEntries.Count == 0 && _UserProgramGeneration == 0 ? 7 : 1)`n",
+		Script, "UTF-8")
 	AssertEqual(7, RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '"'),
 		"a starting driver admits programs and owns none")
 }

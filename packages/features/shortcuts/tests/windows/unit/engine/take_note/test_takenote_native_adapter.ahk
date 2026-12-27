@@ -332,15 +332,19 @@ _TNAD_Launch() {
 		FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n"
 			. "#Include " . Owner . "`n"
 			. "ShellRunner_SystemProgramCommand(Program, Arguments) {`n"
+			. ' FileAppend(Arguments, A_Args[4], "UTF-8-RAW")`n'
 			. " Quote := Chr(34)`n return Quote . A_AhkPath . Quote . ' ' . Quote . A_Args[1] . Quote . ' '`n"
 			. " . Quote . A_Args[2] . Quote . ' ' . Program . ' ' . Arguments`n}`n"
 			. 'ExitApp(_TakeNoteNative.Launch(A_Args[3]) == true ? 0 : 3)`n', Child, "UTF-8")
-		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Child . '" "' . Recorder . '" "' . Receipt . '" "' . Note . '"')
+		Given := Directory . "\arguments"
+		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Child . '" "' . Recorder . '" "' . Receipt . '" "' . Note
+			. '" "' . Given . '"')
 		AssertEqual(0, Code, "the launch reports its start")
 		Start := A_TickCount
 		while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(20) ; host-bound: polls for the recorder receipt
 		AssertEqual("notepad.exe|" . Note, FileRead(Receipt, "UTF-8"), "Notepad is given the exact note path")
+		AssertEqual('"' . Note . '"', FileRead(Given, "UTF-8"), "the path is enclosed in its quotes")
 	} finally _TNAD_Stop(0, Directory)
 }
 _TNAD_Test("the note is launched in the system Notepad by its exact path", _TNAD_Launch)

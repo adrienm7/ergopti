@@ -1531,6 +1531,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_delivery_custody.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_takenote_job_ownership.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_adapter.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
@@ -1564,6 +1565,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_paste_plain_wrap_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_admission.ahk"] := true
+		Names["unit/shortcuts/engine/test_program_boundaries.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_guards.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_lifecycle.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_provider_edges.ahk"] := true
@@ -3256,6 +3258,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_delivery_custody.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_job_ownership.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_adapter.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
@@ -3289,6 +3292,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_paste_plain_wrap_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_admission.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_boundaries.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_guards.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_lifecycle.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_edges.ahk
