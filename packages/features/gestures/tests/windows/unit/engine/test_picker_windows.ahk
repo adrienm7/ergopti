@@ -46,15 +46,15 @@ _GPW_OnWindow(Title, Act, State) {
 }
 
 ; Opens the list and lets Act answer it. A window Act leaves open is closed after
-; RescueMs. That timer ends with the list: later, it would read a destroyed window
+; RescueMs, and the case fails unless it asked for that. That timer ends with the list: later, it would read a destroyed window
 ; in the middle of another test, and the error would end the whole run.
-_GPW_Pick(Selected, Act, Choices := unset, RescueMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
+_GPW_Pick(Selected, Act, Choices := unset, RescueMs := TEST_NATIVE_SETTLE_TIMEOUT_MS, IsRescueAsked := false) {
 	static Count := 0
 	Count += 1
 	Title := "gpw-pick-" . Count
-	State := { Error: 0, Picked: "unanswered", Rescue: () => 0 }
+	State := { Error: 0, Picked: "unanswered", Rescue: () => 0, IsRescued: false }
 	Answer(Window) {
-		State.Rescue := () => Window.Destroy()
+		State.Rescue := () => (State.IsRescued := true, Window.Destroy())
 		SetTimer(State.Rescue, -RescueMs)
 		Act.Call(Window)
 	}
@@ -66,6 +66,7 @@ _GPW_Pick(Selected, Act, Choices := unset, RescueMs := TEST_NATIVE_SETTLE_TIMEOU
 	}
 	if State.Error
 		throw State.Error
+	AssertEqual(IsRescueAsked, State.IsRescued, "the list closes by its answer, not by the rescue")
 	return State.Picked
 }
 
@@ -78,8 +79,15 @@ _GPW_Control(Window, Type, Text := "") {
 	throw Error("No " . Type . " " . Text)
 }
 
+; Presses a button as it reports a press to its window. A click of the mouse posted to
+; it is canceled when the pointer or another window moves before the release.
+_GPW_Press(Button) {
+	; WM_COMMAND, BN_CLICKED
+	PostMessage(0x111, DllCall("GetDlgCtrlID", "Ptr", Button.Hwnd, "Int"), Button.Hwnd, , "ahk_id " . Button.Gui.Hwnd)
+}
+
 _GPW_Click(Window, Caption) {
-	ControlClick(_GPW_Control(Window, "Button", Caption).Hwnd, , , , , "NA")
+	_GPW_Press(_GPW_Control(Window, "Button", Caption))
 }
 
 _GPW_ListShowsChoices() {
@@ -133,8 +141,8 @@ _GPW_ListDoubleClick() {
 Test("parameters: a double click on a row picks it (gesture-pick-list)", _GPW_ListDoubleClick)
 
 _GPW_ListRescue() {
-	RescueMs := 200
-	AssertEqual("", _GPW_Pick("two", (*) => 0, , RescueMs), "a list nobody answers is closed")
+	RescueMs := 1000
+	AssertEqual("", _GPW_Pick("two", (*) => 0, , RescueMs, true), "a list nobody answers is closed")
 	Leave(Window) {
 		_GPW_Click(Window, t("button.ok"))
 	}

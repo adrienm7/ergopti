@@ -8,7 +8,9 @@
  * defaults and lists are those both phones share. Everything goes to out/, which
  * Git ignores.
  *
- * USAGE: node make-resources.mjs (needs a Swift toolchain)
+ * USAGE:
+ *   node make-resources.mjs           writes everything (needs a Swift toolchain)
+ *   node make-resources.mjs settings  only checks the settings, on any host
  * ==============================================================================
  */
 
@@ -28,6 +30,8 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
+/** The characters that decide of the space after a hotstring, which every system reads. */
+const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -38,6 +42,7 @@ const SHARED = [
 	'hotstrings',
 	'index.json',
 	'boards.json',
+	'scores.tsv',
 	'emoji-list.txt',
 	'emoji-words.txt',
 	'emoji-license.txt'
@@ -48,6 +53,21 @@ const LANGUAGES = { fr: 'french', en: 'english' };
 const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+/**
+ * Leaves out the boards of big keys, which place their own keys: this keyboard draws every
+ * layout on its own shapes, and would lose their letters.
+ */
+function leaveBigKeysOut() {
+	const file = (id) => path.join(RESOURCES, 'layouts', `${id}.json`);
+	const index = path.join(RESOURCES, 'index.json');
+	const kept = JSON.parse(fs.readFileSync(index, 'utf8')).filter(([id]) => {
+		if (!JSON.parse(fs.readFileSync(file(id), 'utf8')).board) return true;
+		fs.rmSync(file(id));
+		return false;
+	});
+	fs.writeFileSync(index, JSON.stringify(kept));
+}
+
 /** Takes what the Android build prepares, and the cases its engine is held to. */
 function shared() {
 	run('node', [path.join(ANDROID, 'tools', 'make-assets.mjs')]);
@@ -55,7 +75,9 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
+	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 
 /** The words: what the engine reads as text, and one image for each language. */
@@ -103,11 +125,14 @@ function named(name) {
 	return found;
 }
 
-/** Every row of the shared pages by its id, and every slot as « slot:name ». */
+/** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
+const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
+
+/** Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems left out. */
 function sharedRows() {
 	const rows = new Map();
 	const visit = (value) => {
-		if (!value || typeof value !== 'object') return;
+		if (!value || typeof value !== 'object' || !isForIos(value)) return;
 		if (value.type) rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, value);
 		else Object.values(value).forEach(visit);
 	};
@@ -151,8 +176,8 @@ function completed(own, shared) {
 	return { id, type, label, help, min, max, step, unit, when, ...row };
 }
 
-/** The settings, checked once here rather than on each phone. */
-function settings() {
+/** The pages of settings, checked once here rather than on each phone. */
+function checkedPages() {
 	const { pages, skipped } = parse(
 		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
 	);
@@ -169,21 +194,39 @@ function settings() {
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
+			action: () => row.default === undefined && (row.restores ?? []).every((id) => ids.has(id)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
+	return pages;
+}
+
+/** Writes the settings and what the tests compare them with; gives how many there are. */
+function settings() {
+	const pages = checkedPages();
 	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages }));
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
-	return ids.size;
+	return countOf(pages);
 }
 
-fs.rmSync(RESOURCES, { recursive: true, force: true });
-fs.mkdirSync(RESOURCES, { recursive: true });
-const count = settings();
-shared();
-words();
-console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
+const countOf = (pages) => pages.flatMap((page) => page.rows).length;
+
+/** Writes all that the keyboard carries. */
+function everything() {
+	fs.rmSync(RESOURCES, { recursive: true, force: true });
+	fs.mkdirSync(RESOURCES, { recursive: true });
+	const count = settings();
+	shared();
+	words();
+	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
+}
+
+const [only, ...rest] = process.argv.slice(2);
+if (only === undefined) everything();
+else if (only === 'settings' && rest.length === 0)
+	console.log(`${countOf(checkedPages())} settings, checked.`);
+else throw new Error('usage: make-resources.mjs [settings]');

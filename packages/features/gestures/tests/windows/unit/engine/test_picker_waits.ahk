@@ -34,7 +34,7 @@ _GPWT_AnswersLate() {
 				}
 				Run.Answered := true
 				SetTimer(Answer, 0)
-				ControlClick(Button.Hwnd, , , , , "NA")
+				_GPW_Press(Button)
 			} else if A_TickCount > Deadline
 				throw Error("The list never opened.")
 		} catch as Err {

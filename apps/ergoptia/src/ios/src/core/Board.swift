@@ -196,11 +196,28 @@ public struct Board: Sendable {
 			}
 			return
 		}
+		// « layout=Backquote,cut »: the key a computer has beside its 1, or the copied texts when it brings no new sign.
+		var (own, column) = (nil as String?, column)
+		if column.hasPrefix(Board.ofLayout), let end = column.firstIndex(of: ",") {
+			own = String(column[..<end].dropFirst(Board.ofLayout.count))
+			column = KeyKind.clips.rawValue + column[end...]
+		}
 		for (i, cell) in ThumbRow(column).parts.joined().reversed().prefix(Int(height)).enumerated() {
+			if let own, code != nil, i == Int(height) - 1, brings(own, layout) {
+				putLetter(own, x, 1)
+				keys[keys.count - 1].y = 0
+				continue
+			}
 			put(cell.kind, x, 1, text: cell.text)
 			keys[keys.count - 1].label = cell.label
 			keys[keys.count - 1].y = height - 1 - Float(i)
 		}
+	}
+
+	/// Whether this key of the layout writes a sign that no key of the board has yet.
+	private func brings(_ code: String, _ layout: Layout) -> Bool {
+		guard let sign = layout.value(code, []), !sign.allSatisfy(\.isWhitespace) else { return false }
+		return !keys.contains { $0.text == sign || $0.code.flatMap { layout.value($0, []) } == sign }
 	}
 
 	/// The row of digits, over the letters: what is left beside them goes to the next key of the layout, or to keys of the

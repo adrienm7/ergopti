@@ -7,7 +7,9 @@
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
-# needs = ["full_access"] says what iOS allows only then.
+# needs = ["full_access"] says what iOS allows only then. A row of type
+# « action » is a button: restores = the settings it puts back, and without
+# them it forgets the words learned.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -21,7 +23,7 @@ rows = [
 	{ id = "zero", type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
 	{ id = "last", type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
 	{ id = "middle", type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
-	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
+	{ id = "before", type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
 	{ id = "beyond", type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
 	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
@@ -38,11 +40,16 @@ title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
 	{ id = "height" },
+	{ id = "width" },
+	{ id = "hand" },
+	{ id = "side" },
+	{ id = "below" },
 	{ id = "space" },
 	{ id = "lines" },
 	{ id = "barHeight" },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
+	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
 ]
 
 [[pages]]
@@ -101,6 +108,7 @@ rows = [
 	{ id = "emojiTips" },
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
+	{ id = "starSpace" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
@@ -108,6 +116,9 @@ rows = [
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
+	{ id = "learnNext" },
+	{ id = "learnTake" },
+	{ id = "slot:forget", type = "action", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 
 [[pages]]
@@ -182,13 +193,39 @@ tipKey = "the ways to show the key that writes an offer"
 tipPlace = "the place of a single offer"
 tipAsKeys = "corners of the offers apart from those of the keys"
 tipRound = "see tipAsKeys"
+lettersBack = "going back to the letters after a sign"
+listCase = "a capital as the line before of a list"
+heldByUse = "the held signs, the most used first"
+wrap = "putting a sign around the selected text"
+wrap_delimiters = "see wrap"
+wrap_quotes = "see wrap"
+wrap_formatting = "see wrap"
+wrap_dashes = "see wrap"
+wrap_decorative = "see wrap"
+wrap_punctuation = "see wrap"
+wrap_operators = "see wrap"
+wrap_signs = "see wrap"
+glideBack = "erasing a whole drawn word"
+enterSign = "saying what Enter does"
+languageCue = "the language of the sentence on the space bar"
+quiet = "the button that leaves the text alone"
+wordsEnglish = "writing as in one country"
+wordsFrench = "see wordsEnglish"
+wordsGerman = "see wordsEnglish"
+wordsWhole = "offering two words at once"
+wordsMild = "hiding the coarse words"
+frenchSpace = "a no-break space before a French sign"
+unitSpace = "a no-break space before a unit"
+hotCode = "hotstrings in the fields without help"
+trustSlow = "leaving the words typed slowly"
+copyDrops = "letting the selection go once copied"
+backGap = "a gap before Backspace"
+floatSolid = "seeing through a floating keyboard"
+appColor = "the color of the application"
 tipGapAsKeys = "the margins of the offers"
 tipGap = "see tipGapAsKeys"
-correctSend = "correcting before sending"
-learnNext = "the next word is offered without a switch"
-learnTake = "taking an offer with the star or Space"
+correctSend = "Enter always corrects the last word: turning it off"
 "slot:learned" = "the list of the words learned"
-"slot:forget" = "forgetting them"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
 "slot:addresses" = "see mailLearn"
@@ -210,12 +247,7 @@ clipClean = "links without what follows their readers"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"
-width = "a keyboard narrower than the screen"
-hand = "see width"
 "slot:between" = "the space between the hands"
-side = "the margin at both sides"
-below = "the margin under the keys"
-"slot:resetSize" = "putting the sizes back"
 "slot:stand" = "typing with one hand"
 "slot:accents" = "choosing the accent"
 "slot:ownColors" = "choosing every color"

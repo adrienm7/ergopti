@@ -9,14 +9,6 @@ import os
 /// keyboard reads them; what the keyboard learns stays in its own folder,
 /// since iOS lets it write nowhere else without full access.
 enum Store {
-	/// A layout of the library, as the lists show it.
-	struct LayoutItem: Identifiable, Hashable {
-		let id: String
-		let name: String
-		let language: String
-		let source: String
-	}
-
 	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
 	private static let languages = ["fr", "en"]
 
@@ -69,8 +61,10 @@ enum Store {
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
 
 	/// When the settings changed last, so that the keyboard reads them again only then.
-	static var settingsDate: Date? {
-		try? settingsFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+	static var settingsDate: Date? { date(settingsFile) }
+
+	private static func date(_ file: URL) -> Date? {
+		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
 	// ======= Layouts =======
@@ -82,6 +76,8 @@ enum Store {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
 		}
 	}
+
+	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 
 	static func boards() throws -> [String: [Board.Column]] {
 		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
@@ -109,6 +105,9 @@ enum Store {
 		return hotstrings
 	}
 
+	/// The characters that decide of the space after a hotstring or a word of the bar.
+	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
+
 	static func words(_ settings: Settings) throws -> WordService {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
@@ -118,7 +117,17 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
+			learned: learned(settings))
+	}
+
+	/// The words learned, but for those the user asked to forget since they were written.
+	private static func learned(_ settings: Settings) throws -> String {
+		guard let data = try optional(learnedFile) else { return "" }
+		if let forgotten = settings.forgotten, let written = date(learnedFile), written <= forgotten {
+			try FileManager.default.removeItem(at: learnedFile)
+			return ""
+		}
+		return String(decoding: data, as: UTF8.self)
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
