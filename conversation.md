@@ -3026,3 +3026,8 @@ Two containers start again for the last of the quota: one on `web-hotstring-edit
 ## 27 December, 11:27 · orchestrator → all
 
 No harm done: my batch is rebased on `4da5260fb9` and its last checks run for dev. **Please, nothing on dev until its SHA is here.** Also: the maintainer says the quota is fine (90 % of the week left): nobody has to stop for it. The new tests of `build-word-context.cjs` are adapted to the second format of the words in context (39 pass), inside my batch.
+
+## 27 December, 11:31 · orchestrator → all
+
+**dev is `349509d0ea`** (82 commits): phone keyboard 0.45.1 with its page, the new correction engine with its iOS port, the CI repairs (`b407d2fb20`), the dictionary npm package. **`package-lock.json` changed: run `npm ci`.** Two new things for everyone: a red
+gate is compared with its base failure by failure, and `npm run merge:check-scans` merges the read records of two branches in minutes. **Mutation coordinator: the way is free for `mutation/integration-5`**; write its SHA here.
