@@ -193,6 +193,1378 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Every UPDATE of the batch ends with a semicolon, so joining them without a newline runs the same script."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_clock.lua",
+			"source": "return assert(math.tointeger(tonumber(decimal)), \"Physical clock timestamp is not exact\")",
+			"original": "\"Physical clock timestamp is not exact\"",
+			"replacement": "\"\"",
+			"reason": "The assertion above refused every decimal beyond the integer range, so the conversion always gives an integer and this text is never raised."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_protocol.lua",
+			"source": "Refusal.__index = Refusal",
+			"original": "Refusal.__index = Refusal",
+			"replacement": "do end",
+			"reason": "The table holds metamethods only, which Lua reads from the metatable itself, so an absent field of a refusal reads as nil with or without this link."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_protocol.lua",
+			"source": "error(setmetatable(failure, Refusal), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua adds a position to string errors only, and this error is a table, so its level is never used."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_protocol.lua",
+			"source": "error(setmetatable({ reason = frame.reason }, Loss), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua adds a position to string errors only, and this error is a table, so its level is never used."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/save_admission.lua",
+			"source": "local _purges = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the origin of the counter changes; a ticket is only compared with the counter it was read from."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/save_admission.lua",
+			"source": "function M.note_purge() _purges = _purges + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Every purge still gives the counter a value it never had, and a ticket is only compared for equality."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/save_admission.lua",
+			"source": "function M.note_purge() _purges = _purges + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every purge still gives the counter a value it never had, and a ticket is only compared for equality."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/physical.lua",
+			"source": "Wire.decimal(entry.device, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The assertion just above already refused a device of zero, which is the only value the flag refuses."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_context.lua",
+			"source": "return value",
+			"original": "value",
+			"replacement": "nil",
+			"reason": "Every caller uses this check for its refusal only and none reads what it returns."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_context.lua",
+			"source": "assert(active, \"Physical context owner was revoked during formatting\")",
+			"original": "assert(active, \"Physical context owner was revoked during formatting\")",
+			"replacement": "do end",
+			"reason": "Resolving the press just above already refused an owner revoked during formatting, and nothing runs in between, so this second check never fails.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_context.lua",
+			"source": "assert(active, \"Physical context owner was revoked during formatting\")",
+			"original": "\"Physical context owner was revoked during formatting\"",
+			"replacement": "\"\"",
+			"reason": "Resolving the press just above already refused an owner revoked during formatting, and nothing runs in between, so this second check never fails.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/network_watcher.lua",
+			"source": "local session = { reachability = \"unknown\" }",
+			"original": "\"unknown\"",
+			"replacement": "\"\"",
+			"reason": "The reducer accepts only \"up\" and \"down\", so any other starting word is refused alike and none is ever written."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/topology_watcher.lua",
+			"source": "local ok, reason = pcall(_session.tracker.close, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The recorder of this module drops the app field of every transition and writes the front application itself, so this text is never read."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/topology_watcher.lua",
+			"source": "if type(observation) == \"table\" then s.reducer.observe(observation, \"\") end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The recorder of this module drops the app field of every transition and writes the front application itself, so this text is never read."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/topology_watcher.lua",
+			"source": "if not s.tracker.observe(Capture.sample(s.ports.running_bundle_ids(), s.programs), \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The recorder of this module drops the app field of every transition and writes the front application itself, so this text is never read."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "function M.is_cut(token) return token:find(\"\\0\", 1, true) ~= nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no magic character of the Lua 5.4 patterns Hammerspoon runs, so a pattern search and a plain one find the same places."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "if name:sub(1, 9) == \"db.sqlite\" and not name:find(\"-journal\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The name starts with the nine letters of \"db.sqlite\", so the searched ending is never at its first character.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "if name:sub(1, 9) == \"db.sqlite\" and not name:find(\"-journal\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The first character of this text is a hyphen with nothing before it to repeat, so as a pattern it matches the same names as plain text."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "and not name:find(\"-wal\", 1, true) and not name:find(\"-shm\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The name starts with the nine letters of \"db.sqlite\", so the searched ending is never at its first character.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "and not name:find(\"-wal\", 1, true) and not name:find(\"-shm\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The first character of this text is a hyphen with nothing before it to repeat, so as a pattern it matches the same names as plain text.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "and not name:find(\"-wal\", 1, true) and not name:find(\"-shm\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The name starts with the nine letters of \"db.sqlite\", so the searched ending is never at its first character.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/saved_context.lua",
+			"source": "and not name:find(\"-wal\", 1, true) and not name:find(\"-shm\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The first character of this text is a hyphen with nothing before it to repeat, so as a pattern it matches the same names as plain text.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
+			"source": "state, handle, pending = \"settled\", nil, \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending text is read only by a running stream, and a stream that stopped or settled never runs again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
+			"source": "state, pending = \"stopping\", \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending text is read only by a running stream, and a stream that stopped or settled never runs again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
+			"source": "local newline = stdout:find(\"\\n\", offset, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed is no magic character, so a pattern search and a plain one find the same places."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
+			"source": "acquiring = false",
+			"original": "acquiring = false",
+			"replacement": "do end",
+			"reason": "The flag is read only while no task handle is held, a missing handle fails on the next line, and the flag is cleared again right after this block.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
+			"source": "acquiring = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is read only while no task handle is held, a missing handle fails on the next line, and the flag is cleared again right after this block.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/perf/hotpath_profiler.lua",
+			"source": "if phase == nil then",
+			"original": "phase == nil",
+			"replacement": "true",
+			"reason": "The table only remembers a name computed from the label alone, so computing it again gives the same one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/perf/hotpath_profiler.lua",
+			"source": "_phase_names[label] = phase",
+			"original": "_phase_names[label] = phase",
+			"replacement": "do end",
+			"reason": "The table only remembers a name computed from the label alone, so computing it again gives the same one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the numbering of the probes changes; a generation is only compared for equality with the one its own probe took."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "if line:find(\"IOPlatformUUID\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The name holds letters only, so a pattern search and a plain one find the same lines."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "local uuid = table.concat(printed, \"\\n\"):gsub(\"[%s\\n\\r]+\", \"\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The substitution on the same line removes every line feed put between the fields."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_waiters = {}",
+			"original": "_waiters = {}",
+			"replacement": "do end",
+			"reason": "A settled probe settles again only after a reset, which empties the list itself.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "if on_settled then _waiters[#_waiters + 1] = on_settled end",
+			"original": "on_settled",
+			"replacement": "true",
+			"reason": "Without a callback the assignment stores nil past the end of the list, which changes nothing.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "if on_settled then _waiters[#_waiters + 1] = on_settled end",
+			"original": "on_settled",
+			"replacement": "true",
+			"reason": "Without a callback the assignment stores nil past the end of the list, which changes nothing.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "_generation = _generation + 1",
+			"replacement": "do end",
+			"reason": "Every way back to idle, a cancel or a reset, has already changed the generation, so no older probe shares it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "_generation = _generation + 1",
+			"replacement": "do end",
+			"reason": "The next prefetch changes the generation too, and until then the idle status refuses the late answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "_generation = _generation + 1",
+			"replacement": "do end",
+			"reason": "The next prefetch changes the generation too, and until then the idle status refuses the late answer.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the numbering of the probes changes; a generation is only compared for equality with the one its own probe took.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the numbering of the probes changes; a generation is only compared for equality with the one its own probe took.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the numbering of the probes changes; a generation is only compared for equality with the one its own probe took.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
+			"source": "if _status == \"resolved\" then return _value end",
+			"original": "_status == \"resolved\"",
+			"replacement": "true",
+			"reason": "The value is set only together with the resolved status and is nil under every other one."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/private_copies.lua",
+			"source": "if marker then remove_path(marker) end",
+			"original": "marker",
+			"replacement": "true",
+			"reason": "Without a store the marker is nil, and removing nil only raises inside the protected call, whose answer is not read here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_entries.lua",
+			"source": "return value and value ~= \"NULL\" and SqliteLiteral.decode(value) or nil",
+			"original": "\"NULL\"",
+			"replacement": "\"\"",
+			"reason": "The decoder already answers nil for every literal that does not open with a quote, NULL and the empty one included."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "local full_ledger = ledger or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing ledger holds no marker in either case, so the cursor is the same start of the journal."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "local safe_ledger = full_ledger:sub(1, complete_offset or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One more leading character can neither hold a marker nor hide the one that a rollover-only ledger appends after it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "segment_start = e + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The search would restart on the last two equals signs of the marker, where no other marker can begin."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "pos = e + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The search would restart on the last characters of the marker just read, equals signs or a digit and a comma, where no other marker can begin."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "pos = segment_start",
+			"original": "pos = segment_start",
+			"replacement": "do end",
+			"reason": "The loop above always leaves both variables on the same position, so the assignment writes the value already held."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_copy.lua",
+			"source": "elseif handle ~= nil then Scheduler.cancel(handle) end",
+			"original": "handle ~= nil",
+			"replacement": "true",
+			"reason": "The scheduler returns a handle also when it refuses a timer, and its cancel ignores nil."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_sources.lua",
+			"source": "local stays = Maintenance.ledger_survivors(entries, purges, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag only matters for a row without an offset, and every readable journal line is given the offset of its instant."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/network_name_cleanup.lua",
+			"source": "_job.handle = handle",
+			"original": "_job.handle = handle",
+			"replacement": "do end",
+			"reason": "Nothing reads the handle: the scheduler itself keeps an armed timer alive."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/network_name_cleanup.lua",
+			"source": "_job.handle = nil",
+			"original": "_job.handle = nil",
+			"replacement": "do end",
+			"reason": "Nothing reads the handle: the scheduler itself keeps an armed timer alive."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/network_name_cleanup.lua",
+			"source": "if handle ~= nil then Scheduler.cancel(handle) end",
+			"original": "handle ~= nil",
+			"replacement": "true",
+			"reason": "The scheduler returns a handle also when it refuses a timer, and its cancel ignores nil."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/network_name_cleanup.lua",
+			"source": "elseif delay and _job then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A step answers a delay exactly when its job is still in flight, so both operands are always set or unset together."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/network_name_cleanup.lua",
+			"source": "_job = { replaced = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is written by the finished ledger copy before the only line that reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/context.lua",
+			"source": "if state.disabled_apps and #state.disabled_apps > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty exclusion list enters a loop that runs no turn."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "at = statement:find(\"%S\", at) or #statement + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Used only when no code is left: both positions are past the end and give the same comments and an empty statement."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "at = (statement:find(\"\\n\", at, true) or #statement) + 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line break is no magic character of a Lua pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "return statement:sub(1, at - 1), statement:sub(at)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two more characters are the start of the code, a line that is neither a comment nor a marker and is ignored."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if wanted > 0 then block = job.files.read(from, wanted) end",
+			"original": "wanted > 0",
+			"replacement": "true",
+			"reason": "A read of zero bytes answers the empty text that is already there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if wanted > 0 then block = job.files.read(from, wanted) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A read of zero bytes answers the empty text that is already there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if purge then self.purges[#self.purges + 1] = purge end",
+			"original": "purge",
+			"replacement": "true",
+			"reason": "Assigning nil past the end of a list leaves it as it is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "job.copy, job.written, job.high = new_copy(), 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A copy only starts again after an append, whose text or marker stays, so the new stage is never shorter than one byte."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "job.high = math.max(job.high, job.written)",
+			"original": "job.high = math.max(job.high, job.written)",
+			"replacement": "do end",
+			"reason": "The ending is written at job.written and raises job.high past it before anything reads it again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "job.tail = nil",
+			"original": "job.tail = nil",
+			"replacement": "do end",
+			"reason": "Text is copied only after a new judgment, which already cleared the tail."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.stays[index] then text = text .. \"\\n\" .. line .. \"\\n\" end",
+			"original": "job.stays[index]",
+			"replacement": "true",
+			"reason": "No batch follows a marker at the end of the file, and the shared rule then always keeps it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "local before = job.scan.offset + #job.scan.rest",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end",
+			"original": "job.scan.offset + #job.scan.rest ~= before",
+			"replacement": "true",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end",
+			"original": "job.scan.offset + #job.scan.rest ~= before",
+			"replacement": "false",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end",
+			"original": "job.tail = nil",
+			"replacement": "do end",
+			"reason": "The tail is already cleared where the judged position is, the only way back to this scan, so this line never changes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not job.changed and job.copy.index == 0 and job.files.read(job.judged, 1) == \"\" then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only whether the read is empty matters, and it is empty for one byte exactly when it is for two."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if job.files.read(job.judged, 1) ~= \"\" then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only whether the read is empty matters, and it is empty for one byte exactly when it is for two."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
+			"original": "not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true)",
+			"replacement": "false",
+			"reason": "The filter only spares the reading of a row: the statement reader itself tells whether it is a tombstone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "The filter only spares the reading of a row: the statement reader itself tells whether it is a tombstone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The statement starts with its verb, so the searched text never begins at its first character."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no magic character of a Lua pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error(\"the cache refused a change\", 0) end",
+			"original": "\"the cache refused a change\"",
+			"replacement": "\"\"",
+			"reason": "Every caller catches the error, names the refusal in its own words and drops this text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error(\"the cache refused a change\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every caller catches the error, names the refusal in its own words and drops this text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "elseif handle ~= nil then Scheduler.cancel(handle) end",
+			"original": "handle ~= nil",
+			"replacement": "true",
+			"reason": "The scheduler returns a handle also when it refuses a timer, and its cancel ignores nil."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if start(owner, \"off\", purges) then slice() end",
+			"original": "\"off\"",
+			"replacement": "\"\"",
+			"reason": "The mark is handed to the owner, which ignores it with the metrics off, and equals no mark of a cache either way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if _job.files then _job.files.discard() end",
+			"original": "_job.files",
+			"replacement": "true",
+			"reason": "Every refusal before the files are made drops the job, so a job left in flight always has them."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if purge then job.purges[#job.purges + 1] = purge end",
+			"original": "purge",
+			"replacement": "true",
+			"reason": "Assigning nil past the end of a list leaves it as it is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "file.signature = LedgerScrub.signature(file.path) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing file is not listed at the next start, so the record cannot match with either word."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if not note_journal(job, file.path) then error(\"a journal could not be read\", 0) end",
+			"original": "\"a journal could not be read\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the slice, which logs fixed words and drops this text and its position."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if not note_journal(job, file.path) then error(\"a journal could not be read\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is caught by the slice, which logs fixed words and drops this text and its position."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "files = require(\"core.fs.adapters.ledger_rewrite_files\").new(file.path, function() return true end) })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The idleness is asked only to publish a stage, which a reader of tombstones never does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if status == \"failed\" then error(\"a ledger could not be read\", 0) end",
+			"original": "\"a ledger could not be read\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the slice, which logs fixed words and drops this text and its position."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if status == \"failed\" then error(\"a ledger could not be read\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is caught by the slice, which logs fixed words and drops this text and its position."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if handle ~= nil then Scheduler.cancel(handle) end",
+			"original": "handle ~= nil",
+			"replacement": "true",
+			"reason": "The scheduler returns a handle also when it refuses a timer, and its cancel ignores nil."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
+			"source": "if _job.handle then Scheduler.cancel(_job.handle) end",
+			"original": "_job.handle",
+			"replacement": "true",
+			"reason": "Outside its own slice a job always has a timer, and the cancel of the scheduler ignores nil."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "or marker:find(\"-- ===\", 2, true) then return false end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The marker starts with this text, so a second one cannot begin at its second character."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if state.last_batch then lines[#lines + 1] = state.last_batch end",
+			"original": "state.last_batch",
+			"replacement": "true",
+			"reason": "Assigning nil past the end of a list leaves it as it is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "elseif state.first_batch then",
+			"original": "state.first_batch",
+			"replacement": "true",
+			"reason": "Without a rollover the last batch is never recorded before the first one, so both are missing and nothing is added."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "while p <= n do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last character alone can neither end a batch nor matter to a later scan, which starts at it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "local q = buf:find(\"'\", p, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A quote is no magic character of a Lua pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if not q then p = n + 1; break end",
+			"original": "p = n + 1",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if q == n and not eof then p = q; break end",
+			"original": "q == n and not eof",
+			"replacement": "false",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if q == n and not eof then p = q; break end",
+			"original": "not",
+			"replacement": "",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if q == n and not eof then p = q; break end",
+			"original": "p = q",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "buf:sub(q + 1, q + 1) == \"'\"",
+			"replacement": "false",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "local e = buf:find(\"\\n\", q + 2, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line break is no magic character of a Lua pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if not eof then p = q; break end",
+			"original": "not eof",
+			"replacement": "true",
+			"reason": "A comment that ends the file without a line break follows its last batch, and only the markers before that one are read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if not eof then p = q; break end",
+			"original": "p = q",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "e = n + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A comment that ends the file without a line break follows its last batch, and only the markers before that one are read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "e = n + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A comment that ends the file without a line break follows its last batch, and only the markers before that one are read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if n - q < 8 and not eof then p = q; break end",
+			"original": "p = q",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if want > 0 then",
+			"original": "want > 0",
+			"replacement": "true",
+			"reason": "The step ends in the turn that reads the last byte, so some bytes are always wanted here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if want > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The step ends in the turn that reads the last byte, so some bytes are always wanted here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if applied > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A batch ends with more than one byte, so the count is never one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if applied > 0 and options.clock() >= options.deadline then return \"more\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A batch ends with more than one byte, so the count is never one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if marker.at <= applied then confirm_marker(state, marker.line)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The byte a batch ends with is a line break, where no marker begins."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/events.lua",
+			"source": "if hold > r.max_ms then r.max_ms = hold end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two differ only when the hold equals the maximum, and writing the same value again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "or _owner ~= owner or _capture ~= capture then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every function that could change the owner, the capture or the generation refuses to run during a settlement, so all three comparisons are always false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "or _owner ~= owner or _capture ~= capture then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every function that could change the owner, the capture or the generation refuses to run during a settlement, so all three comparisons are always false.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "local _transitioning, _generation = false, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is read only by the settlement that took it, which nothing can overlap, so its value is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "_generation = generation + 1",
+			"original": "_generation = generation + 1",
+			"replacement": "do end",
+			"reason": "The generation is read only by the settlement that took it, which nothing can overlap, so its value is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "_generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is read only by the settlement that took it, which nothing can overlap, so its value is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_accounting_mode.lua",
+			"source": "_generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is read only by the settlement that took it, which nothing can overlap, so its value is never seen."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua",
+			"source": "local newline = content:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed is no magic character, so a pattern search and a plain one find the same places."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "not is_current(generation)",
+			"replacement": "false",
+			"reason": "Its two callers ask the same question themselves: the timer just before, and the start as soon as it has set the running state.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not is_current(generation) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller asks again whether the call is current before it reads this answer, and answers false itself when it is not.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "local _generation        = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the origin of the generations changes, and they are only compared with one another."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, and a step of two is as new as a step of one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, and a step of two is as new as a step of one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, and a step of two is as new as a step of one.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, and a step of two is as new as a step of one.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "_generation = _generation + 1",
+			"original": "_generation = _generation + 1",
+			"replacement": "do end",
+			"reason": "A failed start leaves the readout stopped, which already refuses its callback, and the next start takes a new generation.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not item then error(\"Menubar construction refused\") end",
+			"original": "\"Menubar construction refused\"",
+			"replacement": "\"\"",
+			"reason": "The refresh is protected and its log withholds every error text, so nobody reads this one."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if bg_color then attrs.backgroundColor = bg_color end",
+			"original": "bg_color",
+			"replacement": "true",
+			"reason": "Storing nil in a field that is absent changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not _running or generation ~= _generation then return end",
+			"original": "not _running or generation ~= _generation",
+			"replacement": "false",
+			"reason": "The refresh it guards asks the same question first and returns."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/wpm/menubar.lua",
+			"source": "if not _running or generation ~= _generation then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The refresh it guards asks the same question first and returns."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/sql.lua",
+			"source": "if not db then return false end",
+			"original": "not db",
+			"replacement": "false",
+			"reason": "The only caller returns before any statement when there is no database, so this handle is never missing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/sql.lua",
+			"source": "if not db then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller returns before any statement when there is no database, so this handle is never missing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/sql.lua",
+			"source": "or sql:match(\"UPDATE%s+([%w_]+)\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The flush sends only the aggregate statements of the catalogue, each an INSERT INTO or a DELETE FROM, which the other patterns already name."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/sql.lua",
+			"source": "or \"?\"",
+			"original": "\"?\"",
+			"replacement": "\"\"",
+			"reason": "The flush sends only the aggregate statements of the catalogue, each an INSERT INTO or a DELETE FROM, which the other patterns already name."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua",
+			"source": "start_date or \"\", open_ended and \"open\" or through, table.concat(sorted, \"\\1\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The word stands for a missing first day in a key that is only compared with other keys, and no day is written that way."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua",
+			"source": "start_date or \"\", open_ended and \"open\" or through, table.concat(sorted, \"\\1\"),",
+			"original": "\"open\"",
+			"replacement": "\"\"",
+			"reason": "The word only has to differ from every day in a key compared with other keys, and an empty one does."
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua",
+			"source": "serial = nil",
+			"original": "serial = nil",
+			"replacement": "do end",
+			"reason": "Only an extension carries a former serial, and it cleared that serial before it read anything.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua",
+			"source": "if start_date and start_date > first then first = start_date end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two differ only when both days are equal, and copying an equal day changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/aggregator/core.lua",
+			"source": "if type(content) ~= \"string\" or content == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text is refused by the decoder too, two lines below, with the same answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if left.page ~= right.page then return left.page < right.page end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line runs only when the two values differ, so both comparisons order them the same way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if left.usage ~= right.usage then return left.usage < right.usage end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line runs only when the two values differ, so both comparisons order them the same way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if left.keyboard_type ~= right.keyboard_type then return left.keyboard_type < right.keyboard_type end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line runs only when the two values differ, so both comparisons order them the same way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if observation == record then observation = nil end",
+			"original": "observation == record",
+			"replacement": "true",
+			"reason": "A second request is refused while one is held, so the request being retired is always the held one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "local record = { token = {}, exact = exact_current, receive = receive, frames = 1 }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is set back to zero right after the editor answers, and until then it is only compared with zero."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "or state ~= \"active\" and state ~= \"delivering\" or record.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A request is replaced never and canceled always together with the state that ends the receiver, so any one of these conditions implies the others.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "or state ~= \"active\" and state ~= \"delivering\" or record.cancelled then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A request is replaced never and canceled always together with the state that ends the receiver, so any one of these conditions implies the others.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if type(token) ~= \"table\" then return false end",
+			"original": "type(token) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Anything but a table is neither among the retired tokens nor the token of the held request, and both checks answer false."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if not record or observation ~= record or record.cancelled or record.completed or record.frames > 0 then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A canceled request with no running callback is retired at once, so it is no longer the held one either.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if not record or observation ~= record or record.cancelled or record.completed or record.frames > 0 then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The loop just below asks for a canceled or completed request again before it does anything.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if observation ~= record or record.cancelled or record.completed or state ~= \"active\" then break end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A canceled request with no running callback is retired at once, so both conditions are true together.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "state, ownership, initial, held = \"stopped\", nil, nil, {}",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "The word is only compared with the names of the live states, and an empty one is none of them either."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if not ok then revoke_observation(); state, ownership, initial, held = \"failed\", nil, nil, {}; error(result, 0) end",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "The word is only compared with the names of the live states, and an empty one is none of them either."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "state, ownership, initial, held = \"failed\", nil, nil, {}",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "The word is only compared with the names of the live states, and an empty one is none of them either.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "state, ownership, initial, held = \"failed\", nil, nil, {}",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "The word is only compared with the names of the live states, and an empty one is none of them either.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"completing\" and ownership == owner, \"Physical baseline completion was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 5
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 6
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 7
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 9
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every way out of a live state clears the owner in the same assignment, so the two halves are true or false together.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "revoke_observation()",
+			"original": "revoke_observation()",
+			"replacement": "do end",
+			"reason": "A stopped or failed receiver has revoked its request already, and a batch received inside another one makes the outer one fail and revoke it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if transition == \"press\" then",
+			"original": "transition == \"press\"",
+			"replacement": "true",
+			"reason": "The keyboard type and the held keys kept with a row are read for presses only.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if request then element.held = initial.held_keys() end",
+			"original": "request",
+			"replacement": "true",
+			"reason": "The held keys are read only for a request."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if request and keycode ~= nil then",
+			"original": "request and keycode ~= nil",
+			"replacement": "true",
+			"reason": "Without a request nothing reads the kept press, and a press without a keycode gives an editor no facts."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "if request and keycode ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without a request nothing reads the kept press, and a press without a keycode gives an editor no facts."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(not device[element.cookie], \"Physical hold already owns the element\")",
+			"original": "assert(not device[element.cookie], \"Physical hold already owns the element\")",
+			"replacement": "do end",
+			"reason": "The baseline reports a second press only after a release, and that release always takes the held element away."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(not device[element.cookie], \"Physical hold already owns the element\")",
+			"original": "\"Physical hold already owns the element\"",
+			"replacement": "\"\"",
+			"reason": "The baseline reports a second press only after a release, and that release always takes the held element away."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"replacement": "do end",
+			"reason": "Nothing runs between this check and the one before it, which gives the same answer and the same words.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "\"Physical delivery was revoked\"",
+			"replacement": "\"\"",
+			"reason": "Nothing runs between this check and the one before it, which gives the same answer and the same words.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"replacement": "do end",
+			"reason": "Nothing runs between this check and the one before it, which gives the same answer and the same words.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_delivery.lua",
+			"source": "assert(state == \"delivering\" and ownership == owner, \"Physical delivery was revoked\")",
+			"original": "\"Physical delivery was revoked\"",
+			"replacement": "\"\"",
+			"reason": "Nothing runs between this check and the one before it, which gives the same answer and the same words.",
+			"occurrence": 10
 		}
 	]
 }
