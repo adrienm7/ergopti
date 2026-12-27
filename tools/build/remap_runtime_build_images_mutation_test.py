@@ -30,7 +30,7 @@ class Sink:
         self.events.append("capture " + label)
 
 
-class Plain(CompileCase):
+class PlainCase(CompileCase):
     """A compilation from a plain input snapshot, without a staged image."""
 
     def setUp(self):
@@ -52,6 +52,8 @@ class Plain(CompileCase):
                 shipping_sink=sink,
             )
 
+
+class Plain(PlainCase):
     def test_the_products_and_their_phases_come_back_in_order(self):
         products, phases = self.images()
         self.assertEqual([row["target"] for row in products], list(LABELS))
