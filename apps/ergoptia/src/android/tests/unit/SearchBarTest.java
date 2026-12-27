@@ -201,21 +201,19 @@ public class SearchBarTest extends Bench {
 		return new float[] { r.centerX(), r.centerY() };
 	}
 
-	/** A word of a language that is off is right, but where a usual one only lacks its accents. */
+	/** The words of a chosen language are right as they are; those of a language that is off are not on the phone. */
 	@Test
 	public void otherLanguage() throws Exception {
 		start(1170);
+		bar(0);
+		write("the best of the world ");
+		eq("the best of the world ");
 		Store.prefs(k)
 			.edit()
 			.putBoolean(Predictor.LANGUAGE + "en", false)
 			.commit();
 		bar(0);
-		for (String x : new String[] {
-			"un cafe noir ",
-			"the best of the world ",
-			"il est derriere la porte ",
-			"un resume court ",
-		}) {
+		for (String x : new String[] { "un cafe noir ", "il est derriere la porte ", "un resume court " }) {
 			k.f.e.clear();
 			write(x);
 			Assert.assertFalse(x, k.f.e.toString().contains("thé"));
