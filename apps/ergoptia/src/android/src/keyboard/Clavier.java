@@ -1220,6 +1220,11 @@ public class Clavier
 			}
 			done();
 		} else {
+			String clean = i == 3 ? clips.cleaned() : null;
+			if (clean != null) {
+				paste(clean);
+				return;
+			}
 			if (i == 3) remember(History.OTHER);
 			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
 			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);

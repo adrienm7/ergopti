@@ -126,6 +126,22 @@ public class PartsTest extends Bench {
 		Assert.assertEquals(1, v.tips.size());
 	}
 
+	/** The key « Coller » gives the links as the bar does, and leaves every other paste to the application. */
+	@Test
+	public void pasteKey() throws Exception {
+		start(1170);
+		copy("https://exemple.fr/?fbclid=1");
+		k.tool(3);
+		eq("");
+		Store.prefs(k).edit().putBoolean(ClipLinks.ON, true).commit();
+		k.tool(3);
+		eq("https://exemple.fr/");
+		k.f.e.clear();
+		copy("https://exemple.fr/?id=1");
+		k.tool(3);
+		eq("");
+	}
+
 	/** A field of digits is offered what it asks for. */
 	@Test
 	public void digits() throws Exception {
