@@ -36,6 +36,8 @@ final class ClipPictures {
 		/** How the files of these begin; those of the screenshots begin otherwise. */
 		NAME = "image-";
 	private static final String PART = ".part";
+	/** The first bytes, which tell what a picture is. */
+	private static final int FIRST = 12;
 	private static final int COMING_MS = 60000;
 	private static final int USUAL_MOST = Shared.Clipboard.PICTURES_USUAL_COUNT,
 		USUAL_DAYS = Shared.Clipboard.PICTURES_USUAL_DAYS,
@@ -89,7 +91,7 @@ final class ClipPictures {
 
 	/** Whether this is a picture copied elsewhere, and no screenshot. */
 	static boolean is(Clips.Clip k) {
-		return k.picture.startsWith(NAME);
+		return k.picture.startsWith(NAME) || k.picture.startsWith(Sealed.NAME);
 	}
 
 	/** The room always left on the phone, in bytes: a history must not be what fills it. */
@@ -122,26 +124,89 @@ final class ClipPictures {
 	}
 
 	/** Keeps the pictures of a copy, if they are any; the line of each is made now, where the user is. */
-	void copied(ClipData d, final Done then) {
+	void copied(ClipData d, final boolean sensitive, final Done then) {
 		if (!on(c) || work.isShutdown()) return;
 		boolean said = d.getDescription() != null && d.getDescription().hasMimeType("image/*");
 		final List<Clips.Clip> known = new ArrayList<Clips.Clip>();
-		for (Clips.Clip k : clips.all) if (is(k)) known.add(k);
+		for (Clips.Clip k : clips.all) if (is(k) && k.sensitive == sensitive) known.add(k);
 		for (int i = 0; i < d.getItemCount(); i++) {
 			final Uri u = d.getItemAt(i).getUri();
 			// What this keyboard gave itself is in the history already.
 			if (u == null || !"content".equals(u.getScheme()) || Partage.authority(c).equals(u.getAuthority())) continue;
 			final Clips.Clip k = clips.begin();
+			k.sensitive = sensitive;
 			final boolean sure = said;
 			// Two of one copy would have the same name.
 			final long at = k.at + i;
 			work.execute(
 				new Runnable() {
 					public void run() {
-						keep(u, sure, k, at, known, then);
+						if (sensitive) seal(u, sure, k, at, known, then);
+						else keep(u, sure, k, at, known, then);
 					}
 				}
 			);
+		}
+	}
+
+	/** Whether this address says that it leads to a picture. */
+	private boolean picture(Uri u) {
+		String type = c.getContentResolver().getType(u);
+		return type != null && type.startsWith("image/");
+	}
+
+	/** The most a picture may weigh now, by the setting and by the room of the phone. */
+	private long heaviest() {
+		Clips.pictures(c).mkdirs();
+		long room = new android.os.StatFs(c.getFilesDir().getPath()).getAvailableBytes() - ROOM;
+		return Math.min(limit(c, EACH, Shared.Clipboard.PICTURES_HEAVIEST), room);
+	}
+
+	/** Gives the files their names with their line, or a cleaning in between would find files that no line names. */
+	private void named(
+		final File part,
+		final File tiny,
+		final Clips.Clip k,
+		final Clips.Clip same,
+		final Bitmap small,
+		final Done then
+	) {
+		hand.post(
+			new Runnable() {
+				public void run() {
+					if (part.renameTo(clips.picture(k)) && tiny.renameTo(clips.thumbnail(k))) then.kept(k, same, small);
+					else Log.w("Clavier", "copied picture not kept");
+				}
+			}
+		);
+	}
+
+	/** The same for one marked as sensitive: it goes from the application to memory, and only encrypted to the disk. */
+	private void seal(Uri u, boolean sure, Clips.Clip k, long at, List<Clips.Clip> known, Done then) {
+		File part = new File(Clips.pictures(c), Sealed.NAME + at + PART),
+			tiny = new File(Clips.pictures(c), Sealed.NAME + at + PART + PART);
+		try {
+			if (!sure && !picture(u)) return;
+			byte[] all = Sealed.read(Captures.open(c.getContentResolver(), u), Math.min(heaviest(), Sealed.HEAVIEST));
+			String end = end(all);
+			Bitmap b = end == null ? null : Sealed.small(all, SIDE);
+			if (b == null) throw new IOException("no picture");
+			k.picture = Sealed.NAME + at + "." + end;
+			k.mime = mime(k.picture);
+			Clips.Clip same = null;
+			for (Clips.Clip o : known)
+				if (same == null && java.util.Arrays.equals(all, Sealed.read(clips.picture(o)))) same = o;
+			java.io.ByteArrayOutputStream small = new java.io.ByteArrayOutputStream();
+			write(b, small);
+			Sealed.write(part, all);
+			Sealed.write(tiny, small.toByteArray());
+			named(part, tiny, k, same, b, then);
+		} catch (IOException e) {
+			Log.w("Clavier", "sensitive picture not kept: " + e.getMessage());
+			part.delete();
+			tiny.delete();
+		} catch (SecurityException e) {
+			Log.w("Clavier", "copied picture out of reach");
 		}
 	}
 
@@ -149,12 +214,8 @@ final class ClipPictures {
 		final File part = new File(Clips.pictures(c), NAME + at + PART),
 			tiny = new File(Clips.pictures(c), NAME + at + PART + PART);
 		try {
-			String type = sure ? "image/" : c.getContentResolver().getType(u);
-			if (type == null || !type.startsWith("image/")) return;
-			Clips.pictures(c).mkdirs();
-			long each = limit(c, EACH, Shared.Clipboard.PICTURES_HEAVIEST),
-				room = new android.os.StatFs(c.getFilesDir().getPath()).getAvailableBytes() - ROOM;
-			copy(Captures.open(c.getContentResolver(), u), part, Math.min(each, room), "too heavy");
+			if (!sure && !picture(u)) return;
+			copy(Captures.open(c.getContentResolver(), u), part, heaviest(), "too heavy");
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
@@ -163,15 +224,7 @@ final class ClipPictures {
 			final Clips.Clip same = same(part, known);
 			write(b, tiny);
 			final Bitmap small = b;
-			hand.post(
-				new Runnable() {
-					public void run() {
-						// Their names are given with their line, or a cleaning in between would find files that no line names.
-						if (part.renameTo(clips.picture(k)) && tiny.renameTo(clips.thumbnail(k))) then.kept(k, same, small);
-						else Log.w("Clavier", "copied picture not kept");
-					}
-				}
-			);
+			named(part, tiny, k, same, small, then);
 		} catch (IOException e) {
 			Log.w("Clavier", "copied picture not kept: " + e.getMessage());
 			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
@@ -210,26 +263,35 @@ final class ClipPictures {
 	static void write(Bitmap b, File to) throws IOException {
 		OutputStream out = new FileOutputStream(to);
 		try {
-			b.compress(
-				b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
-				Shared.Clipboard.THUMBNAIL_JPEG_QUALITY,
-				out
-			);
+			write(b, out);
 		} finally {
 			out.close();
 		}
 	}
 
+	private static void write(Bitmap b, OutputStream out) {
+		b.compress(
+			b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG,
+			Shared.Clipboard.THUMBNAIL_JPEG_QUALITY,
+			out
+		);
+	}
+
 	/** What a picture is by its first bytes, whatever its application said: the end of its name, or null for another file. */
 	static String end(File f) throws IOException {
-		byte[] b = new byte[12];
+		byte[] b = new byte[FIRST];
 		InputStream in = new FileInputStream(f);
 		try {
 			if (in.read(b) < b.length) return null;
 		} finally {
 			in.close();
 		}
-		String s = new String(b, "ISO-8859-1");
+		return end(b);
+	}
+
+	private static String end(byte[] b) throws IOException {
+		if (b.length < FIRST) return null;
+		String s = new String(b, 0, FIRST, "ISO-8859-1");
 		if (s.startsWith("\u0089PNG")) return "png";
 		if (s.startsWith("\u00ff\u00d8\u00ff")) return "jpg";
 		if (s.startsWith("GIF8")) return "gif";

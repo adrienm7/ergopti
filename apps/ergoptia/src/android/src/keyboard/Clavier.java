@@ -2315,6 +2315,12 @@ public class Clavier
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
 		android.net.Uri u = Partage.uri(this, f);
 		android.content.ClipDescription d = new android.content.ClipDescription(name, new String[] { mime });
+		if (Sealed.is(f)) {
+			// Android then hides it where it shows what was copied.
+			android.os.PersistableBundle x = new android.os.PersistableBundle();
+			x.putBoolean(Clips.SENSITIVE, true);
+			d.setExtras(x);
+		}
 		InputConnection c = getCurrentInputConnection();
 		if (
 			direct &&

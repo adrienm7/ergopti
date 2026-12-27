@@ -37,6 +37,41 @@ final class ClipApps {
 		return b;
 	}
 
+	/** What is shown once an encrypted picture is read. */
+	interface Seen {
+		void picture(Bitmap b);
+	}
+
+	/** Reads the encrypted ones: the Keystore answers too slowly for the thread that draws. */
+	private static final java.util.concurrent.ExecutorService READER =
+		java.util.concurrent.Executors.newSingleThreadExecutor();
+	private final android.os.Handler hand = new android.os.Handler(android.os.Looper.getMainLooper());
+
+	/** The picture of an encrypted file, now if it is known, else in a moment. */
+	void picture(final File f, final Seen then) {
+		Bitmap b = pictures.get(f.getPath());
+		if (b != null) {
+			then.picture(b);
+			return;
+		}
+		READER.execute(
+			new Runnable() {
+				public void run() {
+					final Bitmap read = Sealed.picture(f);
+					if (read == null) return;
+					hand.post(
+						new Runnable() {
+							public void run() {
+								pictures.put(f.getPath(), read);
+								then.picture(read);
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
 	ClipApps(Context c) {
 		packages = c.getPackageManager();
 	}

@@ -33,7 +33,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot or a copied picture to an application and the swipes; move its texts to the catalog; time a
       history of 5,000 copies there (3 ms for a letter of a search on a computer); check there the Android Keystore, the
       alarm that forgets the sensitive copies (Android may delay it by some minutes) and what password fields tell of their
-      text; give a picture marked as sensitive an encrypted place, as it is not kept today.
+      text; try there a sensitive picture in applications that may refuse to read one through a pipe.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
   - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`

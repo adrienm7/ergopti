@@ -25,24 +25,32 @@ public final class Partage extends ContentProvider {
 	 * one picture never opens another. The one before goes away.
 	 */
 	static File fresh(android.content.Context c, String type) {
+		return fresh(c, GIVEN, type);
+	}
+
+	/** The same; the name says whether what it will hold is encrypted (Sealed). */
+	static File fresh(android.content.Context c, String name, String type) {
 		File[] old = c.getCacheDir().listFiles();
 		long at = System.currentTimeMillis();
 		if (old != null) for (File f : old) {
 			String n = f.getName();
-			if (!n.startsWith(GIVEN)) continue;
-			at = Math.max(at, Long.parseLong(n.substring(GIVEN.length(), n.indexOf('.'))) + 1);
+			if (!n.startsWith(GIVEN) && !n.startsWith(Sealed.GIVEN)) continue;
+			at = Math.max(at, Long.parseLong(n.substring(n.indexOf('-') + 1, n.indexOf('.'))) + 1);
 			if (!f.delete()) android.util.Log.w("Clavier", "picture not deleted");
 		}
-		return new File(c.getCacheDir(), GIVEN + at + "." + type);
+		return new File(c.getCacheDir(), name + at + "." + type);
 	}
 
 	private File file(Uri u) throws FileNotFoundException {
 		String n = u.getLastPathSegment();
 		if (
-			n == null || !n.matches("(capture|image|given)-\\d+\\.(png|jpe?g|webp|gif|heic|avif)")
+			n == null || !n.matches("(capture|image|given|sealed|lent)-\\d+\\.(png|jpe?g|webp|gif|heic|avif)")
 		) throw new FileNotFoundException("unknown file");
 		// The one just taken, or one kept with the copied texts.
-		return new File(n.startsWith(GIVEN) ? getContext().getCacheDir() : Clips.pictures(getContext()), n);
+		return new File(
+			n.startsWith(GIVEN) || n.startsWith(Sealed.GIVEN) ? getContext().getCacheDir() : Clips.pictures(getContext()),
+			n
+		);
 	}
 
 	/** The address of a screenshot, that an application may read once it is given to it. */
@@ -67,7 +75,8 @@ public final class Partage extends ContentProvider {
 
 	@Override
 	public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
-		return ParcelFileDescriptor.open(file(u), ParcelFileDescriptor.MODE_READ_ONLY);
+		File f = file(u);
+		return Sealed.is(f) ? Sealed.piped(f) : ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
 	}
 
 	@Override
@@ -75,7 +84,8 @@ public final class Partage extends ContentProvider {
 		try {
 			File f = file(u);
 			MatrixCursor c = new MatrixCursor(new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE });
-			c.addRow(new Object[] { f.getName(), f.length() });
+			// Nobody knows the length of an encrypted one before it is read.
+			c.addRow(new Object[] { f.getName(), Sealed.is(f) ? null : (Long) f.length() });
 			return c;
 		} catch (FileNotFoundException e) {
 			return null;

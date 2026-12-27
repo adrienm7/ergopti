@@ -149,7 +149,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	private static final int SMALLER = Shared.Clipboard.THUMBNAIL_TIMES_SMALLER,
 		QUALITY = Shared.Clipboard.THUMBNAIL_JPEG_QUALITY;
 	private static final String THUMB = ".thumb";
-	private static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
+	static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
 	/** Days kept; 0 keeps everything, -1 keeps nothing. */
 	static final int[] DAYS = Shared.Clipboard.DAYS_COUNT;
 	static final String[] NAMES = Shared.Clipboard.DAYS_NAME;
@@ -209,6 +209,12 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	File picture(Clip k) {
 		return new File(pictures(c), k.picture);
+	}
+
+	/** Deletes the files of a picture whose line is gone, where no keyboard does it. */
+	static void forget(Context c, Clip k) {
+		for (String n : new String[] { k.picture, k.picture + THUMB })
+			if (!new File(pictures(c), n).delete()) Log.w("Clavier", "picture not deleted");
 	}
 
 	/** The small picture the page shows. */
@@ -466,12 +472,16 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		boolean marked = s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE);
 		String t = texts(d);
 		if (!t.isEmpty()) add(t, marked);
-		else if (marked) return;
-		// A picture has no encrypted place.
-		else if (days(c) >= 0 && !place.secret()) {
+		else if (days(c) >= 0 && takes(marked)) {
 			ready();
-			copied.copied(d, this);
+			copied.copied(d, marked || hides(), this);
 		}
+	}
+
+	/** Whether a copy made here and now may be kept at all. */
+	private boolean takes(boolean marked) {
+		if (place.locked() || (place.secret() && !hides())) return false;
+		return !(marked || hides()) || ClipLimits.sensitive(Store.prefs(c)) != ClipLimits.NEVER;
 	}
 
 	/** The texts of a copy, one per line: some applications give one for each thing chosen. Empty for a picture, even one with a blank text. */
@@ -516,13 +526,12 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Whether what is copied here has something to hide, though Android did not say so. */
 	private boolean hides() {
-		return place.password() || (place.secret() && Store.prefs(c).getBoolean(PRIVATE, false));
+		return place.password() || (place.secret() && Store.prefs(c).getBoolean(PRIVATE, true));
 	}
 
 	private void add(String t, boolean marked) {
 		boolean sensitive = marked || hides();
-		if (place.locked() || (place.secret() && !hides())) return;
-		if (sensitive && ClipLimits.sensitive(Store.prefs(c)) == ClipLimits.NEVER) return;
+		if (!takes(marked)) return;
 		if (
 			days(c) < 0 || t.trim().isEmpty() || t.length() > Store.prefs(c).getInt(LONGEST, Shared.Clipboard.LONGEST)
 		) return;

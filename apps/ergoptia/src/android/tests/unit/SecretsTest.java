@@ -179,18 +179,24 @@ public class SecretsTest extends Bench {
 		}
 	}
 
-	/** Private windows and a locked screen give nothing; the first may, as a sensitive copy, once asked. */
+	/** What a private window gives is a sensitive copy, encrypted and gone in an hour, or nothing once so asked; a locked screen gives nothing. */
 	@Test
 	public void privateWindows() throws Exception {
 		open();
 		k.i.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
 		in("org.web", WORDS);
-		copy("privé", false);
-		copy("privé aussi", true);
-		Assert.assertEquals(0, clips.all.size());
-		Store.prefs(k).edit().putBoolean(Clips.PRIVATE, true).commit();
-		copy("privé enfin", false);
+		Assert.assertFalse("from the start", Store.prefs(k).contains(Clips.PRIVATE));
+		copy("window-A", false);
 		Assert.assertTrue(clips.all.get(0).sensitive);
+		Assert.assertFalse(disk().contains("window-A"));
+		older("window-A", 61 * MINUTE);
+		clips.tidy();
+		Assert.assertEquals(0, clips.all.size());
+		copy("window-B", false);
+		Store.prefs(k).edit().putBoolean(Clips.PRIVATE, false).commit();
+		copy("window-C", false);
+		copy("window-D", true);
+		Assert.assertFalse(kept("window-C") || kept("window-D"));
 		lock(true);
 		in("org.web", WORDS);
 		copy("verrouillé", false);

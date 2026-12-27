@@ -284,9 +284,11 @@ public class GuardTest {
 		return (Clips) part("clips");
 	}
 
-	/** What is copied from a private window stays out of the history; outside of any field, it is kept again. */
+	/** Once asked, what is copied from a private window stays out of the history; outside of any field, it is kept again. */
 	@Test
 	public void privateCopiesAreNotKept() throws Exception {
+		// Kept as sensitive copies otherwise (SecretsTest).
+		Store.prefs(t.k).edit().putBoolean(Clips.PRIVATE, false).commit();
 		field(TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
 		clips().add("discret");
 		Assert.assertTrue(clips().all.isEmpty());
