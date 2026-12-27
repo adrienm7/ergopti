@@ -129,6 +129,9 @@ helpers.describe("the answer of one check", function()
 		end
 	end)
 
+end)
+
+helpers.describe("the offer one check leaves", function()
 	helpers.it("(a-answer-replaced) no longer offers the old release while the new list is judged", function()
 		local h, m = Fixture.boot()
 		m._test_set_cached_release({ tag = "v1.5.0" })

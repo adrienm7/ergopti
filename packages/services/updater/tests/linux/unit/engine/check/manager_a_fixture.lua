@@ -119,31 +119,34 @@ function M.timer()
 	return timer
 end
 
---- A standalone v1.0.0 installation on the main channel over the held transport.
+--- A standalone v1.0.0 installation on the main channel over the held transport,
+--- with a signing policy that names a key. h.check records each answer.
 function M.boot(setup)
 	local h = Transport.boot(setup)
 	local m = h.manager
-	m.current_version = function() return "v1.0.0" end
-	m.installed_channel = function() return "main" end
-	m._resolve_installation = function() return { kind = "standalone" } end
-	m._signature_gate = { signature_name = function() return "bundle.sig" end, has_key = function() return true end }
+	for name, value in pairs({ current_version = "v1.0.0", installed_channel = "main",
+		_resolve_installation = { kind = "standalone" } }) do
+		m[name] = function() return value end
+	end
+	m._signature_gate = { has_key = function() return true end, signature_name = function() return "bundle.sig" end }
 	h.answers = {}
 	function h.check(channel)
-		return m.check_for_updates(channel, function(available, release, err, result)
-			h.answers[#h.answers + 1] = { available = available, release = release, error = err, result = result }
-		end)
+		local function record(available, release, err, result)
+			table.insert(h.answers, { available = available, release = release, error = err, result = result })
+		end
+		return m.check_for_updates(channel, record)
 	end
 	return h, m
 end
 
 --- One release of the list, with the Linux bundle and its checksum.
 function M.release_list(m, tag)
-	local function asset(name)
-		return string.format('{"name":"%s","size":1,"browser_download_url":"%s/download/%s/%s"}', name,
-			m.releases_page_url(), tag, name)
+	local assets = {}
+	for _, name in ipairs({ m.LINUX_ASSET_NAME, m.LINUX_CHECKSUM_ASSET_NAME }) do
+		local url = table.concat({ m.releases_page_url(), "download", tag, name }, "/")
+		assets[#assets + 1] = { name = name, size = 1, browser_download_url = url }
 	end
-	return string.format('[{"tag_name":"%s","assets":[%s,%s]}]', tag, asset(m.LINUX_ASSET_NAME),
-		asset(m.LINUX_CHECKSUM_ASSET_NAME))
+	return (require("core.text.engine.json").encode({ { tag_name = tag, assets = assets } }))
 end
 
 return M
