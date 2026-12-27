@@ -33,6 +33,33 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+- [ ] **Mutation lot `ai-linux` (paused on 2026-12-27, branch `mutation/ai-linux-end`).** 36 files, no full run
+      yet. At 100 %: agent menu, configuration guard, vision parameters, enable refusal, learning, display
+      settings and budget, scope, admission, error log, context, brands. Near it: model browser, connectors,
+      translation, bridge, menu parent, local servers, backend rows (3 open). To measure: `prediction/engine.lua`
+      (lines 1 to 700: 603 of 633 killed; 701 to 1300: 582 of 834; then nothing), `menu/llm.lua`, the remote and
+      Ollama requests, the screen reading and the six settings files. Resume from [its
+      page](docs/plans/mutation-lots/ai-linux.md): read `ai-linux.claims.tsv` a second time, then measure file by
+      file, then one run with `--check-equivalents`.
+- [ ] **Seen by `ai-linux`, not repaired:** with the AI off, the grayed rows of the trigger, the display, the
+      navigation, Ollama and the number of suggestions give no reason (Linux; the two others not looked at); a
+      prompt chosen for one application and the agent's list of excluded applications say nothing when they are
+      not saved; Windows and macOS were not checked for a reply of a provider that comes twice (repaired on Linux
+      in `a02a2915c1`).
+- [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks alike
+      and can hide a survivor behind 100 %. Take them out, run the files they name, write back one mutant per
+      entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs` lists them,
+      branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named: ai-macos-models 383/1,838,
+      platform-lua 418/1,392, ai-macos-api 233/1,231, ai-windows-engine 276/904, core-windows 167/707,
+      ai-windows-ui 112/572, hotstrings-macos 137/531, diagnostics 105/379, hotstrings-linux 84/315,
+      hotstrings-linux-daemon 32/294, settings-windows 48/251, core-shared 86/237, settings 60/218, core-macos
+      52/200, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
+      49/130, metrics-windows 49/127, metrics-common 45/125, ai-common-servers 46/118, tools-codegen 49/113,
+      ai-linux-servers 37/108, ai-macos-menu 16/98, python-drivers 9/85, updater-lua 30/83, python-ai 19/80,
+      tools-ci 36/79, linux-install 17/72, ai-macos-engine 28/62, layouts-windows 22/58, tap-hold 13/36,
+      keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28, ai-common-policy
+      12/26, keyboard-linux 9/22, diagnostics-windows 5/17, core-text-b 7/16, keyviz 7/16, core-linux 7/14,
+      tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
