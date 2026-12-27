@@ -16,8 +16,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import hostBash from '../../../../lib/host/git-bash.cjs';
 import { openShellLane } from '../../../../mutation/shell-lane.cjs';
 import { copyTree, repository, write } from './lib/repository.js';
+
+// The interpreter the checks of the sample start, as a literal of their language.
+const BASH = JSON.stringify(hostBash.bashExecutable());
 
 const skip =
 	(process.platform !== 'linux' && 'the shell lane runs on Linux') ||
@@ -63,8 +67,8 @@ test('checks of every kind judge, the quickest first', { skip }, () =>
 	withLane(
 		{
 			'checks/test-slow.sh': `sleep 1\n${RUNS}`,
-			'checks/test-node.cjs': `require('node:child_process').execFileSync('bash', ['install.sh']);\n`,
-			'checks/test-py.py': `import subprocess\nsubprocess.run(["bash", "install.sh"], check=True)\n`,
+			'checks/test-node.cjs': `require('node:child_process').execFileSync(${BASH}, ['install.sh']);\n`,
+			'checks/test-py.py': `import subprocess\nsubprocess.run([${BASH}, "install.sh"], check=True)\n`,
 			'checks/test-other.sh': 'true # install.sh\n'
 		},
 		async ({ lane, said, root }) => {

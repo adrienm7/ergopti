@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -98,10 +99,25 @@ test('a Lua lane is opened for a driver name no other language claims', async ()
 		assert.equal(await refusal(driver), `the ${driver} lane selects no unit test file`);
 });
 
-test('the Python, Node and Windows lanes are opened by their names', async () => {
+test('the Python and Node lanes are opened by their names', async () => {
 	assert.match(await refusal('python'), /the python lane selects no test file/);
 	assert.match(await refusal('node'), /the node lane selects no check/);
-	assert.match(await refusal('windows'), /the windows lane|[Ww]ine/);
+});
+
+// The real lane reads the whole AutoHotkey suite of the checkout before it can
+// refuse, so a double stands in for it.
+test('the Windows lane is opened by its name', async () => {
+	const load = createRequire(import.meta.url);
+	const file = load.resolve('../../../../mutation/ahk-lane.cjs');
+	const real = load.cache[file];
+	const options = { driver: 'windows' };
+	load.cache[file] = { id: file, exports: { openAhkLane: async (given) => ({ given }) } };
+	try {
+		assert.equal((await openLane(options)).given, options);
+	} finally {
+		if (real) load.cache[file] = real;
+		else delete load.cache[file];
+	}
 });
 
 test('the Go and shell lanes are opened by their names', async () => {
