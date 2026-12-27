@@ -38,6 +38,23 @@ Fixed, each with a test seen red first:
 - Linux: « Update now » while paused left a download window that blocked every later one.
 - A macOS test whose stand-in application lived three seconds failed on a loaded machine.
 
+- Linux install: a refused disposal of the verified archive left the installation « installing »
+  for good. It is now asked again after 250 ms, 1 s and 4 s, then ends with the named failure
+  « archive cleanup conflict », and the next start removes the archive from the marked folder.
+
+About that last one:
+
+- The native library does answer a retryable conflict there: `archive_publication.c`, when a
+  foreign entry sits in the private folder under `$TMPDIR`, or the archive name no longer holds the
+  same file. Only another program of the same user can cause it.
+- Before the fix the install operation never settled: the updater stayed in the installing state
+  and refused any further install until the daemon restarted. The installation itself was done.
+- Now the install succeeds with « update installed but temporary cleanup was incomplete ».
+- A refusal the library does not call retryable, on the first attempt, still keeps the operation
+  open (pinned by `test_artifact_feed.lua`): not changed here.
+- macOS has no such wait (read only): its installer is a detached script with no disposal to
+  acknowledge. Windows is the fleet lot's.
+
 For the maintainer, left as they are:
 
 - the update-check window gets no pause predicate, so it updates a paused script while the menu row
