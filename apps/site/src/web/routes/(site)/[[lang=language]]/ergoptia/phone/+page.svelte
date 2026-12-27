@@ -23,6 +23,7 @@
 		...['touch', 'aims', 'gestures', 'colors', 'bluetooth']
 	];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'touches'];
+	const LISTS = ['file', 'site', 'off'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];
 	const SETTINGS = ['layout', 'shape', 'languages', 'hotstrings', 'theme', 'backup'];
@@ -111,6 +112,10 @@
 		<h3>{t('phone.privacy.kept.title')}</h3>
 		<ul>
 			{#each KEPT as id (id)}<li>{t(`phone.privacy.kept.${id}`)}</li>{/each}
+		</ul>
+		<h3>{t('phone.privacy.lists.title')}</h3>
+		<ul>
+			{#each LISTS as id (id)}<li>{t(`phone.privacy.lists.${id}`)}</li>{/each}
 		</ul>
 		<h3>{t('phone.privacy.gifs.title')}</h3>
 		<ul>

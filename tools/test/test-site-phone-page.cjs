@@ -33,6 +33,7 @@ const source = (name) => android('src', 'keyboard', `${name}.java`);
 
 /** What the app may ask Android for, each told on the page. */
 const PERMISSIONS = Object.freeze([
+	'android.permission.ACCESS_NETWORK_STATE',
 	'android.permission.INTERNET',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
@@ -138,6 +139,10 @@ assert.equal(
 	'« qu » before a vowel is on at first'
 );
 
+const languages = /String\[\]\[\] ALL = \{([\s\S]*?)\n\t\};/.exec(source('Languages'))[1];
+const corrected = [...languages.matchAll(/\{ "\w+", "([^"]+)" \}/g)].map(([, name]) => name);
+assert.equal(corrected.length, 7, 'the page says seven languages');
+
 const pages = strings(source('Reglages'), 'PAGES');
 assert.match(source('Store'), /SHAPES = Shared\.Shapes\.KEYBOARDS_ID;/);
 const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes.json').keyboards
@@ -180,6 +185,10 @@ for (const [code, words] of Object.entries(texts)) {
 	const corrections = JSON.stringify(phone.words.items).toLowerCase();
 	for (const example of EXAMPLES.flat())
 		assert.ok(corrections.includes(example), `${code}: the page shows « ${example} »`);
+	assert.ok(phone.words.lead.includes(words.site.numbers[corrected.length]), code);
+	if (code === 'fr')
+		for (const name of corrected)
+			assert.ok(phone.help.items.corrected.answer.includes(name.toLowerCase()), name);
 	const said = words.site.numbers[shapes];
 	assert.ok(
 		phone.adjust.items.shapes.title.toLowerCase().startsWith(said),

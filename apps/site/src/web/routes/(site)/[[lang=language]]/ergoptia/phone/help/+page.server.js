@@ -20,6 +20,7 @@ const QUESTIONS = [
 	['wrong', null],
 	['bluetooth', null],
 	['wide', `${ROUTES.phone}#hands`, 'phone.hands.kicker'],
+	['corrected', `${ROUTES.phone}#words`, 'phone.words.kicker'],
 	['language', null],
 	['store', ROUTES.downloadAndroid, 'phone.install.kicker'],
 	['update', ROUTES.downloadAndroid, 'phone.install.kicker'],

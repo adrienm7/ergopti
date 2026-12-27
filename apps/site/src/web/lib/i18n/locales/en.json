@@ -2267,7 +2267,7 @@
 		"words": {
 			"kicker": "Corrections",
 			"title": "Your slips, put right.",
-			"lead": "Space ends the word and corrects it, in French and in English. The bar shows the correction before it is made.",
+			"lead": "Space ends the word and corrects it, in seven languages. The bar shows the correction before it is made.",
 			"items": {
 				"accents": {
 					"title": "Missing accents",
@@ -2346,7 +2346,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for one thing: the search of GIFs and memes, which is off until you turn it on.",
+			"internet": "The app uses the Internet for two things: to download the words of the languages you choose, and to search GIFs and memes, which is off until you turn it on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2365,6 +2365,12 @@
 				"title": "What goes through another app",
 				"voice": "Dictation and reading aloud use the speech engine you choose. The one of Android, or of another app, may use the Internet.",
 				"shared": "What you share, or the settings you export, goes where you send it."
+			},
+			"lists": {
+				"title": "What the download of words sends",
+				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. Nothing you typed goes with the request.",
+				"site": "GitHub sees the address of your connection, as for any download.",
+				"off": "The words of a language you turn off leave the phone."
 			}
 		},
 		"install": {
@@ -2391,7 +2397,7 @@
 				},
 				"languages": {
 					"title": "Say what you write",
-					"text": "Turn on French, English or both: corrections and suggestions follow the language of the sentence.",
+					"text": "Turn on those you write: their words come by themselves. Corrections and suggestions follow the language of the sentence.",
 					"menu": "Suggestions"
 				},
 				"hotstrings": {
@@ -2464,7 +2470,7 @@
 				},
 				"language": {
 					"question": "Is the app in English?",
-					"answer": "Not yet: its own texts are only in French. The keyboard itself types any language its layouts write, and it corrects French and English."
+					"answer": "Not yet: its own texts are only in French. The keyboard itself types any language its layouts write, and it corrects seven of them."
 				},
 				"store": {
 					"question": "Is it on Google Play?",
@@ -2488,7 +2494,11 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants access to the Internet without asking you. {internet}"
+					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. You can refuse both. Android grants two others without asking you: access to the Internet, and the state of the network, to wait for Wi-Fi when the data saver is on. {internet}"
+				},
+				"corrected": {
+					"question": "Which languages does it correct?",
+					"answer": "French, English, German, Spanish, Italian, Portuguese and Dutch. Choose those you write: the words of each one are downloaded by themselves, and a language that is off takes no space on the phone."
 				}
 			}
 		}
