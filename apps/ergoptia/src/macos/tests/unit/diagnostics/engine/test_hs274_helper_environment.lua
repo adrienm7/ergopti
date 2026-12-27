@@ -224,6 +224,9 @@ helpers.describe("HS-274 helper environment fixture refusals", function()
 		end
 	end)
 
+end)
+
+helpers.describe("HS-274 helper environment fixture boundaries", function()
 	helpers.it("reports a helper child that does not start", function()
 		with_fixture({ refused_start = 1 }, function(run)
 			assert_refused(run, "Explicit native helper did not start")
