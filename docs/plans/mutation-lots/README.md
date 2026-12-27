@@ -15,37 +15,36 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests                                 | Files | Mutants |
-| --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
-| [keyboard-macos-adapters](keyboard-macos-adapters.md)     | macos                                 |    32 |  10,203 |
-| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
-| [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                 |    26 |  11,546 |
-| [keyboard-linux](keyboard-linux.md)                       | linux                                 |    19 |   7,917 |
-| [keyboard-windows](keyboard-windows.md)                   | windows                               |    46 |  13,561 |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
-| [actions-macos-shortcuts](actions-macos-shortcuts.md)     | macos                                 |    12 |   9,205 |
-| [actions-macos-engine](actions-macos-engine.md)           | macos                                 |    19 |   9,286 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
-| [actions-workflows-lua](actions-workflows-lua.md)         | linux + macos (shared files: both)    |    42 |   8,012 |
-| [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
-| [gestures-macos](gestures-macos.md)                       | macos (shared files: both Lua lanes)  |    19 |   6,255 |
-| [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
-| [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
-| [shortcuts-windows](shortcuts-windows.md)                 | windows                               |    22 |   9,308 |
-| [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
-| [entry-points](entry-points.md)                           | per file                              |    35 |  14,308 |
-| [web-metrics](web-metrics.md)                             | JavaScript                            |    24 |  12,140 |
-| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript                            |    25 |  10,987 |
-| [web-imports-palette](web-imports-palette.md)             | JavaScript                            |   101 |   6,913 |
-| [web-layout-editor](web-layout-editor.md)                 | JavaScript                            |    10 |   7,489 |
-| [web-dialogs](web-dialogs.md)                             | JavaScript                            |    20 |   8,567 |
-| [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
-| [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
-| [tools-build-node](tools-build-node.md)                   | node                                  |    67 |  14,913 |
-| [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
-| [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
-| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
+| Lot                                                       | Tests                                | Files | Mutants |
+| --------------------------------------------------------- | ------------------------------------ | ----: | ------: |
+| [keyboard-macos-adapters](keyboard-macos-adapters.md)     | macos                                |    32 |  10,203 |
+| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                |    12 |  11,399 |
+| [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                |    26 |  11,546 |
+| [keyboard-linux](keyboard-linux.md)                       | linux                                |    19 |   7,917 |
+| [keyboard-windows](keyboard-windows.md)                   | windows                              |    46 |  13,561 |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows                              |    12 |   8,958 |
+| [actions-macos-shortcuts](actions-macos-shortcuts.md)     | macos                                |    12 |   9,205 |
+| [actions-macos-engine](actions-macos-engine.md)           | macos                                |    19 |   9,286 |
+| [actions-workflows-windows](actions-workflows-windows.md) | windows                              |    24 |  10,858 |
+| [actions-workflows-lua](actions-workflows-lua.md)         | linux + macos (shared files: both)   |    42 |   8,012 |
+| [gestures-linux](gestures-linux.md)                       | linux                                |    21 |   7,995 |
+| [gestures-macos](gestures-macos.md)                       | macos (shared files: both Lua lanes) |    19 |   6,255 |
+| [gestures-windows](gestures-windows.md)                   | windows                              |    16 |   6,812 |
+| [shortcuts-macos](shortcuts-macos.md)                     | macos                                |    28 |  10,757 |
+| [shortcuts-windows](shortcuts-windows.md)                 | windows                              |    22 |   9,308 |
+| [entry-points](entry-points.md)                           | per file                             |    35 |  14,308 |
+| [web-metrics](web-metrics.md)                             | JavaScript                           |    24 |  12,140 |
+| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript                           |    25 |  10,987 |
+| [web-imports-palette](web-imports-palette.md)             | JavaScript                           |   101 |   6,913 |
+| [web-layout-editor](web-layout-editor.md)                 | JavaScript                           |    10 |   7,489 |
+| [web-dialogs](web-dialogs.md)                             | JavaScript                           |    20 |   8,567 |
+| [web-packages](web-packages.md)                           | JavaScript                           |    27 |   7,753 |
+| [tools-build-python-a](tools-build-python-a.md)           | python                               |    22 |  15,735 |
+| [tools-build-node](tools-build-node.md)                   | node                                 |    67 |  14,913 |
+| [tools-dev-bench](tools-dev-bench.md)                     | node + python                        |    73 |  19,600 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                 |   126 |  20,846 |
+| [tools-diagnostics-python](tools-diagnostics-python.md)   | python                               |    93 |  37,259 |
+| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                |    47 |  15,890 |
 
 353,451 mutants in all.
 
