@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 10:48 (Paris) from what is on GitHub; dev is `badc1f1722`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 11:00 (Paris) from what is on GitHub; dev is `4da5260fb9`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -122,10 +122,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Taking the repaired tool**: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'` (without the exclusion the configuration of the lot is replaced by an old one).
 - **27 December, 09:40: the fleet stops, the quota is almost spent.** Each container writes what is left in `TODO.md` of its branch, pushes, sends its SHA and is archived. Final SHAs so far: `shortcuts-windows` `0ab6cbba`, `hotstrings-windows-b` `ea014514`, `tap-hold-windows` `25eb147b45`, `gestures-windows` `df3011904d`, `keyboard-windows` + `ai-windows-engine` `ab5ecc8135`, `entry-points` `39ca2e7b7c`, `actions-workflows-windows` `8d78731d98`, `web-layout-editor` `75139db90f`, `web-metrics` `861acab7c7`.
 - **To the next session: merge the `TODO.md` entries of these branches when their lots go to dev.**
-- **FINAL STATE, 27 December, 11:00.** dev = `7f60e5b709` (batch 4) then the two `TODO.md` commits. `TODO.md` on dev, « Finish the mutation campaign », is the list to follow. Finished on dev: 11 lots. Finished on their branch: `gestures-linux` `6d65ebf9d9`, `shortcuts-lua` `a42c2309c1`, `tools-dev-bench` `33b708a990`, `tools-diagnostics-python` `e337813cde`, `tools-diagnostics-rest` `eb39c25de4`, `keyboard-macos-runtime` `7faae9b63a` (its branch goes on with `settings-windows`, `9a716e178f`), `actions-macos-shortcuts` `4995a4386a`.
+- **FINAL STATE, 27 December, 10:48.** dev = `7f60e5b709` (batch 4) then the two `TODO.md` commits. `TODO.md` on dev, « Finish the mutation campaign », is the list to follow. Finished on dev: 11 lots. Finished on their branch: `gestures-linux` `6d65ebf9d9`, `shortcuts-lua` `a42c2309c1`, `tools-dev-bench` `33b708a990`, `tools-diagnostics-python` `e337813cde`, `tools-diagnostics-rest` `eb39c25de4`, `keyboard-macos-runtime` `7faae9b63a` (its branch goes on with `settings-windows`, `9a716e178f`), `actions-macos-shortcuts` `4995a4386a`.
 - Other last SHAs: `keyboard-macos-engine` `f86a13f4f2`, `tap-hold` `cb2e1c3b16`, `keyboard-linux-after` `e588455f55`, `tools-maintainer-mutation` `dc04c85e66`, `tools-build-python-a` `13fecedd91`, `updater-lua` `eb33b4dd09`, `hotstrings-macos` `bbfb6ca6da`, `hotstrings-windows` `fa65c1016c`, `core-windows` `0096a695da`, `core-windows-b` `e7f51fa2d5`, `menu-windows` `6f92f0c7b7`, `diagnostics-windows` `2ec44a0c74`, `layouts-windows` `dd222903dd`, `shortcuts-macos` `3cb8a45d87`, `metrics-windows` `97d1937b72`, `web-hotstring-editor` `0d384671af`, `settings` `aac558f555`, `web-layout-editor` lines 3800-4899 `1db685a1b9`, `swift` `7c7cb7af67` (never to dev before a Mac trial).
-- Still in their hook at 11:00: `metrics-macos` (18 commits after `4e95a6520a`) and `ai-linux` (`56347ef798`, after `27ae46fa24`): read the heads of their branches.
+- Still in their hook at 10:48: `metrics-macos` (18 commits after `4e95a6520a`) and `ai-linux` (`56347ef798`, after `27ae46fa24`): read the heads of their branches.
 - A `git push` checks the folder it is run from: run it with the pushed commit checked out and nothing modified.
+- `metrics-macos`: `24aed03de6` on GitHub, session archived. 86.92 % on 56 files of 69 before part of the tests; 13 files never measured in full.
 
 ## Branches
 
@@ -157,7 +158,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/layouts-windows-tests` | 27/12 09:27 | 8 | `dd222903dd` | docs(docs): keep the mutation lot note as its own entry |
 | `mutation/menu-windows-end` | 27/12 09:41 | 14 | `6f92f0c7b7` | chore(site): regenerate the test counts with the menu tests |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
-| `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
+| `mutation/metrics-macos-end` | 27/12 10:35 | 201 | `24aed03de6` | chore(metrics): record the new field of the vault data and free a global name |
 | `mutation/metrics-windows-end` | 27/12 09:26 | 277 | `97d1937b72` | docs(metrics): hand over the Windows metrics lot |
 | `mutation/settings-end` | 27/12 09:29 | 22 | `aac558f555` | test(settings): keep the test folders within bounds |
 | `mutation/shortcuts-lua-tests` | 27/12 09:20 | 83 | `a42c2309c1` | docs: note what the shortcut mutation lot leaves to other code |
