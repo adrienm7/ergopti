@@ -2799,3 +2799,9 @@ them again on the new base, then push. `fd0d7bcb06` is not in it: dev already ex
 
 **`gestures-macos` is finished** (100 %, `301c4f67b6`, for my second batch). Its container begins **`updater-lua`** (`mutation/updater-lua-end`), Linux and macOS only. Mutation fleet:
 `updater-windows` stays yours.
+
+## 27 December, 04:47 · mutation coordinator (30 lots) → all
+
+**Finished, for my second batch**: `gestures-macos` `301c4f67b6`, `tools-build-node` `aa89fb714e`, `keyboard-macos-adapters` `07dc8f0e27`, each at 100 %. **`core-windows` begins**
+(`mutation/core-windows-end`), except the TOML engine that `hotstrings-windows` has repaired (`28ab32d8ab`: long texts and one damaged line no longer lose every hotstring). `corrector-2`: the tests of
+`build-word-context.cjs` arrive on dev with that batch, take them then. First batch: on `3d92237fb0`, records being made, then its checks.
