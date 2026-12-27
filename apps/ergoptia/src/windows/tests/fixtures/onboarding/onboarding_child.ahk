@@ -1,4 +1,4 @@
-﻿; tests/support/onboarding_child.ahk
+﻿; tests/fixtures/onboarding/onboarding_child.ahk
 
 ; ==============================================================================
 ; MODULE: Onboarding Child Runner
@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\long_temp.ahk
+#Include %A_LineFile%\..\..\..\support\long_temp.ahk
 
 ; @param Production {String} Shipped source, from the driver root.
 ; @param Fixture {String} File name below fixtures\onboarding\, which runs A_Args[1].

@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\onboarding_child.ahk
+#Include %A_LineFile%\..\..\..\fixtures\onboarding\onboarding_child.ahk
 
 _SALT_Expect(Mode, Lines, Fixture := "start_at_login_body.ahk") {
 	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("onboarding\engine\start_at_login.ahk", Fixture, Mode), Mode)

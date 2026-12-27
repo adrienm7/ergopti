@@ -9,7 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\onboarding_child.ahk
+#Include %A_LineFile%\..\..\..\fixtures\onboarding\onboarding_child.ahk
 
 
 
