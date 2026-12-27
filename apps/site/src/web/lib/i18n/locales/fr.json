@@ -250,8 +250,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas de version pour iPhone",
-					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Il n’existe pas de version pour iPhone ni pour iPad."
+					"title": "Pas encore de version pour iOS",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -1300,7 +1300,7 @@
 			"phone": "Voir {@app} pour ordinateur",
 			"send": "M’envoyer le lien par e-mail"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Il n’existe pas de version pour iPhone ni pour iPad.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -2543,8 +2543,8 @@
 					"answer": "Il suffit de le choisir dans la liste des claviers d’Android. Il reste installé à côté de celui-ci."
 				},
 				"iphone": {
-					"question": "Existe-t-il une version pour iPhone ?",
-					"answer": "Non, ni pour iPhone ni pour iPad."
+					"question": "Existe-t-il une version pour iOS ?",
+					"answer": "Pas encore. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",
