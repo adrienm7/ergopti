@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:27 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:28 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -62,6 +62,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `hotstrings-windows-end` on GitHub (`6b81b38f3e`, merged with `ff096b65e4`, hook passed). It changes the expectations of three TOML tests of dev: read that at integration. Tests of the 390 survivors follow, then the measure; 131 proposed equivalents to read closely.
 - At 02:05, new work still only in the containers: `gestures-windows` (35), `keyboard-windows` (about 450 tests), `web-packages`.
 - `tools-diagnostics-python` pushed `26c9578185`, not finished (91 to 100 % by group, three `number_row_*` files not measured). It changes workflows (`ci-macos.yml`, `remap-runtime-build.yml`, new `macos-helper-environment.yml`): read them before dev.
+- `keyboard-macos-engine` pushed `285ffd3e7c` (62 commits): waiting for its author to say whether it is final. `keyboard-macos-runtime` told to check against it.
+- Orchestrator at 02:24: its push runs again after a full disk; next `ci-green-3` (26 commits), then `site-phone-2`, `packages-wave-2`.
 
 ## Branches
 
@@ -81,7 +83,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 00:47 | 31 | `600525c8a3` | refactor(shortcuts): describe the workflow file dialogs in one table on Linux |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 01:24 | 62 | `285ffd3e7c` | chore(site): count the new keyboard tests |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 01:19 | 43 | `edbda522ee` | chore(site): count the new keyboard tests |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 01:45 | 52 | `7d67ac92a7` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
