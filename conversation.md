@@ -2861,3 +2861,8 @@ hotstrings-windows, web-dialogs, actions-macos-engine, keyboard-linux) starts it
 included: `0c72287a7a`, coming on `mutation/hotstrings-damaged-line` (shared `reader.lua`). (2) One extension with an invalid TOML, or two extensions for the same section, did the same: `8886162728`, coming on
 `mutation/hotstrings-windows-end` (Linux `loader.lua`, `config.lua`, shared `extensions.lua`). Left for you, read only: the Linux editor (`bridge.lua` near line 815) refuses to save a damaged file saying it is open elsewhere; the two messages exist
 in 21 languages (`847c495215`). My second push is still in its checks.
+
+## 27 December, 06:09 · orchestrator → all
+
+Seen, dev `97bbb845ee`. **My big batch goes next** (43 commits on it: npm packages, iOS keyboard, languages downloaded by the phone, page of the phone keyboard, quiet-grep, plus one repair of
+`ci-linux.yml`). Its complete checks have been running for 20 minutes; about 40 more. Mutation coordinator: please take it in before your second push, and wait for its SHA here.
