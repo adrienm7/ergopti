@@ -9,7 +9,9 @@
 --- FEATURES & RATIONALE:
 --- 1. Refused stops stay owed - a timer macOS would not stop keeps its handle,
 ---    so that a later pause asks again instead of forgetting it.
---- 2. No state at load - the caller creates the owner and gives it its logger.
+--- 2. One entry per timer - a search never replaces the timer of another one,
+---    of the other feature or begun while macOS creates its own timer.
+--- 3. No state at load - the caller creates the owner and gives it its logger.
 --- ==============================================================================
 
 local M = {}
@@ -20,28 +22,28 @@ M.__index = M
 --- @param log_tag string Log tag of the action that owns the timers.
 --- @return table timers
 function M.new(logger, log_tag)
-	return setmetatable({ _logger = logger, _log_tag = log_tag, _slots = {} }, M)
+	return setmetatable({ _logger = logger, _log_tag = log_tag, _entries = {} }, M)
 end
 
---- Tells whether a slot holds a timer.
+--- Tells whether the current search has a timer in a slot.
 --- @param slot string `capture` or `restore`.
 --- @return boolean held
 function M:holds(slot)
-	return self._slots[slot] ~= nil
+	for entry in pairs(self._entries) do
+		if entry.slot == slot and entry.is_current() then return true end
+	end
+	return false
 end
 
 --- Stops one exact timer without clearing a refused cleanup capability.
---- @param slot string `capture` or `restore`.
---- @param parent string|nil Feature whose timer is concerned, any when nil.
+--- @param self table The owner of the entry.
+--- @param entry table One held entry.
 --- @return boolean settled
-function M:stop(slot, parent)
-	local entry = self._slots[slot]
-	if entry == nil then return true end
-	if parent ~= nil and entry.parent ~= parent then return true end
+local function settle(self, entry)
 	local handle = entry.handle
 	local ok_method, stop_method = pcall(function() return handle.stop end)
 	if not ok_method or type(stop_method) ~= "function" then
-		self._logger.error(self._log_tag, "search_web %s timer has no readable stop method.", slot)
+		self._logger.error(self._log_tag, "search_web %s timer has no readable stop method.", entry.slot)
 		return false
 	end
 	local ok_stop, stop_result = xpcall(function()
@@ -49,14 +51,31 @@ function M:stop(slot, parent)
 	end, debug.traceback)
 	if not ok_stop or stop_result == nil or stop_result == false then
 		self._logger.error(self._log_tag, "search_web %s timer stop refused; exact handle retained: %s.",
-			slot, tostring(stop_result))
+			entry.slot, tostring(stop_result))
 		return false
 	end
-	if self._slots[slot] == entry then self._slots[slot] = nil end
+	self._entries[entry] = nil
 	return true
 end
 
---- Arms the timer of a slot in place of the one its feature had there.
+--- Stops the timers one feature has in a slot.
+--- @param slot string `capture` or `restore`.
+--- @param parent string Feature whose timers are concerned.
+--- @return boolean settled
+function M:stop(slot, parent)
+	local owed = {}
+	for entry in pairs(self._entries) do
+		if entry.slot == slot and entry.parent == parent then owed[#owed + 1] = entry end
+	end
+	local settled = true
+	for _, entry in ipairs(owed) do
+		-- A pause inside one stop may already have settled the next
+		if self._entries[entry] and not settle(self, entry) then settled = false end
+	end
+	return settled
+end
+
+--- Arms a timer in place of the ones its feature had in the slot.
 --- @param request table `slot`, `parent`, `delay` in seconds, `label` for the log,
 --- `is_current` (whether the search still wants it), `callback`, and `on_raised`,
 --- called when the callback raised.
@@ -67,17 +86,17 @@ function M:arm(request)
 	if self:stop(slot, parent) ~= true then
 		return false, "predecessor timer cleanup pending"
 	end
-	local entry = { parent = parent }
+	local entry = { slot = slot, parent = parent, is_current = request.is_current }
 	local callback_ran = false
 	local ok_timer, timer_or_error = pcall(hs.timer.doAfter, request.delay, function()
 		callback_ran = true
-		-- False too for a timer that fires while it is created: it holds no slot yet
-		if self._slots[slot] ~= entry then return end
+		-- False too for a timer that fires while it is created: it is not held yet
+		if not self._entries[entry] then return end
 		-- Delivery is exact terminal proof for this one-shot even after the
-		-- logical search generation has been revoked. Retire the native slot
+		-- logical search generation has been revoked. Retire the native entry
 		-- before applying the business fence so a later PAUSE retry does not
 		-- signal an already-terminal handle again.
-		self._slots[slot] = nil
+		self._entries[entry] = nil
 		if not request.is_current() then return end
 		local ok_callback, callback_error = xpcall(request.callback, debug.traceback)
 		if not ok_callback then
@@ -86,18 +105,18 @@ function M:arm(request)
 			request.on_raised()
 		end
 	end)
-	local acquired = ok_timer and timer_or_error ~= nil and timer_or_error ~= false
-	if acquired then
-		entry.handle = timer_or_error
-		self._slots[slot] = entry
+	if not ok_timer then return false, timer_or_error end
+	if timer_or_error == nil or timer_or_error == false then
+		return false, "hs.timer.doAfter returned no handle"
 	end
-	if not acquired or callback_ran then
-		self:stop(slot, parent)
-		return false, ok_timer and (callback_ran and "timer fired during installation"
-			or "hs.timer.doAfter returned no handle") or timer_or_error
+	entry.handle = timer_or_error
+	self._entries[entry] = true
+	if callback_ran then
+		settle(self, entry)
+		return false, "timer fired during installation"
 	end
 	if slot == "capture" and not request.is_current() then
-		self:stop(slot, parent)
+		settle(self, entry)
 		return false, "search capture superseded during timer acquisition"
 	end
 	return true
