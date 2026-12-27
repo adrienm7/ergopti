@@ -8,6 +8,9 @@
 
 return {
 	"tests.unit.updater.engine.check.test_appimage_queued_swap",
+	"tests.unit.updater.engine.installer.test_install_refused_release",
+	"tests.unit.updater.engine.installer.test_install_owned_child",
+	"tests.unit.updater.engine.installer.test_install_commands",
 	"tests.unit.updater.engine.check.test_manager_b_ports",
 	"tests.unit.updater.engine.check.test_manager_b_publish",
 	"tests.unit.updater.engine.install.test_tar_feeder_ownership",
