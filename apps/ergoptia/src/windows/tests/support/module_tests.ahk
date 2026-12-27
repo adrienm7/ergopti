@@ -695,6 +695,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/settings/test_base_delay.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_changed_overrides.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_older_delays.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/settings/test_override_lookups.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_reloaded_overrides.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_resolved_levels.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/terminators/test_terminator_builtin_writes.ahk"] := true
@@ -2398,6 +2399,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_base_delay.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_changed_overrides.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_older_delays.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_override_lookups.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_reloaded_overrides.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_resolved_levels.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/terminators/test_terminator_builtin_writes.ahk
