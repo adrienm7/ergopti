@@ -104,7 +104,7 @@ test('a wrong Lexique is refused and French is not rebuilt', () => {
 
 test('without the Lexique the French file must exist and match its pin', () => {
 	const message =
-		'build-dictionaries: out/fr.txt does not match its pinned SHA-256 (rebuild with --lexique)';
+		'build-dictionaries: out/fr.txt does not match its pinned SHA-256 (rebuild with --lexique or --inputs)';
 	for (const files of [{}, { [FR_TXT]: 'changed' }]) {
 		const tool = builder(tree([french(sha256('kept'))], files));
 		assert.equal(tool.internals.main([]), 1);

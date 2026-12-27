@@ -376,9 +376,40 @@ _DDP_ChildSource(Scenario, ResultsPath) {
 	return Source
 }
 
+/**
+ * Removes the child images of runs that were stopped before they could archive them.
+ * A child ends with its runner and lives a few seconds, so an old image has no owner.
+ * Its name cannot tell: each Wine desktop gives its runner the same window number.
+ */
+_DDP_SweepAbandoned(Folder) {
+	static ABANDONED_AFTER_MINUTES := 60
+	loop files Folder . "\.digit_producer_*.tmp"
+		if RegExMatch(A_LoopFileName, "^\.digit_producer_\d+_\d+\.tmp$")
+			&& DateDiff(A_Now, A_LoopFileTimeModified, "Minutes") >= ABANDONED_AFTER_MINUTES
+			FileDelete(A_LoopFilePath)
+}
+
+_DDP_SweepsOnlyTheAbandoned() {
+	Folder := A_Temp . "\ergopti_digit_sweep_" . A_ScriptHwnd . "_" . A_TickCount
+	DirCreate(Folder)
+	try {
+		for Name, Minutes in Map(".digit_producer_1_1.tmp", 61, ".digit_producer_1_2.tmp", 50, ".digit_producer_notes.tmp", 61) {
+			FileAppend("image", Folder . "\" . Name)
+			FileSetTime(DateAdd(A_Now, -Minutes, "Minutes"), Folder . "\" . Name)
+		}
+		_DDP_SweepAbandoned(Folder)
+		Left := ""
+		loop files Folder . "\*"
+			Left .= A_LoopFileName . "|"
+		AssertEqual(".digit_producer_1_2.tmp|.digit_producer_notes.tmp|", Left, "only the old image of a child goes")
+	} finally DirDelete(Folder, true)
+}
+Test("direct-digit-producer: the image of a stopped run is removed by a later one", _DDP_SweepsOnlyTheAbandoned)
+
 /** Receives one suspended child; its original private loader owns every scope. */
 _DDP_Run(Scenario) {
 	global _DriverDir
+	_DDP_SweepAbandoned(_DriverDir . "\tests")
 	Root := A_Temp . "\ergopti_digit_producer_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Scenario
 	if DirExist(Root)
 		throw Error("Preserve an existing digit producer fixture.")

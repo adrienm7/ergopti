@@ -20,10 +20,10 @@ _CRAW_Restore(Mode, Path) {
 		Scheduled.Push({callback: Callback, delay: Delay})
 		return true
 	}
-	RecordRestore(Self, ConfigDir, Id, Rules := 0, ClockFn := 0) {
+	RecordRestore(Self, ConfigDir, Id, Rules?, ClockFn?) {
 		AssertEqual(0, A_IsCritical, "the physical restore remains interruptible")
 		Restore.DeleteProp("Call")
-		RestoreResult := Restore.Call(ConfigDir, Id, Rules, ClockFn)
+		RestoreResult := Restore.Call(ConfigDir, Id, Rules?, ClockFn?)
 		return RestoreResult
 	}
 	for Observer in [Eval, Scheduler, Restore]
@@ -223,10 +223,10 @@ _CRAW_SettlementFailure(Path) {
 		Scripts.Push(Js)
 		return true
 	}
-	RecordRestore(Self, ConfigDir, Id, Rules := 0, ClockFn := 0) {
+	RecordRestore(Self, ConfigDir, Id, Rules?, ClockFn?) {
 		RestoreCalls += 1
 		Restore.DeleteProp("Call")
-		return Restore.Call(ConfigDir, Id, Rules, ClockFn)
+		return Restore.Call(ConfigDir, Id, Rules?, ClockFn?)
 	}
 	RecordTimer(Self, Callback, Delay) {
 		RestoreTimers += 1

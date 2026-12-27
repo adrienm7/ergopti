@@ -779,8 +779,8 @@ _LAO_ProbeClock(Kind, CrossingBoundary, AtExpiry, ExtraElapsed := 0) {
 	global _LLM_Menu, _LLM_InstalledTagsCacheAt, _DriverInputInitPending
 	global _LLM_AuxGeneration, _LLM_AuxOwnerCounter, _LLM_AuxOwners
 	global _LLM_AuxCleanupDebt, _LLM_AuxCleanupDebtCounter
-	global LLM_HEALTH_PROBE_THROTTLE_MS, LLM_INSTALLED_CACHE_TTL_MS
-	Saved := { Menu: _LLM_Menu, CacheAt: _LLM_InstalledTagsCacheAt,
+	global LLM_HEALTH_PROBE_THROTTLE_MS, LLM_INSTALLED_CACHE_TTL_MS, _LLM_Deps_State
+	Saved := { Menu: _LLM_Menu, CacheAt: _LLM_InstalledTagsCacheAt, Deps: _LLM_Deps_State,
 		PendingSet: IsSet(_DriverInputInitPending),
 		Pending: IsSet(_DriverInputInitPending) ? _DriverInputInitPending : false,
 		Generation: _LLM_AuxGeneration, Counter: _LLM_AuxOwnerCounter,
@@ -794,6 +794,8 @@ _LAO_ProbeClock(Kind, CrossingBoundary, AtExpiry, ExtraElapsed := 0) {
 		_LAO_ResetOwners()
 		LLM_HEALTH_PROBE_THROTTLE_MS := 1000
 		LLM_INSTALLED_CACHE_TTL_MS := 2000
+		; The tags are asked of a server known to answer, whatever an earlier test left.
+		_LLM_Deps_State := "ready"
 		TTL := Kind == "health" ? LLM_HEALTH_PROBE_THROTTLE_MS : LLM_INSTALLED_CACHE_TTL_MS
 		Assert(TTL > 0, "the fixture must exercise an initialized nonzero timing")
 		Origin := CrossingBoundary ? 0xFFFFFFF0 : 100
@@ -825,6 +827,7 @@ _LAO_ProbeClock(Kind, CrossingBoundary, AtExpiry, ExtraElapsed := 0) {
 		_LLM_AuxCleanupDebtCounter := Saved.DebtCounter
 		LLM_HEALTH_PROBE_THROTTLE_MS := Saved.HealthTTLSet ? Saved.HealthTTL : unset
 		LLM_INSTALLED_CACHE_TTL_MS := Saved.TagsTTL
+		_LLM_Deps_State := Saved.Deps
 	}
 }
 Test("menu-probe-clock-native64: health ordinary before expiry", (*) =>
@@ -864,8 +867,8 @@ _LAO_SuspendedProbe(Kind) {
 	global _LLM_Menu, _LLM_InstalledTagsCacheAt, _DriverInputInitPending
 	global _LLM_AuxGeneration, _LLM_AuxOwnerCounter, _LLM_AuxOwners
 	global _LLM_AuxCleanupDebt, _LLM_AuxCleanupDebtCounter
-	global LLM_HEALTH_PROBE_THROTTLE_MS, LLM_INSTALLED_CACHE_TTL_MS
-	Saved := { Menu: _LLM_Menu, CacheAt: _LLM_InstalledTagsCacheAt,
+	global LLM_HEALTH_PROBE_THROTTLE_MS, LLM_INSTALLED_CACHE_TTL_MS, _LLM_Deps_State
+	Saved := { Menu: _LLM_Menu, CacheAt: _LLM_InstalledTagsCacheAt, Deps: _LLM_Deps_State,
 		PendingSet: IsSet(_DriverInputInitPending),
 		Pending: IsSet(_DriverInputInitPending) ? _DriverInputInitPending : false,
 		Generation: _LLM_AuxGeneration, Counter: _LLM_AuxOwnerCounter,
@@ -887,6 +890,8 @@ _LAO_SuspendedProbe(Kind) {
 		_LAO_ResetOwners()
 		LLM_HEALTH_PROBE_THROTTLE_MS := 1000
 		LLM_INSTALLED_CACHE_TTL_MS := 2000
+		; The tags are asked of a server known to answer, whatever an earlier test left.
+		_LLM_Deps_State := "ready"
 		_LLM_Menu := Map("enabled", true, "backend", "ollama", "last_health_probe_tick", 100,
 			"last_health_status", "ko")
 		_LLM_InstalledTagsCacheAt := 100
@@ -932,6 +937,7 @@ _LAO_SuspendedProbe(Kind) {
 		_LLM_AuxCleanupDebtCounter := Saved.DebtCounter
 		LLM_HEALTH_PROBE_THROTTLE_MS := Saved.HealthTTLSet ? Saved.HealthTTL : unset
 		LLM_INSTALLED_CACHE_TTL_MS := Saved.TagsTTL
+		_LLM_Deps_State := Saved.Deps
 	}
 }
 Test("LLM tray: a suspended health probe neither dispatches nor rebuilds the tray (health-probe-timer-not-suspend-guarded)",

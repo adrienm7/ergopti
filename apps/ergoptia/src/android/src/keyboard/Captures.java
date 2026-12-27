@@ -20,6 +20,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Watches for a new screenshot while the keyboard is on screen, and keeps the copy it offers. */
 final class Captures {
@@ -33,6 +36,16 @@ final class Captures {
 		SMALLER = 8;
 	static final String PERMISSION =
 		Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : Manifest.permission.READ_EXTERNAL_STORAGE;
+
+	/**
+	 * What to ask for. Since Android 14 the second one must be named, or a choice of some photos would pass for a full
+	 * access that Android then takes back.
+	 */
+	static String[] asked() {
+		return Build.VERSION.SDK_INT >= 34
+			? new String[] { PERMISSION, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" }
+			: new String[] { PERMISSION };
+	}
 
 	private final Context c;
 	private final Host host;
@@ -93,67 +106,102 @@ final class Captures {
 		drop();
 	}
 
-	private void look() {
-		new Thread("captures") {
-			@Override
-			public void run() {
-				final ContentResolver r = c.getContentResolver();
-				String[] cols = {
-					MediaStore.Images.Media._ID,
-					MediaStore.Images.Media.DATA,
-					MediaStore.Images.Media.MIME_TYPE,
-				};
-				Cursor q = null;
-				Uri found = null;
-				String type = null;
-				try {
-					q = r.query(
-						MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-						cols,
-						MediaStore.Images.Media.DATE_ADDED + " > ?",
-						new String[] { String.valueOf(System.currentTimeMillis() / 1000 - FRESH_S) },
-						MediaStore.Images.Media.DATE_ADDED + " DESC"
-					);
-					while (q != null && q.moveToNext() && found == null) {
-						String path = String.valueOf(q.getString(1)).toLowerCase(java.util.Locale.ROOT);
-						if (path.contains("screenshot") || path.contains("screen_shot") || path.contains("capture")) {
-							if (q.getLong(0) != seen) {
-								found = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
-								type = q.getString(2);
-							} else break;
-						}
-					}
-				} catch (SecurityException e) {
-					Log.w("Clavier", "screenshots", e);
-				} finally {
-					if (q != null) q.close();
-				}
-				final Uri u = found;
-				final String m = type == null ? "image/png" : type;
-				final Bitmap b = u == null || u.equals(uri) ? picture : thumb(r, u);
-				hand.post(
-					new Runnable() {
-						public void run() {
-							if (u == null || b == null) drop();
-							else {
-								uri = u;
-								mime = m;
-								picture = b;
-							}
-							host.captured();
-						}
-					}
-				);
+	/** One thread reads the photos, whatever their number: a synchronization changes hundreds of them at once. */
+	private final ExecutorService work = Executors.newSingleThreadExecutor(
+		new java.util.concurrent.ThreadFactory() {
+			public Thread newThread(Runnable r) {
+				return new Thread(r, "captures");
 			}
-		}.start();
+		}
+	);
+	/** Whether a look is already waiting for its turn. */
+	private final AtomicBoolean waiting = new AtomicBoolean();
+
+	/** The keyboard goes away for good. */
+	void close() {
+		stop();
+		work.shutdown();
+	}
+
+	private void look() {
+		if (work.isShutdown() || !waiting.compareAndSet(false, true)) return;
+		work.execute(
+			new Runnable() {
+				@Override
+				public void run() {
+					waiting.set(false);
+					final ContentResolver r = c.getContentResolver();
+					String[] cols = {
+						MediaStore.Images.Media._ID,
+						MediaStore.Images.Media.DATA,
+						MediaStore.Images.Media.MIME_TYPE,
+					};
+					Cursor q = null;
+					Uri found = null;
+					String type = null;
+					try {
+						q = r.query(
+							MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+							cols,
+							MediaStore.Images.Media.DATE_ADDED + " > ?",
+							new String[] { String.valueOf(System.currentTimeMillis() / 1000 - FRESH_S) },
+							MediaStore.Images.Media.DATE_ADDED + " DESC"
+						);
+						while (q != null && q.moveToNext() && found == null) {
+							String path = String.valueOf(q.getString(1)).toLowerCase(java.util.Locale.ROOT);
+							if (path.contains("screenshot") || path.contains("screen_shot") || path.contains("capture")) {
+								if (q.getLong(0) != seen) {
+									found = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
+									type = q.getString(2);
+								} else break;
+							}
+						}
+					} catch (SecurityException e) {
+						Log.w("Clavier", "screenshots", e);
+					} finally {
+						if (q != null) q.close();
+					}
+					final Uri u = found;
+					final String m = type == null ? "image/png" : type;
+					final Bitmap b = u == null || u.equals(uri) ? picture : thumb(r, u);
+					hand.post(
+						new Runnable() {
+							public void run() {
+								if (u == null || b == null) drop();
+								else {
+									uri = u;
+									mime = m;
+									picture = b;
+								}
+								host.captured();
+							}
+						}
+					);
+				}
+			}
+		);
 	}
 
 	private Bitmap thumb(ContentResolver r, Uri u) {
 		try {
-			return ThumbnailUtils.extractThumbnail(small(r.openInputStream(u), SMALLER), THUMB, THUMB);
+			return ThumbnailUtils.extractThumbnail(small(open(r, u), SMALLER), THUMB, THUMB);
 		} catch (IOException e) {
 			return null; // Still being written: the observer calls again.
 		}
+	}
+
+	/** Opens a photo; the store of photos has several ways to refuse, all told as one. */
+	private static InputStream open(ContentResolver r, Uri u) throws IOException {
+		InputStream in;
+		try {
+			in = r.openInputStream(u);
+		} catch (SecurityException e) {
+			throw new IOException("no right to read", e);
+		} catch (IllegalStateException e) {
+			throw new IOException("still being written", e);
+		}
+		if (in == null) throw new IOException("no content");
+		return in;
 	}
 
 	/** Reads a picture this many times smaller, and closes it; null when it cannot be read. */
@@ -182,10 +230,44 @@ final class Captures {
 		}
 	}
 
-	/** Copies the screenshot where Partage may hand it to the application being typed in. */
-	File copy() throws IOException {
-		File f = Partage.fresh(c, mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png");
-		copy(c.getContentResolver().openInputStream(uri), f);
-		return f;
+	/** What becomes of a screenshot the user took, told on the main thread. */
+	interface Given {
+		void got(File f, String mime);
+		void lost();
+	}
+
+	/** Copies the screenshot where Partage may hand it to the application being typed in, and keeps it with the copied texts. */
+	void take(final Clips clips, final Given then) {
+		final Uri from = uri;
+		final String type = mime;
+		done();
+		final File f = Partage.fresh(c, type.endsWith("jpeg") ? "jpg" : type.endsWith("webp") ? "webp" : "png");
+		final Clips.Clip k = clips.expect(f, type);
+		work.execute(
+			new Runnable() {
+				@Override
+				public void run() {
+					Runnable told;
+					try {
+						copy(open(c.getContentResolver(), from), f);
+						final boolean kept = k != null && clips.fill(k, f);
+						told = new Runnable() {
+							public void run() {
+								if (kept) clips.keep(k);
+								then.got(f, type);
+							}
+						};
+					} catch (IOException e) {
+						Log.w("Clavier", "screenshot", e);
+						told = new Runnable() {
+							public void run() {
+								then.lost();
+							}
+						};
+					}
+					hand.post(told);
+				}
+			}
+		);
 	}
 }

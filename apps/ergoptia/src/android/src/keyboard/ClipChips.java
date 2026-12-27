@@ -108,7 +108,7 @@ final class ClipChips extends HorizontalScrollView {
 
 	private void chip(String name, Drawable icon, boolean on, OnClickListener tap) {
 		TextView t = new TextView(getContext());
-		int fill = on ? colors.accent : colors.special,
+		int fill = on ? colors.chosen(colors.special) : colors.special,
 			side = (int) (14 * dp),
 			apart = (int) (4 * dp);
 		t.setText(name);
@@ -117,14 +117,14 @@ final class ClipChips extends HorizontalScrollView {
 		t.setMaxWidth((int) (180 * dp));
 		t.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		t.setGravity(Gravity.CENTER);
-		t.setTextColor(Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT));
+		t.setTextColor(on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT));
 		t.setBackground(new InsetDrawable(colors.edged(fill, 18 * dp, dp), apart / 2, apart, apart / 2, apart));
 		t.setPadding(side, 0, side, 0);
 		t.setMinWidth((int) (Page.TOUCH * dp));
 		t.setCompoundDrawablePadding((int) (6 * dp));
 		t.setCompoundDrawablesRelative(icon, null, null, null);
 		t.setSelected(on);
-		t.setOnClickListener(tap);
+		Ui.tap(t, tap);
 		row.addView(t, new LinearLayout.LayoutParams(-2, -1));
 	}
 }
