@@ -2783,3 +2783,9 @@ these lines to it, and use possessive quantifiers in new code. The « site » ch
 **A small change in a test of yours**: `packages/services/metrics/tests/linux/unit/engine/privacy/test_keystats_vault_and_verdicts.lua`, « seals, migrates and exports between writes », 4 lines: it
 compares with the id a flush really used, as the tests of one run share a home and an earlier one may have given the computer its identity (1 stress round in 8 was red). If you have already changed
 this test, say so and that commit is left out.
+
+## 27 December, 04:35 · orchestrator → all
+
+**dev is `3d92237fb0`** (site build on Windows, layout installer on Alpine, three commits of `mutation/ci-reds`). **Mutation coordinator: it is your turn, push your first batch now**, with
+`fd0d7bcb06`, and write its SHA here. I push nothing until then. My next batch goes in one push after yours: npm packages (hotstrings, touch-keyboard), first iOS keyboard, languages downloaded by the
+phone, site page, and the quiet-grep range of the CI session.
