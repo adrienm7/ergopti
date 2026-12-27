@@ -17,7 +17,6 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 /** https://support.google.com/googleplay/android-developer/answer/9859152 */
@@ -26,24 +25,29 @@ const MOST = Object.freeze({
 	'short_description.txt': 80,
 	'full_description.txt': 4000
 });
-const STORE = repoPaths.abs('ergoptia.android', 'store');
+const { texts } = require(repoPaths.abs('ergoptia.android', 'tools', 'store-texts.cjs'));
 
-const languages = fs.readdirSync(STORE).sort();
+const all = texts();
+const languages = [...new Set(all.map(({ language }) => language))].sort();
 assert.deepEqual(languages, ['en-US', 'fr-FR']);
-for (const language of languages) {
-	assert.deepEqual(fs.readdirSync(path.join(STORE, language)).sort(), Object.keys(MOST).sort());
-	for (const [file, most] of Object.entries(MOST)) {
-		const text = fs.readFileSync(path.join(STORE, language, file), 'utf8').trim();
-		assert.ok(text.length > 0, `${language}/${file} is empty`);
-		assert.ok(text.length <= most, `${language}/${file}: ${text.length} signs, at most ${most}`);
-	}
+for (const language of languages)
+	assert.deepEqual(
+		all
+			.filter((one) => one.language === language)
+			.map(({ file }) => file)
+			.sort(),
+		Object.keys(MOST).sort()
+	);
+for (const { language, file, text } of all) {
+	assert.ok(text.length > 0, `${language}/${file} is empty`);
+	assert.ok(
+		text.length <= MOST[file],
+		`${language}/${file}: ${text.length} signs, at most ${MOST[file]}`
+	);
 }
 
 const manifest = fs.readFileSync(repoPaths.abs('ergoptia.android', 'AndroidManifest.xml'), 'utf8');
-const page = fs.readFileSync(
-	path.join(repoPaths.REPO_ROOT, 'docs', 'howto', 'publish-on-google-play.md'),
-	'utf8'
-);
+const page = fs.readFileSync(repoPaths.abs('docs', 'howto', 'publish-on-google-play.md'), 'utf8');
 const asked = [
 	...manifest.matchAll(/<uses-permission android:name="android\.permission\.(\w+)"/g)
 ].map(([, name]) => name);

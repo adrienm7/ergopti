@@ -1,1 +1,1 @@
-Ergoptia : clavier français
+{app} : clavier français

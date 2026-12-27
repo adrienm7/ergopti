@@ -77,7 +77,8 @@ There is no advertising and no statistics.
 
 The texts are in `apps/ergoptia/src/android/store/`, French and English, in the lengths
 Google takes: title 30 signs, short description 80, full description 4,000.
-`npm run test:android-store` checks them. The app is in French only, and the English page says it.
+`node tools/build/android.cjs store` writes them with the name of the app, ready to paste,
+and `npm run test:android-store` checks them. The app is in French only, and the English page says it.
 
 Still to make: an icon of 512 × 512 (PNG), a banner of 1024 × 500 without transparency,
 and 2 to 8 pictures of the phone, each side from 320 to 3,840 pixels and no longer
