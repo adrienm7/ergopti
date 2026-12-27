@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 09:38 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 10:48 (Paris) from what is on GitHub; dev is `badc1f1722`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -122,55 +122,62 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Taking the repaired tool**: `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'` (without the exclusion the configuration of the lot is replaced by an old one).
 - **27 December, 09:40: the fleet stops, the quota is almost spent.** Each container writes what is left in `TODO.md` of its branch, pushes, sends its SHA and is archived. Final SHAs so far: `shortcuts-windows` `0ab6cbba`, `hotstrings-windows-b` `ea014514`, `tap-hold-windows` `25eb147b45`, `gestures-windows` `df3011904d`, `keyboard-windows` + `ai-windows-engine` `ab5ecc8135`, `entry-points` `39ca2e7b7c`, `actions-workflows-windows` `8d78731d98`, `web-layout-editor` `75139db90f`, `web-metrics` `861acab7c7`.
 - **To the next session: merge the `TODO.md` entries of these branches when their lots go to dev.**
+- **FINAL STATE, 27 December, 11:00.** dev = `7f60e5b709` (batch 4) then the two `TODO.md` commits. `TODO.md` on dev, « Finish the mutation campaign », is the list to follow. Finished on dev: 11 lots. Finished on their branch: `gestures-linux` `6d65ebf9d9`, `shortcuts-lua` `a42c2309c1`, `tools-dev-bench` `33b708a990`, `tools-diagnostics-python` `e337813cde`, `tools-diagnostics-rest` `eb39c25de4`, `keyboard-macos-runtime` `7faae9b63a` (its branch goes on with `settings-windows`, `9a716e178f`), `actions-macos-shortcuts` `4995a4386a`.
+- Other last SHAs: `keyboard-macos-engine` `f86a13f4f2`, `tap-hold` `cb2e1c3b16`, `keyboard-linux-after` `e588455f55`, `tools-maintainer-mutation` `dc04c85e66`, `tools-build-python-a` `13fecedd91`, `updater-lua` `eb33b4dd09`, `hotstrings-macos` `bbfb6ca6da`, `hotstrings-windows` `fa65c1016c`, `core-windows` `0096a695da`, `core-windows-b` `e7f51fa2d5`, `menu-windows` `6f92f0c7b7`, `diagnostics-windows` `2ec44a0c74`, `layouts-windows` `dd222903dd`, `shortcuts-macos` `3cb8a45d87`, `metrics-windows` `97d1937b72`, `web-hotstring-editor` `0d384671af`, `settings` `aac558f555`, `web-layout-editor` lines 3800-4899 `1db685a1b9`, `swift` `7c7cb7af67` (never to dev before a Mac trial).
+- Still in their hook at 11:00: `metrics-macos` (18 commits after `4e95a6520a`) and `ai-linux` (`56347ef798`, after `27ae46fa24`): read the heads of their branches.
+- A `git push` checks the folder it is run from: run it with the pushed commit checked out and nothing modified.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 05:07 | 83 | `07dedb00f2` | docs(mutation): close the actions-macos-engine lot |
-| `mutation/actions-macos-shortcuts-tests` | 27/12 09:21 | 120 | `c288d681eb` | docs(actions): record what is left of the shortcut and layout editor mutation work |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 09:22 | 121 | `4995a4386a` | docs(actions): keep the mutation leftovers as their own list items |
 | `mutation/actions-workflows-lua-tests` | 27/12 06:27 | 90 | `887e3c001c` | refactor(actions): drop the redundant unspecified address case |
 | `mutation/actions-workflows-windows-tests` | 27/12 09:20 | 100 | `8d78731d98` | docs(actions): record what is left of the Windows actions and workflows lot |
-| `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
+| `mutation/ai-linux-end` | 27/12 09:56 | 44 | `27ae46fa24` | test(ai): load the secret masking before the translation ownership check |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/core-windows-b-end` | 27/12 07:29 | 64 | `4cdc552683` | chore(site): refresh the count of Windows tests |
-| `mutation/core-windows-end` | 27/12 08:49 | 15 | `8f570d614d` | chore(site): refresh the count of Windows tests |
-| `mutation/diagnostics-windows-end` | 27/12 07:16 | 0 | `16b5a1b8e5` | test(tools): record what the checks read after the merge |
+| `mutation/core-windows-b-end` | 27/12 09:21 | 68 | `e7f51fa2d5` | docs(mutation): hand over the core-windows-b lot |
+| `mutation/core-windows-end` | 27/12 09:32 | 19 | `0096a695da` | chore(site): refresh the count of Windows tests |
+| `mutation/diagnostics-windows-end` | 27/12 09:51 | 3 | `2ec44a0c74` | chore(site): regenerate the site data |
 | `mutation/entry-points-tests` | 27/12 09:20 | 39 | `39ca2e7b7c` | docs(tools): record where the entry points mutation lot stopped |
 | `mutation/gestures-linux-tests` | 27/12 09:07 | 83 | `6d65ebf9d9` | docs(mutation): close the gestures-linux lot |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 27/12 09:22 | 78 | `df3011904d` | docs(tests): record what remains of the gestures and AI menu mutation lots |
 | `mutation/gestures-windows-wip` | 27/12 09:22 | 78 | `df3011904d` | docs(tests): record what remains of the gestures and AI menu mutation lots |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
-| `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/hotstrings-macos-end` | 27/12 09:59 | 341 | `bbfb6ca6da` | chore(hotstrings): keep the Linux loader within its length and record what differs |
 | `mutation/hotstrings-windows-b-end` | 27/12 09:20 | 1 | `ea01451445` | docs(tools): record what is left of the Windows shortcuts and hotstrings mutation lots |
-| `mutation/hotstrings-windows-end` | 27/12 09:09 | 294 | `79f56cd438` | test(settings): spell three quotes as AutoHotkey v2 reads them |
+| `mutation/hotstrings-windows-end` | 27/12 09:21 | 295 | `fa65c1016c` | docs(mutation): say where the Windows hotstrings stop and how to resume |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
-| `mutation/keyboard-macos-engine-tests` | 27/12 07:28 | 103 | `99d9ca1e2b` | test(keyboard): share the helpers that start a second bridge |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 09:03 | 188 | `7faae9b63a` | test(keyboard): name the one equivalent a repeated change hides |
+| `mutation/keyboard-macos-engine-tests` | 27/12 09:22 | 106 | `f86a13f4f2` | docs(mutation): record where the keyboard engine lot stops |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 10:14 | 219 | `9a716e178f` | test(onboarding): name the sources of the wizard from the driver root |
 | `mutation/keyboard-windows-tests` | 27/12 09:21 | 76 | `ab5ecc8135` | docs(test): say what the two Windows mutation lots still need |
+| `mutation/layouts-windows-tests` | 27/12 09:27 | 8 | `dd222903dd` | docs(docs): keep the mutation lot note as its own entry |
+| `mutation/menu-windows-end` | 27/12 09:41 | 14 | `6f92f0c7b7` | chore(site): regenerate the test counts with the menu tests |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
 | `mutation/metrics-windows-end` | 27/12 09:26 | 277 | `97d1937b72` | docs(metrics): hand over the Windows metrics lot |
 | `mutation/settings-end` | 27/12 09:29 | 22 | `aac558f555` | test(settings): keep the test folders within bounds |
 | `mutation/shortcuts-lua-tests` | 27/12 09:20 | 83 | `a42c2309c1` | docs: note what the shortcut mutation lot leaves to other code |
-| `mutation/shortcuts-macos-tests` | 27/12 09:10 | 83 | `5fcd0edf86` | test(shortcuts): list the armed-chord placeholder as equivalent |
+| `mutation/shortcuts-macos-tests` | 27/12 09:21 | 84 | `3cb8a45d87` | docs: record what is left of the macOS shortcuts mutation lot |
 | `mutation/shortcuts-windows-tests` | 27/12 07:57 | 84 | `0ab6cbbac7` | docs(tools): close the Windows shortcuts mutation lot at 100 % |
 | `mutation/swift-end` | 27/12 09:26 | 174 | `7c7cb7af67` | docs(mutation): lay out the swift entry of the task list |
-| `mutation/tap-hold-end` | 27/12 06:30 | 16 | `a5e9b4906b` | test(tap-hold): read the product name of the tray file from the manifest |
+| `mutation/tap-hold-end` | 27/12 09:26 | 40 | `cb2e1c3b16` | docs(tools): leave the tap-hold mutation lot ready to resume |
 | `mutation/tap-hold-windows-tests` | 27/12 09:21 | 69 | `25eb147b45` | docs(mutation): say where the lot tap-hold-windows stopped |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
-| `mutation/tools-build-python-a-tests` | 27/12 09:00 | 93 | `04a2e879be` | docs(tools): record the runtime builders scores and fixes |
+| `mutation/tools-build-python-a-tests` | 27/12 10:21 | 95 | `13fecedd91` | docs(tools): record the runtime builders scores and fixes |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-dev-bench-tests` | 27/12 08:28 | 62 | `012d5ea429` | chore(test): record what the tool behaviour tests read after the merge |
+| `mutation/tools-dev-bench-tests` | 27/12 09:21 | 64 | `33b708a990` | docs(repo): record what is left of the bench and menu mutation lots |
 | `mutation/tools-diagnostics-python-tests` | 27/12 08:17 | 49 | `e337813cde` | test(diagnostics): bring the outdated tests back to the current code |
-| `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
-| `mutation/tools-maintainer-mutation-tests` | 27/12 08:26 | 115 | `56288bac93` | test(tools): record what the kill confirmation tests read |
-| `mutation/updater-lua-end` | 27/12 08:49 | 53 | `afacfaeaca` | test(updater): share the progress window download fixture |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 10:11 | 71 | `eb39c25de4` | test(tools): record the Windows-only diagnostics fixtures folder |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 10:25 | 145 | `dc04c85e66` | test(mutation): start the shared bash in the shell guard tests |
+| `mutation/updater-lua-end` | 27/12 10:08 | 66 | `eb33b4dd09` | test(tools): count the archive folder group in the identifiers report |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 09:22 | 72 | `0d384671af` | docs(repo): record what is left of the hotstring editor mutation lot |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
+| `mutation/web-layout-editor-3800-tests` | 27/12 10:22 | 106 | `1db685a1b9` | test(tools): record what the layout editor page checks read |
 | `mutation/web-layout-editor-tests` | 27/12 09:22 | 104 | `75139db90f` | docs(tools): write where the layout editor lot stopped |
 | `mutation/web-metrics-tests` | 27/12 09:20 | 145 | `861acab7c7` | docs(repo): record what is left of the dashboard and layout editor mutation lots |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
