@@ -1,4 +1,4 @@
-﻿; tests/unit/core/lifecycle/engine/test_entry_boot_refusals.ahk
+﻿; tests/unit/core/lifecycle/entry_boot/test_entry_boot_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Entry File Refusal Tests
@@ -15,7 +15,7 @@ _EB_Workers() {
 		Boot := _EB_Boot("worker", Map(), Flag)
 		AssertEqual(0, Boot["code"], Flag)
 		_EB_Fact(Boot, "worker_suspended", "1")
-		_EB_Fact(Boot, "worker_title", "Ergoptia detached worker " . Boot["facts"]["worker_pid"])
+		_EB_Fact(Boot, "worker_title", _EB_App() . " detached worker " . Boot["facts"]["worker_pid"])
 		_EB_Fact(Boot, "worker_priority", "32")
 		Assert(!Boot["facts"].Has("boot_commands"), Flag . " builds no driver tray")
 	}

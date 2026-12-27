@@ -41,7 +41,7 @@ EntryProbe_Hold(Names) {
 	Loop 500 {
 		if FileExist(Ready)
 			return Pid
-		Sleep(20)
+		Sleep(20) ; host-bound: polls for the file the holder process writes once it owns the mutexes
 	}
 	throw Error("the mutex holder did not start")
 }

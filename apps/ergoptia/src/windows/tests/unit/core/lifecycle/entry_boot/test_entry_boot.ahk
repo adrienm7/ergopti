@@ -1,9 +1,9 @@
-﻿; tests/unit/core/lifecycle/engine/test_entry_boot.ahk
+﻿; tests/unit/core/lifecycle/entry_boot/test_entry_boot.ahk
 
 ; ==============================================================================
 ; MODULE: Entry File Boot Tests
 ; DESCRIPTION:
-; Boots the real Ergoptia.ahk in a child process, in smoke mode and over private
+; Boots the real entry file in a child process, in smoke mode and over private
 ; folders, and reads what the user would get: the state of the ready driver, its
 ; log, its files, and what it says when one of its parts refuses.
 ; ==============================================================================
@@ -12,6 +12,9 @@
 
 ; A boot that needs longer than this hangs on a window or a loop.
 global ENTRY_BOOT_LIMIT_S := 45
+
+; The application's file stem: its entry file and its log folder.
+_EB_App() => RepoPaths.Products["app.file_stem"]
 
 _EB_Driver() {
 	static Path := ""
@@ -71,7 +74,7 @@ _EB_Lock() {
 		; A boot that was killed leaves its folder behind.
 		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
 			DirDelete(Path)
-		Sleep(100)
+		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
 	}
 	throw Error("another boot of this checkout never ended: " . Path)
 }
@@ -90,7 +93,7 @@ _EB_Run(Root, Scenario, Options) {
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_files.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_gate.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_tail.ahk`n"
-		. "EntryProbe_Arm()`n#Include Ergoptia.ahk`n")
+		. "EntryProbe_Arm()`n#Include " . _EB_App() . ".ahk`n")
 	Restore := _EB_Environment(Root, Scenario)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
@@ -114,7 +117,7 @@ _EB_Run(Root, Scenario, Options) {
 
 _EB_Logs(Root, Errors) {
 	Text := ""
-	Loop Files Root . "\Ergoptia\logs\*.log" {
+	Loop Files Root . "\" . _EB_App() . "\logs\*.log" {
 		if (InStr(A_LoopFileName, "errors") > 0) == Errors
 			Text .= FileRead(A_LoopFileFullPath, "UTF-8")
 	}
@@ -199,7 +202,7 @@ _EB_HealthyState(Boot) {
 
 _EB_HealthyLog(Boot) {
 	Log := Boot["log"]
-	_EB_Logged(Log, "[ErgoptiPlus] Booting ErgoptiPlus driver (pid=", "[BootProfile] Boot timing started.",
+	_EB_Logged(Log, " driver (pid=", "[BootProfile] Boot timing started.",
 		"(pre-logger) Auto-execute entered:", "(pre-logger) Single-owner gate completed:",
 		"(pre-logger) Bundle extracted:", "(pre-logger) UIA include ",
 		"(pre-logger) Diagnostics and core state ", "(pre-logger) Adapters initialised:",

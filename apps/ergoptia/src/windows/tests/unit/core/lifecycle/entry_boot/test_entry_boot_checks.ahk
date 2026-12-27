@@ -1,4 +1,4 @@
-﻿; tests/unit/core/lifecycle/engine/test_entry_boot_checks.ahk
+﻿; tests/unit/core/lifecycle/entry_boot/test_entry_boot_checks.ahk
 
 ; ==============================================================================
 ; MODULE: Entry File Function Expectations
@@ -51,7 +51,7 @@ _EB_GateRefusals(Boot) {
 	Former := Boot["facts"]["gate_refused_former"]
 	for Text in [Refused, Former] {
 		Assert(InStr(Text, "exit 0|yield|") == 1, "a refused takeover yields: " . Text)
-		AssertContains(Text, "line WARNING ErgoptiPlus ", "the refusal is logged as a warning")
+		AssertContains(Text, "line WARNING ", "the refusal is logged as a warning")
 		AssertContains(Text, "window asked no after=0 suspended=1;", "the user is told why")
 		Assert(!InStr(Text, "relaunch"), "no relaunch unasked")
 	}
@@ -61,14 +61,14 @@ _EB_GateRefusals(Boot) {
 	for Name, Code in Map("updating", "exit 0|yield|", "recovery", "exit 0|yield|") {
 		Text := Boot["facts"]["gate_" . Name]
 		Assert(InStr(Text, Code) == 1 && !InStr(Text, "window"), Name . " leaves without a window: " . Text)
-		AssertContains(Text, "line WARNING ErgoptiPlus ", Name)
+		AssertContains(Text, "line WARNING ", Name)
 	}
 	After := Boot["facts"]["gate_reload_refused"]
 	Assert(InStr(After, "exit 0|yield|") == 1, "a successor whose predecessor stays leaves: " . After)
 	AssertContains(After, "window still there after=1 suspended=1;", "a failed reload is told")
 	Lock := Boot["facts"]["gate_lock_failed"]
 	Assert(InStr(Lock, "exit 1|fatal|handle=0|") == 1, "a lock that cannot be made ends the process: " . Lock)
-	AssertContains(Lock, "line ERROR ErgoptiPlus ", "it is logged as an error")
+	AssertContains(Lock, "line ERROR ", "it is logged as an error")
 	AssertContains(Lock, "window lock-failed after=0", "and told")
 }
 
