@@ -427,13 +427,9 @@ end
 local function check_bound_owners(packs)
 	for _, pack in ipairs(packs) do
 		for _, file in ipairs(pack.bound_files) do
-			local binding = file.binding
-			if binding.sections == nil then
-				M.bound_source(packs, binding.category)
-			else
-				for _, section in ipairs(binding.sections) do
-					M.bound_source(packs, binding.category, section)
-				end
+			-- A file bound to a whole category names no section.
+			for _, section in ipairs(file.binding.sections or { false }) do
+				M.bound_source(packs, file.binding.category, section or nil)
 			end
 		end
 	end

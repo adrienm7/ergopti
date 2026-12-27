@@ -60,6 +60,9 @@ local ConfigKeys = require("settings.engine.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"
+local InstalledExtensions = require("hotstrings.engine.catalogue.installed_extensions")({
+	Paths = Paths, Loader = Loader, Logger = Logger,
+})
 local _personal_sources = {}
 local _personal_adoptions = {}
 
@@ -99,9 +102,6 @@ local _categories     = {}
 -- Set once a catalogue has been published: before that, `_categories` is the
 -- empty table a refused or failed load leaves, which proves nothing retired.
 local _published      = false
--- The extension folders the current load does without: their file bound to a
--- bundled category cannot be read. Judged again at each load.
-local _broken_packs   = {}
 local _parse_errors   = 0
 local _magic_key      = nil
 local _canonical_magic_key = nil
@@ -1185,54 +1185,9 @@ end
 -- =========================================
 -- =========================================
 
---- The extensions installed on this machine, as the shared scanner reports them.
---- A root or pack the scanner refuses is logged and left out, so one broken
---- third-party folder never costs the reload every other hotstring. Of two that
---- supply one bundled source the first found keeps it, as on Windows and macOS.
+--- The extensions installed on this machine that the current load can use.
 --- @return table Array of extension records (toml_files, bound_files, …).
-function M.discover_extensions()
-	if type(Paths.extension_roots) ~= "function" then return {} end
-	local function report(where, err)
-		Logger.error(LOG, "Extension %s is left out: %s.",
-			tostring(where.path or (where.id and ("'" .. where.id .. "'")) or where.root), tostring(err))
-	end
-	-- A broken folder is not offered to the scanner, so another copy of the same
-	-- extension, found in an earlier root, serves instead.
-	local roots = {}
-	for _, root in ipairs(Paths.extension_roots()) do
-		if type(root) ~= "table" or type(root.pack) ~= "string"
-			or not _broken_packs[NativePath.without_trailing_separators(root.pack)] then roots[#roots + 1] = root end
-	end
-	return Extensions.accept_bound_owners(Extensions.scan(roots, {
-		list_dirs  = function(root)
-			local dirs = {}
-			for _, dir in ipairs(Loader.list_subdirs(root) or {}) do
-				if not _broken_packs[dir] then dirs[#dirs + 1] = dir end
-			end
-			return dirs
-		end,
-		list_files = Loader.find_toml_files,
-		read_file  = Loader.read_file,
-		on_error   = report,
-	}), report)
-end
-
---- Leaves out the extensions whose bound file is what refused a catalogue.
---- @param failed table|nil Set of the source paths that did not commit.
---- @return boolean found Whether a load without them is worth another try.
-local function leave_out_broken_packs(failed)
-	if type(failed) ~= "table" or next(failed) == nil then return false end
-	local found = false
-	for _, extension in ipairs(M.discover_extensions()) do
-		for _, file in ipairs(extension.bound_files or {}) do
-			if failed[file.path] then
-				Logger.error(LOG, "Extension '%s' is left out: its file '%s' cannot be read.", extension.id, file.path)
-				_broken_packs[extension.dir], found = true, true
-			end
-		end
-	end
-	return found
-end
+function M.discover_extensions() return InstalledExtensions:discover() end
 
 --- The extension packs installed on this machine, as loader entries.
 ---
@@ -1655,7 +1610,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		canonical_magic_key = _canonical_magic_key,
 		defer_source_snapshots = true,
 	}, _prepared_personal_sources, inverse_sources)
-	if catalogue.committed ~= true and leave_out_broken_packs(catalogue.failed) then
+	if catalogue.committed ~= true and InstalledExtensions:leave_out(catalogue.failed) then
 		return load_all_internal(personal_owner, cold_boot, inverse_sources)
 	end
 	_parse_errors = tonumber(catalogue.errors) or 0
@@ -1771,7 +1726,7 @@ end
 
 --- Loads a catalogue without borrowing a transaction's inverse source receipt.
 function M.load_all(personal_owner, cold_boot)
-	_broken_packs = {}
+	InstalledExtensions:judge_again()
 	return load_all_internal(personal_owner, cold_boot, nil)
 end
 
@@ -2705,7 +2660,7 @@ function M.restore_configuration(owner, snapshot)
 	_choices, _overrides, _resolve_cache = copy_choices(snapshot.choices), copy_overrides(snapshot.overrides), {}
 	_override_source = { status = snapshot.override_source.status, content = snapshot.override_source.content }
 	_magic_key, _canonical_magic_key = snapshot.magic_key, snapshot.canonical_magic_key
-	_broken_packs = {}
+	InstalledExtensions:judge_again()
 	local _, committed = load_all_internal(nil, nil, _scope_inverse_sources)
 	return committed == true
 end
