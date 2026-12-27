@@ -2,12 +2,13 @@
 
 Confirmation of the lot with the repaired tool (`dc04c85e66`, not committed here),
 under Wine, `--quick --mutant-budget=60 --rejudge-unnamed --check-equivalents`.
-Last update: 2026-12-27 12:58 (Paris). « Open » counts survivors, unreached and not judged.
+Last update: 2026-12-27 13:22 (Paris). « Open » counts survivors, unreached and not judged.
 A file absent from the table is not confirmed yet.
 
 | File                                                                           | Killed | Equivalent | Open |    Score |
 | ------------------------------------------------------------------------------ | -----: | ---------: | ---: | -------: |
 | `apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk`                |    116 |          5 |    0 | 100.00 % |
+| `apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk`                    |    726 |         31 |    0 | 100.00 % |
 | `apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk`                  |    723 |         20 |    0 | 100.00 % |
 | `packages/features/shortcuts/src/windows/engine/auto_click.ahk`                |    297 |         12 |    0 | 100.00 % |
 | `packages/features/shortcuts/src/windows/engine/auto_click_matcher.ahk`        |    852 |         13 |    0 | 100.00 % |
