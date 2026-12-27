@@ -1241,6 +1241,54 @@
 				["up KeyJ", 280, "-KeyJ"],
 				["up KeyD", 300, ""]
 			]
+		},
+		{
+			"id": "a_letter_struck_after_a_slow_roll_is_typed_once",
+			"description": "After a slow roll, a letter of the hand struck while the second stays down, then let go after it, is typed once, and so are the two before it.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyF", 260, "KeyF"],
+				["up KeyD", 280, ""],
+				["up KeyF", 300, "-KeyF"]
+			]
+		},
+		{
+			"id": "a_letter_struck_after_a_slow_roll_is_typed_once_with_either_hand",
+			"description": "Without the opposite hand rule too, the three letters are typed once and none is a shortcut.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyF", 260, "KeyF"],
+				["up KeyD", 280, ""],
+				["up KeyF", 300, "-KeyF"]
+			]
+		},
+		{
+			"id": "a_letter_of_a_slow_roll_still_down_modifies_nothing",
+			"description": "When the modifiers of a slow roll have come up, its first letter, still down, does not modify a key of the other hand.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyA", 20, ""],
+				["down KeyF", 40, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+super"],
+				["tick", 240, "+ctrl"],
+				["up KeyA", 260, "-alt? -super? -ctrl? KeyS -KeyS KeyA -KeyA KeyF -KeyF"],
+				["up KeyF", 560, ""],
+				["down KeyJ", 860, ""],
+				["up KeyJ", 880, "KeyJ -KeyJ"],
+				["up KeyS", 900, ""]
+			]
 		}
 	]
 }
