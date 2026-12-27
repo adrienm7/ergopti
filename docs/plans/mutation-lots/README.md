@@ -22,7 +22,6 @@ session that writes the tests measures them too.
 | [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
 | [actions-macos-shortcuts](actions-macos-shortcuts.md)     | macos                                 |    12 |   9,205 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
-| [actions-workflows-lua](actions-workflows-lua.md)         | linux + macos (shared files: both)    |    42 |   8,012 |
 | [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
 | [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
 | [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |

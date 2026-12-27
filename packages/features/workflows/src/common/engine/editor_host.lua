@@ -293,7 +293,7 @@ function M.new(ports)
 		local path = ports.open_path("workflows")
 		if not path then return end
 		local text = ports.read_file(path)
-		local ok, doc = pcall(Json.decode_lossless, text or "")
+		local ok, doc = pcall(Json.decode_lossless, text)
 		if not ok or doc == nil then return ports.push("onImported", { ok = false, reason = REASON.not_object, path = "/" }) end
 		local result = Model.validate_file(doc, owner.catalogue(), owner.context())
 		if not result.ok then return ports.push("onImported", { ok = false, reason = result.reason, path = result.path }) end

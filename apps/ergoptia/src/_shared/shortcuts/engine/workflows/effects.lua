@@ -94,7 +94,7 @@ function M.new(ports)
 	--- @param workflow table|nil The running workflow (the shell confirmation names it).
 	function performer.perform(effect, done, workflow)
 		local op = effect.op
-		local function keep(cancel) if cancel then cancels[effect] = cancel end end
+		local function keep(cancel) cancels[effect] = cancel end
 		local function finish(result) cancels[effect] = nil; done(result) end
 		if SCREEN_OPS[op] or (op == "probe" and effect.condition.type == "visible") then
 			local screen = ports.screen
@@ -136,6 +136,8 @@ function M.new(ports)
 		if op == "probe" then
 			local condition = effect.condition
 			if condition.type == "app_front" then
+				-- A name from an empty variable names no application; every identifier contains "".
+				if condition.app == "" then return finish({ ok = true, value = false }) end
 				return ports.app_front(condition.app, function(front) finish({ ok = true, value = front == true }) end)
 			end
 			if condition.type == "matches" and condition.source == "clipboard" then

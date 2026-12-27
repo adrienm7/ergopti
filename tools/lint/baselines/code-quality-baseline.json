@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4077,
-		"total": 17575,
+		"total": 17568,
 		"complex_function": 3018,
-		"dead_export": 447,
+		"dead_export": 441,
 		"long_function": 4874,
 		"duplicate_block": 3294,
-		"long_file": 5634,
+		"long_file": 5633,
 		"import_cycle": 308
 	},
 	"files": {
@@ -6436,7 +6436,7 @@
 			"complex_function": 1
 		},
 		"packages/features/actions/src/common/engine/actions/user_action_parameter.lua": {
-			"dead_export": 5
+			"dead_export": 3
 		},
 		"packages/features/actions/src/common/engine/brightness_actions.lua": {
 			"complex_function": 1
@@ -8824,7 +8824,7 @@
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_open_selection.lua": {
 			"duplicate_block": 3,
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/caps_word/test_auto_off.lua": {
@@ -9297,7 +9297,6 @@
 			"complex_function": 1
 		},
 		"packages/features/workflows/src/common/engine/editor_host.lua": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/features/workflows/src/common/engine/effects.lua": {
@@ -9315,7 +9314,6 @@
 			"long_function": 1
 		},
 		"packages/features/workflows/src/common/engine/owner.lua": {
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -9328,7 +9326,6 @@
 		},
 		"packages/features/workflows/src/common/engine/store.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_function": 1
 		},

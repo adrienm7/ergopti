@@ -9,12 +9,14 @@
 
 local MODULES = {}
 for _, area in ipairs({
+	require("tests.manifests.actions_opening"),
 	require("tests.manifests.ai"),
 	require("tests.manifests.ai_common"),
 	require("tests.manifests.core"),
 	require("tests.manifests.core_shared"),
 	require("tests.manifests.core_text"),
 	require("tests.manifests.diagnostics"),
+	require("tests.manifests.gestures"),
 	require("tests.manifests.hotstrings_common"),
 	require("tests.manifests.hotstrings"),
 	require("tests.manifests.keyboard"),
@@ -23,6 +25,8 @@ for _, area in ipairs({
 	require("tests.manifests.metrics"),
 	require("tests.manifests.platform"),
 	require("tests.manifests.settings"),
+	require("tests.manifests.shortcuts"),
+	require("tests.manifests.shortcut_actions"),
 	require("tests.manifests.updater"),
 	require("tests.manifests.tap_hold"),
 }) do
