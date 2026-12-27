@@ -1000,6 +1000,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/key_combinations/test_chord_changes_while_waiting.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_configuration.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_engine_interruptions.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine_steps.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_policy.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_writers.ahk"] := true
@@ -2738,6 +2739,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_changes_while_waiting.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_configuration.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine_interruptions.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine_steps.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_policy.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_writers.ahk

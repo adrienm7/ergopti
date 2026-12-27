@@ -72,6 +72,9 @@ global _KeyCombinationTaken := Map()
 global _KeyCombinationHandled := Map()
 ; A retained key press keeps its admitted slot owners and scalar assignments.
 global _KeyCombinationPressAssignments := Map()
+; Second key id -> whether its last press, admitted for the chords, is a key of
+; its own. Their wait can end before the press is handled: it is still sent on.
+global _KeyCombinationChordAdmitted := Map()
 ; Tap-hold key id -> the name of its scan code ("SC03A"), and back: read once
 ; with the slots, so the criterion of the pair hotkeys only looks a key up.
 global _KeyCombinationScanNames := Map()
@@ -431,8 +434,18 @@ KeyCombinationKeyOfHotkey(HotkeyName) {
 ; @param HotkeyName {String} The hotkey being evaluated; A_ThisHotkey by default.
 ; @returns {Boolean}
 KeyCombinationOwnsHotkey(HotkeyName := unset) {
+	global _KeyCombinationChordAdmitted, _KeyCombinationChordTaken, _KeyCombinationChordWaiting
 	Second := KeyCombinationKeyOfHotkey(IsSet(HotkeyName) ? HotkeyName : A_ThisHotkey)
-	return Second != "" && (KeyCombinationChordOwns(Second) || KeyCombinationOwns(Second))
+	if (Second == "")
+		return false
+	if KeyCombinationChordOwns(Second) {
+		; The repeat of a key the chords already hold is no new key to send on.
+		_KeyCombinationChordAdmitted[Second] := !_KeyCombinationChordTaken.Has(Second) && _KeyCombinationChordWaiting != Second
+		return true
+	}
+	if _KeyCombinationChordAdmitted.Has(Second)
+		_KeyCombinationChordAdmitted.Delete(Second)
+	return KeyCombinationOwns(Second)
 }
 
 ; The handler of the pair hotkeys: runs the pair of the key the hotkey names.
@@ -442,8 +455,11 @@ KeyCombinationFireHotkey(HotkeyName := unset) {
 	Second := KeyCombinationKeyOfHotkey(IsSet(HotkeyName) ? HotkeyName : A_ThisHotkey)
 	if (Second == "")
 		return ""
+	; A press the chords admitted was never offered to the pairs: what they
+	; remember of this key is an earlier press.
+	Admitted := _KeyCombinationChordAdmitted.Has(Second)
 	Chord := KeyCombinationChordHandle(Second)
-	return Chord != "" ? Chord : KeyCombinationFire(Second)
+	return (Chord != "" || Admitted) ? Chord : KeyCombinationFire(Second)
 }
 
 ; The press number the native ledger holds for a tap-hold key, 0 when unknown.
@@ -1686,8 +1702,7 @@ _KeyCombinationChordCanWait(KeyId, Ports) {
 ; @returns {String} "wait", "chord", "queued", "swallowed", or "" for a key that is
 ;          no chord's: its pair may still take it.
 KeyCombinationChordHandle(KeyId, Ports := 0) {
-	global _KeyCombinationChordPolicy, _KeyCombinationChordWaiting, _KeyCombinationChordWaitAt
-	global _KeyCombinationChordTaken, _KeyCombinationChordBusy, _KeyCombinationChordQueue
+	global _KeyCombinationChordTaken
 	if !(Ports is Map)
 		Ports := _KeyCombinationChordPorts()
 	Owner := _KeyCombinationChordCurrentOwner(Ports)
@@ -1700,67 +1715,76 @@ KeyCombinationChordHandle(KeyId, Ports := 0) {
 	}
 	if _KeyCombinationChordTaken.Has(KeyId)
 		return "swallowed"
-	if (_KeyCombinationChordWaiting == "" && _KeyCombinationChordQueue.Length == 0) {
-		global _KeyCombinationChordFirsts
-		if !_KeyCombinationChordFirsts.Has(KeyId) || !KeyCombinationChordOwns(KeyId, Ports) {
-			_KeyCombinationChordEndWait(Owner)
-			return ""
-		}
-		Now := Ports["tick"].Call()
-		if !_KeyCombinationChordIsCurrent(Owner)
-			return ""
-		PreviousCritical := Critical("On")
-		try {
-			if !_KeyCombinationChordIsCurrent(Owner)
-				return ""
-			_KeyCombinationChordWaiting := KeyId
-			_KeyCombinationChordWaitAt := Now
-			_KeyCombinationChordBusy := true
-		} finally Critical(PreviousCritical)
-		Ports["arm_poll"].Call(true)
-		return _KeyCombinationChordIsCurrent(Owner) ? "wait" : ""
-	}
-	if (_KeyCombinationChordWaiting == KeyId)
+	; One piece: a look, a drain or a letter that came in between would send on or
+	; queue behind a wait this press has not settled yet, and a key would be lost.
+	PreviousCritical := Critical("On")
+	try Verdict := _KeyCombinationChordDecide(KeyId, Owner, Ports, &Chosen)
+	finally Critical(PreviousCritical)
+	if (Verdict == "queued")
+		Ports["arm_drain"].Call()
+	if (Verdict != "wait" && Verdict != "chord")
+		return Verdict
+	Ports["arm_poll"].Call(true)
+	if !_KeyCombinationChordIsCurrent(Owner)
+		return ""
+	if (Verdict == "wait")
+		return Verdict
+	Pair := KeyCombinationParsePair(Chosen["pair_id"])
+	LoggerInfo("KeyCombinations", "Chord '{1}' fired.", Chosen["pair_id"])
+	if !_KeyCombinationChordIsCurrent(Owner)
+		return ""
+	Ports["run_action"].Call(Pair["first"], Pair["second"], Chosen["action"])
+	return Verdict
+}
+
+; What a press of KeyId is to the batch of Owner, recorded at once. The caller holds
+; the thread uninterruptible.
+; @param Chosen {VarRef} The chord the press completes, when the answer is "chord".
+; @returns {String} "wait", "chord", "queued", "swallowed", or "" as
+;          KeyCombinationChordHandle.
+_KeyCombinationChordDecide(KeyId, Owner, Ports, &Chosen) {
+	global _KeyCombinationChordPolicy, _KeyCombinationChordWaiting, _KeyCombinationChordWaitAt, _KeyCombinationChordFirsts
+	global _KeyCombinationChordTaken, _KeyCombinationChordBusy, _KeyCombinationChordQueue, _KeyCombinationChordAdmitted
+	if !_KeyCombinationChordIsCurrent(Owner)
+		return ""
+	First := _KeyCombinationChordWaiting
+	if (First == KeyId)
 		return "swallowed"
-	if (_KeyCombinationChordWaiting != "") {
-		First := _KeyCombinationChordWaiting
-		WaitAt := _KeyCombinationChordWaitAt
+	if (First != "") {
 		Now := Ports["tick"].Call()
 		if !_KeyCombinationChordIsCurrent(Owner)
 			return ""
 		; The last chord can be removed while its first key waits: no policy is left
 		; to choose with, and both keys are sent on.
 		Policy := _KeyCombinationChordPolicy
-		Chosen := IsObject(Policy) ? Policy.Choose(First, KeyId, TickElapsed(WaitAt, Now)) : false
+		Chosen := IsObject(Policy) ? Policy.Choose(First, KeyId, TickElapsed(_KeyCombinationChordWaitAt, Now)) : false
 		if ((Chosen is Map) && !AiActionBlocked(Chosen["action"])) {
-			PreviousCritical := Critical("On")
-			try {
-				if !_KeyCombinationChordIsCurrent(Owner)
-					return ""
-				_KeyCombinationChordEndWait(Owner)
-				_KeyCombinationChordTaken[First] := true
-				_KeyCombinationChordTaken[KeyId] := true
-			} finally Critical(PreviousCritical)
-			Ports["arm_poll"].Call(true)
-			if !_KeyCombinationChordIsCurrent(Owner)
-				return ""
-			Pair := KeyCombinationParsePair(Chosen["pair_id"])
-			LoggerInfo("KeyCombinations", "Chord '{1}' fired.", Chosen["pair_id"])
-			if !_KeyCombinationChordIsCurrent(Owner)
-				return ""
-			Ports["run_action"].Call(Pair["first"], Pair["second"], Chosen["action"])
+			_KeyCombinationChordEndWait(Owner)
+			_KeyCombinationChordTaken[First] := true
+			_KeyCombinationChordTaken[KeyId] := true
 			return "chord"
 		}
 		_KeyCombinationChordFlush(Ports)
-	}
-	PreviousCritical := Critical("On")
-	try {
 		if !_KeyCombinationChordIsCurrent(Owner)
 			return ""
-		_KeyCombinationChordQueue.Push("key:" . KeyId)
-		_KeyCombinationChordBusy := true
-	} finally Critical(PreviousCritical)
-	Ports["arm_drain"].Call()
+	} else if (_KeyCombinationChordQueue.Length == 0) {
+		if _KeyCombinationChordFirsts.Has(KeyId) && KeyCombinationChordOwns(KeyId, Ports) {
+			Now := Ports["tick"].Call()
+			if !_KeyCombinationChordIsCurrent(Owner)
+				return ""
+			_KeyCombinationChordWaiting := KeyId
+			_KeyCombinationChordWaitAt := Now
+			return "wait"
+		}
+		; Admitted while the chords were busy, handled once they no longer are:
+		; its hotkey swallowed the press, so it is sent on like the others.
+		if !_KeyCombinationChordAdmitted.Get(KeyId, false) {
+			_KeyCombinationChordSettle(Owner)
+			return ""
+		}
+	}
+	_KeyCombinationChordQueue.Push("key:" . KeyId)
+	_KeyCombinationChordBusy := true
 	return "queued"
 }
 
@@ -1775,9 +1799,10 @@ KeyCombinationChordInterrupt(Sc, Ports := 0) {
 	Owner := _KeyCombinationChordCurrentOwner(Ports)
 	if !IsObject(Owner)
 		return
-	_KeyCombinationChordFlush(Ports)
+	; One piece, as a press: the next character must not pass this one.
 	PreviousCritical := Critical("On")
 	try {
+		_KeyCombinationChordFlush(Ports)
 		if !_KeyCombinationChordIsCurrent(Owner)
 			return
 		_KeyCombinationChordQueue.Push(Sc)
@@ -1787,19 +1812,33 @@ KeyCombinationChordInterrupt(Sc, Ports := 0) {
 }
 
 ; Marks the wait over; the queue may still keep the chords busy.
-_KeyCombinationChordEndWait(Owner := 0) {
+_KeyCombinationChordEndWait(Owner) {
+	global _KeyCombinationChordWaiting
+	PreviousCritical := Critical("On")
+	try {
+		if !_KeyCombinationChordIsCurrent(Owner)
+			return
+		_KeyCombinationChordWaiting := ""
+		_KeyCombinationChordSettle(Owner)
+	} finally Critical(PreviousCritical)
+}
+
+; Frees typing unless a key waits or is queued. A drain ends with this and never
+; ends a wait: one armed for keys another drain already sent comes with nothing to
+; send, maybe after the next first key began to wait.
+_KeyCombinationChordSettle(Owner) {
 	global _KeyCombinationChordWaiting, _KeyCombinationChordBusy, _KeyCombinationChordQueue
 	PreviousCritical := Critical("On")
 	try {
-		if IsObject(Owner) && !_KeyCombinationChordIsCurrent(Owner)
-			return
-		_KeyCombinationChordWaiting := ""
-		_KeyCombinationChordBusy := _KeyCombinationChordQueue.Length > 0
+		if _KeyCombinationChordIsCurrent(Owner)
+			_KeyCombinationChordBusy := _KeyCombinationChordWaiting != "" || _KeyCombinationChordQueue.Length > 0
 	} finally Critical(PreviousCritical)
 }
 
 ; Ends a wait with no chord: the first key is sent again, as a press when it is
 ; still held (its physical release follows) and as a tap when it already came up.
+; It is queued meanwhile, which holds typing back, and nothing can interrupt this: a
+; drain that did would send it too.
 _KeyCombinationChordFlush(Ports) {
 	global _KeyCombinationChordWaiting, _KeyCombinationChordQueue
 	Owner := _KeyCombinationChordCurrentOwner(Ports)
@@ -1815,18 +1854,14 @@ _KeyCombinationChordFlush(Ports) {
 		Queue := _KeyCombinationChordQueue
 		Queue.Push("key:" . First)
 		_KeyCombinationChordEndWait(Owner)
-	} finally Critical(PreviousCritical)
-	Held := Ports["is_held"].Call(First)
-	if !_KeyCombinationChordIsCurrent(Owner)
-		return
-	_KeyCombinationChordSendKey(First, Held, Ports, Owner)
-	PreviousCritical := Critical("On")
-	try {
-		if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue
+		Held := Ports["is_held"].Call(First)
+		if !_KeyCombinationChordIsCurrent(Owner)
 			return
-		if Queue.Length > 0 && Queue[1] == "key:" . First
-			Queue.RemoveAt(1)
-		_KeyCombinationChordEndWait(Owner)
+		_KeyCombinationChordSendKey(First, Held, Ports, Owner)
+		if !_KeyCombinationChordIsCurrent(Owner)
+			return
+		Queue.RemoveAt(1)
+		_KeyCombinationChordSettle(Owner)
 	} finally Critical(PreviousCritical)
 }
 
@@ -1870,28 +1905,23 @@ KeyCombinationChordDrain(Ports := 0) {
 			if !_KeyCombinationChordIsCurrent(Owner) || _KeyCombinationChordQueue != Queue
 				return
 			Item := Queue.RemoveAt(1)
-		} finally Critical(PreviousCritical)
-		if !(Item is String) {
-			PreviousCritical := Critical("On")
-			try {
-				if !_KeyCombinationChordIsCurrent(Owner)
-					return
+			if !(Item is String) {
 				PreviousLevel := A_SendLevel
 				SendLevel(KEY_COMBINATION_CHORD_REPLAY_LEVEL)
 				; A queued key carries the modifiers it was struck under
 				; (TapHoldRollReplayKeys); a key struck bare is sent bare.
 				try Ports["send"].Call(TapHoldRollReplayKeys(Item))
 				finally SendLevel(PreviousLevel)
-			} finally Critical(PreviousCritical)
-			continue
-		}
+				continue
+			}
+		} finally Critical(PreviousCritical)
 		KeyId := SubStr(Item, 5)
 		IsHeld := Ports["is_held"]
 		Taken := KeyCombinationOwns(KeyId, (Name) => Name == KeyId ? false : IsHeld.Call(Name))
 		if !_KeyCombinationChordIsCurrent(Owner)
 			return
 		if Taken {
-			_KeyCombinationChordEndWait(Owner)
+			_KeyCombinationChordSettle(Owner)
 			KeyCombinationFire(KeyId)
 		} else {
 			Held := IsHeld.Call(KeyId)
@@ -1900,7 +1930,7 @@ KeyCombinationChordDrain(Ports := 0) {
 			_KeyCombinationChordSendKey(KeyId, Held, Ports, Owner)
 		}
 	}
-	_KeyCombinationChordEndWait(Owner)
+	_KeyCombinationChordSettle(Owner)
 }
 
 ; One look at the wait and at the keys a chord took.

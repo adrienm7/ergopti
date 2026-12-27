@@ -23,7 +23,7 @@ _KCX_State() {
 	global _KeyCombinationChordReplaying, _KeyCombinationChordTimerFn, _KeyCombinationChordOwner
 	global _KeyCombinationChordsEnabled, KEY_COMBINATION_NONE, KEY_COMBINATION_PAIR_SEPARATOR
 	global CategoryEnabled, LayerEnabled, TapHold, ConfigurationFile, GestureActionParameters
-	global _TH_LayerOwner, _TH_OwnedModifiers, _OB_ALTGR_PASSTHROUGH
+	global _TH_LayerOwner, _TH_OwnedModifiers, _OB_ALTGR_PASSTHROUGH, _KeyCombinationChordAdmitted
 	return [&KeyCombinationTaps, &KeyCombinationHolds, &_KeyCombinationFirstKeys, &_KeyCombinationTaken,
 		&_KeyCombinationHandled, &_KeyCombinationPressAssignments, &_KeyCombinationScanNames,
 		&_KeyCombinationKeysByScanName, &_KeyCombinationHotkeysOn, &_KeyCombinationPairMenu,
@@ -33,7 +33,7 @@ _KCX_State() {
 		&_KeyCombinationChordReplaying, &_KeyCombinationChordTimerFn, &_KeyCombinationChordOwner,
 		&_KeyCombinationChordsEnabled, &KEY_COMBINATION_NONE, &KEY_COMBINATION_PAIR_SEPARATOR,
 		&CategoryEnabled, &LayerEnabled, &TapHold, &ConfigurationFile, &GestureActionParameters,
-		&_TH_LayerOwner, &_TH_OwnedModifiers, &_OB_ALTGR_PASSTHROUGH]
+		&_TH_LayerOwner, &_TH_OwnedModifiers, &_OB_ALTGR_PASSTHROUGH, &_KeyCombinationChordAdmitted]
 }
 
 ; Runs Body with no combination assigned, no press in flight and no tap-hold,
@@ -44,7 +44,7 @@ KCX_World(Body) {
 	global _KeyCombinationChordPolicy, _KeyCombinationChordFirsts, _KeyCombinationChordTaken
 	global _KeyCombinationChordQueue, _KeyCombinationChordsEnabled, KeyCombinationChords
 	global _KeyCombinationHotkeysOn, _KeyCombinationChordOwner, _KeyCombinationChordWaiting
-	global _KeyCombinationChordBusy, _KeyCombinationChordReplaying
+	global _KeyCombinationChordBusy, _KeyCombinationChordReplaying, _KeyCombinationChordAdmitted
 	global CategoryEnabled, LayerEnabled, TapHold, _TH_LayerOwner, _TH_OwnedModifiers, _OB_ALTGR_PASSTHROUGH
 	Refs := _KCX_State(), Saved := []
 	for Ref in Refs
@@ -52,7 +52,7 @@ KCX_World(Body) {
 	try {
 		KCX_Assign(Map(), Map())
 		_KeyCombinationTaken := Map(), _KeyCombinationHandled := Map(), _KeyCombinationPressAssignments := Map()
-		_KeyCombinationScanNames := Map(), _KeyCombinationKeysByScanName := Map(), _KeyCombinationHotkeysOn := Map()
+		_KeyCombinationChordAdmitted := Map(), _KeyCombinationScanNames := Map(), _KeyCombinationKeysByScanName := Map(), _KeyCombinationHotkeysOn := Map()
 		for Id in KeyCombinationKeyIds() {
 			Scan := Format("SC{:03X}", _TapHoldScanCodeOf(Id))
 			_KeyCombinationScanNames[Id] := Scan, _KeyCombinationKeysByScanName[Scan] := Id
