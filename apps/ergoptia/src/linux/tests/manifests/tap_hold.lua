@@ -58,4 +58,5 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_one_press_at_a_time",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_roll_on_two_keyboards",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_stop_and_lend",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_input_owner",
 }
