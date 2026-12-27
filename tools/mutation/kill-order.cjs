@@ -8,8 +8,9 @@
  *
  * FEATURES & RATIONALE:
  * 1. One red test settles a mutant, so the time of a kill is the time before
- *    that test. The tests that just killed a mutant of the same source, then
- *    those written for it, are the likeliest to kill the next one.
+ *    that test. The tests that killed a mutant of the nearest lines of the same
+ *    source, the latest first, then those written for it, are the likeliest to
+ *    kill the next one. A lane that names no line gets the latest killers.
  * 2. The order never drops a test: a mutant still survives only when every test
  *    reaching it passed, so no verdict depends on it.
  * ==============================================================================
@@ -19,7 +20,7 @@
 
 const path = require('node:path');
 
-// The latest killers of a source that run before its own tests.
+// The killers of a source that run before its own tests.
 const REMEMBERED = 8;
 // A test named after the source outranks one that only shares its folders.
 const NAMED = 100;
@@ -48,22 +49,34 @@ class KillOrder {
 		this.killers = new Map();
 	}
 
-	/** Notes that a test file killed a mutant of a source. */
-	record(source, test) {
-		const others = (this.killers.get(source) || []).filter((file) => file !== test);
-		this.killers.set(source, [test, ...others].slice(0, REMEMBERED));
+	/** Notes that a test file killed a mutant of a line of a source. */
+	record(source, test, line = 0) {
+		const others = (this.killers.get(source) || []).filter(
+			(kill) => kill.test !== test || kill.line !== line
+		);
+		this.killers.set(source, [{ test, line }, ...others]);
+	}
+
+	/** The killers of the lines nearest to one, the latest first among equals. */
+	killersNear(source, line) {
+		const far = (kill) => Math.abs(kill.line - line);
+		const near = [...(this.killers.get(source) || [])].sort(
+			(left, right) => far(left) - far(right)
+		);
+		return [...new Set(near.map(({ test }) => test))].slice(0, REMEMBERED);
 	}
 
 	/**
-	 * Sorts tests: the latest killers, then the nearest, then the quickest.
+	 * Sorts tests: the killers of the nearest lines, then the nearest tests, then the quickest.
 	 * @param {string} source The mutated file.
 	 * @param {T[]} tests What to sort; it is left as it is.
 	 * @param {(test: T) => {file: string, ms: number}} describe A test's file and time.
+	 * @param {number} [line] The mutated line, when the lane knows it.
 	 * @returns {T[]} Every one of them.
 	 * @template T
 	 */
-	sort(source, tests, describe) {
-		const killers = this.killers.get(source) || [];
+	sort(source, tests, describe, line = 0) {
+		const killers = this.killersNear(source, line);
 		const ranked = tests.map((test) => {
 			const { file, ms } = describe(test);
 			const turn = killers.indexOf(file);

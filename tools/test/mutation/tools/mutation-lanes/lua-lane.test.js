@@ -221,7 +221,7 @@ test('a red run ends the mutant before the later files', { skip }, () =>
 			for (const [index, name] of tests.entries())
 				made.lane.coverage.set(name, { ms: index, sets: {} });
 			const verdict = await made.lane.judge(0, tests, undefined, { file: paths[0] });
-			assert.deepEqual(verdict, { state: 'killed', tests: tests.slice(0, 3) });
+			assert.deepEqual(verdict, { state: 'killed', tests: tests.slice(0, 1) });
 			assert.deepEqual(made.ran(), ['tests/unit/test_1.lua']);
 		},
 		Object.fromEntries(

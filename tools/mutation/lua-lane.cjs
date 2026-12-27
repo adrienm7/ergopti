@@ -9,7 +9,9 @@
  * FEATURES & RATIONALE:
  * 1. Each test file runs once under a line hook first; a mutant then runs only
  *    the files that reach its line, the likeliest to kill it first
- *    (kill-order.cjs), in runs that grow: most mutants never meet the others.
+ *    (kill-order.cjs), in short runs that grow: most mutants never meet the
+ *    others. A long run keeps the end of what it printed, so the test that
+ *    ended it is learned all the same.
  *    An interpreter may build a whole table of constants in one instruction, at
  *    its opening brace, so a line of a table without coverage of its own is
  *    reached where its table opens, or else by every file that loads the source.
@@ -40,8 +42,9 @@ const DRIVERS = {
 	linux: { interpreter: 'luajit', root: rel('ergoptia.linux') },
 	macos: { interpreter: 'lua', root: rel('ergoptia.macos') }
 };
-// The files of the first runs of a mutant; the last run takes all the others.
-const RUN_FILES = [3, 12];
+// The files of the first runs of a mutant, and of each run after them.
+const RUN_FILES = [1, 2, 4, 8];
+const LATER_RUN_FILES = 10;
 const COVERAGE_TIMEOUT_MS = 600000;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
@@ -52,11 +55,31 @@ const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
 const LOADING = />>> Loading (\S+)/g;
+const LOADING_LINE = />>> Loading \S+\n/g;
 
 // Stands for every line of a file.
 const WHOLE = '*';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
+
+/** The end of what a run printed, after the last module it named before that end. */
+function outputTail() {
+	let tail = '';
+	let named = '';
+	return {
+		add(text) {
+			tail += text;
+			const cut = tail.length - MOST_OUTPUT;
+			if (cut <= 0) return;
+			for (const found of tail.matchAll(LOADING_LINE)) {
+				if (found.index >= cut) break;
+				named = found[0];
+			}
+			tail = tail.slice(cut);
+		},
+		text: () => named + tail
+	};
+}
 
 /** Runs one command in its own process group and ends all it started on timeout. */
 function run(command, args, options) {
@@ -66,11 +89,8 @@ function run(command, args, options) {
 			['-c', `ulimit -v ${MEMORY_KB}; exec "$@"`, 'limited', command, ...args],
 			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
 		);
-		let output = '';
-		for (const stream of [child.stdout, child.stderr])
-			stream.on('data', (text) => {
-				if (output.length < MOST_OUTPUT) output += text;
-			});
+		const output = outputTail();
+		for (const stream of [child.stdout, child.stderr]) stream.on('data', output.add);
 		let timedOut = false;
 		const stop = () => {
 			try {
@@ -92,7 +112,7 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
 			stop();
-			resolve({ status, timedOut, output });
+			resolve({ status, timedOut, output: output.text() });
 		});
 	});
 }
@@ -156,21 +176,20 @@ function loadable(interpreter, folder, texts) {
 /** Splits the files of a mutant, in their order, into its runs. */
 function runsOf(testFiles) {
 	const runs = [];
-	let from = 0;
-	for (const size of [...RUN_FILES, testFiles.length]) {
+	for (let from = 0; from < testFiles.length; ) {
+		const size = RUN_FILES[runs.length] || LATER_RUN_FILES;
 		runs.push(testFiles.slice(from, from + size));
 		from += size;
 	}
-	return runs.filter((files) => files.length > 0);
+	return runs;
 }
 
 /**
- * The test file a run stopped in, or null when its output was cut before it.
+ * The test file a run stopped in, or null when it named none of them last.
  * @param {string} output What tests/run.lua printed: it names each module it loads.
  * @param {string[]} testFiles The files of the run.
  */
 function stoppedIn(output, testFiles) {
-	if (output.length >= MOST_OUTPUT) return null;
 	const last = [...output.matchAll(LOADING)].pop();
 	const end = last && `/${last[1].replaceAll('.', '/')}.lua`;
 	return testFiles.find((file) => end && runnerPath(file).endsWith(end)) || null;
@@ -336,9 +355,9 @@ class LuaLane {
 	 * Runs a mutant already written to the worker's sandbox. It survives only
 	 * when every file passed, whatever their order.
 	 */
-	async judge(worker, testFiles, _expected, { file: source }) {
+	async judge(worker, testFiles, _expected, { file: source, line }) {
 		const describe = (file) => ({ file, ms: this.coverage.get(file).ms });
-		for (const chunk of runsOf(this.order.sort(source, testFiles, describe))) {
+		for (const chunk of runsOf(this.order.sort(source, testFiles, describe, line))) {
 			const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
 			const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
@@ -346,7 +365,7 @@ class LuaLane {
 			if (result.timedOut) return { state: 'timeout', tests: chunk };
 			if (result.status !== 0) {
 				const killer = stoppedIn(result.output, chunk);
-				if (killer) this.order.record(source, killer);
+				if (killer) this.order.record(source, killer, line);
 				return { state: 'killed', tests: chunk };
 			}
 		}
