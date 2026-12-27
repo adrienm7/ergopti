@@ -263,7 +263,9 @@ helpers.describe("personal hotstrings menu: files and folders", function()
 			helpers.assert_eq(marked, 1)
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: rows and openings", function()
 	helpers.it("separates the unreadable directories only from main sections", function()
 		World.run(function(w)
 			w.blocked = { { label = "linked" } }
