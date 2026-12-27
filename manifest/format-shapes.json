@@ -5595,6 +5595,23 @@
 				"zero[].name": ["string"]
 			}
 		},
+		"touch-keyboard-emoji-styles": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"release": ["string"],
+				"sets": ["list"],
+				"sets[]": ["table"],
+				"sets[].bytes": ["number"],
+				"sets[].credit": ["string"],
+				"sets[].file": ["string"],
+				"sets[].id": ["string"],
+				"sets[].license": ["string"],
+				"sets[].name": ["string"],
+				"sets[].sha256": ["string"],
+				"sets[].share": ["number"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {
@@ -5675,6 +5692,8 @@
 				"pages.*[].rows[].max": ["number"],
 				"pages.*[].rows[].min": ["number"],
 				"pages.*[].rows[].perMode": ["boolean"],
+				"pages.*[].rows[].platforms": ["list"],
+				"pages.*[].rows[].platforms[]": ["string"],
 				"pages.*[].rows[].redraws": ["boolean"],
 				"pages.*[].rows[].slot": ["string"],
 				"pages.*[].rows[].step": ["number"],

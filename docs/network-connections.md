@@ -49,6 +49,10 @@ are sent to the site you chose, with your key: `api.klipy.com`,
 `api.giphy.com` or `api.imgflip.com`. The pictures then come from the storage
 servers these sites name. Nothing is sent before you open the search.
 
+**Style of the emojis in the phone keyboard** (that of the phone by default,
+Android). The font of the style you choose is downloaded once from
+`github.com`. Nothing you type is sent.
+
 **Remote AI** (off by default). A local model runs on your computer. If you add
 a remote provider, Ergoptia sends it your key, the model name and the request.
 Depending on the feature, the request holds:

@@ -239,6 +239,25 @@ function checkCarriedWords() {
 			);
 }
 
+/** The styles of emojis the app names are those the pinned sources make, written as their tool writes them. */
+function checkEmojiStyles() {
+	const { SETS } = require(path.join(TOOLS, 'emoji-font-sources.mjs'));
+	const file = repoPaths.abs(
+		'packages',
+		'features/touch-keyboard/catalog/common/emoji/styles.json'
+	);
+	const text = fs.readFileSync(file, 'utf8');
+	const styles = JSON.parse(text);
+	assert.equal(text, `${JSON.stringify(styles, null, '\t')}\n`, 'its tool compares every byte');
+	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
+	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
+	for (const { published, fonts, archive } of SETS)
+		for (const { url, hash } of [published, archive, ...(fonts ?? [])].filter(Boolean)) {
+			assert.match(url, /^https:/);
+			assert.match(hash, /^sha512-/);
+		}
+}
+
 /** An error of the lint is refused, and so is one warning more than a rule has left. */
 function checkLint() {
 	const issue = (id, severity, file) =>
@@ -357,6 +376,7 @@ checkHost();
 checkAction();
 checkCallers();
 checkCarriedWords();
+checkEmojiStyles();
 checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);
