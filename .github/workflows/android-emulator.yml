@@ -54,7 +54,7 @@ jobs:
       # For this branch alone: the keyboard of another branch, judged by the tests of this one
       - uses: actions/checkout@v4
         with:
-          ref: 74524d4c8f54e2f8eb7a51c775242541df84a979
+          ref: 8e29447e5ed1a500884280dfeb02c5b4750f6110
           path: .other
 
       - name: Build both with one key of their own
@@ -63,7 +63,7 @@ jobs:
           ln -s "$PWD/node_modules" .other/node_modules
           other="$(echo .other/apps/*/src/android)"
           sed -i "s/'-0', 'arsc'\]/'-0', 'arsc'], ...['--output-text-symbols', 'out']/" "$other/tools/build-apk.cjs"
-          node "$other/tools/build-apk.cjs" --test-key
+          ANDROID_CARRY_WORDS=1 node "$other/tools/build-apk.cjs" --test-key
           cp -r "$other/out" "$(echo apps/*/src/android)/out"
           node apps/*/src/android/tools/build-probe.cjs
 
@@ -141,6 +141,8 @@ jobs:
 
       - name: Type with each bar, upright and on the side
         timeout-minutes: 20
+        env:
+          ANDROID_CARRY_WORDS: '1'
         run: node apps/*/src/android/tools/type-on-systems.cjs
 
       - name: Install from the App Bundle and type

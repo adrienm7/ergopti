@@ -32,6 +32,11 @@ const SYSTEMS = path.join(OUT, 'systems');
 /** The sentence: a hotstring that ★ ends, words that a space ends, and a comma on the last rows. */
 const PRESSED = [...'bjr★ etait la '];
 const WANTED = 'bonjour était la';
+/** A mistake of grammar that only the words of French correct, at the period. */
+const MISTAKE = "j'ai manger.";
+const CORRECTED = "j'ai mangé.";
+/** Whether the build under test carries its words; without them nothing corrects a word. */
+const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
 /** Android has gestures since its version 10. */
 const GESTURES_SINCE = 29;
@@ -187,16 +192,16 @@ function moved(before, after) {
 }
 
 /** Types the sentence where the keys are now; the text of the field. */
-function type(state) {
+function type(state, pressed = PRESSED) {
 	ask('FIELD', 'clear');
 	const places = new Map();
-	for (const sign of new Set(PRESSED)) {
+	for (const sign of new Set(pressed)) {
 		const names = NAMES[sign] ?? [sign, `${sign.toUpperCase()} majuscule`];
 		const key = state.keys.find(({ says }) => names.includes(says));
 		if (!key) throw new Error(`no key « ${sign} » among ${state.keys.map((k) => k.says)}`);
 		places.set(sign, middle(key.place));
 	}
-	for (const sign of PRESSED) tap(places.get(sign));
+	for (const sign of pressed) tap(places.get(sign));
 	sleep(Phone.WAIT_MS);
 	return ask('FIELD', 'text') ?? '';
 }
@@ -240,6 +245,22 @@ function reopen() {
 	openField();
 	until('The keyboard opened again', shown);
 	sleep(SETTLE_MS);
+}
+
+/** Types a sentence with a mistake; what is wrong when the keyboard leaves it. */
+function correct(api) {
+	const name = `${api}-corrected`;
+	try {
+		openField();
+		until('The keyboard', shown);
+		sleep(SETTLE_MS);
+		const text = type(look(), [...MISTAKE]);
+		keep(name);
+		const said = text.trim().toLowerCase().replaceAll('’', "'");
+		return { name, text, problems: said === CORRECTED ? [] : [`« ${MISTAKE} » gives « ${text} »`] };
+	} catch (error) {
+		return { name, problems: [error.message] };
+	}
 }
 
 /** Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now. */
@@ -421,6 +442,7 @@ function main() {
 			console.log(JSON.stringify(row, null, '\t'));
 		}
 	}
+	if (CARRIES_WORDS) rows.push(correct(api));
 	// First of all: a phone that stops answering must not take the measurements with it
 	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
 	for (const { name, problems } of rows)
