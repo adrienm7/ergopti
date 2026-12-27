@@ -1,0 +1,156 @@
+{
+	"description": "Which integers the typed document readers read. TOML holds a signed 64-bit integer: a document with a larger one is refused whole, with an error that names the line where its assignment starts (refused_line), instead of being read as a rounded float or as text. integer is the value of the key n of an accepted document, as decimal digits because a JSON number would round it; a vector with neither field is accepted.",
+	"version": 1,
+	"vectors": [
+		{
+			"id": "largest-decimal",
+			"toml": "# a comment\nn = 9223372036854775807\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "smallest-decimal",
+			"toml": "# a comment\nn = -9223372036854775808\nafter = 1\n",
+			"integer": "-9223372036854775808"
+		},
+		{
+			"id": "largest-decimal-with-a-sign",
+			"toml": "# a comment\nn = +9223372036854775807\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "largest-decimal-with-separators",
+			"toml": "# a comment\nn = 9_223_372_036_854_775_807\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "smallest-decimal-with-separators",
+			"toml": "# a comment\nn = -9_223_372_036_854_775_808\nafter = 1\n",
+			"integer": "-9223372036854775808"
+		},
+		{
+			"id": "largest-hexadecimal",
+			"toml": "# a comment\nn = 0x7FFFFFFFFFFFFFFF\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "largest-octal",
+			"toml": "# a comment\nn = 0o777777777777777777777\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "largest-binary",
+			"toml": "# a comment\nn = 0b111111111111111111111111111111111111111111111111111111111111111\nafter = 1\n",
+			"integer": "9223372036854775807"
+		},
+		{
+			"id": "hexadecimal-with-leading-zeros",
+			"toml": "# a comment\nn = 0x0000000000000000000000ff\nafter = 1\n",
+			"integer": "255"
+		},
+		{
+			"id": "decimal-past-the-largest",
+			"toml": "# a comment\nn = 9223372036854775808\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "decimal-past-the-smallest",
+			"toml": "# a comment\nn = -9223372036854775809\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "signed-decimal-past-the-largest",
+			"toml": "# a comment\nn = +9223372036854775808\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "decimal-with-separators-past-the-largest",
+			"toml": "# a comment\nn = 9_223_372_036_854_775_808\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "decimal-far-past-the-largest",
+			"toml": "# a comment\nn = 99999999999999999999\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "hexadecimal-past-the-largest",
+			"toml": "# a comment\nn = 0x8000000000000000\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "hexadecimal-far-past-the-largest",
+			"toml": "# a comment\nn = 0xffff_ffff_ffff_ffff_ff\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "octal-past-the-largest",
+			"toml": "# a comment\nn = 0o1000000000000000000000\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "binary-past-the-largest",
+			"toml": "# a comment\nn = 0b1000000000000000000000000000000000000000000000000000000000000000\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "integer-before-a-comment",
+			"toml": "# a comment\nn = 99999999999999999999 # 1\nafter = 1\n",
+			"refused_line": 2
+		},
+		{
+			"id": "integer-in-a-section",
+			"toml": "[a]\nx = 1\n\n[b]\ny = 2\nz = 99999999999999999999\n",
+			"refused_line": 6
+		},
+		{
+			"id": "integer-in-an-array",
+			"toml": "n = 1\nlist = [1, \"2\", 99999999999999999999]\n",
+			"refused_line": 2
+		},
+		{
+			"id": "integer-in-an-array-on-several-lines",
+			"toml": "list = [\n\t1,\n\t99999999999999999999,\n]\n",
+			"refused_line": 1
+		},
+		{
+			"id": "integer-in-an-inline-table",
+			"toml": "n = 1\nt = { a = \"x\", b = { c = 0x8000000000000000 } }\n",
+			"refused_line": 2
+		},
+		{
+			"id": "integer-in-an-array-of-tables",
+			"toml": "[[t]]\na = 1\n[[t]]\na = 99999999999999999999\n",
+			"refused_line": 4
+		},
+		{
+			"id": "integer-after-a-text-on-several-lines",
+			"toml": "s = \"\"\"\none\ntwo\"\"\"\nn = 99999999999999999999\n",
+			"refused_line": 4
+		},
+		{
+			"id": "integer-after-carriage-returns",
+			"toml": "# one\r\n# two\r\nn = 99999999999999999999\r\n",
+			"refused_line": 3
+		},
+		{
+			"id": "digits-in-every-form-of-text",
+			"toml": "a = \"99999999999999999999\"\nb = '99999999999999999999'\nc = \"\"\"\n99999999999999999999\"\"\"\nd = '''x = 99999999999999999999'''\ne = [\"99999999999999999999\", '= 99999999999999999999']\nf = { g = \" = 99999999999999999999, \" }\n"
+		},
+		{
+			"id": "digits-in-a-comment",
+			"toml": "a = 1 # 99999999999999999999\nb = [1, # = 99999999999999999999\n2]\n"
+		},
+		{
+			"id": "digits-in-a-key",
+			"toml": "99999999999999999999 = 1\nt = { 99999999999999999999 = 2 }\n"
+		},
+		{
+			"id": "float-past-the-integer-range",
+			"toml": "a = 99999999999999999999.5\nb = 99999999999999999999e3\nc = [99999999999999999999.0]\n"
+		},
+		{
+			"id": "digits-in-a-bare-word",
+			"toml": "a = v99999999999999999999\n"
+		}
+	]
+}

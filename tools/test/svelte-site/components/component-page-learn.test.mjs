@@ -131,13 +131,18 @@ async function layouts() {
 	});
 	assert.deepEqual(given(out, 'Section'), [group('french'), group('english', 'alt')]);
 	assert.deepEqual(given(out, 'Stories'), [{ pages: ['l0'] }, { pages: ['l1'] }]);
-	const link = only(out, 'a');
-	assert.deepEqual([link.attributes.href, link.text], ['/fr/compare', t('learn.layouts.compare')]);
+	assert.deepEqual(
+		elements(out, 'a').map((link) => [link.attributes.href, link.text]),
+		[
+			['/fr/compare', t('learn.layouts.compare')],
+			[`/fr${navigation.ROUTES.phone}`, t('phone.link')]
+		]
+	);
 	const [first, second] = elements(out, 'site-stub').filter(
 		(stub) => stub.attributes['data-stub'] === 'Section'
 	);
 	assert.equal(elements(first.inner, 'a').length, 0);
-	assert.equal(elements(second.inner, 'a').length, 1);
+	assert.equal(elements(second.inner, 'a').length, 2);
 }
 
 /** The bands keep alternating however many languages the layouts come in. */

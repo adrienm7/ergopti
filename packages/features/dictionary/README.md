@@ -2,8 +2,46 @@
 
 # @ergopti/dictionary
 
-Corrects a finished word that no typed language knows and completes the word
-being typed, offline, from the French and English word lists every driver shares.
+Word lists of seven languages, to check, complete and predict words offline.
+
+- **Seven languages**: French, English, German, Spanish, Italian, Portuguese and Dutch, 80,000 to 230,000 words each.
+- **Ranked**: how frequent a word is, so the first answer is the likely one.
+- **Accents**: `etait` finds `était`.
+- **In context**: the words that usually follow the last one or two.
+
+It runs in Node, without a dependency or a request. The code is under the MIT license; **the words are under
+CC BY-SA 4.0**: give the credit of `listLanguages()`, and publish what you make of the lists under the same license.
+
+```sh
+npm install @ergopti/dictionary
+```
+
+<!-- example -->
+
+```js
+import { listLanguages, openDictionary } from '@ergopti/dictionary';
+
+console.log(listLanguages().find(({ code }) => code === 'fr')?.license);
+
+const french = openDictionary('fr');
+console.log(french.has('bonjour'), french.has('bonjuor'));
+console.log(french.accents('etait').join(' '));
+console.log(french.complete('probl', 2).join(' '));
+console.log(french.next(['je', 'ne'], 3).join(' '));
+```
+
+It prints:
+
+```text
+CC-BY-SA-4.0
+true false
+était
+problème problèmes
+peux suis sais
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -35,6 +73,13 @@ where the user wants nothing corrected.
 `WordEngine` predicts the next word, completes and corrects from the words before the cursor;
 `UserWords` holds what the user's own typing teaches, on the device only. The caller never gives
 it a password field. It asks from a thread of its own, never from the one that draws the keys.
+
+npm receives `src/node/index.js` and the word lists, without the engines:
+
+- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and
+  `contextCredit`.
+- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and
+  `next(before, limit)`. The English list has no word of one letter.
 
 ## Data
 

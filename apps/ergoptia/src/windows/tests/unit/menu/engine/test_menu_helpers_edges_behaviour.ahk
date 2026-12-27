@@ -43,7 +43,7 @@ x = "1"
 		Seen := ""
 		for Row in _ParseExtTomlSections(Path)
 			Seen .= Row["description"] . "=" . Row["count"] . ";"
-		AssertEqual('has \"quotes\"=5;first=2;', Seen,
+		AssertEqual('has "quotes"=5;first=2;', Seen,
 			"meta blocks and comments count nothing, every key form counts once")
 	} finally {
 		_ParseExtTomlSectionsCache := IsSet(Saved) ? Saved : unset

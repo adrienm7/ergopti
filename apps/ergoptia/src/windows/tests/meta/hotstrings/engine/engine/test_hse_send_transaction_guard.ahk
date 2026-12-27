@@ -155,7 +155,7 @@ _AHK04M_NormalDispatchCommitsAfterOutput() {
 	Assert(Apply > AtomicSend && Apply > DirectCommit, "inline HSE expansion must follow the proven atomic sender verdict")
 	Assert(_AHK04M_Count(Body, "if !Fired") >= 2,
 		"terminal and atomic keyboard dispatch must abort on failed output")
-	Assert(InStr(Body, "if (!TerminalOwnershipTransferred and Fired and IsSet(_ResetPrefixBuffer))") > 0,
+	Assert(RegExMatch(Body, "if !TerminalOwnershipTransferred \{\s+if Fired\s+try _ResetPrefixBuffer\(true\)") > 0,
 		"the preview reset remains gated on inline success outside transferred ownership")
 	Assert(InStr(Body, "catch as Err", , AtomicSend) > AtomicSend,
 		"the direct atomic SendInput path converts an OS exception into a failed transaction")

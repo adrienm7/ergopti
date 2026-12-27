@@ -572,12 +572,12 @@ local function arm_copy_timer(slot, delay, label, generation, callback)
 		return false, "timer acquisition refused"
 	end
 	if slot == "capture" then _copy_capture_timer = entry
-	else _copy_restore_retry_timer = entry end
+	else entry.capture_generation, _copy_restore_retry_timer = generation, entry end
 	return true, nil
 end
 
 queue_copy_restore_retry = function(prior, generation)
-	if _copy_restore_retry_timer then return true end
+	if _copy_restore_retry_timer and _copy_restore_retry_timer.capture_generation == generation then return true end
 	if _copy_capture_scope == nil or _copy_capture_scope.paused == true then return false end
 	local function attempt_restore()
 		local restored, restore_error = restore_copy_capture(prior, generation)
@@ -702,8 +702,6 @@ end
 --- @param apps table Ordered list of application names.
 --- @return boolean True if one was successfully activated.
 local function launch_first_available(apps)
-	if type(apps) ~= "table" then return false end
-
 	local ok_run, running = pcall(hs.application.runningApplications)
 	running = ok_run and running or {}
 

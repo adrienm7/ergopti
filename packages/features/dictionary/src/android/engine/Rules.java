@@ -68,6 +68,11 @@ public final class Rules {
 		return number(key + "." + strength.key);
 	}
 
+	/** Whether a number is given for a strength. */
+	public boolean has(String key, Strength strength) {
+		return values.containsKey(key + "." + strength.key);
+	}
+
 	/** A list of words, for instance « languages.fr.stock_names ». */
 	public String[] list(String key) {
 		String list = text(key);

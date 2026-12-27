@@ -12,7 +12,8 @@
 ---    sees them. While the taps wait for the Accessibility permission nothing
 ---    does, and an application takes the unknown key for typing (it replaces a
 ---    selection) or opens its context menu.
---- 2. Outputs only: `from` holds the keys the user presses, never an output.
+--- 2. Outputs only: `from` holds the keys the user presses, which stay, but for
+---    the events a chord sends once both its keys are up.
 --- ==============================================================================
 
 local M = {}
@@ -23,6 +24,8 @@ local TableUtil = require("core.text.engine.table_util")
 --- @param value table A manipulator, or a part of one.
 --- @param is_signal function fn(event) -> boolean
 local function strip_value(value, is_signal)
+	local options = type(value.from) == "table" and value.from.simultaneous_options
+	if type(options) == "table" then strip_value(options, is_signal) end
 	for key, nested in pairs(value) do
 		if type(nested) == "table" and key ~= "from" then
 			local before = #nested

@@ -148,7 +148,7 @@ _TRL_RandomTexts() {
 	for Name in ["password", "short_id", "hex_id", "random", "uuid", ""]
 		Names .= HsTplIsRandomText(Name) ? Name . " " : ""
 	AssertExact("password short_id hex_id ", Names)
-	Registry := { Data: Map("alphabets", Map("one", ["abcd"], "many", ["ab", "CD", "12"])) }
+	Registry := { Data: Map("alphabets", Map("one", ["abcd"], "two", ["ab", "CD"], "many", ["ab", "CD", "12"])) }
 	; The bounds of each draw are noted; the first draws pick, the last ones shuffle.
 	Text(Name, Count, Drawn) {
 		Asked := "", At := 0
@@ -159,7 +159,7 @@ _TRL_RandomTexts() {
 		}
 		return HsTplRandomText(Registry, { SecureRandom: Source }, Name, Count) . Asked
 	}
-	_TXP_AssertAll("the text", Text, [["one", 1, [2], "b 1-4"], ["one", 3, [1, 4, 2], "adb 1-4 1-4 1-4"], ["many", 4, [2, 1, 2, 5, 4, 3, 2], "bC21 1-2 1-2 1-2 1-6 1-4 1-3 1-2"], ["many", 4, [1, 1, 1, 1, 1, 1, 1], "C1aa 1-2 1-2 1-2 1-6 1-4 1-3 1-2"],
+	_TXP_AssertAll("the text", Text, [["one", 1, [2], "b 1-4"], ["one", 3, [1, 4, 2], "adb 1-4 1-4 1-4"], ["two", 2, [1, 1, 1], "Ca 1-2 1-2 1-2"], ["many", 4, [2, 1, 2, 5, 4, 3, 2], "bC21 1-2 1-2 1-2 1-6 1-4 1-3 1-2"], ["many", 4, [1, 1, 1, 1, 1, 1, 1], "C1aa 1-2 1-2 1-2 1-6 1-4 1-3 1-2"],
 		["many", 3, [1, 2, 1, 1, 2], "1Da 1-2 1-2 1-2 1-3 1-2"], ["many", 5, [1, 1, 1, 6, 5, 5, 4, 3, 2], "aC121 1-2 1-2 1-2 1-6 1-6 1-5 1-4 1-3 1-2"]])
 	AssertExact("template refusal: provider_unavailable password", _HUI_With([], () => _TRL_Refused()))
 }

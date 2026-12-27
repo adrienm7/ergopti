@@ -630,10 +630,14 @@ _WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
 	Refresh()
 	OpenBox := Box
 	try {
-		Box.Show("AutoSize Center")
 		OpenHwnd := Box.Hwnd
-		Field.Focus()
-		WinWaitClose("ahk_id " . OpenHwnd)
+		Box.Show("AutoSize Center")
+		; Windows can deliver a Close or Escape before Show returns: the box and
+		; its controls are then already destroyed.
+		if GuiFromHwnd(OpenHwnd) {
+			Field.Focus()
+			WinWaitClose("ahk_id " . OpenHwnd)
+		}
 	} finally {
 		OpenBox := 0, OpenHwnd := 0
 	}

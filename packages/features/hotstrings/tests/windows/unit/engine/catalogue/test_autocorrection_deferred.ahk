@@ -42,7 +42,6 @@ _ACD_EnableAllAutocorrection() {
 _ACD_MatcherTable() {
 	global HSE_RegistryByGroup, HSE_EndByTriggerCI, HSE_EndByTriggerCS
 	global HSE_StarByTriggerCI, HSE_StarByTriggerCS
-	global HSE_MaxEndTriggerLen, HSE_MaxStarTriggerLen
 	BySeq := Map()
 	for Group, Specs in HSE_RegistryByGroup
 		for Spec in Specs
@@ -68,7 +67,6 @@ _ACD_MatcherTable() {
 			Lines.Push(Line)
 		}
 	}
-	Lines.Push("max|" . HSE_MaxEndTriggerLen . "|" . HSE_MaxStarTriggerLen)
 	Text := ""
 	for Line in Lines
 		Text .= Line . "`n"

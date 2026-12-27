@@ -33,8 +33,8 @@ _HSDU_PreparedReplacement(Match, Typed) {
 }
 
 _HSDU_CircumflexCaseMatrixHasOneExactWinner() {
-	global LastSentCharacterKeyTime
-	Mapping := Map(
+	global LastSentCharacterKeyTime, DeadkeyMappingCircumflex
+	Saved := DeadkeyMappingCircumflex, DeadkeyMappingCircumflex := Map(
 		"a", "â", "A", "Â", "à", "æ", "À", "Æ",
 		"i", "î", "I", "Î", "o", "ô", "O", "Ô",
 		"u", "û", "U", "Û", "s", "ß", "S", "ẞ",
@@ -45,10 +45,10 @@ _HSDU_CircumflexCaseMatrixHasOneExactWinner() {
 		{ Typed: "ÊA", Expected: "Â" },
 		{ Typed: "êA", Expected: "Â" }
 	]
-	for Fixture in Cases {
+	try for Fixture in Cases {
 		HSE_TestReset()
 		ResetHotstringRecorders()
-		_HS_RegisterCircumflexDeadkeys(60, Mapping)
+		_HS_RegisterCircumflexDeadkeys(60)
 		_LSCResetFrom([" ", SubStr(Fixture.Typed, 1, 1), SubStr(Fixture.Typed, 2, 1)])
 		LastSentCharacterKeyTime := Map(
 			SubStr(Fixture.Typed, 1, 1), A_TickCount,
@@ -65,7 +65,7 @@ _HSDU_CircumflexCaseMatrixHasOneExactWinner() {
 		}
 		AssertEqual(Fixture.Expected, _HSDU_PreparedReplacement(Match, Fixture.Typed),
 			"case " . Fixture.Typed . " must preserve its exact circumflex output")
-	}
+	} finally DeadkeyMappingCircumflex := Saved
 }
 
 Test("hotstrings: circumflex dead-key lower/upper matrix has one exact winner (AHK-066)",

@@ -72,7 +72,7 @@
 		"weaknesses": [
 			"No form can ask for a value while the text expands.",
 			"No sync service and no shared library for teams: the files have to be copied.",
-			"No version for phones."
+			"No version for iPhone or iPad."
 		],
 		"best_for": "French and English typing on several systems, corrections included."
 	},
@@ -422,7 +422,7 @@
 				}
 			],
 			"differences": [
-				"Espanso is configured in YAML files; Ergopti ships its catalog and a menu, no file editing needed.",
+				"Espanso is configured in YAML files; {@app} ships its catalog and a menu, no file editing needed.",
 				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalog entry.",
 				"The output of an expansion never triggers another match.",
 				"Linux support reads evdev and writes uinput, and Wayland is labeled experimental.",
@@ -605,7 +605,7 @@
 			],
 			"taken": [],
 			"differences": [
-				"TextExpander is a cloud subscription; Ergopti is free and local.",
+				"TextExpander is a cloud subscription; {@app} is free and local.",
 				"It is a cloud-account product aimed at teams.",
 				"{@app} is free, open source and local-first: no account, and typing data stays on the machine.",
 				"It runs on Linux, which TextExpander does not."

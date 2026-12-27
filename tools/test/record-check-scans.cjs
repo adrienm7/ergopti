@@ -391,6 +391,7 @@ module.exports = {
 	byName,
 	census,
 	filesRead,
+	fromPlace,
 	knownPlaces,
 	mayReadAdded,
 	readEntries,

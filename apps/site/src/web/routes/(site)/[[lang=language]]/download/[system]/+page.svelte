@@ -66,6 +66,10 @@
 			values={data.features.values}
 			pairs
 		/>
+		<p class="next-page actions">
+			<a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a>
+			<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>
+		</p>
 	</Section>
 {/if}
 
@@ -83,7 +87,11 @@
 	title={t('download.problems.title')}
 	lead={t('download.problems.lead')}
 >
-	<Problems ids={PROBLEMS[system]} commands={data.commands} />
+	<Problems
+		ids={PROBLEMS[system]}
+		commands={data.commands}
+		values={{ internet: t('phone.privacy.internet') }}
+	/>
 </Section>
 
 <Community />

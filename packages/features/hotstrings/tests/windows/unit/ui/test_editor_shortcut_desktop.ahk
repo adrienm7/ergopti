@@ -104,6 +104,19 @@ _HESD_Selection() {
 }
 Test("editor shortcut desktop: a line copied without a selection is told apart (editor-shortcut-desktop)", _HESD_Selection)
 
+; The copy is asked whether it is one of a selection before its text is taken.
+_HESD_WholeLine() {
+	for Marked in [1, 0] {
+		Opened := [], Answer := Marked
+		Capture(OnReady, Options) => (Options["is_selection"].Call() ? OnReady.Call("a line") : Options["on_empty"].Call(), true)
+		_HUI_With([[CB_FormatContains, (Name, Needle) => Answer]], () => HotstringEditorShortcut_Run(0, Map("in_editor", () => false,
+			"may_copy", () => true, "secure", () => false, "field", (*) => false, "typed", () => "", "is_open", () => false,
+			"arm", (*) => 0, "capture", Capture, "open", (IntentJs) => Opened.Push(JsonParse(IntentJs)))))
+		AssertEqual(Marked ? "none|" : "selection|a line", Opened[1]["source"] . "|" . Opened[1]["output"])
+	}
+}
+Test("editor shortcut desktop: the line of an editor without a selection is not proposed (editor-shortcut-desktop)", _HESD_WholeLine)
+
 
 
 

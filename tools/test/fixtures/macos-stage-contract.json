@@ -309,6 +309,16 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' && (always()) }}"
 				},
 				{
+					"name": "Receive the shipped PTY wrapper against owned Darwin children",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' }}",
+					"timeout-minutes": 3
+				},
+				{
+					"name": "Retain the PTY wrapper receipt",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' && (always()) }}"
+				},
+				{
 					"uses": "actions/checkout@v4",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' }}"
 				},

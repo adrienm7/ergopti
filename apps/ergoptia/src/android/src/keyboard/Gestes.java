@@ -96,7 +96,9 @@ final class Gestes {
 		"Sélectionner le mot, puis la phrase",
 		"Écrire un texte…",
 	};
-	static final int FEWEST = 2,
+	/** One finger that slides from a letter, whose moves do nothing until the user chooses; several fingers together. */
+	static final int ALONE = 1,
+		FEWEST = 2,
 		MOST = 3;
 
 	private Gestes() {}
@@ -109,7 +111,7 @@ final class Gestes {
 	static String action(SharedPreferences p, int fingers, String move) {
 		return p.getString(
 			key(fingers, move),
-			fingers > FEWEST || move.equals(TAP)
+			fingers != FEWEST || move.equals(TAP)
 				? NONE
 				: move.equals(LEFT)
 					? "word"
@@ -125,6 +127,13 @@ final class Gestes {
 		return action.startsWith(Bottom.TEXT + "=")
 			? "« " + action.substring(Bottom.TEXT.length() + 1) + " »"
 			: NAMES[Math.max(0, Arrays.asList(IDS).indexOf(action))];
+	}
+
+	/** Where a finger went from here, when it went this far; or null. */
+	static String move(float dx, float dy, float far) {
+		if (Math.max(Math.abs(dx), Math.abs(dy)) < far) return null;
+		if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? LEFT : RIGHT;
+		return dy < 0 ? UP : DOWN;
 	}
 
 	/** Whether the keys must watch for several fingers at once. */

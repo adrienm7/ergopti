@@ -2,7 +2,7 @@
 type: post
 slug: ergopti-known-compromises-in-key-placement
 locale: fr
-translates: '36b04d239d71'
+translates: '2193d7f94933'
 title: 'Ergopti : ses compromis assumés, place des touches et même doigt'
 summary: L’auteur d’Ergopti dresse lui-même la liste de ses points faibles. K est loin sur un clavier ISO, Q et Z étirent l’auriculaire, J et W ont des places que d’autres lettres pourraient réclamer. Un même doigt tape encore CT, PT et, en anglais, EO et OE. Ergopti+ résout ces paires.
 description: Ce que l’auteur d’Ergopti présente comme des compromis, la place de K, Q, Z, J, W, À et È, et les bigrammes de même doigt qui restent.
@@ -15,18 +15,17 @@ keywords:
   - compromis disposition de clavier
 ---
 
-Sur le site d’Ergopti, une page s’intitule « Autocritiques ». Elle commence par un
-aveu : on ne peut pas maximiser plusieurs critères à la fois. Ergopti est meilleure
+L’ancien site d’Ergopti avait une page intitulée « Autocritiques ». Elle commençait par
+un aveu : on ne peut pas maximiser plusieurs critères à la fois. Ergopti est meilleure
 que la plupart des dispositions sur de nombreux points, mais elle est loin d’être
-parfaite. Créer une disposition est une affaire de compromis, et il a fallu faire
-des choix pour pousser chaque critère sans trop abîmer les autres.
+parfaite. Créer une disposition est une affaire de compromis, et il a fallu faire des
+choix pour pousser chaque critère sans trop abîmer les autres.
 
-Parfois, tous les emplacements sont mauvais pour une touche, et il faut choisir le
-moins pire. Ergopti a donc des défauts, dont la page recense les principaux. Ce
-billet réunit ceux qui concernent **la place des touches**, et les paires qu’un même
-doigt tape encore. Le plus visible, le E
-sur le majeur, a son propre billet :
-[Pourquoi Ergopti place le E sur le majeur](post:why-ergopti-puts-e-where-it-is).
+Parfois, tous les emplacements sont mauvais pour une touche, et il faut choisir le moins
+pire. Ergopti a donc des défauts, dont la page recensait les principaux. Ce billet
+réunit ceux qui concernent **la place des touches**, et les paires qu’un même doigt tape
+encore. Le plus visible, le E sur le majeur, a son propre billet : [Pourquoi Ergopti
+place le E sur le majeur](post:why-ergopti-puts-e-where-it-is).
 
 ## Des distances qui ne sont pas idéales
 

@@ -28,7 +28,8 @@
 	 * @param {function()} onChange
 	 */
 	function drawStep(box, id, legend, emptyKey, step, onChange) {
-		const part = step ? parseStep(step) : {};
+		// No step parses as a refusal, which names no role and no key.
+		const part = parseStep(step);
 		const roles = Object.keys(DATA.role_keys[page.state.platform]);
 		const key = make('select', { id: id + '-key' }, [
 			option('', emptyKey, !part.key),

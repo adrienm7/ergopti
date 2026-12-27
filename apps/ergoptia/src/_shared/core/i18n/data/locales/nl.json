@@ -2015,6 +2015,8 @@
 	"editor.hotstrings.edit_entry_title": "Hotstring bewerken — Sectie « %s »",
 	"editor.hotstrings.empty_hint": "Geen hotstrings gedefinieerd. Klik op + Sectie om te beginnen. ☰ sleep om te herordenen — klik op de titel om te hernoemen",
 	"editor.hotstrings.entry_modal_title_new": "Nieuwe hotstring",
+	"editor.hotstrings.err_file_invalid": "⚠ Er is niets opgeslagen: het bestand personal_hotstrings.toml is niet geldig. Corrigeer het in een teksteditor, sluit daarna dit venster en open het opnieuw.",
+	"editor.hotstrings.err_file_line": "⚠ Er is niets opgeslagen: regel {1} van personal_hotstrings.toml is niet geldig. Corrigeer die in een teksteditor, sluit daarna dit venster en open het opnieuw.",
 	"editor.hotstrings.err_write": "⚠ Schrijffout in personal_hotstrings.toml. Sluit elk programma dat het bestand open heeft en probeer het opnieuw.",
 	"editor.hotstrings.kbd_help": "↩ = nieuwe regel\n⌘ + ↩ = opslaan\n⇧ + ⌘ + ↩ = opslaan + nieuwe hotstring",
 	"editor.hotstrings.meta_desc": "Persoonlijke hotstrings",

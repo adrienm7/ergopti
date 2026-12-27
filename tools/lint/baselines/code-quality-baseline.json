@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4080,
-		"total": 17588,
-		"complex_function": 3020,
-		"dead_export": 448,
-		"long_function": 4876,
-		"duplicate_block": 3300,
-		"long_file": 5636,
+		"files": 4073,
+		"total": 17512,
+		"complex_function": 3004,
+		"dead_export": 409,
+		"long_function": 4870,
+		"duplicate_block": 3294,
+		"long_file": 5627,
 		"import_cycle": 308
 	},
 	"files": {
@@ -175,11 +175,7 @@
 		},
 		"apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js": {
 			"complex_function": 1,
-			"dead_export": 3,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js": {
-			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/core/text/data/domain/Registry.spec.js": {
 			"duplicate_block": 2,
@@ -240,9 +236,6 @@
 		"apps/ergoptia/src/_shared/core/timing/engine/owned_timer_slots.lua": {
 			"complex_function": 1,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js": {
-			"dead_export": 8
 		},
 		"apps/ergoptia/src/_shared/core/ui/engine/cursor_window_policy.lua": {
 			"complex_function": 1,
@@ -939,8 +932,7 @@
 		},
 		"apps/ergoptia/src/_shared/ui/action_picker/script.js": {
 			"complex_function": 3,
-			"duplicate_block": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/changelog/atom_feed.js": {
@@ -1380,9 +1372,6 @@
 			"duplicate_block": 1,
 			"long_file": 2
 		},
-		"apps/ergoptia/src/linux/core/ui/ui/keep_awake_library_bridge.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/core/ui/ui/native_dialog.lua": {
 			"import_cycle": 1
 		},
@@ -1732,9 +1721,6 @@
 		},
 		"apps/ergoptia/src/linux/shortcuts/ui/user_action_editor.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/user_workflows_bridge.lua": {
-			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
@@ -3931,7 +3917,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/menu/ui/keep_awake_library.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/menu/ui/keyboard/base_delay_transaction.lua": {
 			"complex_function": 1,
@@ -4150,7 +4136,7 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
 			"complex_function": 6,
@@ -6442,7 +6428,7 @@
 			"complex_function": 1
 		},
 		"packages/features/actions/src/common/engine/actions/user_action_parameter.lua": {
-			"dead_export": 5
+			"dead_export": 3
 		},
 		"packages/features/actions/src/common/engine/brightness_actions.lua": {
 			"complex_function": 1
@@ -6496,10 +6482,6 @@
 			"long_function": 1
 		},
 		"packages/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/features/actions/src/macos/adapters/apple_shortcuts_query.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},
@@ -6568,7 +6550,7 @@
 			"long_function": 2
 		},
 		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
-			"complex_function": 9,
+			"complex_function": 8,
 			"long_file": 20,
 			"long_function": 5
 		},
@@ -6726,7 +6708,6 @@
 		},
 		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
@@ -6737,7 +6718,6 @@
 		},
 		"packages/features/gestures/src/macos/engine/init.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 12,
 			"long_function": 2
 		},
@@ -7262,8 +7242,7 @@
 			"complex_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/extension_packs.lua": {
-			"complex_function": 1,
-			"long_file": 1
+			"complex_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/personal_hotstrings.lua": {
 			"complex_function": 2,
@@ -8074,17 +8053,17 @@
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/ke_lifecycle.lua": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/ke_variables.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_file": 6,
 			"long_function": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
-			"complex_function": 9,
-			"long_file": 19,
-			"long_function": 4
+			"complex_function": 8,
+			"long_file": 18,
+			"long_function": 3
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/lease_helper.lua": {
 			"complex_function": 1
@@ -8112,7 +8091,6 @@
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/launcher_identity_diagnostic.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/managed_rule_removal.lua": {
@@ -8121,12 +8099,11 @@
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/owner.lua": {
-			"dead_export": 4,
+			"dead_export": 1,
 			"long_file": 2
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/vhid_update.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/system_switcher_input.lua": {
@@ -8141,16 +8118,16 @@
 			"complex_function": 1
 		},
 		"packages/features/keyboard/src/macos/engine/init.lua": {
-			"complex_function": 41,
-			"dead_export": 3,
+			"complex_function": 34,
+			"dead_export": 1,
 			"import_cycle": 1,
-			"long_file": 74,
-			"long_function": 15
+			"long_file": 71,
+			"long_function": 14
 		},
 		"packages/features/keyboard/src/macos/engine/layers/nav_layer.lua": {
-			"complex_function": 5,
+			"complex_function": 1,
 			"import_cycle": 1,
-			"long_file": 4
+			"long_file": 3
 		},
 		"packages/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
 			"complex_function": 1
@@ -8166,9 +8143,6 @@
 			"long_file": 39,
 			"long_function": 5
 		},
-		"packages/features/keyboard/src/macos/engine/runtime/install_progress.lua": {
-			"dead_export": 2
-		},
 		"packages/features/keyboard/src/macos/engine/runtime/install_step_log.lua": {
 			"complex_function": 2
 		},
@@ -8178,12 +8152,11 @@
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/onboarding.lua": {
 			"complex_function": 1,
-			"dead_export": 5,
 			"long_file": 13,
 			"long_function": 3
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/watchers.lua": {
-			"complex_function": 8,
+			"complex_function": 7,
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 3
@@ -8302,7 +8275,7 @@
 			"long_function": 5
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_bulk_owner_snapshots.lua": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_exact_disable.lua": {
 			"long_function": 1
@@ -8621,8 +8594,8 @@
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/rules/test_nav_layer_rule.lua": {
 			"complex_function": 1,
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 3,
+			"long_function": 4
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/rules/test_recommended_source_admission.lua": {
 			"duplicate_block": 2,
@@ -8831,7 +8804,7 @@
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_open_selection.lua": {
 			"duplicate_block": 3,
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/caps_word/test_auto_off.lua": {
@@ -9304,7 +9277,6 @@
 			"complex_function": 1
 		},
 		"packages/features/workflows/src/common/engine/editor_host.lua": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/features/workflows/src/common/engine/effects.lua": {
@@ -9322,7 +9294,6 @@
 			"long_function": 1
 		},
 		"packages/features/workflows/src/common/engine/owner.lua": {
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -9335,7 +9306,6 @@
 		},
 		"packages/features/workflows/src/common/engine/store.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -10623,7 +10593,7 @@
 			"long_function": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source_snapshot.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/settings/test_display_settings.lua": {
 			"duplicate_block": 4,
@@ -14921,9 +14891,6 @@
 			"long_function": 1
 		},
 		"tools/test/test-section-decoration-parity.cjs": {
-			"duplicate_block": 1
-		},
-		"tools/test/test-send-input-vectors-shared.cjs": {
 			"duplicate_block": 1
 		},
 		"tools/test/test-shared-literal-inventory.cjs": {
