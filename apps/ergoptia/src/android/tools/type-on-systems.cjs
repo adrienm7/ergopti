@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
-const { APP, OUT, SERVICE, adb, shell, sleep, tap, until } = Phone;
+const { APP, OUT, SERVICE, adb, shell, sleep, tap, turnTo, until } = Phone;
 const { BARS_SINCE, barsOf, buttonsOf, covered, middle, moved, placed, viewsOf, withControls } =
 	Places;
 
@@ -45,8 +45,6 @@ const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
 const GESTURES_SINCE = 29; // Android 10
-/** Android turns by a command of its own since its version 12, and no longer by the settings. */
-const TURNED_BY_COMMAND_SINCE = 31;
 const BAR = 'com.android.internal.systemui.navbar';
 const MODES = [
 	{ name: 'gestures', overlay: `${BAR}.gestural`, setting: '2' },
@@ -118,12 +116,6 @@ function keep(name) {
 const openPage = (page) => shell('am', 'start', '-W', '-n', `${APP}.probe/probe.${page}`);
 const openField = () => openPage('Field');
 
-/** Turns the screen. */
-function turnTo(api, { rotation }) {
-	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
-	else shell('settings', 'put', 'system', 'user_rotation', rotation);
-}
-
 /** What the keyboard's window holds, after asking for the keyboard while it is not there. */
 function shown() {
 	const state = look();
@@ -131,10 +123,11 @@ function shown() {
 	return state;
 }
 
-/** Closes the keyboard and opens it again. */
-function reopen() {
+/** Closes the keyboard and opens it again, at once or after a pause. */
+function reopen(pause = 0) {
 	shell('input', 'keyevent', 'KEYCODE_HOME');
 	until('The closed keyboard', () => !look());
+	sleep(pause);
 	openField();
 	until('The keyboard opened again', shown);
 	sleep(SETTLE_MS);
@@ -246,8 +239,9 @@ function press(name) {
 
 /** Makes the keyboard float, as low as it goes, and says what is wrong there; then puts it back. */
 function float(name) {
-	// Without a word before the cursor, the bar shows its buttons
-	ask('FIELD', 'clear');
+	// Android 15 sometimes shows nothing of a keyboard opened while its home screen still turns
+	reopen(SETTLE_MS);
+	ask('FIELD', 'clear'); // Without a word before the cursor, the bar shows its buttons
 	press('À une main ou flottant');
 	press('Flottant');
 	const [grip] = viewsOf(look().tree, ({ says }) => says === 'Déplacer le clavier');
@@ -397,4 +391,7 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ WANTED, start, type });
+module.exports = Object.freeze({
+	...{ MODES, SETTLE_MS, TURNS, WANTED },
+	...{ ask, openPage, start, type, useMode }
+});

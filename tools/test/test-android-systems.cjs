@@ -5,7 +5,8 @@
  * MODULE: Android Systems Gate
  * DESCRIPTION:
  * Holds, without a phone, what judges the keyboard on a real Android: which keys
- * lie under the bar of the system, whose crash counts, which systems are tried,
+ * lie under the bar of the system, whose crash counts, when Android's own
+ * keyboard does better, which systems are tried,
  * and where the App Bundle of a release goes.
  *
  * ROOT CAUSES:
@@ -27,6 +28,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
+const Compared = require(path.join(TOOLS, 'compare-keyboards.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -148,6 +150,53 @@ function checkCrashes() {
 	assert.equal(crashes(`F DEBUG : pid: 1, name: main >>> ${APP} <<<`).length, 1);
 }
 
+/** A keyboard is there when Android draws its window; one that is hidden or of an application is not. */
+function checkDrawn() {
+	const window = (name, on, visible) =>
+		`  Window #7 Window{69c2adc u0 ${name}}:\n    mIsImWindow=true\n    isOnScreen=${on}\n    isVisible=${visible}\n`;
+	assert.ok(Compared.drawn(window('InputMethod', true, true)));
+	assert.ok(!Compared.drawn(window('InputMethod', true, false)));
+	assert.ok(!Compared.drawn(window('InputMethod', false, true)));
+	assert.ok(!Compared.drawn(window('probe/probe.Field', true, true)));
+	assert.ok(
+		!Compared.drawn(window('InputMethod', false, false) + window('probe/probe.Field', true, true)),
+		'Another window on the screen does not count for the keyboard'
+	);
+}
+
+/** Keys have many colors; the plain page has few, whatever comes before the points. */
+function checkKeyed() {
+	const picture = (color, header = 16) => {
+		const [width, height] = [100, 100];
+		const raw = Buffer.alloc(header + width * height * 4);
+		raw.writeUInt32LE(width, 0);
+		raw.writeUInt32LE(height, 4);
+		for (let y = 0; y < height; y++)
+			for (let x = 0; x < width; x++) raw.writeUInt32LE(color(x, y), header + (y * width + x) * 4);
+		return raw;
+	};
+	for (const header of [12, 16]) {
+		assert.ok(!Compared.keyed(picture(() => 7, header)), 'a plain page');
+		assert.ok(Compared.keyed(picture((x) => x, header)), 'keys');
+	}
+	assert.ok(!Compared.keyed(picture((x, y) => (y < 50 ? x : 7))), 'the top of the page is not it');
+}
+
+/** One failure more than Android's own keyboard may be chance; two, or never being there, are not. */
+function checkWorse() {
+	const did = (good, tried = Compared.TIMES) => ({ deed: { good, tried } });
+	const all = Compared.TIMES;
+	assert.deepEqual(Compared.worse(did(all), did(all)), []);
+	assert.deepEqual(Compared.worse(did(all - 1), did(all)), []);
+	assert.deepEqual(Compared.worse(did(all - 2), did(all)), ['deed']);
+	assert.deepEqual(
+		Compared.worse(did(all - 3), did(all - 3)),
+		[],
+		'A fault of Android is not ours'
+	);
+	assert.deepEqual(Compared.worse(did(0, 0), did(all)), ['deed']);
+}
+
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -172,7 +221,12 @@ function checkSystems() {
 	const tried = jobs.type.strategy.matrix.api;
 	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
 	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
-	for (const script of ['type-on-systems.cjs', 'type-from-bundle.cjs', 'type-in-fields.cjs'])
+	for (const script of [
+		'type-on-systems.cjs',
+		'compare-keyboards.cjs',
+		'type-from-bundle.cjs',
+		'type-in-fields.cjs'
+	])
 		assert.ok(commands.includes(script), script);
 }
 
@@ -191,6 +245,9 @@ checkFloating();
 checkMoved();
 checkEmptyBelow();
 checkCrashes();
+checkDrawn();
+checkKeyed();
+checkWorse();
 checkNumbers();
 checkSystems();
 checkBundleUpload();

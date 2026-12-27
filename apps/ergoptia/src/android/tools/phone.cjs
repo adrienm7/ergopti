@@ -52,6 +52,15 @@ function until(what, ask) {
 	throw new Error(`${what} never came`);
 }
 
+/** Android turns by a command of its own since its version 12, and no longer by the settings. */
+const TURNED_BY_COMMAND_SINCE = 31;
+
+/** Turns the screen. */
+function turnTo(api, { rotation }) {
+	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
+	else shell('settings', 'put', 'system', 'user_rotation', rotation);
+}
+
 /** The keyboards Android knows. */
 const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
 
@@ -83,18 +92,31 @@ function keepWhy(folder, logged) {
 	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
 }
 
-/** Keeps what each thread of a keyboard that no longer answers is doing; an emulated phone lets its owner ask. */
+/** What to ask an emulated phone, as its owner, about a program that no longer answers. */
+const ABOUT_FROZEN = (id) => [
+	['debuggerd', '-j', id],
+	['debuggerd', '-b', id],
+	['kill', '-3', id],
+	['sleep', '3'],
+	['cat', '/data/anr/traces.txt'],
+	['top', '-H', '-b', '-n', '1', '-m', '20'],
+	['dumpsys', 'activity', 'broadcasts'],
+	['dumpsys', 'activity', 'services', APP]
+];
+
+/** Keeps what a keyboard that no longer answers is doing; what one Android does not know is noted and passed over. */
 function keepStacks(folder) {
-	try {
-		adb(['root']);
-		adb(['wait-for-device']);
-		const id = shell('pidof', APP).trim();
-		shell('kill', '-3', id);
-		sleep(3 * WAIT_MS);
-		fs.writeFileSync(path.join(folder, 'stacks.txt'), shell('cat', '/data/anr/*'));
-	} catch (error) {
-		console.log(`No stacks of the keyboard: ${error.message}`);
-	}
+	const said = [];
+	const note = (args, ask) => {
+		try {
+			said.push(`$ ${args.join(' ')}\n${ask()}`);
+		} catch (error) {
+			said.push(`$ ${args.join(' ')}\n${error.message}`);
+		}
+	};
+	note(['root'], () => adb(['root']) + adb(['wait-for-device']));
+	for (const args of ABOUT_FROZEN(shell('pidof', APP).trim())) note(args, () => shell(...args));
+	fs.writeFileSync(path.join(folder, 'stacks.txt'), said.join('\n\n'));
 }
 
 /** The crashes and the freezes of the keyboard in the log of the system. */
@@ -122,6 +144,7 @@ module.exports = Object.freeze({
 		shell,
 		sleep,
 		tap,
+		turnTo,
 		until
 	}
 });
