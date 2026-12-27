@@ -37,12 +37,17 @@ final class EmojiRows extends BaseAdapter {
 		}
 	}
 
-	/** One emoji; a small corner says that it has skin tones. */
+	/**
+	 * One emoji, whole: a text cuts at its own width what some fonts draw beyond it, and at the cell what a phone without
+	 * that emoji writes as two. It is centered on what is really drawn, smaller when it would not fit. A small corner says
+	 * that it has skin tones.
+	 */
 	static final class Cell extends TextView {
 
 		Emoji emoji;
 		private final Paint corner = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final android.graphics.Path shape = new android.graphics.Path();
+		private final android.graphics.Rect ink = new android.graphics.Rect();
 
 		Cell(Context c, Palette colors) {
 			super(c);
@@ -64,9 +69,32 @@ final class EmojiRows extends BaseAdapter {
 			setContentDescription(e.named(written));
 		}
 
+		private void whole(Canvas c, String text) {
+			if (text.isEmpty()) return;
+			float dp = getResources().getDisplayMetrics().density,
+				size = DRAWN * dp;
+			Paint p = getPaint();
+			p.setTextSize(size);
+			p.setColor(getCurrentTextColor());
+			p.setTextAlign(Paint.Align.LEFT);
+			p.getTextBounds(text, 0, text.length(), ink);
+			float left = Math.min(0, ink.left),
+				right = Math.max(p.measureText(text), ink.right),
+				fits = Math.min(
+					1,
+					Math.min(
+						(getWidth() - 2 * AROUND * dp) / (right - left),
+						(getHeight() - 2 * AROUND * dp) / Math.max(1, ink.height())
+					)
+				);
+			p.setTextSize(size * fits);
+			c.drawText(text, getWidth() / 2f - ((left + right) / 2) * fits, getHeight() / 2f - ink.exactCenterY() * fits, p);
+			p.setTextSize(size);
+		}
+
 		@Override
 		protected void onDraw(Canvas c) {
-			super.onDraw(c);
+			whole(c, getText().toString());
 			if (emoji == null || !emoji.toned()) return;
 			float dp = getResources().getDisplayMetrics().density,
 				x = getWidth() - 5 * dp,
@@ -80,6 +108,9 @@ final class EmojiRows extends BaseAdapter {
 			c.drawPath(shape, corner);
 		}
 	}
+
+	/** What stays free around an emoji in its cell, in dp. */
+	private static final int AROUND = 2;
 
 	final int columns;
 	private final Context context;
