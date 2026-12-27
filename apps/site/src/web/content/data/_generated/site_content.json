@@ -8397,7 +8397,7 @@
 			"parent": null,
 			"dir": "packages/features/touch-keyboard",
 			"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -8455,7 +8455,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/touch-keyboard",
-				"summary": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+				"summary": "Every emoji of Unicode with a search in seven languages, and the data of a phone keyboard.\n\n- **Emojis**: all of them by group, with their skin tones and their French name.\n- **Search**: in French, English, German, Spanish, Italian, Portuguese and Dutch, accents and capitals aside.\n- **Keyboard**: shapes, rows of keys, themes and settings, as JSON.\n\nIt runs in Node, without a dependency. The code is under the MIT license; the emoji names and words come from Unicode,\nunder [its license](https://www.unicode.org/license.txt), which the package holds beside them.\n\n```sh\nnpm install @ergopti/touch-keyboard\n```\n\n<!-- example -->\n\n```js\nimport { listEmoji, searchEmoji } from '@ergopti/touch-keyboard';\n\nconsole.log(searchEmoji('red heart', 1)[0].emoji, searchEmoji('Hundegesicht', 1)[0].emoji);\n\nconst wave = listEmoji().find(({ emoji }) => emoji === '👋');\nconsole.log(wave?.group, wave?.tones.length);\n```\n\nIt prints:\n\n```text\n❤️ 🐶\nPeople & Body 5\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -8463,7 +8463,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone."
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`."
 					},
 					{
 						"heading": "Data",
@@ -8480,6 +8480,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/touch-keyboard"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listEmoji, searchEmoji } from '@ergopti/touch-keyboard';\n\nconsole.log(searchEmoji('red heart', 1)[0].emoji, searchEmoji('Hundegesicht', 1)[0].emoji);\n\nconst wave = listEmoji().find(({ emoji }) => emoji === '👋');\nconsole.log(wave?.group, wave?.tones.length);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "❤️ 🐶\nPeople & Body 5"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:touch-keyboard-data"
@@ -8488,7 +8503,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Ce que les claviers de téléphone partagent : les emojis et les mots qui les trouvent, les formes du clavier, ses couleurs et ses thèmes, et les réglages proposés.",
+					"description": "Tous les emojis d’Unicode, avec une recherche en sept langues, et les données d’un clavier de téléphone.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -8496,7 +8511,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone."
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`."
 						},
 						{
 							"heading": "Données",
@@ -8515,9 +8530,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"First version on npm: `listEmoji`, `searchEmoji`, and the data of the phone keyboards.",
 						"Created."
 					]
 				}

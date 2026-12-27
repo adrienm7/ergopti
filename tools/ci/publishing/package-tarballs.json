@@ -848,6 +848,44 @@
 				}
 			}
 		},
+		"@ergopti/touch-keyboard": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"arrangements.json": true,
+						"emoji": {
+							"license.txt": true,
+							"list.txt": true,
+							"words.txt": true
+						},
+						"hotstrings.json": true,
+						"look.json": true,
+						"settings": {
+							"choices.json": true,
+							"pages.json": true
+						},
+						"shapes.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 235000
+		},
 		"@ergopti/updater": {
 			"files": {
 				"CHANGELOG.md": true,

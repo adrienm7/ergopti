@@ -5079,8 +5079,10 @@ propose a split again unless a package has contributors or users of its own who 
 - keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with 2.0.0, the release first planned as 1.3; the
   npm organization `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
-- The second wave is prepared since 2026-12-24: keyboard-web, emulator (which needs it) and optimizer (beside the
-  analyzer). They stay private until the maintainer publishes them.
+- Prepared since, and private until the maintainer publishes them: keyboard-web, emulator, optimizer, layout-optimot,
+  metrics, updater, ergotype-engine, format, generator, corpus (its open tables), i18n, ai, editor, hotstrings,
+  hotstrings-catalog and touch-keyboard (Unicode emoji data). On PyPI, only the
+  Linux converter, `ergopti`; the other Python parts are repository scripts. The modules left are the drivers' own code.
 - npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
