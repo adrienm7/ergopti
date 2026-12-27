@@ -84,7 +84,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - For Adrien: his decision of 24 December (« One SendInput call stays in the Windows app », for an accepted prediction typed in a terminal) keeps code nothing calls today; entry in TODO.md of `mutation/core-windows-b-end`.
 - `core-windows.mutation.json` is shared: `core-windows-b` writes crypto, events, i18n, timing, logger, network, ui; `core-windows` the rest; both at the end. Stricter `DllCall` double: `tests/fixtures/core/stand_ins/references.ahk` (`05cbfa2b`).
 - **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-macos-end`, on top of `92485773c1`; then a message to the user and the personal copies of shipped categories.
-- `entry-points`: refused again at 06:06 (rights on `.git` left by root commands; `ahk-home-row-live` unstable, « uU » for « uUu »); pushed again at 06:08; its 28 and more commits are the only work not on GitHub. If refused again: push in slices.
 - `hotstrings-windows`: remarks of the review handled, `b5eb50a776d` in its last push checks (**one broken extension, or two for the same section, made Linux start with no hotstring**), then dotted keys on Windows (`a3f12d5ce65`, `474db4109a7`, `0ea2e016ac0`); SHA to come, third batch; then its measure.
 - **06:10: the orchestrator pushes first** (43 commits, ready about 06:50). The second batch waits for its SHA, is rebuilt on it (`git rebase --onto`, generated files again, record again), verified, then pushed. The checks running now on `batch-2v` only look for reds.
 - `shortcuts-lua`: `3d6be060` on GitHub, 13 files to measure again. The Linux extension menu (`shortcuts.lua:77`) went to `keyboard-linux`, branch `mutation/keyboard-linux-after`.
@@ -92,7 +91,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - For Adrien: on Windows, pausing the app while a key pair waits loses the first key's letter; wanted and tested on dev (`_KCCE_NativePauseBody`). Keep, or send the letter before the pause?
 - `updater-lua`: `31e0c34fcc` on GitHub (Flatpak, unstable test, AppImage), hook green; third batch; its measure goes on.
 - `gestures-windows`: `5715c703b0` on GitHub, green, NOT closed: config.ahk 91.2 %, 188 equivalents to read again, final measure with the repaired tool. Then `ai-windows-ui`.
-- 06:28, nothing new on GitHub for three hours or more: metrics-macos, metrics-windows, shortcuts-macos, actions-workflows-windows, tools-build-python-a, keyboard-macos-engine, entry-points; all asked to push, in slices if needed.
+- 06:28, nothing new on GitHub for three hours or more: metrics-macos, metrics-windows, shortcuts-macos, actions-workflows-windows, tools-build-python-a, keyboard-macos-engine; all asked to push, in slices if needed.
 - **Node lane alert (06:31)**: a mutant that starts npm could empty `node_modules/@*/`, then false kills. Correction `7b62b022` (not pushed yet). `tools-build-node`, `tools-diagnostics-rest`, `tools-dev-bench`, `web-packages`, `settings` asked whether their kills hold.
 - `web-metrics`: nine bugs, dev merged (`b4ac138e6c`), push in checks, then final measure.
 - `actions-workflows-windows`: `286dcdae86` on GitHub, `b1b7d035c7` local next; 95 survivors in notes/programs being refuted, 5 not testable here.
@@ -109,6 +108,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `ai-windows-engine`, first: `parser.ahk:872` proposes a prediction that looks empty (no-break spaces); then the unstable `test_ollama_managed_origin.ahk`.
 - `hotstrings-windows`, local, pushed after `b5eb50a776d`: **« Clean up config.toml » offered to delete the choices of every extension** (`fc0048acb8e`), refused reads name file and line only (`e232044b3ba`). SHA to come.
 - Batch 2 on `97bbb845ee`: js, hs, linux green; Windows 10,563 passed, 4 UIA worker reds green alone, 1,150 files left by the time budget: after the rebase run `node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`.
+- **`entry-points`: everything on GitHub, `14fd4b27bd`**, checks green, not finished: encryptor_core 96.0 % (26 equivalents to write), Linux tap-hold 96.6 to 100 %, macOS, AHK and demo to measure. Bugs: a file name with a line break could overwrite another file (Linux Encryptor), macOS refusal message, number row without a layout (Windows).
 
 ## Branches
 
