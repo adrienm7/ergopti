@@ -53,6 +53,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **hotstrings-windows** (branch `mutation/hotstrings-windows-end`): seven files at 97.67 % before their last tests, 45 at 96.5 % at least
         (541 mutants not settled), 47 on `mutation/hotstrings-windows-b-end`. Being judged since 27 December; the equivalents that name
         several mutants are split. Then the final run. Start at « Resumed » of [its page](docs/plans/mutation-lots/hotstrings-windows.md).
+  - [ ] **hotstrings-windows-b** (47 matcher and template files of `hotstrings-windows`): configuration
+        `tools/mutation/modules/hotstrings-windows-b.mutation.json`. `typed_word` and `uia_selection_worker` at 100 %; the 45 other
+        files are to measure. 45 of its 181 equivalents name several mutants: replace each by one checked entry with `occurrence`.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
