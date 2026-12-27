@@ -457,7 +457,8 @@ effort S, M or L).
 
 - [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode: done on Android. (ContextType: 20.6 %
       fewer errors; iOS; M)
-- [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
+- [ ] **Low.** Ignore a palm and the hand at the edge: written on Android from the size of the touches, to try on phones.
+      (Android; S)
 
 ### 3. Prediction
 

@@ -320,6 +320,13 @@
 						"min": 0,
 						"max": 60,
 						"step": 5
+					},
+					{
+						"type": "switch",
+						"id": "palm",
+						"label": "Ignorer la paume",
+						"help": "Et la main qui tient le bord de l’écran. Selon les téléphones",
+						"default": true
 					}
 				]
 			},
@@ -369,6 +376,18 @@
 						"id": "backSlide",
 						"label": "Glisser depuis Effacer",
 						"help": "Vers la gauche : un mot de moins à chaque pas. Revenir à droite les rend",
+						"default": true
+					}
+				]
+			},
+			{
+				"title": "Champs d’adresse",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "fieldKeys",
+						"label": "Touches du champ",
+						"help": "« / » ou « @ », et « .com », à côté d’Espace. Appui long sur « .com » : .fr, .org…",
 						"default": true
 					}
 				]
