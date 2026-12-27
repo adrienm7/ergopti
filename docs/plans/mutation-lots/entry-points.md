@@ -2,56 +2,44 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
-## State (27 December, 07:10)
+## State (27 December, 09:25, stopped)
 
-Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`).
+Branch `mutation/entry-points-tests`.
 
-| Files                                                                                  | Score                                                               | Left                                     |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| `{apps.package}/src/linux/encryptor.lua`                                               | 100 % (144 of 144)                                                  | nothing                                  |
-| `encryptor_core.lua`                                                                   | 96.0 % (697 of 726), before its last three kills                    | 26 equivalents to list                   |
-| `{ergoptia.linux}/tap_hold/ui/{delay_prompts,home_row,remap_capability,user_file}.lua` | 100 %, against the tap-hold tests only                              | confirm with the lot configuration       |
-| `dance_rows.lua`, `keyboards_editor.lua`, `menu_tap_holds.lua` (Linux)                 | 99.2 %, 98.6 %, 96.6 %                                              | 18 equivalents to list (below)           |
-| `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua`               | no verdict after two hours with the lot configuration               | measuring against their own test folders |
-| `{ergoptia.macos}/init.lua`, `Ergoptia.ahk`, the shared `.ahk` files, both demo menus  | tests written (not `caps_word_auto_off_policy.ahk`), never measured | measure                                  |
+| Files                                                                                | Score                                 | Left                                                                            |
+| ------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------- |
+| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                                       | 100 % (872 of 872, 16 equivalents)    | the `--check-equivalents` run                                                   |
+| `{apps.package}/src/linux/encryptor.lua`                                             | 100 % (144 of 144)                    | nothing                                                                         |
+| `encryptor_core.lua`                                                                 | 99.86 % (718 mutants, 20 equivalents) | one survivor, a `file:close()` removed (line 59); the `--check-equivalents` run |
+| demo `menu.lua`                                                                      | 100 % (18 of 18)                      | nothing                                                                         |
+| `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua`, `init.lua` | never measured                        | measure                                                                         |
+| the Windows entry file and the eight shared `.ahk` files, demo `menu.ahk`            | never measured                        | measure                                                                         |
 
+- Tests exist for every file above except `caps_word_auto_off_policy.ahk`, which only has the earlier ones.
 - In `menu_tap_holds.lua` of macOS the guardian, legacy rules, close-other-Karabiner and owned runtime rows have no
   new test.
-- `Ergoptia.ahk`: the compiled-only branches (about 88 mutants) and the code after the smoke exit (about 100) are out
-  of reach of a source run. Measure it alone against `tests/unit/core/lifecycle/entry_boot/*.ahk`, with
-  `--quick --mutant-budget=90`, in shards.
-- **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a launcher
-  that is not running as « unknown »; the number row policy of Windows threw on a capture with no layout instead of
-  refusing it.
-- **Windows measurements:** the tool loses the sources a skipped test under `packages/` includes; until it is
-  repaired, survivors of an AutoHotkey run whose log names failing tests are provisional (`conversation.md`).
-- **Push:** from a clean checkout, `git` as one user only; the first full check takes about 45 minutes.
-- **Suspected, not proven:** the Windows entry file throws when `BuildTrayMenuDeferred()` returns false, which
-  `lifecycle.ahk` expects when a pause is restored during the build. **Question:** the comments of the macOS
+- Windows entry file: the compiled-only branches (about 88 mutants) and the code after the smoke exit (about 100) are
+  out of reach of a source run. Measure it against `tests/unit/core/lifecycle/entry_boot/*.ahk` with
+  `--quick --mutant-budget=90`, in shards. Its `A_MaxHotkeysPerInterval := 150` (the statement, and `150` to `151`)
+  is equivalent: the navigation layer overwrites it during the same load. It is not listed in the configuration,
+  where the file's name would trip the product-name ratchet.
+- **Bugs fixed:** a Linux Encryptor file name holding a line break could overwrite and delete another file
+  (`3cfd1b0396`); the macOS refusal line reported a launcher that is not running as « unknown »; the Windows number
+  row policy threw on a capture with no layout instead of refusing it.
+- **Seen, not fixed:** the Windows entry file may throw when `BuildTrayMenuDeferred()` returns false, which
+  `lifecycle.ahk` expects when a pause is restored during the build (unproven). The comments of the macOS
   `init.lua` promise a session without remapping when `keyboard.engine` fails to load; the boot exits instead.
-- **Commit trap:** a commit that adds tests regenerates the two site JSON files of
-  `apps/site/src/web/content/data/_generated`: add them to the same commit. The scope `entry-points` is refused.
+- **Tool:** take the repairs of `mutation/tools-maintainer-mutation-tests` (`6eb8649e`, uncommitted) and
+  `nearest-killers.cjs` of branch `coordination`; until the Windows runner repair lands, survivors of an AutoHotkey
+  run whose log names failing tests are provisional.
+- Before removing this page and its TSV, run `npm run -s test:code-quality-ratchet` on the whole tree.
 
-Resume (as a normal user, one measurement at a time; `--quick --mutant-budget=60` for the `.ahk` files):
+Resume (as a normal user, one measurement at a time, none during a push; add `--quick --mutant-budget=60` for
+`.ahk` files):
 
 ```bash
-node tools/mutation/run.cjs tools/mutation/modules/entry-points.mutation.json --file=<path> --report=/tmp/<name>.json
+node -r <path>/nearest-killers.cjs tools/mutation/run.cjs tools/mutation/modules/entry-points.mutation.json --file=<path> --report=/tmp/<name>.json
 ```
-
-Equivalents to confirm with `--check-equivalents` and list in the configuration:
-
-- Linux `dance_rows.lua` 84 `"none"` → `""`: the branch only runs for a non-empty value.
-- Linux `menu_tap_holds.lua` 57 and 60 (the `""` and `"none"` of the « none » option): `options[1]` gives the same
-  result. 106 (both), 200, 221: the call fails inside a `pcall` with the same answer. 112: the last
-  `ports_current()` still refuses. 125, 137: the returned value is discarded. 173, 249: the fallback is never
-  reached. 280: the added rows are hidden on Linux. 375, 396: no row uses a command or getter of the context.
-  418: a category name used in debug logs only.
-- `encryptor_core.lua`: `close()` at 59, 159, 169, 180; `""` at 168, 179, 212; `8` → `9` at 196; `os.remove` at
-  229 and 230; the `0` arguments of `read_bytes` at 283, 288, 299.
-- `Ergoptia.ahk` 451 `A_MaxHotkeysPerInterval := 150`: `nav_layer.ahk` overwrites it during the same load.
-
-Before removing this page and its TSV, run `npm run -s test:code-quality-ratchet` on the whole tree: the TSV
-quotes names that the dead-export count reads.
 
 ## Work to do
 

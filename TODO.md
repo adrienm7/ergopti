@@ -50,6 +50,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - **entry-points** (stopped 2026-12-27, branch `mutation/entry-points-tests`): Linux tap-hold 100 %,
+    Encryptor 100 % and 99.9 % (one survivor), demo Lua menu 100 %. Never measured: the macOS tap-hold, file
+    adapter and start-up files, and every AutoHotkey file. How to resume:
+    [the lot page](docs/plans/mutation-lots/entry-points.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
