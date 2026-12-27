@@ -2421,7 +2421,8 @@
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
-				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Un mot de passe copié reste une heure, chiffré, sauf autre choix.",
+				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Un mot de passe copié reste une heure, chiffré, sauf autre choix. Il en va de même dans une fenêtre privée.",
+				"images": "Les images copiées dans les autres applications, pendant une semaine et cinquante au plus, sauf autre choix.",
 				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée.",
 				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne."
 			},

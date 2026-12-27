@@ -2421,7 +2421,8 @@
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
-				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. A password you copied stays for one hour, encrypted, unless you choose otherwise.",
+				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. A password you copied stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window.",
+				"images": "The pictures you copied in other apps, for a week and fifty at most, unless you choose otherwise.",
 				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it.",
 				"names": "The names of your contacts, only if you turn this on: in the memory of the keyboard while it is on, written nowhere and sent to nobody."
 			},
