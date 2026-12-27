@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_paths.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_paths.lua
 
 --- ==============================================================================
 --- MODULE: Boot Paths and Logging Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local LOGGER = "core.logger.engine.logger"
 local CACHE = "core.fs.adapters.toml_cache"
@@ -150,7 +150,9 @@ helpers.describe("optional parts of the boot", function()
 		} })
 		helpers.assert_true(world:logged("info", "0 hit(s), 0 miss(es), 0 write(s) (enabled=nil)") ~= nil)
 	end)
+end)
 
+helpers.describe("the module search paths", function()
 	helpers.it("searches the developer app's payload only when it runs a clone", function()
 		local packaged = World.booted()
 		helpers.assert_eq(packaged:called(DEV .. ".payload_searcher"), false)
@@ -176,7 +178,8 @@ helpers.describe("optional parts of the boot", function()
 		helpers.assert_eq(searcher(12), nil)
 		local init = searcher("hs._asm.undocumented.touchdevice")
 		local base = helpers.driver_root() .. "vendor/hs_asm/undocumented/touchdevice/"
-		helpers.assert_eq(init(), base .. "init.lua")
+		-- The vendored module has an entry file of the same name as the driver's
+		helpers.assert_eq(init(), base .. world.entry:match("[^/]+$"))
 		local missing = searcher("hs._asm.undocumented.touchdevice.watcher")
 		helpers.assert_contains(missing, "no file '" .. base .. "watcher.so'")
 		local loads = world:calls("package.loadlib")

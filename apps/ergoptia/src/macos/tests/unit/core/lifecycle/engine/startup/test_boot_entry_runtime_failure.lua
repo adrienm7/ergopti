@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_runtime_failure.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_runtime_failure.lua
 
 --- ==============================================================================
 --- MODULE: Runtime Dependency Failure Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local FATAL = "diagnostics.adapters.boot_fatal"
 local COORDINATOR = "core.lifecycle.engine.shutdown.termination_coordinator"

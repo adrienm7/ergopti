@@ -12,6 +12,7 @@
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/*.lua",
 				"{ergoptia.macos}/tests/unit/core/fs/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/startup/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/driver_control/*.lua",
 				"{ergoptia.macos}/tests/unit/core/logger/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/network/adapters/*.lua",

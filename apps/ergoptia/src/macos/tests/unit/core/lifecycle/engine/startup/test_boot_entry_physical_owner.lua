@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_physical_owner.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_physical_owner.lua
 
 --- ==============================================================================
 --- MODULE: Root Teardown Physical History Tests
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local SESSION = "metrics.engine.capture.physical_history_session"
 local KEYMAP_STOP = "hotstrings.engine.expander.stop"
@@ -95,7 +95,9 @@ helpers.describe("root teardown: physical history", function()
 		world:run_timers()
 		helpers.assert_eq(world.ready[1], true)
 	end)
+end)
 
+helpers.describe("root teardown: a physical session that does not retire", function()
 	for _, case in ipairs({
 		{ name = "the owner reports it did not stop", answer = false, stopped = true },
 		{ name = "it is still running after its callback", answer = true, stopped = false },
@@ -161,7 +163,9 @@ helpers.describe("root teardown: physical history", function()
 			helpers.assert_eq(world:called(KEYMAP_STOP), false)
 		end)
 	end
+end)
 
+helpers.describe("root teardown: a physical session that changes", function()
 	helpers.it("refuses when the session was replaced while it was stopping", function()
 		local script = running()
 		local world = booted(script)
@@ -211,7 +215,9 @@ helpers.describe("root teardown: physical history", function()
 			helpers.assert_eq(world:called(KEYMAP_STOP), false)
 		end)
 	end
+end)
 
+helpers.describe("root teardown: a physical session without its ports", function()
 	helpers.it("refuses a session module that is not a table", function()
 		local world = World.booted()
 		world.loaded[SESSION] = true

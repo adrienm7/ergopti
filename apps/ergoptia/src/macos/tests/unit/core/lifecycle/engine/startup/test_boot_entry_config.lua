@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_config.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_config.lua
 
 --- ==============================================================================
 --- MODULE: Boot Configuration Migration Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local MIGRATE = "settings.engine.migration.migrate"
 local WRITER = "core.text.engine.toml_codec.writer"
@@ -88,7 +88,9 @@ helpers.describe("configuration migration", function()
 		helpers.assert_contains(seen.ports.context_error, "refused to load")
 		helpers.assert_true(world.ok)
 	end)
+end)
 
+helpers.describe("what the migration cannot do", function()
 	helpers.it("logs a tap_hold.toml that is not beside config.toml", function()
 		local world = boot(nil, { modules = { [TAP_HOLD] = {
 			config_toml_path_for = function() return "/elsewhere/config.toml" end,

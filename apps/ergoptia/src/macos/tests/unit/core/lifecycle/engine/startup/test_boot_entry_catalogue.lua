@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_catalogue.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Boot Hotstring Discovery Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local COMMON = "hotstrings.engine.common_hotstrings_boot"
 local PACKS = "hotstrings.engine.catalogue.extension_packs"
@@ -119,7 +119,9 @@ helpers.describe("load order", function()
 			helpers.assert_eq(menu_args(world)[6], nil)
 		end)
 	end
+end)
 
+helpers.describe("load accounting", function()
 	helpers.it("names the slowest common file", function()
 		local times = { 1, 9, 3 }
 		local world = boot({ dirs = { [OWN] = { "a.toml", "b.toml", "c.toml" } }, modules = {
@@ -275,16 +277,16 @@ helpers.describe("choice catalogue", function()
 	end)
 end)
 
+local DYNAMIC = "hotstrings.engine.dynamic"
+local PREFERENCES = "settings.engine.preferences.preferences"
+
+local function with(prefs, modules)
+	modules = modules or {}
+	modules[PREFERENCES] = { load = function() return prefs end, current_view = function() return {} end }
+	return World.booted({ modules = modules })
+end
+
 helpers.describe("saved typing preferences", function()
-	local DYNAMIC = "hotstrings.engine.dynamic"
-	local PREFERENCES = "settings.engine.preferences.preferences"
-
-	local function with(prefs, modules)
-		modules = modules or {}
-		modules[PREFERENCES] = { load = function() return prefs end, current_view = function() return {} end }
-		return World.booted({ modules = modules })
-	end
-
 	helpers.it("publishes the language and dictionary settings before they are used", function()
 		local world = with({ typed_languages = 1, typed_languages_apps = 2, disabled_entries = 3,
 			hotstrings_disabled_apps = 4, hotstrings_personal_only_apps = 5, dictionary_autocorrect = 6,
@@ -329,7 +331,9 @@ helpers.describe("saved typing preferences", function()
 		helpers.assert_true(world:logged("error", "Programmable hotstrings remain closed") ~= nil)
 		helpers.assert_true(world:called("menu.ui.start"))
 	end)
+end)
 
+helpers.describe("the magic key and category metadata", function()
 	helpers.it("registers the magic key before any file is read", function()
 		local world = with({})
 		helpers.assert_eq(world:calls(KEYMAP .. ".set_trigger_char")[1][1], "default:trigger_char")

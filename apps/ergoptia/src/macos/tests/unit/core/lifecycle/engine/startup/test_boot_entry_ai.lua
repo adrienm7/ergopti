@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_ai.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_ai.lua
 
 --- ==============================================================================
 --- MODULE: Boot AI Backend Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local CLEANUP = "ai.engine.bootstrap.boot_cleanup"
 local MLX = "ai.engine.local_servers.mlx_deps_checker"

@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/engine/test_boot_entry_remap.lua
+--- tests/unit/core/lifecycle/engine/startup/test_boot_entry_remap.lua
 
 --- ==============================================================================
 --- MODULE: Boot Remap Wiring Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.lifecycle.boot_entry_world")
+local World = require("tests.support.platform.boot_entry_world")
 
 local ENGINE = "keyboard.engine"
 local PREFERENCES = "settings.engine.preferences.preferences"
@@ -100,7 +100,9 @@ helpers.describe("remap engine wiring", function()
 			== world.loaded[ENGINE])
 		helpers.assert_eq(world:logged("error", "unavailable"), nil)
 	end)
+end)
 
+helpers.describe("remap engine dialogs and deploys", function()
 	for _, presenter in ipairs({
 		{ port = "set_approval_presenter", said = "Login Items steps unavailable" },
 		{ port = "set_legacy_cleanup_presenter", said = "Legacy-rule cleanup dialog unavailable" },
