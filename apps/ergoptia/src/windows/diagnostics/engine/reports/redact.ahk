@@ -28,6 +28,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include ../../../_generated/sent_secret_limits.ahk
 
 
 
@@ -583,25 +584,8 @@ Redact_PrepareCount(Added := 0) {
 ; ===============================
 ; ===============================
 
-; What replaces a sent secret: redaction.json's secret_placeholder, which the
-; shared vectors compare it to.
-global REDACT_SENT_PLACEHOLDER := "<secret>"
-
-; The shortest piece of a sent secret that is masked. Services repeat a key
-; shortened ("sk-abcd1234..."); fewer than 8 characters of a random key help
-; nobody guess it, and shorter pieces would also blank ordinary words.
-global REDACT_SENT_MIN_PIECE := 8
-
-; A piece this long is masked even when it holds small letters only: no word of
-; a sentence is that long, and a shorter one may be such a word.
-global REDACT_SENT_LONG_PIECE := 16
-
-; A whole secret shorter than a piece is masked where it stands alone, from this
-; length: a shorter one protects nothing, and would blank articles and numbers.
-global REDACT_SENT_MIN_WHOLE := 4
-
-; How much of an answer is read: callers show a few hundred characters of it.
-global REDACT_SENT_MAX_TEXT := 4096
+; The limits and the placeholder are those of redaction.json, which explains them,
+; through SentSecretLimits(): a file that cannot be read must not switch the masking off.
 
 ; The values a stored secret is made of: itself, or the secret fields of a JSON
 ; key file (Google credentials), which is a secret whole when it has no such
@@ -647,12 +631,12 @@ _Redact_SecretSpellings(Value) {
 ; Marks every whole repetition of one spelling: anywhere, or only where it stands
 ; alone when it is shorter than a piece.
 _Redact_MarkWhole(Text, Spelling, Marked) {
-	if (StrLen(Spelling) < REDACT_SENT_MIN_WHOLE)
+	if (StrLen(Spelling) < SentSecretLimits()["min_whole"])
 		return
 	First := InStr(Text, Spelling, true)
 	while First {
 		Last := First + StrLen(Spelling) - 1
-		if (StrLen(Spelling) >= REDACT_SENT_MIN_PIECE
+		if (StrLen(Spelling) >= SentSecretLimits()["min_piece"]
 				|| !(_Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")))
 			_Redact_Mark(Marked, First, Last)
 		First := InStr(Text, Spelling, true, First + 1)
@@ -669,7 +653,7 @@ _Redact_Mark(Marked, First, Last) {
 ; @param Secrets {Array}
 ; @returns {Map} Character index -> true.
 _Redact_MarkSecrets(Text, Secrets) {
-	Size := REDACT_SENT_MIN_PIECE, Pieces := Map(), Marked := Map()
+	Size := SentSecretLimits()["min_piece"], Pieces := Map(), Marked := Map()
 	for Secret in Secrets {
 		for Value in _Redact_SecretValues(Secret) {
 			for Spelling in _Redact_SecretSpellings(Value) {
@@ -688,7 +672,7 @@ _Redact_MarkSecrets(Text, Secrets) {
 			Piece := SubStr(Text, At, Last - At + Size)
 			; A key named "synthetic-token" must not blank "synthetic" in a sentence; a
 			; random key hardly ever holds that many small letters in a row
-			if (StrLen(Piece) >= REDACT_SENT_LONG_PIECE || !RegExMatch(Piece, "^[A-Za-z][a-z]+$"))
+			if (StrLen(Piece) >= SentSecretLimits()["long_piece"] || !RegExMatch(Piece, "^[A-Za-z][a-z]+$"))
 				_Redact_Mark(Marked, At, Last + Size - 1)
 			At := Last + 1
 		}
@@ -703,13 +687,13 @@ _Redact_MarkSecrets(Text, Secrets) {
 ; @param Text {String} The service's own words, before they are shortened.
 ; @param Secrets {Array} The strings sent: keys, tokens, assertions, or a JSON key
 ;   file. An empty string is ignored.
-; @returns {String} At most the first REDACT_SENT_MAX_TEXT characters, masked.
+; @returns {String} At most the first max_text characters, masked.
 Redact_MaskSent(Text, Secrets) {
 	if !(Text is String)
 		throw TypeError("redact: Text must be a string.", -1)
 	if !(Secrets is Array)
 		throw TypeError("redact: Secrets must be a list.", -1)
-	Text := SubStr(Text, 1, REDACT_SENT_MAX_TEXT)
+	Text := SubStr(Text, 1, SentSecretLimits()["max_text"])
 	Marked := _Redact_MarkSecrets(Text, Secrets)
 	if !Marked.Count
 		return Text
@@ -718,7 +702,7 @@ Redact_MaskSent(Text, Secrets) {
 		; A piece can end inside a surrogate pair: its second half goes with it
 		if Marked.Has(A_Index) || (Masking && Ord(A_LoopField) >= 0xDC00 && Ord(A_LoopField) <= 0xDFFF) {
 			if !Masking
-				Out .= REDACT_SENT_PLACEHOLDER
+				Out .= SentSecretLimits()["placeholder"]
 			Masking := true
 			continue
 		}

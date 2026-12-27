@@ -39,6 +39,7 @@ const products = require('../lib/product/products.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
+const { APP_GENERATORS } = require('./app-generators.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -499,10 +500,7 @@ const GENERATORS = [
 			'{ergoptia.windows}/_generated/locale_table.ahk'
 		]
 	},
-	{
-		script: 'codegen/app/codegen-second-launch.cjs',
-		outputs: ['{ergoptia.windows}/_generated/second_launch.ahk']
-	},
+	...APP_GENERATORS,
 	{
 		script: 'codegen/app/codegen-linux-shell-messages.cjs',
 		outputs: [

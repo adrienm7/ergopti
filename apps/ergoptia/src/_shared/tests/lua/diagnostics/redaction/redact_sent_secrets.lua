@@ -1,4 +1,4 @@
---- _shared/tests/lua/diagnostics/redact_sent_secrets.lua
+--- _shared/tests/lua/diagnostics/redaction/redact_sent_secrets.lua
 
 --- ==============================================================================
 --- MODULE: Sent Secrets Masking Contract
@@ -19,17 +19,17 @@ local Json = require("core.text.engine.json")
 --- @param read_shared function read_shared(relative path) -> text
 return function(helpers, read_shared)
 	local Redact = require("diagnostics.engine.reports.redact")
-	local Masking = require("diagnostics.engine.reports.sent_secrets")
+	local limits = require("diagnostics.engine.reports.sent_secret_limits")
 	local corpus = assert(Json.decode(read_shared("tests/corpus/diagnostics/sent_secret_vectors.json")))
 	local rules = assert(Json.decode(read_shared("diagnostics/data/redaction.json")))
 
 	helpers.describe("redact: the secrets a request sent", function()
 		helpers.it("uses the shared limits and the shared placeholder", function()
-			helpers.assert_eq(Masking.MIN_PIECE, corpus.min_piece)
-			helpers.assert_eq(Masking.LONG_PIECE, corpus.long_piece)
-			helpers.assert_eq(Masking.MIN_WHOLE, corpus.min_whole)
-			helpers.assert_eq(Masking.MAX_TEXT, corpus.max_text)
-			helpers.assert_eq(Masking.PLACEHOLDER, rules.secret_placeholder)
+			for _, name in ipairs({ "min_piece", "long_piece", "min_whole", "max_text" }) do
+				helpers.assert_eq(limits[name], rules.sent_secrets[name], name)
+				helpers.assert_eq(limits[name], corpus[name], "the vectors were written for this " .. name)
+			end
+			helpers.assert_eq(limits.placeholder, rules.secret_placeholder)
 			helpers.assert_true(#corpus.vectors >= 25, "the corpus lost its vectors")
 		end)
 		for _, vector in ipairs(corpus.vectors) do

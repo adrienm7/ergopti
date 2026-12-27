@@ -3,13 +3,13 @@
 --- ==============================================================================
 --- MODULE: Sent Secrets Masking Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/redact_sent_secrets.lua
+--- Runs the shared contract _shared/tests/lua/diagnostics/redaction/redact_sent_secrets.lua
 --- on this driver.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.diagnostics.redact_sent_secrets")(helpers, function(path)
+require("tests.lua.diagnostics.redaction.redact_sent_secrets")(helpers, function(path)
 	local file = assert(io.open(helpers.shared(path), "r"))
 	local text = file:read("*a")
 	file:close()

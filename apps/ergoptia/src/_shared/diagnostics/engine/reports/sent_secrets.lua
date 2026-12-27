@@ -21,25 +21,9 @@ local M = {}
 -- A byte that continues an identifier
 local WORD_BYTE = "[A-Za-z0-9_]"
 
--- What replaces a sent secret: redaction.json's secret_placeholder, which the
--- shared vectors compare it to.
-M.PLACEHOLDER = "<secret>"
-
--- The shortest piece of a sent secret that is masked. Services repeat a key
--- shortened ("sk-abcd1234..."); fewer than 8 characters of a random key help
--- nobody guess it, and shorter pieces would also blank ordinary words.
-M.MIN_PIECE = 8
-
--- A piece this long is masked even when it holds small letters only: no word of
--- a sentence is that long, and a shorter one may be such a word.
-M.LONG_PIECE = 16
-
--- A whole secret shorter than a piece is masked where it stands alone, from this
--- length: a shorter one protects nothing, and would blank articles and numbers.
-M.MIN_WHOLE = 4
-
--- How much of an answer is read: callers show a few hundred bytes of it.
-M.MAX_TEXT = 4096
+-- The limits and the placeholder of redaction.json, which explains them. Read from
+-- the generated mirror: a file that cannot be read must not switch the masking off.
+local LIMITS = require("diagnostics.engine.reports.sent_secret_limits")
 
 
 
@@ -121,7 +105,7 @@ end
 --- @param piece string
 --- @return boolean
 local function is_plain_word(piece)
-	return #piece < M.LONG_PIECE and piece:match("^%a%l+$") ~= nil
+	return #piece < LIMITS.long_piece and piece:match("^%a%l+$") ~= nil
 end
 
 --- Marks every whole repetition of one spelling: anywhere, or only where it
@@ -130,10 +114,10 @@ end
 --- @param spelling string
 --- @param mark function mark(first, last)
 local function mark_whole(text, spelling, mark)
-	if #spelling < M.MIN_WHOLE then return end
+	if #spelling < LIMITS.min_whole then return end
 	local first, last = text:find(spelling, 1, true)
 	while first do
-		if #spelling >= M.MIN_PIECE
+		if #spelling >= LIMITS.min_piece
 			or not (byte_is(text, first - 1, WORD_BYTE) or byte_is(text, last + 1, WORD_BYTE)) then
 			mark(first, last)
 		end
@@ -146,7 +130,7 @@ end
 --- @param secrets table
 --- @return table marked byte index -> true
 local function mark_secrets(text, secrets)
-	local size, pieces, marked = M.MIN_PIECE, {}, {}
+	local size, pieces, marked = LIMITS.min_piece, {}, {}
 	local function mark(first, last) for index = first, last do marked[index] = true end end
 	for _, secret in ipairs(secrets) do
 		for _, value in ipairs(secret_values(secret)) do
@@ -176,11 +160,11 @@ end
 --- @param text string The service's own words, before they are shortened.
 --- @param secrets table Array of the strings sent: keys, tokens, assertions, or a JSON
 ---   key file. An empty string is ignored.
---- @return string masked At most the first MAX_TEXT bytes, masked.
+--- @return string masked At most the first max_text bytes, masked.
 function M.mask(text, secrets)
 	if type(text) ~= "string" then error("redact: text must be a string", 2) end
 	if type(secrets) ~= "table" then error("redact: secrets must be a list", 2) end
-	text = text:sub(1, M.MAX_TEXT)
+	text = text:sub(1, LIMITS.max_text)
 	local marked = mark_secrets(text, secrets)
 	if next(marked) == nil then return text end
 	local out, index = {}, 1
@@ -188,7 +172,7 @@ function M.mask(text, secrets)
 		if marked[index] then
 			-- A piece can end inside a character: its last bytes go with it
 			while marked[index] or byte_is(text, index, "[\128-\191]") do index = index + 1 end
-			if out[#out] ~= M.PLACEHOLDER then out[#out + 1] = M.PLACEHOLDER end
+			if out[#out] ~= LIMITS.placeholder then out[#out + 1] = LIMITS.placeholder end
 		else
 			out[#out + 1] = text:sub(index, index)
 			index = index + 1
