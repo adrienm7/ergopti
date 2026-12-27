@@ -2276,6 +2276,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-gate-failures.cjs"],
 			"repro": "npm run test:gate-failures"
+		},
+		{
+			"id": "check-outputs",
+			"ordinal": 1267,
+			"name": "a red JS check is excused only when it says nothing the base does not say",
+			"cmd": "node",
+			"args": ["tools/test/test-check-outputs.cjs"],
+			"repro": "npm run test:check-outputs"
 		}
 	]
 }

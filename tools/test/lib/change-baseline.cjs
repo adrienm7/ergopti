@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel: repoRel, MANIFEST_REL, resolveIds } = require('#paths');
+const { outputsOf } = require('./check-outputs.cjs');
 const Evidence = require('./gate-evidence.cjs');
 const Features = require('./change-features.cjs');
 const Verdict = require('./change-verdict.cjs');
@@ -25,6 +26,9 @@ const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
 const WineGate = require('./wine-gate.cjs');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
+
+// The name what a JS check says on the base is kept under.
+const JS_OUTPUT = 'js-output';
 
 /**
  * Where a file of the change sits in the base, through the base's own paths
@@ -107,7 +111,8 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
  * Runs JS checks on the base.
  * @param {string} baseRoot Base checkout.
  * @param {string[]} ids Check ids.
- * @returns {{failed: string[], unknown: string[]}} A check the base lacks is unknown there.
+ * @returns {{said: Record<string, string[]>, unknown: string[]}} What each says there, nothing
+ *   when it passes; a check the base lacks is unknown there.
  */
 function runBaseChecks(baseRoot, ids) {
 	const inBase = (...parts) => path.join(baseRoot, ...repoRel('tools.test', ...parts).split('/'));
@@ -115,14 +120,17 @@ function runBaseChecks(baseRoot, ids) {
 	const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
 	const present = ids.filter((id) => inventory.has(id));
 	const unknown = ids.filter((id) => !inventory.has(id));
-	if (present.length === 0) return { failed: [], unknown };
+	if (present.length === 0) return { said: {}, unknown };
 	const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
 	spawnSync(process.execPath, [inBase('run-js-suite.cjs'), `--checks=${present.join(',')}`], {
 		cwd: baseRoot,
 		stdio: 'inherit',
 		env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
 	});
-	return { failed: Verdict.redChecksFromJournals(journal), unknown };
+	const red = Verdict.redChecksFromJournals(journal);
+	const outputs = outputsOf(journal, baseRoot);
+	const said = (id) => (red.includes(id) ? (outputs.get(id)?.lines ?? ['no output']) : []);
+	return { said: Object.fromEntries(present.map((id) => [id, said(id)])), unknown };
 }
 
 /**
@@ -251,22 +259,20 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 	};
 	return {
 		changedFiles: Verdict.watchTrackedFiles(root),
+		/** What each JS check red on the base says there, by id. */
 		js(ids) {
-			const asked = ids.filter((id) => known().get('js', id) === null);
-			let ran = { failed: [], unknown: [] };
+			// The lines each check says there; none when it is green.
+			const kept = (id) => known().get(JS_OUTPUT, id);
+			const asked = ids.filter((id) => kept(id) === null);
+			let ran = { said: {}, unknown: [] };
 			if (asked.length > 0)
 				ran = checkout.root()
 					? runBaseChecks(checkout.root(), asked)
-					: { failed: [], unknown: asked };
-			remember(
-				'js',
-				asked.filter((id) => !ran.unknown.includes(id)),
-				ran.failed
+					: { said: {}, unknown: asked };
+			known().record(JS_OUTPUT, ran.said);
+			return Object.fromEntries(
+				ids.filter((id) => kept(id)?.length > 0).map((id) => [id, kept(id)])
 			);
-			return {
-				failed: ids.filter((id) => known().get('js', id) === 'red'),
-				unknown: ran.unknown
-			};
 		},
 		async lua(gate, questions) {
 			// The verdict is about a test of the last file, after the ones before it.

@@ -892,6 +892,7 @@
 		"test:unit-verdict": "node ./tools/test/test-unit-verdict.cjs",
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
 		"test:find-order-culprit": "node ./tools/test/test-find-order-culprit.cjs",
+		"test:check-outputs": "node ./tools/test/test-check-outputs.cjs",
 		"test:check-scans": "node ./tools/test/test-check-scans.cjs",
 		"find:order-culprit": "node ./tools/test/find-order-culprit.cjs",
 		"record:check-scans": "node ./tools/test/record-check-scans.cjs",

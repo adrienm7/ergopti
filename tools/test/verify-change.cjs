@@ -56,6 +56,7 @@ const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
+const { compareOutputs, outputsOf } = require('./lib/check-outputs.cjs');
 const GateFailures = require('./lib/gate-failures.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
@@ -2107,6 +2108,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 		if (red.length === 0) return res;
 		const { inventory } = loadFeatureContext();
 		const { changedFiles = () => [] } = baseline;
+		let outputs = outputsOf(res.journal, REPO_ROOT);
 		verdict = Verdict.classifyFailures({
 			failed: red,
 			requiresOf: (id) => inventory.checks.find((check) => check.id === id)?.requires || [],
@@ -2116,9 +2118,14 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 				const again = runJsChecks('test:js', [`--checks=${ids.join(',')}`]);
 				// A re-run on files the run changed is no proof about the commit.
 				if (changedFiles().length === 0) proven(again);
+				outputs = new Map([...outputs, ...outputsOf(again.journal, REPO_ROOT)]);
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
-			baseline: (ids) => baseline.js(ids),
+			baseline: (ids) => {
+				const { known, report } = compareOutputs(ids, outputs, baseline.js(ids));
+				for (const line of report) console.log(`  ${gate}: ${line}`);
+				return { failed: known, unknown: [] };
+			},
 			changedFiles
 		});
 	} else
