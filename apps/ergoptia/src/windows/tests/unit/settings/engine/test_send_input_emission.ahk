@@ -81,6 +81,16 @@ _SIE_LoadedOnce() {
 Test("send vocabulary: the file is read once",
 	_SIP_WithVocabulary.Bind(_SIE_Vocabulary(5), _SIE_LoadedOnce))
 
+; Any word the file names is a key, by its id or an alias, and no other one is.
+_SIE_AnyName() {
+	for Name in ["mutated", "other", " OTHER "]
+		AssertEqual("mutated", SendKeysParseKey(Name)["named"], Name)
+	AssertEqual("", SendKeysParseKey("unnamed"))
+}
+Test("send vocabulary: the file alone names the keys", _SIP_WithVocabulary.Bind(
+	'{"modifiers":[],"keys":[{"id":"mutated","aliases":["other"],"ahk":"F24"}],"text_max_code_points":9}',
+	_SIE_AnyName))
+
 _SIE_JsonAlone() => AssertEqual(_SIE_Vocabulary(5), SendKeysVocabularyJson())
 Test("send vocabulary: the page can ask for the file first",
 	_SIP_WithVocabulary.Bind(_SIE_Vocabulary(5), _SIE_JsonAlone))

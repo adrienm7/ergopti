@@ -43,6 +43,9 @@ _SOR_NoReload(Reload, ReloadError, Fixture, Seams, Held) {
 		. "the replacement driver was not launched.")
 	AssertEqual(1, Notices.Length)
 	AssertEqual(t("dialog.bulk_toggle.save_failed"), Notices[1], "nothing changed")
+	_SOR_AssertFree(Fixture)
+}
+_SOR_AssertFree(Fixture) {
 	Token := _ConfigWriteLeaseTryAcquire(Fixture.path, "after")
 	AssertTrue(Token is Object, "the file can be written again")
 	_ConfigWriteLeaseRelease(Token)
@@ -93,6 +96,7 @@ _SOR_LateRefusal(Fixture, Seams, Held) {
 		. "the replacement driver refused the configuration handoff.")
 	AssertEqual(1, Notices.Length)
 	AssertEqual(t("dialog.bulk_toggle.save_failed"), Notices[1])
+	_SOR_AssertFree(Fixture)
 	Ports[1].Call()
 	AssertEqual("committed", Receipt["status"], "the success port marks the receipt")
 }
@@ -113,6 +117,7 @@ _SOR_NotSettled(Fixture, Seams, Held) {
 		. "the journal could not be settled in this process.")
 	AssertEqual(1, Notices.Length)
 	AssertEqual(t("dialog.bulk_toggle.save_failed"), Notices[1])
+	_SOR_AssertFree(Fixture)
 }
 Test("scope outcome: a live change whose journal stays open is taken back", _SCR_Run.Bind(_SOR_NotSettled))
 
@@ -123,6 +128,7 @@ _SOR_SwapIsUninterrupted(Fixture, Seams, Held) {
 	AssertEqual("committed", _SCR_Commit(Fixture)["status"])
 	AssertTrue(During[1] > 0, "no key sees half of the new state")
 	AssertEqual(Before, A_IsCritical)
+	_SOR_AssertFree(Fixture)
 }
 Test("scope outcome: the new state is swapped in uninterrupted", _SCR_Run.Bind(_SOR_SwapIsUninterrupted))
 
@@ -177,6 +183,25 @@ _SOR_LiveRefusal(Prepare, Sentence) {
 	}
 	_SCR_Run(Check)
 }
+; A live change of the driver's own file needs no option at all, and a file
+; that is not there yet has an empty backup.
+_SOR_LiveDefaults(Fixture, Seams, Held) {
+	global ConfigurationFile
+	Receipt := ConfigScopeCommitLive("sample", "clear", _SCR_Operations, (*) => (*) => 0)
+	AssertEqual("committed", Receipt["status"])
+	AssertTrue(RegExMatch(Receipt["backup"], "\\config\.backup-\d{8}-\d{6}-\d+\.toml$") > 0, Receipt["backup"])
+	AssertEqual(Fixture.source, FSReadUtf8Exact(Receipt["backup"]))
+	ConfigurationFile := ""
+	Fixture.options["path"] := Fixture.directory . "\new.toml"
+	Receipt := ConfigScopeCommitLive("sample", "clear",
+		() => [{ Section: "layout", Key: "ergopti_base", Value: false }], (*) => (*) => 0, Fixture.options)
+	AssertEqual("committed", Receipt["status"])
+	AssertEqual("", FSReadUtf8Exact(Receipt["backup"]))
+	AssertEqual(0, TOML_Read(Fixture.directory . "\new.toml", "layout", "ergopti_base", "missing"))
+}
+Test("scope live commit: the driver's own file is the default and a new file is made",
+	_SCR_Run.Bind(_SOR_LiveDefaults))
+
 _SOR_StubImage(Answer, Fixture, Seams) => Seams.Stub(TOML_BuildConfigUpdatedContent, (*) => Answer)
 
 _SOR_LiveRefusals() {
@@ -207,6 +232,8 @@ Test("scope live commit: each refusal names the scope and its cause", _SOR_LiveR
 _SOR_RowMessages() {
 	for Case_ in [["nowhere", "x", 1, "names no runtime setting: [nowhere].x"],
 			["llm", "unknown", 1, "names no runtime setting: [llm].unknown"],
+			["llm.max_tokens", "x", 1, "names no runtime setting: [llm.max_tokens].x"],
+			["llm.max_tokens.deep", "x", 1, "names no runtime setting: [llm.max_tokens.deep].x"],
 			["llm", "nested", 1, "would change a setting's shape: [llm].nested"]]
 		for Reader in [ConfigScopeFeaturePatches, ConfigScopeDesiredStateSwap]
 			AssertContains(_SCR_Message(Reader.Bind([_SSP_Row(Case_[1], Case_[2], Case_[3])], _SSP_None)),
@@ -214,6 +241,9 @@ _SOR_RowMessages() {
 	AssertContains(_SCR_Message(ConfigScopeDesiredStateSwap.Bind(
 		[_SSP_Row("category_enabled", "nothing", true)], _SSP_None)),
 		"A scope row names no category gate: nothing")
+	for Reader in [ConfigScopeFeaturePatches, ConfigScopeDesiredStateSwap]
+		AssertContains(_SCR_Message(Reader.Bind([_SSP_Row('"a\q"', "x", 1)], _SSP_None)), "invalid escape",
+			"a section is read by the strict grammar")
 }
 Test("scope refusal: each unusable row is named", _SSP_World.Bind(_SOR_RowMessages))
 
@@ -377,3 +407,23 @@ Test("scope ports: a settled journal is read again by every reader", _SCR_Run.Bi
 	_SOR_SettledFiles.Bind("recovered_new", ",parse one,group one,parse two,group two")))
 Test("scope ports: an open journal keeps every reader's source", _SCR_Run.Bind(
 	_SOR_SettledFiles.Bind("recovered_old", "")))
+
+_SOR_LiveOwners(Fixture, Seams, Held) {
+	for Owner in [5, "0", ""] {
+		Fixture.options["live"] := Owner
+		AssertContains(_SCR_Message(_SCR_Commit.Bind(Fixture)), "TypeError: A live scope requires a callable state owner.")
+	}
+}
+Test("scope ports: only a missing state owner means a reload", _SCR_Run.Bind(_SOR_LiveOwners))
+
+_SOR_NoInventory() {
+	global GestureActionParameters
+	Saved := IsSet(GestureActionParameters) ? GestureActionParameters : unset
+	try {
+		GestureActionParameters := unset
+		AssertContains(_SCR_Message(ConfigScopeActionParameterPaths), "Action parameter inventory is unavailable.")
+		GestureActionParameters := "none"
+		AssertContains(_SCR_Message(ConfigScopeActionParameterPaths), "Action parameter inventory is unavailable.")
+	} finally GestureActionParameters := IsSet(Saved) ? Saved : unset
+}
+Test("scope ports: a missing action parameter inventory is named", _SOR_NoInventory)
