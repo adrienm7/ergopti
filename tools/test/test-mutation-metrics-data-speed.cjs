@@ -292,4 +292,46 @@ test('drawing a tab does not touch the speed card', () => {
 	assert.equal(page.html('wpm_val'), 'kept');
 });
 
+test('one millisecond, one character or one transition of timing already gives the speed', () => {
+	const simple = (page) => `${t(page, 'cpm_mode_manual')} — ${t(page, 'tooltip_cpm_simple')}`;
+	for (const app of [
+		{ chars: 10, time: 1 },
+		{ chars: 1, time: 60000 }
+	]) {
+		const page = shown(day(app));
+		assert.equal(tips(page)[0], simple(page), JSON.stringify(app));
+	}
+	assert.equal(speed(shown(day(timed(9, 1000, 1))))[1], '60');
+	assert.equal(speed(shown(day(timed(9, 1, 3))))[1], '180 000');
+});
+
+test('the measured formula is explained even when the day time is also known', () => {
+	const page = shown(day(timed(100, 30000, 99, { time: 30000 })));
+	assert.equal(speed(page)[1], '198');
+	assert.ok(!tips(page)[0].includes(t(page, 'tooltip_cpm_simple')));
+});
+
+test('a source left out puts nothing in place of its line in the explanation', () => {
+	const page = shown(day(sourced()));
+	const expected = t(page, 'tooltip_cpm_formula')
+		.replace('{mode}', t(page, 'cpm_mode_manual'))
+		.replace('{pure_trans}', '9')
+		.replace('{thresh}', '> 5 s')
+		.replace('{add_hs}', '')
+		.replace('{add_llm}', '')
+		.replace('{chars_total}', '9');
+	assert.equal(tips(page)[0], expected);
+});
+
+test('the words per minute line carries no extra attribute', () => {
+	const page = shown(day(timed(100, 30000, 99)));
+	assert.ok(page.html('wpm_val').startsWith('<span class="stat-value-line"><span>'));
+});
+
+test('an application really named like a system row counts, the system rows never', () => {
+	const app = timed(1, 1000, 1);
+	const page = shown({ '2026-09-02': { _sys: app, _system: app, '~_sys': app, '~_system': app } });
+	assert.equal(page.text('global_details').split(' ')[0], '2');
+});
+
 report('typing metrics speed card');

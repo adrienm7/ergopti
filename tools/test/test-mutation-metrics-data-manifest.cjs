@@ -403,4 +403,54 @@ test('the answer block is told when the figures are recomputed', () => {
 	assert.equal(told, 1);
 });
 
+test('an application really named like a system row is counted, the system rows are not', () => {
+	const series = shown({
+		'2026-09-02': {
+			_sys: { chars: 100 },
+			_system: { chars: 200 },
+			'~_sys': { chars: 1 },
+			'~_system': { chars: 2 }
+		}
+	}).state.time_series;
+	assert.equal(series['2026-09-02'].chars, 3);
+});
+
+test('a day of one millisecond or under one word per minute is still part of the speed trend', () => {
+	const slow = { chars: 20, time: 60000 };
+	assert.equal(direction(shown(trendDays(slow, { chars: 10, time: 1 })), 'wpm_trend'), 'up');
+	// Half a word per minute, then four: the slow day is a real point of the curve.
+	const crawl = { chars: 10, time: 240000 };
+	assert.equal(direction(shown(trendDays(crawl, slow)), 'wpm_trend'), 'up');
+});
+
+test('the manifest speed is exact, down to a single measured millisecond', () => {
+	const read = (app) => {
+		const page = shown({ '2026-09-02': { a: app } });
+		page.context.compute_manifest_metrics();
+		return page.state.average_wpm;
+	};
+	assert.equal(read({ chars: 300, time: 60000 }), 60);
+	assert.equal(read({ chars: 10, time: 1 }), 120000);
+});
+
+test('recomputed figures redraw the charts', () => {
+	const page = shown(days);
+	let drawn = 0;
+	page.context.render_charts = () => drawn++;
+	page.context.compute_manifest_metrics();
+	assert.equal(drawn, 1);
+});
+
+test('a share rising by exactly one percent of its highest day reads stable', () => {
+	for (const [chars, first, second] of [
+		[500, 297, 300],
+		[700, 99, 100]
+	]) {
+		const shares = (part) => ({ chars, hs_chars: part, llm_chars: part });
+		const page = shown(trendDays(shares(first), shares(second)));
+		assert.equal(direction(page, 'hs_trend'), 'stable', `${first} of ${chars}`);
+		assert.equal(direction(page, 'llm_trend'), 'stable', `${first} of ${chars}`);
+	}
+});
+
 report('typing metrics manifest figures');
