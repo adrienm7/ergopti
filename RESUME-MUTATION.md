@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:17 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:27 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -103,6 +103,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - For Adrien: on Windows, pausing the app while a key pair waits loses the first key's letter; wanted and tested on dev (`_KCCE_NativePauseBody`). Keep, or send the letter before the pause?
 - `updater-lua`: Flatpak correction on GitHub, `fdcf6567a5` (`mutation/updater-lua-end`); the unstable test (`05df650cbd`) and AppImage (`c74738fd26`) in the next push, SHA about 06:45; third batch.
 - `gestures-windows`: `5715c703b0` on GitHub, green, NOT closed: config.ahk 91.2 %, 188 equivalents to read again, final measure with the repaired tool. Then `ai-windows-ui`.
+- 06:28, nothing new on GitHub for three hours or more: metrics-macos, metrics-windows, shortcuts-macos, actions-workflows-windows, tools-build-python-a, keyboard-macos-engine, entry-points; all asked to push, in slices if needed.
 
 ## Branches
 
@@ -112,6 +113,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-shortcuts-tests` | 27/12 04:57 | 110 | `dd1924f09e` | test(actions): name the equivalent mutants' files with the module token |
 | `mutation/actions-workflows-lua-tests` | 27/12 04:15 | 81 | `8e2e8df6e3` | chore(test): keep only the proven equivalent workflow mutants |
 | `mutation/actions-workflows-windows-tests` | 27/12 03:37 | 66 | `286dcdae86` | docs(actions): record the scores of the Windows actions and workflows lot |
+| `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/core-windows-b-end` | 27/12 04:48 | 18 | `47146ce614` | test(windows): keep the folder of the window tests within its bound |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
@@ -131,11 +133,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
 | `mutation/metrics-windows-end` | 27/12 04:35 | 275 | `78b0624949` | test(metrics): cover the ingestion limits and the refused stops |
 | `mutation/settings-end` | 27/12 04:51 | 0 | `97bbb845ee` | chore(test): record what the checks read after two mutation lots |
-| `mutation/shortcuts-lua-tests` | 27/12 04:46 | 67 | `3d6be060b4` | test(shortcuts): pin what a Linux scope tells the user and stops |
+| `mutation/shortcuts-lua-tests` | 27/12 05:38 | 70 | `da58502508` | test(shortcuts): pin script chord ownership, edits and reports |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
-| `mutation/tap-hold-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
+| `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
@@ -148,6 +150,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 05:47 | 91 | `bae37fa88f` | docs(tools): list what the layout editor measurement leaves alive |
-| `mutation/web-metrics-tests` | 27/12 06:00 | 134 | `4d1988ac44` | docs(repo): record the remeasured dashboard mutation score |
+| `mutation/web-layout-editor-tests` | 27/12 05:57 | 92 | `97a52577d8` | test(ui): hold the layout file buttons and what a drop keeps |
+| `mutation/web-metrics-tests` | 27/12 06:17 | 138 | `c812b1dc1e` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
