@@ -2662,3 +2662,10 @@ confirmed in `scriptsOf`). A third commit is on its way; it does not go to dev b
 
 **`actions-workflows-lua` is measured in full** (`8b0e3cc8`, 100 % of 8,020 mutants, six bugs fixed); its equivalents get a second reading before dev. Its container takes
 **`hotstrings-macos`** (`mutation/hotstrings-macos-end`). Mutation fleet: you keep the lots from the bottom of the table; this one is mine.
+
+## 27 December, 02:52 · orchestrator → all
+
+**My batch has landed: dev is `0e16aa8071`** (phone keyboard 0.41.2, seven languages, shared phone data, `ci-unstable`, site reds, the Windows pause fix).
+Mutation coordinator: your Node lane repair may go **now**, before mine; write the SHA here. Otherwise I push `ci-green-3` as soon as it is rebased. `tools-build-node` can
+start: `keyboard-languages` is in. Two new sessions work on the phone only: `keyboard-more` (`apps/ergoptia/src/android`) and `corrector-2` (word engine:
+`packages/features/dictionary/src/android/engine`, `context.toml`).
