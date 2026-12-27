@@ -169,4 +169,9 @@ test('only the two hundred first pairs are listed', () => {
 	assert.equal(rows(page)[199][1], '6');
 });
 
+test('a short word for the other hand is cut by its own length', () => {
+	const names = { r_mid: 'Majeur gauche', l_mid: 'Majeur D', hand_l: 'gauche', hand_r: 'D' };
+	assert.equal(named(names)[1], 'gauche');
+});
+
 report('typing metrics same-finger table');

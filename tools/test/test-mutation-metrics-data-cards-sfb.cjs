@@ -315,4 +315,20 @@ test('a page without one of the card parts still draws the others', () => {
 	}
 });
 
+test('a key whose layout name is missing or longer than a character is no letter key', () => {
+	const decomposed = 'e\u0301';
+	const layout = { 2: 'd', 14: decomposed, 5: null };
+	const page = shown({ history: { [`d${decomposed}`]: item(2) }, layout });
+	assert.equal(raw(page), 0);
+	assert.deepEqual(page.rows('sfb_pairs_container'), [[t(page, 'sfb_no_data')]]);
+});
+
+test('a capital of two lowercase characters stays one key, typed or typed today', () => {
+	const layout = { 2: 'İ', 14: 'e' };
+	const past = shown({ history: { İe: item(2) }, layout });
+	assert.deepEqual(pairs(past), { İe: 2 });
+	const live = shown({ history: {}, today: { b: { bg: { İe: item(3) } } }, layout });
+	assert.deepEqual(pairs(live), { İe: 3 });
+});
+
 report('typing metrics same-finger card');

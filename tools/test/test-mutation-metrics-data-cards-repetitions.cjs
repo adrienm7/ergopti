@@ -168,4 +168,16 @@ test('a page without the table or a figure still draws the rest', () => {
 	}
 });
 
+test('the table holds its titles and rows with nothing between them', () => {
+	const html = shown().html('rep_doublings_container');
+	const between = (part, tag) =>
+		new RegExp(`<${part}>([\\s\\S]*?)</${part}>`)
+			.exec(html)[1]
+			.replace(new RegExp(`<${tag}[ >][\\s\\S]*?</${tag}>`, 'g'), '')
+			.trim();
+	assert.equal(between('thead', 'tr'), '');
+	assert.equal(between('tr', 'th'), '');
+	assert.equal(between('tbody', 'tr'), '');
+});
+
 report('typing metrics repetitions card');
