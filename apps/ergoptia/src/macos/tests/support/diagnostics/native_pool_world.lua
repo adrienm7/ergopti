@@ -35,21 +35,7 @@ local function owned(source, implementation)
 	return assert(load("local f = ... return function(...) return (f(...)) end", "@" .. source))(implementation)
 end
 
-local function schedule(world, delay, callback)
-	world.sequence = world.sequence + 1
-	local entry = { at = world.clock + delay, order = world.sequence, callback = callback, delay = delay }
-	local handle = {}
-	function handle.stop(self)
-		entry.stopped = true
-		local answer = world.fault("stop", entry)
-		if answer ~= nil then return answer end
-		return self
-	end
-	entry.handle = handle
-	if world.fault("swallow", delay) then entry.stopped = true end
-	world.queue[#world.queue + 1] = entry
-	return handle
-end
+local schedule = Ports.timer
 
 M.drain = Ports.drain
 
@@ -268,20 +254,6 @@ local function modules(world)
 	}
 end
 
---- Builds the in-memory io the probe reads its redaction policy through.
-local function files(world)
-	return setmetatable({ open = function(path, mode)
-		assert(mode == "rb", "invalid native file mode")
-		if world.fault("policy_open") then return nil, "refused" end
-		world.policy_path = path
-		return { read = function(_, format)
-			assert(format == "*a" or format == "a", "invalid native read format")
-			if world.fault("policy_read") then return nil end
-			return "redaction policy"
-		end, close = function() return world.fault("policy_close") == nil or nil end }
-	end }, { __index = io })
-end
-
 --- Loads one actual probe against a controlled world and starts it.
 --- @param kind string "layout", "permission" or "picker".
 --- @param faults table|nil Named hooks changing one answer.
@@ -299,7 +271,7 @@ function M.start(kind, faults)
 	local env = setmetatable({}, { __index = _G })
 	world.env, env._G = env, env
 	env.hs = hammerspoon(world)
-	env.io = files(world)
+	env.io = Ports.policy_io(world)
 	env.package = { path = "kept", loaded = { ["core.process.adapters.program_providers"] = "saved providers" } }
 	world.saved = env.package.loaded
 	env.dofile = function(path)

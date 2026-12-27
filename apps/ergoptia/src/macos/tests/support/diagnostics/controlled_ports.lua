@@ -31,6 +31,45 @@ function M.userdata(methods)
 	return value
 end
 
+--- Queues one timer on the virtual clock. The `swallow` hook drops it, `stop`
+--- replaces the stop acknowledgment and `running` the running answer.
+--- @param world table Holds `queue`, `clock` and `fault`.
+--- @param delay number Seconds from now.
+--- @param callback function
+--- @return table handle Native timer double.
+function M.timer(world, delay, callback)
+	local entry = { at = world.clock + delay, callback = callback, delay = delay }
+	local handle = {}
+	function handle.stop(self)
+		entry.stopped = true
+		local answer = world.fault("stop", entry)
+		if answer ~= nil then return answer end
+		return self
+	end
+	function handle.running() return world.fault("running", entry) or false end
+	entry.handle = handle
+	if world.fault("swallow", delay) then entry.stopped = true end
+	world.queue[#world.queue + 1] = entry
+	return handle
+end
+
+--- Builds the in-memory `io` a probe reads its redaction policy through. The
+--- `policy_open`, `policy_read` and `policy_close` hooks refuse one operation.
+--- @param world table Holds `fault`; receives `policy_path`.
+--- @return table io
+function M.policy_io(world)
+	return setmetatable({ open = function(path, mode)
+		assert(mode == "rb", "invalid native file mode")
+		if world.fault("policy_open") then return nil, "refused" end
+		world.policy_path = path
+		return { read = function(_, format)
+			assert(format == "*a" or format == "a", "invalid native read format")
+			if world.fault("policy_read") then return nil end
+			return "redaction policy"
+		end, close = function() return world.fault("policy_close") == nil or nil end }
+	end }, { __index = io })
+end
+
 --- Runs queued `{ at, callback, stopped }` entries in time order.
 --- @param world table Holds `queue` and `clock`.
 --- @param steps number|nil Most entries to run, against a loop that never ends.
