@@ -38,6 +38,8 @@ const FREQUENT = 0.035;
 const MOST = 3;
 /** What each slide too many costs, in ms for one character: more than any arrangement could save. */
 const TOO_MANY = 20;
+/** No character: a space is -1 in a three. */
+const NOBODY = -2;
 
 /**
  * A board to fill.
@@ -88,55 +90,81 @@ function frequencyOf(trigrams, character) {
 /** The words a minute of a time for one character: a word counts five of them. */
 const speed = (milliseconds) => 60000 / 5 / milliseconds;
 
-/** One descent from a start of its own. */
-function descend({ slots, spaces, trigrams, characters, most = MOST }, random) {
-	const all = [...slots, ...spaces];
-	const free = slots.length;
-	const many = all.length;
-	// The time of each three slots, once for all of them: a swap then only reads.
+/** The time of each three slots, once for all of them: a swap then only reads. */
+function timesOf(slots) {
+	const many = slots.length;
 	const times = new Float32Array(many ** 3);
 	for (let a = 0; a < many; a++)
 		for (let b = 0; b < many; b++)
 			for (let c = 0; c < many; c++)
-				times[(a * many + b) * many + c] = shared(all[a], all[b], all[c]);
-	const spaceFor = (slot) => (spaces.length === 1 ? free : all[slot].left ? free + 1 : free);
-	const count = characters.length;
-	const indexOf = new Map(characters.map((character, i) => [character, i]));
-	const threes = trigrams
-		.slice(0, READ)
-		.map(([text, share]) => [...[...text].map((c) => (c === SPACE ? -1 : indexOf.get(c))), share]);
-	const touching = characters.map(() => []);
-	threes.forEach((three, i) => {
-		for (const c of new Set(three.slice(0, 3))) if (c >= 0) touching[c].push(i);
-	});
-	// Characters first, then nothing: every slot holds one of them.
-	const at = Int32Array.from({ length: free }, (_, i) => i);
-	const held = Int32Array.from({ length: free }, (_, i) => i);
-	for (let i = free - 1; i > 0; i--) {
-		const j = Math.floor(random() * (i + 1));
-		[at[i], at[j]] = [at[j], at[i]];
+				times[(a * many + b) * many + c] = shared(slots[a], slots[b], slots[c]);
+	return times;
+}
+
+/** The characters on their slots, and what they cost there. */
+class Placing {
+	constructor({ slots, spaces, trigrams, characters, most = MOST }, random) {
+		Object.assign(this, { slots, most, free: slots.length, count: characters.length });
+		this.all = [...slots, ...spaces];
+		this.oneSpace = spaces.length === 1;
+		this.times = timesOf(this.all);
+		const indexOf = new Map(characters.map((character, i) => [character, i]));
+		this.threes = trigrams
+			.slice(0, READ)
+			.map(([text, share]) => [
+				...[...text].map((c) => (c === SPACE ? -1 : indexOf.get(c))),
+				share
+			]);
+		this.touching = characters.map(() => []);
+		this.threes.forEach((three, i) => {
+			for (const c of new Set(three.slice(0, 3))) if (c >= 0) this.touching[c].push(i);
+		});
+		this.often = characters.map((character) => frequencyOf(trigrams, character));
+		this.keyed = Map.groupBy(
+			slots.map((_, i) => i),
+			(i) => slots[i].key
+		);
+		this.slides = new Array(DIRECTIONS.length);
+		this.pending = [];
+		this.shuffle(random);
+		this.costs = this.threes.map((three) => this.cost(three));
 	}
-	for (let i = 0; i < free; i++) held[at[i]] = i;
-	const cost = ([a, b, c, share]) => {
-		const first = a < 0 ? spaceFor(0) : at[a];
-		const second = b < 0 ? spaceFor(first) : at[b];
-		const third = c < 0 ? spaceFor(second) : at[c];
-		return share * times[(first * many + second) * many + third];
-	};
-	const often = characters.map((character) => frequencyOf(trigrams, character));
-	const keyed = Map.groupBy(
-		slots.map((_, i) => i),
-		(i) => slots[i].key
-	);
-	const slides = new Array(DIRECTIONS.length);
+
+	/** Characters first, then nothing: every slot holds one of them. */
+	shuffle(random) {
+		const at = Int32Array.from({ length: this.free }, (_, i) => i);
+		for (let i = this.free - 1; i > 0; i--) {
+			const j = Math.floor(random() * (i + 1));
+			[at[i], at[j]] = [at[j], at[i]];
+		}
+		this.at = at;
+		this.held = new Int32Array(this.free);
+		for (let i = 0; i < this.free; i++) this.held[at[i]] = i;
+	}
+
+	spaceFor(slot) {
+		if (this.oneSpace) return this.free;
+		return this.all[slot].left ? this.free + 1 : this.free;
+	}
+
+	/** What one three of characters takes, by its share. */
+	cost([a, b, c, share]) {
+		const { at, all, times } = this;
+		const first = a < 0 ? this.spaceFor(0) : at[a];
+		const second = b < 0 ? this.spaceFor(first) : at[b];
+		const third = c < 0 ? this.spaceFor(second) : at[c];
+		return share * times[(first * all.length + second) * all.length + third];
+	}
+
 	/** What the slides of a key cost: the mistakes they bring, and being too many. */
-	const crowd = (key) => {
+	crowd(key) {
+		const { held, often, slides, slots } = this;
 		let tap = 0;
 		let used = 0;
 		let number = 0;
 		slides.fill(0);
-		for (const i of keyed.get(key)) {
-			if (held[i] >= count) continue;
+		for (const i of this.keyed.get(key)) {
+			if (held[i] >= this.count) continue;
 			const { direction } = slots[i];
 			if (direction === null) tap = often[held[i]];
 			else {
@@ -145,51 +173,77 @@ function descend({ slots, spaces, trigrams, characters, most = MOST }, random) {
 				number++;
 			}
 		}
-		const limit = tap >= FREQUENT ? 0 : most;
+		const limit = tap >= FREQUENT ? 0 : this.most;
 		return REPAIR * mistakes(tap, slides, used) + TOO_MANY * Math.max(0, number - limit);
-	};
-	const costs = threes.map(cost);
-	let now =
-		costs.reduce((sum, value) => sum + value, 0) +
-		[...keyed.keys()].reduce((sum, key) => sum + crowd(key), 0);
+	}
+
+	/** What everything costs. */
+	total() {
+		return (
+			this.costs.reduce((sum, value) => sum + value, 0) +
+			[...this.keyed.keys()].reduce((sum, key) => sum + this.crowd(key), 0)
+		);
+	}
+
+	exchange(one, two) {
+		const { at, held } = this;
+		[at[one], at[two]] = [at[two], at[one]];
+		held[at[one]] = one;
+		held[at[two]] = two;
+	}
+
+	/** Counts again the threes of a character, those of another one aside, and returns what they add. */
+	recount(character, aside) {
+		let change = 0;
+		for (const i of this.touching[character]) {
+			const three = this.threes[i];
+			if (three[0] === aside || three[1] === aside || three[2] === aside) continue;
+			const value = this.cost(three);
+			change += value - this.costs[i];
+			this.pending.push(i, value);
+		}
+		return change;
+	}
+
+	/** Swaps two of them and returns what it adds; `keep` or a second exchange must follow. */
+	swap(one, two) {
+		const { at, slots } = this;
+		const [from, to] = [slots[at[one]].key, slots[at[two]].key];
+		const crowded = () => this.crowd(from) + (from === to ? 0 : this.crowd(to));
+		const before = crowded();
+		this.exchange(one, two);
+		let change = crowded() - before;
+		this.pending.length = 0;
+		change += this.recount(one, NOBODY);
+		if (two < this.count) change += this.recount(two, one);
+		return change;
+	}
+
+	keep() {
+		const { costs, pending } = this;
+		for (let i = 0; i < pending.length; i += 2) costs[pending[i]] = pending[i + 1];
+	}
+}
+
+/** One descent from a start of its own. */
+function descend(problem, random) {
+	const placing = new Placing(problem, random);
+	const { count, free } = placing;
+	let now = placing.total();
 	let best = { value: Infinity };
-	const pending = [];
 	for (let step = 0; step < STEPS; step++) {
 		const heat = HOT * (COLD / HOT) ** (step / STEPS);
 		const one = Math.floor(random() * count);
 		const two = Math.floor(random() * free);
 		if (one === two) continue;
-		const [from, to] = [slots[at[one]].key, slots[at[two]].key];
-		const crowded = () => crowd(from) + (from === to ? 0 : crowd(to));
-		const before = crowded();
-		const swap = () => {
-			[at[one], at[two]] = [at[two], at[one]];
-			held[at[one]] = one;
-			held[at[two]] = two;
-		};
-		swap();
-		let change = crowded() - before;
-		pending.length = 0;
-		for (const i of touching[one]) {
-			const value = cost(threes[i]);
-			change += value - costs[i];
-			pending.push(i, value);
-		}
-		if (two < count)
-			for (const i of touching[two]) {
-				const three = threes[i];
-				if (three[0] === one || three[1] === one || three[2] === one) continue;
-				const value = cost(three);
-				change += value - costs[i];
-				pending.push(i, value);
-			}
+		const change = placing.swap(one, two);
 		if (change > 0 && random() >= Math.exp(-change / heat)) {
-			swap();
+			placing.exchange(one, two);
 			continue;
 		}
 		now += change;
-		for (let i = 0; i < pending.length; i += 2) costs[pending[i]] = pending[i + 1];
-		if (now < best.value - 1e-9) best = { value: now, at: at.slice(0, count) };
+		placing.keep();
+		if (now < best.value - 1e-9) best = { value: now, at: placing.at.slice(0, count) };
 	}
 	return best;
 }
@@ -213,4 +267,4 @@ function arrange(problem, seed = 1) {
 	};
 }
 
-module.exports = { FREQUENT, MOST, arrange, frequencyOf, score, speed };
+module.exports = { arrange, frequencyOf, score, speed };

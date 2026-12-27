@@ -17,11 +17,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const TOOLS = path.join(__dirname, '../../../../../../tools/codegen/touch-keyboard');
-const { BOARDS, FIGURES, chordsFile, FOLDER, placesOf, slidesOf, slotsOf, speeds, texts } = require(
+const { createRequire } = require('node:module');
+const repoPaths = createRequire(path.join(process.cwd(), 'package.json'))('#paths');
+
+const TOOLS = repoPaths.abs('tools.codegen', 'touch-keyboard');
+const { BOARDS, FIGURES, chordsFile, FOLDER, placesOf, slidesOf, speeds, texts } = require(
 	path.join(TOOLS, 'build-boards.cjs')
 );
 const { CHARACTERS } = require(path.join(TOOLS, 'board-designs.cjs'));
+const { slotsOf } = require(path.join(TOOLS, 'board-slots.cjs'));
 const model = require(path.join(TOOLS, 'thumb-model.cjs'));
 const nine = require(path.join(TOOLS, 'nine-keys.cjs'));
 const errors = require(path.join(TOOLS, 'slide-errors.cjs'));

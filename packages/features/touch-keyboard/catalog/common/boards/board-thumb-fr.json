@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
 	"id": "board-thumb-fr",
 	"name": "Un pouce, français",
 	"hint": "Seize grandes touches : un appui, ou un glissé pour les lettres rares",

@@ -28,7 +28,7 @@ const APOSTROPHES = /[’ʼ‘]/g;
 /** The three-letter counts of one corpus. */
 function corpus(id) {
 	const context = vm.createContext({});
-	const file = repoPaths.abs('packages', 'analysis', 'analyzer', '_generated', `corpus_${id}.js`);
+	const file = repoPaths.abs('analyzer', '_generated', `corpus_${id}.js`);
 	vm.runInContext(
 		`${fs.readFileSync(file, 'utf8')};this.table = LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}];`,
 		context

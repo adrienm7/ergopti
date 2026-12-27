@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs. Speeds are words a minute of the model.",
+	"_comment": "Written by build-boards.cjs. Speeds are words a minute of the model.",
 	"boards": {
 		"board-thumb-fr": {
 			"size": [15.5, 8.6],

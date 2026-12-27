@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
 	"id": "board-braille",
 	"name": "Braille, six points",
 	"hint": "Trois points par main, pressés ensemble : le code français",

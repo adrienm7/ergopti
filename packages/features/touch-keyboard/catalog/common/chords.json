@@ -1,5 +1,5 @@
 {
-	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs (chords.cjs says how). The fingers go from 1, the left little one, to 8, the right one.",
+	"_comment": "Written by build-boards.cjs (chords.cjs says how). The fingers go from 1, the left little one, to 8, the right one.",
 	"signs": [
 		{
 			"text": "e",

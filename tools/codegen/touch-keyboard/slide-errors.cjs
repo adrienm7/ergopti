@@ -98,4 +98,4 @@ function mistakes(tap, slides, used) {
 	return sum;
 }
 
-module.exports = { REPAIR, SLIP, SPREAD, chance, mistakes };
+module.exports = { REPAIR, chance, mistakes };
