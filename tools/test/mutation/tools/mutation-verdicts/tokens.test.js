@@ -19,12 +19,12 @@ const texts = (source, language) => tokenize(source, language).map((token) => to
 const typed = (source, language) =>
 	tokenize(source, language).map((token) => `${token.type} ${token.text}`);
 
-test('every token says its kind, its offsets and its line', () => {
+test('every token says its kind, its offsets and its lines', () => {
 	assert.deepEqual(tokenize('ab = 1\n"x"', 'lua'), [
-		{ type: 'name', text: 'ab', start: 0, end: 2, line: 1 },
-		{ type: 'operator', text: '=', start: 3, end: 4, line: 1 },
-		{ type: 'number', text: '1', start: 5, end: 6, line: 1 },
-		{ type: 'string', text: '"x"', start: 7, end: 10, line: 2 }
+		{ type: 'name', text: 'ab', start: 0, end: 2, line: 1, endLine: 1 },
+		{ type: 'operator', text: '=', start: 3, end: 4, line: 1, endLine: 1 },
+		{ type: 'number', text: '1', start: 5, end: 6, line: 1, endLine: 1 },
+		{ type: 'string', text: '"x"', start: 7, end: 10, line: 2, endLine: 2 }
 	]);
 });
 
