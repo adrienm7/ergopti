@@ -303,7 +303,7 @@ _FMS_IndependentDottedCorpus() {
 		"inline dotted values inside array", Map("", Map("items", [Map("a", Map("b", 1, "c", false))])),
 		"dotted namespace child header", Map("a", Map("b", 1), "a.c", Map("v", 2)),
 		"implicit header parent admits new dotted child", Map("a.b.c", Map("x", 1), "a.b", Map("d", 2)),
-		"quotes beside the closing delimiter belong to a multiline string", Map("", Map("a", "'one''", "b", '"two""', "c", '"""three')))
+		"quotes beside the closing delimiter belong to a multiline string", Map("", Map("a", "'one''", "b", '"two""', "c", '"' . '""three')))
 	Valid := 0
 	for Row in Corpus["documents"] {
 		if !Row["valid"] {
