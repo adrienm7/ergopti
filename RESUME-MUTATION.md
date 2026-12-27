@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:21 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:27 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -54,8 +54,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 00:00 | 47 | `408b87d4c4` | test(actions): reuse one answer for refused typing |
-| `mutation/actions-macos-shortcuts-tests` | 27/12 00:19 | 42 | `2e5ed80b89` | test(actions): keep the transform tests within the quality limits |
-| `mutation/actions-workflows-lua-tests` | 27/12 00:56 | 61 | `5dc4ffdc5c` | test(linux): wait for the receipt file under the hang bound |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 01:18 | 44 | `c5b943a5e0` | docs(actions): record every shortcut action score |
+| `mutation/actions-workflows-lua-tests` | 27/12 01:13 | 68 | `b9c5212b73` | test(gestures): pin the module the system actions log under |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-macos-tests` | 27/12 00:56 | 12 | `61cf5654d6` | docs(mutation): record the measured scores of the macOS gestures lot |
@@ -78,7 +78,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
-| `mutation/web-imports-palette-tests` | 27/12 00:24 | 58 | `d36028dd15` | fix(hotstrings): read RTF on the oldest supported WebView |
-| `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-imports-palette-tests` | 27/12 00:39 | 60 | `cd625a8be2` | docs(repo): review the candidate equivalents of the web-imports-palette lot |
+| `mutation/web-layout-editor-tests` | 27/12 01:08 | 62 | `44661e8631` | docs(tools): write where the layout editor lot stands |
 | `mutation/web-metrics-tests` | 27/12 00:41 | 95 | `52e684d41c` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
