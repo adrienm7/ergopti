@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:19 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:20 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -44,14 +44,15 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`keyboard-macos-adapters`: finished at 100 %** (10,213 mutants, 9,729 killed, 484 equivalents, 0 survivor, 9 bugs fixed). `e013c03e93` on GitHub, three closing commits in the hook. Before dev: a second reading of the 254 equivalents of `lease_controller.lua`, removal of dead code. Its container then takes `core-windows-b`.
 - `privacy_settings_probe.lua` (lot `settings`): `sleep` without a path, fixed by `actions-macos-engine`. `apple_shortcuts_query.js`, shipped but loaded by nothing except two condemned probes: deleted with them by `tools-diagnostics-python`.
 - `actions-macos-shortcuts`: 86.35 % (was 55.7), two bugs fixed, long push under way at 01:18, head `c5b943a5`.
-- `keyboard-macos-runtime` pushed `d82a0fc7`: about 6,290 killed of 11,488, most of the rest still to measure; three bugs fixed. It waits for the SHA of the `save_user_config` fix (`keyboard-macos-engine`).
+- `keyboard-macos-runtime` pushed `d82a0fc7`: about 6,290 killed of 11,488, most of the rest still to measure; three bugs fixed.
+- `keyboard-macos-engine` pushed `2604d9ddfc`: both settings bugs fixed, complete macOS and Linux suites green. Bring it to dev BEFORE `keyboard-macos-runtime`.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 00:00 | 47 | `408b87d4c4` | test(actions): reuse one answer for refused typing |
-| `mutation/actions-macos-shortcuts-tests` | 26/12 23:02 | 1 | `5eb13162c2` | test(actions): measure every shortcut engine test folder |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 00:19 | 42 | `2e5ed80b89` | test(actions): keep the transform tests within the quality limits |
 | `mutation/actions-workflows-lua-tests` | 27/12 00:56 | 61 | `5dc4ffdc5c` | test(linux): wait for the receipt file under the hang bound |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
@@ -60,6 +61,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 23:54 | 15 | `fc723d0566` | test(keyboard): waiting, undecided and busy keys of the pair engine |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 00:34 | 62 | `e013c03e93` | chore(site): refresh the count of macOS tests |
+| `mutation/keyboard-macos-engine-tests` | 27/12 00:00 | 3 | `2604d9ddfc` | fix(keyboard): keep settings usable when tap_hold.toml is held |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 00:20 | 35 | `d82a0fc706` | chore(lint): record the code quality counts that fell |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
