@@ -87,7 +87,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			settingsDate = Store.settingsDate
 			words = try Store.words(settings)
 			let typist = Typist(
-				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
+				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
 				words: words, wraps: try Store.wraps(), target: target)
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
@@ -625,7 +625,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			page.onLayout = { [weak self] id in
 				guard let self else { return }
 				do {
-					let layout = try Store.layout(id)
+					let layout = try Store.layout(id, model.settings)
 					closePage()
 					choose(.text(id), for: "layout")
 					model.start(field)

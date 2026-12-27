@@ -98,10 +98,20 @@ enum Store {
 	/// The layouts the user imported, which the app writes and the keyboard reads.
 	private static var ownLayouts: URL { shared.appendingPathComponent("layouts") }
 
-	private static func isOwn(_ id: String) -> Bool { id.hasPrefix(Backup.ownLayout) }
+	static func isOwn(_ id: String) -> Bool { id.hasPrefix(Backup.ownLayout) }
 
+	/// - Parameter settings: Those that hold the keys the user changed in it.
+	static func layout(_ id: String, _ settings: Settings) throws -> Layout { try layout(id).changed(settings.ownKeys(id)) }
+
+	/// A layout as its file has it.
 	static func layout(_ id: String) throws -> Layout {
-		try Layout(id: id, json: isOwn(id) ? Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : data("layouts/\(id).json"))
+		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
+		return try Layout(id: id, json: json)
+	}
+
+	static func remove(layout id: String) throws {
+		precondition(isOwn(id), "\(id) is of the library")
+		try FileManager.default.removeItem(at: ownLayouts.appendingPathComponent("\(id).json"))
 	}
 
 	/// The files of the imported layouts, by name.

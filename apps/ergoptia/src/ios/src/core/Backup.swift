@@ -58,6 +58,8 @@ public struct Backup: Sendable {
 	private static let colors = Set(["cHot", "cBack", "cKey", "cFn", "cText", "cEnter"])
 	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
+	/// What begins the name of the keys changed in a layout.
+	private static let ownKeys = "own_"
 
 	/// What a file gives.
 	public let settings: Settings
@@ -87,6 +89,11 @@ public struct Backup: Sendable {
 			}
 		}
 		for (id, isOn) in saved.families { file.booleans[family + id] = isOn }
+		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty {
+			let encoder = JSONEncoder()
+			encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+			file.texts[ownKeys + id] = String(decoding: try encoder.encode(keys), as: UTF8.self)
+		}
 		file.texts[layout] = settings.layout
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
@@ -129,6 +136,11 @@ public struct Backup: Sendable {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
 			case (Backup.whole, .flag(let isWhole)): settings[Backup.split] = .flag(!isWhole)
+			case (_, .text(let json)) where name.hasPrefix(Backup.ownKeys):
+				guard let keys = try? JSONDecoder().decode(Layout.Changes.self, from: Data(json.utf8)) else {
+					throw KeyboardDataError("touches changées illisibles : \(name)")
+				}
+				for (code, values) in keys { settings.change(code, of: String(name.dropFirst(Backup.ownKeys.count)), to: values) }
 			case (_, .flag(let isOn)) where name.hasPrefix(Backup.family):
 				settings.set(family: String(name.dropFirst(Backup.family.count)), isOn)
 			case (_, .number(let color)) where Backup.colors.contains(name):

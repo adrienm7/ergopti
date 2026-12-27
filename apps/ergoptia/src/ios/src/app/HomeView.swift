@@ -93,7 +93,7 @@ struct PreviewView: UIViewRepresentable {
 			var settings = settings
 			settings["split"] = .flag(mode == .split)
 			let typist = Typist(
-				layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), spaces: try Store.spaces(), words: nil,
+				layout: try Store.layout(settings.layout, settings), hotstrings: Hotstrings(), spaces: try Store.spaces(), words: nil,
 				target: target)
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(mode.isWide)

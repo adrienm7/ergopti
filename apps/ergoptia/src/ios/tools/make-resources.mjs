@@ -32,6 +32,8 @@ const TOUCH = path.join(
 );
 /** The cases every phone keyboard answers. */
 const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+/** The layouts whose file of macOS the tests read. */
+const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
@@ -289,6 +291,11 @@ function settings() {
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
 	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
+	for (const id of KEYLAYOUTS)
+		fs.copyFileSync(
+			repoPaths.abs('packages', 'layout', 'layouts', 'catalog', 'common', id, `${id}.keylayout`),
+			path.join(OUT, 'cases', `${id}.keylayout`)
+		);
 	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
 	return countOf(pages);
 }

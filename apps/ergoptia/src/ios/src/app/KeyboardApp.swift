@@ -76,6 +76,30 @@ final class AppModel: ObservableObject {
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
 
+	// ======= Layouts of the user's own =======
+
+	/// Brings a layout, and types with it.
+	func add(layout file: Data) {
+		do {
+			let (id, json) = try LayoutFile.read(file)
+			try Store.save(layouts: [id: json])
+			layouts = try Store.layouts()
+			settings.layout = id
+		} catch {
+			problem = "Fichier refusé : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+		}
+	}
+
+	/// Removes a layout that was brought, with the keys changed in it.
+	func remove(layout id: String) {
+		do {
+			if settings.layout == id { settings.layout = Settings.usualLayout }
+			settings.forgetKeys(of: id)
+			try Store.remove(layout: id)
+			layouts = try Store.layouts()
+		} catch { problem = "Disposition non retirée : \(error.localizedDescription)" }
+	}
+
 	// ======= Backup =======
 
 	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }

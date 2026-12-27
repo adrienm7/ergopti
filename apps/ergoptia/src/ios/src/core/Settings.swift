@@ -184,6 +184,8 @@ public struct Settings: Sendable {
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
 		var recent: [String]?
+		/// The keys the user changed, by layout.
+		var ownKeys: [String: Layout.Changes]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
 		var foreign: [String: SettingsCatalog.Value]?
 	}
@@ -347,6 +349,19 @@ public struct Settings: Sendable {
 		get { saved.hotstrings ?? [] }
 		set { saved.hotstrings = newValue }
 	}
+
+	/// The keys the user changed in a layout.
+	public func ownKeys(_ layout: String) -> Layout.Changes { saved.ownKeys?[layout] ?? [:] }
+
+	/// Changes a key of a layout, or gives it back what the layout has for it.
+	public mutating func change(_ code: String, of layout: String, to values: [String?]?) {
+		var keys = ownKeys(layout)
+		keys[code] = values
+		saved.ownKeys = (saved.ownKeys ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+	}
+
+	/// Forgets every key changed in a layout.
+	public mutating func forgetKeys(of layout: String) { saved.ownKeys?[layout] = nil }
 
 	/// Whether a hotstring family is on.
 	public func isOn(_ family: SettingsCatalog.Family) -> Bool { saved.families[family.id] ?? family.on }

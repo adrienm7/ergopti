@@ -305,6 +305,21 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(reset.waitForNonExistence(timeout: KeyboardUITests.patience))
 	}
 
+	func testChangesAKey() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		let keys = app.descendants(matching: .any).matching(identifier: "layout-keys").firstMatch
+		XCTAssertTrue(keys.waitForExistence(timeout: KeyboardUITests.patience))
+		keys.tap()
+		let row = app.descendants(matching: .any).matching(identifier: "change-KeyA").firstMatch
+		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+		picture("keys")
+		row.tap()
+		XCTAssertTrue(app.buttons["key-save"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("key")
+	}
+
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
 		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }

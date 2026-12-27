@@ -94,6 +94,8 @@ public struct Board: Sendable {
 	static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
 	static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
 	static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
+	/// The keys of a layout as a computer keyboard places them, but for those beyond its letters.
+	public static var rows: [[String]] { [digits, upper, home, lower, ["Space"]] }
 	/// Stands for the keys a real keyboard has at the side.
 	static let asKeyboard = "keyboard"
 	private static let ofLayout = "\(ThumbRow.ofLayout)="
