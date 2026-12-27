@@ -1232,10 +1232,12 @@ local function run_async_step(label, callback)
 end
 
 --- Returns whether an async callback still belongs to the initialized lifecycle.
+--- A quit accepted during init() leaves later captures with the current epoch, so
+--- the shutdown request is read too.
 --- @param epoch integer Epoch captured when work was scheduled.
 --- @return boolean current
 local function is_current_lifecycle(epoch)
-	return _running and _lifecycle_epoch == epoch and _state ~= nil
+	return _running and not _shutdown_requested and _lifecycle_epoch == epoch and _state ~= nil
 end
 
 -- The user's virtual keyboard choice and its resolver share one block scope: the
@@ -3545,8 +3547,10 @@ end
 --- A scheduler refusal is rolled back exactly before the bounded successor
 --- attempt; a queued predecessor callback remains fenced by identity and epoch.
 --- @param wizard_epoch number Lifecycle epoch owning the deferred wizard.
---- @return boolean committed True only when one exact timer was armed.
+--- @return boolean settled False when a timer was wanted and none could be armed;
+--- a lifecycle that ended during init() wants none.
 local function schedule_first_run_wizard(wizard_epoch)
+	if not is_current_lifecycle(wizard_epoch) then return true end
 	if cancel_first_run_wizard_timer("First-run wizard replacement") ~= true then
 		return false
 	end
@@ -6206,6 +6210,7 @@ function M.regenerate(
 		"Karabiner regeneration pause-state query"
 	)
 	if not pause_ok then return fail("pause-state-unavailable") end
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	if script_is_paused and not is_disable_recovery and not is_enable_transition
 		and not is_resume_regeneration then
 		Logger.info(LOG, "Regenerate skipped — script is paused (« pause = tout éteint »).")
@@ -6351,6 +6356,9 @@ function M.regenerate(
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)
+	-- The inputs above come from other modules: a quit one of them ran must not
+	-- be followed by new rules and a new lease.
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	stage_started = Phases.now()
 	local ok_build, result, build_err, legacy_rules, legacy_context = pcall(
 		Generator.build_karabiner_json,
@@ -7205,6 +7213,8 @@ function M.init(file_system)
 		_shutdown_requested = true
 		_lifecycle_epoch = _lifecycle_epoch + 1
 		_state.enabled = false
+		-- An edit left in the wait would make the next quit refuse itself.
+		cancel_guardian_regeneration_wait("local-teardown")
 		clear_ke_variables_recovery_observer()
 		Logger.error(LOG,
 			"Karabiner bridge initialization refused because layout observation is unavailable.")
