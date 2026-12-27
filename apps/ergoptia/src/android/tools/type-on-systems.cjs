@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * On a running Android, with gestures then with three buttons, upright then on its
  * side: types a sentence with the keyboard, and measures the bar the system puts
- * in the keyboard's own window. Red when a key lies under that bar, when the text
- * is wrong or when the keyboard crashed.
+ * in the keyboard's own window. Red when a key lies under that bar, when an empty
+ * band hides the application, when the text is wrong or when the keyboard crashed.
  *
  * FEATURES & RATIONALE:
  * 1. The probe (tests/device) answers from inside the keyboard's process, so the
@@ -125,6 +125,29 @@ function covered(state) {
 		.map(({ says }) => says);
 }
 
+/**
+ * The empty band under the last keys, which hides the application for nothing.
+ * @param {object} state An answer of the probe.
+ * @returns {number} Its height in pixels; 0 when less than a key would fit in it.
+ */
+function emptyBelow(state) {
+	const [, top, , bottom] = state.keys
+		.map(({ place }) => place)
+		.reduce((lowest, place) => (place[3] > lowest[3] ? place : lowest));
+	const empty = state.window[3] - barsOf(state).bottom - bottom;
+	return empty >= bottom - top ? empty : 0;
+}
+
+/** What is wrong in the places of the keys. */
+function placed(state, when) {
+	const under = covered(state);
+	const empty = emptyBelow(state);
+	return [
+		...(under.length > 0 ? [`under the bar of Android${when}: ${under.join(', ')}`] : []),
+		...(empty > 0 ? [`an empty band of ${empty} pixels under the keys${when}`] : [])
+	];
+}
+
 const middle = ([left, top, right, bottom]) => ({
 	x: Math.round((left + right) / 2),
 	y: Math.round((top + bottom) / 2)
@@ -231,13 +254,11 @@ function measure(api, mode, turn) {
 		if (!row.text.toLowerCase().includes(WANTED)) problems.push(`the field holds « ${row.text} »`);
 		const state = keep(name);
 		row.figures = figures(state);
-		const under = covered(state);
-		if (under.length > 0) problems.push(`under the bar of Android: ${under.join(', ')}`);
+		problems.push(...placed(state, ''));
 		reopen();
 		const again = keep(`${name}-reopened`);
 		row.reopened = figures(again);
-		const back = covered(again);
-		if (back.length > 0) problems.push(`under the bar once opened again: ${back.join(', ')}`);
+		problems.push(...placed(again, ' once opened again'));
 	} catch (error) {
 		problems.push(error.message);
 		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
@@ -318,4 +339,13 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ WANTED, barsOf, buttonsOf, covered, moved, start, type });
+module.exports = Object.freeze({
+	WANTED,
+	barsOf,
+	buttonsOf,
+	covered,
+	emptyBelow,
+	moved,
+	start,
+	type
+});

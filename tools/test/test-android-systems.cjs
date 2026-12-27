@@ -25,7 +25,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
-const { covered, moved } = require(path.join(TOOLS, 'type-on-systems.cjs'));
+const { covered, emptyBelow, moved } = require(path.join(TOOLS, 'type-on-systems.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
@@ -101,6 +101,18 @@ function checkCovered() {
 	assert.deepEqual(covered(answer({ key: beside, ...old, usable: [900, 2000] })), ['Espace']);
 }
 
+/** With its buttons on the side, Android stretched the window: the keys were free, and the application hidden. */
+function checkEmptyBelow() {
+	const at = (bottom, rest) => answer({ key: [300, bottom - 100, 700, bottom], ...rest });
+	assert.equal(emptyBelow(at(1975)), 0);
+	assert.equal(emptyBelow(at(1600)), 400);
+	assert.equal(
+		emptyBelow(at(1840, { navigation: { ...none, bottom: 150 } })),
+		0,
+		'The bar is no band'
+	);
+}
+
 /** The first letters went to the wrong keys when Android took its band back under a finger. */
 function checkMoved() {
 	const at = (top, says = 'b') => ({ keys: [{ says, place: [0, top, 10, top + 10] }] });
@@ -161,6 +173,7 @@ function checkBundleUpload() {
 
 checkCovered();
 checkMoved();
+checkEmptyBelow();
 checkCrashes();
 checkNumbers();
 checkSystems();
