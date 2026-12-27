@@ -1408,13 +1408,6 @@
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if _pending_layout_refresh ~= pending or not _running or _shutdown_requested",
-			"original": "_pending_layout_refresh ~= pending or not _running or _shutdown_requested\n\t\tor _state == nil or _lifecycle_epoch ~= pending.epoch",
-			"replacement": "false",
-			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, so the guard never answers."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if _pending_layout_refresh ~= pending or not _running or _shutdown_requested",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
@@ -1426,7 +1419,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 2,
-			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, so the guard never answers."
+			"reason": "A quit or a teardown also advances the epoch, which the same test still compares, so the record is refused either way."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -1434,7 +1427,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "Both callers have just proven that this record is the pending one of the current lifecycle, and neither reads the result."
+			"reason": "A quit or a teardown also advances the epoch, which the same test still compares, so the record is refused either way."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3921,28 +3914,28 @@
 			"source": "if wait and not guardian_regeneration_wait_is_current(wait) then",
 			"original": "wait and not guardian_regeneration_wait_is_current(wait)",
 			"replacement": "false",
-			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+			"reason": "A wait that is no longer current holds only answered callers, and the question it refuses answers the new caller with the same reason."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
 			"original": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
 			"replacement": "do end",
-			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+			"reason": "A wait that is no longer current holds only answered callers, and the question it refuses answers the new caller with the same reason."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
 			"original": "\"guardian-readiness-owner-stale\"",
 			"replacement": "\"\"",
-			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+			"reason": "A wait that is no longer current holds only answered callers, and the question it refuses answers the new caller with the same reason."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "wait = nil",
 			"original": "wait = nil",
 			"replacement": "do end",
-			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+			"reason": "A wait that is no longer current holds only answered callers, and the question it refuses answers the new caller with the same reason."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4561,14 +4554,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not is_current_lifecycle(wake_epoch) then return end",
-			"original": "not is_current_lifecycle(wake_epoch)",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "schedule_layout_refresh makes the same check first and refuses; the serial raised between them is read by nothing after the lifecycle ended."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if release_wake_watcher(\"Previous wake watcher\") ~= true then",
 			"original": "release_wake_watcher(\"Previous wake watcher\") ~= true",
 			"replacement": "false",
@@ -4616,15 +4601,7 @@
 			"original": "_lifecycle_epoch = _lifecycle_epoch + 1",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 3,
-			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running."
+			"reason": "A teardown also sets the shutdown request, which the readers of the epoch check too; the cleanup offer, which does not, is scheduled only by a regeneration that request refuses."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4633,29 +4610,13 @@
 			"replacement": "2",
 			"occurrence": 3,
 			"reason": "A step of 2 still gives an epoch that no earlier capture holds."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_pending_layout_refresh = nil",
-			"original": "_pending_layout_refresh = nil",
-			"replacement": "do end",
-			"occurrence": 4,
-			"reason": "The same path ends the lifecycle for good by _running = false (M.init refuses a second start of a bridge that has its state), and every reader of the epoch also requires _running. The retained layout is therefore never replayed."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if not _shutdown_requested then",
 			"original": "not _shutdown_requested",
 			"replacement": "true",
-			"reason": "A second revocation would only raise the epoch again; the callbacks of the ended lifecycle are stale already."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 4,
-			"reason": "The bump itself is what matters: the epoch is only compared for equality with a value captured before, and a step of another size or sign is as different."
+			"reason": "No work captures an epoch once a first quit was accepted, so one more step changes no comparison."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4664,14 +4625,6 @@
 			"replacement": "2",
 			"occurrence": 4,
 			"reason": "A step of 2 still gives an epoch that no earlier capture holds."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_pending_layout_refresh = nil",
-			"original": "_pending_layout_refresh = nil",
-			"replacement": "do end",
-			"occurrence": 5,
-			"reason": "Each reader of the retained layout first checks _shutdown_requested or the epoch, both changed above, and drops it."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -5048,14 +5001,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "A quit or a teardown clears the record itself, and no record can be scheduled once either was accepted, so a record is never found with these flags set."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not _running or _shutdown_requested or _state == nil",
-			"original": "not _running or _shutdown_requested or _state == nil\n\t\tor _lifecycle_epoch ~= pending.epoch",
-			"replacement": "false",
-			"reason": "schedule_layout_refresh refuses a quitting or ended lifecycle by the same terms, no caller reads the answer, and both teardowns clear the record themselves."
+			"reason": "Every record keeps the epoch it was scheduled in, and every quit, teardown or failed startup advances it, so the last term refuses."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -5063,14 +5009,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 3,
-			"reason": "When the bridge stopped, its lease was fenced with it, so the phase or the token read again just above is no longer the required one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_pending_layout_refresh = nil",
-			"original": "_pending_layout_refresh = nil",
-			"replacement": "do end",
-			"reason": "The record belongs to a quitting or ended lifecycle, which schedule_layout_refresh and every reader refuse, and both teardowns clear the slot themselves."
+			"reason": "When the bridge stopped, its lease was fenced, so the phase or the token differs; a failed startup fences nothing but turns the integration off, which inputs_are_authorized refuses."
 		}
 	]
 }
