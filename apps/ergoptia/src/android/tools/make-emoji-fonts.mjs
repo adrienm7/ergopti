@@ -137,7 +137,7 @@ async function sheet(folders) {
 		}
 	})
 		.composite(await Promise.all(parts))
-		.webp({ quality: 65, alphaQuality: 40, effort: 6, smartSubsample: true })
+		.webp({ quality: 50, alphaQuality: 40, effort: 6, smartSubsample: true })
 		.toBuffer();
 }
 

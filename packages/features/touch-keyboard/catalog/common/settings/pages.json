@@ -476,14 +476,21 @@
 						"type": "switch",
 						"id": "barStay",
 						"label": "Garder les boutons pendant la frappe",
-						"help": "Sinon, toute la barre va aux propositions ; la flèche à gauche les ramène",
+						"help": "Sinon, toute la barre va aux propositions ; un doigt qui glisse sur la barre les ramène",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "barMore",
+						"label": "Bouton des outils pendant la frappe",
+						"help": "La flèche à gauche des mots proposés ; après une espace elle est toujours là",
 						"default": false
 					},
 					{
 						"type": "switch",
 						"id": "emojiStays",
 						"label": "Emojis toujours visibles",
-						"help": "Un bouton au bout de la barre, à côté des mots proposés",
+						"help": "Un bouton étroit au bout de la barre, à côté des mots proposés",
 						"default": true
 					},
 					{
@@ -688,7 +695,7 @@
 					{
 						"type": "switch",
 						"id": "emojiTips",
-						"label": "Emojis du mot",
+						"label": "Proposer l’emoji du mot",
 						"help": "« chat » propose aussi 🐱",
 						"default": true
 					},
@@ -763,6 +770,27 @@
 							"id": "tipAsKeys",
 							"in": [false]
 						}
+					},
+					{
+						"type": "switch",
+						"id": "tipGapAsKeys",
+						"label": "Marges comme l’espace entre les touches",
+						"help": "Autour de chaque mot proposé, et entre deux",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "tipGap",
+						"label": "Marges des suggestions",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1,
+						"when": {
+							"id": "tipGapAsKeys",
+							"in": [false]
+						}
 					}
 				]
 			},
@@ -777,6 +805,13 @@
 						"help": "Effacer juste après rend ce qui était tapé",
 						"choices": "choices.correct",
 						"default": "auto"
+					},
+					{
+						"type": "switch",
+						"id": "correctSend",
+						"label": "Corriger le dernier mot avant l’envoi",
+						"help": "Avec Entrée ; le bouton d’envoi d’une application n’avertit pas le clavier",
+						"default": true
 					},
 					{
 						"type": "choice",

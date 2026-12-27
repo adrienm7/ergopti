@@ -8,8 +8,8 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 97,
-	"branches": 91.9,
+	"lines": 97.2,
+	"branches": 92.3,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -17,7 +17,7 @@
 		},
 		"Aims": {
 			"lines": 100,
-			"branches": 90.2
+			"branches": 91.5
 		},
 		"AimsPicture": {
 			"lines": 98.1,
@@ -56,8 +56,8 @@
 			"branches": 97.1
 		},
 		"Clavier": {
-			"lines": 98.9,
-			"branches": 92.3
+			"lines": 99,
+			"branches": 92.5
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -148,7 +148,7 @@
 			"branches": 86.6
 		},
 		"EmojiStyles": {
-			"lines": 97.6,
+			"lines": 98,
 			"branches": 100
 		},
 		"EmojiTones": {
@@ -196,8 +196,8 @@
 			"branches": 96.2
 		},
 		"KeyboardView": {
-			"lines": 96,
-			"branches": 89.5
+			"lines": 97,
+			"branches": 90.6
 		},
 		"Keylayout": {
 			"lines": 97.4,
@@ -205,7 +205,7 @@
 		},
 		"KeyNeighbours": {
 			"lines": 100,
-			"branches": 93.8
+			"branches": 95.2
 		},
 		"Known": {
 			"lines": 99.4,
@@ -371,6 +371,10 @@
 			"lines": 86.5,
 			"branches": 93.1
 		},
+		"Stray": {
+			"lines": 100,
+			"branches": 100
+		},
 		"Sum": {
 			"lines": 100,
 			"branches": 96.5
@@ -397,7 +401,7 @@
 		},
 		"WordEngine": {
 			"lines": 99.9,
-			"branches": 96.9
+			"branches": 97.6
 		},
 		"Words": {
 			"lines": 100,

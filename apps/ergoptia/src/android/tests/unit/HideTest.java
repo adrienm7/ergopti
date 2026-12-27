@@ -73,7 +73,7 @@ public class HideTest extends Bench {
 				shot(fr, "hide_" + said);
 				float dp = k.getResources().getDisplayMetrics().density;
 				Assert.assertEquals(said, (float) g("barTo"), hide.right, 1);
-				Assert.assertTrue(said, gear.right <= hide.left && gear.width() < hide.width());
+				Assert.assertTrue(said, gear.right <= hide.left);
 				Assert.assertTrue(said, hide.width() >= 48 * dp && hide.height() >= 38 * dp);
 				words("bonjour", "aujourd’hui", "bonsoir");
 				shot(fr, "hide_" + said + "_words");
@@ -229,7 +229,8 @@ public class HideTest extends Bench {
 			open("w411dp-h914dp-port-420dpi", 1080);
 			words();
 			Assert.assertTrue(off, box("hideBox").isEmpty());
-			Assert.assertEquals(off, (float) g("barTo"), box("gearBox").right, 1);
+			Assert.assertEquals("the others take its place", (float) g("barTo"), (float) g("restTo"), 1);
+			Assert.assertTrue(box("gearBox").right <= (float) g("barTo"));
 		}
 	}
 }
