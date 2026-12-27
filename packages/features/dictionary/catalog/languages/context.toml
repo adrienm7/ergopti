@@ -59,9 +59,16 @@ margin_homophone = { quiet = 60, normal = 45, eager = 34 }
 # Only who writes knows which of these two endings is right (« je suis arrivé »,
 # « je suis arrivée »), unless the words around leave no doubt.
 margin_chosen = { quiet = 75, normal = 60, eager = 50 }
+# The word before allows one ending alone (« vous avez manger » is « mangé »).
+margin_bound = { quiet = 8, normal = 0, eager = -5 }
+# The same for a verb after « tu » or a noun after « des », with more exceptions.
+margin_agreed = { quiet = 25, normal = 15, eager = 10 }
 min_stem = 2
 # They win over an unlike word that fits this much better.
 homophone_ahead = 8
+# And over the same word with its accents by this much (« tu mange » is « tu
+# manges », not « mangé »).
+margin_form = { quiet = 32, normal = 24, eager = 18 }
 # What is written short on purpose, or as a sound, in every language: never a mistake.
 abbreviations = ["api", "apk", "asap", "bdd", "brr", "btw", "bzz", "cb", "cm", "css", "csv", "ctrl", "cv", "dc", "dj", "dm", "dns", "dr", "ds", "dsl", "etc", "exe", "ftp", "gb", "gg", "gps", "gpt", "gpu", "grr", "hmm", "html", "http", "https", "ia", "idk", "imo", "ios", "ip", "irl", "jpg", "js", "json", "kb", "kg", "km", "lgbt", "lol", "mb", "mg", "ml", "mm", "mmh", "mp", "mr", "ns", "omg", "pc", "pdf", "pff", "php", "plz", "pm", "png", "ps", "psg", "psst", "ram", "rn", "shh", "sms", "sql", "ssd", "svg", "tbh", "tgv", "tp", "tss", "tv", "txt", "url", "usb", "vlc", "vpn", "vs", "wc", "wifi", "wtf", "xml", "zip"]
 # The same for a word that takes two mistakes, or a mistake and its accents, while
@@ -240,6 +247,20 @@ margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["et est es", "on ont", "son sont", "ces ses", "ce se", "ça sa", "ma", "ou où", "a à", "la là", "peu peux peut", "leur leurs", "quel quelle quels quelles", "tout tous", "sur sûr", "du dû", "mai mais mes", "quand quant", "voie voix vois voit"]
 chosen_endings = ["é ée", "és ées", "i ie", "is ies", "u ue", "us ues"]
 silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aient", "is it i ie ies", "us ut u ue ues"]
+# After these verbs only one of those endings is ever written: « vous avez
+# mangé », « tu n’es pas allé », « elle veut manger ». One line of words for each
+# line of endings.
+bound_endings = ["é ée és ées", "er"]
+bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans"]
+# The same for a verb after its subject and a noun after a plural: « tu manges »,
+# « il peut », « ils mangent », « je fais », « des voitures », « ils sont partis ».
+# « les », « nous » and « vous » are left out: « je les mange », « je veux vous parler ».
+agreed_endings = ["s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
+agreed_by = ["tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# A question puts these after the verb: « as-tu mangé », « suis-je venu ».
+subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
+# What may stand between them.
+between = ["pas", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
@@ -284,6 +305,7 @@ ligature = false
 elisions = []
 margin_homophone = { quiet = 83, normal = 64, eager = 48 }
 margin_real = { quiet = 65, normal = 48, eager = 36 }
+margin_form = { quiet = 52, normal = 40, eager = 30 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]

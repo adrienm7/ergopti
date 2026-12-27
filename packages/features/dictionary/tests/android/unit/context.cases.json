@@ -2280,6 +2280,238 @@
 			"strength": "normal",
 			"before": "el govierno",
 			"answer": ["edit", "gobierno"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu mange",
+			"next": "quoi",
+			"answer": ["edit", "manges"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nous avons parler",
+			"next": "de",
+			"answer": ["edit", "parlé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu es à",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les voiture",
+			"next": "rouges",
+			"answer": ["edit", "voitures"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Nous avons été invités",
+			"next": "à",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les voitures son",
+			"next": "rouges",
+			"answer": ["edit", "sont"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous avez manger",
+			"next": "une",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous avez manger",
+			"next": "^",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous avez parler",
+			"next": "de",
+			"answer": ["edit", "parlé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu es aller",
+			"next": "au",
+			"answer": ["edit", "allé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est aller",
+			"next": "au",
+			"answer": ["edit", "allée"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ils sont aller",
+			"next": "au",
+			"answer": ["edit", "allés"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je n’ai pas manger",
+			"next": "de",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "as-tu manger",
+			"next": "du",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nous allons mangé",
+			"next": "au",
+			"answer": ["edit", "manger"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous pouvez parlé",
+			"next": "avec",
+			"answer": ["edit", "parler"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je vais vous parlé",
+			"next": "de",
+			"answer": ["edit", "parler"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je fait",
+			"next": "du",
+			"answer": ["edit", "fais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle peux",
+			"next": "venir",
+			"answer": ["edit", "peut"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu ne mange",
+			"next": "pas",
+			"answer": ["edit", "manges"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ils parle",
+			"next": "trop",
+			"answer": ["edit", "parlent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "des voiture",
+			"next": "rouges",
+			"answer": ["edit", "voitures"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elles sont parti",
+			"next": "hier",
+			"answer": ["edit", "partis"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Suis-je venues",
+			"next": "au",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je les mange",
+			"next": "avec",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je veux vous parler",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "on les",
+			"next": "dé",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous avez mangé",
+			"next": "une",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu en",
+			"next": "as",
+			"answer": []
 		}
 	],
 	"join": [
@@ -2382,6 +2614,22 @@
 			"before": "mis schien",
 			"next": "wel",
 			"answer": ["join", "misschien"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bon jour",
+			"next": "^",
+			"answer": ["join", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Bon jour",
+			"next": "^",
+			"answer": ["join", "bonjour"]
 		}
 	],
 	"learning": [
