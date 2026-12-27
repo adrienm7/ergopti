@@ -19,9 +19,11 @@ import test from 'node:test';
 
 import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import lanes from '../../../../mutation/lanes.cjs';
 
-const { LISTERS, openLane } = lanes;
+// Required, not imported: the mutation run hooks the loader, and a script it
+// imports then resolves its own requires past the module cache a double sits in.
+const load = createRequire(import.meta.url);
+const { LISTERS, openLane } = load('../../../../mutation/lanes.cjs');
 
 const list = (extension, source) =>
 	LISTERS[extension](source, `file${extension}`).map(
@@ -107,7 +109,6 @@ test('the Python and Node lanes are opened by their names', async () => {
 // The real lane reads the whole AutoHotkey suite of the checkout before it can
 // refuse, so a double stands in for it.
 test('the Windows lane is opened by its name', async () => {
-	const load = createRequire(import.meta.url);
 	const file = load.resolve('../../../../mutation/ahk-lane.cjs');
 	const real = load.cache[file];
 	const options = { driver: 'windows' };
