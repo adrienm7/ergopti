@@ -94,8 +94,9 @@ _SendKeysCodePoints(Text) {
 	Index := 1
 	Length := StrLen(Text)
 	while (Index <= Length) {
-		Unit := Ord(SubStr(Text, Index, 1))
-		Width := (Unit >= 0xD800 && Unit <= 0xDBFF && Index < Length) ? 2 : 1
+		; Ord names a supplementary character only for a whole pair: a lone high
+		; surrogate must not swallow a control character or a letter after it.
+		Width := Ord(SubStr(Text, Index, 2)) > 0xFFFF ? 2 : 1
 		Points.Push(SubStr(Text, Index, Width))
 		Index += Width
 	}
