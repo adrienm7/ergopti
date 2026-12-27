@@ -72,6 +72,14 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(MODULE.explain(line)["lifecycle"], [])
 
 
+class PreviousReportTests(RunCase):
+    def test_a_folder_without_a_stamp_is_not_a_previous_report(self) -> None:
+        for name in ("mac", "mac-20260102"):
+            (self.out.parent / name).mkdir()
+        (self.out.parent / "mac" / "analysis.json").write_text("{}", encoding="utf-8")
+        self.assertIsNone(MODULE.previous_analysis(self.out.parent / "mac-20260102"))
+
+
 class AnalysisEdgeTests(RunCase):
     def test_every_debug_record_is_counted(self) -> None:
         (self.out / "env.json").write_text("{}", encoding="utf-8")

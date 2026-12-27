@@ -154,10 +154,10 @@ def identity():
         logins.add(_run(["stat", "-f", "%Su", str(pathlib.Path.home())]))
     domains = {os.environ.get("USERDOMAIN", ""), os.environ.get("USERDNSDOMAIN", "")}
     for login in list(logins):
-        if "@" in login:
-            local, _, domain = login.partition("@")
-            logins.add(local)
-            domains.add(domain)
+        # Without an @ this adds the login again and an empty domain, dropped below.
+        local, _, domain = login.partition("@")
+        logins.add(local)
+        domains.add(domain)
         if "\\" in login:
             domain, _, local = login.partition("\\")
             logins.add(local)
@@ -177,7 +177,8 @@ def identity():
         os.environ.get("USERPROFILE", ""),
     }
     # A generic machine or account name names nobody, and masking it would
-    # rewrite ordinary words of the report (REPO_ROOT, "user").
+    # rewrite ordinary words of the report (REPO_ROOT, "user"). A two-letter
+    # one (`ad`, `fr`) is already too short to be a token.
     generic = {
         "localhost",
         "localhost.localdomain",
@@ -192,7 +193,6 @@ def identity():
         # Directory and DNS labels that name no organisation.
         "login",
         "corp",
-        "ad",
         "lan",
         "intra",
         "intranet",
@@ -200,7 +200,6 @@ def identity():
         "com",
         "net",
         "org",
-        "fr",
     }
 
     def keep(values):
