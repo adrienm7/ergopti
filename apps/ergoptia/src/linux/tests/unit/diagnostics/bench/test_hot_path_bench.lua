@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.hot_path_bench_fixture")
+local OpenHandles = require("tests.support.diagnostics.bench_open_handles")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
 local SCRIPT = Spawned.tool(checkout, "bench/linux-hot-path.lua")
@@ -117,6 +118,21 @@ helpers.describe("hot path bench", function()
 		local result = probe("NO_SHIM = true", "1")
 		helpers.assert_eq(result.status, 0, result.err)
 		helpers.assert_eq(lines(result.out, "utf8"), {})
+	end)
+
+	helpers.it("closes every file of the checkout it reads", function()
+		tree = tree or Spawned.tree(Fixture.files())
+		local result = Spawned.run({
+			script = SCRIPT,
+			args = { tree.root, "1" },
+			setup = Fixture.setup("") .. "\n" .. OpenHandles.setup(tree.root),
+		})
+		helpers.assert_eq(result.status, 0, result.err)
+		local open = {}
+		for line in result.out:gmatch("[^\n]+") do
+			if line:match("^OPEN ") or line == OpenHandles.CHECKED then open[#open + 1] = line end
+		end
+		helpers.assert_eq(open, { OpenHandles.CHECKED })
 	end)
 
 	helpers.it("needs the checkout to measure", function()

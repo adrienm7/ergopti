@@ -801,25 +801,11 @@
 			"reason": "Every sample assigns the fork count before it is printed; with no sample the median fails first."
 		},
 		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "handle:close()",
-			"original": "handle:close()",
-			"replacement": "do end",
-			"reason": "A read handle left to the collector: the content is already read and the probe then exits."
-		},
-		{
 			"file": "{tools}/bench/linux-input-dispatch.lua",
 			"source": "assert(os.execute(\"mkdir -p '\" .. scratch .. \"'\"), \"scratch home not created\")",
 			"original": "\"scratch home not created\"",
 			"replacement": "\"\"",
 			"reason": "LuaJIT os.execute answers a number, which is always true, so this message is never raised."
-		},
-		{
-			"file": "{tools}/bench/linux-input-dispatch.lua",
-			"source": "template:close()",
-			"original": "template:close()",
-			"replacement": "do end",
-			"reason": "A read handle left to the collector: the template is already copied."
 		},
 		{
 			"file": "{tools}/bench/linux-input-dispatch.lua",
@@ -848,13 +834,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "LuaJIT finds the last slot pushed in this table with holes at every depth tried (twelve), so the same CPU is charged."
-		},
-		{
-			"file": "{tools}/bench/linux-module-graph.lua",
-			"source": "handle:close()",
-			"original": "handle:close()",
-			"replacement": "do end",
-			"reason": "A read handle left to the collector: the source is already read and the child then exits."
 		},
 		{
 			"file": "{tools}/bench/linux-module-graph.lua",

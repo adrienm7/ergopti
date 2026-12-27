@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.module_graph_bench_fixture")
+local OpenHandles = require("tests.support.diagnostics.bench_open_handles")
 local RepoPaths = require("core.text.engine.repo_paths")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
@@ -61,6 +62,20 @@ local function lines(text, pattern)
 end
 
 helpers.describe("module graph bench: the measured child", function()
+	helpers.it("closes every module file it reads", function()
+		with_tree(Fixture.driver(Fixture.ENTRY), function(tree)
+			local result = Spawned.run({
+				script = SCRIPT,
+				cwd = tree.root .. "/" .. DRIVER,
+				args = { "unused root", "1", "--module-graph-child" },
+				setup = Fixture.CHILD_SETUP .. "\n" .. OpenHandles.setup(".lua"),
+			})
+			helpers.assert_eq(result.status, 0, result.err)
+			helpers.assert_eq(lines(result.out, "^OPEN (.*)$"), {})
+			helpers.assert_eq(lines(result.out, "^(" .. OpenHandles.CHECKED .. ")$"), { OpenHandles.CHECKED })
+		end)
+	end)
+
 	helpers.it("charges each module its own CPU and counts sources, forks and compile costs", function()
 		measured(Fixture.ENTRY, function(result)
 			helpers.assert_eq(result.status, 0, result.err)

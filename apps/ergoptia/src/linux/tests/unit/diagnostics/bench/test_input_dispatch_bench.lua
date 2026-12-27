@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.input_dispatch_bench_fixture")
+local OpenHandles = require("tests.support.diagnostics.bench_open_handles")
 local RepoPaths = require("core.text.engine.repo_paths")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
@@ -71,6 +72,18 @@ local function assert_doubles(seen)
 end
 
 helpers.describe("input dispatch bench", function()
+	helpers.it("closes the configuration template it copies", function()
+		dispatch({ "10" }, 10, OpenHandles.setup("config_template"), nil, function(result)
+			helpers.assert_eq(result.status, 0, result.err)
+			local _, other = facts(result.out)
+			local open = {}
+			for _, line in ipairs(other) do
+				if line:match("^OPEN ") or line == OpenHandles.CHECKED then open[#open + 1] = line end
+			end
+			helpers.assert_eq(open, { OpenHandles.CHECKED })
+		end)
+	end)
+
 	helpers.it("types the sentence in an admitted field and prints the key percentiles", function()
 		dispatch({ "50" }, 50, nil, nil, function(result)
 			helpers.assert_eq(result.status, 0, result.err)
