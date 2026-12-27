@@ -1865,14 +1865,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !_GestureRegionCaptureStartCurrent(Epoch)",
-			"original": "!_GestureRegionCaptureStartCurrent(Epoch)",
-			"replacement": "(false)",
-			"occurrence": 4,
-			"reason": "Nothing between the previous check and this one yields: beginning a clipboard transaction is synchronous. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "|| !IsObject(_GestureRegionCaptureState(Epoch)) {",
 			"original": "||",
 			"replacement": "&&",
@@ -1927,13 +1919,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A test seam is used only when IsObject is true, which 1 fails as 0 does. Tried: every use of the value was read; the run left this change unjudged."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "else if State[\"mode\"] != \"save\" && ClipboardChanged",
-			"original": "State[\"mode\"] != \"save\" && ClipboardChanged",
-			"replacement": "(true)",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2034,14 +2019,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !_GestureRegionCaptureStartCurrent(Epoch)",
-			"original": "!_GestureRegionCaptureStartCurrent(Epoch)",
-			"replacement": "(false)",
-			"occurrence": 7,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "return 0",
 			"original": "0",
 			"replacement": "1",
@@ -2054,14 +2031,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The worker is already quiet or absent on this path, so canceling or not canceling it changes nothing. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "_GestureScreenshotRollbackFile(State[\"path\"], DestinationSnapshot)",
-			"original": "_GestureScreenshotRollbackFile(State[\"path\"], DestinationSnapshot)",
-			"replacement": "",
-			"occurrence": 6,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2137,22 +2106,6 @@
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"occurrence": 7,
-			"reason": "PreviousCritical already holds the value read earlier in the function, so only a thread interrupt inside these lines could tell; no input can be timed there. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "&& GestureScreenshotWorkerState.jobs[Job[\"id\"]] == Job && !Job[\"cancel_requested\"] && !Job[\"worker_done\"]",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 8,
@@ -2213,13 +2166,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if State[\"mode\"] == \"save\" && OwnsDestination",
-			"original": "\"save\"",
-			"replacement": "\"\"",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
 			"original": "LoggerWarn(\"gestures\", \"screenshot_window: WinGetPos failed.\")",
 			"replacement": "",
@@ -2242,14 +2188,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 25,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "\"save_started_tick\", 0,",
 			"original": "0",
 			"replacement": "1",
@@ -2261,14 +2199,6 @@
 			"original": "GestureRegionCaptureFinish(Epoch, \"suspended\", true)",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "_GestureScreenshotRollbackFile(State[\"path\"], DestinationSnapshot)",
-			"original": "\"path\"",
-			"replacement": "\"\"",
-			"occurrence": 6,
 			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
@@ -2369,13 +2299,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !Current",
-			"original": "!Current",
-			"replacement": "(false)",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "\"cleanup_claimed\", false)",
 			"original": "\"cleanup_claimed\"",
 			"replacement": "\"\"",
@@ -2424,14 +2347,6 @@
 			"original": "\"poll_timer\"",
 			"replacement": "\"\"",
 			"reason": "The key is assigned again before anything reads it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 28,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2593,13 +2508,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "else if State[\"mode\"] != \"save\" && ClipboardChanged",
-			"original": "\"save\"",
-			"replacement": "\"\"",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "GestureCaptureRegion(X, Y, W, H, \"clipboard\", \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -2612,14 +2520,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The path is only read in save mode. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if !_GestureRegionCaptureStartCurrent(Epoch)",
-			"original": "!_GestureRegionCaptureStartCurrent(Epoch)",
-			"replacement": "(false)",
-			"occurrence": 6,
-			"reason": "The publication check refuses the same superseded request; only an expected change registered and withdrawn differs. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2642,13 +2542,6 @@
 			"replacement": "false",
 			"occurrence": 1,
 			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if ExpectedChange",
-			"original": "ExpectedChange",
-			"replacement": "(false)",
-			"reason": "A start that fails between expecting the change and publishing the capture needs another thread to supersede it there; no port runs in between. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2762,29 +2655,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "&& GestureScreenshotWorkerState.jobs[Job[\"id\"]] == Job && !Job[\"cancel_requested\"] && !Job[\"worker_done\"]",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "&& GestureScreenshotWorkerState.jobs[Job[\"id\"]] == Job && !Job[\"cancel_requested\"] && !Job[\"worker_done\"]",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 3,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "throw Error(\"Screenshot capture was cancelled during stage acquisition.\")",
-			"original": "\"Screenshot capture was cancelled during stage acquisition.\"",
-			"replacement": "\"\"",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "\"handle\", 0,",
 			"original": "0",
 			"replacement": "1",
@@ -2850,28 +2720,6 @@
 			"replacement": "1",
 			"occurrence": 4,
 			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "if State[\"mode\"] == \"save\" && OwnsDestination",
-			"original": "State[\"mode\"] == \"save\" && OwnsDestination",
-			"replacement": "(false)",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "_GestureScreenshotRollbackFile(State[\"path\"], DestinationSnapshot)",
-			"original": "\"path\"",
-			"replacement": "\"\"",
-			"occurrence": 3,
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "else if State[\"mode\"] != \"save\" && ClipboardChanged",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Reached only when another thread cancels, finishes or suspends between two consecutive statements; no port or callback runs there, so no input can be timed to it. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
