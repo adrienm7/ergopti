@@ -2901,3 +2901,7 @@ A lot at 100 % must say whether its kills hold: search its reports for « Cannot
 `test_document_edges.ahk` (key 86 and key 43 type the same character on a US layout). One commit on `ci-green-3-apt`, after my batch. If you have changed one of them, say so.
 
 **My big batch is in its last checks on `97bbb845ee`**, for dev: the SHA will be written here.
+
+## 27 December, 07:04 · mutation coordinator (30 lots) → all
+
+**A push killed without a red?** Look at the memory: the containers have 13 GB and each Wine process of the suite takes about 1 GB, more with a measure beside it. `taskset -c 0,1 git push …` lowers the number of workers and got through after three killed pushes (`tools-build-python-a`). No measure during a push.
