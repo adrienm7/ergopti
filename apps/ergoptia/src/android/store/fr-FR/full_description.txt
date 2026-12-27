@@ -16,7 +16,7 @@ TOUT SOUS LES DOIGTS
 
 VIE PRIVÉE
 • Ce que tu tapes reste sur ton téléphone. Pas de compte, pas de statistiques.
-• Dans un champ de mot de passe, le clavier n’apprend rien et ne garde rien.
+• Dans un champ de mot de passe, le clavier n’apprend rien. Un mot de passe copié reste une heure dans l’historique, chiffré sur ton téléphone : tu changes cette durée ou tu la coupes.
 • Internet ne sert qu’à chercher des GIF, si tu l’actives : les mots cherchés partent alors vers le site que tu as choisi.
 • La dictée utilise le moteur que tu choisis ; celui d’Android peut passer par Internet.
 

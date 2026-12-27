@@ -82,6 +82,12 @@ public class PartsTest extends Bench {
 			{ "https://exemple.fr/?q=$1\\2&gclid=1", "https://exemple.fr/?q=$1\\2" },
 			{ "https://exemple.fr/?", "https://exemple.fr/?" },
 			{ "utm_source=x", "utm_source=x" },
+			// Names that only begin like a tracker, and one that is a whole name elsewhere.
+			{
+				"https://exemple.fr/?signature=1&sid=2&gclide=3&utm=4",
+				"https://exemple.fr/?signature=1&sid=2&gclide=3&utm=4",
+			},
+			{ "https://youtu.be/a?signature=1&si=2#t=4", "https://youtu.be/a?signature=1#t=4" },
 		};
 		for (String[] x : all) Assert.assertEquals(x[1], ClipLinks.clean(x[0]));
 	}

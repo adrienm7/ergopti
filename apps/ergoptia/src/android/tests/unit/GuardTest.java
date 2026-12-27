@@ -313,7 +313,7 @@ public class GuardTest {
 		}
 	}
 
-	/** A code serves once: it goes after some minutes, whatever the limit, unless it is pinned. */
+	/** A code serves once: it goes after an hour, whatever the limit, unless it is pinned. */
 	@Test
 	public void codesLeaveSoon() throws Exception {
 		field(TEXT, 0);
@@ -322,7 +322,7 @@ public class GuardTest {
 			clips().all.clear();
 			for (String s : new String[] { "493 021", "1234", "un texte" }) clips().add(s);
 			for (Clips.Clip k : clips().all) {
-				k.at -= 11 * 60 * 1000;
+				k.at -= 61 * 60 * 1000;
 				k.pinned = k.text.equals("1234");
 			}
 			clips().trim();

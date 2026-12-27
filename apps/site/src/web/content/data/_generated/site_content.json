@@ -12432,7 +12432,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, is never kept. The computers keep no history, so no driver mounts this file."
+						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, leaves after an hour unless the user chooses otherwise, and is only written encrypted. The computers keep no history, so no driver mounts this file."
 					},
 					{
 						"heading": "Tests",
@@ -12465,7 +12465,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, n’est jamais gardée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
+							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, part au bout d’une heure sauf autre choix, et n’est écrite que chiffrée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
 						},
 						{
 							"heading": "Tests",

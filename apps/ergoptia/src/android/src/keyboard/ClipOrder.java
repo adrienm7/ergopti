@@ -64,7 +64,7 @@ final class ClipOrder extends LinearLayout {
 			super(c);
 			setGravity(Gravity.CENTER_VERTICAL);
 			setBackground(colors.edged(colors.key, Page.round(c), dp));
-			String s = k.picture.isEmpty() ? Clips.brief(k.text) : k.kind().title;
+			String s = k.picture.isEmpty() ? Clips.brief(Clips.seen(Store.prefs(c), k)) : k.kind().title;
 			String said = k.name.isEmpty() ? s : k.name + " → " + s;
 			addView(new Handle(c, this), new LayoutParams(high, high));
 			addView(text(said, Palette.readable(colors.ink, colors.key, Palette.TEXT)), new LayoutParams(0, -2, 1));

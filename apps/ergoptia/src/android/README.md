@@ -36,6 +36,11 @@ has none.
 - `Memes`: the user's own pictures, found by the words they give them (`MemesPage`), in the page of the GIFs without asking
   any site. `Sticker` makes a sticker of one: only a plain background is removed, as telling a subject from any other takes a
   model of tens of megabytes. `Fit` turns a picture into a form the field takes.
+- `ClipLimits`: when each copy leaves. The copies marked as sensitive and those of a password field have a time of their own;
+  they are written in a `Vault`, a file encrypted with a key of the Android Keystore, and `Forget` removes them on time
+  through an alarm of Android, even when no keyboard opens. After a restart of the phone they go when the keyboard starts.
+- `Typed`: the passwords typed, off until asked for, offered again in the same application only; in a `Vault` too.
+- `ClipSafe`: the rows of the settings that tell the room the history takes and empty it.
 - `ClipFile`: the history on the disk. It is read while the keys are already there and written off the thread that draws,
   the last list only. With 5,000 copies of 200 letters it opens as fast as with 50, a letter of a search takes 3 ms
   on a computer, and it holds 6 MB of memory.

@@ -30,14 +30,16 @@ final class ClipPictures {
 	static final String ON = "clipPictures",
 		MOST = "clipPicturesMost",
 		DAYS = "clipPicturesDays",
+		/** The most one weighs and the most they weigh together, in megabytes; 0 for no limit but the room of the phone. */
+		EACH = "clipPicturesEach",
+		TOTAL = "clipPicturesTotal",
 		/** How the files of these begin; those of the screenshots begin otherwise. */
 		NAME = "image-";
 	private static final String PART = ".part";
 	private static final int COMING_MS = 60000;
 	private static final int USUAL_MOST = Shared.Clipboard.PICTURES_USUAL_COUNT,
 		USUAL_DAYS = Shared.Clipboard.PICTURES_USUAL_DAYS,
-		HEAVIEST = Shared.Clipboard.PICTURES_HEAVIEST,
-		TOGETHER = Shared.Clipboard.PICTURES_HEAVIEST_TOGETHER,
+		MEGA = 20,
 		SIDE = Shared.Clipboard.PICTURES_THUMBNAIL_SIDE;
 	/** The files Android reads as pictures and that applications take: the end of their name, and their type. */
 	private static final String[][] TYPES = {
@@ -90,6 +92,15 @@ final class ClipPictures {
 		return k.picture.startsWith(NAME);
 	}
 
+	/** The room always left on the phone, in bytes: a history must not be what fills it. */
+	private static final long ROOM = 200L << MEGA;
+
+	/** A limit in bytes. */
+	private static long limit(Context c, String name, int usual) {
+		int megas = Store.prefs(c).getInt(name, usual >> MEGA);
+		return megas == 0 ? Long.MAX_VALUE : (long) megas << MEGA;
+	}
+
 	/** How many days one is kept, beside the limit of every copy; 0 for no limit of its own. */
 	static int days(Context c) {
 		return Store.prefs(c).getInt(DAYS, USUAL_DAYS);
@@ -97,13 +108,15 @@ final class ClipPictures {
 
 	/** The pictures to forget, the oldest first, so that those left are neither too many nor too heavy; the list has the last copy first. */
 	List<Clips.Clip> extra(List<Clips.Clip> all) {
-		int left = Store.prefs(c).getInt(MOST, USUAL_MOST);
-		long heavy = 0;
+		int most = Store.prefs(c).getInt(MOST, USUAL_MOST),
+			count = 0;
+		long together = limit(c, TOTAL, Shared.Clipboard.PICTURES_HEAVIEST_TOGETHER),
+			heavy = 0;
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : all) {
 			if (!is(k) || k.pinned) continue;
 			heavy += clips.picture(k).length();
-			if (--left < 0 || heavy > TOGETHER) l.add(k);
+			if ((++count > most && most > 0) || heavy > together) l.add(k);
 		}
 		return l;
 	}
@@ -138,7 +151,10 @@ final class ClipPictures {
 		try {
 			String type = sure ? "image/" : c.getContentResolver().getType(u);
 			if (type == null || !type.startsWith("image/")) return;
-			copy(Captures.open(c.getContentResolver(), u), part, HEAVIEST, "too heavy");
+			Clips.pictures(c).mkdirs();
+			long each = limit(c, EACH, Shared.Clipboard.PICTURES_HEAVIEST),
+				room = new android.os.StatFs(c.getFilesDir().getPath()).getAvailableBytes() - ROOM;
+			copy(Captures.open(c.getContentResolver(), u), part, Math.min(each, room), "too heavy");
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
@@ -170,7 +186,7 @@ final class ClipPictures {
 	}
 
 	/** Copies a stream to a file, up to a weight; too heavy, it says so with these words. */
-	static void copy(InputStream in, File to, int heaviest, String refusal) throws IOException {
+	static void copy(InputStream in, File to, long heaviest, String refusal) throws IOException {
 		try {
 			to.getParentFile().mkdirs();
 			OutputStream out = new FileOutputStream(to);
