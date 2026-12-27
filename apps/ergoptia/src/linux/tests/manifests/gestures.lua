@@ -83,4 +83,5 @@ return {
 	"tests.unit.gestures.engine.engine.test_running_capture_admission",
 	"tests.unit.gestures.engine.config.test_manager_parameterless_actions",
 	"tests.unit.gestures.engine.config.test_manager_switch_overtaken",
+	"tests.unit.gestures.engine.config.test_manager_port_answers",
 }
