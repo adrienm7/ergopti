@@ -64,7 +64,10 @@ class RebuildSQLiteBridge:
         try:
             return {"ok": True, "value": self._handle(request)}
         except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as error:
-            return {"ok": False, "error": str(error)}
+            refusal = {"ok": False, "error": str(error)}
+            # The primary result code, as sqlite3_exec returns it.
+            code = getattr(error, "sqlite_errorcode", None)
+            return refusal if code is None else {**refusal, "code": code & 0xFF}
 
     def _handle(self, request):
         op = request["op"]

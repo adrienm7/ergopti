@@ -67,51 +67,21 @@ local THINK_PAUSE_THRESHOLD_MS = Timings.ms("keystats", "think_pause_ms")
 --- A pause longer than this between keystrokes breaks N-gram continuity.
 local MAX_KEYSTROKE_DELAY_MS = Timings.ms("keystats", "max_keystroke_delay_ms")
 
---- Bucket thresholds (ms) for the "ignore pauses longer than…" UI dropdown.
-local UI_PAUSE_BUCKETS_MS = { 1000, 2000, 3000, 5000, 10000, 20000, 30000, 60000 }
-
---- Lookback ring buffer length for HS / LLM trigger-time reclassification.
-local TRIGGER_LOOKBACK_LEN = 50
-
 --- A "burst" closes when the inter-keydown gap exceeds this.
 local BURST_GAP_MS = Timings.ms("keystats", "burst_gap_ms")
-
---- Minimum chars in a burst to count toward the max-CPM record.
-local MIN_BURST_FOR_CPM = 10
 
 --- A "session" closes when the inter-keydown gap exceeds this (5 min).
 local SESSION_GAP_MS = Timings.ms("keystats", "session_gap_ms")
 
---- Burst length histogram boundaries. Last bucket is open-ended ("500+").
-local BURST_LENGTH_BUCKETS = { 1, 5, 10, 20, 50, 100, 200, 500 }
-
 --- Auto-repeat detection threshold (macOS auto-repeat fires every ~30 ms).
 local AUTO_REPEAT_MAX_DELAY_MS = Timings.ms("keystats", "auto_repeat_max_delay_ms")
-
---- A run of ≥ N consecutive manual backspaces counts as one cascade.
-local CASCADE_MIN_BS = 3
 
 --- Tap vs hold threshold for kc_hold tracking.
 local HOLD_THRESHOLD_MS = Timings.ms("keystats", "hold_threshold_ms")
 
---- Window-titles cap per (device,date,app).
-local TITLE_CAP_PER_APP_DAY = 100
-
---- Keycodes counted as "content" for same-finger/same-hand streak tracking —
---- deliberately excludes modifiers, function keys, arrows, space, and a
---- handful of punctuation/dead-key keycodes, so they do not break a streak in
---- the middle (see the nil short-circuit at the KC_TO_FINGER lookup site,
---- events.lua ~line 301). This is analysis scope, not layout data, so it stays
---- local rather than living in azerty.json.
-local CONTENT_KCS = {
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
-	12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-	25, 26, 28, 29, 31, 32, 34, 35, 37, 38, 40, 41, 43, 44, 45, 46, 47,
-}
-
 --- Emergency-only fallback used when the shared azerty.json catalogue cannot
 --- be read/parsed, so a transient I/O failure degrades streak-tracking
---- accuracy instead of crashing the aggregator. Values mirror CONTENT_KCS.
+--- accuracy instead of crashing the aggregator. It names every AggHelper.CONTENT_KCS.
 local FALLBACK_KC_TO_FINGER = {
 	[0]="r_pinky",[1]="r_ring",[2]="r_mid",[3]="r_idx",[4]="l_idx",[5]="r_idx",
 	[6]="r_ring",[7]="r_mid",[8]="r_idx",[9]="r_idx",[11]="r_idx",
@@ -125,7 +95,7 @@ local FALLBACK_KC_TO_FINGER = {
 
 --- Reads the shared azerty.json keycode catalogue (the same file the JS
 --- typing-heatmap's KEYCODE_DATA is generated from, DC-1) and returns a
---- {kc=finger} lookup restricted to CONTENT_KCS, or nil on failure.
+--- {kc=finger} lookup restricted to AggHelper.CONTENT_KCS, or nil on failure.
 --- @return table<number,string>|nil
 local function load_shared_kc_to_finger()
 	local path = Paths.shared("layouts/data/keycodes/azerty.json")
@@ -141,7 +111,7 @@ local function load_shared_kc_to_finger()
 	if decode_error or type(data) ~= "table" or type(data.keys) ~= "table" then return nil end
 
 	local wanted = {}
-	for _, kc in ipairs(CONTENT_KCS) do wanted[kc] = true end
+	for _, kc in ipairs(AggHelper.CONTENT_KCS) do wanted[kc] = true end
 
 	local out = {}
 	for _, entry in ipairs(data.keys) do
@@ -153,25 +123,17 @@ local function load_shared_kc_to_finger()
 end
 
 --- macOS virtual-keycode → finger column, derived from the shared azerty.json
---- catalogue instead of a hand-copied literal (DC-1). Restricted to CONTENT_KCS.
+--- catalogue instead of a hand-copied literal (DC-1). Restricted to AggHelper.CONTENT_KCS.
 local KC_TO_FINGER = load_shared_kc_to_finger()
 if not KC_TO_FINGER or next(KC_TO_FINGER) == nil then
 	Logger.warn(LOG, "Shared azerty.json keycode catalogue unreadable — using emergency fallback finger map.")
 	KC_TO_FINGER = FALLBACK_KC_TO_FINGER
 end
 
--- Export constants so events.lua and sql.lua can reference them via C.*
-M.THINK_PAUSE_THRESHOLD_MS = THINK_PAUSE_THRESHOLD_MS
-M.MAX_KEYSTROKE_DELAY_MS   = MAX_KEYSTROKE_DELAY_MS
-M.UI_PAUSE_BUCKETS_MS      = UI_PAUSE_BUCKETS_MS
-M.TRIGGER_LOOKBACK_LEN     = TRIGGER_LOOKBACK_LEN
-M.BURST_GAP_MS             = BURST_GAP_MS
-M.SESSION_GAP_MS           = SESSION_GAP_MS
-M.AUTO_REPEAT_MAX_DELAY_MS = AUTO_REPEAT_MAX_DELAY_MS
-M.CASCADE_MIN_BS           = CASCADE_MIN_BS
-M.HOLD_THRESHOLD_MS        = HOLD_THRESHOLD_MS
-M.TITLE_CAP_PER_APP_DAY    = TITLE_CAP_PER_APP_DAY
-M.KC_TO_FINGER             = KC_TO_FINGER
+-- What events.lua, physical.lua and sql.lua read.
+M.HOLD_THRESHOLD_MS     = HOLD_THRESHOLD_MS
+M.TITLE_CAP_PER_APP_DAY = AggHelper.TITLE_CAP_PER_APP_DAY
+M.KC_TO_FINGER          = KC_TO_FINGER
 
 --- The shared walker (_shared/metrics/engine/walker/walker.lua), keyed on the macOS
 --- virtual keycode a typed keystroke carries in meta.kc.
@@ -299,39 +261,9 @@ function M.gc(tbl, k, default)
 end
 
 --- Delegates to the shared keystats/aggregator_helpers module.
-function M.bucket_add(target_map, delay, value)
-	AggHelper.bucket_add(target_map, delay, value, UI_PAUSE_BUCKETS_MS)
-end
-
---- Delegates to the shared keystats/aggregator_helpers module.
-function M.burst_length_bucket(n)
-	return AggHelper.burst_length_bucket(n, BURST_LENGTH_BUCKETS)
-end
-
---- Delegates to the shared keystats/utils module.
-function M.char_class(c)
-	return KUtils.char_class(c)
-end
-
---- Delegates to the shared keystats/utils module.
-function M.pop_utf8(s)
-	return KUtils.pop_utf8(s)
-end
-
---- Delegates to the shared keystats/aggregator_helpers module.
 function M.get_app_ctx(app)
 	if not S.ngram_ctx then S.ngram_ctx = {} end
 	return AggHelper.get_app_ctx(S.ngram_ctx, app)
-end
-
---- Delegates to the shared keystats/aggregator_helpers module.
-function M.add_ngram_metric(table_name, key, delay, is_error, synth_type)
-	AggHelper.add_ngram_metric(S.agg_batch, table_name, key, delay, is_error, synth_type)
-end
-
---- Delegates to the shared keystats/aggregator_helpers module.
-function M.push_ngram(table_name, date_str, app, token, delay, is_error, synth_type)
-	AggHelper.push_ngram(S.agg_batch, table_name, date_str, app, token, delay, is_error, synth_type)
 end
 
 --- Delegates to the shared keystats/aggregator_helpers module.
@@ -343,20 +275,15 @@ end
 
 
 
--- ==========================================
--- ==========================================
--- ======= 5/ Burst / Session Helpers =======
--- ==========================================
--- ==========================================
+-- ================================
+-- ================================
+-- ======= 5/ Burst Helpers =======
+-- ================================
+-- ================================
 
 --- Delegates to the shared keystats/aggregator_helpers module.
 function M.finalize_burst(date_str, app, b)
-	AggHelper.finalize_burst(S.agg_batch, date_str, app, b, MIN_BURST_FOR_CPM)
-end
-
---- Delegates to the shared keystats/aggregator_helpers module.
-function M.finalize_session(date_str, app, s)
-	AggHelper.finalize_session(S.agg_batch, date_str, app, s, AggHelper.SESSION_DURATIONS_CAP)
+	AggHelper.finalize_burst(S.agg_batch, date_str, app, b, AggHelper.MIN_BURST_FOR_CPM)
 end
 
 return M

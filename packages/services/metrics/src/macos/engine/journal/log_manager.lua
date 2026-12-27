@@ -41,6 +41,7 @@ local fs      = require("hs.fs")
 local NativePath = require("core.fs.engine.native_path")
 local text_utils = require("core.text.engine.utils")
 local json    = require("hs.json")
+local SavedContext = require("metrics.adapters.saved_context")
 local sqlite3 = require("hs.sqlite3")
 local timer   = require("hs.timer")
 
@@ -59,6 +60,9 @@ local LOG     = "keystats.log_manager"
 
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
+local PurgeRows = require("metrics.engine.journal.purge_rows")
+local PurgeLedger = require("metrics.engine.journal.purge_ledger")
+local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
 local Rotation     = require("metrics.engine.journal.rotation")
@@ -178,7 +182,6 @@ local _pending_rollover = false
 --- The one running cooperative aggregate recovery, or nil. It owns the shared
 --- Aggregator state while it runs, so ingest waits for it (today.log buffers).
 local _recovery = nil
-local _staging_recovery = false
 -- Sealed rows no key opened here, by device, of its last walk.
 local _unread_rows = {}
 -- Whether a vault was opened since those walks.
@@ -246,11 +249,6 @@ end
 local Timestamp = require("metrics.engine.journal.timestamp")
 local Maintenance = require("metrics.engine.maintenance")
 local _now_ts = Timestamp.now_ts
-
---- Returns today's "YYYY-MM-DD" string.
-local function _today()
-	return os.date("%Y-%m-%d")
-end
 
 --- mkdir -p equivalent. An existing directory is answered from its attributes:
 --- each `mkdir -p` forks a shell from the Hammerspoon process and waited about
@@ -1170,79 +1168,24 @@ local function _last_complete_ledger_offset(ledger)
 	return Export._last_complete_batch_offset(ledger)
 end
 
---- Recognize only standalone producer markers after the last complete batch.
---- User text inside SQL and torn batches cannot authorize a context reset.
----@param trailing string
----@return boolean
-local function _has_trailing_rollover(trailing)
-	local found = false
-	for line in trailing:gmatch("[^\n]+") do
-		if not line:match("^%s*$") then
-			local previous, date = line:match("^%-%- === day rollover (.-) %-%> (%d%d%d%d%-%d%d%-%d%d) ===$")
-			if not date or (previous ~= "" and not previous:match("^%d%d%d%d%-%d%d%-%d%d$")) then return false end
-			found = true
-		end
-	end
-	return found
-end
-
---- Derive the current today.log cursor from durable local ledger comments.
---- data.sql records byte offsets for every successful ingest batch. Reusing the
---- most recent offset after a tmp-cache loss prevents already-ledgered JSONL
---- lines from being assigned fresh ids and counted a second time at next boot.
----@param ledger string
----@param complete_offset integer
----@return table { offset: integer, date: string|nil, trailing_rollover: boolean }
-local function _local_ledger_replay_cursor(ledger, complete_offset)
-	local full_ledger = ledger or ""
-	local safe_ledger = full_ledger:sub(1, complete_offset or 0)
-	-- Day-rollover markers are deliberately written after the final transaction
-	-- (they are comments, not SQL statements). Preserve a complete trailing
-	-- marker so a newly-created today.log resumes at byte 0; reject any suffix
-	-- containing a partial BEGIN/INSERT batch, which is not yet durable.
-	local trailing = full_ledger:sub((complete_offset or 0) + 1)
-	local trailing_rollover = false
-	if trailing:match("^%s*%-%- === day rollover .- %-%> %d%d%d%d%-%d%d%-%d%d ===%s*$") then
-		safe_ledger = safe_ledger .. trailing
-		trailing_rollover = _has_trailing_rollover(trailing)
-	end
-	local offset, date, segment_start = 0, nil, 1
-	local pos = 1
-	while true do
-		local _, e, next_date = safe_ledger:find(
-			"%-%- === day rollover .- %-%> (%d%d%d%d%-%d%d%-%d%d) ===", pos)
-		if not e then break end
-		date = next_date
-		segment_start = e + 1
-		pos = e + 1
-	end
-
-	pos = segment_start
-	while true do
-		local _, e, batch_ts, _, batch_end = safe_ledger:find(
-			"%-%- === ingest batch ([^%(]-) %(offset (%d+) %-%> (%d+),", pos)
-		if not e then break end
-		offset = tonumber(batch_end) or offset
-		if not date then date = batch_ts:match("(%d%d%d%d%-%d%d%-%d%d)") end
-		pos = e + 1
-	end
-	return { offset = offset, date = date, trailing_rollover = trailing_rollover }
-end
-
--- Test seam for the restart/deduplication invariant above.
-M._local_ledger_replay_cursor = _local_ledger_replay_cursor
+-- Test seam for the restart/deduplication invariant of the ledger cursor.
+M._local_ledger_replay_cursor = LedgerCursor.cursor
 
 -- Forward-declared: the replay below and the paced deletes call it; it is
 -- defined with the recovery coroutine it yields.
 local _recovery_pace
 -- Assigned beside M.request_metrics_maintenance; the ingest settles it.
 local _advance_maintenance
+local _abandon_maintenance
 
 --- Meta key holding the resumable state of a pending local-ledger replay. It
 --- is written when a fresh cache is created and removed once the replayed
 --- cursor and id counter are published; while present, ingest waits and every
 --- start resumes the replay at the persisted batch boundary.
 local LEDGER_REPLAY_KEY = "local_ledger_replay"
+
+--- The id a new cache gives its first row.
+local FIRST_EVENT_ID = 1
 
 --- Bytes between two progress lines of a long replay.
 local LEDGER_REPLAY_PROGRESS_BYTES = 32 * 1024 * 1024
@@ -1251,12 +1194,11 @@ local LEDGER_REPLAY_PROGRESS_BYTES = 32 * 1024 * 1024
 --- that were tried.
 local UNREAD_PREFIX = "aggregate_unread:"
 
---- Meta key holding the resume point of a full aggregate rebuild. It commits in
---- the same transaction as the rows it counts, so an interrupted rebuild resumes
---- exactly there instead of clearing and walking everything again at each start.
+--- Meta key of the resume point earlier versions left after an interrupted
+--- rebuild; its presence still decides the backup of an old cache.
 local RECOVERY_PROGRESS_KEY = "aggregate_recovery_progress"
 
---- Order of a rebuild's stages inside one device partition.
+--- Stages such a resume point may name.
 local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }
 
 --- Reads the pending replay state, or nil when no replay is pending.
@@ -1286,6 +1228,32 @@ local function _write_ledger_replay_state(db, state)
 		.. _sq(encoded) .. ");") == sqlite3.OK
 end
 
+--- Admits an open cache. One that never numbered a row is new, whatever left its
+--- file there, and gets the whole ledger replayed: only an ingest or the end of a
+--- replay stores a later id, so a start stopped before them is recognized.
+---@param db userdata
+---@return table|nil replay_state The replay to run before any ingest.
+---@return boolean fresh Whether the cache holds no row of this device yet.
+local function _admit_cache(db)
+	local fresh = SqliteWriter.get_next_event_id() == FIRST_EVENT_ID
+	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
+	-- previous one could carry a revision the new one reaches with other counts.
+	if fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then
+		Logger.error(LOG, "The saved Ergopti Studio read of the previous SQLite cache could not be removed.")
+	end
+	local replay_state = _read_ledger_replay_state(db)
+	-- 320 MB replayed here held the main thread 138 s (L64): the recovery
+	-- coroutine does it in bounded steps and resumes at its last recorded batch.
+	if fresh and replay_state == nil then
+		replay_state = LedgerReplay.new_state()
+		if not _write_ledger_replay_state(db, replay_state) then
+			error("the fresh cache cannot record its pending ledger replay", 0)
+		end
+	end
+	_local_ledger_replay_pending = replay_state ~= nil
+	return replay_state, fresh
+end
+
 --- Restore the exact replay owner's durable mode before publication or release.
 --- A refusal retains its flag so teardown can retry without closing the database.
 ---@param db userdata
@@ -1302,9 +1270,8 @@ local function _restore_replay_durability(db, job)
 end
 
 --- Replays the durable portion of this device's ledger into the cache in
---- bounded steps. Inside the recovery coroutine each step stops at the slice
---- budget and the coroutine yields, so the main thread never waits for more than
---- one step; outside it (tests) the steps run back to back.
+--- bounded steps. Inside the recovery coroutine each step stops at the slice budget
+--- and yields, so the main thread never waits for more than one step.
 ---@param db userdata
 ---@param state table Resumable replay state.
 ---@return boolean ok
@@ -1313,10 +1280,12 @@ local function _replay_local_data_sql(db, state)
 	local empty_cursor = { offset = 0, date = nil }
 	local attrs = fs.attributes(_paths.data_sql_path)
 	local size = type(attrs) == "table" and math.tointeger(attrs.size) or nil
-	if size == nil or size < 0 or not LedgerReplay.is_state(state) or state.offset > size then
+	if size == nil or size < 0 or not LedgerReplay.is_state(state) or (size == 0 and state.offset > 0) then
 		Logger.error(LOG, "Local data.sql size or replay state could not be verified.")
 		return false, empty_cursor
 	end
+	-- A shorter ledger replaced the replayed one: replayed whole, batches are idempotent
+	if state.offset > size then state.offset, state.first_batch, state.last_batch, state.rollover = 0 end
 	if size == 0 then return true, empty_cursor end
 	local started_ns, resumed_at = timer.absoluteTime(), state.offset or 0
 	local replay_job = _recovery
@@ -1349,7 +1318,7 @@ local function _replay_local_data_sql(db, state)
 			or timer.absoluteTime()
 		local status, detail = LedgerReplay.step({
 			path = _paths.data_sql_path, size = size, state = state, exec = exec,
-			clock = timer.absoluteTime, deadline = deadline, cursor = _local_ledger_replay_cursor,
+			clock = timer.absoluteTime, deadline = deadline, cursor = LedgerCursor.cursor,
 		})
 		if status == "failed" then
 			restore_durability()
@@ -1376,18 +1345,6 @@ end
 -- Exposes the real replay boundary to the recovery regression fixture.
 M._replay_local_data_sql = _replay_local_data_sql
 
---- Persists the resume point of a full rebuild.
----@param db userdata
----@param progress table Resume point; takes the walker context as it is now.
----@return boolean written
-local function _write_recovery_progress(db, progress)
-	progress.ctx = Aggregator.get_ngram_ctx() or {}
-	local ok, encoded = pcall(json.encode, progress)
-	if not ok or type(encoded) ~= "string" then return false end
-	return db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(RECOVERY_PROGRESS_KEY) .. ", "
-		.. _sq(encoded) .. ");") == sqlite3.OK
-end
-
 --- Reads the resume point of an interrupted rebuild of the current revision.
 --- Anything else restarts the rebuild, which is always safe.
 ---@param db userdata
@@ -1410,15 +1367,6 @@ local function _read_recovery_progress(db)
 	return nil
 end
 
---- The resume point of the recovery running in this coroutine, or nil: a partial
---- rebuild from ingest shares the flush below and has none.
----@return table|nil progress
-local function _running_recovery_progress()
-	local job = _recovery
-	if _staging_recovery or job == nil or coroutine.running() ~= job.co then return nil end
-	return job.progress
-end
-
 --- Flush the current recovery walker batch atomically.
 ---@param db userdata
 ---@return boolean
@@ -1432,14 +1380,6 @@ local function _flush_recovery_batch(db)
 	if not ok or not flushed_or_err then
 		pcall(function() db:exec("ROLLBACK;") end)
 		Logger.error(LOG, "Aggregate recovery flush failed: %s.", tostring(flushed_or_err or "pending aggregate rows"))
-		return false
-	end
-	-- Inside the transaction: a resume point ahead of or behind its rows would
-	-- lose events or count them twice.
-	local progress = _running_recovery_progress()
-	if progress ~= nil and not _write_recovery_progress(db, progress) then
-		pcall(function() db:exec("ROLLBACK;") end)
-		Logger.error(LOG, "Aggregate recovery progress could not be written: %s.", db:errmsg() or "?")
 		return false
 	end
 	local commit_rc = db:exec("COMMIT;")
@@ -1468,7 +1408,7 @@ local function _clear_derived_device_rows_at_once(db, device_id)
 		if commit_rc ~= sqlite3.OK then error(db:errmsg() or "cannot commit derived cleanup") end
 	end)
 	if not ok then
-		_rollback_sqlite(db, "Data.sql outbox clear")
+		_rollback_sqlite(db, "Derived row cleanup")
 		Logger.error(LOG, "Cannot clear derived device rows: %s.", tostring(err))
 		return false
 	end
@@ -1554,7 +1494,7 @@ local function _outbox_covers_typing(db, device_id, after_id)
 	local outbox = _get_local_outbox(db)
 	local complete = _last_complete_ledger_offset(outbox)
 	if complete == 0 or not outbox:sub(complete + 1):match("^%s*$") then return false end
-	local facts = Export._typing_rollover_boundaries(outbox, _sq(device_id), true, _has_trailing_rollover)
+	local facts = Export._typing_rollover_boundaries(outbox, _sq(device_id), true, LedgerCursor.has_trailing_rollover)
 	if not facts or facts.unreadable or facts.has_markers then return false end
 	local condition = after_id ~= nil and (" AND id>" .. tostring(after_id)) or ""
 	local covered = true
@@ -1587,7 +1527,7 @@ local function _typing_replay_cutoffs(db, device_id)
 		return nil, "canonical typing ledger could not be read completely"
 	end
 	local facts, detail = Export._typing_rollover_boundaries(ledger, _sq(device_id), false,
-		_has_trailing_rollover, _recovery_pace)
+		LedgerCursor.has_trailing_rollover, _recovery_pace)
 	if not facts then return nil, detail end
 	if facts.regression then
 		Logger.warn(LOG, "Typing ids restart at ledger byte %d (id %d after rollover bound %d): "
@@ -1610,11 +1550,7 @@ end
 local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 	local device_ids = {}
 	local rebuilding_local = false
-	-- The resume point of an interrupted full rebuild, read before it moves on.
-	local resume = requested_device_ids == nil and _running_recovery_progress() or nil
-	if resume ~= nil then
-		device_ids, rebuilding_local = resume.devices, true
-	elseif type(requested_device_ids) == "table" then
+	if type(requested_device_ids) == "table" then
 		local seen = {}
 		for _, device_id in ipairs(requested_device_ids) do
 			if type(device_id) == "string" and device_id ~= "" and not seen[device_id] then
@@ -1653,31 +1589,14 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 	if #device_ids == 0 then return true end
 
 	-- Validate every partition first; a later source refusal must not erase an earlier one.
-	-- A resumed rebuild kept them: the scan reads the whole ledger into memory.
-	local boundary_maps = resume ~= nil and resume.cutoffs or {}
-	if resume == nil then
-		for _, replay_device_id in ipairs(device_ids) do
-			local read_ok, cutoffs, detail = pcall(_typing_replay_cutoffs, db, replay_device_id)
-			if not read_ok or not cutoffs then
-				Logger.error(LOG, "Cannot read typing rollover facts: %s.", tostring(read_ok and detail or cutoffs))
-				return false
-			end
-			boundary_maps[replay_device_id] = cutoffs
+	local boundary_maps = {}
+	for _, replay_device_id in ipairs(device_ids) do
+		local read_ok, cutoffs, detail = pcall(_typing_replay_cutoffs, db, replay_device_id)
+		if not read_ok or not cutoffs then
+			Logger.error(LOG, "Cannot read typing rollover facts: %s.", tostring(read_ok and detail or cutoffs))
+			return false
 		end
-	end
-
-	-- Only the full rebuild of the recovery coroutine owns a resume point.
-	local progress = resume
-	local job = _recovery
-	if progress == nil and requested_device_ids == nil and job ~= nil and coroutine.running() == job.co then
-		progress = { revision = AGGREGATE_CACHE_REVISION, devices = device_ids, cutoffs = boundary_maps,
-			index = 1, stage = "clear", segment = 1 }
-		if _write_recovery_progress(db, progress) then
-			job.progress = progress
-		else
-			Logger.warn(LOG, "Aggregate recovery progress could not be saved; a restart repeats the whole rebuild.")
-			progress = nil
-		end
+		boundary_maps[replay_device_id] = cutoffs
 	end
 
 	-- Foreign-only recovery must not inject the other device's n-gram continuity
@@ -1688,36 +1607,12 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		if ok_ctx then saved_local_ctx = encoded end
 	end
 
-	for device_index = progress and progress.index or 1, #device_ids do
-		local replay_device_id = device_ids[device_index]
-		-- The exact row this walk resumes after, copied before `progress` moves on.
-		local start = nil
-		if resume ~= nil and device_index == resume.index and resume.stage ~= "clear" then
-			start = { stage = resume.stage, segment = resume.segment, ts = resume.ts, id = resume.id, ctx = resume.ctx }
-		end
-		if start == nil and not _clear_derived_device_rows(db, replay_device_id) then return false end
+	for _, replay_device_id in ipairs(device_ids) do
+		if not _clear_derived_device_rows(db, replay_device_id) then return false end
 		Aggregator.set_device_id(replay_device_id)
 		_unread_rows[replay_device_id] = 0
 		Aggregator.reset_ngram_ctx()
 		Aggregator.reset_batch()
-		if start ~= nil then Aggregator.set_ngram_ctx(start.ctx or {})
-		elseif progress ~= nil then progress.stage, progress.segment, progress.ts, progress.id = "typing", 1, nil, nil end
-
-		local function due(stage)
-			return start == nil or RECOVERY_STAGE_RANK[stage] >= RECOVERY_STAGE_RANK[start.stage]
-		end
-		-- The walk's own (ts, id) order: rows up to the resume point are committed.
-		local function after_resume_point(stage, segment)
-			if start == nil or start.ts == nil or start.stage ~= stage or start.segment ~= segment then return "" end
-			local stamp = _sq(start.ts)
-			return " AND (ts>" .. stamp .. " OR (ts=" .. stamp .. " AND id>"
-				.. tostring(math.tointeger(start.id) or start.id) .. "))"
-		end
-		local function reached(stage, segment, row)
-			if progress ~= nil then
-				progress.stage, progress.segment, progress.ts, progress.id = stage, segment, row.ts, row.id
-			end
-		end
 		local processed = 0
 		local function flush_if_needed(force)
 			if processed == 0 or (not force and processed < REPLAY_FLUSH_EVENT_COUNT) then return true end
@@ -1747,101 +1642,81 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		end
 		local ok, replay_err = pcall(function()
 			local cutoffs = boundary_maps[replay_device_id]
-			local first_segment = start ~= nil and start.stage == "typing" and start.segment or 1
-			local previous = cutoffs[first_segment - 1]
-			if due("typing") then
-				for segment = first_segment, #cutoffs + 1 do
-					local upper = cutoffs[segment]
-					local range = previous ~= nil and (" AND id>" .. tostring(previous)) or ""
-					if upper ~= nil then range = range .. " AND id<=" .. tostring(upper) end
-					range = range .. after_resume_point("typing", segment)
-					for row in db:nrows("SELECT ts, app, title, layout, events_json, id, utc_offset_min FROM events_typing WHERE device_id="
-						.. quoted_device .. range .. " ORDER BY ts, id") do
-						local decrypt_ok, plaintext = pcall(TextCipher.decrypt, row.events_json, true)
-						if not decrypt_ok or type(plaintext) ~= "string" then error("typing event decryption failed", 0) end
-						-- A sealed row no key opens here (another computer's vault, before
-						-- its code is typed) counts for nothing: refusing the rebuild would
-						-- hold every other row back. reread_sealed() walks it again.
-						if plaintext == "" and row.events_json ~= "" then
-							_unread_rows[replay_device_id] = _unread_rows[replay_device_id] + 1
-							plaintext = "[]"
-						end
-						-- The producer writes an event array; older empty records may be
-						-- encoded as {}. A JSON object or sparse/malformed array must not
-						-- be certified as an empty successful reconstruction.
-						if not plaintext:match("^%s*%[") and not plaintext:match("^%s*{%s*}%s*$") then
-							error("typing event shape refused", 0)
-						end
-						local decoded_ok, events = pcall(json.decode, plaintext)
-						if not decoded_ok or type(events) ~= "table" then error("typing event decoding failed", 0) end
-						local count = 0
-						for key, event in pairs(events) do
-							count = count + 1
-							if math.type(key) ~= "integer" or key < 1 or type(event) ~= "table"
-								or type(event[1]) ~= "string" then error("typing event shape refused", 0) end
-						end
-						for index = 1, count do
-							if events[index] == nil then error("typing event shape refused", 0) end
-						end
-						Aggregator.walk_typing({ timestamp=lived(row), app=row.app, title=row.title, layout=row.layout, events=events })
-						plaintext = nil
-						reached("typing", segment, row)
-						if not walked() then error("typing aggregate flush failed") end
+			local previous = nil
+			for segment = 1, #cutoffs + 1 do
+				local upper = cutoffs[segment]
+				local range = previous ~= nil and (" AND id>" .. tostring(previous)) or ""
+				if upper ~= nil then range = range .. " AND id<=" .. tostring(upper) end
+				for row in db:nrows("SELECT ts, app, title, layout, events_json, id, utc_offset_min FROM events_typing WHERE device_id="
+					.. quoted_device .. range .. " ORDER BY ts, id") do
+					local decrypt_ok, plaintext = pcall(TextCipher.decrypt, row.events_json, true)
+					if not decrypt_ok or type(plaintext) ~= "string" then error("typing event decryption failed", 0) end
+					-- A sealed row no key opens here (another computer's vault, before
+					-- its code is typed) counts for nothing: refusing the rebuild would
+					-- hold every other row back. reread_sealed() walks it again.
+					if plaintext == "" and row.events_json ~= "" then
+						_unread_rows[replay_device_id] = _unread_rows[replay_device_id] + 1
+						plaintext = "[]"
 					end
-					if upper ~= nil then
-						-- Commit this boundary even when the previous row ended exactly at a
-						-- flush limit: the closure and its resume point are one transaction.
-						assert(Aggregator.settle_contexts() == true, "cannot settle typing boundary")
-						Aggregator.reset_ngram_ctx()
-						if progress ~= nil then
-							progress.stage, progress.segment, progress.ts, progress.id = "typing", segment + 1, nil, nil
-						end
-						processed = math.max(processed, 1)
-						if not flush_if_needed(true) then error("typing boundary flush failed") end
-						previous = upper
+					-- The producer writes an event array; older empty records may be
+					-- encoded as {}. A JSON object or sparse/malformed array must not
+					-- be certified as an empty successful reconstruction.
+					if not plaintext:match("^%s*%[") and not plaintext:match("^%s*{%s*}%s*$") then
+						error("typing event shape refused", 0)
 					end
+					local decoded_ok, events = pcall(json.decode, plaintext)
+					if not decoded_ok or type(events) ~= "table" then error("typing event decoding failed", 0) end
+					local count = 0
+					for key, event in pairs(events) do
+						count = count + 1
+						if math.type(key) ~= "integer" or key < 1 or type(event) ~= "table"
+							or type(event[1]) ~= "string" then error("typing event shape refused", 0) end
+					end
+					for index = 1, count do
+						if events[index] == nil then error("typing event shape refused", 0) end
+					end
+					Aggregator.walk_typing({ timestamp=lived(row), app=row.app, title=row.title, layout=row.layout, events=events })
+					plaintext = nil
+					if not walked() then error("typing aggregate flush failed") end
+				end
+				if upper ~= nil then
+					-- Commit this boundary even when the previous row ended exactly at a
+					-- flush limit: the closure and its resume point are one transaction.
+					assert(Aggregator.settle_contexts() == true, "cannot settle typing boundary")
+					Aggregator.reset_ngram_ctx()
+					processed = math.max(processed, 1)
+					if not flush_if_needed(true) then error("typing boundary flush failed") end
+					previous = upper
 				end
 			end
-			if due("app_switch") then
-				for row in db:nrows("SELECT ts, prev_app, next_app, duration_ms, id, utc_offset_min FROM events_app_switch WHERE device_id=" .. quoted_device .. after_resume_point("app_switch", 1) .. " ORDER BY ts, id") do
-					Aggregator.walk_app_switch({ timestamp=lived(row), prev_app=row.prev_app, next_app=row.next_app, duration_ms=row.duration_ms })
-					reached("app_switch", 1, row)
-					if not walked() then error("app-switch aggregate flush failed") end
-				end
+			for row in db:nrows("SELECT ts, prev_app, next_app, duration_ms, id, utc_offset_min FROM events_app_switch WHERE device_id=" .. quoted_device .. " ORDER BY ts, id") do
+				Aggregator.walk_app_switch({ timestamp=lived(row), prev_app=row.prev_app, next_app=row.next_app, duration_ms=row.duration_ms })
+				if not walked() then error("app-switch aggregate flush failed") end
 			end
-			if due("window_switch") then
-				for row in db:nrows("SELECT ts, app, prev_title, next_title, duration_ms, id, utc_offset_min FROM events_window_switch WHERE device_id=" .. quoted_device .. after_resume_point("window_switch", 1) .. " ORDER BY ts, id") do
-					Aggregator.walk_window_switch({ timestamp=lived(row), app=row.app, prev_title=row.prev_title, next_title=row.next_title, duration_ms=row.duration_ms })
-					reached("window_switch", 1, row)
-					if not walked() then error("window-switch aggregate flush failed") end
-				end
+			for row in db:nrows("SELECT ts, app, prev_title, next_title, duration_ms, id, utc_offset_min FROM events_window_switch WHERE device_id=" .. quoted_device .. " ORDER BY ts, id") do
+				Aggregator.walk_window_switch({ timestamp=lived(row), app=row.app, prev_title=row.prev_title, next_title=row.next_title, duration_ms=row.duration_ms })
+				if not walked() then error("window-switch aggregate flush failed") end
 			end
-			if due("system") then
-				for row in db:nrows("SELECT ts, action, metadata_json, id, utc_offset_min FROM events_system WHERE device_id=" .. quoted_device .. after_resume_point("system", 1) .. " ORDER BY ts, id") do
-					local entry = {}
-					local decoded_ok, metadata = pcall(json.decode, row.metadata_json or "{}")
-					if decoded_ok and type(metadata) == "table" then
-						for key, value in pairs(metadata) do entry[key] = value end
-					end
-					entry.timestamp, entry.action = lived(row), row.action
-					Aggregator.walk_system_event(entry)
-					reached("system", 1, row)
-					if not walked() then error("system aggregate flush failed") end
+			for row in db:nrows("SELECT ts, action, metadata_json, id, utc_offset_min FROM events_system WHERE device_id=" .. quoted_device .. " ORDER BY ts, id") do
+				local entry = {}
+				local decoded_ok, metadata = pcall(json.decode, row.metadata_json or "{}")
+				if decoded_ok and type(metadata) == "table" then
+					for key, value in pairs(metadata) do entry[key] = value end
 				end
+				entry.timestamp, entry.action = lived(row), row.action
+				Aggregator.walk_system_event(entry)
+				if not walked() then error("system aggregate flush failed") end
 			end
 			-- Windows records its Wi-Fi changes as network_change rows; its own
 			-- rebuild counts the transitions among them with the rows above.
-			if due("network") then
-				for row in db:nrows("SELECT ts, kind, meta_json, id, utc_offset_min FROM events_network WHERE device_id=" .. quoted_device .. after_resume_point("network", 1) .. " ORDER BY ts, id") do
-					if row.kind == "network_change" then
-						local decoded_ok, metadata = pcall(json.decode, row.meta_json or "{}")
-						if decoded_ok and NetworkTransitions.is_wifi_change(metadata) then
-							Aggregator.walk_system_event({ timestamp = lived(row), action = "wifi_change" })
-						end
+			for row in db:nrows("SELECT ts, kind, meta_json, id, utc_offset_min FROM events_network WHERE device_id=" .. quoted_device .. " ORDER BY ts, id") do
+				if row.kind == "network_change" then
+					local decoded_ok, metadata = pcall(json.decode, row.meta_json or "{}")
+					if decoded_ok and NetworkTransitions.is_wifi_change(metadata) then
+						Aggregator.walk_system_event({ timestamp = lived(row), action = "wifi_change" })
 					end
-					reached("network", 1, row)
-					if not walked() then error("network aggregate flush failed") end
 				end
+				if not walked() then error("network aggregate flush failed") end
 			end
 			if not flush_if_needed(true) then error("final aggregate flush failed") end
 			if legacy_rows > 0 then
@@ -1861,13 +1736,6 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 			end
 			Logger.error(LOG, "Device aggregate recovery failed: %s.", tostring(replay_err))
 			return false
-		end
-		if progress ~= nil and device_index < #device_ids then
-			progress.index, progress.stage, progress.segment, progress.ts, progress.id =
-				device_index + 1, "clear", 1, nil, nil
-			if not _write_recovery_progress(db, progress) then
-				Logger.warn(LOG, "Aggregate recovery progress could not be saved between two devices.")
-			end
 		end
 	end
 	Aggregator.set_device_id(_device_id)
@@ -1976,9 +1844,7 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 			end
 		end
 		for index, device in ipairs(devices) do
-			_staging_recovery = true
 			local walked, result = pcall(_rebuild_aggregates_from_raw, snapshot.db, { device })
-			_staging_recovery = false
 			if not walked then return false, string.format("walk of the %s raised: %s", partition(index), tostring(result)) end
 			if result ~= true then return false, string.format("walk of the %s failed (see the error above)", partition(index)) end
 			-- Every published partition invalidates readers even if a later
@@ -1990,7 +1856,7 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 				local compatible = full or previous_revision == AGGREGATE_CACHE_REVISION
 				local parts = {}
 				if compatible then
-					local encoded_ok, context = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
+					local encoded_ok, context = pcall(SavedContext.encode, Aggregator.get_ngram_ctx())
 					if not encoded_ok or type(context) ~= "string" then
 						return false, "cannot encode the rebuilt typing context: " .. tostring(context)
 					end
@@ -2021,7 +1887,6 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 		end
 		return true
 	end)
-	_staging_recovery = false
 	local closed = RebuildSnapshot.close(snapshot)
 	if job then job.stage_cleanup = nil end
 	if not worked then return false, "reconstruction raised: " .. tostring(accepted) end
@@ -2048,7 +1913,7 @@ local function _persist_recovery_state(db, cursor)
 		.. ")") do
 		max_id = tonumber(row.max_id) or 0
 	end
-	local context_ok, context_json = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
+	local context_ok, context_json = pcall(SavedContext.encode, Aggregator.get_ngram_ctx())
 	if not context_ok or type(context_json) ~= "string" then
 		Logger.error(LOG, "Cannot encode the replayed typing context; replay publication remains pending.")
 		return false
@@ -2105,39 +1970,6 @@ local function _keep_pre_encoding_cache(db)
 	Logger.info(LOG, "Metrics cache kept as %s before the n-gram keys are rebuilt.", backup)
 end
 
---- Mark a fully rebuilt derived cache and make every dashboard snapshot stale.
----@param db userdata
----@param partition_only boolean|nil A partial refresh cannot certify an older global cache.
----@return boolean
-local function _mark_aggregate_cache_rebuilt(db, partition_only)
-	local begin_rc = db:exec("BEGIN TRANSACTION;")
-	if begin_rc ~= sqlite3.OK then return false end
-	local ok, err = pcall(function()
-		-- A foreign-only refresh has no authority over an unfinished global migration.
-		if partition_only ~= true or _aggregate_cache_revision(db) == AGGREGATE_CACHE_REVISION then
-			local context_json = json.encode(Aggregator.get_ngram_ctx() or {})
-			if type(context_json) ~= "string" then error("cannot encode rebuilt typing context") end
-			_exec_sqlite_or_error(db, "UPDATE meta SET value=" .. _sq(context_json)
-				.. " WHERE key='ngram_ctx_json';", "cannot persist rebuilt typing context")
-			local version_rc = db:exec("UPDATE meta SET value=" .. _sq(AGGREGATE_CACHE_REVISION)
-				.. " WHERE key='aggregate_cache_revision';")
-			if version_rc ~= sqlite3.OK then error(db:errmsg() or "cannot update aggregate cache revision") end
-			_exec_sqlite_or_error(db, "DELETE FROM meta WHERE key=" .. _sq(RECOVERY_PROGRESS_KEY) .. ";",
-				"cannot retire the rebuild's resume point")
-		end
-		local rev_rc = db:exec(Queries.render("meta.rev_bump", "native"))
-		if rev_rc ~= sqlite3.OK then error(db:errmsg() or "cannot update metrics revision") end
-		local commit_rc = db:exec("COMMIT;")
-		if commit_rc ~= sqlite3.OK then error(db:errmsg() or "cannot commit aggregate cache revision") end
-	end)
-	if not ok then
-		pcall(function() db:exec("ROLLBACK;") end)
-		Logger.error(LOG, "Cannot mark aggregate cache rebuilt: %s.", tostring(err))
-		return false
-	end
-	return true
-end
-
 --- Clear the outbox only after its full batch has reached the append-only ledger.
 --- A failure after the write leaves an idempotent INSERT OR IGNORE batch to retry.
 local function _clear_local_outbox(db)
@@ -2167,20 +1999,36 @@ end
 --- the copy of the old token encoding, and a cache left behind in TMPDIR.
 --- @return table paths
 function M.kept_cache_copies()
+	if not _paths.sqlite_path then return {} end
 	return { _paths.sqlite_path .. PRE_ENCODING_BACKUP_SUFFIX, _paths.legacy_sqlite_path }
 end
 
---- What a rewrite of this device's ledger needs from its owner.
+--- Whether no batch waits to be appended to data.sql.
+local function _ledger_idle()
+	local db = SqliteWriter.get_db()
+	return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
+		and not _pending_rollover and _get_local_outbox(db) == ""
+end
+
+--- This device's paths when no writer runs. Never creates a device identity.
+--- @param metrics_dir string The metrics root.
+--- @param cache_dir string The metrics cache root.
+--- @return table|nil paths Nil while a writer is open, or without a folder of its own.
+function M.local_paths(metrics_dir, cache_dir)
+	if SqliteWriter.get_db() then return nil end
+	local device, unpublished = _resolve_device(metrics_dir)
+	if device and not unpublished then return _resolve_paths(metrics_dir, cache_dir, device.device_id) end
+	return nil
+end
+
+--- What a rewrite of this device's ledger needs from its owner. A purge's own
+--- rewrite goes first.
 --- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
 function M.ledger_for_rewrite()
 	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
 	return {
 		path = _paths.data_sql_path,
-		is_idle = function()
-			local db = SqliteWriter.get_db()
-			return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
-				and not _pending_rollover and _get_local_outbox(db) == ""
-		end,
+		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() end,
 	}
 end
 
@@ -2229,7 +2077,9 @@ local function _reset_rollover_cache(next_date, receipt)
 			assert(type(persisted) == "string", "rollover context is missing")
 			local decoded, context = pcall(json.decode, persisted)
 			assert(decoded and type(context) == "table", "cannot restore rollover context")
-			Aggregator.set_ngram_ctx(context)
+			-- The live words are only in memory; the row serves a cold start
+			local live = Aggregator.get_ngram_ctx()
+			if not live or next(live) == nil then Aggregator.set_ngram_ctx(SavedContext.restore(context)) end
 			assert(Aggregator.settle_contexts() == true, "cannot settle rollover context")
 			assert(Aggregator.flush(db) == true, "cannot flush rollover context")
 			_exec_sqlite_or_error(db, Queries.render("meta.rev_bump", "native"), "cannot increment metrics revision")
@@ -2300,7 +2150,7 @@ local function _restore_live_aggregator(db)
 		for row in db:nrows("SELECT value FROM meta WHERE key='ngram_ctx_json'") do
 			local ok, decoded = pcall(json.decode, row.value or "{}")
 			if ok and type(decoded) == "table" then
-				Aggregator.set_ngram_ctx(decoded)
+				Aggregator.set_ngram_ctx(SavedContext.restore(decoded))
 				restored = true
 			end
 		end
@@ -2338,10 +2188,8 @@ local function _recover_aggregate_cache(db, replay_state)
 	end
 	-- Foreign ledgers also carry raw rows only. Import them before the
 	-- deterministic aggregate walk so cross-device totals survive a normal
-	-- TMPDIR purge and older caches gain the missing foreign aggregates. A resumed
-	-- walk leaves them to ingest, whose partition rebuild counts what they add:
-	-- a row imported here could land before its resume point and never be walked.
-	if _running_recovery_progress() == nil then _sync_foreign_data_sql() end
+	-- TMPDIR purge and older caches gain the missing foreign aggregates.
+	_sync_foreign_data_sql()
 	local published, failure = _publish_rebuilt_partitions(db)
 	if not published then
 		Logger.error(LOG, "Aggregate cache recovery failed at %s; raw events remain durable for retry.", tostring(failure))
@@ -2416,7 +2264,6 @@ local function _run_recovery_slice(job)
 			if not ok or not cleaned then return end
 			job.stage_cleanup = nil
 		end
-		_staging_recovery = false
 		if job.durability_off and not _restore_replay_durability(job.db, job) then return end
 		_recovery = nil
 		if not _local_ledger_replay_pending then _restore_live_aggregator(job.db) end
@@ -2440,13 +2287,6 @@ local function _start_aggregate_recovery(db, replay_state)
 	assert(_recovery == nil, "one aggregate recovery at a time")
 	local job = { db = db, slices = 0, started_ns = timer.absoluteTime(), handle = nil }
 	job.co = coroutine.create(function() _recover_aggregate_cache(db, replay_state) end)
-	-- A pending ledger replay means a fresh cache: nothing of a rebuild survived.
-	-- Staging is private and transient; a restarted process rebuilds all partitions.
-	job.progress = nil
-	if job.progress ~= nil then
-		Logger.info(LOG, "Aggregate cache recovery resumes at device %d of %d (%s).",
-			job.progress.index, #job.progress.devices, tostring(job.progress.stage))
-	end
 	_recovery = job
 	_run_recovery_slice(job)
 end
@@ -2473,7 +2313,7 @@ _cancel_aggregate_recovery = function()
 		if not ok or not cleaned then settled = false else job.stage_cleanup = nil end
 	end
 	if job.durability_off and not _restore_replay_durability(job.db, job) then settled = false end
-	if settled then _staging_recovery = false; _recovery = nil end
+	if settled then _recovery = nil end
 	pcall(Logger.warn, LOG, "Aggregate cache recovery interrupted after %d slice(s); it continues at the next start.",
 		job.slices)
 	if not _local_ledger_replay_pending then pcall(_restore_live_aggregator, job.db) end
@@ -2531,15 +2371,85 @@ local _maintenance_request = nil
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
 --- @param path string|nil The Export copy.
-local function _finish_maintenance(request, success, path)
+local function _finish_maintenance(request, success, path, state)
 	if _maintenance_request ~= request then return end
 	_maintenance_request = nil
-	if success then
+	if state == "held" then
+		Logger.warn(LOG, "Metrics %s not finished: a copy of the history remains.", request.kind)
+	elseif success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
+	elseif state == "recorded" then
+		Logger.warn(LOG, "Metrics %s recorded; it applies with the next pass.", request.kind)
 	else
 		Logger.error(LOG, "Metrics %s refused; the store is unchanged.", request.kind)
 	end
-	Logger.callback(LOG, "Metrics " .. request.kind .. " completion", function() request.complete(success, path) end)
+	Logger.callback(LOG, "Metrics " .. request.kind .. " completion",
+		function() request.complete(success, path, state) end)
+end
+
+--- Meta key of the newest purge whose private copies were removed.
+local PURGE_FORGOTTEN_KEY = Maintenance.TOMBSTONE_ACTION .. "_copies_removed"
+
+--- Removes the private copies of the history once for each purge the store
+--- newly holds, whether this Mac asked for it or another computer's ledger
+--- carried it.
+--- @param db userdata The writer's SQLite handle.
+--- @return boolean|nil removed False when a copy stays; nil when no purge is new.
+local function _forget_new_purge(db)
+	local mark, seen = nil, nil
+	-- Every purge row counts, not the newest instant: another computer's purge can
+	-- arrive dated before one already handled and still delete rows synced since
+	for row in db:nrows("SELECT COUNT(*) || ':' || MAX(rowid) AS mark FROM events_system WHERE action="
+		.. _sq(Maintenance.TOMBSTONE_ACTION)) do mark = row.mark end
+	if type(mark) ~= "string" then return nil end
+	for row in db:nrows("SELECT value FROM meta WHERE key=" .. _sq(PURGE_FORGOTTEN_KEY)) do seen = row.value end
+	if seen == mark then return nil end
+	-- Nothing held in memory may complete or name what the purge deleted
+	PurgeRows.forget_memory(Aggregator, _state and _state.trigger_roi)
+	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
+	-- A saved context would bring purged words back: unrecorded until it is empty
+	if db:exec("UPDATE meta SET value='{}' WHERE key='ngram_ctx_json';") ~= sqlite3.OK
+		or db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
+		.. _sq(mark) .. ");") ~= sqlite3.OK then
+		Logger.error(LOG, "Cannot forget the purged typing context: %s.", tostring(db:errmsg()))
+	end
+	return removed
+end
+
+--- Answers a Purge the writer can no longer watch.
+_abandon_maintenance = function()
+	local request = _maintenance_request
+	if request and request.kind == "purge" then _finish_maintenance(request, false, nil, "recorded") end
+end
+
+--- Answers a waiting Purge once its tombstone is stored, or the ingest settled
+--- without it.
+--- @param db userdata
+--- @param request table The waiting request.
+--- @param settled boolean Whether today.log was read to its end.
+--- @param erased boolean Whether data.sql no longer holds the purged text.
+local function _answer_purge(db, request, settled, erased)
+	-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
+	-- local time; its UTC instant, kept in the row's metadata, names it.
+	local found = false
+	for _ in db:nrows("SELECT 1 FROM events_system WHERE action=" .. _sq(Maintenance.TOMBSTONE_ACTION)
+		.. " AND json_extract(metadata_json, '$.utc')=" .. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
+		found = true
+	end
+	if found then
+		if not erased then return _finish_maintenance(request, false, nil, "recorded") end
+		-- The store is purged: the page drops its data even when a copy of it
+		-- stays until it can be removed, and says so.
+		return _finish_maintenance(request, true, nil, request.copy_stays and "held" or nil)
+	end
+	-- A tombstone still waiting for the disk is applied by a later pass
+	if settled then _finish_maintenance(request, false, nil, _has_deferred_logs() and "recorded" or nil) end
+end
+
+--- What the purge of data.sql needs from this writer.
+local function _purge_owner(db)
+	return { db = db, paths = _paths, is_idle = _ledger_idle,
+		settled = function() _advance_maintenance(db, false) end }
 end
 
 --- Acts on the store after an ingest: a Purge completes once its tombstone
@@ -2548,26 +2458,15 @@ end
 --- @param db userdata The writer's SQLite handle.
 --- @param settled boolean Whether today.log was read to its end.
 _advance_maintenance = function(db, settled)
+	local removed = _forget_new_purge(db)
+	local rewrite = PurgeLedger.advance(_purge_owner(db))
 	local request = _maintenance_request
 	if not request then return end
 	if request.kind == "purge" then
-		-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
-		-- local time; its UTC instant, kept in the row's metadata, names it.
-		local found = false
-		for _ in db:nrows("SELECT 1 FROM events_system WHERE action=" .. _sq(Maintenance.TOMBSTONE_ACTION)
-			.. " AND json_extract(metadata_json, '$.utc')=" .. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
-			found = true
-		end
-		if found then
-			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
-			local retired = require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path)
-			if not retired then
-				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
-			end
-			return _finish_maintenance(request, retired)
-		end
-		if settled then _finish_maintenance(request, false) end
-		return
+		-- Not done before data.sql is rewritten: the end of the rewrite answers
+		request.copy_stays = request.copy_stays or removed == false
+		if rewrite == "running" then return end
+		return _answer_purge(db, request, settled, rewrite ~= "refused")
 	end
 	if not settled then return end
 	local folder, reason = Maintenance.downloads_dir(os.getenv)
@@ -2659,6 +2558,7 @@ function M.ingest_once()
 		return
 	end
 	trace.mark("outbox")
+	PurgeLedger.clean_pending_sources(_purge_owner(db))
 
 	local entries, new_offset, read_status = Rotation.read_new_entries()
 	trace.mark("read")
@@ -2732,7 +2632,7 @@ function M.ingest_once()
 		for _, sql in ipairs(statements) do
 			_exec_sqlite_or_error(db, sql, "cannot persist ingest event")
 		end
-		for _, item in ipairs(entries) do
+		for _, item in ipairs(PurgeRows.to_aggregate(entries, Aggregator)) do
 			local et = item.entry.type
 			if et == "typing" then
 				Aggregator.walk_typing(item.entry)
@@ -2762,7 +2662,7 @@ function M.ingest_once()
 		-- Serialise n-gram walking context so a crash mid-tick does not lose
 		-- the partial cur_word / p1..p6 / current_burst / streak state.
 		local ctx = Aggregator.get_ngram_ctx()
-		local ok_enc, enc = pcall(json.encode, ctx or {})
+		local ok_enc, enc = pcall(SavedContext.encode, ctx)
 		if not ok_enc then error("cannot encode n-gram context: " .. tostring(enc), 0) end
 		_exec_sqlite_or_error(db, string.format(
 			"UPDATE meta SET value=%s WHERE key='ngram_ctx_json';",
@@ -3185,12 +3085,9 @@ local function _init(core_state)
 	_device_id = device_id
 	_paths = paths
 	_adopt_legacy_cache(_paths)
-	local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil
-	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
-	-- previous one could carry a revision the new one reaches with other counts.
-	if cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then
-		Logger.error(LOG, "The saved Ergopti Studio read of the previous SQLite cache could not be removed.")
-	end
+	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
+		require("metrics.engine.journal.purge_sources").rewritten_files(_paths))
+	PurgeLedger.sweep(_paths.data_sql_path)
 
 	-- Initialise submodules.
 	SqliteWriter.init({ paths = _paths, device_obj = _device_obj, device_id = _device_id })
@@ -3210,17 +3107,9 @@ local function _init(core_state)
 			_paths.today_log_path, _reset_rollover_cache) then
 			error("pending canonical ledger recovery was refused", 0)
 		end
-		-- A fresh cache replays the whole ledger: 320 MB after a reboot emptied
-		-- TMPDIR held the main thread 138 s when it ran here (L64). The replay is
-		-- now the recovery coroutine's first stage, in bounded steps, and its
-		-- persisted state makes an interrupted one resume at its last batch.
-		if cache_was_fresh and db and not _write_ledger_replay_state(db, LedgerReplay.new_state()) then
-			error("the fresh cache cannot record its pending ledger replay", 0)
-		end
-		local replay_state = db and _read_ledger_replay_state(db) or nil
-		_local_ledger_replay_pending = replay_state ~= nil
-		local recovery_due = db and (replay_state ~= nil or cache_was_fresh
-			or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
+		local replay_state, cache_is_fresh
+		if db then replay_state, cache_is_fresh = _admit_cache(db) end
+		local recovery_due = db and (replay_state ~= nil or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
 		-- Restore persisted counters and n-gram context from meta.
 		if db then
 			local offset_val = 0
@@ -3235,16 +3124,17 @@ local function _init(core_state)
 				recovery_turn_bytes = JOURNAL_RECOVERY_TURN_BYTES })
 			for r in db:nrows("SELECT value FROM meta WHERE key='ngram_ctx_json'") do
 				local ok, decoded = pcall(json.decode, r.value or "{}")
-				if ok and type(decoded) == "table" then
-					Aggregator.set_ngram_ctx(decoded)
-				end
+				if ok and type(decoded) == "table" then Aggregator.set_ngram_ctx(SavedContext.restore(decoded)) end
+			end
+			if not SavedContext.scrub_all(db, M.kept_cache_copies()) then
+				Logger.error(LOG, "The typed words an older version saved could not be removed.")
 			end
 		end
 		-- Last: the live context above must not land in the middle of its walk.
 		-- It ran synchronously here and held the event taps for 22 s (issue #104).
 		if recovery_due then
 			-- A rebuild already under way has cleared rows: that is no older cache.
-			if not cache_was_fresh and _aggregate_cache_revision(db) == PRE_ENCODING_REVISION
+			if not cache_is_fresh and _aggregate_cache_revision(db) == PRE_ENCODING_REVISION
 				and _read_recovery_progress(db) == nil then
 				_keep_pre_encoding_cache(db)
 			end
@@ -3320,6 +3210,7 @@ end
 function M.ensure_ingest_running()
 	local physical_generation = _physical_sink_generation
 	if not _state then return false end
+	require("metrics.engine.journal.purge_offline").cancel()
 	-- A candidate may have become native-live before start() raised/refused. It is
 	-- cleanup debt, not an ingest owner; never reopen the database underneath it.
 	if _ingest_timer and not _ingest_timer_committed then return false end
@@ -3333,6 +3224,13 @@ function M.ensure_ingest_running()
 	-- Safe to re-enter: open_db() is a no-op when a handle is already live.
 	if not SqliteWriter.get_db() then
 		if SqliteWriter.open_db() then
+			-- The file may have gone meanwhile: rows wait for the history it lacks
+			local reopened = SqliteWriter.get_db()
+			if reopened and not pcall(_admit_cache, reopened) then
+				SqliteWriter.close_db()
+				Logger.error(LOG, "The re-opened SQLite cache cannot record the history it lacks — ingest stays offline.")
+				return false
+			end
 			Logger.done(LOG, "SQLite cache re-opened after stop/start cycle.")
 		else
 			Logger.error(LOG, "Cannot re-open the SQLite cache after a stop/start cycle — ingest stays offline.")
@@ -3373,6 +3271,8 @@ end
 --- @param opts table|nil `{ process_exit = true }` for the process-lifecycle stop.
 --- @return boolean complete True only when every owned resource was released.
 function M.stop(opts)
+	-- A purge still waiting is journaled: it applies at the next start
+	_abandon_maintenance()
 	_physical_sink_active = false
 	_physical_sink_generation = _physical_sink_generation + 1
 	local process_exit = type(opts) == "table" and opts.process_exit == true
@@ -3444,6 +3344,8 @@ function M.stop(opts)
 		complete = false
 		pcall(Logger.error, LOG, "Canonical ledger native cleanup remains pending.")
 	end
+	-- After the final ingest, which may have started one: the next start resumes it
+	PurgeLedger.cancel()
 	if not recovery_settled then
 		Logger.error(LOG, "Database close waits for exact recovery cleanup.")
 		return false

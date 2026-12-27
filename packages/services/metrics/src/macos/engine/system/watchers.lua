@@ -444,7 +444,7 @@ local function schedule_context_refresh(reason)
 		end
 		_state.is_secure_field = true
 		Logger.error(LOG, "%s context refresh timer was not committed: %s.", reason,
-			tostring(scheduled and committed or candidate))
+			tostring((not scheduled) and candidate or committed))
 		return false
 	end
 	timer_committed = true

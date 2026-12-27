@@ -63,7 +63,7 @@ helpers.describe("keystats: slow ingest tick names its phase", function()
 	end)
 
 	helpers.it("ingest_once charges the foreign rebuild, commit and append to the trace", function()
-		local src = helpers.read_driver_source("local function _mark_aggregate_cache_rebuilt")
+		local src = helpers.read_driver_source("local function _keep_pre_encoding_cache")
 		local body = src:sub(src:find("function M.ingest_once()", 1, true), src:find("Verifies one native ingest timer", 1, true))
 		local last = 0
 		for _, needle in ipairs({
@@ -93,7 +93,7 @@ helpers.describe("keystats: slow ingest tick names its phase", function()
 	end)
 
 	helpers.it("ingest_once times the ledger flush stages and metadata forks", function()
-		local src = helpers.read_driver_source("local function _mark_aggregate_cache_rebuilt")
+		local src = helpers.read_driver_source("local function _keep_pre_encoding_cache")
 		local body = src:sub(src:find("function M.ingest_once()", 1, true), src:find("Verifies one native ingest timer", 1, true))
 		helpers.assert_true(body:find('trace.stages("append", LedgerAppend.FLUSH_STAGES)', 1, true) ~= nil,
 			"the committed batch flush must receive the append stage clock")

@@ -52,7 +52,12 @@ function M.new(path, is_idle, stage_suffix)
 		local handle = io.open(file, "rb")
 		if not handle then return nil end
 		local bytes = nil
-		if handle:seek("set", offset) == offset then bytes = handle:read(count) or "" end
+		if handle:seek("set", offset) == offset then
+			local failure
+			bytes, failure = handle:read(count)
+			-- The end answers nil alone; a failing disk or an absent synced file adds a reason
+			if bytes == nil and failure == nil then bytes = "" end
+		end
 		handle:close()
 		return bytes
 	end

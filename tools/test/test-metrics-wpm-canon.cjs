@@ -25,7 +25,8 @@ const corpus = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'keystats', 'wpm_vectors.json'), 'utf8')
 );
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(shared('ui', 'metrics_wpm.js'), 'utf8'), context);
+const CANON = shared('ui', 'metrics_wpm.js');
+vm.runInContext(fs.readFileSync(CANON, 'utf8'), context, { filename: CANON });
 const WPM = vm.runInContext('METRICS_WPM', context);
 
 assert.equal(WPM.DEFAULT_CHARS_PER_WORD, corpus.chars_per_word, 'the web twin counts the canon');
@@ -37,7 +38,19 @@ for (const vector of corpus.vectors) {
 	const wpm = WPM.computeWpmFromEvents(vector.chars, vector.ms, vector.chars_per_word);
 	assert.ok(Math.abs(wpm - vector.wpm) < 1e-9, `${vector.id}: ${wpm}`);
 }
-assert.throws(() => WPM.computeWpmFromEvents(5, 1000, 0), /characters per word/);
+for (const perWord of [0, '5'])
+	assert.throws(() => WPM.computeWpmFromEvents(5, 1000, perWord), /characters per word/);
+for (const [chars, ms] of [
+	[5, '1000'],
+	[5, 0],
+	[5, -1],
+	['5', 1000],
+	[-5, 1000]
+])
+	assert.equal(WPM.computeWpmFromEvents(chars, ms), 0, `${chars} characters in ${ms} ms`);
+assert.equal(WPM.computeWpmFromEvents(1, 1), 12000, 'one character in one millisecond');
+assert.equal(WPM.computeWpmFromEvents(10, 60000, 2), 5);
+assert.equal(WPM.computeWpmFromEvents(1, 60000, 0.5), 2);
 console.log(
 	`[OK] words per minute: the web twin and the Lua canon agree on ${corpus.vectors.length} vectors.`
 );

@@ -66,6 +66,8 @@ local _device_key = nil
 local _device_reason = Keyring.PENDING
 -- Whether the Keychain already refused in this process.
 local _refused = false
+-- The callbacks of the provision() in flight, or nil.
+local _provisioning = nil
 local _keychain_override = nil
 local _support_folder_override = nil
 
@@ -131,10 +133,15 @@ end
 --- @param asked boolean Whether a person asked for it: a refusal then does not hold.
 local function ask_keychain(on_answer, asked)
 	if _refused and not asked then return on_answer() end
+	local before = _device_key
 	keychain().decrypt_async(DEVICE_REFERENCE, function(ok, hex, reason)
 		local key = ok and Codec.from_hex(hex) or nil
 		if key and #key == 32 then
 			_device_key, _device_reason = key, nil
+		elseif _device_key and _device_key ~= before then
+			-- A late answer knows nothing of the key stored since it was asked for:
+			-- without that key, the next request would store another one over it
+			return on_answer()
 		elseif reason == "absent" then
 			_device_key, _device_reason = false, nil
 		else
@@ -235,19 +242,37 @@ local function store_fresh_key(callback)
 	end)
 end
 
+--- Answers every request the provision in flight gathered. One whose follow-up
+--- raises does not keep the others waiting.
+local function settle_provision(ok, reason)
+	local waiting = _provisioning
+	_provisioning = nil
+	for _, callback in ipairs(waiting) do
+		local called, failure = xpcall(callback, debug.traceback, ok, reason)
+		if not called then Logger.error(LOG, "What follows the device key failed: %s.", tostring(failure)) end
+	end
+end
+
 --- Ensures this device has its key in the Keychain before create() or
 --- unlock_with_recovery(); the callback receives (ok, reason). The Keychain is
---- asked first, and a refusal is never taken for an absent key.
+--- asked first, and a refusal is never taken for an absent key. A request made
+--- while another waits for the Keychain shares its answer: each would store its
+--- own key, and the last one would orphan the vault wrapped by the first.
 --- @param callback function
 --- @param asked boolean Whether a person asked for it.
 function M.provision(callback, asked)
 	if _device_key then return callback(true) end
 	if _refused and not asked then return callback(false, _device_reason) end
-	if _device_key == false then return store_fresh_key(callback) end
+	if _provisioning then
+		_provisioning[#_provisioning + 1] = callback
+		return
+	end
+	_provisioning = { callback }
+	if _device_key == false then return store_fresh_key(settle_provision) end
 	ask_keychain(function()
-		if _device_key then return callback(true) end
-		if _device_key == false then return store_fresh_key(callback) end
-		callback(false, _device_reason)
+		if _device_key then return settle_provision(true) end
+		if _device_key == false then return store_fresh_key(settle_provision) end
+		settle_provision(false, _device_reason)
 	end, asked)
 end
 
@@ -261,7 +286,7 @@ end
 
 --- Forgets the keyring and the cached key (test seam: open() is once per process).
 function M._reset_for_test()
-	_keyring, _device_key, _device_reason, _refused = nil, nil, Keyring.PENDING, false
+	_keyring, _device_key, _device_reason, _refused, _provisioning = nil, nil, Keyring.PENDING, false, nil
 end
 
 return M

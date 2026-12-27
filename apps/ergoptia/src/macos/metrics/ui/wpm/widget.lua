@@ -731,7 +731,7 @@ function M.start(show_graph)
 		_generation = _generation + 1
 		release_timer()
 		Logger.error(LOG, "WPM widget timer acquisition failed: %s.",
-			tostring(timer_ok and timer_committed or timer_candidate))
+			tostring((not timer_ok) and timer_candidate or timer_committed))
 		return false
 	end
 

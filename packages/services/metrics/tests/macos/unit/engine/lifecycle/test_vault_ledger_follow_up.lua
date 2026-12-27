@@ -15,7 +15,7 @@ local DEVICE, VAULT = "local-device", "0123456789abcdef"
 local OWNED = {
 	"core.events.timer_scheduler", "metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.text_cipher",
 	"metrics.engine.privacy.vault", "metrics.engine.journal.log_manager", "core.fs.adapters.ledger_rewrite_files",
-	"metrics.engine.privacy.text_migration", "core.logger.engine.logger",
+	"metrics.engine.privacy.text_migration", "core.logger.engine.logger", "metrics.engine.journal.purge_ledger",
 }
 
 --- Runs a scenario over one Mac's durable state.
@@ -58,6 +58,8 @@ local function with_mac(scenario)
 			package.loaded["metrics.engine.journal.log_manager"] = { ledger_for_rewrite = function()
 				return { path = "/ledger", is_idle = function() return true end }
 			end }
+			-- Its own modules need the bridge, which this scenario does not play
+			package.loaded["metrics.engine.journal.purge_ledger"] = { is_running = function() return false end }
 			package.loaded["core.fs.adapters.ledger_rewrite_files"] = {
 				identity = function() return mac.file end,
 				new = function() return {

@@ -154,6 +154,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
   - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
         (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
+- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
+      recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
+      tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
+- [ ] **Say in the purge question what a purge leaves** (maintainer decides): exported files, and copies left in a
+      former copy folder. The question now reads as if everything were erased.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

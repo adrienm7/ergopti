@@ -216,8 +216,10 @@ local function main()
 				manager.ingest_once = function(...)
 					if not before_ingest then
 						before_ingest = observations()
-						before_ingest.live_context = Json.decode_lossless(Json.encode(
-							require("metrics.engine.aggregator.aggregator").get_ngram_ctx()))
+						-- A restored context holds no word: compared in the stored form
+						before_ingest.live_context = Json.decode_lossless(
+							require("metrics.adapters.saved_context").encode(
+								require("metrics.engine.aggregator.aggregator").get_ngram_ctx()))
 					end
 					return ordinary_ingest(...)
 				end

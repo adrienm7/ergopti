@@ -78,13 +78,14 @@ local function replace_system(machine)
 		metrics_dir = function() return machine.root .. "/config/metrics" end,
 		get_config_dir = function() return machine.root .. "/config/" end,
 	}
-	package.loaded["core.fs.engine.dir"] = { entries = function(folder)
+	local function entries(folder)
 		local names = {}
 		local pipe = io.popen("ls -a " .. quote(folder))
 		for name in pipe:lines() do names[#names + 1] = name end
 		pipe:close()
-		return names
-	end }
+		return names, true
+	end
+	package.loaded["core.fs.engine.dir"] = { entries = entries, try_entries = entries }
 	package.loaded["core.fs.adapters.json_codec"] = require("core.text.engine.json")
 end
 
@@ -110,7 +111,11 @@ local function replace_dialogs(machine)
 		choose_folder = function() return machine.answers.folder end,
 	}
 	package.loaded["core.ui.engine.notifications"] = {
-		notify = function() machine.reminders = (machine.reminders or 0) + 1 return true end,
+		notify = function(_, body, kind)
+			machine.reminders = (machine.reminders or 0) + 1
+			machine.notice = { body, kind }
+			return true
+		end,
 	}
 	package.loaded["clipboard.adapters.clipboard"] = {
 		write = function() error("a private text is written as one") end,
@@ -229,7 +234,39 @@ helpers.describe("statistics transfer host (vault-transfer-macos)", function()
 		os.execute("rm -rf " .. quote(root))
 		if not ok then error(failure, 0) end
 	end)
+end)
 
+helpers.describe("statistics transfer host after a purge (vault-transfer-macos)", function()
+	helpers.it("(vault-transfer-macos) says without a dialog that the copy still holds a purged history", function()
+		local root = os.tmpname()
+		os.remove(root)
+		local ok, failure = pcall(function()
+			local machine = mac(root)
+			as(machine, function(Host)
+				local folder = root .. "/config/metrics/by_device/" .. DEVICE
+				shell("mkdir -p " .. quote(folder) .. " " .. quote(root .. "/cloud"))
+				write(folder .. "/data.sql", "typed\n")
+				write(folder .. "/device.json", '{"device_id":"' .. DEVICE .. '","host_signature":"h"}')
+				assert(machine.keyring.create())
+				machine.answers.folder = root .. "/cloud"
+				Host.service().commands.backup()
+				local copy = "/metrics/by_device/" .. DEVICE .. "/data.sql"
+				helpers.assert_eq(read(root .. "/cloud" .. copy), "typed\n")
+				write(folder .. "/data.sql", "\n")
+				shell("mv " .. quote(root .. "/cloud") .. " " .. quote(root .. "/away"))
+				machine.shown, machine.reminders = {}, 0
+				helpers.assert_eq(Host.service().backup.purged(DEVICE), true)
+				helpers.assert_eq(machine.shown, {}, "a modal alert would hold every key until it is closed")
+				helpers.assert_eq({ machine.reminders, machine.notice },
+					{ 1, { "dialog.metrics.backup_purge_pending", "warning" } })
+			end)
+		end)
+		os.execute("rm -rf " .. quote(root))
+		if not ok then error(failure, 0) end
+	end)
+end)
+
+helpers.describe("statistics transfer programs (vault-transfer-macos)", function()
 	helpers.it("(vault-transfer-macos) names every program the shared scripts use by its absolute path", function()
 		local Host = require("metrics.adapters.transfer_host")
 		for _, list in ipairs({ require("metrics.engine.transfer.transfer_job").TOOLS,

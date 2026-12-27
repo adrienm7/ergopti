@@ -24,6 +24,7 @@ local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
 local Logger     = require("core.logger.engine.logger")
+local PrivateCopies = require("metrics.adapters.private_copies")
 
 local LOG = "metrics_typing.snapshot"
 
@@ -49,11 +50,9 @@ local PAYLOAD_PREFIX = '{"manifest":'
 
 local ENOENT_ERROR_CODE = 2
 
-local _cache_dir = (os.getenv("TMPDIR") or "/tmp/"):gsub("/?$", "/")
-
 --- Snapshot location. It keeps the previous cache's name so a legacy file is
 --- validated, discarded and replaced rather than left behind with user data.
-M.PATH = _cache_dir .. "ergopti_metrics_typing_cache.json"
+M.PATH = PrivateCopies.typing_path()
 
 local PARTIAL_PATH = M.PATH .. ".partial"
 
@@ -147,8 +146,10 @@ end
 --- Replaces the snapshot atomically.
 --- @param payload string Publication object text starting with {"manifest":.
 --- @param generated_at number Epoch seconds when the data was read.
+--- @param generation integer|nil Ticket taken before the store was read.
 --- @return boolean saved
-function M.save(payload, generated_at)
+function M.save(payload, generated_at, generation)
+	if not PrivateCopies.may_save(generation) then return false end
 	if type(payload) ~= "string" or payload:sub(1, #PAYLOAD_PREFIX) ~= PAYLOAD_PREFIX
 		or payload:sub(-1) ~= "}" or type(generated_at) ~= "number" or generated_at ~= generated_at
 		or generated_at < 1 or generated_at == math.huge

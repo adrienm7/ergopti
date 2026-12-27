@@ -4143,7 +4143,8 @@
 				"transfer.header": ["string"],
 				"transfer.password_hex_length": ["number"],
 				"transfer.salt_mark": ["string"],
-				"transfer.slice_bytes": ["number"]
+				"transfer.slice_bytes": ["number"],
+				"transfer.unreadable_folder": ["string"]
 			}
 		},
 		"metrics-wpm-widget-constants": {

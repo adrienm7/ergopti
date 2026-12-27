@@ -428,3 +428,61 @@ helpers.describe("fresh sample native API publication custody", function()
 		end)
 	end)
 end)
+
+helpers.describe("fresh context sample", function()
+	--- Binds and returns the owner and token a lease sample needs.
+	local function sampled(c)
+		local owner = {}
+		local bound, token = c.bind(owner)
+		helpers.assert_eq(bound, true)
+		return owner, token
+	end
+
+	helpers.it("qualifies no field it could not read", function()
+		for _, missing in ipairs({ { "no_frontmost", true }, { "no_window", true }, { "throw_property", "title" } }) do
+			with_fixture(function(tracker, _, c)
+				local owner, token = sampled(c)
+				c[missing[1]] = missing[2]
+				helpers.assert_eq(tracker.sample_physical_context(owner, token), true)
+				assert_correlated_denied(last(c.records))
+				helpers.assert_eq(last(c.records).fields_complete, false, missing[1])
+			end)
+		end
+	end)
+
+	helpers.it("is not acknowledged when the cached state moves under the pause question", function()
+		with_fixture(function(tracker, state, c)
+			local owner, token = sampled(c)
+			c.paused = nil
+			setmetatable(c, { __index = function(_, key)
+				if key ~= "paused" then return nil end
+				state.active_app_name = "Moved"
+				return true
+			end })
+			helpers.assert_eq(tracker.sample_physical_context(owner, token), false)
+		end)
+	end)
+
+	helpers.it("surfaces an error of the native probe itself", function()
+		with_fixture(function(tracker, _, c)
+			local owner, token = sampled(c)
+			helpers.with_fresh_modules({ "shortcuts.adapters.physical_context_probe" }, function()
+				package.loaded["shortcuts.adapters.physical_context_probe"] = {
+					snapshot = function() error("probe unavailable") end }
+				local ok, failure = pcall(tracker.sample_physical_context, owner, token)
+				helpers.assert_eq(ok, false)
+				helpers.assert_true(tostring(failure):find("probe unavailable", 1, true) ~= nil,
+					tostring(failure))
+			end)
+		end)
+	end)
+
+	helpers.it("names a pause predicate that stops answering a boolean", function()
+		with_fixture(function(tracker, _, c)
+			local owner, token = sampled(c)
+			c.paused = "unknown"
+			helpers.assert_eq(tracker.sample_physical_context(owner, token), false)
+			helpers.assert_eq(c.failures, { "Invalid physical context pause predicate" })
+		end)
+	end)
+end)
