@@ -1380,7 +1380,12 @@ macOS runs the home row modifiers as Karabiner rules. One key waits under a
 letter, so a third makes all three letters, and of two layer one-shots held
 together only the last arms. Kept as a known limit: nothing typed is lost and
 macOS is the more forgiving; a second slot costs 0.15 to 4 MB of rules, arming
-both about 50 kB and a mark in every layer rule. The `macos` cases of
+both about 50 kB and a mark in every layer rule. One more, which types a wrong
+shortcut: after two letters of a hand held past the delay, the first let go, a key
+of the other hand struck while the second stays down is Shift+Alt+J where the
+other systems type the three letters; Karabiner keeps the modifiers down until the
+key that pressed them comes up, and lifting them takes a rule for every key, past
+the size the graph test allows. The `macos` cases of
 `_shared/tests/corpus/home_row/vectors.json` go red when this changes.
 
 ### project-declared-answered-and-absent
