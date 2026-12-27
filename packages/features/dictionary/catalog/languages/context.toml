@@ -110,6 +110,8 @@ accent_usual = 45
 # A shorter word waits for the next one, and both its neighbors judge it
 # (« ca va », « il va a Paris »).
 accent_before_margin = { quiet = 18, normal = 10, eager = 7 }
+# The same before the next word is known: the words before must tell much more.
+accent_brief_alone_margin = { quiet = 32, normal = 25, eager = 18 }
 # When they are a word of another language, the accented word only has to be as
 # likely in the text; when that language is off, less likely by this at most
 # (« cafe » is « café », « the » is not « thé »).
@@ -267,18 +269,21 @@ chosen_endings = ["é ée", "és ées", "i ie", "is ies", "u ue", "us ues"]
 silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aient", "is it i ie ies", "us ut u ue ues"]
 # After these verbs only one of those endings is ever written: « vous avez
 # mangé », « tu n’es pas allé », « elle veut manger ». One line of words for each
-# line of endings.
-bound_endings = ["é ée és ées", "er"]
-bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans"]
+# line of endings. Two words joined by « _ » tell more together: « elle est partie ».
+bound_endings = ["é ée és ées", "er", "e", "es"]
+bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans", "elle_est elle_était elle_sera elle_serait elle_soit", "elles_sont elles_étaient elles_seront elles_seraient"]
 # The same for a verb after its subject and a noun after a plural: « tu manges »,
 # « il peut », « ils mangent », « je fais », « des voitures », « ils sont partis ».
-# « les », « nous » and « vous » are left out: « je les mange », « je veux vous parler ».
-agreed_endings = ["s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
-agreed_by = ["tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# An ending « - » is none: « un chiens » has one too many. « nous » and « vous »
+# are left out: « je veux vous parler ».
+agreed_endings = ["s x z", "-", "s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
+agreed_by = ["les", "un une ce cette chaque le la ma ta sa notre votre", "tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# These are pronouns after a subject, « ne » or « qui »: « je les mange ».
+articles = ["les", "la", "le"]
 # A question puts these after the verb: « as-tu mangé », « suis-je venu ».
-subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
+subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "qui"]
 # What may stand between them.
-between = ["pas", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
+between = ["pas", "très", "si", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
@@ -303,6 +308,8 @@ margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+agreed_endings = ["s", "-"]
+agreed_by = ["these those many several", "a an every each"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
@@ -353,8 +360,8 @@ margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
 silent_endings = ["- s", "o ó", "e é", "- n"]
 # « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
-agreed_endings = ["s", "n", "o"]
-agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo"]
+agreed_endings = ["s", "n", "o", "-"]
+agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo", "un una el este esta ese esa aquel aquella mi tu su cada"]
 between = ["no", "me", "te", "se", "le", "les", "nos", "lo", "la", "ya", "también", "siempre", "nunca"]
 sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
@@ -380,14 +387,16 @@ triples = { min_context = 18, min_count = 6 }
 vocabulary = { refuse_bare = true }
 chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
 ligature = false
+# In Portuguese it made more wrong words than it repaired: never before the next word.
+accent_brief_alone_margin = { quiet = 999, normal = 999, eager = 999 }
 elisions = []
 shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", "aprox", "ltda"]
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
-agreed_endings = ["s", "m"]
-agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas"]
+agreed_endings = ["s", "m", "-"]
+agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas", "um uma este esta esse essa meu minha teu tua seu sua cada"]
 between = ["não", "me", "te", "se", "já", "também", "sempre", "nunca"]
 sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]

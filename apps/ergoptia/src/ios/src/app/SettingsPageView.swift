@@ -74,7 +74,11 @@ struct SettingsPageView: View {
 				Button(row.label, role: .destructive) { asksToForget = true }
 					.confirmationDialog("\(row.label) ?", isPresented: $asksToForget, titleVisibility: .visible) {
 						Button("Tout oublier", role: .destructive) {
-							if row.forgets == .addresses { model.settings.forgottenAddresses = Date() } else { model.settings.forgotten = Date() }
+							switch row.forgets {
+							case .addresses: model.settings.forgottenAddresses = Date()
+							case .copies: model.settings.forgottenCopies = Date()
+							default: model.settings.forgotten = Date()
+							}
 						}
 						Button("Annuler", role: .cancel) {}
 					}

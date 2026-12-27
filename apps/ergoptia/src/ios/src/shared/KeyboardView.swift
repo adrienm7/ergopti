@@ -209,6 +209,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		return CGSize(width: ground.width / CGFloat(model.board.width), height: ground.height / CGFloat(model.board.height))
 	}
 
+	/// The height of a row for the width of a key.
+	var ratio: Float { bounds.isEmpty ? 1 : Float(unit.height / unit.width) }
+
 	private func frame(_ key: Key) -> CGRect {
 		let unit = unit
 		let start = ground.minX

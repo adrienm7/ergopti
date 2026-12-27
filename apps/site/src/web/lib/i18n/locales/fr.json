@@ -2409,7 +2409,7 @@
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
-				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé.",
+				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Un mot de passe copié reste une heure, chiffré, sauf autre choix.",
 				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée.",
 				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne."
 			},
@@ -2496,7 +2496,7 @@
 				},
 				"passwords": {
 					"question": "Que fait-il dans un champ de mot de passe ?",
-					"answer": "Il coupe les hotstrings et les suggestions, n’apprend rien et ne garde rien."
+					"answer": "Il coupe les hotstrings et les suggestions de mots, et n’apprend rien. Un mot de passe copié reste une heure dans l’historique, chiffré sur le téléphone, et y est proposé ; cette durée se change ou se coupe. Les mots de passe tapés ne sont pas gardés, sauf si cette option est activée."
 				},
 				"learned": {
 					"question": "Peut-il oublier les mots appris ?",

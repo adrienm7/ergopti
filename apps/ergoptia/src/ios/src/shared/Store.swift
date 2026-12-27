@@ -40,13 +40,12 @@ enum Store {
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
-	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
 	private static var emojiTonesFile: URL { ownFolder.appendingPathComponent("tones.json") }
 
-	private static let ownFolder: URL = {
+	static let ownFolder: URL = {
 		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		return folder
@@ -59,7 +58,7 @@ enum Store {
 	static func data(_ path: String) throws -> Data { try Data(contentsOf: resources.appendingPathComponent(path)) }
 
 	/// A file that may not exist yet.
-	private static func optional(_ file: URL) throws -> Data? {
+	static func optional(_ file: URL) throws -> Data? {
 		FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
 	}
 
@@ -89,7 +88,7 @@ enum Store {
 	/// When the settings changed last, so that the keyboard reads them again only then.
 	static var settingsDate: Date? { date(settingsFile) }
 
-	private static func date(_ file: URL) -> Date? {
+	static func date(_ file: URL) -> Date? {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
@@ -228,13 +227,6 @@ enum Store {
 	}
 
 	// ======= Pages =======
-
-	static func clips(days: Int) throws -> Clips {
-		let kept = try optional(clipsFile).map { try JSONDecoder().decode([Clips.Clip].self, from: $0) } ?? []
-		return try Clips(kept, days: days, rules: Clips.Rules(json: data("clipboard.json")), now: Date().timeIntervalSinceReferenceDate)
-	}
-
-	static func save(_ clips: Clips) throws { try JSONEncoder().encode(clips.all).write(to: clipsFile, options: .atomic) }
 
 	/// Every emoji, its words left in their file.
 	static func emojis() throws -> Emojis {

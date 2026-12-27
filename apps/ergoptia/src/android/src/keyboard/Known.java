@@ -186,6 +186,7 @@ final class Known {
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
+		put(number(0, Memes.MOST), Memes.COUNT);
 		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");

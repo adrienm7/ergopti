@@ -51,43 +51,6 @@ final class PagesTests: XCTestCase {
 
 	// ======= Copied texts =======
 
-	private func clips(_ all: [Clips.Clip] = [], days: Int = 30, now: Double = 0) throws -> Clips {
-		try Clips(all, days: days, rules: .init(json: data("clipboard.json")), now: now)
-	}
-
-	func testACopyIsKeptOnceAndFirst() throws {
-		var clips = try clips()
-		for (i, text) in ["un", "deux", "un", "  \n"].enumerated() { clips.add(text, now: Double(i)) }
-		XCTAssertEqual(clips.all.map(\.text), ["un", "deux"])
-		clips.pin("deux", true)
-		clips.add("trois", now: 5)
-		XCTAssertEqual(clips.found("").map(\.text), ["deux", "trois", "un"], "the pinned ones first")
-		clips.add("deux", now: 6)
-		XCTAssertTrue(clips.all[0].isPinned, "copied again, it stays pinned")
-		clips.clear()
-		XCTAssertEqual(clips.all.map(\.text), ["deux"])
-	}
-
-	func testTextsLeaveAfterTheirTime() throws {
-		let day = 24.0 * 3600
-		var all = try clips()
-		for (text, at) in [("vieux", 0.0), ("épinglé", 0), ("neuf", 29 * day), ("482913", 29 * day)] { all.add(text, now: at) }
-		all.pin("épinglé", true)
-		let later = try clips(all.all, now: 30.5 * day)
-		XCTAssertEqual(Set(later.all.map(\.text)), ["épinglé", "neuf"], "a code serves once")
-		XCTAssertTrue(try clips(all.all, days: -1).all.isEmpty)
-		XCTAssertEqual(try clips(all.all, days: 0, now: 29 * day).all.count, 4)
-	}
-
-	func testATextIsFoundByItsWordsAndByWhatItIs() throws {
-		var clips = try clips()
-		for text in ["https://example.org/page", "Élan du matin", "moi@example.org", "#6cb6ff"] { clips.add(text, now: 0) }
-		XCTAssertEqual(clips.found("elan mat").map(\.text), ["Élan du matin"])
-		XCTAssertEqual(clips.found("lien").map(\.text), ["https://example.org/page"])
-		XCTAssertEqual(clips.found("couleur").map(\.text), ["#6cb6ff"])
-		XCTAssertTrue(clips.found("soir").isEmpty)
-	}
-
 	func testTheKeysWriteInTheSearch() {
 		let text = SearchText()
 		var (seen, entered) = ([String](), 0)

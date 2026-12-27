@@ -57,6 +57,7 @@ final class Typist {
 	private final List<KeyNeighbours.Key> keys = new ArrayList<>();
 	private final Map<Character, KeyNeighbours.Key> byLetter = new HashMap<>();
 	private final float spread;
+	private KeyNeighbours.Key bar;
 
 	/** @param spread How far a finger falls from the middle of a key, in key widths. */
 	Typist(Letters letters, List<KeyNeighbours.Key> drawn, float spread) {
@@ -64,7 +65,10 @@ final class Typist {
 		this.spread = spread;
 		near = new KeyNeighbours(drawn);
 		for (KeyNeighbours.Key key : drawn) {
-			if (key.letter.equals(" ")) continue;
+			if (key.letter.equals(" ")) {
+				bar = key;
+				continue;
+			}
 			keys.add(key);
 			byLetter.put(key.letter.charAt(0), key);
 		}
@@ -143,6 +147,12 @@ final class Typist {
 		double angle = random.nextDouble() * 2 * Math.PI;
 		double far = STRAY_LEAST + (STRAY_MOST - STRAY_LEAST) * random.nextDouble();
 		return new Stray(at, key.aimX + (float) (Math.cos(angle) * far), key.aimY + (float) (Math.sin(angle) * far), "");
+	}
+
+	/** Where a finger falls that misses the space bar at one of its ends. */
+	Stray besideBar(int at, Random random) {
+		float far = 0.1f + 0.25f * random.nextFloat();
+		return new Stray(at, random.nextBoolean() ? bar.left - far : bar.left + bar.width + far, bar.top + bar.height * random.nextFloat(), "");
 	}
 
 	/** The finger touches a key beside too, before or after the one it aims at. */

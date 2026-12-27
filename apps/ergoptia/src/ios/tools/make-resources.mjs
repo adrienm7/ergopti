@@ -74,6 +74,44 @@ function leaveBigKeysOut() {
 	fs.writeFileSync(index, JSON.stringify(kept));
 }
 
+/**
+ * Gives every layout a file of its own again: Android carries them several to a file, with signs
+ * no text holds between their parts (« flat » in make-assets.mjs), which only its own reader takes.
+ */
+function unpackLayouts() {
+	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
+	const folder = path.join(RESOURCES, 'layouts');
+	const lists = (text) =>
+		text
+			.split(LIST)
+			.filter(Boolean)
+			.map((list) => list.split(VALUE).map((value) => (value === NOTHING ? null : value)));
+	const layout = (text) => {
+		const parts = text.split(PART);
+		if (parts.length !== 4) throw new Error(`a layout has ${parts.length} parts, not 4`);
+		const [name, language, rows, dead] = parts;
+		const table = (pairs) =>
+			Object.fromEntries(pairs.flatMap((sign, i) => (i % 2 ? [] : [[sign, pairs[i + 1]]])));
+		return JSON.stringify({
+			name,
+			language,
+			rows: Object.fromEntries(lists(rows).map(([code, ...levels]) => [code, levels])),
+			dead: Object.fromEntries(lists(dead).map(([key, ...pairs]) => [key, table(pairs)]))
+		});
+	};
+	for (const pack of fs.readdirSync(folder)) {
+		for (const line of fs.readFileSync(path.join(folder, pack), 'utf8').split('\n')) {
+			if (!line) continue;
+			const tab = line.indexOf('\t');
+			const text = line.slice(tab + 1);
+			// The boards of big keys stay JSON: they hold more than a layout.
+			const json = text.startsWith('{') ? text : layout(text);
+			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
+		}
+		fs.rmSync(path.join(folder, pack));
+	}
+}
+
 /** Takes what the Android build prepares, and the cases its engine is held to. */
 function shared() {
 	run('node', [path.join(ANDROID, 'tools', 'make-assets.mjs')]);
@@ -81,6 +119,7 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	unpackLayouts();
 	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
@@ -117,14 +156,21 @@ function words() {
 
 /** A file of the data both phones share. */
 const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.json`), 'utf8'));
-/** The clipboard history both phones share, whose choices are numbers of days. */
+/** The clipboard history both phones share, whose choices are numbers. */
 const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, given to the keyboard as it is. */
 const TEXTS = ['emoji', 'mail'];
 const FILES = {
-	clipboard: { ...clipboard, days: clipboard.days.map(({ count, name }) => ({ id: count, name })) },
+	clipboard: Object.fromEntries(
+		Object.entries(clipboard).map(([name, list]) => [
+			name,
+			Array.isArray(list) && list[0]?.count !== undefined
+				? list.map(({ count, name }) => ({ id: count, name }))
+				: list
+		])
+	),
 	look: common('look'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
@@ -272,7 +318,9 @@ function completed(own, shared) {
 	const { default_of: source, without = [], ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter((key) => !['id', 'help', 'needs'].includes(key));
+		const extra = Object.keys(own).filter(
+			(key) => !['id', 'help', 'needs', 'byKeys'].includes(key)
+		);
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
@@ -332,7 +380,7 @@ function checkedPages() {
 				row.default === undefined &&
 				(row.restores
 					? row.restores.every((id) => ids.has(id))
-					: ['words', 'addresses'].includes(row.forgets)),
+					: ['words', 'addresses', 'copies'].includes(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);

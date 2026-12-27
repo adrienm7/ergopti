@@ -16,7 +16,7 @@ EVERYTHING AT HAND
 
 PRIVACY
 • What you type stays on your phone. No account, no statistics.
-• In a password field, the keyboard learns nothing and keeps nothing.
+• In a password field, the keyboard learns nothing. A password you copied stays in the history for an hour, encrypted on your phone: you can change that time or turn it off.
 • The Internet is only used to search for GIFs, if you turn it on: the words you search for then go to the site you chose.
 • Dictation uses the engine you choose; the one of Android may use the Internet.
 

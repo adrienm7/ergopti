@@ -3,6 +3,7 @@ package ergopti.dictionary;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -71,6 +72,8 @@ public final class WordEngine {
 	private final double[] likelihood = new double[CERTAIN_SCORE + 1];
 	private final Map<String, double[]> afterStart = new ConcurrentHashMap<String, double[]>();
 	private volatile KeyNeighbours neighbours;
+	/** Words that are neither offered nor written by a correction, unless the user wants them like any other. */
+	private volatile Set<String> coarse = Collections.emptySet();
 	/** What stands before an apostrophe as a word of its own, in every language. */
 	private final String[] elisions;
 	private final String[] shortened;
@@ -204,6 +207,34 @@ public final class WordEngine {
 		String[][] split = new String[pairs.length][];
 		for (int i = 0; i < pairs.length; i++) split[i] = pairs[i].split(" ");
 		return split;
+	}
+
+	/**
+	 * The words that are never offered nor the result of a correction: those of never_suggested.txt, unless the user wants
+	 * them like any other (then an empty list). Typed as they are, they stay: they are words.
+	 *
+	 * @param words In lower case.
+	 */
+	public void setCoarse(Collection<String> words) {
+		coarse = Collections.unmodifiableSet(new HashSet<String>(words));
+	}
+
+	/** The language the last words are in, or null when they do not tell one from the others. */
+	public String languageOf(Context context) {
+		String best = null;
+		boolean isTied = false;
+		for (Vocabulary vocabulary : languages) {
+			if (behind(vocabulary, context) > 0) continue;
+			isTied = best != null;
+			best = vocabulary.language;
+		}
+		return context.earlier.isEmpty() || isTied ? null : best;
+	}
+
+	/** Whether a word may be offered or written by a correction. */
+	private boolean isOffered(String shown) {
+		String lower = letters.toLower(shown);
+		return lower == null || !coarse.contains(lower);
 	}
 
 	/** The layout or its shape changed. */
@@ -519,7 +550,7 @@ public final class WordEngine {
 		for (Map.Entry<String, Suggestion> entry : offers.ranked()) {
 			Suggestion offer = entry.getValue();
 			if (chosen.size() == count || offer.score < least) break;
-			chosen.add(new Suggestion(letters.write(offer.text, shape), offer.score));
+			if (isOffered(offer.text)) chosen.add(new Suggestion(letters.write(offer.text, shape), offer.score));
 		}
 		return chosen;
 	}
@@ -971,7 +1002,7 @@ public final class WordEngine {
 				Suggestion offer = entry.getValue();
 				String text = letters.write(offer.text, shape);
 				if (chosen.size() == count || (listing == mistakes && offer.score < minScore)) break;
-				if (!text.equals(context.typed) && !chosen.contains(text)) chosen.add(text);
+				if (!text.equals(context.typed) && !chosen.contains(text) && isOffered(text)) chosen.add(text);
 			}
 		}
 		return chosen;
@@ -1012,6 +1043,12 @@ public final class WordEngine {
 	 * @param strays Those near the edge of their key, on the side of a letter, that the user did not mean.
 	 */
 	public Correction correct(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
+			List<Stray> strays) {
+		Correction made = judged(context, next, beyond, strength, touches, strays);
+		return made == null || isOffered(made.text) ? made : null;
+	}
+
+	private Correction judged(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
 			List<Stray> strays) {
 		if (beyond != null && next == null) throw new IllegalArgumentException("a second word after no next one: " + beyond);
 		String typed = letters.toLower(context.typed);
@@ -1100,6 +1137,11 @@ public final class WordEngine {
 	 * @param next As correct() is told it.
 	 */
 	public Correction join(Context context, String next, Rules.Strength strength) {
+		Correction made = joinAny(context, next, strength);
+		return made == null || isOffered(made.text) ? made : null;
+	}
+
+	private Correction joinAny(Context context, String next, Rules.Strength strength) {
 		String end = letters.toLower(context.typed);
 		String start = context.second;
 		boolean isWord = end != null && !end.isEmpty() && letters.shape(context.typed) == Letters.Shape.LOWER
@@ -1152,6 +1194,11 @@ public final class WordEngine {
 	 * @return All that stands since the last space, written right.
 	 */
 	public Correction mend(String before, String next, Rules.Strength strength, float[] touches) {
+		Correction made = mendAny(before, next, strength, touches);
+		return made == null || isOffered(made.text) ? made : null;
+	}
+
+	private Correction mendAny(String before, String next, Rules.Strength strength, float[] touches) {
 		int start = before.length();
 		while (start > 0 && !Character.isWhitespace(before.charAt(start - 1))) start--;
 		String token = before.substring(start);
@@ -1395,7 +1442,7 @@ public final class WordEngine {
 			if (isAlone) contest.refused = plain;
 			else compareSameLetters(place, plain, contest);
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
-			for (Stray stray : strays) compareStray(place, typed, stray, contest);
+			for (Stray stray : strays) compareStray(place, context, typed, stray, contest);
 			if (!isBrief) compareSounds(place, plain, shape != Letters.Shape.LOWER, contest);
 			compareSplits(place, context, typed, false, contest);
 			if (!isBrief || isAlone) compareUnfinished(place, typed, contest);
@@ -1412,16 +1459,21 @@ public final class WordEngine {
 		return contest;
 	}
 
-	/** The words with one more letter where a finger touched a key that writes none. */
-	private void compareStray(Place place, String typed, Stray stray, Contest contest) {
+	/** The words with one more letter, or a space, where a finger touched a key that writes none. */
+	private void compareStray(Place place, Context context, String typed, Stray stray, Contest contest) {
 		if (stray.at > typed.length()) return;
 		Vocabulary vocabulary = place.vocabulary;
+		if (neighbours.isBesideSpaceBar(stray.x, stray.y)) {
+			int first = vocabulary.placeOf(typed.substring(0, stray.at));
+			int second = vocabulary.placeOf(typed.substring(stray.at));
+			if (first >= 0 && second >= 0) splitAt(place, context, first, second, " ", true, gainStray, contest);
+		}
 		String alphabet = vocabulary.alphabet();
 		for (int k = 0; k < alphabet.length(); k++) {
 			char letter = alphabet.charAt(k);
 			// An accented letter without a key of its own is held on the plain one.
-			float square = Math.max(neighbours.squareFrom(letter, stray.x, stray.y),
-				neighbours.squareFrom(letters.fold(String.valueOf(letter)).charAt(0), stray.x, stray.y));
+			float square = neighbours.squareFrom(letter, stray.x, stray.y);
+			if (square < 0) square = neighbours.squareFrom(letters.fold(String.valueOf(letter)).charAt(0), stray.x, stray.y);
 			if (square < 0 || square > STRAY_REACH) continue;
 			String lower = letters.toLower(stray.erased);
 			int word = vocabulary.placeOf(typed.substring(0, stray.at) + lower + letter + typed.substring(stray.at));
@@ -1572,7 +1624,8 @@ public final class WordEngine {
 			// « voila » is written now and then; « voilà » is what is meant nearly every time.
 			int least = onlySeldom ? rules.numberIfAny("languages." + vocabulary.language + ".accent_seldom_brief") : seldomBare;
 			boolean seldom = typed.equals(plain) && least > 0 && common - vocabulary.alone(itself) >= least;
-			if (onlySeldom && !seldom) return null;
+			// « c’est a » is « à » at once when the words before leave no doubt, by far.
+			if (onlySeldom && !seldom) margin = number(vocabulary, "accent_brief_alone_margin", strength);
 			if (contest.score - own < (!vocabulary.knows(contest.word) ? 0 : seldom ? margin / 2 : margin) + late(vocabulary, isLate, strength)) return null;
 		}
 		return contest.shown;
@@ -1728,7 +1781,7 @@ public final class WordEngine {
 		boolean spaced = !between.isEmpty();
 		int second = vocabulary.placeOf(tail);
 		if (second >= 0 && (spaced || !vocabulary.isOnlyName(tail))) {
-			splitAt(place, context, first, second, between, glued, contest);
+			splitAt(place, context, first, second, between, glued, 0, contest);
 			return;
 		}
 		if (spaced) return;
@@ -1736,11 +1789,12 @@ public final class WordEngine {
 		byte[] plain = Vocabulary.bytes(letters.fold(tail));
 		for (int i = vocabulary.firstFold(plain); vocabulary.foldIs(i, plain); i++) {
 			int word = vocabulary.placeAtFold(i);
-			if (keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, contest);
+			if (keepsAccents(tail, vocabulary.word(word))) splitAt(place, context, first, word, between, glued, 0, contest);
 		}
 	}
 
-	private void splitAt(Place place, Context context, int first, int second, String between, boolean glued, Contest contest) {
+	private void splitAt(Place place, Context context, int first, int second, String between, boolean glued, int gain,
+			Contest contest) {
 		Vocabulary vocabulary = place.vocabulary;
 		String head = vocabulary.word(first);
 		String tail = vocabulary.word(second);
@@ -1748,11 +1802,11 @@ public final class WordEngine {
 		// « desue » is not « des UE »: initials are typed with their capitals.
 		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER && tail.length() > 1) return;
 		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
-		if (spaced && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
+		if (spaced && gain == 0 && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
 		Place start = place.followedBy(tail);
 		int after = place.after(context, head).score(second);
 		// Both scores are per billion: together they count that twice.
-		int score = start.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe);
+		int score = start.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe) + gain;
 		contest.add(head + between + tail, vocabulary.shown(first) + between + vocabulary.shown(second), Kind.SPLIT, score);
 	}
 }

@@ -35,12 +35,26 @@ const MISTAKES = [
 ];
 
 /**
+ * Asks about a word where a touch wrote nothing.
+ * @param {object} what How to ask, which touches to draw, the languages offered, the word and the next one.
+ */
+function askUnwritten({ ask, touches, languages, word, next }) {
+	for (const missing of touches) {
+		const lost = missing(word);
+		if (lost) ask('correct', languages, lost.text, { next, strays: lost.strays });
+	}
+}
+
+/**
  * Asks everything about one position of a sentence, a mistake put in its word or not.
  * @param {object} what The draw, how to ask, where a finger falls, which sign it hits, which letters stand just above the space bar,
  *     which touch wrote nothing, the languages offered and the sentence.
  * @param {(before: string, word: string) => void} learn Has the engines learn a word, now and then.
  */
-function drawQuestions({ draw, ask, touch, signed, strayed, low, languages, sentence }, learn) {
+function drawQuestions(
+	{ draw, ask, touch, signed, strayed, joinedBy, low, languages, sentence },
+	learn
+) {
 	const start = sentence.slice(0, 1 + draw(sentence.length));
 	ask('suggest', languages, start);
 	ask('next-letters', languages, start);
@@ -58,8 +72,10 @@ function drawQuestions({ draw, ask, touch, signed, strayed, low, languages, sent
 	);
 	if (next) ask('correct', languages, typed, { next });
 	if (next) ask('correct', languages, typed, { next, beyond: beyond ?? MARKS[draw(MARKS.length)] });
-	const lost = strayed(word);
-	if (lost) ask('correct', languages, lost.text, { next, strays: lost.strays });
+	askUnwritten({ ask, touches: [strayed, joinedBy], languages, word, next });
+	// « tu mange », « un chiens »: the word before says which ending is right.
+	if (last && next)
+		ask('correct', languages, word.endsWith('s') ? word.slice(0, -1) : `${word}s`, { next });
 	const missed = signed(word, draw);
 	if (missed)
 		ask('mend', languages, missed.text, { next: draw(2) ? next : '', keyboard: missed.keyboard });
@@ -110,6 +126,23 @@ function signsOf(keyboards) {
 }
 
 /**
+ * What two words become when their space fell at one of the ends of the space bar, or right under it.
+ * @param {[number, number, number, number]} place The left, the top, the width and the height of the space bar.
+ * @param {() => number} random The draw, between 0 and 1.
+ * @param {(start: number, size: number) => string} fell Where a finger falls on a key, along one of its sides.
+ * @returns {(text: string) => {text: string, strays: string} | null} Null when the text ends with no two words.
+ */
+function spacesOf([left, top, width, height], random, fell) {
+	return (text) => {
+		const both = /(?<![\p{L}'’])(\p{L}{2,}) (\p{L}{2,})$/u.exec(text);
+		if (!both) return null;
+		const x = left + Math.floor(random() * 2) * width + (random() - 0.5) * SPREAD;
+		const strays = [both[1].length, x.toFixed(3), fell(top, height), ''].join(',');
+		return { text: text.slice(0, both.index) + both[1] + both[2], strays };
+	};
+}
+
+/**
  * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
  * alike far beyond the recorded cases, with words learned on the way.
  * @param {object} from What to draw from.
@@ -152,6 +185,7 @@ function drawnLines({ sources, keyboards, readHeld }) {
 		};
 	};
 	const [left, top, width] = places.get(' ');
+	const joinedBy = spacesOf(places.get(' '), random, fell);
 	/** The letters a finger may miss for the space bar. */
 	const low = new Set(
 		keys
@@ -188,7 +222,7 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			for (let i = 0; i < DRAWN; i++) {
 				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
 				drawQuestions(
-					{ draw, ask, touch, signed, strayed, low, languages, sentence },
+					{ draw, ask, touch, signed, strayed, joinedBy, low, languages, sentence },
 					(before, word) =>
 						out.push({ line: ['learn', source.language, before, word].join('\t'), where: 'drawn' })
 				);

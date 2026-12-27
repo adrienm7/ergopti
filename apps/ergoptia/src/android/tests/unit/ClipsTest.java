@@ -93,6 +93,8 @@ public class ClipsTest extends Bench {
 		android.content.ClipboardManager m = (android.content.ClipboardManager) k.getSystemService(
 			Context.CLIPBOARD_SERVICE
 		);
+		// « Jamais gardées »; what is kept otherwise is in SecretsTest.
+		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).commit();
 		m.setPrimaryClip(ClipData.newPlainText("a", "premier texte"));
 		ClipData s = ClipData.newPlainText("a", "secret");
 		PersistableBundle x = new PersistableBundle();
@@ -407,6 +409,7 @@ public class ClipsTest extends Bench {
 		start(1170);
 		Clips c = (Clips) f(k, "clips");
 		int type = k.i.inputType;
+		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).commit();
 		k.i.packageName = "org.bank";
 		k.i.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
 		k.onStartInput(k.i, false);

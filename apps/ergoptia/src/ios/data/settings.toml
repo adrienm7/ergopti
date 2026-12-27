@@ -191,6 +191,7 @@ rows = [
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
+	{ id = "correctSend", type = "switch", default = true, label = "Corriger le dernier mot avant l’envoi", help = "Avec Entrée ; le bouton d’envoi d’une application n’avertit pas le clavier" },
 	{ id = "wordsBold" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
@@ -212,7 +213,23 @@ title = "Presse-papiers"
 symbol = "doc.on.clipboard"
 rows = [
 	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier seulement. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
+	{ id = "clipMost" },
+	{ id = "clipCodes" },
+	{ id = "clipLongest" },
+	{ id = "clipWeight" },
 	{ id = "clipStyle" },
+	{ id = "clipParts" },
+	{ id = "clipClean", help = "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid »" },
+	{ id = "clipJoin", byKeys = true },
+	{ id = "clipPictures", help = "Celles que copient les autres applications, dans le clavier seulement. iOS ne laisse aucun clavier insérer une image : un appui la remet dans le presse-papiers, prête à coller" },
+	{ id = "clipPicturesMost" },
+	{ id = "clipPicturesDays" },
+	{ id = "clipPicturesEach" },
+	{ id = "clipPicturesTotal", help = "Les plus anciennes partent les premières" },
+	{ id = "clipSensitive", help = "Celles que les gestionnaires de mots de passe signalent comme privées. Chiffrées, elles partent à la fin de ce temps, à la prochaine ouverture du clavier" },
+	{ id = "clipSensitiveTips", help = "Juste après la copie. Dans un champ de mot de passe, iOS met son propre clavier" },
+	{ id = "clipSensitiveMask", help = "Des points à la place du texte ; le bouton à côté l’affiche" },
+	{ id = "slot:forgetCopies", type = "action", forgets = "copies", label = "Oublier les copies sensibles" },
 ]
 
 # Chosen elsewhere: in the list of layouts itself, in the app or over the keys, and with the picture behind the keys.
@@ -251,9 +268,15 @@ padMixed = "iOS puts its own keyboard in the fields of secret codes"
 gifs = "a keyboard may insert no picture"
 gifSafe = "see gifs"
 "slot:gifSites" = "see gifs"
+"slot:memes" = "see gifs"
+clipPrivate = "iOS tells no keyboard that a window is private"
+typedSecrets = "iOS puts its own keyboard in the fields of passwords"
+"slot:typedForget" = "see typedSecrets"
 
 [skipped.elsewhere]
 # These have it in another form.
+"slot:clipStorage" = "the button that empties the page of the copied texts, which says the room they take"
+"slot:clipForget" = "slot:forgetCopies"
 "slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
@@ -264,6 +287,8 @@ gifSafe = "see gifs"
 
 [skipped.later]
 # Possible, and not written yet.
+# The boards of big keys, with Morse, braille, drawn letters and scanning, are not
+# written yet either: their rows name Android alone, and need no line here.
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"

@@ -53,8 +53,8 @@ public struct Tip: Equatable, Sendable {
 		case address
 		/// The result of the sum before the cursor.
 		case sum
-		/// What was just copied, or the code a copied message holds.
-		case copied
+		/// What was just copied, or what it holds: the text to write, which the bar may show shorter.
+		case copied(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
 	}
@@ -165,6 +165,8 @@ public final class Typist {
 	private static let ends = closes.union(cuts).union(spaces)
 	/// What may stand before a word: anything else makes it a part of a code or of an address.
 	private static let leads = Set("'’-(«“\"\u{00A0}\u{202F}".unicodeScalars)
+	/// The signs a word may hold.
+	private static let inside = Set("'’-".unicodeScalars)
 	/// The signs that stay inside a word being learned.
 	private static let joins = Set("'’-_@★".unicodeScalars)
 
@@ -435,6 +437,9 @@ public final class Typist {
 		return false
 	}
 
+	/// Shift was tapped by a finger that fell there, near its edge: it may have been for the letter beside.
+	public func slip(x: Float, y: Float) { if deadKey == nil { words?.slip(x: x, y: y) } }
+
 	/// Ends the line, or sends what the field holds: iOS makes both of a new line.
 	public func enter() {
 		words?.lift()
@@ -442,7 +447,8 @@ public final class Typist {
 	}
 
 	/// Backspace: just after a replacement, it takes it back, once the space written after it is gone.
-	public func back() {
+	/// - Parameter edge: Where the finger fell, in key widths, when it was near the edge of the key.
+	public func back(edge: (x: Float, y: Float)? = nil) {
 		undone = nil
 		deadKey = nil
 		drawn = nil
@@ -457,7 +463,7 @@ public final class Typist {
 			undone = change
 			return
 		} else {
-			words?.erase()
+			words?.erase(edge: edge)
 			put(1, "")
 		}
 		if !address.isEmpty { address = isInAddress(token) ? token : "" }
@@ -555,8 +561,7 @@ public final class Typist {
 			return nil
 		}
 		let text = edit.insert.dropLast(key.count)
-		let isWord = !text.isEmpty && text.unicodeScalars.allSatisfy { $0.isLetter || "'’-".unicodeScalars.contains($0) }
-		return isWord ? String(text) : nil
+		return !text.isEmpty && Typist.isLettered(String(text)) ? String(text) : nil
 	}
 
 	/// What stands before the last word since the last space, that word left out: « j’ », « ( » or nothing.
@@ -569,6 +574,7 @@ public final class Typist {
 	/// - Parameter next: What the sign that ends it tells.
 	private func mend(_ line: String, _ next: WordService.Following) -> Mend? {
 		guard options.correction == .auto, let words else { return nil }
+		if let missed = missed(line, before: 0, next) { return again(Mend(parts: [missed]), line, next) }
 		let stood = words.word(line)
 		if stood.isEmpty { return nil }
 		if let whole = joined(line, next) { return again(Mend(parts: [whole], again: 1), line, next) }
@@ -586,6 +592,30 @@ public final class Typist {
 		let last = Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)
 		return again(Mend(parts: [last]), line, next)
 	}
+
+	/// What stands since the last space, when a finger missed one of its letters for the sign or the digit beside it: « ;e
+	/// suis » is « Je suis »; or nil.
+	/// - Parameter count: How many words that had ended stand after that sign.
+	private func missed(_ line: String, before count: Int, _ next: WordService.Following) -> Part? {
+		guard let words else { return nil }
+		let scalars = line.unicodeScalars
+		let from = scalars.lastIndex { $0.isWhitespace && !$0.isNoBreak }.map(scalars.index(after:)) ?? scalars.startIndex
+		let stood = String(scalars[from...])
+		// French has a space before some signs, which nobody pressed.
+		var typed = scalars[from...].first?.isNoBreak == true ? String(stood.unicodeScalars.dropFirst()) : stood
+		// The sign ended a word, corrected at once: what the keys had written tells more.
+		if let word = ended.dropFirst(count).first, typed.unicodeScalars.starts(with: word.good.unicodeScalars) {
+			let rest = typed.unicodeScalars.dropFirst(word.good.unicodeScalars.count)
+			if let sign = rest.first, !Typist.isLettered(String(sign)) { typed = word.typed + String(rest) }
+		}
+		guard !typed.isEmpty, !refused.contains(typed), let good = words.mended(String(scalars[..<from]), typed: typed, next: next) else {
+			return nil
+		}
+		return Part(lead: "", stood: stood, typed: typed, good: good)
+	}
+
+	/// Whether a text is made of what a word may hold.
+	private static func isLettered(_ text: String) -> Bool { text.unicodeScalars.allSatisfy { $0.isLetter || inside.contains($0) } }
 
 	/// The last two words as the one that a space cut, « bon jour », when nothing else parts them; or nil.
 	private func joined(_ line: String, _ next: WordService.Following) -> Part? {
@@ -611,22 +641,41 @@ public final class Typist {
 	}
 
 	/// Judges the words that had ended, now that more is known of what follows them: `next` when no word does.
+	/// A word left as it was is judged once more after a second word, and those before it no further.
 	private func again(_ mend: Mend, _ line: String, _ next: WordService.Following) -> Mend? {
 		guard let words else { return nil }
 		var mend = mend
 		var left = line
-		for word in ended.dropFirst(mend.again) {
+		var after = mend.parts.first
+		var beyond = WordService.Following.open
+		/// A word between two changed ones, or that nothing changes.
+		var kept: Part?
+		for (i, word) in ended.enumerated().dropFirst(mend.again) {
 			var following = next
-			if let after = mend.parts.first {
+			if let after {
 				guard let rest = Typist.parted(left, after.lead + after.stood) else { break }
 				left = rest
 				following = .word(after.lead.isEmpty ? after.good : after.lead)
 			}
-			guard words.word(left).isSame(as: word.good), doubtful(left) != nil, !refused.contains(word.typed),
-				let better = words.correct(left, typed: word.typed, next: following), !better.isSame(as: word.good)
-			else { break }
-			mend.parts.insert(Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: better), at: 0)
-			mend.again += 1
+			guard words.word(left).isSame(as: word.good) else { break }
+			var better = missed(left, before: i + 1, following)
+			if better == nil {
+				guard doubtful(left) != nil, !refused.contains(word.typed) else { break }
+				let isAsTyped = word.good.isSame(as: word.typed)
+				let good = words.correct(left, typed: word.typed, next: following, beyond: isAsTyped ? beyond : .open)
+				if let good, !good.isSame(as: word.good) {
+					better = Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: good)
+				}
+			}
+			if let better {
+				mend.parts.insert(contentsOf: [better] + (kept.map { [$0] } ?? []), at: 0)
+				(kept, after, mend.again) = (nil, better, i + 1)
+			} else {
+				guard kept == nil, after != nil, word.good.isSame(as: word.typed) else { break }
+				kept = Part(lead: Typist.lead(left, word.good), stood: word.good, typed: word.typed, good: word.good)
+				after = kept
+			}
+			beyond = following
 		}
 		return mend.parts.contains(where: \.isChanged) ? mend : nil
 	}
@@ -654,8 +703,9 @@ public final class Typist {
 		// The words judged again take the place of what they were.
 		ended.removeFirst(mend.again)
 		for part in mend.parts {
-			// Joined, its halves are no words any more: nothing judges them again.
-			end(part.isJoined ? Part(lead: part.lead, stood: part.good, typed: part.good, good: part.good) : part)
+			// Joined, its halves are no words any more, nor is what holds a sign: nothing judges them again.
+			let isWord = Typist.isLettered(part.typed) && Typist.isLettered(part.good)
+			end(isWord ? part : Part(lead: part.lead, stood: part.good, typed: part.good, good: part.good))
 			if part.isChanged { mended[part.good] = part.typed }
 		}
 		learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to)
@@ -669,7 +719,8 @@ public final class Typist {
 	/// Takes note of what the user gives back. A word changed by the next one stays right elsewhere: this field alone knows.
 	private func refuse(_ parts: [Part]) {
 		for (i, part) in parts.enumerated() where part.isChanged {
-			if part.isJoined { refuse(part.typed) } else if i == parts.count - 1 { refuse(part.stood) } else { refused.insert(part.typed) }
+			// What holds a sign is no word to keep.
+			if !Typist.isLettered(part.typed), !part.isJoined { refused.formUnion([part.typed, part.stood]) } else if part.isJoined { refuse(part.typed) } else if i == parts.count - 1 { refuse(part.stood) } else { refused.insert(part.typed) }
 		}
 	}
 
@@ -801,7 +852,8 @@ public final class Typist {
 			return putOwnSpace()
 		case .word, .correction:
 			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
-		case .sum, .copied: return put(0, tip.label)
+		case .sum: return put(0, tip.label)
+		case .copied(let text): return put(0, text)
 		case .pad: preconditionFailure("the pad is a page, not a text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:

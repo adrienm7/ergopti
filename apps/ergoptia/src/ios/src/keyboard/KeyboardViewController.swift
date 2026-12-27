@@ -195,6 +195,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isBelow = model.settings.flag("barBelow")
 		keys.lentWidth = bar.lentWidth
 		bar.onTip = { [weak self] tip in
+			if case .copied = tip.kind { self?.read?.use() }
 			self?.model.take(tip)
 			self?.changed()
 		}
@@ -362,7 +363,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.keysHaveEmojis = model.keysHaveEmojis
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + model.typist.tips())
+		case .letters: bar.show(numberTips() + copyTips() + model.typist.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
@@ -380,7 +381,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Read only for a field of numbers: nothing else needs what was copied.
 	private func numberTips() -> [Tip] {
 		guard case .numbers = model.field else { return [] }
-		return model.numberTips(copied: hasFullAccess && clips.isOn ? clips.fresh(Date().timeIntervalSinceReferenceDate) : nil)
+		let copied = hasFullAccess ? clips.fresh(ClipStore.now) : nil
+		return model.numberTips(copied: copied?.isSensitive == true && !model.settings.flag("clipSensitiveTips") ? nil : copied?.text)
+	}
+
+	/// What was just copied, between two words.
+	private func copyTips() -> [Tip] {
+		guard hasFullAccess, model.field == .text, !model.isInWord, read?.isOn == true else { return [] }
+		let settings = model.settings
+		return clips.offers(
+			ClipStore.now, hasParts: settings.flag("clipParts"), cleans: settings.flag("clipClean"),
+			hasSensitive: settings.flag("clipSensitiveTips"), masks: settings.flag("clipSensitiveMask"))
 	}
 
 	/// What the bar says until the next key.
@@ -396,18 +407,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		height.constant = barHeight.constant + keysHeight.constant
 	}
 
-	/// The board whose letters the engine knows.
-	private var placed: Int?
+	/// The board whose letters the engine knows, and how high its keys were for their width.
+	private var placed: (board: Int, ratio: Float)?
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.
 	private func placeWords() {
-		guard model.page == .letters, placed != model.boardVersion else { return }
-		placed = model.boardVersion
-		words.place(model.board.keys.compactMap { key in
-			let letter = key.kind == .space ? " " : key.code.flatMap { model.typist.layout.value($0, []) }
-			guard let letter, letter.utf16.count == 1 else { return nil }
-			return .init(letter: letter.utf16.first!, left: key.x, top: key.y, width: key.width, height: key.height)
-		})
+		let ratio = keys.ratio
+		guard model.page == .letters, placed?.board != model.boardVersion || placed?.ratio != ratio else { return }
+		placed = (model.boardVersion, ratio)
+		model.ratio = ratio
+		words.place(model.neighbours)
 	}
 
 	// ======= Keys =======
@@ -474,7 +483,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: copySelection()
 		case .cut: if copySelection() { proxy.deleteBackward() }
-		case .paste: if let text = UIPasteboard.general.string { model.write(text) }
+		case .paste: if let text = UIPasteboard.general.string { model.write(given(text)) }
 		case .move(let by): move(by)
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
@@ -656,17 +665,33 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func clipPage() -> PageView {
 		let notice = !hasFullAccess
 			? "iOS ne laisse un clavier lire les textes copiés qu’avec l’accès complet : Réglages, Apps, \(Bundle.appName), Claviers. Taper n’en a jamais besoin."
-			: clips.isOn ? "Rien de copié pour l’instant" : "Les textes copiés ne sont pas gardés : réglages du clavier, Presse-papiers"
-		let page = ClipPage(clips: clips, style: model.settings.text("clipStyle"), notice: notice, look: look)
-		page.onClip = { [weak self] text in
+			: clips.isOn ? "Rien de copié pour l’instant" : "Ce qui est copié n’est pas gardé : réglages du clavier, Presse-papiers"
+		var all = clips
+		all.tidy(ClipStore.now)
+		let page = ClipPage(clips: all, settings: model.settings, notice: notice, look: look)
+		page.onText = { [weak self] in self?.write(copied: $0) }
+		page.onPicture = { [weak self] picture in
 			guard let self else { return }
-			closePage()
-			model.start(field)
-			model.write(text)
+			do {
+				try ClipStore.copy(picture)
+				closePage()
+				model.start(field)
+				saying = "Image prête : toucher le texte, puis « Coller »"
+			} catch {
+				Store.log.error("picture not copied: \(error)")
+			}
 			changed()
 		}
 		page.onChange = { [weak self] in self?.keep($0) }
+		page.onJoin = { [weak self] in self?.choose(.text($0), for: "clipJoin") }
 		return page
+	}
+
+	private func write(copied text: String) {
+		closePage()
+		model.start(field)
+		model.write(text)
+		changed()
 	}
 
 	/// Read when they are first needed, and again after the settings changed.
@@ -675,7 +700,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var clips: Clips {
 		if let read { return read }
 		do {
-			let clips = try Store.clips(days: model.settings.number("clipDays"))
+			let clips = try ClipStore.read(model.settings)
 			read = clips
 			return clips
 		} catch {
@@ -685,20 +710,27 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func keep(_ clips: Clips) {
 		read = clips
-		do { try Store.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
+		do { try ClipStore.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
 	}
 
-	private var clipCount = 0
-
-	/// Keeps the text copied last. iOS tells the user that the keyboard read it, so it is read once per copy.
+	/// Keeps what was copied last. iOS tells the user that the keyboard read it, so it is read once per copy.
 	private func keepClip() {
-		guard hasFullAccess, clips.isOn, UIPasteboard.general.changeCount != clipCount else { return }
-		clipCount = UIPasteboard.general.changeCount
-		guard UIPasteboard.general.hasStrings, let text = UIPasteboard.general.string else { return }
-		var all = clips
-		all.add(text, now: Date().timeIntervalSinceReferenceDate)
-		if all.all != clips.all { keep(all) }
+		guard hasFullAccess, clips.isOn, ClipStore.isNew else { return }
+		ClipStore.take(keepsPictures: model.settings.flag("clipPictures")) { [weak self] copy, isSensitive in
+			guard let self else { return }
+			var all = clips
+			switch copy {
+			case .text(let text): all.add(text, isSensitive: isSensitive, now: ClipStore.now)
+			case .picture(let picture): all.add(picture, isSensitive: isSensitive, now: ClipStore.now)
+			}
+			// Even when nothing was added: the file of a picture that is not kept goes.
+			keep(all)
+			changed()
+		}
 	}
+
+	/// A copied text as the user wants it written: its links may lose their trackers.
+	private func given(_ text: String) -> String { model.settings.flag("clipClean") ? clips.rules.clean(text) : text }
 
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {
 		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))

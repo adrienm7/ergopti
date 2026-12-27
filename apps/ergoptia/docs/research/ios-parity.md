@@ -83,14 +83,18 @@ tells the features and that file the settings.
 
 ## Pages over the keys
 
-| Android                                                   | iOS        | How, or why not                                                               |
-| --------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------- |
-| Emojis: groups, search, most used, skin tones             | has        | the search and its order are the same                                         |
-| Layouts: search, filter, sort by the analysis             | has        | over the keys and in the application                                          |
-| Copied texts: search, pins, days kept, three ways to show | has        | with full access only ([Apple][open]); a copy is seen when the keyboard opens |
-| Application a text was copied from                        | impossible | iOS does not tell ([Apple][clipboard])                                        |
-| Screenshots, GIFs                                         | impossible | a keyboard inserts text only ([guide][guide])                                 |
-| Settings opened from the keyboard                         | impossible | it may open no application but the system settings ([Apple][review])          |
+| Android                                                          | iOS        | How, or why not                                                                                                                                                  |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Emojis: groups, search, most used, skin tones                    | has        | the search and its order are the same                                                                                                                            |
+| Layouts: search, filter, sort by the analysis                    | has        | over the keys and in the application                                                                                                                             |
+| Copied texts: search, pins, every limit, three ways to show      | has        | with full access only ([Apple][open]); a copy is seen when the keyboard opens                                                                                    |
+| Parts of a copy, several copies together, links without trackers | has        | the rules of the shared file and the cases of Android                                                                                                            |
+| Copied pictures, their limits                                    | has        | kept in the keyboard; none may insert one ([guide][guide]), so a tap puts it back among the copies of iOS, ready to paste                                        |
+| Private copies kept for a time, encrypted                        | has        | those an application marks as managers of passwords do ([convention][concealed]); they leave when the keyboard opens next, since iOS runs none in the background |
+| Copies of private windows, passwords typed                       | impossible | iOS tells no keyboard that a window is private, and puts its own in the fields of passwords ([Apple][interface])                                                 |
+| Application a text was copied from                               | impossible | iOS does not tell ([Apple][clipboard])                                                                                                                           |
+| Screenshots, GIFs                                                | impossible | a keyboard inserts text only ([guide][guide])                                                                                                                    |
+| Settings opened from the keyboard                                | impossible | it may open no application but the system settings ([Apple][review])                                                                                             |
 
 ## Touches, voice, access
 
@@ -120,4 +124,5 @@ the application does not show it and a backup does not hold it.
 [review]: https://developer.apple.com/app-store/review/guidelines/#extensions
 [clipboard]: https://developer.apple.com/documentation/uikit/uipasteboard
 [controller]: https://developer.apple.com/documentation/uikit/uiinputviewcontroller
+[concealed]: https://nspasteboard.org
 [click]: https://developer.apple.com/documentation/uikit/uidevice/1620050-playinputclick
