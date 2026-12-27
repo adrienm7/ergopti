@@ -40,7 +40,6 @@ final class Gifs extends Page {
 	/** Nothing is asked before the typing pauses this long. */
 	private static final int PAUSE_MS = 450,
 		CELL = 108,
-		GAP = 4,
 		FOUND_ROWS = 2,
 		KEPT_MOST = 8 << 20;
 	private final Host host;
@@ -66,7 +65,7 @@ final class Gifs extends Page {
 	private int asked;
 
 	Gifs(Context c, final Host host, Palette colors, int width, String first) {
-		super(c, colors);
+		super(c, colors, width);
 		this.host = host;
 		prefs = Store.prefs(c);
 		List<Web.Source> all = Web.sources(prefs);
@@ -81,7 +80,7 @@ final class Gifs extends Page {
 			}
 		);
 		LinearLayout top = row();
-		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
+		addView(top, new LayoutParams(-1, (int) (TOUCH * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "", Icons.SEARCH);
 		Ui.tap(
@@ -113,7 +112,6 @@ final class Gifs extends Page {
 		credit.setTextSize(12);
 		credit.setGravity(Gravity.CENTER);
 		credit.setMinHeight((int) (TOUCH * dp));
-		credit.setPadding((int) (8 * dp), 0, (int) (8 * dp), 0);
 		credit.setTextColor(colors.contrastOnBack());
 		Ui.tap(
 			credit,
@@ -126,6 +124,7 @@ final class Gifs extends Page {
 		sources.addView(credit, new LayoutParams(-2, -1));
 		chips = new LinearLayout(c);
 		chips.setGravity(Gravity.CENTER_VERTICAL);
+		apart(chips, gap);
 		bar.addView(chips);
 		for (final Web.Source s : all) {
 			TextView t = button(
@@ -148,16 +147,15 @@ final class Gifs extends Page {
 		FrameLayout body = new FrameLayout(c);
 		addView(body, new LayoutParams(-1, 0, 1));
 		grid = new GridView(c);
-		grid.setNumColumns(Math.max(2, (int) (width / (140 * dp))));
-		grid.setHorizontalSpacing((int) (GAP * dp));
-		grid.setVerticalSpacing((int) (GAP * dp));
-		grid.setPadding((int) (GAP * dp), (int) (GAP * dp), (int) (GAP * dp), 0);
+		grid.setNumColumns(Math.max(2, (int) ((width - gap) / (140 * dp + gap))));
+		grid.setHorizontalSpacing(gap);
+		grid.setVerticalSpacing(gap);
 		grid.setAdapter(cells);
 		body.addView(grid, new FrameLayout.LayoutParams(-1, -1));
 		state = new TextView(c);
 		state.setTextSize(16);
 		state.setGravity(Gravity.CENTER);
-		state.setPadding((int) (24 * dp), 0, (int) (24 * dp), 0);
+		state.setPadding(gap, 0, gap, 0);
 		state.setTextColor(colors.contrastOnBack());
 		state.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
 		body.addView(state, new FrameLayout.LayoutParams(-1, -1));
@@ -197,14 +195,14 @@ final class Gifs extends Page {
 			boolean on = t.getTag() == source;
 			int fill = on ? colors.chosen(colors.special) : colors.special;
 			t.setSelected(on);
-			t.setBackground(colors.edged(fill, (TOUCH / 2f) * dp, dp));
+			t.setBackground(colors.edged(fill, round, dp));
 			t.setTextColor(on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT));
 		}
 	}
 
 	@Override
 	int height() {
-		return (int) ((TOP + TOUCH + FOUND_ROWS * (CELL + GAP)) * dp);
+		return gap + 2 * line(TOUCH) + FOUND_ROWS * line(CELL);
 	}
 
 	@Override
