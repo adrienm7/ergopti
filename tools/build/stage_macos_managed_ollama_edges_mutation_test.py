@@ -34,6 +34,16 @@ class Directory(WorldCase):
                 CATALOGUE.physical_directory(directory)
 
 
+class Contract(WorldCase):
+    def test_every_upstream_source_may_be_a_request_hook(self):
+        self.world.contract["request_hook_paths"] = sorted(
+            self.world.contract["upstream_preimages"]
+        )
+        self.world.save()
+        contract, _ = CATALOGUE.read_contract(self.world.repository, CATALOGUE.Inputs())
+        self.assertEqual(contract, self.world.contract)
+
+
 class ShortList(list):
     """A request list that ends before the count it announced."""
 
