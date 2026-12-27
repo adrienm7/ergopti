@@ -13,6 +13,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { shared } = require('../lib/paths.cjs');
 const { openPage, entry, payload, strings } = require('./lib/mutation-editor-page.cjs');
 
 const BOXES = ['cb-enabled', 'cb-word', 'cb-auto', 'cb-case', 'cb-final', 'cb-template'];
@@ -208,6 +210,29 @@ for (const [box, key] of [
 		'The result will not be re-parsed as a trigger.'
 	]);
 }
+
+// A form opened before its translations arrived says each thing in the language once they come.
+{
+	const bare = Object.fromEntries(
+		Object.entries(strings).filter(([key]) => !key.startsWith('editor.hotstrings.desc_'))
+	);
+	const p = openPage({ strings: bare }).open(payload([{ name: 'a', entries: [] }]));
+	p.run('togSec(0)');
+	add(p);
+	const english = p.byId('desc-word').textContent;
+	const french = JSON.parse(
+		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'fr.json'), 'utf8')
+	);
+	p.win._i18n_strings = french;
+	p.doc.dispatch(p.doc, { type: 'i18n:applied' });
+	const text = (key) => french[`editor.hotstrings.${key}`].replace(/<[^>]+>/g, '');
+	assert.equal(p.byId('desc-word').textContent, text('desc_word_on'), english);
+	assert.equal(p.byId('desc-case').textContent, text('desc_case_off'));
+	assert.equal(p.byId('desc-final').textContent, text('desc_final_off'));
+	assert.equal(p.byId('desc-auto').textContent, text('desc_auto_on').replace('%s', '★'));
+}
+// Translations that come before any data change nothing and throw nothing.
+openPage().doc.dispatch(openPage().doc, { type: 'i18n:applied' });
 
 // The action picker: nothing, then the workflows, then the actions.
 {

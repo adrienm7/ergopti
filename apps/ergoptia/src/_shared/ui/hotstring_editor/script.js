@@ -2704,3 +2704,9 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });
+
+// A host that seeds only the locale (Windows) fetches its strings after the page is
+// ready: a form opened before they arrived would keep its descriptions in English.
+document.addEventListener('i18n:applied', function () {
+	if (D) updateCbDescs();
+});
