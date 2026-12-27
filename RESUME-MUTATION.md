@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:08 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:11 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -77,6 +77,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-linux`: `2b1fae29df` on GitHub, whole hook green (Windows suite 8,876 green). Closing measure 6,395 of 7,928. After `actions-workflows-lua` is on dev, its workflow editor contract is adapted (tell that container). Next lot there: `tap-hold`.
 - `web-hotstring-editor` on GitHub at `0e91f2b924`, every gate green; its equivalents are being read again, then the final measure. `web-packages`: `1005a38a64` being pushed (five equivalents, Android tools 99.09 %).
 - `gestures-linux` pushed `fca63a8d72`: 20 of 21 files measured, 89 to 100 %, 141 equivalents not yet checked again; `manager.lua` at 252 of 3,631. The tool does not see the coverage of a constant table under LuaJIT: false survivors in `combo_emitter`, killed by hand.
+- `shortcuts-lua`: `8b6e9ef613` on GitHub, six more commits in the hook since about 05:11; its container restarted three times.
 
 ## Branches
 
@@ -106,7 +107,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-lua-tests` | 27/12 03:10 | 61 | `8b6e9ef613` | test(shortcuts): list the equivalent mutants of the shared and Linux shortcuts |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 04:31 | 76 | `8b6aba91cd` | docs(tools): record the scores of the Windows shortcuts mutation lot |
-| `mutation/swift-end` | 27/12 04:05 | 171 | `ac558f41eb` | test(launcher): wait for the whole stage and the last bounded wait |
+| `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
