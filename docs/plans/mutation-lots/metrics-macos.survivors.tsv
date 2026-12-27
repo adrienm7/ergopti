@@ -2000,34 +2000,34 @@ file	line	state	operator	original	replacement
 {metrics}/src/macos/engine/privacy/network_name_cleanup.lua	163	equivalent-recorded	number	0	1
 {metrics}/src/macos/engine/privacy/text_cipher.lua	155	survived	assignment	M.readable_keys = Cipher.readable_keys	do end
 {metrics}/src/macos/engine/privacy/text_migration.lua	77	survived	number	0.05	1.05
-{metrics}/src/macos/engine/privacy/text_migration.lua	122	survived	return	SqliteWriter.get_meta(Runner.CURSOR_META_KEY)	nil
+{metrics}/src/macos/engine/privacy/text_migration.lua	122	killed-by-later-test	return	SqliteWriter.get_meta(Runner.CURSOR_META_KEY)	nil
 {metrics}/src/macos/engine/privacy/text_migration.lua	160	survived	condition	type(saved) == "string" and saved ~= ""	true
 {metrics}/src/macos/engine/privacy/text_migration.lua	160	survived	logic	and	or
 {metrics}/src/macos/engine/privacy/text_migration.lua	160	survived	string	""	"mutated"
-{metrics}/src/macos/engine/privacy/text_migration.lua	167	survived	statement	Logger.start(LOG, "Sealing the metrics ledger with the vault, from byte %d…", state and state.source or 0)	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	167	survived	logic	or	and
-{metrics}/src/macos/engine/privacy/text_migration.lua	167	survived	number	0	1
-{metrics}/src/macos/engine/privacy/text_migration.lua	178	survived	condition	require("metrics.engine.journal.purge_ledger").is_running()	false
-{metrics}/src/macos/engine/privacy/text_migration.lua	178	survived	boolean	true	false
-{metrics}/src/macos/engine/privacy/text_migration.lua	181	survived	condition	vault_id == nil or SqliteWriter.get_db() == nil	false
-{metrics}/src/macos/engine/privacy/text_migration.lua	181	survived	logic	or	and
-{metrics}/src/macos/engine/privacy/text_migration.lua	197	survived	statement	Logger.success(LOG, "Metrics ledger sealed by the vault: %d value(s), %d kept as they were.", state.changed, state.kept)	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	200	survived	boolean	false	true
+{metrics}/src/macos/engine/privacy/text_migration.lua	167	killed-by-later-test	statement	Logger.start(LOG, "Sealing the metrics ledger with the vault, from byte %d…", state and state.source or 0)	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	167	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/privacy/text_migration.lua	167	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/privacy/text_migration.lua	178	killed-by-later-test	condition	require("metrics.engine.journal.purge_ledger").is_running()	false
+{metrics}/src/macos/engine/privacy/text_migration.lua	178	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/privacy/text_migration.lua	181	killed-by-later-test	condition	vault_id == nil or SqliteWriter.get_db() == nil	false
+{metrics}/src/macos/engine/privacy/text_migration.lua	181	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/privacy/text_migration.lua	197	killed-by-later-test	statement	Logger.success(LOG, "Metrics ledger sealed by the vault: %d value(s), %d kept as they were.", state.changed, state.kept)	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	200	killed-by-later-test	boolean	false	true
 {metrics}/src/macos/engine/privacy/text_migration.lua	228	survived	statement	assert(module, err)	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	238	survived	condition	_copy	false
-{metrics}/src/macos/engine/privacy/text_migration.lua	238	survived	statement	_copy.rewrite.cancel()	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	239	survived	statement	forget_copy()	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	252	survived	condition	_closed_cache	true
-{metrics}/src/macos/engine/privacy/text_migration.lua	252	survived	condition	_closed_cache	false
-{metrics}/src/macos/engine/privacy/text_migration.lua	253	survived	statement	require("core.fs.adapters.ledger_scrub").with_database(_closed_cache, function(db)\n\t\t\tfor row in db:nrows(Queries.render("meta.get", "native", { key = LEDGER_VAULT_META })) do recorded = row.value end\n\t\tend)	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	254	survived	assignment	recorded = row.value	do end
-{metrics}/src/macos/engine/privacy/text_migration.lua	257	survived	return	recorded	nil
-{metrics}/src/macos/engine/privacy/text_migration.lua	271	survived	condition	recorded ~= nil or not _closed_ledger or SqliteWriter.get_db()	true
-{metrics}/src/macos/engine/privacy/text_migration.lua	271	survived	negation	not	
-{metrics}/src/macos/engine/privacy/text_migration.lua	271	survived	logic	or	and
-{metrics}/src/macos/engine/privacy/text_migration.lua	272	survived	return	require("metrics.engine.privacy.ledger_seal").is_sealed(_closed_ledger,\n\t\tfunction() return SqliteWriter.get_db() == nil end)	nil
-{metrics}/src/macos/engine/privacy/text_migration.lua	273	survived	return	SqliteWriter.get_db() == nil	nil
-{metrics}/src/macos/engine/privacy/text_migration.lua	273	survived	comparison	==	~=
+{metrics}/src/macos/engine/privacy/text_migration.lua	238	killed-by-later-test	condition	_copy	false
+{metrics}/src/macos/engine/privacy/text_migration.lua	238	killed-by-later-test	statement	_copy.rewrite.cancel()	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	239	killed-by-later-test	statement	forget_copy()	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	252	killed-by-later-test	condition	_closed_cache	true
+{metrics}/src/macos/engine/privacy/text_migration.lua	252	killed-by-later-test	condition	_closed_cache	false
+{metrics}/src/macos/engine/privacy/text_migration.lua	253	killed-by-later-test	statement	require("core.fs.adapters.ledger_scrub").with_database(_closed_cache, function(db)\n\t\t\tfor row in db:nrows(Queries.render("meta.get", "native", { key = LEDGER_VAULT_META })) do recorded = row.value end\n\t\tend)	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	254	killed-by-later-test	assignment	recorded = row.value	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	257	killed-by-later-test	return	recorded	nil
+{metrics}/src/macos/engine/privacy/text_migration.lua	271	killed-by-later-test	condition	recorded ~= nil or not _closed_ledger or SqliteWriter.get_db()	true
+{metrics}/src/macos/engine/privacy/text_migration.lua	271	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/privacy/text_migration.lua	271	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/privacy/text_migration.lua	272	killed-by-later-test	return	require("metrics.engine.privacy.ledger_seal").is_sealed(_closed_ledger,\n\t\tfunction() return SqliteWriter.get_db() == nil end)	nil
+{metrics}/src/macos/engine/privacy/text_migration.lua	273	killed-by-later-test	return	SqliteWriter.get_db() == nil	nil
+{metrics}/src/macos/engine/privacy/text_migration.lua	273	killed-by-later-test	comparison	==	~=
 {metrics}/src/macos/engine/privacy/vault.lua	47	survived	string	"metrics.engine.privacy.vault"	""
 {metrics}/src/macos/engine/privacy/vault.lua	89	survived	condition	status == "ok"	true
 {metrics}/src/macos/engine/privacy/vault.lua	90	survived	condition	status == "absent"	true

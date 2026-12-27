@@ -25,6 +25,14 @@ The 100 % goal is not reached. The lot stopped on 27 December for lack of quota.
 - The equivalents added on 27 December were proposed from reading and from single runs.
   No run with `--check-equivalents` has judged them.
 - Nothing ran on a real Mac.
+- `test_text_migration_owner.lua` kills 24 of the 29 survivors of `text_migration.lua`,
+  each applied by hand. Left there: lines 77, 160 (three) and 228.
+- The survivors listed for `purge_copy.lua` and `purge_entries.lua` predate
+  `test_purge_copy_retry.lua` and `test_purge_entries.lua`: run both files again before
+  writing anything. Next by risk: `transfer_host.lua`, `vault.lua`, `rebuild_snapshot.lua`.
+- To run one test file, list it by its driver path
+  (`tests/unit/metrics/engine/…`) and pass `--files=<list>` to `tests/run.lua`, from
+  `apps/ergoptia/src/macos`, with `lua5.4`, `lua-luv` and `lua-filesystem` installed.
 
 To go on: run the files of the TSV again one by one (fast with `nearest-killers.cjs`),
 then the 13 files without a run; kill what is left; end with one run of the whole lot
@@ -208,7 +216,7 @@ The equivalents recorded are taken out of the open ones, not of the score.
 | `{metrics}/src/macos/engine/privacy/context.lua`                  | 97.22 % of 36   | 0              |
 | `{metrics}/src/macos/engine/privacy/network_name_cleanup.lua`     | 95.08 % of 122  | 1              |
 | `{metrics}/src/macos/engine/privacy/text_cipher.lua`              | 98.36 % of 61   | 1              |
-| `{metrics}/src/macos/engine/privacy/text_migration.lua`           | 78.68 % of 136  | 29             |
+| `{metrics}/src/macos/engine/privacy/text_migration.lua`           | 78.68 % of 136  | 5              |
 | `{metrics}/src/macos/engine/privacy/vault.lua`                    | 83.42 % of 199  | 33             |
 | `{metrics}/src/macos/engine/reader/ledger_replay.lua`             | 92.18 % of 358  | 0              |
 | `{metrics}/src/macos/engine/reader/rebuild_snapshot.lua`          | 73.85 % of 390  | 102            |
