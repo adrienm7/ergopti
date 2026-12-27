@@ -44,8 +44,7 @@ const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
 /** The time a slow phone takes to unpack and read the words of a language just chosen. */
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
-/** Android has gestures since its version 10. */
-const GESTURES_SINCE = 29;
+const GESTURES_SINCE = 29; // Android 10
 /** Android turns by a command of its own since its version 12, and no longer by the settings. */
 const TURNED_BY_COMMAND_SINCE = 31;
 const BAR = 'com.android.internal.systemui.navbar';
@@ -196,6 +195,7 @@ function correct(api) {
 		const said = text.trim().toLowerCase().replaceAll('’', "'");
 		return { name, text, problems: said === CORRECTED ? [] : [`« ${MISTAKE} » gives « ${text} »`] };
 	} catch (error) {
+		Phone.keepStacks(SYSTEMS);
 		return { name, problems: [error.message] };
 	}
 }
