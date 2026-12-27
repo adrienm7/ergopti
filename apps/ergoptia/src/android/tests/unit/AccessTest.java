@@ -1,0 +1,559 @@
+package keyboard;
+
+import android.content.SharedPreferences;
+import android.graphics.*;
+import android.view.*;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.*;
+import java.util.*;
+import java.util.List;
+import org.junit.*;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** What a person who does not see, sees no color, or presses with a switch meets: names, roles, states, sizes and shapes. */
+@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class AccessTest extends Options {
+
+	/** The side of what a finger presses, in dp (WCAG 2.2 and Android). */
+	static final float TARGET = 48;
+
+	final Set<String> faults = new TreeSet<>();
+
+	static String name(View w) {
+		if (w.getContentDescription() != null && w.getContentDescription().length() > 0) return (
+			"" + w.getContentDescription()
+		);
+		return words(w).replace("null", "").trim();
+	}
+
+	/** Holds what a finger or a switch reaches in this view to its size, its name and its role. */
+	void audit(String where, View w) {
+		audit(where, w, false);
+	}
+
+	/** @param inside Whether something around it does the same when it is pressed, as the row of a switch. */
+	private void audit(String where, View w, boolean inside) {
+		if (w.getVisibility() != View.VISIBLE || w instanceof KeyboardView) return;
+		boolean pressed =
+			w.isClickable() &&
+			(w.hasOnClickListeners() || w instanceof SeekBar || w instanceof EditText || w instanceof Button);
+		if (pressed && !inside && w.getWidth() > 0) {
+			float dp = w.getResources().getDisplayMetrics().density;
+			AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain();
+			w.onInitializeAccessibilityNodeInfo(n);
+			if (w.getAccessibilityDelegate() != null) w.getAccessibilityDelegate().onInitializeAccessibilityNodeInfo(w, n);
+			String who = where + " « " + name(w) + " »";
+			if (name(w).isEmpty() && !(w instanceof EditText)) faults.add(who + " has no name");
+			if (w.getWidth() < TARGET * dp - 1 || w.getHeight() < TARGET * dp - 1) faults.add(
+				who + " is " + Math.round(w.getWidth() / dp) + " x " + Math.round(w.getHeight() / dp) + " dp"
+			);
+			if (!w.isFocusable()) faults.add(who + " is out of reach of a switch");
+			String role = "" + n.getClassName();
+			if (
+				role.endsWith("LinearLayout") ||
+				role.endsWith("FrameLayout") ||
+				role.endsWith("TextView") ||
+				role.endsWith(".View")
+			) faults.add(who + " has no role: " + role);
+		}
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) audit(
+			where,
+			((ViewGroup) w).getChildAt(i),
+			inside || pressed
+		);
+	}
+
+	void told() {
+		Assert.assertEquals("", String.join("\n", faults));
+	}
+
+	@Test
+	public void settings() throws Exception {
+		open(1170);
+		p.edit().putString("theme", "custom").putString("back", "image").putString("last", "ergopti,azerty").commit();
+		for (int i = Reglages.MENU; i < Reglages.PAGES.length; i++) {
+			a.show(i);
+			settle(a);
+			audit(i < 0 ? "Menu" : Reglages.PAGES[i], ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0));
+		}
+		told();
+	}
+
+	@Test
+	public void pages() throws Exception {
+		open(1170);
+		Clips c = (Clips) f(k, "clips");
+		c.add("un texte");
+		c.add("https://ergopti.fr");
+		k.clips();
+		settle();
+		audit("Copies", fr.getChildAt(2));
+		k.emojis();
+		settle();
+		audit("Emojis", fr.getChildAt(2));
+		k.list();
+		settle();
+		audit("Dispositions", fr.getChildAt(2));
+		told();
+	}
+
+	/** Every part of the keyboard says what it is; those that are on or chosen say it too. */
+	@Test
+	public void keys() throws Exception {
+		open(1170);
+		p.edit().putBoolean("caps", false).commit();
+		settle();
+		Set<String> off = said();
+		v.shift = 1;
+		Set<String> on = said();
+		v.shift = 2;
+		Set<String> locked = said();
+		v.shift = 0;
+		v.alt = 1;
+		Set<String> alt = said();
+		v.alt = 0;
+		Assert.assertNotEquals(off, on);
+		Assert.assertNotEquals("locked is not once", on, locked);
+		Assert.assertNotEquals(off, alt);
+		for (String s : off)
+			if (s.trim().isEmpty() || s.matches(".*[\\uE000-\\uF8FF].*")) faults.add("a key says « " + s + " »");
+		told();
+	}
+
+	Set<String> said() {
+		v.draw(new Canvas(sheet()));
+		android.view.accessibility.AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
+		Set<String> l = new LinkedHashSet<>();
+		int all = n.createAccessibilityNodeInfo(View.NO_ID).getChildCount();
+		for (int i = 0; i < all; i++) l.add("" + n.createAccessibilityNodeInfo(i).getContentDescription());
+		return l;
+	}
+
+	// ----- Without colors -----
+
+	/** Machado, Oliveira and Fernandes (2009), complete protanopia, deuteranopia and tritanopia, then no color at all. */
+	static final float[][] EYES = {
+		{ .152286f, 1.052583f, -.204868f, .114503f, .786281f, .099216f, -.003882f, -.048116f, 1.051998f },
+		{ .367322f, .860646f, -.227968f, .280085f, .672501f, .047413f, -.011820f, .042940f, .968881f },
+		{ 1.255528f, -.076749f, -.178779f, -.078411f, .930809f, .147602f, .004733f, .691367f, .303900f },
+		{ .2126f, .7152f, .0722f, .2126f, .7152f, .0722f, .2126f, .7152f, .0722f },
+	};
+	static final String[] EYE_NAMES = { "protanopia", "deuteranopia", "tritanopia", "no color" };
+
+	static double linear(int c) {
+		double x = c / 255.0;
+		return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4);
+	}
+
+	static double luminance(int color, float[] eye) {
+		double r = linear(Color.red(color)),
+			g = linear(Color.green(color)),
+			b = linear(Color.blue(color));
+		double[] o = new double[3];
+		for (int i = 0; i < 3; i++) o[i] = Math.max(
+			0,
+			Math.min(1, eye[3 * i] * r + eye[3 * i + 1] * g + eye[3 * i + 2] * b)
+		);
+		return .2126 * o[0] + .7152 * o[1] + .0722 * o[2];
+	}
+
+	Bitmap key(int kind) throws Exception {
+		Bitmap all = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+		v.draw(new Canvas(all));
+		RectF r = new RectF();
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == kind) {
+				box.invoke(v, q, r);
+				break;
+			}
+		return Bitmap.createBitmap(all, (int) r.left, (int) r.top, (int) r.width(), (int) r.height());
+	}
+
+	/** The share of two drawings that differ by at least 3:1 in light, for this eye. */
+	static double apart(Bitmap a, Bitmap b, float[] eye) {
+		int n = 0,
+			all = 0;
+		for (int y = 0; y < a.getHeight(); y += 2) for (int x = 0; x < a.getWidth(); x += 2) {
+			double p = luminance(a.getPixel(x, y), eye),
+				q = luminance(b.getPixel(x, y), eye);
+			all++;
+			if ((Math.max(p, q) + .05) / (Math.min(p, q) + .05) >= 3) n++;
+		}
+		return (100.0 * n) / all;
+	}
+
+	/** Shift and AltGr show that they are off, on for one letter or locked by light or shape, not by color alone. */
+	@Test
+	public void states() throws Exception {
+		open(1170);
+		p.edit().putBoolean("caps", false).commit();
+		for (String theme : Palette.THEMES)
+			for (String style : Dress.STYLES) {
+				p.edit().putString("theme", theme).putString("style", style).commit();
+				settle();
+				for (int kind : new int[] { Board.SHIFT, Board.ALT }) {
+					Bitmap[] b = new Bitmap[3];
+					for (int i = 0; i < 3; i++) {
+						v.shift = kind == Board.SHIFT ? i : 0;
+						v.alt = kind == Board.ALT ? i : 0;
+						b[i] = key(kind);
+					}
+					v.shift = v.alt = 0;
+					for (int e = 0; e < EYES.length; e++) for (int[] two : new int[][] {
+						{ 0, 1 },
+						{ 1, 2 },
+						{ 0, 2 },
+					}) {
+						double d = apart(b[two[0]], b[two[1]], EYES[e]);
+						if (d < 1) faults.add(
+							(kind == Board.SHIFT ? "Shift " : "AltGr ") +
+								theme +
+								" " +
+								style +
+								" " +
+								two[0] +
+								"/" +
+								two[1] +
+								" " +
+								EYE_NAMES[e] +
+								String.format(Locale.ROOT, " %.1f %%", d)
+						);
+					}
+				}
+			}
+		told();
+	}
+
+	static Bitmap drawn(View w) {
+		Bitmap b = Bitmap.createBitmap(w.getWidth(), w.getHeight(), Bitmap.Config.ARGB_8888);
+		w.draw(new Canvas(b));
+		return b;
+	}
+
+	/** A part as it is seen: over what its group draws behind it. */
+	static Bitmap part(View w) {
+		return Bitmap.createBitmap(drawn((View) w.getParent()), w.getLeft(), w.getTop(), w.getWidth(), w.getHeight());
+	}
+
+	/** The part of this name, chosen or not. */
+	static View again(View w, String part) {
+		if (w.hasOnClickListeners() && name(w).replace(", choisi", "").equals(part)) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View found = again(((ViewGroup) w).getChildAt(i), part);
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	/** The groups of this view in which one part is chosen among several that a finger presses. */
+	static void groups(View w, List<ViewGroup> to) {
+		if (!(w instanceof ViewGroup) || w.getVisibility() != View.VISIBLE) return;
+		ViewGroup g = (ViewGroup) w;
+		int on = 0,
+			pressed = 0;
+		for (int i = 0; i < g.getChildCount(); i++) {
+			if (g.getChildAt(i).isSelected()) on++;
+			if (g.getChildAt(i).hasOnClickListeners()) pressed++;
+		}
+		if (on == 1 && pressed > 1 && g.getWidth() > 0) to.add(g);
+		for (int i = 0; i < g.getChildCount(); i++) groups(g.getChildAt(i), to);
+	}
+
+	/** Holds the chosen part of each group to look another way, for every eye, once another part is chosen. */
+	int choices(String where, java.util.function.Supplier<View> all) {
+		for (int n = 0; ; n++) {
+			List<ViewGroup> l = new ArrayList<>();
+			groups(all.get(), l);
+			if (n >= l.size()) return n;
+			ViewGroup g = l.get(n);
+			View was = null,
+				next = null;
+			for (int i = 0; i < g.getChildCount(); i++) {
+				View c = g.getChildAt(i);
+				if (c.isSelected()) was = c;
+				else if (next == null && c.hasOnClickListeners()) next = c;
+			}
+			String part = name(was).replace(", choisi", ""),
+				who = where + " « " + part + " »";
+			Bitmap on = part(was);
+			next.performClick();
+			settle();
+			View then = was.isSelected() ? again(all.get(), part) : was; // Marked where it stands, or on a page made anew.
+			if (then == null || then.isSelected()) throw new AssertionError(who + " is still chosen or gone");
+			Bitmap off = part(then);
+			if (on.getWidth() != off.getWidth() || on.getHeight() != off.getHeight()) continue; // Its size tells it.
+			for (int e = 0; e < EYES.length; e++) {
+				double d = apart(on, off, EYES[e]);
+				if (d < 1) faults.add(who + " " + EYE_NAMES[e] + String.format(Locale.ROOT, " %.1f %%", d));
+			}
+		}
+	}
+
+	/** A page of the settings opened anew, as a choice of theme starts them again. */
+	View opened(int i) {
+		a = page();
+		a.show(i);
+		settle(a);
+		return ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+	}
+
+	/** What is chosen among several shows it by light or shape: the tabs of the keyboard and the choices of the settings. */
+	@Test
+	public void chosen() throws Exception {
+		open(1170);
+		Web.Net net = Web.net;
+		Web.net = (address, most) -> {
+			throw new java.io.IOException("no network in the tests");
+		};
+		int tabs = 0,
+			choices = 0;
+		for (String theme : Palette.THEMES) {
+			p.edit()
+				.putString("theme", theme)
+				.putBoolean(Web.ON, true)
+				.putString(Web.KEY + "giphy", "none")
+				.commit();
+			settle();
+			k.emojis();
+			settle();
+			tabs += choices("Emojis " + theme, () -> fr.getChildAt(2));
+			((Clips) f(k, "clips")).add("un texte");
+			((Clips) f(k, "clips")).add("https://ergopti.fr");
+			k.clips();
+			settle();
+			again(fr.getChildAt(2), "Aujourd’hui").performClick();
+			settle();
+			tabs += choices("Copies " + theme, () -> fr.getChildAt(2));
+			k.list();
+			settle();
+			tabs += choices("Dispositions " + theme, () -> fr.getChildAt(2));
+			k.tool(9);
+			settle();
+			tabs += choices("GIF " + theme, () -> fr.getChildAt(2));
+		}
+		for (String night : new String[] { "notnight", "night" }) {
+			RuntimeEnvironment.setQualifiers("+" + night);
+			for (int i = 0; i < Reglages.PAGES.length; i++) {
+				int n = i;
+				choices += choices(Reglages.PAGES[i] + " " + night, () -> opened(n));
+			}
+		}
+		Web.net = net;
+		Assert.assertEquals("tabs seen", 5 * Palette.THEMES.length, tabs);
+		Assert.assertTrue("choices seen: " + choices, choices > 1);
+		told();
+	}
+
+	/** The accents of a held key show by light which one the finger is on. */
+	@Test
+	public void accents() throws Exception {
+		open(1170);
+		RectF e = new RectF();
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (String theme : Palette.THEMES) {
+			p.edit().putString("theme", theme).commit();
+			settle();
+			String code = null;
+			for (String c : ((Layout) g("layout")).rows.keySet()) if ("e".equals(((Layout) g("layout")).at(c, 0))) code = c;
+			for (Board.Key q : ((Board) g("board")).keys) if (code.equals(q.code)) box.invoke(v, q, e);
+			ev(MotionEvent.ACTION_DOWN, e.centerX(), e.centerY());
+			ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+			Bitmap one = drawn(v);
+			ev(MotionEvent.ACTION_MOVE, e.centerX() + 46 * v.getResources().getDisplayMetrics().density, e.centerY());
+			Bitmap other = drawn(v);
+			Object finger = ((Map<?, ?>) g("fingers")).values().iterator().next();
+			java.lang.reflect.Field place = finger.getClass().getDeclaredField("pop");
+			place.setAccessible(true);
+			RectF pop = (RectF) place.get(finger);
+			int x = (int) pop.left,
+				y = (int) pop.top,
+				w = (int) pop.width(),
+				h = (int) pop.height();
+			for (int i = 0; i < EYES.length; i++) {
+				double d = apart(Bitmap.createBitmap(one, x, y, w, h), Bitmap.createBitmap(other, x, y, w, h), EYES[i]);
+				if (d < 5) faults.add(theme + " " + EYE_NAMES[i] + String.format(Locale.ROOT, " %.1f %%", d));
+			}
+			ev(MotionEvent.ACTION_CANCEL, e.centerX(), e.centerY());
+		}
+		told();
+	}
+
+	// ----- Whatever the colors -----
+
+	/** The best a text can do on this color: 7:1, or what black or white gives on a color of middle light. */
+	static double best(int on) {
+		return Math.min(Palette.TEXT, Math.max(Palette.contrast(Color.BLACK, on), Palette.contrast(Color.WHITE, on)));
+	}
+
+	/** Whatever colors the user picks, what is written on the keys reads and what is drawn on them stands out. */
+	@Test
+	public void ownColors() throws Exception {
+		p = Store.prefs(RuntimeEnvironment.getApplication());
+		Random r = new Random(7);
+		Map<String, Integer> worst = new TreeMap<>();
+		Map<String, String> example = new TreeMap<>();
+		int all = 2000;
+		for (int n = 0; n < all; n++) {
+			SharedPreferences.Editor e = p.edit().clear().putString("theme", "custom");
+			StringBuilder set = new StringBuilder();
+			for (String key : new String[] { "cBack", "cKey", "cHot", "cFn", "cText", "cEnter" }) {
+				if (key.length() > 4 && key.charAt(1) != 'B' && r.nextBoolean()) continue;
+				int c = 0xff000000 | r.nextInt(1 << 24);
+				e.putInt(key, c);
+				set.append(key).append(' ').append(Integer.toHexString(c)).append(' ');
+			}
+			e.commit();
+			Palette q = Palette.of(RuntimeEnvironment.getApplication());
+			Map<String, double[]> pairs = new LinkedHashMap<>();
+			pairs.put("a letter", new double[] { Palette.contrast(q.ink, q.key), best(q.key) });
+			pairs.put("a letter kept on", new double[] { Palette.contrast(q.onInk, q.ink), best(q.ink) });
+			pairs.put("the name of the layout", new double[] { Palette.contrast(q.specialInk, q.special), best(q.special) });
+			pairs.put("the corner of a key", new double[] { Palette.contrast(q.dim, q.key), Palette.SIGN });
+			pairs.put("a dead key", new double[] { Palette.contrast(q.mark, q.key), Palette.SIGN });
+			for (String style : Dress.STYLES)
+				for (int kind : new int[] { Board.SHIFT, Board.ENTER, Board.STAR, Board.SPACE })
+					for (boolean on : new boolean[] { false, true }) {
+						Dress d = Dress.of(style, q, kind, .5f, on);
+						pairs.put(style + " " + kind + (on ? " on" : ""), new double[] {
+							Palette.contrast(d.ink, d.fill),
+							Palette.SIGN,
+						});
+					}
+			for (Map.Entry<String, double[]> x : pairs.entrySet())
+				if (x.getValue()[0] < x.getValue()[1] - .05) {
+					worst.merge(x.getKey(), 1, Integer::sum);
+					example.putIfAbsent(
+						x.getKey(),
+						String.format(Locale.ROOT, "%.1f for %.1f: %s", x.getValue()[0], x.getValue()[1], set)
+					);
+				}
+		}
+		for (String s : worst.keySet()) faults.add(s + ": " + worst.get(s) + " of " + all + ", " + example.get(s));
+		told();
+	}
+
+	/** The letter of a key reads while a finger is on it, and so does the one shown above it. */
+	@Test
+	public void underTheFinger() throws Exception {
+		open(1170);
+		for (int[] set : new int[][] {
+			{ 0xffbb0f17, 0xffa37734, 0xff7d984a },
+			{ BLACK, 0xff8a8a8a, 0xff9a9a9a },
+			{ 0xfff0f0f0, 0xffffffff, 0xffc0c0c0 },
+		}) {
+			p.edit()
+				.putString("theme", "custom")
+				.putInt("cBack", set[0])
+				.putInt("cKey", set[1])
+				.putInt("cText", set[2])
+				.putBoolean("bubble", true)
+				.commit();
+			settle();
+			String code = null;
+			for (String c : ((Layout) g("layout")).rows.keySet()) if ("e".equals(((Layout) g("layout")).at(c, 0))) code = c;
+			float[] at = at(Board.CHAR, code);
+			float d = v.getResources().getDisplayMetrics().density;
+			ev(MotionEvent.ACTION_DOWN, at[0], at[1]);
+			Bitmap all = drawn(v);
+			ev(MotionEvent.ACTION_CANCEL, at[0], at[1]);
+			int side = (int) (14 * d);
+			for (int up : new int[] { 0, 1 }) {
+				int y = (int) (at[1] - up * ((float) g("rowH") / 2 + 33 * d));
+				int fill = all.getPixel((int) at[0] - side, y - side / 2);
+				double most = 1;
+				for (int i = -side; i < side; i++) for (int j = -side; j < side; j++) most = Math.max(
+					most,
+					Palette.contrast(fill, all.getPixel((int) at[0] + i, y + j))
+				);
+				if (most < best(fill) - .1) faults.add(
+					(up == 1 ? "above " : "on ") +
+						Integer.toHexString(set[1]) +
+						String.format(Locale.ROOT, " %.1f for %.1f", most, best(fill))
+				);
+			}
+		}
+		told();
+	}
+
+	/** With the animations of Android off, the tabs of the emojis are at once where they go. */
+	@Test
+	public void nothingGlides() throws Exception {
+		open(1170);
+		java.lang.reflect.Method scale = android.animation.ValueAnimator.class.getDeclaredMethod(
+			"setDurationScale",
+			float.class
+		);
+		scale.setAccessible(true);
+		scale.invoke(null, 0f);
+		try {
+			k.emojis();
+			settle();
+			List<ViewGroup> tabs = new ArrayList<>();
+			groups(fr.getChildAt(2), tabs);
+			HorizontalScrollView bar = (HorizontalScrollView) tabs.get(0).getParent();
+			java.lang.reflect.Method scrolled = Emojis.class.getDeclaredMethod("scrolled", int.class);
+			scrolled.setAccessible(true);
+			java.lang.reflect.Field rows = Emojis.class.getDeclaredField("rows");
+			rows.setAccessible(true);
+			int last = ((android.widget.Adapter) rows.get(fr.getChildAt(2))).getCount() - 1;
+			Assert.assertEquals(0, bar.getScrollX());
+			// Just after another move Android jumps by itself.
+			ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+			scrolled.invoke(fr.getChildAt(2), last);
+			Assert.assertEquals(tabs.get(0).getWidth() - bar.getWidth(), bar.getScrollX());
+		} finally {
+			scale.invoke(null, 1f);
+		}
+	}
+
+	/** The border that contrasts stands out at 3:1 from the background, around every part and on every theme. */
+	@Test
+	public void strongEdges() throws Exception {
+		open(1170);
+		Random r = new Random(11);
+		for (int n = 0; n < Palette.THEMES.length + 500; n++) {
+			boolean own = n >= Palette.THEMES.length;
+			String theme = own ? "custom" : Palette.THEMES[n];
+			SharedPreferences.Editor e = p.edit().putString("theme", theme).putString(Palette.EDGE, "strong");
+			if (own) for (String key : new String[] { "cBack", "cKey", "cHot", "cFn", "cEnter" })
+				e.putInt(key, BLACK | r.nextInt(1 << 24));
+			e.commit();
+			Palette q = Palette.of(k);
+			for (int fill : new int[] { q.key, q.special, q.enter, q.accent, q.pale, q.vivid, Palette.clear(q.key, 90) }) {
+				int line = q.edge(fill);
+				if (Palette.contrast(line, q.back) < 3) faults.add(
+					theme + " " + Integer.toHexString(fill) + String.format(Locale.ROOT, " %.2f", Palette.contrast(line, q.back))
+				);
+				if (line >>> 24 != 255) faults.add(theme + " is seen through");
+			}
+			Assert.assertTrue("a line is there", q.edge > 0);
+		}
+		told();
+	}
+
+	/** Android's texts of high contrast bring that border, unless the user picked another one. */
+	@Test
+	public void strongEdgesByThemselves() throws Exception {
+		open(1170);
+		p.edit().putString("theme", "dark").commit();
+		int usual = Palette.of(k).edge(v.colors.key);
+		android.provider.Settings.Secure.putInt(k.getContentResolver(), "high_text_contrast_enabled", 1);
+		int strong = Palette.of(k).edge(v.colors.key);
+		Assert.assertTrue(Palette.contrast(usual, v.colors.back) < 3);
+		Assert.assertTrue(Palette.contrast(strong, v.colors.back) >= 3);
+		k.onFinishInputView(false);
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals("the keyboard follows when it opens again", strong, v.colors.edge(v.colors.key));
+		p.edit().putString(Palette.EDGE, "none").commit();
+		Assert.assertEquals(0, Palette.of(k).edge);
+		p.edit().putString(Palette.EDGE, "darker").commit();
+		Assert.assertTrue(Palette.contrast(Palette.of(k).edge(v.colors.key), v.colors.key) < 3);
+	}
+
+	private static final int BLACK = 0xff000000;
+}

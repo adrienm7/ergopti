@@ -13,7 +13,10 @@
  *    ever sees the bench's own key.
  * 2. One file for every driver of the run: the system tick orders two processes and
  *    the typist alike.
- * 3. A slow key stands for a PC short of processor: a hosted runner is not, and a key it
+ * 3. The file stays open. Opening and closing it for each line put a disk access beside
+ *    every key sent, where both holds of 2026-12-26 began: the trace could not be told
+ *    from the driver.
+ * 4. A slow key stands for a PC short of processor: a hosted runner is not, and a key it
  *    serves in 2 ms is hardly ever the one a reload interrupts.
  * ==============================================================================
  */
@@ -59,8 +62,10 @@ const TRACED = [
  */
 function traceFunctions() {
 	return `_ReloadTrace(What) {
-	FileAppend(A_TickCount . " " . ProcessExist() . " " . What . "\`n",
-		EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . "${TRACE_SUFFIX}" . ProcessExist())
+	static Trace := FileOpen(EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . "${TRACE_SUFFIX}" . ProcessExist(), "a")
+	Trace.Write(A_TickCount . " " . ProcessExist() . " " . What . "\`n")
+	; Hands the line to Windows now: a driver that dies keeps none of its own.
+	Trace.Read(0)
 }
 ; The hotkey message that waits: its hotkey, its scan code and its tick.
 _ReloadTraceQueued() {
@@ -160,7 +165,8 @@ const linesOf = (text) => text.split('\n').filter((line) => line.trim());
  * What the typist saw and what the drivers did around each lost press.
  * @param {string} report As readGaps reads it.
  * @param {string} trace What the traced drivers wrote.
- * @returns {string[]} One text per lost press, its lines counted in ms from it.
+ * @returns {string[]} One text per lost press, its lines counted in ms from it. The last
+ *   one is the driver's next line, however late: a key held for seconds came out late.
  */
 function describeLosses(report, trace) {
 	const seen = linesOf(report).map((line) => {
@@ -171,13 +177,14 @@ function describeLosses(report, trace) {
 		const [tick, process, ...rest] = line.trim().split(' ');
 		return { tick: Number(tick), text: `driver ${process} ${rest.join(' ')}` };
 	});
-	return lostPresses(report).map((lost) =>
-		[...seen, ...done]
-			.filter(({ tick }) => Math.abs(tick - lost) <= AROUND_MS)
-			.sort((one, other) => one.tick - other.tick)
+	const inOrder = (events) => events.sort((one, other) => one.tick - other.tick);
+	return lostPresses(report).map((lost) => {
+		const around = [...seen, ...done].filter(({ tick }) => Math.abs(tick - lost) <= AROUND_MS);
+		const later = done.filter(({ tick }) => tick - lost > AROUND_MS);
+		return [...inOrder(around), ...inOrder(later).slice(0, 1)]
 			.map(({ tick, text }) => `${tick - lost} ms  ${text}`)
-			.join('\n')
-	);
+			.join('\n');
+	});
 }
 
 /**

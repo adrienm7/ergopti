@@ -25,8 +25,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	/** The setting of the style, and its values in the order of ClipCell. */
 	static final String STYLE = "clipStyle";
-	static final String[] STYLES = { "cards", "lines", "days" },
-		STYLE_NAMES = { "Cartes", "Liste compacte", "Par jour" };
+	static final String[] STYLES = Shared.Clipboard.STYLES_ID,
+		STYLE_NAMES = Shared.Clipboard.STYLES_NAME;
 	private static final String[] STYLE_ICONS = { Icons.CARDS, Icons.ROWS, Icons.DATES };
 	/** What a search shows of the texts, and what an edit shows of the one it changes. */
 	private static final int FOUND = 128,
@@ -81,7 +81,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher une copie", Icons.SEARCH);
-		field.setOnClickListener(
+		Ui.tap(
+			field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search();
@@ -89,7 +90,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setOnClickListener(
+		Ui.tap(
+			clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					browse();

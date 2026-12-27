@@ -41,6 +41,7 @@ const PHYSICAL = path.join(SHARED, 'layouts/data/keycodes/physical_keys.json');
 const AV = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
 const typedAsIs = (language) =>
 	repoPaths.abs('dictionary.package', `catalog/languages/${language}/typed_as_is.txt`);
+const LISTED = repoPaths.abs('dictionary.package', 'catalog/languages/words_sources.json');
 const FR_TYPED = typedAsIs('french');
 const EN_TYPED = typedAsIs('english');
 
@@ -222,6 +223,7 @@ function tree(dictionaries, extra = {}) {
 		[EN_WORDS]: WORDS,
 		[EN_COUNTS]: COUNTS,
 		'/lex': LEXIQUE,
+		[LISTED]: JSON.stringify({ dictionaries: [] }),
 		[FR_TYPED]: '# none\n',
 		[EN_TYPED]: '# none\n',
 		...extra

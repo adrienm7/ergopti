@@ -1,4 +1,4 @@
-emoji-list.txt and emoji-words.txt come from the emoji list of Unicode (emoji-test.txt) and from the
+list.txt and words.txt come from the emoji list of Unicode (emoji-test.txt) and from the
 annotations of CLDR, under the license below.
 
 UNICODE LICENSE V3

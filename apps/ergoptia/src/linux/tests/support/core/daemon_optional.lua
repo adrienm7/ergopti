@@ -134,6 +134,9 @@ function BUILDERS.notifier(world)
 end
 
 function BUILDERS.tray_icon(world)
+	-- The daemon refuses to start on a host without the tray's library, which the
+	-- machines of CI lack: what the host has is no part of these cases.
+	package.loaded["core.ui.engine.gui_stack"] = Ports.quiet({ check_at_start = function() return nil end })
 	return recorder(world, "tray", { "setPaused", "setFallbackMenu", "pump", "destroy" }, {
 		start = function() Ports.note(world, "tray.start"); return world.tray_starts ~= false end,
 		setMenu = function(items) Ports.note(world, "tray.setMenu", items); return true end,
