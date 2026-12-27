@@ -88,7 +88,7 @@ end
 
 helpers.describe("automatic check: the menu session", function()
 	helpers.it("gives each check kind its own worker with the shared timeout and contract", function()
-		with_session(function(world)
+		with_session(function(world, lines)
 			local owner = world.start()
 			local timeout = world.AutoCheck.load_config().timeout_sec
 			helpers.assert_eq(#world.workers, 2)
@@ -98,6 +98,7 @@ helpers.describe("automatic check: the menu session", function()
 			end
 			helpers.assert_eq(type(owner.check_now), "function")
 			helpers.assert_eq(world.watcher_stops, 0)
+			helpers.assert_eq(Log.texts(lines, "error"), {})
 		end)
 	end)
 

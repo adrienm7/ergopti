@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.check.test_manager_b_schedule",
 	"tests.unit.updater.engine.check.test_manager_b_allocation",
 	"tests.unit.updater.engine.check.test_manager_b_delivery",
 	"tests.unit.updater.engine.check.test_manager_b_swap",
