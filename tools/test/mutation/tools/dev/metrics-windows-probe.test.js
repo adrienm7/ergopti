@@ -12,9 +12,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import loader from '../lib/load.cjs';
+import harness from '../lib/metrics-measure.cjs';
 
-const { load, fakeProcess, until } = loader;
+const { runMeasure } = harness;
 const CHROME = 'form, nav, header:not(main header), button, select, label, script, style';
 
 /** A page holding some text nodes, and the globals its probe reads. */
@@ -78,27 +78,12 @@ async function measure(t, page) {
 			return { first: 10, longest: 5, elements: 3 };
 		}
 	};
-	const context = { newPage: async () => browserPage, close: async () => {} };
-	const browser = { newContext: async () => context, close: async () => seen.closed++ };
-	const stubs = {
-		'node:child_process': { execFileSync: () => {} },
-		playwright: { chromium: { launch: async () => browser } }
-	};
-	const originalArgv = process.argv;
-	// cli-option reads the real command line.
-	process.argv = ['node', 'measure', '--runs=0'];
-	t.after(() => (process.argv = originalArgv));
-	load('bench/metrics-windows.cjs', {
-		stubs,
-		process: fakeProcess({ argv: process.argv, env: {} }),
-		globals: {
-			...page.globals,
-			console: { log: () => {}, error: (error) => seen.errors.push(error) }
-		}
+	return runMeasure(t, {
+		seen,
+		page: browserPage,
+		execFileSync: () => {},
+		globals: page.globals
 	});
-	await until(() => seen.errors.length > 0 || seen.closed === 1);
-	await new Promise((resolve) => setImmediate(resolve));
-	return seen;
 }
 
 test('the longest task of the page is the one kept', async (t) => {
