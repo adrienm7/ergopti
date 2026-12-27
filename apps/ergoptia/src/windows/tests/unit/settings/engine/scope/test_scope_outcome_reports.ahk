@@ -284,3 +284,96 @@ _SOR_MenuCommands() {
 	AssertEqual(0, Calls[3][4].Count, "no option is a complete set")
 }
 Test("scope menu: the two rows restore and clear their scope", _SOR_MenuCommands)
+
+
+
+
+
+; ========================
+; ========================
+; ======= 4/ Ports =======
+; ========================
+; ========================
+
+; What a scope hands to the transaction it opens.
+_SOR_EntryArguments() {
+	Calls := [], Seams := _TXM_Seams(), Folder := TestLongTemp()
+	Owner := TapHoldScopeOwner(Folder . "\tap_hold.toml", Folder . "\defaults.toml", "clear")
+	Options := Map("preset_owner", Owner)
+	Seams.Stub(ConfigScopeCommitOperations, (Args*) => (Calls.Push(Args), "receipt"))
+	try {
+		AssertEqual("receipt", ConfigScopeApply("keyboard_layout", "clear", Map()))
+		AssertEqual("receipt", ConfigScopeApply("tap_holds", "clear", Map(), Options))
+	} finally Seams.Restore()
+	AssertEqual("keyboard_layout", Calls[1][1])
+	AssertEqual("clear", Calls[1][2])
+	AssertEqual(0, Calls[1][4].Count, "no option is a complete set")
+	AssertEqual(0, Calls[1][5], "no separate file")
+	AssertTrue(Calls[1][3].Call().Length > 0, "the scope's own rows")
+	AssertTrue(Calls[2][4] == Options)
+	AssertTrue(Calls[2][5] == Owner)
+}
+Test("scope ports: a scope opens its transaction with its own file owner", _SOR_EntryArguments)
+
+_SOR_UnwantedOwner() {
+	for Owner in ["0", 1, 0.0]
+		AssertContains(_SCR_Message(ConfigScopeApply.Bind("keyboard_layout", "clear", Map(), Map("preset_owner", Owner))),
+			"ValueError: This scope does not declare a separate-file preset.")
+}
+Test("scope ports: only a missing owner fits a scope without a file", _SOR_UnwantedOwner)
+
+_SOR_Presets(Presets) => { presets: Presets, operations: [] }
+_SOR_PresetShapes() {
+	Folder := TestLongTemp(), Seams := _TXM_Seams()
+	Owner := TapHoldScopeOwner(Folder . "\tap_hold.toml", Folder . "\defaults.toml", "clear")
+	Known := { preset: "tap_hold" }, Other := { preset: "other" }
+	for Presets in [[Known, Known], [Other]] {
+		Plan := _SOR_Presets(Presets)
+		Seams.Stub(ManifestScopePlan, (*) => Plan)
+		try Message := _SCR_Message(ConfigScopeApply.Bind("tap_holds", "clear", Map(), Map("preset_owner", Owner)))
+		finally Seams.Restore()
+		AssertContains(Message, "requires its matching separate-file preset owner.")
+	}
+}
+Test("scope ports: another set of separate files is refused", _SOR_PresetShapes)
+
+_SOR_AcquireArguments(Fixture, Seams, Held) {
+	Calls := [], Ports := Map("port", 7, "acquire", "a", "settle", "s")
+	Seams.Logs([])
+	Seams.Stub(ConfigTransitionAcquireLifecycleBundle,
+		(Args*) => (Calls.Push(Args), _ConfigTransitionResult("fatal", "busy")))
+	for Name in ["port", "acquire", "settle"]
+		if Fixture.options.Has(Name)
+			Fixture.options.Delete(Name)
+	Receipt := _SCR_Commit(Fixture)
+	AssertEqual("sample", Receipt["scope"])
+	AssertEqual("clear", Receipt["mode"])
+	for Name, Value in Ports
+		Fixture.options[Name] := Value
+	_SCR_Commit(Fixture, { paths: ["one", "two"] })
+	for Index, Expected in [[0, 0, 0], [7, "a", "s"]] {
+		AssertEqual(Fixture.options["locator"], Calls[Index][1])
+		AssertEqual(Fixture.path, Calls[Index][2][1])
+		Loop 3
+			AssertEqual(Expected[A_Index], Calls[Index][A_Index + 2])
+	}
+	AssertEqual(1, Calls[1][2].Length)
+	AssertEqual("one two", Calls[2][2][2] . " " . Calls[2][2][3], "every rewritten file is owned")
+}
+Test("scope ports: the transaction owns every file it rewrites", _SCR_Run.Bind(_SOR_AcquireArguments))
+
+_SOR_SettledFiles(Kind, Forgotten, Fixture, Seams, Held) {
+	Calls := []
+	Seams.Stub(ConfigTransitionRecoverOwned, (Args*) => (Calls.Push(Args), _ConfigTransitionResult("ok", Kind)))
+	Seams.Stub(_TOML_InvalidateParseCache, (Path) => Calls.Push("parse " . Path))
+	Seams.Stub(_ParseTomlGroupConfig_InvalidatePath, (Path) => Calls.Push("group " . Path))
+	AssertEqual(Kind, ConfigScopeSettleInProcess("locator", 1, 2, ["one", "two"])["kind"])
+	Text := ""
+	for Index, Call_ in Calls
+		Text .= (Index == 1) ? Call_[1] . Call_[2] . Call_[3] : "," . Call_
+	AssertEqual("locator12" . Forgotten, Text)
+}
+Test("scope ports: a settled journal is read again by every reader", _SCR_Run.Bind(
+	_SOR_SettledFiles.Bind("recovered_new", ",parse one,group one,parse two,group two")))
+Test("scope ports: an open journal keeps every reader's source", _SCR_Run.Bind(
+	_SOR_SettledFiles.Bind("recovered_old", "")))
