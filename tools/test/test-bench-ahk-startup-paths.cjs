@@ -411,14 +411,21 @@ assert.deepEqual(Trace.describeLosses(WITH_A_LOSS, '100 7 hooks go\n900 7 hooks 
 		'120 ms  typist p',
 		'130 ms  typist c 113',
 		'240 ms  typist p',
-		'241 ms  typist c 113'
+		'241 ms  typist c 113',
+		// The driver's next line, past the window: it says how long it held the key.
+		'770 ms  driver 7 hooks go'
 	].join('\n')
 ]);
 // Two drivers trace at once during a reload: a file they share refuses one, which ended its start.
 assert.match(
 	Trace.traceFunctions(),
-	/FileAppend\([^{}]*EnvGet\("ERGOPTI_RELOAD_BENCH_LEDGER"\) \. "\.keys" \. ProcessExist\(\)\)/,
+	/FileOpen\(EnvGet\("ERGOPTI_RELOAD_BENCH_LEDGER"\) \. "\.keys" \. ProcessExist\(\), "a"\)/,
 	'each driver traces in a file of its own'
+);
+assert.doesNotMatch(
+	Trace.traceFunctions(),
+	/FileAppend/,
+	'a trace opens no file beside a key: it would hold the key it is there to explain'
 );
 const traces = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-reload-traces-'));
 try {

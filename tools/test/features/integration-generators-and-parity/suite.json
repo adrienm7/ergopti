@@ -144,7 +144,7 @@
 		},
 		{
 			"id": "js-mutation-android-tools-build",
-			"ordinal": 1204,
+			"ordinal": 1205,
 			"name": "behavior of the android tools build",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
@@ -152,7 +152,7 @@
 		},
 		{
 			"id": "js-mutation-android-tools-hotstrings",
-			"ordinal": 1205,
+			"ordinal": 1207,
 			"name": "behavior of the android tools hotstrings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
@@ -160,7 +160,7 @@
 		},
 		{
 			"id": "js-mutation-android-tools-resources",
-			"ordinal": 1206,
+			"ordinal": 1209,
 			"name": "behavior of the android tools resources",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
@@ -168,7 +168,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-descriptor",
-			"ordinal": 1207,
+			"ordinal": 1210,
 			"name": "behavior of the kbd dll image descriptor",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-descriptor.cjs"],
@@ -176,7 +176,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-edges",
-			"ordinal": 1208,
+			"ordinal": 1211,
 			"name": "behavior of the kbd dll image edges",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-edges.cjs"],
@@ -184,7 +184,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-layout",
-			"ordinal": 1209,
+			"ordinal": 1212,
 			"name": "behavior of the kbd dll image layout",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-layout.cjs"],
@@ -192,7 +192,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-parse",
-			"ordinal": 1210,
+			"ordinal": 1213,
 			"name": "behavior of the kbd dll image parse",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-parse.cjs"],
@@ -200,7 +200,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-tables",
-			"ordinal": 1211,
+			"ordinal": 1214,
 			"name": "behavior of the kbd dll image tables",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-tables.cjs"],
@@ -208,7 +208,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-writer",
-			"ordinal": 1212,
+			"ordinal": 1215,
 			"name": "behavior of the kbd dll image writer",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-writer.cjs"],
@@ -216,7 +216,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-build",
-			"ordinal": 1213,
+			"ordinal": 1216,
 			"name": "behavior of the kbd emit build",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-build.cjs"],
@@ -224,7 +224,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-c",
-			"ordinal": 1214,
+			"ordinal": 1217,
 			"name": "behavior of the kbd emit c",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-c.cjs"],
@@ -232,7 +232,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-installer",
-			"ordinal": 1215,
+			"ordinal": 1218,
 			"name": "behavior of the kbd emit installer",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-installer.cjs"],
@@ -240,7 +240,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-caps",
-			"ordinal": 1216,
+			"ordinal": 1219,
 			"name": "behavior of the kbd source caps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-caps.cjs"],
@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-constants",
-			"ordinal": 1217,
+			"ordinal": 1220,
 			"name": "behavior of the kbd source constants",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-constants.cjs"],
@@ -256,7 +256,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-dead",
-			"ordinal": 1218,
+			"ordinal": 1221,
 			"name": "behavior of the kbd source dead",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-dead.cjs"],
@@ -264,7 +264,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-from",
-			"ordinal": 1219,
+			"ordinal": 1222,
 			"name": "behavior of the kbd source from",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-from.cjs"],
@@ -272,7 +272,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-ini",
-			"ordinal": 1220,
+			"ordinal": 1223,
 			"name": "behavior of the kbd source ini",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-ini.cjs"],
@@ -280,11 +280,19 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-to",
-			"ordinal": 1221,
+			"ordinal": 1224,
 			"name": "behavior of the kbd source to",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-to.cjs"],
 			"repro": "node tools/test/test-mutation-kbd-source-to.cjs"
+		},
+		{
+			"id": "js-mutation-kbd-s-cleanup",
+			"ordinal": 1239,
+			"name": "behavior of the kbd s cleanup",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
+			"repro": "node tools/test/test-mutation-kbd-s-cleanup.cjs"
 		}
 	]
 }

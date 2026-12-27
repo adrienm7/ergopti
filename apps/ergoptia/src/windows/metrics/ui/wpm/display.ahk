@@ -897,7 +897,7 @@ WPMWidget_Tick() {
     ; while a preview is up. A_TimeIdleMouse is built into AHK and requires no
     ; hook install.
     should_show := WPMWidget.editing || WPMWidget_ShouldShow(_WPMWidget_TooltipUp(), now, last_input, last_break,
-        WPMWidget_PointerEndsBurst(A_TimeIdleMouse, A_TimeIdleKeyboard))
+        WPMWidget_PointerEndedBurst())
     gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
     if !should_show {
         if gui_ref
@@ -1015,7 +1015,7 @@ WPMWidget_MouseWatch() {
     WPMWidget._last_mouse_y := my
     ; A move the driver made itself (a cursor restore, a pointer action) is no
     ; physical input: the physical idle clocks tell them apart (TWD-2).
-    if !WPMWidget_PointerEndsBurst(A_TimeIdleMouse, A_TimeIdleKeyboard)
+    if !WPMWidget_PointerEndedBurst()
         return
     ; The tick keeps the widget up while a preview is on screen; hiding it here
     ; would only make it flicker back.

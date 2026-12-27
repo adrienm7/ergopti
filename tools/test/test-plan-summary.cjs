@@ -62,6 +62,7 @@ function narrowed() {
 			'Left to the complete run of CI (main, a prerelease, or a manual run):',
 			'',
 			'- Screen readers: NVDA, VoiceOver and Orca',
+			'- The real Windows driver used as a person does: menus, dialogs, keys, a pause, a reload',
 			'- Rename drill on the three systems',
 			'- Linux layout installer on every distribution',
 			'- Update of the published macOS applications',

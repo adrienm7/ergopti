@@ -531,6 +531,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+      - name: Check the search engine rules of the production site — ${{ matrix.lot }}
+        run: |
+          set -euo pipefail
+          node tools/build/build-site-seo.cjs --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"
+
   # The accessibility scan of the received site, split into shards
   # (planShards in site-accessibility.playwright.cjs): the
   # text replacements page, scanned with its tables unfolded, takes minutes per

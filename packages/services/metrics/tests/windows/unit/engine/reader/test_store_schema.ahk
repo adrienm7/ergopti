@@ -42,7 +42,11 @@ _KSS_Load() {
 }
 
 _KSS_Parts(Home, Folder) {
-	AssertEqual(Folder . "schema.sql", KLR_ResolveSchemaPath())
+	; The reader answers the full path, which spells a short folder (RUNNER~1) in full.
+	FullPath := ""
+	loop files Folder . "schema.sql"
+		FullPath := A_LoopFileFullPath
+	AssertEqual(FullPath, KLR_ResolveSchemaPath())
 	KLRCache.schema_refusal := "an old one"
 	AssertEqual("1  0", _KSS_Load() . " " . Home.Lines.Length, "a loaded schema clears the last refusal")
 	for File, Name in Map("schema.sql", "Schema", "media_schema.sql", "Semantic media schema", "purge_schema.sql", "Metrics purge schema") {
