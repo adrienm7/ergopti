@@ -37,9 +37,15 @@ const FRAMEWORK = /^(?:test|assert\w*)$/;
 const MODULE_TESTS = 'support/module_tests.ahk';
 const NAMES_MODULE_TESTS = 'IsModuleTest(*) => true';
 
-/** The path below tests/ an #Include names, from the file holding it. */
+/**
+ * The path below tests/ an #Include names, from the file holding it. A_ScriptDir
+ * is the folder of the runner, tests/ itself, whatever file includes.
+ */
 function included(from, target) {
-	const relative = target.replace(/\\/g, '/').replace(/^%A_LineFile%\/\.\.\//i, '');
+	const written = target.replace(/\\/g, '/');
+	const fromRunner = /^%A_ScriptDir%\//i;
+	if (fromRunner.test(written)) return path.posix.normalize(written.replace(fromRunner, ''));
+	const relative = written.replace(/^%A_LineFile%\/\.\.\//i, '');
 	return path.posix.join(path.posix.dirname(from), relative);
 }
 
