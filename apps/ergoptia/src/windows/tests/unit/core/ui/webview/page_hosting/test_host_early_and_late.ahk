@@ -104,7 +104,9 @@ _HEL_BareHost() {
 	} finally Suspend(WasSuspended)
 	Bare.Eval("early();")
 	AssertEqual("early();", ArrayJoin(Bare.Queue, ","), "its scripts wait for its page")
+	Bare.Ready := true
 	Bare.Close()
+	AssertFalse(Bare.Ready, "a closed window takes no script at once")
 	Bare._FireOnReady()
 	AssertFalse(Bare.ReadyFired, "once over it is never ready")
 }
