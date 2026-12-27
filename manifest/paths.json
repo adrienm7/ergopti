@@ -905,6 +905,10 @@
 			"from": ["{actions}/src/macos/engine/pointer_actions.lua"]
 		},
 		{
+			"to": "{ergoptia.macos}/gestures/engine/search_timers.lua",
+			"from": ["{actions}/src/macos/engine/search_timers.lua"]
+		},
+		{
 			"to": "{ergoptia.macos}/gestures/engine/session_actions.lua",
 			"from": ["{actions}/src/macos/engine/session_actions.lua"]
 		},

@@ -30,6 +30,7 @@ local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local Click         = require("gestures.engine.actions_click")
+local SearchTimers  = require("gestures.engine.search_timers")
 local Sticky        = require("gestures.engine.sticky_modifiers")
 local AuxOwner      = require("gestures.engine.actions_aux_owner")
 local ScreenshotSave = require("shortcuts.engine.actions.screenshot_save")
@@ -1721,10 +1722,7 @@ local _search_result_receipt = nil
 local _search_capture_generation = 0
 local _search_recovery_only = false
 local _search_capture_authorized = false
-local _search_capture_timer = nil
-local _search_restore_retry_timer = nil
-local _search_capture_timer_parent = nil
-local _search_restore_retry_timer_parent = nil
+local _search_timers = SearchTimers.new(Logger, LOG)
 local _search_deferred_retry_armed = false
 local _search_mutation_depth = 0
 local _search_cleanup_requested = false
@@ -1738,62 +1736,12 @@ local function search_capture_is_current(parent, generation)
 		and aux_admission_open(parent)
 end
 
---- Returns the exact timer currently owned by one search slot.
---- @param slot string `capture` or `restore`.
---- @return table|userdata|nil handle
-local function get_search_timer(slot)
-	if slot == "capture" then return _search_capture_timer end
-	return _search_restore_retry_timer
-end
-
-local function get_search_timer_parent(slot)
-	return slot == "capture"
-		and _search_capture_timer_parent or _search_restore_retry_timer_parent
-end
-
---- Publishes one exact timer into its search slot.
---- @param slot string `capture` or `restore`.
---- @param handle table|userdata|nil Native timer handle.
-local function set_search_timer(slot, handle, parent)
-	if slot == "capture" then
-		_search_capture_timer = handle
-		_search_capture_timer_parent = handle and parent or nil
-	else
-		_search_restore_retry_timer = handle
-		_search_restore_retry_timer_parent = handle and parent or nil
-	end
-end
-
---- Stops one exact timer without clearing a refused cleanup capability.
---- @param slot string `capture` or `restore`.
---- @return boolean settled
-local function stop_search_timer(slot, parent)
-	local handle = get_search_timer(slot)
-	if handle == nil then return true end
-	if parent ~= nil and get_search_timer_parent(slot) ~= parent then return true end
-	local ok_method, stop_method = pcall(function() return handle.stop end)
-	if not ok_method or type(stop_method) ~= "function" then
-		Logger.error(LOG, "search_web %s timer has no readable stop method.", slot)
-		return false
-	end
-	local ok_stop, stop_result = xpcall(function()
-		return stop_method(handle)
-	end, debug.traceback)
-	if not ok_stop or stop_result == nil or stop_result == false then
-		Logger.error(LOG, "search_web %s timer stop refused; exact handle retained: %s.",
-			slot, tostring(stop_result))
-		return false
-	end
-	if get_search_timer(slot) == handle then set_search_timer(slot, nil, nil) end
-	return true
-end
-
 local function release_search_clipboard(generation)
 	if generation ~= _search_capture_generation then return end
 	if _search_dispatch and _search_dispatch.pending then return false, "search transaction retirement pending" end
 	local parent = _search_parent
-	local capture_stopped = stop_search_timer("capture", parent)
-	local restore_stopped = stop_search_timer("restore", parent)
+	local capture_stopped = _search_timers:stop("capture", parent)
+	local restore_stopped = _search_timers:stop("restore", parent)
 	if not capture_stopped or not restore_stopped then
 		return false, "search timer cleanup pending"
 	end
@@ -1871,49 +1819,21 @@ local function restore_search_clipboard(generation)
 	return settled, detail, outcome
 end
 
+--- Arms one search timer that acts only while its search still wants it.
 local function arm_search_timer(slot, delay, label, generation, parent, callback)
-	if stop_search_timer(slot, parent) ~= true then
-		return false, "predecessor timer cleanup pending"
-	end
-	local handle = nil
-	local installing = true
-	local callback_ran = false
-	local ok_timer, timer_or_error = pcall(hs.timer.doAfter, delay, function()
-		callback_ran = true
-		if installing then return end
-		if get_search_timer(slot) ~= handle then return end
-		if get_search_timer_parent(slot) ~= parent then return end
-		-- Delivery is exact terminal proof for this one-shot even after the
-		-- logical search generation has been revoked. Retire the native slot
-		-- before applying the business fence so a later PAUSE retry does not
-		-- signal an already-terminal handle again.
-		set_search_timer(slot, nil, nil)
-		if generation ~= _search_capture_generation then return end
-		if slot == "capture" and not search_capture_is_current(parent, generation) then return end
-		local ok_callback, callback_error = xpcall(callback, debug.traceback)
-		if not ok_callback then
-			Logger.error(LOG, "search_web %s callback failed: %s.", label, tostring(callback_error))
-			_search_recovery_only = true
-		end
-	end)
-	installing = false
-	handle = ok_timer and timer_or_error or nil
-	if handle ~= nil and handle ~= false then set_search_timer(slot, handle, parent) end
-	if not ok_timer or timer_or_error == nil or timer_or_error == false or callback_ran then
-		stop_search_timer(slot, parent)
-		return false, ok_timer and (callback_ran and "timer fired during installation"
-			or "hs.timer.doAfter returned no handle") or timer_or_error
-	end
-	if slot == "capture" and not search_capture_is_current(parent, generation) then
-		stop_search_timer(slot, parent)
-		return false, "search capture superseded during timer acquisition"
-	end
-	return true
+	return _search_timers:arm({
+		slot = slot, parent = parent, delay = delay, label = label, callback = callback,
+		is_current = function()
+			if slot == "capture" then return search_capture_is_current(parent, generation) end
+			return generation == _search_capture_generation
+		end,
+		on_raised = function() _search_recovery_only = true end,
+	})
 end
 
 local queue_search_restore_retry
 queue_search_restore_retry = function(generation)
-	if _search_restore_retry_timer or _search_deferred_retry_armed then return true end
+	if _search_timers:holds("restore") or _search_deferred_retry_armed then return true end
 	local function attempt_restore()
 			local restored, restore_error = restore_search_clipboard(generation)
 			if restored or generation ~= _search_capture_generation then return end
@@ -1971,7 +1891,7 @@ local function start_search_dispatch(generation, parent, callback)
 	local function failed(detail)
 		if not owns_dispatch() then return end
 		_search_capture_authorized = false
-		stop_search_timer("capture", parent)
+		_search_timers:stop("capture", parent)
 		local restored, restore_error = restore_search_clipboard(generation)
 		if not restored then _search_recovery_only = true; queue_search_restore_retry(generation) end
 		Logger.error(LOG, "search_web copy transaction failed: %s (restore=%s).", tostring(detail), tostring(restore_error))
@@ -2031,8 +1951,8 @@ local function cleanup_search_capture(parent)
 	local scope_id = type(parent) == "string" and parent ~= ""
 		and parent or GESTURE_ACTION_PARENT
 	if not _search_capture_in_flight or _search_parent ~= scope_id then
-		local capture_stopped = stop_search_timer("capture", scope_id)
-		local restore_stopped = stop_search_timer("restore", scope_id)
+		local capture_stopped = _search_timers:stop("capture", scope_id)
+		local restore_stopped = _search_timers:stop("restore", scope_id)
 		return capture_stopped == true and restore_stopped == true
 	end
 	-- Fence browser publication before crossing fallible timer/clipboard cleanup.
@@ -2189,7 +2109,7 @@ sg("search_web", function(binding)
 	if not search_capture_is_current(parent, my_generation) then
 		if _search_capture_in_flight and _search_parent == parent
 			and _search_capture_generation == my_generation then
-			stop_search_timer("capture", parent) -- Never the timer of a successor
+			_search_timers:stop("capture", parent) -- Never the timer of a successor
 			_search_capture_authorized = false
 			local restored, restore_error = restore_search_clipboard(my_generation)
 			if not restored then
