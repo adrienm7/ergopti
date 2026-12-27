@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:20 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:21 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -46,6 +46,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-macos-shortcuts`: 86.35 % (was 55.7), two bugs fixed, long push under way at 01:18, head `c5b943a5`.
 - `keyboard-macos-runtime` pushed `d82a0fc7`: about 6,290 killed of 11,488, most of the rest still to measure; three bugs fixed.
 - `keyboard-macos-engine` pushed `2604d9ddfc`: both settings bugs fixed, complete macOS and Linux suites green. Bring it to dev BEFORE `keyboard-macos-runtime`.
+- `keyboard-macos-adapters`: `21e9562f` on GitHub; four fresh agents read all 484 equivalents again, wait for its final SHA.
+- Red on dev under Wine too, seen by four lots: `test_duration_transaction.ahk`, « real one-leaf publication preserves Boolean and future physical namespaces ». It is in the list of `ci-green-3`: check that its correction covers this case, not only hosted Windows.
 
 ## Branches
 
@@ -60,7 +62,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/keyboard-linux-tests` | 26/12 23:54 | 15 | `fc723d0566` | test(keyboard): waiting, undecided and busy keys of the pair engine |
-| `mutation/keyboard-macos-adapters-tests` | 27/12 00:34 | 62 | `e013c03e93` | chore(site): refresh the count of macOS tests |
+| `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
 | `mutation/keyboard-macos-engine-tests` | 27/12 00:00 | 3 | `2604d9ddfc` | fix(keyboard): keep settings usable when tap_hold.toml is held |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 00:20 | 35 | `d82a0fc706` | chore(lint): record the code quality counts that fell |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
@@ -70,7 +72,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 27/12 00:38 | 46 | `1958434094` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 00:40 | 37 | `ef4b4a2f54` | test(tools): refuse altered receipts and name refusals on the build log |
+| `mutation/tools-build-python-a-tests` | 27/12 01:09 | 48 | `f5ec4c6448` | test(tools): check each recheck of the remap preparation and signing sinks alone |
 | `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 00:53 | 1 | `b88de0b3f7` | fix(mutation): give the mutant to a test that evaluates the script itself |
