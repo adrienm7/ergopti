@@ -2661,7 +2661,7 @@ public class Clavier
 	public void paste(String t) {
 		last = null;
 		closeList();
-		put(0, Store.prefs(this).getBoolean(Extras.LINKS, false) ? Extras.link(t) : t);
+		put(0, t);
 		done();
 	}
 

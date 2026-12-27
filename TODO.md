@@ -497,8 +497,7 @@ Faults others are blamed for, and we deserve too:
 - [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
 - [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
 - [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
-- [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs,
-      links without trackers, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
+- [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
 - [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
 
 New, by use:

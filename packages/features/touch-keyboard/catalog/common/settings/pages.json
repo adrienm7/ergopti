@@ -1089,13 +1089,6 @@
 					},
 					{
 						"type": "switch",
-						"id": "cleanLinks",
-						"label": "Coller les liens sans leurs mouchards",
-						"help": "Retire utm_source, fbclid et autres ; le lien mène à la même page",
-						"default": false
-					},
-					{
-						"type": "switch",
 						"id": "copyDrops",
 						"label": "Copier enlève la sélection",
 						"help": "La touche suivante n’efface plus ce qui vient d’être copié",

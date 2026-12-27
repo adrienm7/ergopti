@@ -5932,8 +5932,6 @@
 				"_comment": ["string"],
 				"midway": ["list"],
 				"midway[]": ["string"],
-				"trackers": ["list"],
-				"trackers[]": ["string"],
 				"units": ["list"],
 				"units[]": ["string"]
 			}
