@@ -96,6 +96,9 @@ function usersOf(classes, doors) {
 const sitesIn = (source) =>
 	[...source.matchAll(ADDRESS)].map(([, host]) => host.split('.').slice(-OWNER_LABELS).join('.'));
 
+/** The classes of a use: the main one, then those that serve the same purpose (« also »). */
+const classesOf = (use) => [use.class, ...(use.also ?? [])];
+
 /** Whether a version is reached: « 0.47.1 » has what came with « 0.47.0 ». */
 const reached = (version, since) => version.localeCompare(since, 'en', { numeric: true }) >= 0;
 
@@ -120,7 +123,7 @@ function phoneNetwork(internet, { android, downloads, ios, version }) {
 					`${name}.java opens a connection of its own: go through ${doors[0]}, or make it a door`
 			),
 		...found
-			.filter((name) => !uses.some((use) => use.class === name))
+			.filter((name) => !uses.some((use) => classesOf(use).includes(name)))
 			.map(
 				(name) =>
 					`${name}.java uses the Internet, and no text says so: name it in « internet.uses »`
@@ -130,6 +133,10 @@ function phoneNetwork(internet, { android, downloads, ios, version }) {
 			.map(
 				(use) => `« internet.uses » still tells ${use.class}, which no longer uses the Internet`
 			),
+		...uses
+			.flatMap((use) => use.also ?? [])
+			.filter((name) => !found.includes(name))
+			.map((name) => `« internet.uses » still names ${name}, which no longer uses the Internet`),
 		...[...told]
 			.filter((site) => !named.has(site))
 			.map((site) => `the keyboard names the site ${site}, which no use of the Internet has`),

@@ -284,6 +284,11 @@ refuses(
 	/still tells Gifs, which no longer uses the Internet/
 );
 refuses(
+	'a second class of a use that is gone',
+	({ registry }) => (registry.internet.uses[0].also = ['Gone']),
+	/still names Gone, which no longer uses the Internet/
+);
+refuses(
 	'a use whose version is here without it',
 	({ registry, sources }) => {
 		sources.network.version = '99.0.0';
