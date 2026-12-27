@@ -26,6 +26,7 @@ const vm = require('node:vm');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { table } = require('./chords.cjs');
 const { arrange, frequencyOf, score, speed } = require('./arrange.cjs');
 const designs = require('./board-designs.cjs');
 const { trigrams, words } = require('./language-counts.cjs');
@@ -105,6 +106,37 @@ const BOARDS = {
 		hint: 'Dix-sept hexagones, les lettres rares en glissant',
 		design: designs.HONEYCOMB,
 		languages: ['fr', 'en']
+	},
+	'board-morse-two': {
+		name: 'Morse, deux touches',
+		hint: 'Une touche pour le point, une pour le trait',
+		design: designs.MORSE_TWO,
+		languages: ['fr', 'en']
+	},
+	'board-morse-one': {
+		name: 'Morse, une touche',
+		hint: 'Un appui court pour le point, long pour le trait',
+		design: designs.MORSE_ONE,
+		languages: ['fr', 'en']
+	},
+	'board-braille': {
+		name: 'Braille, six points',
+		hint: 'Trois points par main, pressés ensemble : le code français',
+		design: designs.BRAILLE,
+		languages: ['fr']
+	},
+	'board-scan': {
+		name: 'Balayage, un seul bouton',
+		hint: 'Les rangées puis les touches s’allument : un appui choisit',
+		design: designs.SCAN,
+		languages: ['fr', 'en']
+	},
+	'board-chords': {
+		name: 'Accords, huit doigts',
+		hint: 'Sur un écran ouvert : un ou plusieurs doigts ensemble font une lettre',
+		design: designs.CHORDS,
+		languages: ['fr', 'en'],
+		screen: OPEN
 	},
 	'board-wheel': {
 		name: 'Roue',
@@ -308,6 +340,8 @@ const percent = (value) => Math.round(value * 1000) / 10;
 function build(id) {
 	const board = BOARDS[id];
 	const { design } = board;
+	if (design.doing) return { file: scanned(id, board), figures: {} };
+	if (design.way) return { file: fileOf(id, board, new Map(), []), figures: {} };
 	const { slots, spaces } = slotsOf(design, board.screen ?? PHONE);
 	const all = texts(board.languages);
 	const figures = { size: size(design, board.screen ?? PHONE) };
@@ -372,9 +406,41 @@ function size(design, screen) {
 	return [round(key.w * column), round(key.h * design.row * model.MM_PER_DP)];
 }
 
+/** The board of one button: the keys in the order of their use, along the diagonals from the first corner. */
+function scanned(id, board) {
+	const { doing, columns, rows, numbers } = board.design;
+	const all = texts(board.languages);
+	const uses = [
+		...CHARACTERS.map((tap) => ({ tap, share: frequencyOf(all, tap) })),
+		...Object.entries(doing).map(([does, share]) => ({
+			does,
+			share: share ?? frequencyOf(all, SPACE)
+		}))
+	].sort((a, b) => b.share - a.share);
+	const cells = Array.from({ length: columns * rows }, (_, i) => ({
+		x: i % columns,
+		y: Math.floor(i / columns)
+	})).sort((a, b) => a.x + a.y - b.x - b.y || a.y - b.y);
+	let sign = 0;
+	const keys = uses
+		.map(({ tap, does }, i) => ({
+			...cells[i],
+			w: 1,
+			h: 1,
+			...(does
+				? { does }
+				: { tap, slides: {}, numbers: sign < numbers.length ? { tap: numbers[sign++] } : {} })
+		}))
+		.sort((a, b) => a.y - b.y || a.x - b.x);
+	return {
+		...fileOf(id, { ...board, design: { ...board.design, keys: [] } }, new Map(), []),
+		keys
+	};
+}
+
 /** What the phone reads of a board. */
 function fileOf(id, { name, hint, languages, design }, keys, all) {
-	const { columns, rows, row, most, split, guess } = design;
+	const { columns, rows, row, most, split, guess, way } = design;
 	return {
 		_comment:
 			'Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.',
@@ -388,9 +454,10 @@ function fileOf(id, { name, hint, languages, design }, keys, all) {
 		most,
 		...(split === undefined ? {} : { split }),
 		...(guess ? { guess } : {}),
+		...(way ? { way } : {}),
 		keys: design.keys.map((key, i) => {
 			const { numbers, slides: _, ...place } = key;
-			if (key.does) return place;
+			if (key.does || key.signal) return place;
 			const { tap, ...slides } = keys.get(i) ?? {};
 			const seldom = Object.keys(ordered(slides)).filter(
 				(side) => !/[a-z]/.test(slides[side]) && frequencyOf(all, slides[side]) < SELDOM
@@ -411,6 +478,17 @@ const ordered = (slides) =>
 			([a], [b]) => model.DIRECTIONS.indexOf(a) - model.DIRECTIONS.indexOf(b)
 		)
 	);
+
+/** The chord of each character, the most frequent ones with one finger. */
+function chordsFile() {
+	const all = texts(['fr', 'en']);
+	const often = (character) => frequencyOf(all, character);
+	return {
+		_comment:
+			'Written by tools/codegen/touch-keyboard/build-boards.cjs (chords.cjs says how). The fingers go from 1, the left little one, to 8, the right one.',
+		signs: table([...CHARACTERS].sort((a, b) => often(b) - often(a)))
+	};
+}
 
 /** The keyboards of today under the same model. */
 const TODAY = [
@@ -456,6 +534,7 @@ async function buildAll() {
 		today: Object.fromEntries(TODAY.map(([id, name]) => [name, reference(id)]))
 	};
 	fs.writeFileSync(path.join(FOLDER, FIGURES), json(figures));
+	fs.writeFileSync(path.join(FOLDER, '..', 'chords.json'), json(chordsFile()));
 	return figures;
 }
 
@@ -464,6 +543,7 @@ module.exports = {
 	FIGURES,
 	FOLDER,
 	build,
+	chordsFile,
 	placesOf,
 	reference,
 	slidesOf,

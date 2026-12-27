@@ -1,0 +1,63 @@
+{
+	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-morse-two",
+	"name": "Morse, deux touches",
+	"hint": "Une touche pour le point, une pour le trait",
+	"languages": ["fr", "en"],
+	"columns": 4,
+	"rows": 3,
+	"row": 64,
+	"most": 104,
+	"way": "morse",
+	"keys": [
+		{
+			"signal": ".",
+			"x": 0,
+			"y": 0,
+			"w": 2,
+			"h": 2
+		},
+		{
+			"signal": "-",
+			"x": 2,
+			"y": 0,
+			"w": 2,
+			"h": 2
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 2,
+			"w": 0.65,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 0.65,
+			"y": 2,
+			"w": 0.6,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 1.25,
+			"y": 2,
+			"w": 1.45,
+			"h": 1
+		},
+		{
+			"does": "back",
+			"x": 2.7,
+			"y": 2,
+			"w": 0.65,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 3.35,
+			"y": 2,
+			"w": 0.65,
+			"h": 1
+		}
+	]
+}

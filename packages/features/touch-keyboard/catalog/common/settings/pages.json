@@ -77,6 +77,91 @@
 				]
 			},
 			{
+				"title": "Morse",
+				"help": "Un silence termine la lettre. Au début, une pause longue laisse le temps de la chercher.",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-morse-one", "board-morse-two"]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "morsePause",
+						"label": "Silence qui termine une lettre",
+						"unit": " ms",
+						"default": 900,
+						"min": 200,
+						"max": 3000,
+						"step": 50,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slider",
+						"id": "morseDash",
+						"label": "Un appui devient un trait après",
+						"help": "Avec une seule touche",
+						"unit": " ms",
+						"default": 250,
+						"min": 80,
+						"max": 1000,
+						"step": 10,
+						"platforms": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "morseSound",
+						"label": "Son du point et du trait",
+						"default": false,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Braille",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-braille"]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "braillePause",
+						"label": "Attente des autres points",
+						"help": "Au-dessus de zéro, les points d’une lettre peuvent se presser l’un après l’autre, d’un seul doigt",
+						"unit": " ms",
+						"default": 0,
+						"min": 0,
+						"max": 3000,
+						"step": 50,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Balayage",
+				"help": "Un appui n’importe où sur les touches, ou une touche d’un clavier ou d’un contacteur, choisit ce qui est allumé.",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-scan"]
+				},
+				"rows": [
+					{
+						"type": "slider",
+						"id": "scanStep",
+						"label": "Durée de chaque étape",
+						"unit": " ms",
+						"default": 1000,
+						"min": 300,
+						"max": 5000,
+						"step": 50,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
 				"title": "Précision",
 				"help": "Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien.",
 				"rows": [

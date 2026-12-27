@@ -1,0 +1,153 @@
+{
+	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs (chords.cjs says how). The fingers go from 1, the left little one, to 8, the right one.",
+	"signs": [
+		{
+			"text": "e",
+			"fingers": "4"
+		},
+		{
+			"text": "a",
+			"fingers": "5"
+		},
+		{
+			"text": "t",
+			"fingers": "3"
+		},
+		{
+			"text": "o",
+			"fingers": "6"
+		},
+		{
+			"text": "i",
+			"fingers": "2"
+		},
+		{
+			"text": "s",
+			"fingers": "7"
+		},
+		{
+			"text": "n",
+			"fingers": "1"
+		},
+		{
+			"text": "r",
+			"fingers": "8"
+		},
+		{
+			"text": "u",
+			"fingers": "45"
+		},
+		{
+			"text": "l",
+			"fingers": "35"
+		},
+		{
+			"text": "d",
+			"fingers": "46"
+		},
+		{
+			"text": "m",
+			"fingers": "36"
+		},
+		{
+			"text": "h",
+			"fingers": "25"
+		},
+		{
+			"text": "c",
+			"fingers": "34"
+		},
+		{
+			"text": "p",
+			"fingers": "47"
+		},
+		{
+			"text": ".",
+			"fingers": "56"
+		},
+		{
+			"text": "y",
+			"fingers": "26"
+		},
+		{
+			"text": "v",
+			"fingers": "37"
+		},
+		{
+			"text": "g",
+			"fingers": "15"
+		},
+		{
+			"text": "f",
+			"fingers": "23"
+		},
+		{
+			"text": "b",
+			"fingers": "27"
+		},
+		{
+			"text": "w",
+			"fingers": "48"
+		},
+		{
+			"text": "'",
+			"fingers": "67"
+		},
+		{
+			"text": "k",
+			"fingers": "16"
+		},
+		{
+			"text": "é",
+			"fingers": "38"
+		},
+		{
+			"text": ",",
+			"fingers": "17"
+		},
+		{
+			"text": "?",
+			"fingers": "28"
+		},
+		{
+			"text": "j",
+			"fingers": "12"
+		},
+		{
+			"text": "q",
+			"fingers": "78"
+		},
+		{
+			"text": "!",
+			"fingers": "18"
+		},
+		{
+			"text": "x",
+			"fingers": "24"
+		},
+		{
+			"text": "z",
+			"fingers": "57"
+		},
+		{
+			"text": "à",
+			"fingers": "14"
+		},
+		{
+			"text": "-",
+			"fingers": "58"
+		},
+		{
+			"text": "è",
+			"fingers": "234"
+		},
+		{
+			"text": "ç",
+			"fingers": "567"
+		},
+		{
+			"text": "ê",
+			"fingers": "13"
+		}
+	]
+}

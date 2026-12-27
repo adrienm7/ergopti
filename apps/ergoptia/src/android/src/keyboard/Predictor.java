@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
+import ergopti.dictionary.KeySearch;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
 import ergopti.dictionary.UserWords;
@@ -53,6 +54,8 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
+	/** The same words by the keys of a board that has several letters on each: a few bytes until one is touched. */
+	private volatile KeySearch search;
 	/** The languages whose words are read: one may be chosen, and still on its way. */
 	private volatile List<String> loaded = Collections.emptyList();
 	/** How many times the words were asked for: only the last reading counts. */
@@ -120,6 +123,7 @@ final class Predictor {
 			read = null;
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, offered, keys, u);
+			search = new KeySearch(l, r, offered, u);
 			loaded = codes;
 			notifyAll();
 		}
@@ -279,6 +283,18 @@ final class Predictor {
 			String w = mark(s.text, before);
 			if (!ligature || ligated(w)) r.add(w);
 		}
+		return r;
+	}
+
+	/** The words by their keys, or null while none is read. */
+	KeySearch search() {
+		return search;
+	}
+
+	/** The words the keys may have meant at the end of this text. */
+	List<KeySearch.Found> meant(String before, int count) {
+		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
+		for (KeySearch.Found f : search.words(context(before), count)) r.add(f.written(mark(f.text, before)));
 		return r;
 	}
 

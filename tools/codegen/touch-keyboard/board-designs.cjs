@@ -316,16 +316,104 @@ const TWELVE = {
 		...under(3)
 	]
 };
+/** The keys under those of a board whose keys are only a part of a letter: it has no layer of signs. */
+const below = (y) => [
+	doing('shift', 0, y, 0.65),
+	doing('star', 0.65, y, 0.6),
+	doing('space', 1.25, y, 1.45),
+	doing('back', 2.7, y, 0.65),
+	doing('enter', 3.35, y, 0.65)
+];
+/** A key that gives a signal, such as the dot of the Morse code: Way.java makes letters of them. */
+const signal = (text, x, y, w, h) => ({ signal: text, x, y, w, h });
+const waiting = (way, rows, keys) => ({
+	columns: 4,
+	rows,
+	row: 64,
+	most: 104,
+	thumbs: 1,
+	way,
+	keys
+});
+const MORSE_TWO = waiting('morse', 3, [
+	signal('.', 0, 0, 2, 2),
+	signal('-', 2, 0, 2, 2),
+	...below(2)
+]);
+/** A short press is a dot, a long one a dash. */
+const MORSE_ONE = waiting('morse', 3, [signal('_', 0, 0, 4, 2), ...below(2)]);
+
+/** The six dots of a braille cell, three for each hand; the fingers that press together make one letter. */
+const BRAILLE = {
+	columns: 4,
+	rows: 4,
+	row: 64,
+	most: 130,
+	split: 2,
+	thumbs: 2,
+	way: 'braille',
+	keys: [
+		...['1', '2', '3'].map((dot, y) => signal(dot, 0, y, 2, 1)),
+		...['4', '5', '6'].map((dot, y) => signal(dot, 2, y, 2, 1)),
+		doing('shift', 0, 3, 0.65),
+		doing('star', 0.65, 3, 0.6),
+		doing('back', 1.25, 3, 0.75),
+		doing('space', 2, 3, 1.35),
+		doing('enter', 3.35, 3, 0.65)
+	]
+};
+
+/**
+ * One button is enough: the rows light up one after the other, then the keys of the row chosen. A key costs the steps
+ * before it, so the most frequent ones are near the first corner. The shares of the keys that write nothing are ours:
+ * one character in thirty is erased, one in twenty-five is a capital.
+ */
+const SCAN = {
+	columns: 8,
+	rows: 6,
+	row: 46,
+	most: 100,
+	thumbs: 1,
+	way: 'scan',
+	doing: { space: null, back: 1 / 30, shift: 1 / 25, star: 1 / 60, alt: 1 / 80, enter: 1 / 100 },
+	/** After the key of the signs, on the letters in the order the light meets them. */
+	numbers: [...'0123456789@/:;()"+=%€&*#_<>[]{}°«»']
+};
+
+/** Eight fingers on an open screen, four for each hand, a little lower at the edges as the fingers are. */
+const CHORDS = {
+	columns: 8,
+	rows: 4,
+	row: 64,
+	most: 100,
+	split: 4,
+	thumbs: 2,
+	way: 'chords',
+	keys: [
+		...[0.5, 0.15, 0, 0.25, 0.25, 0, 0.15, 0.5].map((y, x) => signal(String(x + 1), x, y, 1, 2.4)),
+		doing('shift', 0, 3),
+		doing('star', 1, 3),
+		doing('back', 2, 3, 2),
+		doing('space', 4, 3, 3),
+		doing('enter', 7, 3)
+	]
+};
+
 /** What a slide down writes there, from the first key: no letter is below its group. */
 const BELOW = ["'", ',', '.', '-', '?', '!', ':', ';', '…', '(', ')', '"'];
 
 module.exports = {
 	BELOW,
+	BRAILLE,
 	CHARACTERS,
+	CHORDS,
 	HONEYCOMB,
+	MORSE_ONE,
+	MORSE_TWO,
 	NINE,
 	ONE_THUMB,
 	PAIRS,
+	SCAN,
 	TWELVE,
 	TWO_THUMBS,
 	WHEEL
