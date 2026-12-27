@@ -1,4 +1,4 @@
---- tests/unit/core/ui/editors/user_workflows_window.lua
+--- tests/unit/core/ui/editors/user_workflows/user_workflows_window.lua
 
 --- ==============================================================================
 --- MODULE: User Workflows Window Fixture (Linux)

@@ -1,4 +1,4 @@
---- tests/unit/core/ui/editors/test_user_workflows_window.lua
+--- tests/unit/core/ui/editors/user_workflows/test_user_workflows_window.lua
 
 --- ==============================================================================
 --- MODULE: User Workflows Window (Linux)
@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Window = require("tests.unit.core.ui.editors.user_workflows_window")
+local Window = require("tests.unit.core.ui.editors.user_workflows.user_workflows_window")
 
 local ROWS = { { value = "debug_menu/open_logs", label = "Open logs", type = "command" } }
 

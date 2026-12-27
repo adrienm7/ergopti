@@ -1,4 +1,4 @@
---- tests/unit/core/ui/editors/test_user_workflows_save.lua
+--- tests/unit/core/ui/editors/user_workflows/test_user_workflows_save.lua
 
 --- ==============================================================================
 --- MODULE: User Workflows Window, Saving and Binding (Linux)
@@ -16,7 +16,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Window = require("tests.unit.core.ui.editors.user_workflows_window")
+local Window = require("tests.unit.core.ui.editors.user_workflows.user_workflows_window")
 
 local SAVE = '{"action":"save","doc":%s}'
 

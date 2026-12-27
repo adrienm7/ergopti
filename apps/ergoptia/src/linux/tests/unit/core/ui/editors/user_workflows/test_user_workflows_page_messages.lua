@@ -1,4 +1,4 @@
---- tests/unit/core/ui/editors/test_user_workflows_page_messages.lua
+--- tests/unit/core/ui/editors/user_workflows/test_user_workflows_page_messages.lua
 
 --- ==============================================================================
 --- MODULE: User Workflows Page Messages Through The Web View (Linux)
@@ -17,7 +17,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Double = require("tests.support.core.ui.webview_double")
-local Window = require("tests.unit.core.ui.editors.user_workflows_window")
+local Window = require("tests.unit.core.ui.editors.user_workflows.user_workflows_window")
 
 local APP = "user_workflows"
 local BRIDGE_MODULE = "shortcuts.ui.user_workflows_bridge"
