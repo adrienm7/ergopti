@@ -1619,6 +1619,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_wrap_symbols_changes.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_default_off.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_leftovers.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_publication.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_save.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk"] := true
@@ -3358,6 +3359,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_changes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_default_off.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_global_transaction.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_leftovers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_publication.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_single_symbol.ahk

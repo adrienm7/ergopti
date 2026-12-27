@@ -1003,6 +1003,8 @@ _WS_Save(DisabledCandidate := unset, CustomCandidate := unset,
 	try LocalSequence := ++WriteSequence
 	finally Critical(PreviousCritical)
 	StagePath := BoundPath . "." . A_ScriptHwnd . "-" . LocalSequence . ".tmp"
+	; A driver killed during a save left its stage behind; this name is the one recognized.
+	_TOML_ReapStaleTemps(BoundPath, StaleTempAgeMs())
 
 	NativeAdapters := (WriterFn is Integer) && WriterFn == 0
 		&& (ReplaceFn is Integer) && ReplaceFn == 0
