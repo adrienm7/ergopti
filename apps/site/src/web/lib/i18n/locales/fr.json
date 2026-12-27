@@ -2392,7 +2392,7 @@
 				"title": "Ce qu’envoie la recherche de GIF, une fois activée",
 				"words": "À son ouverture, les derniers mots tapés, quatre au plus, sont inscrits mais pas envoyés. Ils vont à Klipy ou à GIPHY après un appui pour chercher, ou une frappe dans ce champ. Sans mot à inscrire, elle demande les images populaires.",
 				"memes": "Imgflip donne sa liste de mèmes et ne reçoit aucun mot : la recherche se fait sur le téléphone.",
-				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une."
+				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une. Klipy et GIPHY reçoivent aussi la langue du téléphone avec les mots cherchés, et Klipy son pays."
 			},
 			"outside": {
 				"title": "Ce qui passe par une autre application",

@@ -2392,7 +2392,7 @@
 				"title": "What the search of GIFs sends, once turned on",
 				"words": "When you open it, the last words you typed, four at most, are filled in but not sent. They go to Klipy or GIPHY once you touch to search or type there. With no word to fill in, it asks for popular pictures.",
 				"memes": "Imgflip gives its list of memes and receives no word: the search is made on the phone.",
-				"site": "The site you chose sees the address of your connection, and your key if it needs one."
+				"site": "The site you chose sees the address of your connection and your key if it needs one. Klipy and GIPHY also get the language of your phone with the words searched, and Klipy its country."
 			},
 			"outside": {
 				"title": "What goes through another app",

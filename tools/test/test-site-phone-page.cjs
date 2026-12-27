@@ -104,6 +104,11 @@ assert.match(
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
 
+// The language and the country go with a search too: Web.java writes both in the address.
+assert.match(web, /&lang=" \+ l\.getLanguage\(\)/);
+assert.match(web, /&locale=" \+ l\.getLanguage\(\) \+ "_" \+ l\.getCountry\(\)/);
+const SENT = { en: ['language', 'country'], fr: ['langue', 'pays'] };
+
 /** A text that promises an app without the Internet, in either language. */
 const PROMISE =
 	/\b(?:no|without)\b[^.]*\bInternet (?:access|permission)|not ask[^.]*Internet|(?:sans|aucune?|pas)\b[^.]*(?:accès à|permission) ?Internet/i;
@@ -195,6 +200,7 @@ for (const [code, words] of Object.entries(texts)) {
 	const { phone, download } = words;
 	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
 	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
+	for (const sent of SENT[code]) assert.ok(privacy.includes(sent), `${code}: ${sent} is told`);
 	const uses = JSON.stringify(words).split('{internet}').length - 1;
 	assert.equal(uses, 5, `${code}: what the Internet serves is written once, for five texts`);
 	const about = [phone, download.systems.android, download.problems.items.warning_android];
