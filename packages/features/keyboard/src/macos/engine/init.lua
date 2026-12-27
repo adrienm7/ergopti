@@ -6719,7 +6719,7 @@ function M.regenerate(
 	for _, combo_def in ipairs(M.MOD_COMBOS) do
 		local cfg = _state.mod_combos_config[combo_def.id] or {}
 		if type(cfg) == "table"
-			and (cfg.tap ~= "none" or cfg.hold ~= "none" or cfg.combo ~= "none") then
+			and ((cfg.tap or "none") ~= "none" or (cfg.hold or "none") ~= "none" or (cfg.combo or "none") ~= "none") then
 			active_combos = active_combos + 1
 		end
 	end
@@ -7592,7 +7592,7 @@ function M.init(file_system)
 	for _, combo_def in ipairs(M.MOD_COMBOS) do
 		local cfg = _state.mod_combos_config[combo_def.id] or {}
 		if type(cfg) == "table"
-			and (cfg.tap ~= "none" or cfg.hold ~= "none" or cfg.combo ~= "none") then
+			and ((cfg.tap or "none") ~= "none" or (cfg.hold or "none") ~= "none" or (cfg.combo or "none") ~= "none") then
 			active_combos = active_combos + 1
 		end
 	end
