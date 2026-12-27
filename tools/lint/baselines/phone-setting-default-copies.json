@@ -1,16 +1,5 @@
 {
 	"_comment": "Android reads of a phone setting that type its default again instead of reading Shared.Defaults (pages.json), per file below the app's Java sources. Counts may only go down: test-phone-setting-defaults.cjs fails on a rise and on headroom left after a migration (lower it with --shrink). conflicting_ids lists the settings read with two different defaults today; none may join it.",
-	"files": {
-		"keyboard/Clavier.java": 6,
-		"keyboard/Clips.java": 1,
-		"keyboard/Dictee.java": 1,
-		"keyboard/Fond.java": 1,
-		"keyboard/KeyboardView.java": 28,
-		"keyboard/Lecture.java": 3,
-		"keyboard/Mode.java": 3,
-		"keyboard/Page.java": 1,
-		"keyboard/Palette.java": 1,
-		"keyboard/Reglages.java": 5
-	},
+	"files": {},
 	"conflicting_ids": ["captures", "last"]
 }
