@@ -43,6 +43,8 @@ local parser = require("ai.engine.api.parser_core")
 
 local E_ACUTE = string.char(0xC3, 0xA9)
 local HAN = string.char(0xE6, 0xBC, 0xA2)
+local NO_BREAK_SPACE = string.char(0xC2, 0xA0)
+local NARROW_NO_BREAK_SPACE = string.char(0xE2, 0x80, 0xAF)
 local UTF8_WINDOW_AFTER = "aa" .. E_ACUTE .. "a/aa" .. HAN:rep(8) .. "aaa"
 local UTF8_WINDOW_TAIL = HAN .. UTF8_WINDOW_AFTER
 local UTF8_WINDOW_CORRECTED = "d" .. UTF8_WINDOW_AFTER
@@ -146,6 +148,24 @@ local VECTORS = {
 		description = "Advanced format with empty NEXT_WORDS — only the correction.",
 		full_text = "je envoit", tail_text = "je envoit",
 		block = "TAIL_CORRECTED: je envoie\nNEXT_WORDS: ", min_words = 1, max_words = 15,
+	},
+	{
+		id = "advanced_only_narrow_no_break_space",
+		description = "A correction that adds only a narrow no-break space offers nothing to type.",
+		full_text = "il est", tail_text = "il est",
+		block = "TAIL_CORRECTED: il est" .. NARROW_NO_BREAK_SPACE .. "\nNEXT_WORDS:est", min_words = 1, max_words = 0,
+	},
+	{
+		id = "advanced_only_no_break_space_after_blank",
+		description = "Nor does one that would erase the typed space to put a no-break space there.",
+		full_text = "il est ", tail_text = "il est ",
+		block = "TAIL_CORRECTED: il est" .. NO_BREAK_SPACE .. "\nNEXT_WORDS:est", min_words = 1, max_words = 0,
+	},
+	{
+		id = "raw_only_narrow_no_break_space",
+		description = "A raw answer left with only a no-break space once the typed word is removed offers nothing.",
+		full_text = "il est", tail_text = "il est",
+		block = "est" .. NARROW_NO_BREAK_SPACE .. "]", min_words = 1, max_words = 0,
 	},
 	{
 		id = "empty_block_discarded",
