@@ -123,7 +123,7 @@ local function finish_operation(operation)
 		and operation.acquiring ~= true then
 		operation.authorized = false
 		if remove_temp_capture(operation) ~= true then return false end
-		_current_operation = nil
+		if _current_operation == operation then _current_operation = nil end
 	end
 	return _current_operation ~= operation
 end
