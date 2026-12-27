@@ -799,7 +799,6 @@ class CurlAsyncRequest {
 			return true
 		}
 		if !Succeeded {
-			this.Handle := Handle
 			_HTTP_CurlRetainAbortDebt(this)
 			return false
 		}
