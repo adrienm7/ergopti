@@ -5,9 +5,27 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Resumed (27 December, 12:40 Paris)
+
+**Take this part first**; « Stopped here » below gives the figures from before.
+
+- **The 541 `open` rows are being judged**, those rows only: a local filter in `collect()` of `run.cjs` keeps the mutants
+  whose file, line, operator, original and replacement are an `open` row of the list. Several of them already
+  have a test, so no test is written for them before their verdict. The first 541 `open` rows of the list are this
+  lot's; the later ones belong to `mutation/hotstrings-windows-b-end`.
+- **The 111 broad equivalents:** 42 are about files of the other branch, which has its own entries: they are left as they
+  were here. The other 69 named 233 mutants, each read on its own line: 151 have an entry of their own, 81 were no
+  equivalents and lost their entry, and one is `open` in the list (`menu/hotstrings.ahk`, line 84).
+  This is a reading, **not a measure**: the final run with `--check-equivalents` judges it.
+- **Of these 81**, 62 seem to have a test already. 8 (`personal_toml_io.ahk`, the defaults of the write steps) are caught by
+  `test_refusal_of_native_write.ahk`, seen red on each. 11 still need one: lines 67, 212, 242, 250, 260 and 1435 of
+  `menu/hotstrings.ahk`, and line 735 of `catalogue.ahk`.
+- **Trap:** `apps/ergoptia/src/windows/hotstrings/engine` is a tracked copy of the package's sources, and the suite loads the copy.
+  A change tried by hand in `packages/` alone leaves every test green.
+
 ## Stopped here (27 December, 09:25 Paris)
 
-The quota ended the work. **Take this part first**; « Under way » tells how it came.
+The quota ended the work. « Under way » tells how it came.
 
 - **Scores.** Seven files measured whole: 97.67 % (7,452 mutants, 183 left). Since then those 183 have a test seen red by hand or a
   reason read by a second person, **not measured again**: `personal_toml_io`, `personal_toml_preservation`, `extension_packs`,

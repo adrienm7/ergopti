@@ -129,6 +129,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1466	open	condition	LocalOwner && !HandedOff	(false)
 {ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1568	open	condition	!(TFRows is Array)	(false)
 {ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1697	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	84	open	assignment	PreviousCritical := Critical("On")	
 {ergoptia.windows}/hotstrings/ui/menu/switches.ahk	82	open	number	0	1
 {ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	40	open	number	0	1
 {ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	53	open	boolean	false	true
