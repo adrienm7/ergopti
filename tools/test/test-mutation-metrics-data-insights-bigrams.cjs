@@ -198,3 +198,44 @@ test('one pair is enough to show the figures, its rows one after the other', () 
 	assert.equal(card(page, 'ergo_bigram'), 'figures');
 	assert.match(drawn({ as: 2, sa: 1 }).html(TABLE), /<\/tr><tr>/);
 });
+
+test('a key that no finger types leaves the pair out, first or second', () => {
+	const layout = { 48: 'x', 0: 'a', 1: 's' };
+	const page = drawn({ xa: 7, ax: 7, as: 1 }, layout);
+	assert.deepEqual(firstCells(page, TABLE), ['as']);
+	assert.deepEqual(shown(page, ...SHARES), ['100,0 % SHU', '100,0 %', '0,0 %']);
+});
+
+test('a page without the pair table still shows the shares', () => {
+	for (const data of [{ as: 1 }, {}]) {
+		const page = insightsPage({ data: { bg: counts(data) } });
+		page.page.elements.delete(TABLE);
+		assert.doesNotThrow(() => page.run('render_ergo_bigram_kpi()'));
+	}
+});
+
+/** The same-finger card of the history and the live day, hotstring pairs spared. */
+function spared({ history = {}, live = null, layout, undated = false }) {
+	const page = insightsPage({ live, apps: ['a'] });
+	page.state.historical_cache = { bg: history };
+	if (layout) page.context.keycode_layout = layout;
+	if (undated) page.page.elements.delete('date_start');
+	page.run('render_sfb_kpi()');
+	return page;
+}
+
+test('a pair spared by a hotstring is read like a pair typed by hand', () => {
+	// « d », the space and the final sigma share a finger, the other sigma does not.
+	const layout = { 2: 'd', 14: ' ', 32: 'k', 34: 'σ', 38: 'ς' };
+	const entries = { 'd ': { c: 4, hs: 1 }, kΣ: { c: 2, hs: 2 } };
+	for (const source of [{ history: entries }, { live: { a: { bg: entries } } }]) {
+		const page = spared({ ...source, layout });
+		assert.equal(page.text('sfb_avoided').split(' ')[0], '3', source.history ? 'history' : 'today');
+	}
+});
+
+test('a page without a first day still spares the pairs of today', () => {
+	const live = { a: { bg: { de: { c: 2, hs: 2 } } } };
+	const page = spared({ live, undated: true });
+	assert.equal(page.text('sfb_avoided').split(' ')[0], '2');
+});
