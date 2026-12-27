@@ -63,7 +63,7 @@ global DICTIONARY_HELD_END_KEYS := "`r`n`t"
 DictionaryLayer_Init(DataDir := "") {
 	global _DictionaryLayer, _SharedDir
 	if IsObject(_DictionaryLayer)
-		throw Error("The dictionary layer is already initialised.")
+		throw Error("The dictionary layer is already initialized.")
 	if DataDir == ""
 		DataDir := _SharedDir . "\dictionary\data"
 	Layer := {
@@ -78,7 +78,7 @@ DictionaryLayer_Init(DataDir := "") {
 		SurfaceFn: TooltipSurfaceTokenIsCurrent
 	}
 	_DictionaryLayer := Layer
-	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
+	LoggerInfo("Dictionary", "Dictionary layer initialized: {1} language(s) available ({2}).",
 		Layer.Available.Length, _DictionaryLayer_Join(Layer.Available))
 }
 
@@ -226,7 +226,7 @@ _DictionaryLayer_NeededLanguages(Layer) {
 _DictionaryLayer_Require() {
 	global _DictionaryLayer
 	if !IsObject(_DictionaryLayer)
-		throw Error("The dictionary layer is not initialised.")
+		throw Error("The dictionary layer is not initialized.")
 	return _DictionaryLayer
 }
 
