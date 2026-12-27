@@ -580,13 +580,6 @@
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
 			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
-			"original": "'{'",
-			"replacement": "''",
-			"reason": "No input reaches a different result at this boundary of the table parser."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "No input reaches a different result at this boundary of the table parser."
