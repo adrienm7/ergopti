@@ -3066,6 +3066,448 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Both callers return on a false checker before this function, so only nil or a function reaches it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "layout_number_row_mode               = { sec = \"layout\", key = ConfigKeys.LEAF.DIRECT_ACCESS_DIGITS, enum = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "layout_ergopti_variant               = { sec = \"layout\", key = LEAF.ERGOPTI_VARIANT, enum = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "layout_shortcut_layout               = { sec = \"layout\", key = LEAF.SHORTCUT_LAYOUT, enum = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "layout_game_keys                     = { sec = \"layout\", key = LEAF.GAME_KEYS, enum = true   },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "layout_virtual_keyboard              = { sec = \"layout\", key = LEAF.VIRTUAL_KEYBOARD, enum = true },",
+			"original": "true",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(stored) ~= \"string\" or ProfileRegistry.is_outdated(stored) then return {} end",
+			"original": "type(stored) ~= \"string\" or ProfileRegistry.is_outdated(stored)",
+			"replacement": "false",
+			"reason": "An outdated or non-text registry also fails to decode, which gives the same empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(stored) ~= \"string\" or ProfileRegistry.is_outdated(stored) then return {} end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An outdated or non-text registry also fails to decode, which gives the same empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(builtins) ~= \"table\" or #builtins == 0 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "Returning nil once or twice gives the two receiving names the same values."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if not (spec and spec.enum) then return true end",
+			"original": "not (spec and spec.enum)",
+			"replacement": "true",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if not spec then return true end",
+			"original": "not spec",
+			"replacement": "true",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(entry) ~= \"table\" or entry.type ~= \"enum\" then return true end",
+			"original": "type(entry) ~= \"table\" or entry.type ~= \"enum\"",
+			"replacement": "true",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(entry) ~= \"table\" or entry.type ~= \"enum\" then return true end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(entry) ~= \"table\" or entry.type ~= \"enum\" then return true end",
+			"original": "\"enum\"",
+			"replacement": "\"\"",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local VALUE_LUA_TYPE = { array = \"table\", feature = \"table\", map = \"table\" }",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "No scalar preference of the key map is declared as a feature row.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "or path:find(\"hotstrings.modules.\", 1, true) == 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The section paths built from the state never differ from these dots by another character."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local quoted = dotted or require(\"core.text.engine.toml_codec.key_path\").parse(key, true) == nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A segment holding a colon is quoted by the writer whether or not the path quotes it first."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "leaf = require(\"core.text.engine.toml_codec.key_path\").render(segments)",
+			"original": "leaf = require(\"core.text.engine.toml_codec.key_path\").render(segments)",
+			"replacement": "do end",
+			"reason": "The path is only parsed afterwards, and both spellings give the same segments."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(grouped) ~= \"table\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "Every caller has checked for a table first, except mark_config_reads(), which ignores the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if fits then fits, detail = listed_enum_fits(KEY_MAP[flat_key], table.concat({ ... }, \".\"), value) end",
+			"original": "fits",
+			"replacement": "false",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if fits then fits, detail = listed_enum_fits(KEY_MAP[flat_key], table.concat({ ... }, \".\"), value) end",
+			"original": "fits, detail = listed_enum_fits(KEY_MAP[flat_key], table.concat({ ... }, \".\"), value)",
+			"replacement": "do end",
+			"reason": "manifest_type_fits() judges the same entry with the same rule right after, so the same values are refused."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(id) == \"string\" then",
+			"original": "type(id) == \"string\"",
+			"replacement": "true",
+			"reason": "Child names come from a TOML table, so they are text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif type(value) == \"table\" and #value == 0 then",
+			"original": "type(value) == \"table\" and #value == 0",
+			"replacement": "false",
+			"reason": "No scalar of the key map sits deeper than the level read before this call, so the further descent finds none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif type(value) == \"table\" and #value == 0 then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No scalar of the key map sits deeper than the level read before this call, so the further descent finds none.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif type(value) == \"table\" and #value == 0 then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "No scalar of the key map sits deeper than the level read before this call, so the further descent finds none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "elseif type(value) == \"table\" and #value == 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No scalar of the key map sits deeper than the level read before this call, so the further descent finds none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "take_scalar_descendants(section, child_path, value, child_parts)",
+			"original": "take_scalar_descendants(section, child_path, value, child_parts)",
+			"replacement": "do end",
+			"reason": "No scalar of the key map sits deeper than the level read before this call, so the further descent finds none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if #inner_val > 0 then",
+			"original": "#inner_val > 0",
+			"replacement": "false",
+			"reason": "A list holds no named setting, so both branches hand the same value to the same owner or none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if #inner_val > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A list holds no named setting, so both branches hand the same value to the same owner or none."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if fk and fk ~= \"custom_wrap_symbols\" and fk ~= \"wrap_symbol_states\" then",
+			"original": "\"custom_wrap_symbols\"",
+			"replacement": "\"\"",
+			"reason": "The two wrap symbol paths are nested tables, never scalar entries, so this lookup cannot name them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if fk and fk ~= \"custom_wrap_symbols\" and fk ~= \"wrap_symbol_states\" then",
+			"original": "\"wrap_symbol_states\"",
+			"replacement": "\"\"",
+			"reason": "The two wrap symbol paths are nested tables, never scalar entries, so this lookup cannot name them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if fk then",
+			"original": "fk",
+			"replacement": "false",
+			"reason": "gestures.enabled is the only scalar of the key map in this section, and both branches hand it to the same owner.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if sec_name == \"gestures\" and disk_key ~= \"enabled\" then",
+			"original": "\"enabled\"",
+			"replacement": "\"\"",
+			"reason": "gestures.enabled is the only scalar of the key map in this section, and both branches hand it to the same owner."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local lookup = sec_name .. \":\" .. disk_key",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "gestures.enabled is the only scalar of the key map in this section, and both branches hand it to the same owner.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "take_value(fk, disk_val, sec_name, disk_key)",
+			"original": "take_value(fk, disk_val, sec_name, disk_key)",
+			"replacement": "do end",
+			"reason": "gestures.enabled is the only scalar of the key map in this section, and both branches hand it to the same owner.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local decoded = TomlCodec.decode(source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The other text holds no table header and no key, so it reads like the empty content of an absent file."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content or \"\", admitted_updates)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Inline script parameters are only retained from a source that has content."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local decoded = LeafRows.decode_source(source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The other text holds no table header and no key, so it reads like the empty content of an absent file."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local path = require(\"core.text.engine.toml_codec.key_path\").parse(row.section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The compared path llm.models holds no colon, the only character the two parsers treat differently.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local rows, operations = InlineUpdates.fold(source.content or \"\", updates, root, function(path, row)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The other text holds no table header and no key, so it reads like the empty content of an absent file."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "for _, prepared in ipairs(LeafRows.prepare(source.content or \"\", { operation })) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The other text holds no table header and no key, so it reads like the empty content of an absent file."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if called then handoff_native_publication(path, source, candidate, native, on_error, publication_observer, committed) end",
+			"original": "called",
+			"replacement": "true",
+			"reason": "A raised write leaves no candidate, on which the handoff returns at once."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
+			"original": "table.sort(rows, function(left, right) return left.key < right.key end)",
+			"replacement": "do end",
+			"reason": "Removal rows of distinct keys give the same file in any order."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
+			"original": "left.key < right.key",
+			"replacement": "nil",
+			"reason": "Removal rows of distinct keys give the same file in any order."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Removal rows of distinct keys give the same file in any order."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "Removal rows of distinct keys give the same file in any order."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if captured ~= nil then BindingIdentity.script_binding_fits(\"script__\", captured) end",
+			"original": "captured ~= nil",
+			"replacement": "true",
+			"reason": "Without a catalogue the check answers nothing, and only its assertions on a catalogue matter."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if captured ~= nil then BindingIdentity.script_binding_fits(\"script__\", captured) end",
+			"original": "\"script__\"",
+			"replacement": "\"\"",
+			"reason": "Without a catalogue the check answers nothing, and only its assertions on a catalogue matter."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "BindingIdentity.script_binding_fits(\"script__\", current)",
+			"original": "\"script__\"",
+			"replacement": "\"\"",
+			"reason": "The binding answer is ignored: the call only asserts the shape of the catalogue."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if current.prefix ~= captured.prefix then return false end",
+			"original": "current.prefix ~= captured.prefix",
+			"replacement": "false",
+			"reason": "Both catalogues were just asserted to carry the script prefix."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if current.prefix ~= captured.prefix then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both catalogues were just asserted to carry the script prefix."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "local proposed_count = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is assigned before the only place that reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if expected_source.status == \"ok\" then",
+			"original": "expected_source.status == \"ok\"",
+			"replacement": "true",
+			"reason": "An absent source has no content, which decodes to no document either way."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if outdated[path] then replaced[#replaced + 1] = path end",
+			"original": "outdated[path]",
+			"replacement": "true",
+			"reason": "Forgetting a path that was never marked outdated changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if model_operation then prepared[#prepared + 1] = model_operation end",
+			"original": "model_operation",
+			"replacement": "true",
+			"reason": "Appending nil leaves the list unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(encoded) == \"string\" then",
+			"original": "type(encoded) == \"string\"",
+			"replacement": "true",
+			"reason": "A committed write always returns the published text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "_save_receipts[prefs_file] = { id = (prior and prior.id or 0) + 1, source = { status = \"ok\", content = encoded } }",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "publication_receipt() states the status itself and never reads the stored one."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(saved.terminator_states) == \"table\" then",
+			"original": "type(saved.terminator_states) == \"table\"",
+			"replacement": "false",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(saved.terminator_states) == \"table\" then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "state.terminator_states = saved.terminator_states",
+			"original": "state.terminator_states = saved.terminator_states",
+			"replacement": "do end",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(saved.terminator_consume) == \"table\" then",
+			"original": "type(saved.terminator_consume) == \"table\"",
+			"replacement": "false",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "if type(saved.terminator_consume) == \"table\" then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
+			"source": "state.terminator_consume = saved.terminator_consume",
+			"original": "state.terminator_consume = saved.terminator_consume",
+			"replacement": "do end",
+			"reason": "The loop above already copies every key it does not exclude, this one included."
 		}
 	]
 }
