@@ -819,6 +819,13 @@
 			"reason": "The answer for a key that is missing: no number is of the wanted type, tried without the key."
 		},
 		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/app_scope.ahk",
+			"source": "if IsSet(HSE_AdvanceRuntimeDecisionGeneration)",
+			"original": "IsSet(HSE_AdvanceRuntimeDecisionGeneration)",
+			"replacement": "(true)",
+			"reason": "The driver and its tests always load the matcher, which defines this function, so IsSet answers yes; only a script that loads this file without the matcher could tell."
+		},
+		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -882,11 +889,121 @@
 			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
 		},
 		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BaseNode := FeatureOwner.Has(\"hotstrings\") && FeatureOwner[\"hotstrings\"] is Map ? FeatureOwner[\"hotstrings\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "BaseNode is asked with « is Map » before any use: 1 is no more a Map than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BaseValue := BaseHad ? BaseNode[ConfigLeaf.EXPANSION_DELAY] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only behind « !BaseHad || », so the value for a base that was not stored is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BaseKind := BaseHad ? Type(BaseValue) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only behind « !BaseHad || », so the value for a base that was not stored is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "GlobalDelay := \"\", DefaultRecord := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read by IsObject, or after an older default was found, which assigns the record."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "HotstringsOverridesApplyBase(Candidate)",
+			"original": "HotstringsOverridesApplyBase(Candidate)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "_HotstringsPublishOverrideCandidate, two lines below in the same uninterrupted span, applies the same base again and the step gives the same delays once or twice."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "HotstringsOverridesApplyBase(Candidate)",
+			"original": "HotstringsOverridesApplyBase(Candidate)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The save writes the same line from a waiting distance or an adopted delay as from the applied one, and publishing applies the base, after a good save as after a failed one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BoundPath, 0, 0, 0, Origin)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "No receipt of older delimiters: every reader asks IsObject, and 1 is no more an object than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": ": \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A level that is no object is skipped by _HotstringsFirstSet and _HotstringsHasOverride, whatever the text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": ": \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A level that is no object is skipped by _HotstringsFirstSet and _HotstringsHasOverride, whatever the text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "Own := HOTSTRINGS_CATEGORY_DEFAULT_GLYPHS.Get(StrLower(CategoryName), { Glyph: \"\", NameKey: \"\" })",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text that is no symbol or no dotted key is skipped like the empty one, and the shared default answers; only the value of a file is reported as refused."
+		},
+		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
 			"source": "HotstringsCommonOverrideMigrate(Path, PublishFn := 0) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "? Document[\"autocorrection\"].Get(\"caps\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: it is asked with « is Map », and 1 is no more a Map than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "Hotstrings := FeatureMap.Get(\"hotstrings\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: it is asked with « is Map », and 1 is no more a Map than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "Common := (Hotstrings is Map) ? Hotstrings.Get(\"autocorrection\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: it is asked with « is Map », and 1 is no more a Map than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "Registry := Map(\"steps\", [Map(\"from\", 1, \"drivers\", Map(\"ahk\", true), \"ops\", Operations)])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The step is only compared with « before version 1 », and 2 is not before it either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk",
+			"source": "Registry := Map(\"steps\", [Map(\"from\", 1, \"drivers\", Map(\"ahk\", true), \"ops\", Operations)])",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The drivers of a step are only asked with Has: the value stored is never read."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk",
@@ -931,11 +1048,187 @@
 			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
 		},
 		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_HotstringsOverrideReadDocument(Path, &Records := 0, &Physical := 0, &Snapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An optional output: Snapshot, Records and Physical are assigned before they are read, on both paths."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_HotstringsOverrideIdentifiersAreValid(CategoryName, SectionName := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is a valid section name like the empty one, so the answer for the category alone is the same."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_ParseOverrides(Path, &Legacy := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An optional output, assigned by the first line of the function."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "if Name == \"__global__\" || !(Values is Map)",
+			"original": "\"__global__\"",
+			"replacement": "\"\"",
+			"reason": "The table then reaches _HotstringsOverrideProjectCategory, which refuses « __global__ » as a name; an empty name is refused there with either text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Seen[CategoryName] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only asked with Has: the value stored is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "_HotstringsOverrideSourceIsRepresentable(Path, &Detail, RetiredLegacy := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Left out means « no receipt », which is asked with IsObject: 1 is no more an object than 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "if InheritedCritical",
+			"original": "InheritedCritical",
+			"replacement": "(true)",
+			"reason": "Critical(\"Off\") and Critical(0) change nothing in a thread that was not critical, tried by every save of the tests."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"original": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"replacement": "",
+			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"original": "4",
+			"replacement": "5",
+			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"original": "==",
+			"replacement": "!==",
+			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "IsExt := SubStr(Cat, 1, 4) == \"ext.\"",
+			"original": "\"ext.\"",
+			"replacement": "\"\"",
+			"reason": "IsExt is assigned and never read: the header is written from Cat, which already holds « ext. »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the difference between two copies matters: the name of each one still holds a number of its own."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "-",
+			"replacement": "",
+			"reason": "_HotstringsOverrideCreateHeldStage sets the handle before the preflight, its only reader, is called."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "_HotstringsOverrideCreateHeldStage sets the handle before the preflight, its only reader, is called."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Authorized := true, ReplaceError := \"\", MoveError := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "On the native path a refused publication has already returned: the message that shows this value is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Authorized := true, ReplaceError := \"\", MoveError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "On the native path a refused publication has already returned: the message that shows this value is never reached."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "Both branches of the try assign Written, and the catch returns: the first value is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Written := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both branches of the try assign Written, and the catch returns: the first value is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"reason": "Authorized is already false here: it starts as « no authorizer », and a call that raises assigns nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "MoveError := 0",
+			"original": "MoveError := 0",
+			"replacement": "",
+			"reason": "Only the message of a failed replacement reads MoveError, and the lines before it then assign A_LastError."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "MoveError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the message of a failed replacement reads MoveError, and the lines before it then assign A_LastError."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Published is already false here: it was set before the try, and a call that raises assigns nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "if !Published",
+			"original": "!Published",
+			"replacement": "(true)",
+			"reason": "MoveError is read only when the replacement failed: a value taken after a good one is never shown."
+		},
+		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk",
 			"source": "if !_LC_LastHwnd",
 			"original": "!_LC_LastHwnd",
 			"replacement": "(false)",
 			"reason": "Without a window the next line answers nothing either: asked before any hotstring."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal.ahk",
+			"source": "SectionConfig := Sections.Get(SectionKey, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a section without settings: it is asked with IsObject, and 1 is no more an object than 0."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
@@ -950,6 +1243,49 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The answer for a key that is missing: no number is of the wanted type, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "throw Error(\"The personal source receipt changed during discovery.\")",
+			"original": "\"The personal source receipt changed during discovery.\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught a few lines below without a look at its message: the file is refused with a reason of its own."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "throw Error(\"The source has an unaddressable TOML record.\")",
+			"original": "\"The source has an unaddressable TOML record.\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught a few lines below without a look at its message: the file is refused with a reason of its own."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "ExactContent := Packs[Index].Get(\"content\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key is always there: the loop above stores the text it read, or an empty one when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "return Parts.Length > 0 && Parts[1] = \"_meta\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "TOML_ParseKeyPath never answers an empty path: it raises when there is no segment, and the catch above answers."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "try Parts := TOML_ParseKeyPath(Header, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only headers that _PersonalFileMetadataHeader already parsed strictly reach this line, and the loose reading gives those the same parts."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Record.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Record.Section comes from TOML_ParseDocument, which parsed the same header strictly and refuses the file otherwise; the loose reading gives it the same parts."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk",
@@ -1139,6 +1475,577 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The answer for a key that is missing: like the empty text it is none of the values compared with, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(FilePath is String) || FilePath == \"\"",
+			"original": "!(FilePath is String) || FilePath == \"\"",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "An early way out: the existence test below refuses an empty path and a number with an error, and the catch gives the same answer. Both were tried."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(FilePath is String) || FilePath == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "An early way out: the existence test below refuses an empty path and a number with an error, and the catch gives the same answer. Both were tried."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(FilePath is String) || FilePath == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An early way out: the existence test below refuses an empty path with an error and the catch gives the same answer, tried. No caller gives a bare name."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(Source is Map) || !(Source.Get(\"admitted\", false) is Integer)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The answer for a key that is missing: the next line asks again with its own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Window := Source.Get(\"window\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a window, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Kind := Source.Get(\"kind\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: neither text is « webview », tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return Source.Get(\"ready\", false) is Integer && Source.Get(\"ready\", false) == 1",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: the second reading on the line has its own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "SourcePath := Source.Get(\"path\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The answer for a key that is missing: neither text is the path of the file that is saved, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Expected := Source.Get(\"content\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a text, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Present := Source.Get(\"present\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The answer for a key that is missing: -1 and -2 are both neither 0 nor 1, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "ReadGeneration := IsSet(ExactContent) ? 0 : ++_PersonalTomlReadGeneration",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The generation of a text that is only checked is never compared: every comparison is behind « no text was given ». Tried before and after a first reading."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Image := Capturing ? _PersonalTomlReadOpeningImage(FilePath) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only when the editor captures the file, which gives the other branch: read without it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_TomlUnreadableFiles[FilePath] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has, by every reader of the driver."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_TomlUnreadableFiles[FilePath] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has, by every reader of the driver."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_TomlUnreadableFiles[FilePath] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has, by every reader of the driver."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Raw := \"\"",
+			"original": "Raw := \"\"",
+			"replacement": "",
+			"reason": "Start value: the next statement writes Raw, and its error leaves the function without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Raw := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Start value: the next statement writes Raw, and its error leaves the function without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "TypedMeta := TypedDocument.Get(\"_meta\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a Map, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "TypedOrder := TypedMeta.Get(\"sections_order\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a list, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "TypedDescriptions := TypedMeta.Get(\"sections\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a Map, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: an empty line and a note open no section and are no hotstring for the steps below either. An empty line, « # », a noted header and a noted hotstring were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A shortcut: an empty line and a note open no section and are no hotstring for the steps below either. An empty line, « # », a noted header and a noted hotstring were read. The line « mutated » is no hotstring either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A shortcut: an empty line and a note open no section and are no hotstring for the steps below either. An empty line, « # », a noted header and a noted hotstring were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A shortcut: two characters never equal « # », so a note goes through the steps below, which find nothing in it. Noted headers and hotstrings were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: a line that is not empty never starts with nothing, so a note goes through the steps below, which find nothing in it. Noted headers and hotstrings were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Seen[SecName] := SecName",
+			"original": "Seen[SecName] := SecName",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The list holds each section of the file once, so a name put here is never met again: a section written twice was read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_PersonalTomlReadGeneration += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of a reading is only compared for equality with an earlier one: any step takes it back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if IsSet(_HS_GrandTotalReadOwner)",
+			"original": "IsSet(_HS_GrandTotalReadOwner)",
+			"replacement": "(true)",
+			"reason": "Only writes a memory value: the whole driver holds it from the start, and writing one that is not set does nothing else."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_HS_GrandTotalReadOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Compared with the object of a count under way only: 0 and 1 are both another."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Readback := _FSReadUtf8ExactHandle(Stage.handle, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The size limit is read only for a bounded reading, which the next argument excludes: a working file of several characters was read back."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the name of a working file unique in the process: any first one does."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "-",
+			"replacement": "",
+			"reason": "The step that creates the working file writes the handle before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The step that creates the working file writes the handle before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "Start value: the next statement writes Written, or its catch leaves the function."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Written := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Start value: the next statement writes Written, or its catch leaves the function."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Authorized := true",
+			"original": "Authorized := true",
+			"replacement": "",
+			"reason": "Start value: the next statement writes Authorized, or its catch does."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Authorized := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Start value: the next statement writes Authorized, or its catch does."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Start value: the next statement writes Replaced, or its catch does."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Replaced := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Start value: the next statement writes Replaced, or its catch does."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The error came before Replaced was written, so it still holds the false of its start: a replace that throws was run."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "The error came before Published was written, so it still holds « no publisher », which is false here: a publisher that throws was run."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "OwnerToken, FilePath, AuthorizeFn), 0, 0, OwnerToken, 0, BeforeNativeFn)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Left out means 0, and the writer only asks « is it a Map »: 1 is none."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "CanonicalDetail := \"\"",
+			"original": "CanonicalDetail := \"\"",
+			"replacement": "",
+			"reason": "Given by reference to a function that empties it first."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "CanonicalDetail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Given by reference to a function that empties it first."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !PreservationSource.Get(\"admitted\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The key is always there: the reading of the file writes it, and a window without it was refused above, tried."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return SourceTextRequireUnicodeScalars(Bytes, Offset, Units)",
+			"original": "SourceTextRequireUnicodeScalars(Bytes, Offset, Units)",
+			"replacement": "\"\"",
+			"reason": "The encoding of the same value, one statement later, makes the same check and raises the same error: a NUL and a lone surrogate were tried, before and after a line end."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "_PersonalInfoRequireUnicodeScalars(StrPtr(Val), 0, StrLen(Val))",
+			"original": "_PersonalInfoRequireUnicodeScalars(StrPtr(Val), 0, StrLen(Val))",
+			"replacement": "",
+			"reason": "The encoding of the same value, one statement later, makes the same check and raises the same error: a NUL and a lone surrogate were tried, before and after a line end."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Triple := SubStr(Raw, 1, 3)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Triple := SubStr(Raw, 1, 3)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return Triple == Chr(34) . Chr(34) . Chr(34)",
+			"original": "34",
+			"replacement": "35",
+			"occurrence": 1,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return Triple == Chr(34) . Chr(34) . Chr(34)",
+			"original": "34",
+			"replacement": "35",
+			"occurrence": 2,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return Triple == Chr(34) . Chr(34) . Chr(34)",
+			"original": "34",
+			"replacement": "35",
+			"occurrence": 3,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
+			"original": "39",
+			"replacement": "40",
+			"occurrence": 1,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
+			"original": "39",
+			"replacement": "40",
+			"occurrence": 2,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
+			"original": "39",
+			"replacement": "40",
+			"occurrence": 3,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Triple == Chr(39) . Chr(39) . Chr(39) || TOML_LiteralKind(Raw) == \"string\"",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A shortcut for the values between triple quotes: the last test of the line already says that every one TOML accepts is a text, and the parser refused the others before. Both quotes, inner quotes, « # » and several lines were read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(Value is String) || !_PersonalInfoStringLiteral(RawFields[\"info\"].Get(Key, 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: neither number is written as a text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if !(Value is String) || !_PersonalInfoStringLiteral(RawFields[\"letters\"].Get(Key, 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: neither number is written as a text."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| (Cache[\"source\"] is Map && Cache[\"source\"].Get(\"path\", 0) == FilePath)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: neither number is the path of a file."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"reason": "Adding a text to a variable that is not set starts from nothing: the text written was the same, byte for byte."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "while Offset + 4 <= Expected.Size {",
+			"original": "Offset + 4 <= Expected.Size",
+			"replacement": "(false)",
+			"reason": "A shortcut: four bytes at a time or one by one, every byte is compared. Texts of 0 to 6 bytes that differ at each place were compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "while Offset + 4 <= Expected.Size {",
+			"original": "4",
+			"replacement": "5",
+			"reason": "A shortcut: four bytes at a time or one by one, every byte is compared. Texts of 0 to 6 bytes that differ at each place were compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "while Offset + 4 <= Expected.Size {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A shortcut: four bytes at a time or one by one, every byte is compared. Texts of 0 to 6 bytes that differ at each place were compared."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& _PersonalInfoMapsEqual(Owner[\"information\"], Cache.Get(\"info\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a Map."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& _PersonalInfoMapsEqual(Owner[\"letters\"], Cache.Get(\"letters\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The answer for a key that is missing: no number is a Map."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Owner[\"configured_key\"] != \"\" && ConfiguredPath is String && ConfiguredPath != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only two empty texts could agree, and the other half of the test refuses them: each was tried empty."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Owner[\"configured_key\"] != \"\" && ConfiguredPath is String && ConfiguredPath != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Only two empty texts could agree, and the other half of the test refuses them: each was tried empty."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "return Source is Map && Source.Get(\"admitted\", 0) is Integer && Source.Get(\"admitted\", 0) == 1",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: the second reading on the line has its own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Source.Get(\"present\", 0) is Integer && (Source.Get(\"present\", -1) == 0 || Source.Get(\"present\", -1) == 1)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: the other readings on the line have their own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Source.Get(\"present\", 0) is Integer && (Source.Get(\"present\", -1) == 0 || Source.Get(\"present\", -1) == 1)",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: the other readings on the line have their own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Source.Get(\"present\", 0) is Integer && (Source.Get(\"present\", -1) == 0 || Source.Get(\"present\", -1) == 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: the other readings on the line have their own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Source.Get(\"present\", 0) is Integer && (Source.Get(\"present\", -1) == 0 || Source.Get(\"present\", -1) == 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a key that is missing: the other readings on the line have their own default, which refuses. Tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& Source.Get(\"bytes\", 0) is Buffer && (Source[\"present\"] || Source[\"bytes\"].Size == 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The answer for a key that is missing: no number is a Buffer, tried without the key."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "|| Owner[\"path\"] == \"\" || FilePath == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Two paths agree below only when both are empty, and the other half of the test refuses that. An empty path was tried on each side."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "&& _PersonalInfoSourceBytesEqual(Expected.Get(\"bytes\", 0), Observed[\"bytes\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The receipt was found valid on the first line, so its bytes are there."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk",
