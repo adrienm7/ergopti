@@ -319,8 +319,8 @@ async function exerciseDocumentation(page, origin, basePath) {
 	await page.locator('#docs-query').fill('layout');
 	await page.locator('main search button').click();
 	const scope = page.locator('search input[name=in]');
-	await scope.waitFor({ state: 'visible' });
-	assert.ok(await scope.isChecked(), 'The search opens on the documentation');
+	// The page arrives with the box empty; its script reads the address and ticks it.
+	await page.locator('search input[name=in]:checked').waitFor({ state: 'visible' });
 	const results = page.locator('search ol a');
 	await results.first().waitFor({ state: 'visible' });
 	const outside = (await results.evaluateAll((links) => links.map((link) => link.pathname))).filter(
