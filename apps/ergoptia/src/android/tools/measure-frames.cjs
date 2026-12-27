@@ -113,7 +113,8 @@ function main() {
 	const hidden = { processorMs: processor() - before, memory: memory() };
 	let given = 'refused by this Android';
 	try {
-		shell('am', 'send-trim-memory', APP, 'BACKGROUND');
+		// Android counts the keyboard in use among what is in front, even hidden: it refuses the levels of the background.
+		shell('am', 'send-trim-memory', APP, 'RUNNING_CRITICAL');
 		sleep(Phone.WAIT_MS);
 		given = memory();
 	} catch (error) {

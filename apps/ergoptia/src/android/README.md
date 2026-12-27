@@ -117,6 +117,11 @@ languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.3 MiB, of wh
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
+On an emulated Android 14 (`tools/measure-frames.cjs`, 2026-12-27) a key takes 1.07 frames. The main thread spends 0.55 ms
+on each (median; 95th 2.3 ms, worst 7.0 ms), and the keyboard hidden for 20 seconds uses no processor time. It holds 31 MiB
+shown and 36 MiB just after it hides. The emulator draws without a graphics processor, so the whole time of a frame (about
+60 ms there) says nothing of a phone.
+
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
 it fails when the keyboard no longer does what a caption of the site says.
