@@ -223,6 +223,8 @@ function main() {
 	const apk = path.join(OUT, option ? TEST_APK : APK);
 	run('apksigner', [
 		...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
+		// Only Android 6 and older read the oldest signature, which lists every file twice: 70 KiB for the layouts.
+		...['--min-sdk-version', '26', '--v1-signing-enabled', 'false'],
 		...['--out', apk, 'out/aligned.apk']
 	]);
 	run('apksigner', ['verify', '--min-sdk-version', '26', apk]);
