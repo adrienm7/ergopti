@@ -92,7 +92,24 @@
 				"{tools}/mutation/modules/svelte-site/app/state.svelte.js",
 				"{tools}/mutation/modules/svelte-site/infrastructure.mjs",
 				"{tools}/mutation/modules/svelte-site/app/host.js",
-				"{tools}/mutation/modules/svelte-site/app/environment.js"
+				"{tools}/mutation/modules/svelte-site/app/environment.js",
+				"{tools}/site-seo/lib/gate.js",
+				"{tools}/site-seo/lib/site-pages.js",
+				"{tools}/site-seo/lib/html.js",
+				"{tools}/site-seo/lib/head.js",
+				"{tools}/site-seo/lib/feed.js",
+				"{tools}/site-seo/lib/sitemap.js",
+				"{tools}/site-seo/lib/share-image.js",
+				"{tools}/site-seo/lib/browser-budget.js",
+				"{tools}/site-seo/lib/csp.js",
+				"{tools}/site-seo/lib/generate.js",
+				"{tools}/site-seo/cli.js",
+				"{tools}/social-preview/board.cjs",
+				"{tools}/social-preview/misfits.js",
+				"{tools}/social-preview/published.cjs",
+				"{tools}/mutation/process-tree.cjs",
+				"{tools}/mutation/shell-lane.cjs",
+				"{tools}/mutation/shell-mutants.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		},
@@ -103,7 +120,10 @@
 				"{tools}/mutation/python_server.py",
 				"{tools}/mutation/python_coverage.py"
 			],
-			"tests": ["{tools.test}/test-python-mutation.cjs"]
+			"tests": [
+				"{tools.test}/test-python-mutation.cjs",
+				"{tools.test}/mutation/tools/mutation-verdicts/test_python_mutants.py"
+			]
 		}
 	],
 	"equivalents": []

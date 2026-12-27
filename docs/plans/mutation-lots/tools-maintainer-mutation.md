@@ -2,6 +2,22 @@
 
 Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
 
+## Progress (27 December)
+
+- **Tool faults, fixed and tested** (`{tools.test}/mutation/tools/mutation/`): the node lane
+  gives the mutant to a script a check evaluates itself (pushed first, alone); Node then Lua
+  lane no longer stops with `EISDIR`; a closed folder no longer loses the report; a stopped
+  test leaves no detached process. Delete a `.mutation-cache/` measured before the first fix.
+- **Tests under way**, one folder per task under `{tools.test}/mutation/tools/`:
+  `maintainer-moves`, `maintainer-live`, `maintainer-scaffolds`, `site-seo`,
+  `mutation-verdicts`, `mutation-lanes`.
+- **Done:** the scaffolds and pins (97.56 %, three bugs fixed, 21 equivalents to list) and
+  `site-seo` with `social-preview` (only mutants judged equivalent are left, to list).
+  The other tasks are not measured in full yet.
+- **Resume:** `node tools/mutation/run.cjs tools/mutation/modules/tools-maintainer-mutation.mutation.json --file=<path> --workers=1 --check-ceiling=30 --report=<outside the checkout>`.
+
+The paragraphs below describe the state before this work.
+
 ## Work to do
 
 Measured on 32 files: **29.9 %** (8461 mutants judged, 303 survivors, 5631 no test reaches, 151 not judged (time budget)). Survivors: [tools-maintainer-mutation.survivors.tsv](tools-maintainer-mutation.survivors.tsv).
