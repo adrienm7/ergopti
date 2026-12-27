@@ -2338,10 +2338,10 @@ function M.resume_after_cleanup(parent)
 		-- dispatch from cleanup observes the closed composite fence as well.
 		if lifecycle.transition == attempt then
 			lifecycle.transition = nil
-			lifecycle.admission_open = false
 			lifecycle.epoch = lifecycle.epoch + 1
 		end
 		for index = #attempted, 1, -1 do
+			if lifecycle.admission_open then return false end -- The children of a later resume
 			call_scoped_child(attempted[index], "pause", scope_id)
 		end
 		return false
