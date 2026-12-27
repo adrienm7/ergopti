@@ -90,6 +90,8 @@ test('once read, the loading notes are gone', async () => {
 	assert.deepEqual([title, note, choices], [TITLE, NOTE, BUTTONS]);
 	assert.equal(more[0], 'section class=le-start-library');
 	assert.equal(more.length, 5);
+	const kinds = page.$$('#le-start [data-start]').map((button) => button.getAttribute('type'));
+	assert.deepEqual([...new Set(kinds)], ['button']);
 });
 
 test('the catalog appears as soon as it is read, the other lists still coming', async () => {
