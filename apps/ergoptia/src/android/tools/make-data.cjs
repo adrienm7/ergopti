@@ -162,6 +162,30 @@ function settingsTable(pages) {
 	};
 }
 
+/**
+ * The default of each setting, the one source of the value Java passes when it reads a setting
+ * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): tools/test/test-phone-setting-defaults.cjs
+ * refuses a default typed again in Java.
+ */
+function defaultsTable(pages) {
+	const defaults = {};
+	for (const row of rowsOf(pages).filter((item) => 'default' in item)) {
+		if (row.id in defaults && defaults[row.id] !== row.default)
+			throw new Error(
+				`settings: ${row.id} has the defaults ${defaults[row.id]} and ${row.default}`
+			);
+		defaults[row.id] = row.default;
+	}
+	const names = new Map();
+	for (const id of Object.keys(defaults)) {
+		const name = constant(id);
+		if (names.has(name))
+			throw new Error(`settings: ${id} and ${names.get(name)} are both Shared.Defaults.${name}`);
+		names.set(name, id);
+	}
+	return defaults;
+}
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -185,8 +209,9 @@ function sharedClass() {
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages()),
-		WrapSymbols: wrapSymbols()
+		WrapSymbols: wrapSymbols(),
+		Defaults: defaultsTable(settingsPages())
 	});
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass });
+module.exports = Object.freeze({ defaultsTable, settingsPages, sharedClass });

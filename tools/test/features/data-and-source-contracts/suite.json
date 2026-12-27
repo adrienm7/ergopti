@@ -1480,6 +1480,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
 			"repro": "npm run test:user-features-lists"
+		},
+		{
+			"id": "phone-setting-defaults",
+			"ordinal": 1350,
+			"name": "every phone setting default lives once, in pages.json: Android reads Shared.Defaults and types no new copy",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-defaults.cjs"],
+			"repro": "npm run test:phone-setting-defaults",
+			"always": true
 		}
 	]
 }
