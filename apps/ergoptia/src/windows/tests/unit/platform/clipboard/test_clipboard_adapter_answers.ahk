@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_clipboard_adapter_answers.ahk
+﻿; tests/unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 
 ; ==============================================================================
 ; MODULE: Clipboard Adapter Answers

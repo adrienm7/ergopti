@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_native_editor_receipts.ahk
+﻿; tests/unit/platform/clipboard/test_native_editor_receipts.ahk
 
 ; ==============================================================================
 ; MODULE: Native Editor Receipts

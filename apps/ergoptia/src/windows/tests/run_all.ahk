@@ -544,11 +544,11 @@ InstallSendNoOps()
 #Include unit/platform/input/test_clipboard_plain_recovery.ahk
 #Include unit/platform/input/test_native_editor_admission.ahk
 #Include unit/platform/input/test_native_editor_shipped_port.ahk
-#Include unit/platform/input/test_native_editor_receipts.ahk
+#Include unit/platform/clipboard/test_native_editor_receipts.ahk
 #Include unit/platform/input/test_clipboard_plain_protocol.ahk
 #Include unit/platform/input/test_clipboard_restore_debt_log.ahk
 #Include unit/platform/input/test_clipboard_receipt_refusals.ahk
-#Include unit/platform/input/test_clipboard_adapter_answers.ahk
+#Include unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
