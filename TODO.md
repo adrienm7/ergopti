@@ -32,7 +32,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `layouts-windows` (branch `mutation/layouts-windows-tests`): new tests, none judged, so the score is still
+      the one of its page (45 open, 4,315 not run). Resume: measure with a copy of the configuration whose
+      tests also list `packages/**/tests/windows/unit/**/*.ahk` (the committed one skips them and reports
+      false survivors), with the tool of `56288bac93` (`':!tools/mutation/modules'`), not committed.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
