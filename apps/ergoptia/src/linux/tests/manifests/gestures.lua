@@ -58,4 +58,6 @@ return {
 	"tests.unit.gestures.engine.config.test_manager_admission_revisions",
 	"tests.unit.gestures.engine.config.test_manager_startup_state",
 	"tests.unit.gestures.engine.config.test_manager_switch_recovery",
+	"tests.unit.gestures.engine.config.test_manager_parameter_reads",
+	"tests.unit.gestures.engine.config.test_manager_scope_lifecycle",
 }
