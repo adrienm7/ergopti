@@ -71,7 +71,9 @@ helpers.describe("automatic check: the armed timer", function()
 			helpers.assert_eq(#world.timers, 2)
 		end)
 	end)
+end)
 
+helpers.describe("automatic check: a refused timer", function()
 	for label, after in pairs({
 		uncommitted = function(handle) return handle, false end,
 		truthy = function(handle) return handle, 1 end,
@@ -244,7 +246,9 @@ helpers.describe("automatic check: channel changes and the interval", function()
 			wrote(lines, "error", "Check interval change refused: 17 s is not a preset.")
 		end)
 	end)
+end)
 
+helpers.describe("automatic check: the persisted interval", function()
 	helpers.it("saves a new preset once, then re-arms the running schedule", function()
 		with_world(function(world, lines)
 			local owner = world.new()
