@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:02 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:07 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -97,9 +97,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-windows`: `ee49db05` on GitHub; screenshots 3 survivors of 1,564 and 186 equivalents to read; config 91.2 % (77 in the PowerShell worker, for a real Windows); final measure after the merge of dev.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
-- `web-hotstring-editor` `2e7244f2ff` and `web-packages` `1005a38a64` on GitHub, both in their final measure (equivalents of web-packages read again by a fresh agent, none refuted). `settings` started: `mutation/settings-end`, three agents.
+- **`web-packages` ready: `b0db5d865e`** (every file 100 % of what can be observed, 110 equivalents read again), page and TSV stay; third batch. `web-hotstring-editor` `2e7244f2ff` in its final measure. `settings` started: `mutation/settings-end`.
 - For Adrien: his decision of 24 December (« One SendInput call stays in the Windows app », for an accepted prediction typed in a terminal) keeps code nothing calls today; entry in TODO.md of `mutation/core-windows-b-end`.
 - `core-windows.mutation.json` is shared: `core-windows-b` writes crypto, events, i18n, timing, logger, network, ui; `core-windows` the rest; both at the end. Stricter `DllCall` double: `tests/fixtures/core/stand_ins/references.ahk` (`05cbfa2b`).
+- **Damaged line on Linux and macOS corrected** (`0c72287a7a`, local, on `92485773c1`): one damaged line made Linux start with no hotstring at all, the shipped ones included (0 of 8,178), and macOS lose the personal group. Goes to `mutation/hotstrings-damaged-line`; then a message to the user and the personal copies of shipped categories.
 
 ## Branches
 
@@ -139,12 +140,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:26 | 37 | `8025af4b97` | test(tools): list the equivalent mutants of the dev and bench scripts |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
-| `mutation/tools-diagnostics-rest-tests` | 27/12 05:11 | 47 | `9b31f1b787` | chore(site): regenerate the test counts with the diagnostics tests |
+| `mutation/tools-diagnostics-rest-tests` | 27/12 05:47 | 49 | `07369547ee` | docs(mutation): note where the diagnostics lot stands, with its test counts |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 05:38 | 99 | `d87d26a9c1` | docs(mutation): name the AutoHotkey include repair on the lot page |
 | `mutation/updater-lua-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 05:31 | 90 | `01acee5e6d` | docs(tools): correct the time of the editor page figures |
+| `mutation/web-layout-editor-tests` | 27/12 05:47 | 91 | `bae37fa88f` | docs(tools): list what the layout editor measurement leaves alive |
 | `mutation/web-metrics-tests` | 27/12 05:03 | 133 | `bfd88e54b6` | test(metrics): record what the new dashboard checks read |
-| `mutation/web-packages-tests` | 27/12 04:53 | 52 | `1005a38a64` | docs(repo): write the equivalent mutants with path ids |
+| `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
