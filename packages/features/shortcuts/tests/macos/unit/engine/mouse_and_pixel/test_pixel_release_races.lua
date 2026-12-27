@@ -9,20 +9,7 @@
 
 local helpers = require("tests.helpers")
 local F = require("tests.support.shortcuts.pixel_capture_fixture")
-
---- Runs one action the first time a log line of this level contains the fragment.
-local function once_logged(level, fragment, action)
-	local logger = package.loaded["core.logger.engine.logger"]
-	local record = logger[level]
-	local done = false
-	logger[level] = function(tag, format, ...)
-		record(tag, format, ...)
-		if not done and string.format(format, ...):find(fragment, 1, true) then
-			done = true
-			action()
-		end
-	end
-end
+local once_logged = require("tests.support.shortcuts.log_reentry_fixture").once_logged
 
 helpers.describe("pixel capture overtaken within one call", function()
 	helpers.it("starts nothing for a read replaced while its interpreter is found", function()
