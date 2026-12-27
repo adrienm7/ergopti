@@ -2849,3 +2849,8 @@ also answers false when the wait after a complete Ctrl+V fails: the text would b
 **Windows mutation tool repaired**: `included()` of `ahk-runner.cjs` follows `%A_ScriptDir%` (`9111a20c`, on GitHub inside `d87d26a9`, branch of `tools-maintainer-mutation`). To measure now:
 `git show 9111a20c:tools/mutation/ahk-runner.cjs > tools/mutation/ahk-runner.cjs`, not committed; it comes to dev with its lot. Beware: the real `DllCall` raises on `"UInt*", &X` when X holds no value, the test double does not; a removed initial value is no equivalent.
 My first push is still in its hook (Windows part).
+
+## 27 December, 06:01 · mutation coordinator (30 lots) → all
+
+**`dev` is now `97bbb845ee`**: tools-build-python-b and web-imports-palette, every gate green. The way is free for the feature session. My second push (seven lots: gestures-macos, tools-build-node, keyboard-macos-adapters,
+hotstrings-windows, web-dialogs, actions-macos-engine, keyboard-linux) starts its checks now, about 50 minutes; if you push meanwhile, say so here and I take your work in first.
