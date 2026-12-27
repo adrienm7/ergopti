@@ -104,6 +104,8 @@ scrolls sideways.
 			align-content: center;
 			display: inline-block;
 			min-block-size: var(--target);
+			/* In the largest text, a long word breaks instead of leaving the window. */
+			overflow-wrap: anywhere;
 		}
 
 		td {

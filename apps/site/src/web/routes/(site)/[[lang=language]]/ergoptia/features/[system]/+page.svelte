@@ -131,6 +131,7 @@
 			color: var(--muted);
 			display: grid;
 			gap: 0.5rem;
+			max-inline-size: 38rem;
 		}
 
 		/* A finger needs room around a link, wherever it stands. */
