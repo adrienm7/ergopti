@@ -26,7 +26,10 @@ function verdictOf(lane, mutant, tests) {
 	return { state: 'killed', tests, ...own };
 }
 
-/** Replaces the clock of the command, which only a judged mutant moves on. */
+/**
+ * Replaces the clock of the command, which only a judged mutant moves on. Set up
+ * as the lanes are loaded, before the command reads the time for its budget.
+ */
 function clockOf(plan) {
 	if (!plan.tickMs) return () => {};
 	let now = 0;
@@ -36,9 +39,10 @@ function clockOf(plan) {
 	};
 }
 
+const tick = clockOf(scenario());
+
 async function openLane(options) {
 	const plan = scenario();
-	const tick = clockOf(plan);
 	const name = options.driver;
 	const predicate = ['t.py', 'u.py'].filter((file) => options.tests(file));
 	note({
@@ -60,7 +64,10 @@ async function openLane(options) {
 			? mutant.paths.map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
 			: [];
 		const wanted = applyMutant(mutant.source, mutant);
-		note({ call: 'judge', name, worker, key: keyOf(mutant), tests, seen, wanted });
+		const watched = root
+			? (plan.watch || []).map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
+			: [];
+		note({ call: 'judge', name, worker, key: keyOf(mutant), tests, seen, wanted, watched });
 	};
 	const wait = () => new Promise((resolve) => setTimeout(resolve, plan.delayMs || 0));
 	const lane = {
