@@ -802,6 +802,7 @@
 		"{ergoptia.android}/tests/data/*.txt",
 		"{ergoptia.android}/tests/device/*.java",
 		"{ergoptia.android}/tests/device/*.xml",
+		"{ergoptia.android}/tests/device/res/xml/*.xml",
 		"{ergoptia.android}/tests/pictures/*.java",
 		"{ergoptia.android}/tests/unit/*.java",
 		"{ergoptia.android}/tools/*.cjs",
@@ -4842,7 +4843,7 @@
 			]
 		},
 		"android-app": {
-			"source": "7b2cd162672d67d0",
+			"source": "4b06fe3da67a88a2",
 			"scans": [
 				"**/LICENSE",
 				".gitattributes",
