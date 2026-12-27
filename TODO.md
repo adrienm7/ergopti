@@ -31,6 +31,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
+- [ ] **Maintainer's choice, owned macOS runtime build:** `remap_runtime_build.py --export-owned` and
+      `--source-controls` always refuse, their files never having been tracked: add the files or remove the modes.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
