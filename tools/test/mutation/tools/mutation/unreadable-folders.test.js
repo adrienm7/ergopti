@@ -16,30 +16,13 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
 import { NodeSandbox } from '../../../../mutation/node-sandbox.cjs';
 import { openPythonLane } from '../../../../mutation/python-lane.cjs';
+import { copyTree, repository } from '../mutation-lanes/lib/repository.js';
 
 const windows = process.platform === 'win32' && 'Windows ignores folder permissions';
 const asRoot = process.getuid?.() === 0 && 'root opens any folder';
 const skip = windows || asRoot;
-
-/** Writes a committed repository and a copy of it without the Git folder. */
-function repository(base, files) {
-	const source = path.join(base, 'real');
-	const copy = path.join(base, 'copy');
-	for (const [file, text] of Object.entries(files)) {
-		fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
-		fs.writeFileSync(path.join(source, file), text);
-	}
-	const git = (...args) =>
-		execFileSync('git', args, { cwd: source, env: isolatedGitEnv(), stdio: 'ignore' });
-	git('init', '-q');
-	git('add', '-A');
-	git('-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'sample');
-	fs.cpSync(source, copy, { recursive: true, filter: (name) => path.basename(name) !== '.git' });
-	return { source, copy };
-}
 
 /** Makes a folder holding a file, then closes it to everyone. */
 function close(folder) {
@@ -56,9 +39,9 @@ function removeAll(folder) {
 }
 
 test('the Node sandbox is cleaned of folders nobody may open', { skip }, () => {
-	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-closed-node-'));
+	const { base, source } = repository({ 'kept.txt': 'kept' });
 	try {
-		const { source, copy } = repository(base, { 'kept.txt': 'kept' });
+		const copy = copyTree(source, path.join(base, 'copy'));
 		const sandbox = new NodeSandbox(source, copy);
 		const left = [path.join(sandbox.temporary, 'left'), path.join(sandbox.home, 'left')];
 		left.push(path.join(sandbox.root, 'left'));
@@ -75,8 +58,8 @@ test('the Node sandbox is cleaned of folders nobody may open', { skip }, () => {
 });
 
 test('the Python lane is disposed although a test left a closed folder', { skip }, async () => {
-	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-closed-python-'));
-	const marker = path.join(base, 'left');
+	const told = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-closed-python-'));
+	const marker = path.join(told, 'left');
 	const check = `import os, tempfile
 folder = tempfile.mkdtemp()
 with open(${JSON.stringify(marker)}, 'w') as told:
@@ -84,8 +67,9 @@ with open(${JSON.stringify(marker)}, 'w') as told:
 os.mkdir(os.path.join(folder, "inside"))
 os.chmod(folder, 0)
 `;
+	const { base, source } = repository({ 'test_closed.py': check });
 	try {
-		const { source, copy } = repository(base, { 'test_closed.py': check });
+		const copy = copyTree(source, path.join(base, 'copy'));
 		const entries = new Map();
 		const lane = await openPythonLane({
 			files: ['test_closed.py'],
@@ -105,5 +89,6 @@ os.chmod(folder, 0)
 		assert.equal(fs.existsSync(folder), false);
 	} finally {
 		removeAll(base);
+		removeAll(told);
 	}
 });

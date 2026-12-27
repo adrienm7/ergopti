@@ -55,6 +55,54 @@ const firstFactoryName = () =>
 	buildContract(require('smol-toml').parse(fs.readFileSync(SOURCE, 'utf8'))).factoryDefaults[0]
 		.name;
 
+const NAMESPACE = {
+	'Tap-Holds': 'tap_hold',
+	Shortcuts: 'shortcuts',
+	Gestures: 'gestures',
+	Layout: 'layout',
+	Hotstrings: 'hotstrings',
+	Metrics: 'metrics'
+};
+
+/** The category a menu path belongs to. */
+function nameOf(menu) {
+	if (menu.startsWith('t:')) return 'Layout';
+	if (menu.includes('Configuration')) return 'Global';
+	return Object.keys(NAMESPACE).find((name) => menu.includes(name));
+}
+
+/** The settings and tap-hold text after one click. */
+function nextState(state, name, label, restore) {
+	const next = { config: { ...state.config }, tap: state.tap };
+	const spaces = name === 'Global' ? Object.values(NAMESPACE) : [NAMESPACE[name]];
+	for (const space of spaces) {
+		if (restore) next.config[`${space}.on`] = 'true';
+		else delete next.config[`${space}.on`];
+	}
+	if (name === 'Tap-Holds') next.tap = restore ? 'delay = 1\n' : 'delay = 0\n';
+	if (label === 'Hotstrings Restore') next.config[AI_PREVIEW] = 'true';
+	if (label === 'Hotstrings Clear') delete next.config[AI_PREVIEW];
+	return next;
+}
+
+/** The backups the driver writes before it changes the settings. */
+function writeBackups(session, o, { label, before, beforeTap, backups }) {
+	const files = o.backup?.(label, before, beforeTap) ?? {
+		[`config.backup-${backups}`]: before,
+		...(session.read(TAP) !== beforeTap ? { [`tap_hold.backup-${backups}`]: beforeTap } : {})
+	};
+	for (const [file, text] of Object.entries(files)) session.write(`autohotkey/${file}`, text);
+}
+
+/** What a click writes beside the settings: personal entries and the touchpad key. */
+function writeSideEffects(session, o, label) {
+	if (label === 'Global Restore' && o.personal) session.write(PERSONAL, o.personal);
+	if (label !== 'Gestures Clear' && label !== 'Global Clear') return;
+	const text = o.key ? o.key(label) : privateKey();
+	if (text !== null)
+		fs.writeFileSync(path.join(session.root, 'touchpad_registry_private.txt'), text);
+}
+
 /**
  * The world of the clear-restore-categories check.
  * @param {object} [o] Knobs: `mutate(label, state)` bends one click's outcome;
@@ -67,55 +115,25 @@ function scopeWorld(o = {}) {
 	let restores = 0;
 	let backups = 0;
 	const registries = [...(o.registry || ['same', 'same'])];
-	const NAMESPACE = {
-		'Tap-Holds': 'tap_hold',
-		Shortcuts: 'shortcuts',
-		Gestures: 'gestures',
-		Layout: 'layout',
-		Hotstrings: 'hotstrings',
-		Metrics: 'metrics'
-	};
-	const nameOf = (menu) => {
-		if (menu.startsWith('t:')) return 'Layout';
-		if (menu.includes('Configuration')) return 'Global';
-		return Object.keys(NAMESPACE).find((name) => menu.includes(name));
-	};
 	const apply = (session, menu, row) => {
 		const name = nameOf(menu);
 		const restore = !row.includes('Clear all');
-		const label = `${name} ${restore ? 'Restore' : 'Clear'}${restore && clicks.includes(`${name} Restore`) ? ' again' : ''}`;
+		const again = restore && clicks.includes(`${name} Restore`) ? ' again' : '';
+		const label = `${name} ${restore ? 'Restore' : 'Clear'}${again}`;
 		clicks.push(label);
 		const before = session.read(CONFIG);
-		const next = { config: { ...state.config }, tap: state.tap };
-		const spaces = name === 'Global' ? Object.values(NAMESPACE) : [NAMESPACE[name]];
-		for (const space of spaces) {
-			if (restore) next.config[`${space}.on`] = 'true';
-			else delete next.config[`${space}.on`];
-		}
-		if (name === 'Tap-Holds') next.tap = restore ? 'delay = 1\n' : 'delay = 0\n';
-		if (label === 'Hotstrings Restore') next.config[AI_PREVIEW] = 'true';
-		if (label === 'Hotstrings Clear') delete next.config[AI_PREVIEW];
+		const next = nextState(state, name, label, restore);
 		if (restore) restores += 1;
 		o.mutate?.(label, next, state);
 		const beforeTap = session.read(TAP);
-		state.config = next.config;
-		state.tap = next.tap;
+		Object.assign(state, next);
 		session.write(CONFIG, toml(state.config));
 		if (state.tap !== null) session.write(TAP, state.tap);
 		if (session.read(CONFIG) !== before) {
 			backups += 1;
-			const files = o.backup?.(label, before, beforeTap) ?? {
-				[`config.backup-${backups}`]: before,
-				...(session.read(TAP) !== beforeTap ? { [`tap_hold.backup-${backups}`]: beforeTap } : {})
-			};
-			for (const [file, text] of Object.entries(files)) session.write(`autohotkey/${file}`, text);
+			writeBackups(session, o, { label, before, beforeTap, backups });
 		}
-		if (label === 'Global Restore' && o.personal) session.write(PERSONAL, o.personal);
-		if (label === 'Gestures Clear' || label === 'Global Clear') {
-			const text = o.key ? o.key(label) : privateKey();
-			if (text !== null)
-				fs.writeFileSync(path.join(session.root, 'touchpad_registry_private.txt'), text);
-		}
+		writeSideEffects(session, o, label);
 	};
 	return {
 		clicks,

@@ -4,16 +4,28 @@ Maintainer scripts, the mutation tool itself, search-engine and preview scripts.
 
 ## Progress (27 December)
 
-- **Tool faults, fixed and tested** (`{tools.test}/mutation/tools/mutation/`): the node lane
-  gives the mutant to a script a check evaluates itself (pushed first, alone); Node then Lua
-  lane no longer stops with `EISDIR`; a closed folder no longer loses the report; a stopped
-  test leaves no detached process. Delete a `.mutation-cache/` measured before the first fix.
-- **Tests under way**, one folder per task under `{tools.test}/mutation/tools/`:
-  `maintainer-moves`, `maintainer-live`, `maintainer-scaffolds`, `site-seo`,
-  `mutation-verdicts`, `mutation-lanes`.
-- **Done:** the scaffolds and pins (97.56 %, three bugs fixed, 21 equivalents to list) and
-  `site-seo` with `social-preview` (only mutants judged equivalent are left, to list).
-  The other tasks are not measured in full yet.
+- **Tool faults, fixed and tested:** the node lane gives the mutant to a script a check
+  evaluates itself (on disk only then; `72b1049e93`); Node then Lua lane no longer stops
+  with `EISDIR`; a closed folder no longer loses the report; a stopped test leaves no
+  detached process; a checkout whose `node_modules` is a link no longer crashes.
+- **Tests** are under `{tools.test}/mutation/tools/`, one folder per task.
+- **Last measured** (tests added after most of these numbers are not yet measured):
+
+| Task                         | Files and score                                                                                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maintainer-scaffolds`       | 97.56 % of 861, the 21 left judged equivalent. Done.                                                                                                                                                                                   |
+| `site-seo`, `social-preview` | only mutants judged equivalent are left. Done.                                                                                                                                                                                         |
+| `maintainer-moves`           | split 97.73, rename 96.26, move-folder 93.49, move-to-package 82.74                                                                                                                                                                    |
+| `maintainer-live`            | list 99.41, steps 96.64, config 96.30, typing 97.37, session 94.39, tray 92.90, use 81.54; `windows-live-checks.cjs` never measured                                                                                                    |
+| `mutation-verdicts`          | verdicts 100, equivalents 98.15, kill-order 96.77, node-mutants 96.09, python_mutants.py 95.99, config 95.65, mutants 95.28, lanes 94.44, shell-mutants 93.98, tokens 93.94, cache 88.46, python-mutants 57.14; `run.cjs` has no score |
+| `mutation-lanes`             | node-coverage 99.10, node-hook 95.83, node-lane 91.98, node-checks 90.00, sandbox 86.96, lua-lane 83.40, node-sandbox 82.80; python, go and shell lanes, process-tree, `go/*.go` and `modules/*` not measured                          |
+
+- **Left to do:** measure again, file by file; then list the equivalents in the
+  configuration (none is listed yet), `run.cjs` and `windows-live-checks.cjs` first among
+  the unmeasured. The Go lane's checks exceed `--check-ceiling=30`: raise it for them.
+- **Known and not fixed:** a prepared `README.fr.md` with the wrong number of prints stops a
+  package move after the files moved; the splitter accepts `--range a...b` then fails; a
+  `../` chain ending in a slash is not re-pointed.
 - **Resume:** `node tools/mutation/run.cjs tools/mutation/modules/tools-maintainer-mutation.mutation.json --file=<path> --workers=1 --check-ceiling=30 --report=<outside the checkout>`.
 
 The paragraphs below describe the state before this work.

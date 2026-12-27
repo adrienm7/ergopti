@@ -11,15 +11,13 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
 import { openNodeLane } from '../../../../mutation/node-lane.cjs';
 import { listNodeMutants } from '../../../../mutation/node-mutants.cjs';
+import { copyTree, repository } from '../mutation-lanes/lib/repository.js';
 
 const EVALUATE = `const vm = require('node:vm');
 const file = require('node:path').resolve('sample/limit.cjs');
@@ -31,28 +29,11 @@ const SCRIPT = `#!/usr/bin/env node
 module.exports = 4 + 1;
 `;
 
-/** Writes a committed repository and a copy of it without the Git folder. */
-function repository(files) {
-	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-node-served-'));
-	const source = path.join(base, 'real');
-	const copy = path.join(base, 'copy');
-	for (const [file, text] of Object.entries(files)) {
-		fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
-		fs.writeFileSync(path.join(source, file), text);
-	}
-	const git = (...args) =>
-		execFileSync('git', args, { cwd: source, env: isolatedGitEnv(), stdio: 'ignore' });
-	git('init', '-q');
-	git('add', '-A');
-	git('-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'sample');
-	fs.cpSync(source, copy, { recursive: true, filter: (name) => path.basename(name) !== '.git' });
-	return { base, source, copy };
-}
-
 /** The verdict of each mutant of the sample script, judged by one check. */
 async function verdicts(check) {
 	const files = { 'sample/limit.cjs': SCRIPT, 'test-limit.cjs': check };
-	const { base, source, copy } = repository(files);
+	const { base, source, dispose } = repository(files);
+	const copy = copyTree(source, path.join(base, 'copy'));
 	try {
 		const entries = new Map();
 		const lane = await openNodeLane({
@@ -82,7 +63,7 @@ async function verdicts(check) {
 		assert.equal(fs.readFileSync(path.join(copy, 'sample/limit.cjs'), 'utf8'), SCRIPT);
 		return found;
 	} finally {
-		fs.rmSync(base, { recursive: true, force: true });
+		dispose();
 	}
 }
 

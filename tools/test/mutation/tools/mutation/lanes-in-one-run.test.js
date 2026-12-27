@@ -10,16 +10,13 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
 import { openLuaLane } from '../../../../mutation/lua-lane.cjs';
 import { openNodeLane } from '../../../../mutation/node-lane.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import { copyTree, repository } from '../mutation-lanes/lib/repository.js';
 
 const DRIVER = repoPaths.rel('ergoptia.linux');
 const UNIT = `${DRIVER}/tests/unit/test_nothing.lua`;
@@ -34,23 +31,9 @@ test(
 	'the Lua lane measures after the Node lane did, on the same sandboxes',
 	{ skip: process.platform === 'win32' && 'the lanes bound memory with ulimit' },
 	async () => {
-		const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-two-lanes-'));
+		const { base, source, dispose } = repository(FILES);
 		try {
-			const source = path.join(base, 'real');
-			const copy = path.join(base, 'copy');
-			for (const [file, text] of Object.entries(FILES)) {
-				fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
-				fs.writeFileSync(path.join(source, file), text);
-			}
-			const git = (...args) =>
-				execFileSync('git', args, { cwd: source, env: isolatedGitEnv(), stdio: 'ignore' });
-			git('init', '-q');
-			git('add', '-A');
-			git('-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'sample');
-			fs.cpSync(source, copy, {
-				recursive: true,
-				filter: (name) => path.basename(name) !== '.git'
-			});
+			const copy = copyTree(source, path.join(base, 'copy'));
 			const entries = new Map();
 			const shared = {
 				files: Object.keys(FILES),
@@ -74,7 +57,7 @@ test(
 			const lua = await openLuaLane({ ...shared, driver: 'linux', repo: source, cache });
 			assert.notEqual(lua.hashOf(UNIT), 'not measured');
 		} finally {
-			fs.rmSync(base, { recursive: true, force: true });
+			dispose();
 		}
 	}
 );

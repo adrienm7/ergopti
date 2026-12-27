@@ -17,27 +17,9 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { load } = require('../../lib/load.cjs');
 
-/**
- * Builds a session world.
- * @returns {object} `session(name, overlay)` makes a LiveSession; `alive` is the
- *   set of live pids; `table` what the process listing answers; `ticks` runs
- *   after each sleep with the elapsed ms.
- */
-function sessionWorld() {
-	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'live-session-'));
-	const world = {
-		scratch,
-		elapsed: 0,
-		sleeps: [],
-		alive: new Set(),
-		table: () => '',
-		ticks: [],
-		spawned: [],
-		synced: [],
-		sync: () => undefined,
-		fixtures: []
-	};
-	const childProcess = {
+/** The `child_process` of a session world, noting what is started. */
+function fakeChildProcess(world) {
+	return {
 		spawn: (file, args, options) => {
 			const child = new EventEmitter();
 			child.stdout = new EventEmitter();
@@ -59,7 +41,11 @@ function sessionWorld() {
 			return { status: 0, stdout: file === 'powershell.exe' ? world.table() : '', stderr: '' };
 		}
 	};
-	const fixture = {
+}
+
+/** The startup code fixture of a session world. */
+function fakeFixture(world) {
+	return {
 		STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true, maxRetries: 3 },
 		createStartupCodeFixture: (target, source) => {
 			const windows = path.join(target, 'windows');
@@ -75,6 +61,30 @@ function sessionWorld() {
 			world.included = { windows, config };
 		}
 	};
+}
+
+/**
+ * Builds a session world.
+ * @returns {object} `session(name, overlay)` makes a LiveSession; `alive` is the
+ *   set of live pids; `table` what the process listing answers; `ticks` runs
+ *   after each sleep with the elapsed ms.
+ */
+function sessionWorld() {
+	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'live-session-'));
+	const world = {
+		scratch,
+		elapsed: 0,
+		sleeps: [],
+		alive: new Set(),
+		table: () => '',
+		ticks: [],
+		spawned: [],
+		synced: [],
+		sync: () => undefined,
+		fixtures: []
+	};
+	const childProcess = fakeChildProcess(world);
+	const fixture = fakeFixture(world);
 	world.process = {
 		pid: 4242,
 		env: { KEPT: '1' },

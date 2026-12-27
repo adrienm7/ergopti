@@ -15,14 +15,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { openNodeLane } from '../../../../mutation/node-lane.cjs';
-import { listNodeMutants } from '../../../../mutation/node-mutants.cjs';
 import { copyTree, repository, write } from './lib/repository.js';
+import { SCRIPT, SOURCE, openSumLane, subtraction } from './lib/sum-lane.js';
 
-const SCRIPT = 'sample/sum.cjs';
-const SOURCE = `'use strict';
-module.exports = (a, b) => a + b;
-`;
 const GOOD = "if (require('./sample/sum.cjs')(1, 2) !== 3) process.exit(1);\n";
 
 /**
@@ -37,24 +32,10 @@ async function laneOf(checks, { entries = new Map(), options = {}, files = {} } 
 	const log = console.log;
 	console.log = (text) => said.push(text);
 	try {
-		const lane = await openNodeLane({
-			source: made.source,
-			files: Object.keys(all),
-			roots: [root],
-			checks: Object.keys(checks).map((name) => ({
-				name,
-				args: [name],
-				script: name,
-				seconds: 0
-			})),
-			tests: () => true,
-			mutated: [SCRIPT],
-			coverage: { get: (key) => entries.get(key), set: (key, value) => entries.set(key, value) },
-			each: async (items, job) => {
-				for (const item of items) await job(item, 0);
-			},
-			...options
-		});
+		const lane = await openSumLane(
+			{ source: made.source, root, files: Object.keys(all), checks, entries },
+			options
+		);
 		return { ...made, root, lane, said, entries };
 	} catch (error) {
 		made.dispose();
@@ -62,12 +43,6 @@ async function laneOf(checks, { entries = new Map(), options = {}, files = {} } 
 	} finally {
 		console.log = log;
 	}
-}
-
-/** The mutant `+ -> -` of the sample. */
-function mutantOf() {
-	const found = listNodeMutants(SOURCE).find(({ replacement }) => replacement === '-');
-	return { ...found, file: SCRIPT, source: SOURCE, paths: [SCRIPT] };
 }
 
 /** The names of the checks left out, with their reasons. */
@@ -229,7 +204,7 @@ async function judge(checks, names = Object.keys(checks), options = {}) {
 	const said = [];
 	console.log = (text) => said.push(text);
 	try {
-		const verdict = await made.lane.judgeMutant(0, mutantOf(), names);
+		const verdict = await made.lane.judgeMutant(0, subtraction(), names);
 		assert.equal(fs.readFileSync(path.join(made.root, SCRIPT), 'utf8'), SOURCE);
 		return { verdict, said, lane: made.lane };
 	} finally {
@@ -267,7 +242,7 @@ test('a check red without any mutant here never judges', async () => {
 		write(made.base, { flag: '' });
 		made.lane.passed.clear();
 		console.log = (text) => said.push(text);
-		const verdict = await made.lane.judgeMutant(0, mutantOf(), ['good.cjs']);
+		const verdict = await made.lane.judgeMutant(0, subtraction(), ['good.cjs']);
 		assert.deepEqual(verdict, { state: 'uncovered', tests: [] });
 		assert.equal(await made.lane.passes('good.cjs'), false);
 		assert.deepEqual(said, ['  red without any mutant, left out: good.cjs']);
@@ -343,7 +318,7 @@ ${LOAD}${EVALUATE}`;
 test('one check never measures what an earlier one executed', async () => {
 	const made = await laneOf({ 'a.cjs': GOOD, 'b.cjs': '// sum.cjs\n' });
 	try {
-		assert.deepEqual(made.lane.select([SCRIPT], mutantOf()), ['a.cjs']);
+		assert.deepEqual(made.lane.select([SCRIPT], subtraction()), ['a.cjs']);
 	} finally {
 		made.dispose();
 	}

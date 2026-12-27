@@ -18,10 +18,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { isolatedGitEnv } from '../../../lib/isolated-git-env.cjs';
 import { run } from '../../../../mutation/lua-lane.cjs';
 import { NodeSandbox } from '../../../../mutation/node-sandbox.cjs';
 import { pythonExecutable } from '../../../../lib/host/python.cjs';
+import { copyTree, repository } from '../mutation-lanes/lib/repository.js';
 
 const MUTATION = fileURLToPath(new URL('../../../../mutation/', import.meta.url));
 const windows = process.platform === 'win32' && 'the lanes end process groups';
@@ -69,17 +69,10 @@ async function withMarker(body) {
 
 test('a Node check stopped for its time leaves no process', { skip: windows }, () =>
 	withMarker(async (base, marker) => {
-		const source = path.join(base, 'real');
-		const copy = path.join(base, 'copy');
-		fs.mkdirSync(source);
-		fs.writeFileSync(path.join(source, 'stuck.cjs'), stuck(marker));
-		const git = (...args) =>
-			execFileSync('git', args, { cwd: source, env: isolatedGitEnv(), stdio: 'ignore' });
-		git('init', '-q');
-		git('add', '-A');
-		git('-c', 'user.name=a', '-c', 'user.email=a@example.com', 'commit', '-q', '-m', 'sample');
-		fs.cpSync(source, copy, { recursive: true, filter: (name) => path.basename(name) !== '.git' });
+		const { base: made, source, dispose } = repository({ 'stuck.cjs': stuck(marker) });
+		const copy = copyTree(source, path.join(made, 'copy'));
 		const { timedOut } = await new NodeSandbox(source, copy).run(['stuck.cjs'], {}, LIMIT_MS);
+		dispose();
 		assert.equal(timedOut, true);
 	})
 );

@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4080,
-		"total": 17596,
+		"files": 4079,
+		"total": 17595,
 		"complex_function": 3020,
-		"dead_export": 456,
+		"dead_export": 455,
 		"long_function": 4876,
 		"duplicate_block": 3300,
 		"long_file": 5636,
@@ -13458,9 +13458,6 @@
 		},
 		"tools/maintainer/new-hotstring.cjs": {
 			"complex_function": 1
-		},
-		"tools/maintainer/new-module.cjs": {
-			"dead_export": 1
 		},
 		"tools/maintainer/rename-product.cjs": {
 			"complex_function": 1
