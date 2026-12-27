@@ -35,6 +35,21 @@ helpers.describe("a search timer macOS would not stop", function()
 		helpers.assert_true(w.pause())
 	end)
 
+	it("is asked once, under its own name, when it was to give the clipboard back", function(w)
+		w.copied()
+		w.refuse_writes("false")
+		w.fire()
+		w.refuse_writes(nil)
+		w.stop_mode = "false"
+		helpers.assert_eq(w.pause(), false)
+		helpers.assert_eq(w.timers[2].stops, 1)
+		w.expect_log("error", "search_web restore timer stop refused")
+		w.expect_log("error", "search_web capture timer stop refused", 0)
+		w.stop_mode = nil
+		helpers.assert_true(w.pause())
+		w.expect_restored()
+	end)
+
 	it("is owed even when it is no timer at all", function(w)
 		w.timer_plans[1] = function() return true end
 		w.copied()

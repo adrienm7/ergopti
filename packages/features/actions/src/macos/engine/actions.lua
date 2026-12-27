@@ -1741,7 +1741,8 @@ end
 --- @param slot string `capture` or `restore`.
 --- @return table|userdata|nil handle
 local function get_search_timer(slot)
-	return slot == "capture" and _search_capture_timer or _search_restore_retry_timer
+	if slot == "capture" then return _search_capture_timer end
+	return _search_restore_retry_timer
 end
 
 local function get_search_timer_parent(slot)
