@@ -12,7 +12,7 @@ local Bench = require("tests.unit.keyboard.tap_hold.engine.engine_bench")
 local send = Bench.send
 
 local UP, DOWN = Bench.UP, Bench.DOWN
-local RCTRL, A = 97, 30
+local RCTRL, CTRL, CAPS, ONE, A = 97, 29, 58, 2, 30
 
 helpers.describe("the owner of a one-shot Shift (engine-input-owner)", function()
 	helpers.it("keeps a Shift a tap armed when an input owner clears its own", function()
@@ -33,5 +33,28 @@ helpers.describe("the owner of a one-shot Shift (engine-input-owner)", function(
 			return true
 		end)
 		helpers.assert_eq(send(e, A, DOWN, 1100), "pass")
+	end)
+
+	helpers.it("lets an arm go with a key that has no capital, so the next one can be made", function()
+		local e = Bench.engine({}, { key_text = function() return "1" end })
+		local function yes() return true end
+		e:arm_one_shot(1000, yes)
+		helpers.assert_eq({ send(e, ONE, DOWN, 1100), e:input_arm_state(), e.one_shot_until }, { "pass" })
+		helpers.assert_eq(e:arm_one_shot(1200, yes), true)
+	end)
+
+	helpers.it("waits over a modifier and Caps Lock even where the layout gives them a text", function()
+		local e = Bench.engine({}, { key_text = function() return "a" end })
+		e:arm_one_shot(1000, function() return true end)
+		for _, code in ipairs({ CTRL, CAPS }) do
+			helpers.assert_eq({ send(e, code, DOWN, 1100), e:input_arm_state() }, { "pass", "armed" }, tostring(code))
+		end
+		helpers.assert_eq(send(e, A, DOWN, 1200), "42v 30v")
+	end)
+
+	helpers.it("takes a function as a sticky modifier's owner, not something that can be called", function()
+		local e = Bench.engine()
+		local callable = setmetatable({}, { __call = function() return true end })
+		helpers.assert_eq({ e:arm_sticky(1000, { CTRL }, callable), e:sticky_armed() }, { false })
 	end)
 end)
