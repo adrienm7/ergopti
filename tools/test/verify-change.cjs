@@ -56,6 +56,7 @@ const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
+const GateFailures = require('./lib/gate-failures.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
@@ -1482,11 +1483,11 @@ let changeScopeFile = null;
 // gate is re-run there (runBaseline).
 let gateRoot = REPO_ROOT;
 
-function runNpm(script, extra = [], env = {}) {
+function runNpm(script, extra = [], env = {}, stdio = 'inherit') {
 	const scope = changeScopeFile ? { VERIFY_CHANGE_SCOPE: changeScopeFile } : {};
 	return spawnSync('npm', ['run', script, ...(extra.length > 0 ? ['--', ...extra] : [])], {
 		cwd: gateRoot,
-		stdio: 'inherit',
+		stdio,
 		shell: true,
 		...(changeScopeFile || Object.keys(env).length > 0
 			? { env: { ...process.env, ...scope, ...env } }
@@ -1674,7 +1675,8 @@ function runGate(gate, info = {}) {
 			};
 		return runJsChecks(spec.npm, [`--checks=${info.checks.join(',')}`, '--jobs=auto']);
 	}
-	if (gate === 'format' && info.changedOnly) return runNpm('format:check:changed');
+	if (gate === 'format' && info.changedOnly)
+		return GateFailures.hear(gate, (stdio) => runNpm('format:check:changed', [], {}, stdio));
 	if (spec.checks) {
 		if (!Array.isArray(info.checks) || info.checks.length === 0)
 			return { error: new Error(`gate "${gate}" was selected without its checks`) };
@@ -1687,7 +1689,9 @@ function runGate(gate, info = {}) {
 	const lacking = spec.unavailable?.();
 	if (lacking) return { skipped: lacking };
 	if (spec.npm) {
-		const result = runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
+		const result = GateFailures.hear(gate, (stdio) =>
+			runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot), stdio)
+		);
 		return spec.deferral !== undefined && result.status === spec.deferral
 			? { skipped: `${gate}: the network refused a download, so nothing was tested here` }
 			: result;
@@ -1717,9 +1721,11 @@ function runGate(gate, info = {}) {
 		env: { ...process.env, ERGOPTI_AHK_RESULTS_FILE: resultsFile }
 	});
 	let manifest;
+	let said;
 	try {
 		const validate = gate === 'ahk-e2e' ? validateAhkE2eManifest : validateAhkSuiteManifest;
-		manifest = validate(fs.readFileSync(resultsFile, 'utf8'));
+		said = fs.readFileSync(resultsFile, 'utf8');
+		manifest = validate(said);
 	} catch (error) {
 		manifest = {
 			complete: false,
@@ -1739,7 +1745,7 @@ function runGate(gate, info = {}) {
 		console.log(
 			`verify-change: AHK execution manifest complete (${manifest.executed_count}/${manifest.planned}).`
 		);
-		return result;
+		return { ...result, said };
 	}
 	console.error(
 		`verify-change: AHK execution manifest incomplete (${manifest.executed_count}/${manifest.planned}).`
@@ -2003,7 +2009,7 @@ const JS_GATES = new Set(['js', 'cross-cutting', 'feature-js']);
  * @param {string} root That checkout.
  * @param {string} gate Gate name.
  * @param {object} info Its selection.
- * @returns {'red'|'green'|null} Null when it could not run there.
+ * @returns {{names: string[], hidden: string|null}|null} What failed; null when it could not run there.
  */
 function runGateIn(root, gate, info) {
 	const saved = gateRoot;
@@ -2011,7 +2017,7 @@ function runGateIn(root, gate, info) {
 	try {
 		const res = runGate(gate, info);
 		if (res.skipped || res.error || wasInterrupted(res)) return null;
-		return isRed(res) ? 'red' : 'green';
+		return isRed(res) ? GateFailures.failuresOf(gate, res.said) : { names: [], hidden: null };
 	} finally {
 		gateRoot = saved;
 	}
@@ -2083,7 +2089,7 @@ function conclude(gate, res, verdict) {
 /**
  * Turns a red gate into the verdict of change-verdict.cjs: JS gates per red
  * check (missing prerequisite, re-run alone, base), a gate run under Wine per
- * test, other gates as a whole (base). Only reds the change introduced keep the gate red.
+ * test, other gates per failure their output names (gate-failures.cjs). Only reds the change introduced keep the gate red.
  * @param {string} gate Gate name.
  * @param {object} info Its selection.
  * @param {object} res Its red result.
@@ -2116,13 +2122,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 			changedFiles
 		});
 	} else
-		verdict = Verdict.classifyFailures({
-			failed: [gate],
-			requiresOf: () => [],
-			missing: () => [],
-			retry: null,
-			baseline: () => baseline.gate(gate, info)
-		});
+		verdict = GateFailures.judgeWhole(gate, res.said, (names) => baseline.gate(gate, info, names));
 	return conclude(gate, res, verdict);
 }
 

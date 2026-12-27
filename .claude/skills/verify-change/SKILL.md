@@ -74,8 +74,10 @@ Three selections are added to the file rules:
   a red also red on the base is pre-existing and reported. Only a red that is
   green or absent on the base blocks. Lua suites are judged file by file the
   same way: a red file is excused only when that same file is red on the base.
-  Other gates are re-run whole on the base. Each base answer is kept for that
-  base commit.
+  Other gates are compared failure by failure, by the names their output gives
+  (`tools/test/lib/gate-failures.cjs`): a gate without a reader there, or a run
+  that stopped before its end, blocks whatever the base says. Each base answer is
+  kept for that base commit.
   Hosted CI never skips a prerequisite. Declare `"requires"` on a check that
   needs a host tool, rather than reading its error text.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run

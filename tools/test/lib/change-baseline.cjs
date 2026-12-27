@@ -202,6 +202,28 @@ function baseHasGate(checkout, script, info) {
 }
 
 /**
+ * Which failures of a whole gate the base has too, from what is kept or from a run.
+ * @param {{known: () => object, remember: Function, run: () => object|null}} base
+ *   What is kept of the base, how to keep more, and how to run the gate there.
+ * @param {string} gate Gate name.
+ * @param {object} info Its selection.
+ * @param {string[]} names Failures of the change (gate-failures.cjs).
+ * @returns {string[]} Those red on the base.
+ */
+function redOnBase({ known, remember, run }, gate, info, names) {
+	const unitOf = (name) => [...(info.files || [Evidence.WHOLE]), name].join('\n');
+	const kept = (name) => known().get(gate, unitOf(name));
+	if (names.some((name) => kept(name) === null)) {
+		const found = run();
+		if (found === null) return [];
+		const red = names.filter((name) => found.names.includes(name));
+		// A run that did not tell everything proves no failure absent.
+		remember(gate, (found.hidden ? red : names).map(unitOf), red.map(unitOf));
+	}
+	return names.filter((name) => kept(name) === 'red');
+}
+
+/**
  * The runners of a base commit.
  * @param {object} options
  * @param {string} options.root Checkout of the change.
@@ -210,8 +232,8 @@ function baseHasGate(checkout, script, info) {
  * @param {Record<string, string>} options.driverOfGate Driver of each suite gate.
  * @param {(gate: string, info: object) => string|undefined} options.npmScriptOf
  *   The npm script a gate runs.
- * @param {(root: string, gate: string, info: object) => 'red'|'green'|null} options.runGateIn
- *   Runs a whole gate in a checkout.
+ * @param {(root: string, gate: string, info: object) => {names: string[], hidden: string|null}|null} options.runGateIn
+ *   Runs a whole gate in a checkout and reads what failed there.
  * @returns {{js: Function, lua: Function, gate: Function, wine: Function, changedFiles: () => string[], dispose: () => void}}
  */
 function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptOf, runGateIn }) {
@@ -273,17 +295,13 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 				unknown: question.names.some((name) => outcome(question, name) === null)
 			}));
 		},
-		gate(gate, info) {
-			const unit = (info.files || [Evidence.WHOLE]).join('\n');
-			const unknown = { failed: [], unknown: [gate] };
-			if (known().get(gate, unit) === null) {
-				if (!checkout.root() || !baseHasGate(checkout, npmScriptOf(gate, info), info))
-					return unknown;
-				const outcome = runGateIn(checkout.root(), gate, info);
-				if (outcome === null) return unknown;
-				remember(gate, [unit], outcome === 'red' ? [unit] : []);
-			}
-			return { failed: known().get(gate, unit) === 'red' ? [gate] : [], unknown: [] };
+		/** Which of the named failures of a whole gate are red on the base too. */
+		gate(gate, info, names) {
+			const run = () =>
+				checkout.root() && baseHasGate(checkout, npmScriptOf(gate, info), info)
+					? runGateIn(checkout.root(), gate, info)
+					: null;
+			return redOnBase({ known, remember, run }, gate, info, names);
 		},
 		/** Runs Windows test files under Wine on the base; null when it cannot say. */
 		wine(gate, mode, files) {
