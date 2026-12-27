@@ -7,6 +7,10 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.archive.test_artifact_sealed_adoption",
+	"tests.unit.updater.engine.archive.test_artifact_reentrancy",
+	"tests.unit.updater.engine.archive.test_artifact_master",
+	"tests.unit.updater.engine.archive.test_artifact_install_reentrancy",
 	"tests.unit.updater.ui.menu_about.test_menu_about_rows",
 	"tests.unit.updater.ui.menu_about.test_menu_about_item",
 	"tests.unit.updater.ui.update_check.test_changelog_releases",

@@ -83,6 +83,8 @@ local function library(world)
 	return setmetatable({}, { __index = function(_, symbol)
 		local name = symbol:sub(#M.PREFIX + 1)
 		assert(symbol:sub(1, #M.PREFIX) == M.PREFIX and SYMBOLS[name], "unknown symbol " .. symbol)
+		-- The real FFI resolves only what a cdef declared.
+		assert(table.concat(world.cdefs):find(symbol .. "(", 1, true), "undeclared symbol " .. symbol)
 		if world.missing[name] then
 			if world.missing[name] == "nil" then return nil end
 			error("undefined symbol: " .. symbol)
@@ -95,7 +97,7 @@ local function ffi_double(world)
 	local ffi = { os = "Linux", C = {} }
 	function ffi.cdef(source) world.cdefs[#world.cdefs + 1] = source end
 	function ffi.cast(kind, value)
-		if kind == "void *" then return world.NULL end
+		if kind == "void *" then return value == 0 and world.NULL or { value } end
 		if kind == "int64_t" then return { int64 = value } end
 		return value
 	end

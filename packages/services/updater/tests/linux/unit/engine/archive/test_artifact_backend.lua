@@ -211,6 +211,7 @@ helpers.describe("Native artifact capability", function()
 		available(clock(5, { 5, 5 }))
 		available(clock(0, { 0, 0 }))
 		refused(clock(4, { 5, 6 }))
+		refused(clock(999999.5, { 1000000, 1000000 }))
 		refused(clock(7, { 5, 6 }))
 		refused(clock(-1, { -2, 6 }))
 		refused(clock(0 / 0, { 5, 6 }))
@@ -283,6 +284,7 @@ helpers.describe("Pinned Ollama artifact identity", function()
 			helpers.assert_not_nil((world.Output.native_ollama_artifact(Steps.ASSET)))
 			helpers.assert_not_nil((world.Output.native_ollama_artifact(arm())))
 			helpers.assert_not_nil((world.Output.native_ollama_artifact(asset({ bytes = 9007199254740991 }))))
+			helpers.assert_not_nil((world.Output.native_ollama_artifact(asset({ bytes = 1 }))))
 		end)
 	end)
 
@@ -299,6 +301,10 @@ helpers.describe("Pinned Ollama artifact identity", function()
 				asset({ bytes = -3 }), asset({ bytes = 1.5 }), asset({ bytes = math.huge }),
 				asset({ bytes = 0 / 0 }), asset({ bytes = 9007199254740992 }),
 			}
+			for _, version in ipairs({ "1.2", "v1.2.3", "1.2.3-rc", "1.2.3.4" }) do
+				local url = Steps.ASSET.url:gsub("v1%.2%.3", "v" .. version)
+				refused[#refused + 1] = asset({ version = version, url = url })
+			end
 			for index, value in ipairs(refused) do
 				local factory, refusal = world.Output.native_ollama_artifact(value)
 				helpers.assert_nil(factory, "case " .. index)

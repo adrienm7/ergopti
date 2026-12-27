@@ -109,12 +109,34 @@ function M.installing(world)
 end
 
 --- A committed pinned artifact with an accepted local installation.
-function M.installing_pinned(world)
+local function installing_pinned(world)
 	M.commit(M.reserve_pinned(world))
 	world.execution = true
 	world.token = world.factory.begin_ollama_install(world.brand, world.transaction,
 		function() return true end, function() return world.execution end)
 	return world
+end
+
+--- Runs `body` over an accepted installation that records what it is told.
+function M.run_installing(body, pinned)
+	World.run(nil, function(world)
+		if pinned then installing_pinned(world) else M.installing(world) end
+		world.results, world.finished = {}, {}
+		world.done = function(result) world.results[#world.results + 1] = result end
+		body(world)
+	end)
+end
+
+--- Asks for one reader child.
+function M.feed(world, mode, callback)
+	return world.factory.install_feed(world.token, mode or "extract", "/work", callback or world.done)
+end
+
+--- Ends the installation, keeping or discarding the artifact.
+function M.finish(world, keep)
+	return world.factory.finish_install(world.token, keep, function(result)
+		world.finished[#world.finished + 1] = result
+	end)
 end
 
 return M
