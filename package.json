@@ -1493,7 +1493,8 @@
 		"test:mutation-template-engine-s3-render": "node ./tools/test/test-mutation-template-engine-s3-render.cjs",
 		"test:mutation-template-parts-s4-sigma": "node ./tools/test/test-mutation-template-parts-s4-sigma.cjs",
 		"test:mutation-template-parts-s4-text": "node ./tools/test/test-mutation-template-parts-s4-text.cjs",
-		"test:mutation-template-parts-s5-values": "node ./tools/test/test-mutation-template-parts-s5-values.cjs"
+		"test:mutation-template-parts-s5-values": "node ./tools/test/test-mutation-template-parts-s5-values.cjs",
+		"test:mutation-editor-page-review-newline": "node ./tools/test/test-mutation-editor-page-review-newline.cjs"
 	},
 	"type": "module",
 	"imports": {

@@ -1775,6 +1775,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s5-values.cjs"],
 			"repro": "node tools/test/test-mutation-template-parts-s5-values.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-review-newline",
+			"ordinal": 1279,
+			"name": "behavior of the editor page review newline",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-review-newline.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-review-newline.cjs"
 		}
 	]
 }
