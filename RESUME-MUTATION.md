@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:45 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:46 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -90,7 +90,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-lua`: `3d6be060` on GitHub, 13 files to measure again. The Linux extension menu (`shortcuts.lua:77`) went to `keyboard-linux`, branch `mutation/keyboard-linux-after`.
 - `keyboard-windows`: final measure 9,931 mutants, 3 survivors, 4 not reached, 2 not judged, being settled; `combinations.ahk` measuring; `d2d08a8143` being pushed, not the final SHA. Next lot there: `ai-windows-engine` (first the unstable `test_ollama_managed_origin.ahk`).
 - For Adrien: on Windows, pausing the app while a key pair waits loses the first key's letter; wanted and tested on dev (`_KCCE_NativePauseBody`). Keep, or send the letter before the pause?
-- `updater-lua`: Flatpak correction on GitHub, `fdcf6567a5` (`mutation/updater-lua-end`); the unstable test (`05df650cbd`) and AppImage (`c74738fd26`) in the next push, SHA about 06:45; third batch.
+- `updater-lua`: `31e0c34fcc` on GitHub (Flatpak, unstable test, AppImage), hook green; third batch; its measure goes on.
 - `gestures-windows`: `5715c703b0` on GitHub, green, NOT closed: config.ahk 91.2 %, 188 equivalents to read again, final measure with the repaired tool. Then `ai-windows-ui`.
 - 06:28, nothing new on GitHub for three hours or more: metrics-macos, metrics-windows, shortcuts-macos, actions-workflows-windows, tools-build-python-a, keyboard-macos-engine, entry-points; all asked to push, in slices if needed.
 - **Node lane alert (06:31)**: a mutant that starts npm could empty `node_modules/@*/`, then false kills. Correction `7b62b022` (not pushed yet). `tools-build-node`, `tools-diagnostics-rest`, `tools-dev-bench`, `web-packages`, `settings` asked whether their kills hold.
@@ -149,7 +149,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 05:47 | 49 | `07369547ee` | docs(mutation): note where the diagnostics lot stands, with its test counts |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 06:00 | 100 | `09722c964d` | fix(mutation): keep and serve a script imported under a query |
-| `mutation/updater-lua-end` | 27/12 05:12 | 2 | `fdcf6567a5` | fix(updater): name the Flatpak dispatch a give-up cancels |
+| `mutation/updater-lua-end` | 27/12 06:18 | 23 | `31e0c34fcc` | test(updater): derive product names and cover the release swap script |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
