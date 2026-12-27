@@ -486,7 +486,7 @@ TOML_ArrayRecoveryHeader(Line) {
 			|| StrLen(Match[1]) != StrLen(Match[3])
 		return false
 	Inner := Trim(Match[2])
-	BasicQuoted := '"(?:[^"\\]|\\.)*"'
+	BasicQuoted := '"(?:[^"\\]++|\\.)*+"'
 	Quoted := "(?:" . BasicQuoted . "|'[^']*')"
 	Kind := TOML_LiteralKind(Inner)
 	if RegExMatch(Inner, "^" . Quoted . "$") || (Kind != "unknown" && Kind != "string")
@@ -618,7 +618,7 @@ TOML_LiteralKind(RawValue) {
 		; Multiline literals also allow one or two quotes inside the body or
 		; immediately before the closing triple, but never a closed-token tail.
 		if RegExMatch(Literal, "^'[^']*'$")
-				|| RegExMatch(Literal, "s)^'''(?:(?!''').)*'{3,5}$")
+				|| RegExMatch(Literal, "s)^'''(?:[^']++|'(?!''))*+'{3,5}$")
 				return "string"
 		if (StrLen(Literal) >= 2
 		and SubStr(Literal, 1, 1) == '"'

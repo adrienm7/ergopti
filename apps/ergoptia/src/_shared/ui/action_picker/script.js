@@ -33,11 +33,9 @@
  * from the list the host passes (`promptChoices`, `defaultCount`), and posts
  * "<profile_id>" or "<profile_id>|<count>". An llm_vision action opens a choice
  * of vision backend (`visionChoices`: {value, label, defaultModel}) and an
- * optional model name, and posts "<backend>" or "<backend>|<model>". An
- * llm_language action opens a choice of target language (`languageChoices`:
- * {value, label}, the interface language first) and posts its value.
- * Other kinds (a URL, a wrap pair) confirm without one and keep the host's own
- * prompt.
+ * optional model name, and posts "<backend>" or "<backend>|<model>".
+ * Other kinds (a URL, a wrap pair, a translation's target language) confirm
+ * without one and keep the host's own prompt.
  *
  * When the current action takes a parameter, an "edit" button reopens it
  * directly: its own editor for the kinds above, the host's prompt otherwise.
@@ -94,7 +92,7 @@ const collapsed = new Set();
 
 // Visible (rendered + focusable) action rows in display order: {id, el}.
 let visible = [];
-let activeIndex = 0;
+let activeIndex;
 // Whether the search field names the highlighted option: only once the arrows
 // or the search moved it. A field that took the focus already naming it was
 // read as that option (« Taper un texte, current action, 1 of 3 »), never as
@@ -103,11 +101,11 @@ let activeIndex = 0;
 let fieldPoints = false;
 // Ids of the rendered list boxes and options, numbered afresh by each render.
 let listboxIds = [];
-let optionCount = 0;
+let optionCount;
 
-let currentId = 'none';
+let currentId;
 // The name of the list box of the actions shown above any heading.
-let listLabel = '';
+let listLabel;
 let strings = { noResults: 'No matching action' };
 // Ready and navigation completion can both push the same document payload.
 let initialized = false;
@@ -173,7 +171,6 @@ function init(data) {
 	promptChoices = Array.isArray(data.promptChoices) ? data.promptChoices : null;
 	defaultCount = typeof data.defaultCount === 'number' ? data.defaultCount : null;
 	visionChoices = Array.isArray(data.visionChoices) ? data.visionChoices : null;
-	languageChoices = Array.isArray(data.languageChoices) ? data.languageChoices : null;
 	if (paramStrings) {
 		el('param-back').textContent = paramStrings.back || '';
 		el('param-save').textContent = paramStrings.save || '';
@@ -181,7 +178,6 @@ function init(data) {
 		el('param-count-label').textContent = paramStrings.countLabel || '';
 		el('param-vision-provider-label').textContent = paramStrings.visionProviderLabel || '';
 		el('param-vision-model-label').textContent = paramStrings.visionModelLabel || '';
-		el('param-language-label').textContent = paramStrings.languageLabel || '';
 		el('param-program-executable-label').textContent = paramStrings.programExecutableLabel || '';
 		el('param-program-arguments-label').textContent = paramStrings.programArgumentsLabel || '';
 		el('param-program-add').textContent = paramStrings.programAddLabel || '';
@@ -272,7 +268,6 @@ function editCurrent() {
 
 function focusSearch() {
 	const s = el('search');
-	if (!s) return;
 	s.focus();
 	// The second try is for a host that has not given the view focus yet; it
 	// must not take the focus back from a control the user moved to meanwhile.
@@ -289,16 +284,15 @@ function focusSearch() {
 // chain of headings with strictly increasing level that contain it.
 function ancestorsOf(i) {
 	const stack = [];
-	for (let j = 0; j < i; j++) {
-		const e = entries[j];
+	for (const [j, e] of entries.entries()) {
+		if (j === i) break;
 		if (e.kind !== 'heading') continue;
 		while (stack.length && entries[stack[stack.length - 1]].level >= e.level) stack.pop();
 		stack.push(j);
 	}
-	// Drop any trailing headings that are siblings (level >= entries[i].level when i is a heading).
-	if (entries[i] && entries[i].kind === 'heading') {
-		while (stack.length && entries[stack[stack.length - 1]].level >= entries[i].level) stack.pop();
-	}
+	// Drop the trailing headings that are siblings of a heading `i`; an action has
+	// no level, so none is dropped for one.
+	while (stack.length && entries[stack[stack.length - 1]].level >= entries[i].level) stack.pop();
 	return stack;
 }
 
@@ -331,8 +325,7 @@ function render() {
 	const headingHasMatch = new Set();
 	if (searching) {
 		const stack = [];
-		for (let i = 0; i < entries.length; i++) {
-			const e = entries[i];
+		for (const [i, e] of entries.entries()) {
 			if (e.kind === 'heading') {
 				while (stack.length && entries[stack[stack.length - 1]].level >= e.level) stack.pop();
 				stack.push(i);
@@ -362,7 +355,7 @@ function render() {
 			} else if (hiddenByFold(i)) {
 				continue;
 			}
-			const row = buildActionRow(e, e.special ? 0 : curLevel);
+			const row = buildActionRow(e, curLevel);
 			if (listbox === null) {
 				listbox = document.createElement('ul');
 				listbox.className = 'options';
@@ -384,8 +377,8 @@ function render() {
 	if (!el('empty').hidden) el('empty').textContent = strings.noResults;
 	el('count').textContent = visible.length ? String(visible.length) : '';
 	el('search').setAttribute('aria-controls', listboxIds.join(' '));
-	// No option to name while nothing is pickable.
-	if (!visible.length) el('search').setAttribute('aria-activedescendant', '');
+	// No option is named until the highlight below names one, when any is pickable.
+	el('search').setAttribute('aria-activedescendant', '');
 
 	let start = 0;
 	for (let k = 0; k < visible.length; k++) {
@@ -394,7 +387,7 @@ function render() {
 			break;
 		}
 	}
-	if (visible.length) setActive(start, true);
+	setActive(start);
 }
 
 function matches(actionEntry, q) {
@@ -500,8 +493,9 @@ function buildActionRow(e, depth) {
 	return row;
 }
 
-function setActive(idx, instant) {
-	if (idx < 0 || idx >= visible.length) return;
+// Highlights row `idx`; does nothing on a list with no pickable row.
+function setActive(idx) {
+	if (idx >= visible.length) return;
 	if (visible[activeIndex] && visible[activeIndex].el) {
 		visible[activeIndex].el.classList.remove('active');
 		visible[activeIndex].el.setAttribute('aria-selected', 'false');
@@ -557,8 +551,7 @@ function closeToc(returnFocus) {
 function buildToc() {
 	const inner = el('toc-inner');
 	inner.innerHTML = '';
-	for (let i = 0; i < entries.length; i++) {
-		const e = entries[i];
+	for (const [i, e] of entries.entries()) {
 		if (e.kind !== 'heading') continue;
 		const lvl = Math.min(e.level, 4);
 		const item = document.createElement('li');
@@ -590,17 +583,6 @@ function tocGoto(i) {
 // 7/ Parameter editor (send_text, send_key, send_shortcut)
 // ============================================================
 
-// The parameter kinds this page edits itself. Every other kind is left to the
-// host's own prompt, which receives a confirm without a `parameter`.
-const EDITABLE_KINDS = new Set([
-	'text',
-	'key',
-	'shortcut',
-	'llm_prompt',
-	'llm_vision',
-	'llm_language',
-	'program'
-]);
 const SEND_INPUT_KINDS = new Set(['text', 'key', 'shortcut']);
 
 // Host-supplied: the decoded _shared/shortcuts/data/actions/send_keys.json, the
@@ -609,8 +591,8 @@ const SEND_INPUT_KINDS = new Set(['text', 'key', 'shortcut']);
 // localized strings of the editor ({ save, back, captureKey, captureShortcut,
 // prompts: {kind: text}, errors: {kind: text} }). All are required to edit.
 let sendVocabulary = null;
-let executableSyntax = '';
-let commandIsPrimary = false;
+let executableSyntax;
+let commandIsPrimary;
 let paramStrings = null;
 let programProviders = null;
 let automationProviders = null;
@@ -628,14 +610,11 @@ let visionChoices = null;
 let visionModelDrafts = new Map();
 let visionModelOwner = null;
 
-// Host-supplied for llm_language: the target languages a binding may name
-// ([{value, label}]: "ui" for the interface language, then every locale).
-let languageChoices = null;
-
 // The entry being edited, or null while the list is shown.
 let editing = null;
 
 const TRIM = /^[ \t\r\n\v\f]+|[ \t\r\n\v\f]+$/g;
+const trimmed = (text) => text.replace(TRIM, '');
 const asciiLower = (text) => text.replace(/[A-Z]/g, (c) => c.toLowerCase());
 const isControl = (code) => code <= 0x1f || (code >= 0x7f && code <= 0x9f);
 
@@ -659,8 +638,7 @@ function parseSendText(value) {
 }
 
 function parseSendKey(value, lowerLetter) {
-	const wanted = value.replace(TRIM, '');
-	if (wanted === '') return null;
+	const wanted = trimmed(value);
 	const entry = findVocabularyEntry(sendVocabulary.keys, asciiLower(wanted));
 	if (entry) return entry.id;
 	const points = Array.from(wanted);
@@ -669,11 +647,10 @@ function parseSendKey(value, lowerLetter) {
 }
 
 function parseSendShortcut(value) {
-	const wanted = value.replace(TRIM, '');
-	if (wanted === '') return null;
+	const wanted = trimmed(value);
 	let keyToken;
 	let modTokens;
-	if (wanted.length >= 2 && wanted.endsWith('++')) {
+	if (wanted.endsWith('++')) {
 		keyToken = '+';
 		modTokens = wanted.slice(0, -2).split('+');
 	} else {
@@ -683,10 +660,7 @@ function parseSendShortcut(value) {
 	if (modTokens.length === 0) return null;
 	const held = new Set();
 	for (const token of modTokens) {
-		const entry = findVocabularyEntry(
-			sendVocabulary.modifiers,
-			asciiLower(token.replace(TRIM, ''))
-		);
+		const entry = findVocabularyEntry(sendVocabulary.modifiers, asciiLower(trimmed(token)));
 		if (!entry || held.has(entry.id)) return null;
 		held.add(entry.id);
 	}
@@ -717,7 +691,7 @@ function parseLlmPrompt(value) {
 		parts.length === 3 &&
 		(parts[0] !== 'translate' ||
 			parts[2] === '' ||
-			parts[2] !== parts[2].replace(TRIM, '') ||
+			parts[2] !== trimmed(parts[2]) ||
 			/[{}\x00-\x1f\x7f-\x9f]/.test(parts[2]))
 	)
 		return null;
@@ -728,9 +702,7 @@ function parseLlmPrompt(value) {
 	if (!/^[0-9]+$/.test(parts[1])) return null;
 	const count = Number(parts[1]);
 	if (count < LLM_PROMPT_MIN_PREDICTIONS || count > LLM_PROMPT_MAX_PREDICTIONS) return null;
-	const parsed = { profileId: profileId, numPredictions: count };
-	if (parts.length === 3) parsed.translationTarget = parts[2];
-	return parsed;
+	return { profileId: profileId, numPredictions: count, translationTarget: parts[2] };
 }
 
 // The rules pinned by _shared/tests/corpus/llm/vision_vectors.json:
@@ -750,19 +722,14 @@ function parseLlmVision(value) {
 	return { backend: parts[0], model: model };
 }
 
-// Canonical form of a value, or null when invalid.
+// Canonical form of a typed or chosen value, or null when invalid. A program
+// has none here: ProgramParameter.encode already refuses what it cannot read back.
 function parseParameter(kind, value) {
-	if (typeof value !== 'string') return null;
-	if (kind === 'program')
-		return ProgramParameter.parse(value, executableSyntax) === null ? null : value;
 	if (kind === 'text') return parseSendText(value);
 	if (kind === 'key') return parseSendKey(value, false);
 	if (kind === 'shortcut') return parseSendShortcut(value);
 	if (kind === 'llm_prompt') return parseLlmPrompt(value) === null ? null : value;
-	if (kind === 'llm_vision') return parseLlmVision(value) === null ? null : value;
-	if (kind === 'llm_language')
-		return languageChoices !== null && findLanguageChoice(value) !== null ? value : null;
-	return null;
+	return parseLlmVision(value) === null ? null : value;
 }
 
 // KeyboardEvent.key values of the keys send_keys.json names.
@@ -798,8 +765,8 @@ function namedKey(e) {
 function shortcutKeyToken(e) {
 	const named = namedKey(e);
 	if (named) return named;
-	if (/^Key[A-Z]$/.test(e.code || '')) return e.code.slice(3).toLowerCase();
-	if (/^Digit[0-9]$/.test(e.code || '')) return e.code.slice(5);
+	if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
+	if (/^Digit[0-9]$/.test(e.code)) return e.code.slice(5);
 	if (typeof e.key === 'string' && Array.from(e.key).length === 1) return e.key;
 	return null;
 }
@@ -819,13 +786,15 @@ function captureShortcut(e) {
 	return key === null ? null : mods.concat([key]).join('+');
 }
 
+// Whether the page edits the parameter of an action entry itself. Every other
+// kind is left to the host's own prompt, which receives a confirm without a
+// `parameter`.
 function canEdit(entry) {
-	if (!entry || !EDITABLE_KINDS.has(entry.parameter) || paramStrings === null) return false;
+	if (paramStrings === null) return false;
 	if (entry.parameter === 'program') return typeof ProgramParameter === 'object';
 	if (entry.parameter === 'llm_prompt')
 		return promptChoices !== null && promptChoices.length > 0 && defaultCount !== null;
 	if (entry.parameter === 'llm_vision') return visionChoices !== null && visionChoices.length > 0;
-	if (entry.parameter === 'llm_language') return false;
 	return SEND_INPUT_KINDS.has(entry.parameter) && sendVocabulary !== null;
 }
 
@@ -839,7 +808,7 @@ function appendOption(select, value, label) {
 // Fills the prompt and count choices, selecting the binding's current value;
 // a value naming a deleted prompt starts from the first prompt instead.
 function fillPromptChoices(value) {
-	const current = parseLlmPrompt(value || '');
+	const current = parseLlmPrompt(value);
 	const profile = el('param-profile');
 	const count = el('param-count');
 	profile.innerHTML = '';
@@ -882,7 +851,7 @@ function updateVisionModelHint() {
 
 // Fills the backend choices and the model field from the binding's value.
 function fillVisionChoices(value) {
-	const current = parseLlmVision(value || '');
+	const current = parseLlmVision(value);
 	const provider = el('param-vision-provider');
 	provider.innerHTML = '';
 	let selected = visionChoices[0].value;
@@ -895,7 +864,6 @@ function fillVisionChoices(value) {
 	visionModelOwner = selected;
 	const model =
 		current && current.backend === selected && current.model !== null ? current.model : '';
-	visionModelDrafts.set(selected, model);
 	el('param-vision-model').value = model;
 	updateVisionModelHint();
 }
@@ -904,7 +872,7 @@ function fillVisionChoices(value) {
 // never submit one provider's model name to a newly selected provider.
 function changeVisionProvider() {
 	const model = el('param-vision-model');
-	if (visionModelOwner !== null) visionModelDrafts.set(visionModelOwner, model.value);
+	visionModelDrafts.set(visionModelOwner, model.value);
 	visionModelOwner = el('param-vision-provider').value;
 	model.value = visionModelDrafts.get(visionModelOwner) || '';
 	updateVisionModelHint();
@@ -913,35 +881,19 @@ function changeVisionProvider() {
 // The value the vision choices describe, or null when a needed model is missing.
 function visionChoiceValue() {
 	const backend = el('param-vision-provider').value;
-	const model = el('param-vision-model').value.replace(TRIM, '');
+	const model = trimmed(el('param-vision-model').value);
 	if (model !== '') return backend + '|' + model;
 	const choice = findVisionChoice(backend);
 	return choice && choice.defaultModel ? backend : null;
-}
-
-// The language choice a value names, or null.
-function findLanguageChoice(value) {
-	for (const choice of languageChoices) if (choice.value === value) return choice;
-	return null;
-}
-
-// Fills the target languages, selecting the binding's value; a value naming
-// no offered language starts from the first choice (the interface language).
-function fillLanguageChoices(value) {
-	const select = el('param-language-select');
-	select.innerHTML = '';
-	for (const choice of languageChoices) appendOption(select, choice.value, choice.label);
-	select.value = findLanguageChoice(value || '') !== null ? value : languageChoices[0].value;
 }
 
 // The value the prompt choices describe.
 function promptChoiceValue() {
 	const count = el('param-count').value;
 	const profile = el('param-profile').value;
-	const initial = parseLlmPrompt(editing?.parameterValue || '');
+	const initial = parseLlmPrompt(editing.parameterValue);
 	if (profile === 'translate' && initial?.profileId === profile && initial.translationTarget) {
-		// A target is representable only alongside an explicit count.
-		if (count === '') return null;
+		// A target needs an explicit count: the check of the value refuses an empty one.
 		return profile + '|' + count + '|' + initial.translationTarget;
 	}
 	return count === '' ? profile : profile + '|' + count;
@@ -951,11 +903,10 @@ function openParamEditor(entry) {
 	editing = entry;
 	const choosing = entry.parameter === 'llm_prompt';
 	const vision = entry.parameter === 'llm_vision';
-	const language = entry.parameter === 'llm_language';
 	const program = entry.parameter === 'program';
 	el('param-title').textContent = entry.label;
 	el('param-prompt').textContent =
-		choosing || vision || language ? '' : (paramStrings.prompts || {})[entry.parameter] || '';
+		choosing || vision ? '' : (paramStrings.prompts || {})[entry.parameter] || '';
 	el('param-hint').textContent =
 		entry.parameter === 'key'
 			? paramStrings.captureKey
@@ -965,16 +916,15 @@ function openParamEditor(entry) {
 					? entry.hint || ''
 					: '';
 	el('param-error').hidden = true;
-	el('param-input').hidden = choosing || vision || language || program;
+	el('param-input').hidden = choosing || vision || program;
 	el('param-choice').hidden = !choosing;
 	el('param-vision').hidden = !vision;
-	el('param-language').hidden = !language;
 	el('param-program').hidden = !program;
 	el('param').hidden = false;
 	el('list').hidden = true;
 	el('search-bar').hidden = true;
 	if (program) {
-		const current = ProgramParameter.parse(entry.parameterValue || '', executableSyntax);
+		const current = ProgramParameter.parse(entry.parameterValue, executableSyntax);
 		el('param-program-executable').value = current === null ? '' : current.executable;
 		el('param-program-arguments').replaceChildren();
 		for (const argument of current === null ? [] : current.arguments)
@@ -992,11 +942,6 @@ function openParamEditor(entry) {
 	if (vision) {
 		fillVisionChoices(entry.parameterValue);
 		el('param-vision-provider').focus();
-		return;
-	}
-	if (language) {
-		fillLanguageChoices(entry.parameterValue);
-		el('param-language-select').focus();
 		return;
 	}
 	el('param-input').value = entry.parameterValue || '';
@@ -1035,11 +980,10 @@ function fillProgramProviders() {
 			: select.children.length === 1
 				? programProviderStrings.empty || ''
 				: '';
-	updateProgramProvider();
 }
 
 function updateProgramProvider() {
-	const selected = programProviders !== null && el('param-program-provider-select').value !== '';
+	const selected = el('param-program-provider-select').value !== '';
 	el('param-program-executable').hidden = selected;
 	el('param-program-executable-label').hidden = selected;
 	el('param-error').hidden = true;
@@ -1141,10 +1085,11 @@ function saveParameter() {
 				? promptChoiceValue()
 				: editing.parameter === 'llm_vision'
 					? visionChoiceValue()
-					: editing.parameter === 'llm_language'
-						? el('param-language-select').value
-						: el('param-input').value;
-	if (value === null || parseParameter(editing.parameter, value) === null) {
+					: el('param-input').value;
+	if (
+		value === null ||
+		(editing.parameter !== 'program' && parseParameter(editing.parameter, value) === null)
+	) {
 		el('param-error').textContent = (paramStrings.errors || {})[editing.parameter] || '';
 		el('param-error').hidden = false;
 		return;
@@ -1203,7 +1148,6 @@ function onKeyCaptureKeydown(e, input) {
 // or with a character when it would replace the value, and otherwise types
 // that character ("+", a capital). AltGr types.
 function onShortcutCaptureKeydown(e, input) {
-	if (MODIFIER_KEYS.has(e.key)) return;
 	const named = namedKey(e) !== null;
 	const chord = (e.ctrlKey || e.altKey || e.metaKey) && !isAltGr(e);
 	if (chord || (e.shiftKey && (named || fieldIsReplaced(input)))) {
@@ -1236,11 +1180,7 @@ function onParamKeydown(e) {
 		}
 	} else if (editing.parameter === 'key') onKeyCaptureKeydown(e, input);
 	else if (editing.parameter === 'shortcut') onShortcutCaptureKeydown(e, input);
-	else if (
-		editing.parameter === 'llm_prompt' ||
-		editing.parameter === 'llm_vision' ||
-		editing.parameter === 'llm_language'
-	)
+	else if (editing.parameter === 'llm_prompt' || editing.parameter === 'llm_vision')
 		onChoiceEditorKeydown(e);
 	else onPlainEditorKeydown(e, input);
 	return true;
@@ -1275,7 +1215,7 @@ function onPageKeydown(e) {
 		if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length);
 	} else if (e.key === 'Enter') {
 		e.preventDefault();
-		if (visible.length && visible[activeIndex]) doConfirm(visible[activeIndex].id);
+		if (visible.length) doConfirm(visible[activeIndex].id);
 	} else if (e.key === 'Escape') {
 		e.preventDefault();
 		if (!el('toc').hidden) {
@@ -1308,7 +1248,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 	el('list').addEventListener('mousemove', function (event) {
 		const row = event.target.closest('[role="option"]');
-		if (!row) return;
 		const index = visible.findIndex((each) => each.el === row);
 		if (index !== -1 && index !== activeIndex) setActive(index);
 	});

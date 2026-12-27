@@ -21,16 +21,14 @@ local function held_clear(value)
 			or seen[key] then return nil end
 		seen[key], count = true, count + 1
 	end
-	if count ~= #value or count > 9 then return nil end
+	if count ~= #value then return nil end
 	return count == 0
 end
 local function fields(value, expected)
 	if not plain(value) then return false end
-	local count = 0
-	for name in pairs(value) do if not expected[name] then return false end; count = count + 1 end
-	local wanted = 0
-	for name in pairs(expected) do if rawget(value, name) == nil then return false end; wanted = wanted + 1 end
-	return count == wanted
+	for name in pairs(value) do if not expected[name] then return false end end
+	for name in pairs(expected) do if rawget(value, name) == nil then return false end end
+	return true
 end
 local FRAME = { version = true, request = true, source = true, held = true,
 	flags = true, listen_access = true, post_access = true, ax_trusted = true, session = true }
@@ -65,7 +63,7 @@ function M.new(config)
 		return ok and valid == true
 	end
 	local function stopped(entry)
-		if not entry.task then return not entry.unknown end
+		if not entry.task then return true end
 		local ok, running = pcall(entry.task.isRunning, entry.task)
 		return ok and running == false
 	end
@@ -77,15 +75,14 @@ function M.new(config)
 		counter = counter % 9999 + 1
 		local entry = { cap = cap, request = counter, acquiring = true }
 		current = entry
-		if not pinned() then entry.failed, entry.acquiring = true, false; return false end
+		if not pinned() then entry.acquiring = false; return false end
 		local constructed, task = pcall(native.task.new, path, function(code, stdout, stderr)
-			if rawequal(current, entry) then entry.receipt = { code, stdout, stderr } end
+			entry.receipt = { code, stdout, stderr }
 		end, { tostring(counter) })
 		entry.task = task
 		if not constructed or task == nil or task == false then
 			entry.task = nil
 			entry.acquiring = false
-			entry.failed = true
 			return false
 		end
 		local started, receipt = false, nil
@@ -127,7 +124,6 @@ function M.new(config)
 				session_held = held, session_flags = raw.session.flags & MASK }
 		end)
 		busy = false
-		if not rawequal(current, entry) then return false end
 		current = nil
 		if not ok or frame == nil then return false end
 		return true, frame
@@ -145,7 +141,7 @@ function M.new(config)
 			return stopped(entry)
 		end)
 		busy = false
-		if not ok or not settled or not rawequal(current, entry) then return false end
+		if not ok or not settled then return false end
 		current = nil
 		return true
 	end

@@ -44,7 +44,7 @@ end
 --- @param output any Output of /usr/bin/memory_pressure.
 --- @return integer|nil percent Nil when the summary line is missing.
 function M.parse_free_percent(output)
-	local value = tostring(output or ""):match("[Ff]ree percentage:%s*(%d+)%%")
+	local value = tostring(output):match("[Ff]ree percentage:%s*(%d+)%%")
 	return value and tonumber(value) or nil
 end
 

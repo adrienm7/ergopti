@@ -72,9 +72,8 @@ end
 --- @param ok boolean True when the driver was installed and activation requested.
 --- @param reason string|nil Stable refusal reason.
 --- @param reload function fn() reloading the driver.
---- @return boolean scheduled
 local function report(ok, reason, reload)
-	if not ok and reason == REASON.CANCELLED then return false end
+	if not ok and reason == REASON.CANCELLED then return end
 	local failure_key = not ok and FAILURE_MESSAGE[reason] or nil
 	if not ok and not failure_key then
 		Logger.error(LOG, "The driver update settled with an unknown refusal: %s.", tostring(reason))
@@ -93,7 +92,6 @@ local function report(ok, reason, reload)
 		Logger.error(LOG, "The driver update result could not be shown to the user.")
 		if ok then reload() end
 	end
-	return committed == true
 end
 
 

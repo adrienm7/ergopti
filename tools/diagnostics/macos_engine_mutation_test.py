@@ -22,12 +22,12 @@ SPEC.loader.exec_module(engine)
 class EnginePaths(unittest.TestCase):
     def test_bundle_and_executable_of_a_built_application(self):
         app = Path(f"/Applications/{APP}.app")
-        bundle = f"/Applications/{APP}.app/Contents/Frameworks/Hammerspoon.app"
-        self.assertEqual(engine.EXECUTABLE_NAME, "Hammerspoon")
-        self.assertEqual(engine.BUNDLE_RELATIVE, "Contents/Frameworks/Hammerspoon.app")
+        bundle = f"/Applications/{APP}.app/Contents/Frameworks/{APP}Engine.app"
+        self.assertEqual(engine.EXECUTABLE_NAME, f"{APP}Engine")
+        self.assertEqual(engine.BUNDLE_RELATIVE, f"Contents/Frameworks/{APP}Engine.app")
         self.assertEqual(engine.engine_bundle(app), Path(bundle))
         self.assertEqual(
-            engine.engine_executable(app), Path(bundle + "/Contents/MacOS/Hammerspoon")
+            engine.engine_executable(app), Path(bundle + f"/Contents/MacOS/{APP}Engine")
         )
 
 

@@ -130,7 +130,8 @@ Test("Document edges: a read covers the counted days (document-edge-days)", Pref
 
 ; Each label is what its key types: asked the other way round, Windows names the key.
 ; The number pad types what another key does, and is left out: its star has a code
-; of its own, before the others.
+; of its own, before the others. Two keys may type the same character, as the one
+; beside the left Shift and the backslash of a US layout: Windows names one of them.
 _PXD_Labels(Home) {
 	static NUMPAD_STAR := 55
 	Layout := KS_ResolveKeyboardLayout(), Told := 0
@@ -141,10 +142,15 @@ _PXD_Labels(Home) {
 		if Key = -1
 			continue
 		Told += 1
-		AssertEqual(DllCall("MapVirtualKeyExW", "UInt", Integer(Code), "UInt", 3, "Ptr", Layout, "UInt") & 0xFF, Key & 0xFF, "key " . Code . " <" . Label . ">")
+		Own := DllCall("MapVirtualKeyExW", "UInt", Integer(Code), "UInt", 3, "Ptr", Layout, "UInt") & 0xFF
+		if Own != (Key & 0xFF)
+			AssertEqual(_PXD_Types(Own, Layout), _PXD_Types(Key & 0xFF, Layout), "key " . Code . " <" . Label . ">")
 	}
 	AssertTrue(Told > 30, "most keys have a label: " . Told)
 }
+; The character a virtual key types alone.
+_PXD_Types(Vk, Layout) => DllCall("MapVirtualKeyExW", "UInt", Vk, "UInt", 2, "Ptr", Layout, "UInt")
+
 Test("Document edges: a label is what its key types (document-edge-labels)", PrefetchHome_Run.Bind(_PXD_Labels))
 
 

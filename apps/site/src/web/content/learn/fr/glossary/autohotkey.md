@@ -2,7 +2,7 @@
 type: term
 slug: autohotkey
 locale: fr
-translates: '216742af9e3c'
+translates: 'fa9edb266a56'
 title: AutoHotkey
 term: AutoHotkey
 aliases: [AHK, AutoHotkey v2, script AutoHotkey]
@@ -31,9 +31,9 @@ Une touche se désigne par son nom, par son
 la [disposition de clavier](term:keyboard-layout) active, et la fenêtre Key
 History intégrée à AutoHotkey montre le code de n’importe quelle touche.
 
-Le pilote Windows de l’application Ergoptia est écrit en AutoHotkey v2. Il
-fournit les hotstrings, les touches tap-hold et les couches de l’application sur
-Windows ; sur macOS, c’est [Hammerspoon](term:hammerspoon) qui s’en charge, et
-sur Linux un service fondé sur evdev. La page des
-[fonctions d’Ergoptia](page:ergoptia-features) les détaille.
+Le pilote Windows de l’application Ergoptia est écrit en AutoHotkey v2. Il fournit les
+hotstrings, les touches tap-hold et les couches de l’application sur Windows. Sur macOS,
+[Hammerspoon](term:hammerspoon) s’occupe des hotstrings, et un moteur Karabiner livré
+avec l’application, des tap-holds et des couches. Sur Linux, un service fondé sur evdev
+fait le tout. La page des [fonctions d’Ergoptia](page:ergoptia-features) les détaille.
 [Kanata](term:kanata) est une autre possibilité sur Windows.

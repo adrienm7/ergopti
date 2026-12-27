@@ -3330,8 +3330,8 @@ existing `ConfigOutdated` notice. Do not rebuild the window, and do not delete t
 delivery owners) without a migration of the saved slots decided by the maintainer.
 Left dead on purpose, to remove in a separate change: the position-capture ports
 (`keyboard_hook.capture_position` on Linux, `KHCapturePosition` on Windows,
-`physical_capture` on macOS) and macOS `platform.remap.capture_configured_navigation_inventory`,
-whose only consumer was the window.
+`physical_capture` on macOS), whose only consumer was the window. The macOS
+navigation inventory of the remap bridge, left the same way, was removed on 2026-12-27.
 
 ## A superseded site deployment stays red (2026-11-11)
 
@@ -5079,18 +5079,24 @@ propose a split again unless a package has contributors or users of its own who 
 - keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with 2.0.0, the release first planned as 1.3; the
   npm organization `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
-- The second wave is prepared since 2026-12-24: keyboard-web, emulator (which needs it) and optimizer (beside the
-  analyzer). They stay private until the maintainer publishes them.
+- Prepared since, and private until the maintainer publishes them: keyboard-web, emulator, optimizer, layout-optimot,
+  metrics, updater, ergotype-engine, format, generator, corpus (its open tables), i18n, ai, editor, hotstrings,
+  hotstrings-catalog, touch-keyboard (Unicode emoji data) and dictionary (CC BY-SA 4.0 word lists). On PyPI, only the
+  Linux converter, `ergopti`; the other Python parts are repository scripts. The modules left are the drivers' own code.
+- The dictionary publishes three addresses, those the authors of AGID wrote in the notice its license imposes. The
+  maintainer allowed them on 2026-12-27, in that file alone. Action: any other address in a package needs their yes.
 - npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
 - The analyzer goes without the layout library: most of its layouts belong to others, many with no license stated.
   Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its license.
 - `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the license field and the README.
-- The maintainer states that they write the correction lists by hand. Some sections were built since with
-  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
-  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
-  before `@ergopti/hotstrings-catalog` is prepared.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with the help of
+  other data. Compared with their sources on 2026-12-26: `forgotten_accents` and `forgotten_accents_shared` hold only
+  word forms of Lexique (CC BY-SA 4.0); the 1,164 Typst names are all in codex 0.2.0 (Apache 2.0); 256 of the 313
+  emoji codes are names of gemoji (MIT). Each license lets the packages ship them with its credit. Action: a section
+  built from data of others gets its entry in `packages/features/hotstrings/src/node/section_licenses.json` and its
+  text in the `NOTICE.txt` beside it; the packages' `license` field follows.
 
 ## Drawn keyboards: the Mac one, no Esc and F row, CapsWord kept (2026-12-23)
 

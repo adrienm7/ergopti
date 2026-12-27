@@ -25,7 +25,7 @@ from repo_paths import PRODUCTS, rel
 
 DIAGNOSTICS = Path(__file__).resolve().parent
 sys.path.insert(0, str(DIAGNOSTICS))
-from macos_action_picker_pool_mutation_test import load
+from macos_action_picker_pool_mutation_test import load  # noqa: E402
 
 observer = load("macos-release-launch")
 APP = PRODUCTS["app.file_stem"]
@@ -219,7 +219,7 @@ class Observation(unittest.TestCase):
         self.root = Path(temporary.name).resolve()
         self.app = self.root / f"{APP}.app"
         self.launcher = self.app / f"Contents/MacOS/{APP}"
-        self.engine = self.app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+        self.engine = self.app / f"Contents/Frameworks/{APP}Engine.app/Contents/MacOS/{APP}Engine"
         for path in (self.launcher, self.engine):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"x")

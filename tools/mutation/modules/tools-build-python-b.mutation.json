@@ -29,14 +29,13 @@
 				"{tools}/build/import-menu-fonts.py",
 				"{tools}/build/generate_vhd_daemon_report_reference.py",
 				"{tools}/build/launcher_localizations.py",
-				"{packages}/layout/generator/src/common/utilities/old/ansi_layout_fix.py",
-				"{packages}/layout/generator/src/common/utilities/old/add_keymap_9.py",
 				"{tools}/build/core_sdk/installed_cli_frontend.py",
 				"{tools}/build/generate_macos_keylayouts.py"
 			],
 			"tests": [
 				"{tools}/build/**/*_test.py",
 				"{tools}/*_test.py",
+				"{packages}/analysis/corpus/**/*_test.py",
 				"{tools.ci}/runner/*.py",
 				"{tools.ci}/windows/*.py",
 				"{tools.test}/macos_dev_ollama_catalogue_test.py",
@@ -85,6 +84,589 @@
 				"{tools}/diagnostics/hs274_persistence_test.py",
 				"{tools}/diagnostics/run_installed_sdk_software_controls_mutation_test.py"
 			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{packages}/analysis/corpus/src/common/conversion_corpus.py",
+			"source": "texte = texte.replace(\"dv\", \",v\")",
+			"original": "texte = texte.replace(\"dv\", \",v\")",
+			"replacement": "pass",
+			"reason": "An earlier replacement turned every dv into ,m and none rebuilds it (tried ddvv ddv ddvdv)."
+		},
+		{
+			"file": "{packages}/analysis/corpus/src/common/conversion_corpus.py",
+			"source": "texte = texte.replace(\"dv\", \",v\")",
+			"original": "\",v\"",
+			"replacement": "\"\"",
+			"reason": "An earlier replacement turned every dv into ,m and none rebuilds it (tried ddvv ddv ddvdv)."
+		},
+		{
+			"file": "{packages}/analysis/corpus/src/common/conversion_corpus.py",
+			"source": "texte = texte.replace(\"ique\", \"àq\")",
+			"original": "texte = texte.replace(\"ique\", \"àq\")",
+			"replacement": "pass",
+			"reason": "An earlier replacement turned every ique into another sequence, so none is left."
+		},
+		{
+			"file": "{packages}/analysis/corpus/src/common/conversion_corpus.py",
+			"source": "texte = texte.replace(\"ique\", \"àq\")",
+			"original": "\"àq\"",
+			"replacement": "\"\"",
+			"reason": "An earlier replacement turned every ique into another sequence, so none is left."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_api_providers.py",
+			"source": "n_prov = len(providers) if isinstance(providers, dict) else 0",
+			"original": "isinstance(providers, dict)",
+			"replacement": "True",
+			"reason": "Reached only without errors, so providers and prices are objects."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_api_providers.py",
+			"source": "n_prov = len(providers) if isinstance(providers, dict) else 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Reached only without errors, so providers and prices are objects."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_api_providers.py",
+			"source": "n_price = len(prices) if isinstance(prices, dict) else 0",
+			"original": "isinstance(prices, dict)",
+			"replacement": "True",
+			"reason": "Reached only without errors, so providers and prices are objects."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_api_providers.py",
+			"source": "n_price = len(prices) if isinstance(prices, dict) else 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Reached only without errors, so providers and prices are objects."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_menu_persistence_contract.py",
+			"source": "HS_OPTIONAL_NULL = True",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The constant is never read."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_menu_persistence_contract.py",
+			"source": "if not (hs.get(\"section\") and hs.get(\"path\") and hs.get(\"key\")):",
+			"original": "not (hs.get(\"section\") and hs.get(\"path\") and hs.get(\"key\"))",
+			"replacement": "True",
+			"reason": "The outer condition already means section or key is missing."
+		},
+		{
+			"file": "{packages}/services/ai/catalog/common/validate_menu_persistence_contract.py",
+			"source": "if not (hs.get(\"section\") and hs.get(\"path\") and hs.get(\"key\")):",
+			"original": "\"path\"",
+			"replacement": "\"\"",
+			"reason": "The outer condition already means section or key is missing."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "sha = os.environ.get(\"GITHUB_SHA\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any default fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "run_id = os.environ.get(\"GITHUB_RUN_ID\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any default fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "attempt = os.environ.get(\"GITHUB_RUN_ATTEMPT\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any default fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "probe = load_module(root / observer_path, \"query_probe\")",
+			"original": "\"query_probe\"",
+			"replacement": "\"\"",
+			"reason": "Nothing reads the loaded module's name."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "for directory, dirs, files in os.walk(root / LAUNCHER, followlinks=False):",
+			"original": "False",
+			"replacement": "True",
+			"reason": "Linked folders are refused before the walk could follow them."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "\"Package.swift\",",
+			"original": "\"Package.swift\"",
+			"replacement": "\"\"",
+			"reason": "Package.swift already matches by its .swift suffix."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "for directory, dirs, files in os.walk(package, followlinks=False):",
+			"original": "False",
+			"replacement": "True",
+			"reason": "Linked folders are refused before the walk could follow them."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "package.mkdir()",
+			"original": "package.mkdir()",
+			"replacement": "pass",
+			"reason": "The folder, or its parent, is created or present anyway."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "resources.mkdir(parents=True, exist_ok=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The folder, or its parent, is created or present anyway."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "require(sys.platform == \"darwin\" and sys.version_info >= (3, 13), \"native_ci_required\")",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The interpreter version tuple is longer than the floor, so it is never equal."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "while chunk := stream.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The read block size does not change the digest."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "return source.replace(old, new, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count was checked to be one, so one more allowed replacement changes nothing."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "if group is not None:",
+			"original": "group is not None",
+			"replacement": "True",
+			"reason": "The group cannot be None there: an unregistered group raises earlier."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "with evidence.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value translates line endings on write."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "candidate.mkdir()",
+			"original": "candidate.mkdir()",
+			"replacement": "pass",
+			"reason": "Extraction creates the folder itself (the whole build passes without it)."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "runtime.mkdir()",
+			"original": "runtime.mkdir()",
+			"replacement": "pass",
+			"reason": "Extraction creates the folder itself (the whole build passes without it)."
+		},
+		{
+			"file": "{tools}/build/build_changelog.py",
+			"source": "sys.path.insert(0, str(_IDENTIFIERS.parent))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No identifiers module exists in the other path folder."
+		},
+		{
+			"file": "{tools}/build/build_changelog.py",
+			"source": "if not record:",
+			"original": "not record",
+			"replacement": "False",
+			"reason": "The fall-through gives the same result."
+		},
+		{
+			"file": "{tools}/build/build_changelog.py",
+			"source": "if not lines:",
+			"original": "not lines",
+			"replacement": "False",
+			"reason": "The fall-through gives the same result."
+		},
+		{
+			"file": "{tools}/build/build_changelog.py",
+			"source": "rest = rest[0].upper() + rest[1:] if rest else rest",
+			"original": "rest",
+			"replacement": "True",
+			"reason": "The captured subject is never empty."
+		},
+		{
+			"file": "{tools}/build/build_changelog.py",
+			"source": "event = os.environ.get(\"EVENT\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default matters only if it equals push."
+		},
+		{
+			"file": "{tools}/build/build_installed_source_module.py",
+			"source": "work = work.resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The folder was just created, so a strict resolve changes nothing."
+		},
+		{
+			"file": "{tools}/build/build_static_bundle.py",
+			"source": "inventory, encoding=\"utf-8-sig\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value translates line endings on write."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "self.original = None",
+			"original": "self.original = None",
+			"replacement": "pass",
+			"reason": "The attribute is always set on entry."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A missing path fails at the next step with the same error."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "data = os.read(owner[\"fd\"], SOURCE_BYTES + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The file length is already checked."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "consumer.decode().replace('#include \"hs274-installed-intent.hpp\"', actor, 1) == source,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both replacement counts refuse the same inputs."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "Path(__file__).resolve(strict=True).parent / \"inputs\" / \"hs274-installed-cli.source.hpp\"",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A missing path fails at the next step with the same error."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "output.is_absolute() and output.resolve(strict=True) == output and not output.is_symlink(),",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A missing path fails at the next step with the same error."
+		},
+		{
+			"file": "{tools}/build/core_sdk/generate_installed_cli_source.py",
+			"source": "target.parent.resolve(strict=True) == target.parent",
+			"original": "True",
+			"replacement": "False",
+			"reason": "A missing path fails at the next step with the same error."
+		},
+		{
+			"file": "{tools}/build/core_sdk/installed_cli_frontend.py",
+			"source": "return source.replace(original, successor, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The anchor was checked to occur exactly once."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "failures.append(\"original_phase_retirement_refused\")",
+			"original": "\"original_phase_retirement_refused\"",
+			"replacement": "\"\"",
+			"reason": "Only whether the list of failures is empty is read."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "sha = os.environ.get(\"GITHUB_SHA\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unset variable fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "os.environ.get(\"GITHUB_RUN_ID\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unset variable fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "os.environ.get(\"GITHUB_RUN_ATTEMPT\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unset variable fails the same pattern check with the same refusal."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "path = Path(value).resolve(strict=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The next step raises the same FileNotFoundError for a missing tool."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "tools[\"xcodegen\"] = str(xcodegen.resolve(strict=True))",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The next step raises the same FileNotFoundError for a missing tool."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "tool_inputs.append((xcodegen.resolve(strict=True), xcodegen.stat()))",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The next step raises the same FileNotFoundError for a missing tool."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "attempt.receipt = None",
+			"original": "attempt.receipt = None",
+			"replacement": "pass",
+			"reason": "The receipt is assigned by the last statement of the try, so it is still None."
+		},
+		{
+			"file": "{tools}/build/core_sdk/run_core_sdk.py",
+			"source": "raw = os.environ.get(\"RUNNER_TEMP\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A relative default is refused like the empty one."
+		},
+		{
+			"file": "{tools}/build/core_sdk/run_core_sdk.py",
+			"source": "sys.exit(status)",
+			"original": "sys.exit(status)",
+			"replacement": "pass",
+			"reason": "main only returns 0, so the process exits 0 either way."
+		},
+		{
+			"file": "{tools}/build/core_sdk/sdk_source.py",
+			"source": "1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The anchor was checked to occur exactly once."
+		},
+		{
+			"file": "{tools}/build/karabiner_manifest.py",
+			"source": "or url.path.rsplit(\"/\", 1)[-1] != manifest[\"file_name\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One or two splits from the right give the same last segment."
+		},
+		{
+			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"source": "\"OUTPUT_BYTES\": integer(policy[\"max_proxy_bytes\"], \"max_proxy_bytes\"),",
+			"original": "\"max_proxy_bytes\"",
+			"replacement": "\"\"",
+			"reason": "The line before reads the same value and raises first."
+		},
+		{
+			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"source": "(output / \"pac_generated.h\").write_text(\"\\n\".join(header), encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value translates line endings on write."
+		},
+		{
+			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value translates line endings on write."
+		},
+		{
+			"file": "{tools}/build/verify-macos-managed-ollama-publication.py",
+			"source": "if stream.read(len(expected) + 1) != expected:",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The size was checked to equal the expected one, so the read returns the same bytes."
+		},
+		{
+			"file": "{tools}/compact_data_sql.py",
+			"source": "state = _sqlite_line_state(rest if rest.endswith(\"\\n\") else rest + \"\\n\", state)",
+			"original": "rest.endswith(\"\\n\")",
+			"replacement": "False",
+			"reason": "A second line feed never changes SQLite's lexical state (30,940 inputs compared)."
+		},
+		{
+			"file": "{tools}/compact_data_sql.py",
+			"source": "return \"9e999\" if v > 0 else \"-9e999\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only infinities reach the comparison, and both bounds separate them the same way."
+		},
+		{
+			"file": "{tools}/compact_data_sql.py",
+			"source": "return \"9e999\" if v > 0 else \"-9e999\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only infinities reach the comparison, and both bounds separate them the same way."
+		},
+		{
+			"file": "{tools}/compact_data_sql.py",
+			"source": "if cur.fetchone() is None:",
+			"original": "cur.fetchone() is None",
+			"replacement": "False",
+			"reason": "An empty table writes nothing and counts zero either way."
+		},
+		{
+			"file": "{tools}/compact_data_sql.py",
+			"source": "tmp_db.unlink(missing_ok=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The missing-file error is swallowed by the surrounding handler."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array_index = -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array_index = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "start_idx = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if line.strip():",
+			"original": "line.strip()",
+			"replacement": "True",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if line.strip():",
+			"original": "line.strip()",
+			"replacement": "False",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "start_idx = i",
+			"original": "start_idx = i",
+			"replacement": "pass",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if not stripped or stripped.startswith(\"#\"):",
+			"original": "not stripped or stripped.startswith(\"#\")",
+			"replacement": "False",
+			"reason": "The two comment guards repeat each other."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if not stripped or stripped.startswith(\"#\"):",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The two comment guards repeat each other."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array = None",
+			"original": "current_array = None",
+			"replacement": "pass",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array_index = -1",
+			"original": "current_array_index = -1",
+			"replacement": "pass",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
+			"original": "\"=\" in line and not stripped.startswith(\"#\")",
+			"replacement": "True",
+			"reason": "The two comment guards repeat each other."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
+			"original": "\"=\"",
+			"replacement": "\"\"",
+			"reason": "The two comment guards repeat each other."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The two comment guards repeat each other."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "elif current_array is not None and current_array_index >= 0:",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "elif isinstance(value, (int, float)):",
+			"original": "isinstance(value, (int, float))",
+			"replacement": "False",
+			"reason": "A number falls through to the same text."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if tomllib.loads(\"\\n\".join(lines) + \"\\n\") != original_values:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The final newline does not change the decoded TOML."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "args = [a for a in args if a not in (\"--check\", \"--all\")]",
+			"original": "\"--all\"",
+			"replacement": "\"\"",
+			"reason": "In all-files mode the flag is ignored either way."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "data_idx = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The --data flag can never sit at index 0."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if data_idx >= 0 and data_idx + 1 < len(sys.argv):",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The --data flag can never sit at index 0."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "if data_idx >= 0 and data_idx + 1 < len(sys.argv):",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The --data flag can never sit at index 0."
 		}
 	]
 }

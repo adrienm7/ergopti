@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/fixtures/core/native_owned_button.ahk
+
 
 
 
@@ -26,6 +28,12 @@ _LCCW_Open(Text) {
 	Hwnd := WinWait(Title . " ahk_class AutoHotkeyGUI", , TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000)
 	AssertTrue(Hwnd != 0, "the report window opens")
 	return Hwnd
+}
+
+; Presses a button through its own window procedure: a click at a place of the
+; screen was only queued, and a hosted desktop lost it.
+_LCCW_Press(Button, Hwnd) {
+	_TestClickOwnedNativeButton(GuiFromHwnd(Hwnd), ControlGetHwnd(Button, "ahk_id " . Hwnd))
 }
 
 _LCCW_Gone(Hwnd) {
@@ -56,11 +64,11 @@ _LCCW_Window() {
 		AssertEqual(t("field_check.copy"), ControlGetText("Button1", Window))
 		AssertEqual(t("field_check.close"), ControlGetText("Button2", Window))
 		A_Clipboard := ""
-		ControlClick("Button1", Window)
+		_LCCW_Press("Button1", Hwnd)
 		AssertTrue(ClipWait(TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000), "the report reaches the clipboard")
 		AssertEqual("first line`r`nsecond line", A_Clipboard)
 		AssertTrue(WinExist(Window) != 0, "copying keeps the window")
-		ControlClick("Button2", Window)
+		_LCCW_Press("Button2", Hwnd)
 		AssertTrue(_LCCW_Gone(Hwnd), "the close button destroys the window")
 
 		Hwnd := _LCCW_Open("body")

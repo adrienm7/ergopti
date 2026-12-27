@@ -62,6 +62,10 @@ const V1_KEYS = new Set([
 	'priority'
 ]);
 
+/** The priorities that count, on the three systems too. */
+const PRIORITY_MIN = 0;
+const PRIORITY_MAX = 100;
+
 class EntryError extends Error {}
 
 function isTable(value: TomlValue | undefined): value is TomlTable {
@@ -94,7 +98,15 @@ class Fields {
 		return value;
 	}
 
-	integer(key: string): number | undefined {
+	/** The priority of an entry; one past its bounds does not count, and costs the entry nothing else. */
+	priority(): number | undefined {
+		const value = this.integer('priority');
+		return value !== undefined && value >= PRIORITY_MIN && value <= PRIORITY_MAX
+			? value
+			: undefined;
+	}
+
+	private integer(key: string): number | undefined {
 		const value = this.get(key);
 		if (value === undefined) return undefined;
 		// Stryker disable next-line ConditionalExpression,EqualityOperator: `Number.isInteger` is false for every value that is not a number, so the type guard only narrows the type.
@@ -156,7 +168,7 @@ function v2Entry(table: TomlTable): Hotstring {
 	if (key !== undefined) hotstring.key = key;
 	const conformCase = fields.boolean('conform_case', false);
 	if (conformCase !== undefined) hotstring.conformCase = conformCase;
-	const priority = fields.integer('priority');
+	const priority = fields.priority();
 	if (priority !== undefined) hotstring.priority = priority;
 	const description = fields.string('description', false);
 	if (description !== undefined) hotstring.description = description;
@@ -183,7 +195,7 @@ function v1Entry(trigger: string, value: TomlValue, section: string): Hotstring 
 		tags: [section]
 	};
 	if (literal && !strict) hotstring.conformCase = false;
-	const priority = fields.integer('priority');
+	const priority = fields.priority();
 	if (priority !== undefined) hotstring.priority = priority;
 	return hotstring;
 }

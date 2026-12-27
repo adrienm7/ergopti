@@ -68,17 +68,14 @@ public class SearchBarTest extends Bench {
 			{ "aujourd'huii je travaile ", "aujourd'hui je travaille " },
 			{ "c'est vraimnet impotrant ", "c'est vraiment important " },
 			{ "jai mangé avec eux ", "j'ai mangé avec eux " },
+			{ "elle est a eux ", "elle est à eux " },
 		}) {
 			k.f.e.clear();
 			write(x[0]);
 			Assert.assertEquals(x[1], k.f.e.toString().replace('’', '\''));
 		}
 		// What is right stays, and so does what is written short on purpose.
-		for (String x : new String[] {
-			"il a la voiture ou il est la ",
-			"mdr svp viens et tkt je regarde la tv ",
-			"elle est a eux ",
-		}) {
+		for (String x : new String[] { "il a la voiture ou il est la ", "mdr svp viens et tkt je regarde la tv " }) {
 			k.f.e.clear();
 			write(x);
 			eq(x);
@@ -151,7 +148,8 @@ public class SearchBarTest extends Bench {
 		Assert.assertEquals(android.view.View.GONE, drawn.getVisibility());
 		fr.getViewTreeObserver().dispatchOnPreDraw();
 		Assert.assertTrue(v.signs);
-		Assert.assertEquals(144, fr.getPaddingBottom());
+		// Its signs are taken: its band is not waited for, or the keys would come down once it is given back.
+		Assert.assertEquals(60, fr.getPaddingBottom());
 		band(0, 60);
 		Assert.assertTrue(v.signs);
 		Assert.assertEquals(60, fr.getPaddingBottom());
@@ -201,21 +199,19 @@ public class SearchBarTest extends Bench {
 		return new float[] { r.centerX(), r.centerY() };
 	}
 
-	/** A word of a language that is off is right, but where a usual one only lacks its accents. */
+	/** The words of a chosen language are right as they are; those of a language that is off are not on the phone. */
 	@Test
 	public void otherLanguage() throws Exception {
 		start(1170);
+		bar(0);
+		write("the best of the world ");
+		eq("the best of the world ");
 		Store.prefs(k)
 			.edit()
 			.putBoolean(Predictor.LANGUAGE + "en", false)
 			.commit();
 		bar(0);
-		for (String x : new String[] {
-			"un cafe noir ",
-			"the best of the world ",
-			"il est derriere la porte ",
-			"un resume court ",
-		}) {
+		for (String x : new String[] { "un cafe noir ", "il est derriere la porte ", "un resume court " }) {
 			k.f.e.clear();
 			write(x);
 			Assert.assertFalse(x, k.f.e.toString().contains("thé"));
@@ -237,6 +233,10 @@ public class SearchBarTest extends Bench {
 			new android.view.WindowInsets.Builder()
 				.setInsets(android.view.WindowInsets.Type.captionBar(), android.graphics.Insets.of(0, 0, 0, height))
 				.setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, line))
+				.setInsetsIgnoringVisibility(
+					android.view.WindowInsets.Type.navigationBars(),
+					android.graphics.Insets.of(0, 0, 0, line)
+				)
 				.build()
 		);
 	}

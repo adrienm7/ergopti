@@ -80,8 +80,10 @@ local function read_document(path, file_adapter)
 	if status ~= "ok" then
 		return nil, nil, "config.toml is unreadable: " .. tostring(detail)
 	end
-	local ok, document = pcall(Codec.decode, content)
-	if not ok or type(document) ~= "table" then return nil, nil, "config.toml is not valid TOML" end
+	local ok, document, refusal = pcall(Codec.decode, content)
+	if not ok or type(document) ~= "table" then
+		return nil, nil, Codec.refusal("config.toml is not valid TOML", refusal)
+	end
 	return document, { status = "ok", content = content }, nil
 end
 

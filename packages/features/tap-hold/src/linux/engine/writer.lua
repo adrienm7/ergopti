@@ -115,8 +115,8 @@ local function read_document(path)
 	local text, status, detail = TomlWriter.read_classified(path)
 	if status == "absent" then return {}, nil, nil, { arrays = {} } end
 	if status ~= "ok" then return nil, detail end
-	local parsed, shapes = TomlCodec.decode_with_shapes(text)
-	if type(parsed) ~= "table" then return nil, "malformed" end
+	local parsed, shapes, refusal = TomlCodec.decode_with_shapes(text)
+	if type(parsed) ~= "table" then return nil, TomlCodec.refusal("malformed", refusal) end
 	return parsed, nil, text, shapes
 end
 

@@ -52,9 +52,11 @@ reste des trous. Sous Windows, la touche Windows, Maj et une flèche envoient
 une fenêtre sur l’écran d’à côté : la liste d’Apple n’a rien de tel. Sur Mac, Fn + Contrôle + C centre une fenêtre, sans
 équivalent dans la liste de Microsoft. Pour le Wi-Fi, nous n’avons trouvé de touche ni chez l’un, ni chez l’autre.
 
-Un logiciel comble ces trous en attribuant une **action** à la touche voulue. [Ergoptia](page:ergoptia) est le nôtre. Elle connaît
-{{data:counts.actions_per_os.windows}} actions sur Windows, {{data:counts.actions_per_os.macos}} sur macOS et
-{{data:counts.actions_per_os.linux}} sur Linux ({{data:platforms.ergoptia.linux.badge}}).
+Un logiciel comble ces trous en attribuant une **action** à la touche voulue.
+[Ergoptia](page:ergoptia) est le nôtre. Elle connaît
+{{data:counts.actions_per_os.windows}} actions sur Windows,
+{{data:counts.actions_per_os.macos}} sur macOS et {{data:counts.actions_per_os.linux}}
+sur Linux {{data:platforms.ergoptia.linux.badge}}.
 
 ## Que peut-on mettre sur une touche ?
 

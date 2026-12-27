@@ -60,8 +60,9 @@ Test("template counters: each way a file cannot be trusted (template-counter-ref
 
 _TCR_Unreadable() {
 	global FS_STATUS_ABSENT, FS_STATUS_OK
-	Refused := () => _HUI_With([[FSReadWithStatus, (Path) => Map("status", "denied")]], () => AssertExact("", HsTplCountersNext("x", "a")))
+	Refused := () => _HUI_With([[FSReadWithStatus, (Path) => Map("status", "denied")]], () => (AssertExact("", HsTplCountersNext("x", "a"))))
 	AssertExact("error:HsTemplate|The template counters file cannot be read; counters are refused.", _TCR_Logged(Refused))
+	_TCR_Logged(() => _HUI_With([[FSReadWithStatus, (Path) => Map("status", "denied")]], () => AssertExact(0, _HsTplCountersRead("x"))))
 	; The write is told what was read, so that a file changed since is not overwritten.
 	Asked := []
 	Write(Path, Text, Source) {

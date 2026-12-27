@@ -1,0 +1,7 @@
+{
+	"xcodegen": {
+		"version": "2.45.1",
+		"url": "https://github.com/yonaskolb/XcodeGen/releases/download/2.45.1/xcodegen.zip",
+		"sha256": "e6e5dad0834680600c5e43974b61bfd2d4fa8d3a8dc24d2aad86a6575a9a0316"
+	}
+}

@@ -260,7 +260,7 @@ end
 
 --- Shows a short notice for an action that had nothing to act on, or that failed.
 --- @param key string Locale key.
---- @param value string|nil Replaces {1} in the message.
+--- @param value string|nil Replaces {1} in the message; nil keeps it.
 --- @param level string|nil "error" for a failure, as Windows' Iconx notices and
 ---   user_actions show the same keys (NUI-007); "info" otherwise.
 local function notify(key, value, level)
@@ -270,7 +270,7 @@ local function notify(key, value, level)
 		return
 	end
 	local message = i18n.get(key)
-	if value ~= nil then message = message:gsub("{1}", function() return value end) end
+	message = message:gsub("{1}", function() return value end)
 	Notifier.send(message, { level = level or "info" })
 end
 

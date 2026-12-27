@@ -144,13 +144,13 @@ r s t h k  j n e a i      r s t h k j n e a i
 x c m p v  z , . ' /       c m p v x z , . ' /
 ```
 
-In the angle form, `c` is pressed by the ring finger, `m` by the middle finger,
-and `p`, `v` and `x` by the index. Each letter stays on the finger that had it
-before. So the list of letters that share a finger does not change, and neither
-do the [same-finger bigrams](term:same-finger-bigram). What changes is how far,
-and in which direction, the hand moves to reach them.
+In the angle form, `c` is pressed by the ring finger, `m` by the middle finger, and `p`,
+`v` and `x` by the index. Each letter but `x`, a rare one, stays on the finger that had
+it before. So the letters that share a finger hardly change, and neither do the
+[same-finger bigrams](term:same-finger-bigram). What changes is how far, and in which
+direction, the hand moves to reach them.
 
-That is the elegant part of the Angle Mod. It is a fix for the wrist that costs
+That is the elegant part of the Angle Mod. It is a fix for the wrist that costs almost
 nothing in the same-finger statistics. It is also why an analyzer must know the
 fingering. Read with the old fingering, an angle-modded layout looks broken.
 

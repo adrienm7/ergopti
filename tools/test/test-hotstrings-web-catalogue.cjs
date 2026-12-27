@@ -22,7 +22,13 @@ const path = require('node:path');
 const { REPO_ROOT, abs } = require('../lib/repo-paths.cjs');
 
 const FOLDER = abs('hotstrings', 'tests', 'web', 'unit');
-const TESTS = ['adapter.test.js', 'catalogue.test.js', 'output_tokens.test.js', 'parity.test.js'];
+const TESTS = [
+	'adapter.test.js',
+	'catalog_package.test.js',
+	'catalogue.test.js',
+	'output_tokens.test.js',
+	'parity.test.js'
+];
 
 // A test file added to the folder and not listed here would never run.
 assert.deepEqual(

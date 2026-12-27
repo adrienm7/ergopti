@@ -20,14 +20,13 @@
  *
  * WHY THE DATA NEEDED FIXING TOO, AND WHY THAT IS THE INTERESTING PART:
  * removing the macOS exemption is only safe if nothing shipped depended on it.
- * Four entries did — and measuring them showed the exemption was covering for
+ * Two entries did — and measuring them showed the exemption was covering for
  * WRONG DATA rather than implementing a rule:
  *
- *   " = _"      autocorrection.toml   → " = _" cannot follow a word character
- *   " -> ★"     magickey.toml         →  and neither can these two, so on
- *   " = /=>★"   magickey.toml         →  Windows and Linux they never fired at
+ *   " -> ★"     magickey.toml         → cannot follow a word character, so on
+ *                                        Windows and Linux it never fired at
  *                                        all. `is_word` was killing the very
- *                                        usage they exist for.
+ *                                        usage it exists for.
  *   "°C★"       magickey.toml         → exempted on macOS ONLY because U+00B0
  *                                        starts with byte 0xC2, which the byte
  *                                        class caught by accident. "25°C★" fired
@@ -36,12 +35,14 @@
  * A trigger that begins with a word boundary CARRIES its own boundary. Asking
  * for one in front of it as well is not a stricter rule, it is an unsatisfiable
  * one — the flag can only ever subtract behaviour. So the flag came off, and all
- * three drivers now expand all four.
+ * three drivers now expand both. (Two more, " = _" and " = /=>★", only began
+ * with a space because a formatter had split them at their « = »; they are "=_"
+ * and "=/=>★" again.)
  *
  * FEATURES & RATIONALE:
  * 1. Mechanical invariant: no shipped trigger may combine `is_word = true` with
  *    a leading word-boundary character. This is the class, not the instances.
- * 2. Pinned instances: the four entries above are named and re-checked, because
+ * 2. Pinned instances: the two entries above are named and re-checked, because
  *    "°C★" is not covered by the invariant (U+00B0 is a word character under the
  *    shared rule) and would otherwise be free to regress silently.
  * 3. A floor on the scan, so a broken parser reports zero offenders rather than
@@ -89,12 +90,10 @@ const MIN_ENTRIES_SCANNED = 2500;
  */
 const SELF_BOUNDING_FIRST_CHARS = new Set([' ', '\t', '\n', '\r', ' ', ' ']);
 
-// The four entries whose `is_word` was cleared on 2026-08-04, keyed by their
+// The two entries whose `is_word` was cleared on 2026-08-04, keyed by their
 // trigger text so moving a line cannot silently drop one from this list.
 const CLEARED_ON_PURPOSE = [
-	{ trigger: ' = _', why: 'a leading space already is the boundary; the flag only blocked it' },
 	{ trigger: ' -> ★', why: 'a leading space already is the boundary; the flag only blocked it' },
-	{ trigger: ' = /=>★', why: 'a leading space already is the boundary; the flag only blocked it' },
 	{
 		trigger: '°C★',
 		why: 'typed glued to a digit ("25°C★"); the flag made it unreachable everywhere but macOS, and there only by a byte-class accident'

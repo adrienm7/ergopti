@@ -104,7 +104,7 @@ end
 --- @return string command
 function M.bounded_list_command(seconds)
 	return string.format("%s list --show-identifiers & pid=$!; "
-		.. "( sleep %d; kill $pid ) >/dev/null 2>&1 & watcher=$!; "
+		.. "( /bin/sleep %d; kill $pid ) >/dev/null 2>&1 & watcher=$!; "
 		.. "wait $pid; status=$?; kill $watcher 2>/dev/null; exit $status", M.SHORTCUTS_BIN, seconds)
 end
 

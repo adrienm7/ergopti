@@ -16,9 +16,10 @@
 --- 2. The switch is read from the prediction engine, which owns it at runtime.
 ---    A layer that binds a native hotkey cannot ask at each press, so it
 ---    subscribes here and is told when the engine commits a switch.
---- 3. A Karabiner tap-hold cannot be bound to an `llm_*` action (its tap and
----    hold are Karabiner key events, never catalogue actions), so the tap-hold
----    layer has nothing to disarm on this platform.
+--- 3. A general Karabiner tap-hold cannot be bound to an `llm_*` action (its tap
+---    and hold are Karabiner key events, never catalogue actions). A key or a
+---    chord of a keyboard set apart can: while the AI is off its rules are built
+---    without the action (keyboard/engine/runtime/relayed_actions.lua).
 --- ==============================================================================
 
 local M = {}

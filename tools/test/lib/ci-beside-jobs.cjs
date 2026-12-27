@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What ci.yml runs beside its lanes and the release, written apart from the
  * workflow: the checks and the watch a complete run adds, and the site a dev push
- * sends, and the Android app. The tests of the run's graph read it.
+ * sends, and the phone keyboards. The tests of the run's graph read it.
  * ==============================================================================
  */
 
@@ -26,6 +26,12 @@ const BESIDE = Object.freeze({
 		name: 'Android',
 		needs: ['validate'],
 		when: "needs.validate.outputs.android == 'true'",
+		awaited: false
+	},
+	ios: {
+		name: 'iOS',
+		needs: ['validate'],
+		when: "needs.validate.outputs.ios == 'true'",
 		awaited: false
 	},
 	// It starts a watch that outlives the run, and must not hold it.

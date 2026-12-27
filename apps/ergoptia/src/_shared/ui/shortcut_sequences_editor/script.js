@@ -56,6 +56,8 @@
 	};
 	let recording = null;
 	let draft = null;
+	// What the rows on screen show: the host's next list may remove or move one.
+	let drawn = [];
 	const el = (id) => document.getElementById(id);
 
 	// ======= Drawing =======
@@ -237,7 +239,7 @@
 		const kind = el('kind').value;
 		if (kind === RELEASE) {
 			const trigger = Core.id('release', readReleaseKeys());
-			return setDraft(trigger ? { trigger } : null);
+			return setDraft({ trigger });
 		}
 		const steps = [];
 		for (let index = 0; el(`step-${index}-key`); index++) {
@@ -269,11 +271,7 @@
 			);
 			const candidate = { trigger, action: 'candidate', scope: 'all', apps: [] };
 			const before = problemsOf(own).length;
-			const problems = problemsOf([
-				...own.filter((binding) => !(binding.trigger === trigger && binding.action === NONE)),
-				candidate,
-				...shipped
-			]).slice(before);
+			const problems = problemsOf([...own, candidate, ...shipped]).slice(before);
 			const mine = problems.filter((one) => one.trigger === trigger);
 			refused = mine.some(refuses);
 			const displaced = problems.filter((one) => one.trigger !== trigger && refuses(one));
@@ -423,10 +421,7 @@
 	/** Draws the whole state, the focus kept on the control in use. */
 	function draw() {
 		const focused = document.activeElement && document.activeElement.id;
-		const open = page.state.bindings
-			.map((binding, index) => [binding.trigger, el(`binding-${index}-details`)])
-			.filter(([, details]) => details && details.open)
-			.map(([trigger]) => trigger);
+		const open = drawn.filter((_, index) => el(`binding-${index}-details`)?.open);
 		const problems = problemsOf(page.state.bindings);
 		fill(
 			el('bindings'),
@@ -436,6 +431,7 @@
 			const details = el(`binding-${index}-details`);
 			if (details && open.includes(binding.trigger)) details.open = true;
 		});
+		drawn = page.state.bindings.map((binding) => binding.trigger);
 		el('list-empty').hidden = page.state.bindings.length > 0;
 		drawSettings();
 		drawGroups();

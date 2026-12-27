@@ -80,8 +80,7 @@ _PBAT_ContextResetSitesUseOneOwner() {
 	Assert(InStr(Finish, "_ResetPrefixBuffer(false, Commit.ClearedBuffer)") > 0,
 		"the effects phase must retain the pre-clear buffer for dismissal/near-miss work")
 
-	Assert(InStr(Synthetic, "if IsSet(_PrefixCommitInputContext)") > 0
-		and InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary, , WordCaret)") > 0,
+	Assert(InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary, , WordCaret)") > 0,
 		"synthetic caret movement must use the same paired in-memory commit")
 	Assert(InStr(Rebuild, "_PrefixInvalidateInputContext(0, false)") > 0
 		and InStr(Rebuild, "HSE_HardReset") == 0
@@ -111,11 +110,8 @@ _PBAT_BackspaceHasOneAtomicDecrement() {
 		and Effects > LeaveCritical and Engine > 0 and Preview > Engine and Hide > 0,
 		"one Critical transaction must decrement engine+preview before any tooltip work")
 
-	WatcherBranch := InStr(Synthetic, "if HasPreviewCommit")
-	Fallback := InStr(Synthetic, "else if IsSet(HSE_FeedBackspace)", true, WatcherBranch)
-	Assert(WatcherBranch > 0 and Fallback > WatcherBranch
-		and _PBAT_Count(Synthetic, "HSE_FeedBackspace(true, true)") == 1,
-		"synthetic Backspace must choose the paired watcher OR the engine-only harness fallback, never both")
+	Assert(_PBAT_Count(Synthetic, "_PrefixCommitBackspace()") == 1 and _PBAT_Count(Synthetic, "HSE_FeedBackspace(") == 0,
+		"a sent Backspace goes through the paired helper alone, or the engine would lose two characters")
 }
 
 _PBAT_SpaceKeepsEngineLeftContext() {
@@ -135,10 +131,10 @@ _PBAT_SyntheticDeclarationsCannotEscapeTheSendOwner() {
 	Owner := _DriverFuncBody("HS_RunSyntheticInputTransaction")
 	Assert(Src != "" and Funnel != "" and Final != "" and Owner != "",
 		"synthetic send ownership must be source-visible")
-	; Definition only. Any production call to the compatibility declaration API
-	; reintroduces two interruptible statements: future buffer state, then OS send.
-	AssertEqual(1, _PBAT_Count(Src, "HS_DeclareSyntheticEffect("),
-		"no production sender may call the declaration-only compatibility API; every declared output must use the canonical transaction owner")
+	; A declaration apart from its send would be two interruptible statements:
+	; future buffer state, then OS send.
+	AssertEqual(0, _PBAT_Count(Src, "HS_DeclareSyntheticEffect("),
+		"no sender may declare its output apart from sending it; every declared output must use the canonical transaction owner")
 	Assert(InStr(Funnel, "HS_RunSyntheticInputTransaction(") > 0
 		and InStr(Final, "HS_RunSyntheticInputTransaction(") > 0,
 		"both general synthetic-send funnels must route declared output through the same transaction owner")

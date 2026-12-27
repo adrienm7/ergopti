@@ -99,12 +99,9 @@ test('the download page lists each system, the command for Linux alone', async (
 });
 
 test('a system’s page has its file, its commands and on Linux its ways', async () => {
-	let layouts = 899;
 	const { load, entries } = await loadRoute(`${PAGES}/download/[system]/+page.server.js`, {
 		'#lib/server/downloads.server.js': downloads,
-		'#lib/server/analyzer.server.js': {
-			analyzer: { engine: { libraryLayouts: () => Array(layouts) } }
-		}
+		'#lib/server/android.server.js': { libraryHundreds: () => 800 }
 	});
 	assert.deepEqual(
 		entries(),
@@ -163,9 +160,10 @@ test('a system’s page has its file, its commands and on Linux its ways', async
 		'dictation',
 		'private'
 	];
-	assert.deepEqual(android.features, { ids, values: { count: 800 } });
-	layouts = 900;
-	assert.equal(load({ params: { system: 'android' } }).features.values.count, 900);
+	assert.deepEqual(android.features, {
+		ids,
+		values: { count: 800, internet: 'fr:phone.privacy.internet' }
+	});
 	for (const system of ['beos', 'toString'])
 		assert.throws(() => load({ params: { system } }), { status: 404 });
 });

@@ -2,7 +2,7 @@
 type: article
 slug: how-to-make-a-custom-keyboard-layout
 locale: fr
-translates: '5e8a9dd8bc24'
+translates: '5a1d178e7e5e'
 title: Comment créer sa propre disposition de clavier ?
 summary: 'Chaque système a son format : une DLL sur Windows, souvent tirée d’un fichier KLC, un fichier XML .keylayout sur macOS, des fichiers de symboles XKB sur Linux. On peut aussi remapper les touches avec un programme comme AutoHotkey ou kanata, ou dans le micrologiciel du clavier avec QMK ou ZMK.'
 description: 'Créer une disposition de clavier sur Windows, macOS et Linux : KLC et MSKLC, .keylayout et Ukelele, XKB, outils de remappage, micrologiciels QMK et ZMK.'
@@ -77,14 +77,13 @@ Il a deux grandes limites :
 
 ### Les autres outils pour Windows
 
-Des éditeurs commerciaux comme KbdEdit vont plus loin que MSKLC. C’est avec
-KbdEdit qu’est actuellement construit l’installateur Windows d’Ergopti, comme
-l’indique sa [page d’installation](page:ergopti-installation). Le dépôt d’Ergopti
-a aussi son propre compilateur, qui se passe de MSKLC, du Windows Driver Kit et de
-KbdEdit. À partir d’un fichier KLC, il écrit la DLL de la disposition pour les
-systèmes 32 bits, 64 bits et ARM64. Il produit aussi la copie 32 bits que garde un
-Windows 64 bits, puis relit chaque fichier pour vérifier qu’il correspond bien à la
-disposition.
+Des éditeurs commerciaux comme KbdEdit vont plus loin que MSKLC. C’est avec KbdEdit
+qu’est actuellement construit [l’installateur Windows
+d’Ergopti](page:ergopti-installation). Le dépôt d’Ergopti a aussi son propre
+compilateur, qui se passe de MSKLC, du Windows Driver Kit et de KbdEdit. À partir d’un
+fichier KLC, il écrit la DLL de la disposition pour les systèmes 32 bits, 64 bits et
+ARM64. Il produit aussi la copie 32 bits que garde un Windows 64 bits, puis relit chaque
+fichier pour vérifier qu’il correspond bien à la disposition.
 
 Une fois installée, la disposition s’ajoute parmi les options de la langue, dans
 **Paramètres > Heure et langue > Langue et région**.
@@ -110,9 +109,9 @@ sa session avant de voir apparaître la disposition. TN2056 est archivée (sa
 dernière révision date de 2009), mais le format qu’elle décrit est toujours celui
 qu’Ukelele, présenté plus bas, enregistre pour les versions actuelles de macOS.
 
-Il reste à ouvrir **Réglages Système > Clavier > Saisie de texte > Modifier**, à
-cliquer sur **+** et à choisir la disposition. Une disposition personnelle apparaît
-souvent sous la langue qu’elle déclare, ou sous « Autres ».
+Il reste à ouvrir **Réglages Système > Clavier > Entrée de texte > Modifier**, à cliquer
+sur **+** et à choisir la disposition. Une disposition personnelle apparaît souvent sous
+la langue qu’elle déclare, ou sous « Autres ».
 
 ### Ukelele
 
@@ -211,15 +210,15 @@ et libre »{en: modern, open source keyboard firmware}, « pensé d’abord pour
 fil »{en: wireless first} et sous licence MIT.
 
 Cette solution a une grande limite pour des langues comme le français. Le clavier
-continue d’envoyer des codes de touche, et c’est la disposition de l’ordinateur qui
-en fait des caractères. Le micrologiciel sait donc déplacer des touches et ajouter
-des couches. Mais pour taper é, il faut en général encore une disposition du système
-qui contienne é, ou une touche morte du côté de l’ordinateur. QMK peut aussi envoyer
-des caractères Unicode. D’après sa documentation, cependant, chaque système
-d’exploitation demande alors son propre réglage, ce qui ne marche donc pas sur
-n’importe quel ordinateur où l’on branche le clavier. Notre article sur les
-[claviers orthogonaux et en deux parties](article:what-are-ortholinear-and-split-keyboards)
-présente ces claviers.
+continue d’envoyer des codes de touche, et c’est la disposition de l’ordinateur qui en
+fait des caractères. Le micrologiciel sait donc déplacer des touches et ajouter des
+couches. Mais pour taper é, il faut en général encore une disposition du système qui
+contienne é, ou une touche morte du côté de l’ordinateur. QMK peut aussi envoyer des
+caractères Unicode. D’après sa documentation, cependant, chaque système d’exploitation
+demande alors son propre réglage. Cette méthode ne marche donc pas d’emblée sur tous les
+ordinateurs où l’on branche le clavier. Notre article sur les [claviers orthogonaux et
+en deux parties](article:what-are-ortholinear-and-split-keyboards) présente ces
+claviers.
 
 ## Comment Ergopti publie-t-elle sa disposition pour trois systèmes ?
 

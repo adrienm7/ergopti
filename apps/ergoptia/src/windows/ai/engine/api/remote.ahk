@@ -2563,24 +2563,26 @@ _LLMRemoteParseStructuredRootState(Format, Root) {
 
 ; Compatibility extraction is intentionally limited to syntactically valid
 ; JSON maps without a canonical response container or provider-error envelope.
+; The texts repeat possessively: one that can be tried again keeps one level of
+; memory for each character, and a long answer raises « PCRE execution error ».
 _LLMRemoteParseResponseRegex(Format, Body) {
     ; An Agent API answer without its output array holds no answer anywhere.
     if (Format == LLM_AGENT_FORMAT)
         return ""
     if (Format == "anthropic") {
         ; { "content": [ { "type": "text", "text": "..." } ], ... }
-        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
             return _LLMRemoteJsonUnescape(m[1])
         return ""
     }
     if (Format == "gemini") {
         ; { "candidates": [ { "content": { "parts": [ { "text": "..." } ] } } ] }
-        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
             return _LLMRemoteJsonUnescape(m[1])
         return ""
     }
     ; OpenAI shape: { "choices": [ { "message": { "content": "..." } } ] }
-    if RegExMatch(Body, 'm)"content"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+    if RegExMatch(Body, 'm)"content"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
         return _LLMRemoteJsonUnescape(m[1])
     return ""
 }

@@ -26,9 +26,9 @@
 	'use strict';
 	var post = makeHostBridge('emulation_picker_bridge');
 	var state = null;
-	var busy = false;
+	var busy;
 	var query = '';
-	var active = 0;
+	var active;
 	// Whether the field names the active choice: only once the arrows or the
 	// search moved it from there. A field that took the focus already naming it
 	// was read as that choice (« Layout to emulate, list, Ergopti+ in use, 2 of
@@ -55,17 +55,16 @@
 		if (!state) return [];
 		var needle = fold(query.trim());
 		return state.choices.filter(function (choice) {
-			return (
-				needle === '' || fold(choice.label).includes(needle) || fold(choice.id).includes(needle)
-			);
+			return fold(choice.label).includes(needle) || fold(choice.id).includes(needle);
 		});
 	}
 
 	/** Draws the list, the active choice and the status, without parsing names as HTML. */
 	function render() {
 		var shown = visible();
-		if (active >= shown.length) active = shown.length - 1;
-		if (active < 0) active = 0;
+		// The one place that keeps the active row inside the list: -1 (no layout in
+		// force) and one past the end both come back into it.
+		active = Math.max(Math.min(active, shown.length - 1), 0);
 		var list = el('choices');
 		list.textContent = '';
 		shown.forEach(function (choice, index) {
@@ -138,10 +137,10 @@
 		state = message;
 		busy = false;
 		if (first) {
-			var current = state.choices.findIndex(function (choice) {
+			// Counted in the rows drawn: a search may be typed before the catalogue.
+			active = visible().findIndex(function (choice) {
 				return choice.current === true;
 			});
-			active = current < 0 ? 0 : current;
 		}
 		render();
 		el('search').focus();
@@ -186,7 +185,8 @@
 			if (event.currentTarget === el('search') && (event.key === 'Home' || event.key === 'End'))
 				return;
 			event.preventDefault();
-			active = event.key === 'PageDown' || event.key === 'End' ? count - 1 : 0;
+			// render() brings the count back to the last row.
+			active = event.key === 'PageDown' || event.key === 'End' ? count : 0;
 			if (event.currentTarget === el('search')) fieldPoints = true;
 			render();
 		} else if (
@@ -224,6 +224,5 @@
 	el('btn-choose').addEventListener('click', choose);
 	el('btn-cancel').addEventListener('click', cancel);
 	document.addEventListener('i18n:applied', render);
-	render();
 	post('ready');
 })();

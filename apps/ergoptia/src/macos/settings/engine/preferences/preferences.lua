@@ -1358,14 +1358,15 @@ function M.load(prefs_file)
 		return {}, "corrupt"
 	end
 
-	local dec_ok, tbl, shapes = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, content)
+	local dec_ok, tbl, shapes, refusal = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, content)
 	if not dec_ok or type(tbl) ~= "table" then
 		set_source_snapshot(prefs_file, nil)
 		-- Loud, and never silently overwritten. The user's settings are still on
 		-- disk and are recoverable by hand; treating this as "fresh install" is
 		-- what destroys them.
 		Logger.error(LOG,
-			"config.toml exists but could not be decoded (failure content withheld). Keeping it "
+			TomlCodec.refusal("config.toml exists but could not be decoded", refusal)
+				.. " (failure content withheld). Keeping it "
 				.. "untouched and running with in-memory defaults for this session - fix the file, "
 				.. "or delete it to start from factory settings.")
 		return {}, "corrupt"

@@ -1,14 +1,68 @@
 {
 	"name": "@ergopti/hotstrings",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays.",
-	"license": "MIT",
+	"description": "The hotstrings of Ergopti, ready for a web page: French and English autocorrection, abbreviations, emoji and symbols for @ergopti/hotstrings-web.",
+	"keywords": [
+		"hotstring",
+		"text-expander",
+		"text-expansion",
+		"autocorrect",
+		"french",
+		"typos",
+		"abbreviations",
+		"emoji",
+		"browser"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/hotstrings#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/hotstrings"
+	},
+	"license": "MIT AND Apache-2.0 AND CC-BY-SA-4.0",
 	"type": "module",
 	"exports": {
 		"./web": "./src/web/index.js",
 		"./web/catalogue/*.json": "./_generated/web/catalogue/*.json",
 		"./package.json": "./package.json"
 	},
-	"sideEffects": false
+	"files": [
+		"src/web",
+		"_generated/web",
+		"types",
+		"NOTICE.txt",
+		"section_licenses.json",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"peerDependencies": {
+		"@ergopti/hotstrings-web": "0.1.0"
+	},
+	"peerDependenciesMeta": {
+		"@ergopti/hotstrings-web": {
+			"optional": true
+		}
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			"./web": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./web/catalogue/*.json": "./_generated/web/catalogue/*.json",
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"NOTICE.txt": "src/node/NOTICE.txt",
+			"section_licenses.json": "src/node/section_licenses.json"
+		}
+	}
 }

@@ -102,7 +102,7 @@ openssl req -x509 -newkey rsa:3072 -sha256 -days "$VALIDITY_DAYS" \
 pkcs12_options=(-keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES)
 # OpenSSL 3 defaults to a SHA-256 MAC; LibreSSL and OpenSSL 1.1 already use
 # SHA-1 and may not know the option.
-if openssl version | grep -q '^OpenSSL 3'; then
+if grep -q '^OpenSSL 3' <<< "$(openssl version)"; then
 	pkcs12_options+=(-macalg sha1)
 fi
 set -o noclobber

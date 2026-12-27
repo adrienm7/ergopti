@@ -114,7 +114,7 @@ _PCSF_Sequence(Mode, State, Schedule, Focus) {
 		_PrefixModifierIsDown := (*) => false
 		_KLLastShownSuggestion := ""
 		LastSentCharacterKeyTime := Map()
-		_HSResolveCache := Map("_scalar_probe|native", { gen: _HSResolveGen, val: { ShowTooltip: false } })
+		_HSResolveCache := Map("_scalar_probe|native", { gen: _HSResolveGen, val: { ShowTooltip: false, Priority: HSE_PRIORITY_COMMON } })
 		HSE_WORD_TERMINATORS := Saved.Word . Face
 		HSE_CONSUMED_DELIMITERS := Saved.Consumed . Face
 		HSE_RepeatEnabled := false
