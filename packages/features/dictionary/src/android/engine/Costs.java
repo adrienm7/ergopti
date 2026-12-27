@@ -9,11 +9,18 @@ import java.util.Arrays;
  */
 final class Costs {
 	private static final int FREE = -1;
-	private int[] places = new int[1 << 7];
-	private int[] costs = new int[1 << 7];
+	private int[] places;
+	private int[] costs;
 	private int count;
 
 	Costs() {
+		this(1 << 7);
+	}
+
+	/** @param slots A power of two: how many words are expected, twice. */
+	Costs(int slots) {
+		places = new int[slots];
+		costs = new int[slots];
 		Arrays.fill(places, FREE);
 	}
 

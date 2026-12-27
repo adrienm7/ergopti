@@ -18,6 +18,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { injectCsp } from './csp.js';
 import { buildAtom, buildRss } from './feed.js';
@@ -65,7 +66,13 @@ export async function generate(
 		log(`site-seo: CSP added to ${protectedPages.length} pages`);
 	}
 	const cards = missingShareCards(config, site.pages, site.files);
-	for (const card of cards) write(card.file, await renderShareCard(config, card));
+	// Several at once: one after the other they took most of the step's time.
+	const queue = [...cards];
+	const draw = async () => {
+		for (let card = queue.shift(); card; card = queue.shift())
+			write(card.file, await renderShareCard(config, card));
+	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, draw));
 	if (cards.length) log(`site-seo: ${cards.length} share images rendered`);
 	if (csp || cards.length) site = readSite(config, root, { base });
 	write('sitemap.xml', buildSitemap(site.pages));

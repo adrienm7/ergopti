@@ -107,7 +107,7 @@ __DRS_Heir() {
 		"command, source beside", '"a.exe" /force /ErrorStdOut "s.ahk" |',
 		"launch", "{handle=h pid=55} | run(t,d,o) open(55,1052673)",
 		"launch without run1", "raised Error The reload successor started without a process id. |",
-		"launch without open1", "raised OSError (5) Access denied. at OpenProcess [The reload successor pid 55 could not be owned] | kill(55)",
+		"launch without open1", "raised OSError " . OSError(5).Message . " at OpenProcess [The reload successor pid 55 could not be owned] | kill(55)",
 		"launch without run1 raising", "raised Error no run1 |",
 		"launch without open1 raising", "raised Error no open1 |",
 		"launch plain", "{handle=h pid=55} | run(t,d,) open(55,1052673)",

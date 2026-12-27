@@ -43,6 +43,7 @@ const MANIFEST = 'handoff.json';
 const LABELS = Object.freeze({ arm64: 'Apple silicon', amd64: 'Intel' });
 // The visible cell names, macOS version included, come from the stage plan owner.
 const { roleLot } = require('../verdicts/macos-stage-roles.cjs');
+const { missingPaths, requireToolchain } = require('./managed-ollama-toolchain.cjs');
 // In an artifact name, the pattern that downloads both architectures.
 const EVERY_ARCHITECTURE = '*';
 const POLL_MILLISECONDS = 15000;
@@ -277,6 +278,8 @@ function seal(directory, context, sources, root = ROOT) {
 
 /** Where the producer wrote each member, from the cell's environment. */
 function producerSources(contract, architecture, environment = process.env) {
+	const missing = missingPaths(environment);
+	if (missing.length > 0) throw new Error(missing.join(', ') + ' not set in this cell');
 	const [asset, provenance, jsonl, stderr, receipt] = members(contract, architecture);
 	const assets = path.dirname(environment.ERGOPTI_OLLAMA_ASSET);
 	assert.equal(path.basename(environment.ERGOPTI_OLLAMA_ASSET), asset, 'Unexpected asset path');
@@ -536,6 +539,13 @@ async function main(args) {
 	} else {
 		assert.equal(command, 'receive');
 		assert.equal(args.length, 2);
+		await requireToolchain(process.env, async () => {
+			const run = '/repos/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + context.runId;
+			return qualifierCell(
+				await listAll(run + '/jobs?filter=latest', 'jobs'),
+				context.architecture
+			);
+		});
 		const choice = await awaitArtifact(context, 45);
 		console.log('Received managed Ollama handoff ' + choice.name);
 		fetchArtifact(choice.id, directory);
