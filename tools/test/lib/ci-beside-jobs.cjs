@@ -57,4 +57,23 @@ const WORKFLOWS = Object.freeze(
 	['ci-complete.yml', 'unstable-tests.yml'].map((name) => repoPaths.rel('github.workflows', name))
 );
 
-module.exports = { BESIDE, CONDITIONS, WORKFLOWS, isBeside };
+/**
+ * They saw that every pause of the Windows driver was refused while nothing waited
+ * for them (2026-12-26): Release waits for the complete checks, so they belong there.
+ * @param {Record<string, object>} jobs The jobs of the complete checks.
+ * @returns {string[]} Why a release could go out without the live checks.
+ */
+function liveCheckProblems(jobs) {
+	const live = jobs['windows-live'] || {};
+	const drives = (live.steps || []).filter((step) =>
+		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+	);
+	const unconditional = [live, ...drives].every(
+		(part) => part.if === undefined && part['continue-on-error'] === undefined
+	);
+	return /^windows-/.test(live['runs-on'] || '') && drives.length === 1 && unconditional
+		? []
+		: ['a release must wait for the live checks of the real Windows driver'];
+}
+
+module.exports = { BESIDE, CONDITIONS, WORKFLOWS, isBeside, liveCheckProblems };

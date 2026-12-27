@@ -411,8 +411,8 @@ _THD_FuturePhysicalLeafOwned(TargetPath) {
 	_THD_Reset()
 	TapHold["keys"]["caps_lock"]["enabled"] := false
 	Source := _THD_FutureSource()
-	Expected := StrReplace(Source, 'time_activation_seconds = 0.2 # only this field is owned`n',
-		'time_activation_seconds = 0.375`n')
+	; The value alone changes: the comment the user wrote beside it stays.
+	Expected := StrReplace(Source, 'time_activation_seconds = 0.2 # only', 'time_activation_seconds = 0.375 # only')
 	AssertEqual(1, WriteTapHoldDuration("caps_lock", 0.375), "the real native owner persists the one leaf")
 	Assert(FSUtf8ExactMatches(TargetPath, Expected), "every unowned physical record remains byte-exact")
 	Document := TOML_ParseDocument(FSReadUtf8Exact(TargetPath))

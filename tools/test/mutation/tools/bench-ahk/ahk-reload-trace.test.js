@@ -67,7 +67,9 @@ test('each loss shows what both sides did within 250 ms, in order', () => {
 	assert.deepEqual([...shown], []);
 	assert.deepEqual(
 		[...api.describeLosses(report('p2000 p3000 c3010'), trace)],
-		['-250 ms  driver 7 hooks go\n0 ms  typist p\n250 ms  driver 7 key taken here']
+		[
+			'-250 ms  driver 7 hooks go\n0 ms  typist p\n250 ms  driver 7 key taken here\n760 ms  driver 7 too late'
+		]
 	);
 });
 
@@ -79,9 +81,11 @@ test('the traced driver writes one line per event, in the ledger of the run', ()
 	const code = api.traceFunctions();
 	assert.match(
 		code,
-		/^_ReloadTrace\(What\) \{\n\tFileAppend\(A_TickCount \. " " \. ProcessExist\(\)/
+		/^_ReloadTrace\(What\) \{\n\tstatic Trace := FileOpen\(.*\n\tTrace\.Write\(A_TickCount \. " " \. ProcessExist\(\)/
 	);
-	assert.ok(code.includes('EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . ".keys" . ProcessExist())'));
+	assert.ok(
+		code.includes('EnvGet("ERGOPTI_RELOAD_BENCH_LEDGER") . ".keys" . ProcessExist(), "a")')
+	);
 	assert.ok(code.includes('\n_ReloadTraceQueued() {\n'));
 	assert.ok(code.includes('"UInt", 0x400, "UInt", 0x401, "UInt", 0)'));
 	assert.ok(code.endsWith('NumGet(Msg, 32, "UInt"))\n}\n'));

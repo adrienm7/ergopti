@@ -760,6 +760,45 @@ showed only the first. Action: after a change to the exit, start the benchmarks 
 with `reload_losses`, and read losses with `lostPresses`: a plain count lets a doubled
 character hide a lost press.
 
+### project-ahk-reload-bench-late-press
+
+« A press came out nowhere » also names a press that came out seconds late: the pairing
+drops one that waits longer than the later ones can pay for. The last line of its
+timeline, the driver's next one, tells them apart. On 2026-12-26 one hosted Windows held
+the main thread six times for 0.6 to 4 s, mostly waiting. Two green runs had the same
+driver and bench byte for byte, and none of 12 other complete runs held it past 0.4 s.
+Both late presses stopped between the trace of a key-down and the send's return;
+the trace wrote a file there and the send had no segment, so which one waited is not
+known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
+Windows held the send; not named, look outside the key's path.
+
+### project-ahk-key-before-the-first-statement
+
+AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
+the settings each new thread copies are not published yet. A key struck in between makes
+the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
+null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
+the fault and the count stays one too high: the driver boots, serves keys until its boot
+ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
+reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
+its reloads before the deadline: 5 of 6 ». On a real Windows it is not measured. Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
+static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
+see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
+« ignoring exception ».
+
+### project-ahk-thread-ceiling-drops-com-references
+
+AutoHotkey v2 has no `A_MaxThreads`: assigning it makes an ordinary variable, and the
+driver ran at the default ceiling of 10 threads until 2026-12-26 while its code said 64.
+Past the ceiling a `CallbackCreate` callback without `F` returns 0 and never runs. For
+the `AddRef` of a COM object written in the script, the `Release` that follows then frees
+an object still in use: a property that always exists goes missing, then « Invalid memory
+read/write », anywhere. Seen in the published v1.1.5, whose update stopped when clicked
+during a slow start; that the ceiling caused that one is likely, not proven. Action: raise
+the ceiling with `#MaxThreads` only, and create every callback that counts references, or
+answers without running user code, with `F`.
+
 ### project-webview-must-end-before-the-script-does
 
 A WebView2 controller still being created when the driver exits crashes it.

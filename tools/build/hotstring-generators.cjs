@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * The part of the generator registry that projects the hotstring catalogue's JSON
  * files into native tables: the engines read them on a keystroke or before the
- * files are at hand. generators.cjs splices this list into the registry at the
+ * files are at hand; then the learning core of the dictionary, which they read at
+ * the same moment. generators.cjs splices this list into the registry at the
  * place its order asks for; every consumer reads the registry, never this file.
  * ==============================================================================
  */
@@ -44,6 +45,16 @@ const HOTSTRING_GENERATORS = [
 		outputs: [
 			'{hotstrings}/_generated/engine/matcher/function_words_data.lua',
 			'{ergoptia.windows}/_generated/function_words_data.ahk'
+		]
+	},
+	// The words the user types, learned by the engine of the dictionary package.
+	{
+		script: 'codegen/dictionary/codegen-learned.cjs',
+		outputs: [
+			'{dictionary.package}/_generated/windows/engine/learned.ahk',
+			'{dictionary.package}/_generated/windows/engine/learned_addresses.ahk',
+			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
+			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
 		]
 	}
 ];
