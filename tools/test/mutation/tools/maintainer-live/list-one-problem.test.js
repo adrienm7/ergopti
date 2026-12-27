@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import products from '../../../../lib/product/identifiers.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runCheck } from './lib/expect.cjs';
 
 const detailOf = async (id, options) => (await runCheck(id, options)).verdict.detail;
@@ -90,4 +91,35 @@ test('a refused AI hotkey is awaited in the log for eight seconds', async () => 
 		}
 	});
 	assert.ok(lines.includes('sleep 250 x32'), lines.join('\n'));
+});
+
+test('one family alone logging an error is enough to fail', async () => {
+	let sessions = 0;
+	const { samples } = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'hotstrings', 'family_samples.json'),
+			'utf8'
+		)
+	);
+	const family = samples.filter((sample) => sample.family === 'autocorrection');
+	const detail = await detailOf('autocorrection-family-alone', {
+		script: (name) => {
+			const alone = name.replace(/^family-/, '');
+			const first = (sessions += 1) === 1;
+			let typed = '';
+			return {
+				errors: first ? ONE : [],
+				type: (lines) => {
+					typed = lines.find(([kind]) => kind === 'text')[1];
+				},
+				run: {
+					hse_buffer: () => {
+						const sample = family.find((one) => one.buffer === typed);
+						return `buffer=${sample.section === alone ? sample.expected.replacement : typed}`;
+					}
+				}
+			};
+		}
+	});
+	assert.equal(detail, `${family[0].section}: the log holds [ERROR] only`);
 });
