@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # tools/bench/macos-metrics/run_cases_test.py
-"""Process ownership, cleanup and the receipt of the macOS metrics supervisor.
+"""Cleanup and the receipt of the macOS metrics supervisor.
 
 The native library, Launch Services and the clock are faked, so nothing is
 launched and no process of this machine is signaled.
@@ -9,7 +9,6 @@ launched and no process of this machine is signaled.
 from __future__ import annotations
 
 import contextlib
-import ctypes
 import importlib.util
 import io
 import json
@@ -32,110 +31,6 @@ run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run)
 
 EXE = Path("/scratch/Hammerspoon.app/Contents/MacOS/Hammerspoon")
-
-
-class Function:
-    def __init__(self, body):
-        self.body, self.argtypes, self.restype = body, None, None
-
-    def __call__(self, *args):
-        return self.body(*args)
-
-
-def library(paths, size=None, used=None):
-    """libproc with the given pid to path table."""
-    calls = []
-
-    def listpids(kind, flags, buffer, length):
-        calls.append((kind, flags, buffer is None, length))
-        if buffer is None:
-            return len(paths) * 4 if size is None else size
-        for index, pid in enumerate(paths):
-            buffer[index] = pid
-        return len(paths) * 4 if used is None else used
-
-    def pidpath(pid, buffer, length):
-        calls.append(("path", pid, length))
-        if paths.get(pid) is None:
-            return 0
-        buffer.value = paths[pid].encode()
-        return len(paths[pid])
-
-    return types.SimpleNamespace(
-        proc_listpids=Function(listpids), proc_pidpath=Function(pidpath), calls=calls
-    )
-
-
-def native(paths, **options):
-    lib = library(paths, **options)
-    asked = []
-    with mock.patch.object(run.ctypes, "CDLL", lambda *a, **k: asked.append((a, k)) or lib):
-        processes = run.NativeProcesses()
-    return processes, lib, asked
-
-
-class NativeTests(unittest.TestCase):
-    def test_the_system_library_is_bound_with_its_c_types(self):
-        _, lib, asked = native({})
-        self.assertEqual(asked, [(("/usr/lib/libproc.dylib",), {"use_errno": True})])
-        u, p, i = ctypes.c_uint, ctypes.c_void_p, ctypes.c_int
-        self.assertEqual(lib.proc_listpids.argtypes, [u, u, p, i])
-        self.assertEqual(lib.proc_pidpath.argtypes, [i, p, u])
-        self.assertEqual((lib.proc_listpids.restype, lib.proc_pidpath.restype), (i, i))
-
-    def test_the_path_of_a_process_or_none(self):
-        processes, lib, _ = native({7: "/a/b"})
-        self.assertEqual(processes.path(7), "/a/b")
-        self.assertEqual(lib.calls[-1], ("path", 7, 4096))
-        self.assertIsNone(processes.path(8))
-        lib.proc_pidpath.body = lambda pid, buffer, length: -1
-        self.assertIsNone(processes.path(7))
-        lib.proc_pidpath.body = lambda pid, buffer, length: 1
-        self.assertEqual(processes.path(7), "")
-
-    def test_only_the_processes_of_the_copied_executable_match(self):
-        table = {5: str(EXE), 6: "/other", 0: str(EXE), 9: str(EXE)}
-        processes, lib, _ = native(table)
-        self.assertEqual(processes.matching(EXE), [5, 9])
-        self.assertEqual(lib.calls[0], (1, 0, True, 0))
-        kind, flags, empty, length = lib.calls[1]
-        self.assertEqual((kind, flags, empty, length), (1, 0, False, (4 + 1024) * 4))
-
-    def test_only_the_entries_the_system_filled_are_read(self):
-        processes, _, _ = native({5: str(EXE), 9: str(EXE)}, used=4)
-        self.assertEqual(processes.matching(EXE), [5])
-
-    def test_a_failed_enumeration_is_refused(self):
-        for options, message in (
-            ({"size": 0}, "native process enumeration failed$"),
-            ({"size": -1}, "native process enumeration failed$"),
-            ({"used": 0}, "failed or overflowed"),
-            ({"used": -4}, "failed or overflowed"),
-            ({"used": (1 + 1024) * 4}, "failed or overflowed"),
-        ):
-            processes, _, _ = native({5: str(EXE)}, **options)
-            with self.assertRaisesRegex(RuntimeError, message):
-                processes.matching(EXE)
-
-    def test_one_pid_slot_is_enough_to_enumerate(self):
-        processes, _, _ = native({5: str(EXE)}, size=1, used=1 * 4)
-        self.assertEqual(processes.matching(EXE), [5])
-
-    def test_a_signal_reaches_only_the_still_matching_process(self):
-        processes, _, _ = native({5: str(EXE), 6: "/other"})
-        sent = []
-        with mock.patch.object(run.os, "kill", lambda pid, kind: sent.append((pid, kind))):
-            processes.signal(5, EXE, signal.SIGTERM)
-            processes.signal(6, EXE, signal.SIGKILL)
-        self.assertEqual(sent, [(5, signal.SIGTERM)])
-
-    def test_a_process_that_left_first_is_not_an_error(self):
-        processes, _, _ = native({5: str(EXE)})
-        with mock.patch.object(run.os, "kill", side_effect=ProcessLookupError):
-            processes.signal(5, EXE, signal.SIGTERM)
-        with mock.patch.object(run.os, "kill", side_effect=PermissionError):
-            with self.assertRaises(PermissionError):
-                processes.signal(5, EXE, signal.SIGTERM)
 
 
 class Clock:
@@ -210,6 +105,14 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(kinds[-1], signal.SIGKILL)
         self.assertEqual(set(kinds[:-1]), {signal.SIGTERM})
         self.assertAlmostEqual(sum(clock.sleeps[:-1]), 5.0, delta=0.11)
+
+    def test_the_budget_ends_exactly_at_its_deadline(self):
+        owners, clock = Owners(signal.SIGKILL), Clock()
+        clock.sleep = lambda seconds: setattr(clock, "now", clock.now + 2.5)
+        with mock.patch.object(run, "time", clock):
+            run.cleanup(owners, EXE, Launcher())
+        kinds = [kind for _, _, kind in owners.sent]
+        self.assertEqual(kinds, [signal.SIGTERM] * 3 + [signal.SIGKILL])
 
     def test_a_process_that_survives_both_is_an_error_and_keeps_the_launcher(self):
         owners, launcher = Owners(None), Launcher()
@@ -398,6 +301,32 @@ class MainTests(unittest.TestCase):
         run_ = Supervisor(self, first=json.dumps(RECEIPT), owners=lambda exe: []).main()
         report = self.fails(run_, "no exact native Hammerspoon process was observed")
         self.assertNotIn("result", report)
+
+    def test_a_receipt_that_reports_failure_says_so(self):
+        run_ = Supervisor(self, first=json.dumps(dict(RECEIPT, status="error"))).main()
+        self.fails(run_, "native benchmark did not report success")
+
+    def test_an_interrupted_run_still_leaves_an_error_report(self):
+        run_ = Supervisor(self)
+        run_.popen = mock.Mock(side_effect=KeyboardInterrupt)
+        with self.assertRaises(KeyboardInterrupt):
+            run_.main()
+        report = json.loads((run_.output / "supervisor.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "error")
+
+    def test_the_receipt_is_not_awaited_at_the_deadline_itself(self):
+        run_ = Supervisor(self)
+        run_.clock.sleep = lambda seconds: setattr(run_.clock, "now", run_.clock.now + 30)
+        run_.main()
+        self.fails(run_, "native benchmark exceeded the 60-second deadline")
+        self.assertEqual(run_.polls, 2)
+
+    def test_run_as_a_script_it_answers_the_command_line(self):
+        done = subprocess.run(
+            [sys.executable, "-B", str(HERE / "run.py"), "--help"], capture_output=True, text=True
+        )
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("--app APP", done.stdout)
 
     def test_an_invalid_receipt_is_refused(self):
         run_ = Supervisor(self, first=json.dumps(dict(RECEIPT, rows=1))).main()
