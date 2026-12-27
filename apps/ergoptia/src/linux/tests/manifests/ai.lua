@@ -270,4 +270,5 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_quiet_and_succession",
 	"tests.unit.diagnostics.engine.reports.test_redact_sent_secrets",
 	"tests.unit.ai.engine.remote.test_sent_secrets_kept_out",
+	"tests.unit.ai.engine.settings.choices.test_profile_settings_edges_outcomes",
 }
