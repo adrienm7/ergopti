@@ -2426,6 +2426,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_bundle_paths_and_sweep.ahk
 #Include unit/core/lifecycle/engine/test_dev_source_bounds.ahk
 #Include unit/core/lifecycle/engine/test_driver_control_refusals.ahk
+#Include unit/core/lifecycle/engine/test_first_calls.ahk
 #Include unit/core/lifecycle/engine/test_legacy_exe_rename_steps.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_gates.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_retries.ahk
@@ -2519,6 +2520,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/refusals/test_new_file_publication_steps.ahk
 #Include unit/core/fs/refusals/test_private_handoff_steps.ahk
 #Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
+#Include unit/core/text/toml/test_session_refusal_queries.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
