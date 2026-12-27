@@ -20,7 +20,8 @@ that no feature describes fails `npm run test:user-features`, which names it.
 3. Otherwise add a feature: `id`, `category`, `importance` (1, a store text must name
    it; 2, if there is room; 3, on the pages only), `since`, and in English and French
    a name, one plain sentence, more details, an example and keywords. The French
-   addresses nobody.
+   addresses nobody. The system is called iOS, never iPhone or iPad: only the details may
+   name one of these devices, in a sentence about it.
 4. Do not write a system the settings already speak for: whether Windows or iOS has
    it, and why not, is read from them. Write in `systems` only what no data says. A
    reason is an id of `manifest/user-features.json`, which also holds the categories,
