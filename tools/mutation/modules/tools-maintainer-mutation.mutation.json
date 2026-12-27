@@ -133,6 +133,13 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "without an encoding spawnSync returns Buffers; JSON.parse reads a Buffer as UTF-8 text and the template literal of the refusal does the same with stderr, so the list and the message are the same characters"
+		},
+		{
+			"file": "{tools}/mutation/node-hook.cjs",
+			"source": "if (served) registerHooks({ load: serve(JSON.parse(fs.readFileSync(served, 'utf8'))) });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text: the served mutant is the same object"
 		}
 	]
 }
