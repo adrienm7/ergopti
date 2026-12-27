@@ -16,7 +16,7 @@ local T = World.T
 local ERROR_TITLE = T("common.error_title")
 
 --- Runs a body with extensions installed in one temporary root.
---- @param packs table Folder name to { name = manifest name or nil, menu = source or nil }.
+--- @param packs table Folder name to { name = manifest name or nil, menu = source or nil, manifest = its whole text }.
 --- @param options table|nil World options.
 --- @param body function
 local function with_packs(packs, options, body)
@@ -36,7 +36,8 @@ local function with_packs(packs, options, body)
 			assert(lfs.mkdir(path))
 			made[#made + 1] = path
 		end
-		write(root .. "/" .. folder .. "/manifest.toml", pack.name and '[extension]\nname = "' .. pack.name .. '"\n' or "")
+		write(root .. "/" .. folder .. "/manifest.toml",
+			pack.manifest or pack.name and '[extension]\nname = "' .. pack.name .. '"\n' or "")
 		if pack.menu then write(root .. "/" .. folder .. "/shortcuts/menu.lua", pack.menu) end
 	end
 	options = options or {}
@@ -82,6 +83,36 @@ helpers.describe("extension shortcut rows (Linux)", function()
 			helpers.assert_true(w.find("Sound (1)") ~= nil)
 			helpers.assert_contains(w.logged("warn"), "Extension 'broken' shortcuts/menu.lua failed: ")
 			helpers.assert_contains(w.logged("warn"), "boom")
+		end)
+	end)
+
+	helpers.it("keep every other extension when one manifest is broken (broken-extension-manifest)", function()
+		local sound = 'add_item({ title = "Kept", fn = function() end })'
+		for _, manifest in ipairs({ "[extension", "[extension]\nname = 5\n" }) do
+			with_packs({ alpha = { name = "Alpha", menu = sound }, broken = { manifest = manifest, menu = sound },
+				zeta = { name = "Zeta", menu = sound } }, nil, function(w)
+				helpers.assert_true(w.find("Alpha (1)") ~= nil, "the extension before it")
+				helpers.assert_true(w.find("Zeta (1)") ~= nil, "the extension after it")
+				helpers.assert_nil(w.find("broken (1)"))
+				helpers.assert_contains(w.logged("error"), "Extension 'broken' is left out of the Shortcuts menu: ")
+			end)
+		end
+	end)
+
+	helpers.it("name what is left out: a file, an extension or a whole folder", function()
+		World.open(scanning(function(_, io_fns)
+			io_fns.on_error({ root = "/packs", id = "alpha", path = "/packs/alpha/hotstrings/old.words.toml" }, "bad name")
+			io_fns.on_error({ root = "/packs", id = "alpha" }, "bad manifest")
+			io_fns.on_error({ root = "/packs" }, "unreadable")
+			return {}
+		end), function(w)
+			w.lines = {}
+			w.providers.shortcuts_menu.extensions_shortcuts()
+			local told = {}
+			for what, why in w.logged("error"):gmatch("Extension (%S+) is left out of the Shortcuts menu: ([^\n]+)") do
+				told[#told + 1] = what .. " " .. why
+			end
+			helpers.assert_eq(told, { "/packs/alpha/hotstrings/old.words.toml bad name.", "'alpha' bad manifest.", "/packs unreadable." })
 		end)
 	end)
 
