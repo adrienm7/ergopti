@@ -60,6 +60,7 @@ Most of their mutants are killed; the page lists what is left.
 | [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
 | [updater-lua](updater-lua.md)                 | linux and macos    | 32 files never measured, about 25,000 mutants with the rest; 708 open                       | `dev`          |
 | [tap-hold](tap-hold.md)                       | linux and macos    | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
+| [keyboard-windows](keyboard-windows.md)       | windows            | at 100 %, to judge again with the tool that confirms its kills, 13,560 mutants              | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows            | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows            | about 800 open, 15 files to run again                                                       | `dev`          |
 | [ai-linux](ai-linux.md)                       | linux              | 361 open, 9 files never measured                                                            | `dev`          |

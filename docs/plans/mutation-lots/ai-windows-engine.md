@@ -52,20 +52,19 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - Both test folders are measured: the module's own, and the ten AI files that
   stayed in `apps/ergoptia/src/windows/tests/unit/ai`.
 
-## Doubts left by the keyboard-windows lot
+## Since the table below (2026-12-27)
 
-Read in its sources, not corrected; each needs a test that shows it first.
+Corrected, with tests seen red: a prediction made only of no-break spaces was
+offered, and the reason of a failed managed Ollama start could be lost, which made
+`test_ollama_managed_origin.ahk` unstable. Another of its tests depended on the
+order of the run. No new score: a first run over the parser and Ollama files was
+stopped before its end. `parser.ahk` and `managed_bootstrap.ahk` changed: measure
+them first.
 
-- `KeyCombinationChordTick` (`engine/keys/combinations.ahk`) reads the keyboard
-  outside its critical section: a chord can be missed, its first key still goes out.
-- `_ScriptAltGrChordDebounce` ignores a first press for 80 ms every 49.7 days.
-- `engine/layers/loader.ahk`: a quoted key holding `\u001f` could be taken for a
-  table path.
-- macOS: a layer key released before a pair's second key that also holds the layer
-  ends the layer at once; Windows and Linux keep it for the second key.
-- Red now and then on a busy machine, green alone: `test_perf_counters.lua:133`
-  (Linux) and `test_driver_pid_single_source.ahk`, which reads the test folder
-  while another test deletes a scratch file there.
+Take the tool from `mutation/tools-maintainer-mutation-tests` until it is on `dev`,
+without its configurations and without committing it:
+
+    git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'
 
 ## Pitfalls
 

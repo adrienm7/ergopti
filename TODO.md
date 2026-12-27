@@ -33,6 +33,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [keyboard-windows](docs/plans/mutation-lots/keyboard-windows.md): 100 % on 46 files, to judge again with the tool
+    that confirms its kills; five doubts not corrected. The page has the command.
+  - [ai-windows-engine](docs/plans/mutation-lots/ai-windows-engine.md): 72 files, at most 582 survivors and 1,971
+    mutants without a verdict (figures of 2026-12-26). Start with `parser.ahk` and `managed_bootstrap.ahk`.
+
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

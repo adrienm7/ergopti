@@ -149,14 +149,32 @@
 			"source": "Action := (Payload is Map) ? Payload.Get(\"action\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Action := (Payload is Map) ? Payload.Get(\"action\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
 			"source": "Ref := (Payload is Map) ? Payload.Get(\"ref\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Ref := (Payload is Map) ? Payload.Get(\"ref\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that names no action and is no reference is refused exactly as the empty one",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
@@ -205,7 +223,16 @@
 			"source": "if !(Opts is Map) || !IsObject(Opts.Get(\"label\", 0)) || !IsObject(Opts.Get(\"hold_label\", 0))",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a number is no more a function than another"
+			"reason": "a number is no more a function than another",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "if !(Opts is Map) || !IsObject(Opts.Get(\"label\", 0)) || !IsObject(Opts.Get(\"hold_label\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number is no more a function than another",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
@@ -2158,7 +2185,24 @@
 			"source": "Scans[Scan] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read",
+			"occurrence": 3
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2207,7 +2251,16 @@
 			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "the register holds no number 0, so Has already answers for it"
+			"reason": "the register holds no number 0, so Has already answers for it",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the register holds no number 0, so Has already answers for it",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2249,7 +2302,72 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 8
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows",
+			"occurrence": 9
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2531,7 +2649,16 @@
 			"source": "Replaced := false",
 			"original": "Replaced := false",
 			"replacement": "",
-			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2545,14 +2672,72 @@
 			"source": "Written := false",
 			"original": "Written := false",
 			"replacement": "",
-			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does"
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does",
+			"occurrence": 7
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
