@@ -5633,6 +5633,17 @@
 				"zero[].name": ["string"]
 			}
 		},
+		"touch-keyboard-caps-word": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"ends": ["list"],
+				"ends[]": ["string"],
+				"hint": ["string"],
+				"idle_seconds": ["number"],
+				"name": ["string"]
+			}
+		},
 		"touch-keyboard-dates": {
 			"version": 1,
 			"shape": {
@@ -5730,6 +5741,8 @@
 				"pages.*[].rows[].max": ["number"],
 				"pages.*[].rows[].min": ["number"],
 				"pages.*[].rows[].perMode": ["boolean"],
+				"pages.*[].rows[].platforms": ["list"],
+				"pages.*[].rows[].platforms[]": ["string"],
 				"pages.*[].rows[].redraws": ["boolean"],
 				"pages.*[].rows[].slot": ["string"],
 				"pages.*[].rows[].step": ["number"],

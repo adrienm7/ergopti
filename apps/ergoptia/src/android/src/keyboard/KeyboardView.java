@@ -212,6 +212,8 @@ final class KeyboardView extends View {
 	/** Ctrl and Alt, while they wait for the next key. */
 	final Modifiers mods = new Modifiers();
 	int shift, alt;
+	/** Whether CapsWord holds: Shift shows it, as it shows a locked Shift. */
+	boolean capsWord;
 	private long shiftAt, altAt;
 	String dead;
 	List<Tip> tips = new ArrayList<Tip>();
@@ -1120,8 +1122,8 @@ final class KeyboardView extends View {
 		boolean isDead = Layout.isDead(v);
 		boolean on =
 			(k.kind == Board.VOICE && listening) ||
-			(k.kind == Board.SHIFT && shift > 0) ||
-			(k.kind == Board.CAPS && shift == 2) ||
+			(k.kind == Board.SHIFT && (shift > 0 || capsWord)) ||
+			(k.kind == Board.CAPS && (shift == 2 || capsWord)) ||
 			(k.kind == Board.ALT && alt > 0) ||
 			mods.on(k.kind) ||
 			(isDead && v.substring(1).equals(dead));

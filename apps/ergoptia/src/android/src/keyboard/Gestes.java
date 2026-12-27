@@ -14,7 +14,8 @@ final class Gestes {
 		DOWN = "down";
 	static final String[] MOVES = { TAP, LEFT, RIGHT, UP, DOWN },
 		MOVE_NAMES = { "Appui", "Glisser à gauche", "Glisser à droite", "Glisser vers le haut", "Glisser vers le bas" };
-	static final String[] IDS = {
+	/** The actions of the keyboard itself; those it shares with the computers follow, then a text of the user. */
+	private static final String[] OWN_IDS = {
 		NONE,
 		"undo",
 		"redo",
@@ -53,9 +54,8 @@ final class Gestes {
 		"selectup",
 		"selectdown",
 		"selectword",
-		Bottom.TEXT,
 	};
-	static final String[] NAMES = {
+	private static final String[] OWN_NAMES = {
 		"Rien",
 		"Annuler",
 		"Rétablir",
@@ -94,14 +94,22 @@ final class Gestes {
 		"Sélectionner vers le haut",
 		"Sélectionner vers le bas",
 		"Sélectionner le mot, puis la phrase",
-		"Écrire un texte…",
 	};
+	static final String[] IDS = joined(OWN_IDS, Actions.IDS, Bottom.TEXT),
+		NAMES = joined(OWN_NAMES, Actions.NAMES, "Écrire un texte…");
 	/** One finger that slides from a letter, whose moves do nothing until the user chooses; several fingers together. */
 	static final int ALONE = 1,
 		FEWEST = 2,
 		MOST = 3;
 
 	private Gestes() {}
+
+	private static String[] joined(String[] own, String[] shared, String last) {
+		String[] all = Arrays.copyOf(own, own.length + shared.length + 1);
+		System.arraycopy(shared, 0, all, own.length, shared.length);
+		all[all.length - 1] = last;
+		return all;
+	}
 
 	static String key(int fingers, String move) {
 		return "gesture_" + fingers + "_" + move;

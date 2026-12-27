@@ -321,7 +321,7 @@ android = { status = "partial", evidence = "android/Selected.java#guillemets", r
 ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
 
 [rules."shortcuts.search"]
-android = { status = "could", reason = "A key or a gesture could search the selection or the last word on the web, with the engine the user sets." }
+android = { status = "partial", evidence = "android/Actions.java#ACTION_WEB_SEARCH", reason = "The search goes to the search application the phone chose; the engine is not a setting of the keyboard." }
 ios = { status = "could", reason = "The app with full access could open a search of the selection." }
 
 [rules."shortcuts.chatgpt_url"]
@@ -333,11 +333,11 @@ android = { status = "could", reason = "The selection or the field could be kept
 ios = { status = "could", reason = "The selection could be kept as a dated note in the app." }
 
 [rules."shortcuts.caps_word"]
-android = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
 ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
 
 [rules."shortcuts.caps_word.keys.navigation"]
-android = { status = "could", reason = "The arrow keys of the touch keyboard could end CapsWord." }
+android = { status = "partial", evidence = "android/Clavier.java#capsWord.stop()", reason = "A new field ends CapsWord; the arrows of the keyboard leave it on until a delimiter or the pause." }
 ios = { status = "could", reason = "The arrow keys of the touch keyboard could end CapsWord." }
 
 [rules."shortcuts.caps_word.keys.shortcut"]
@@ -533,11 +533,11 @@ android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME"
 ios = { status = "could", reason = "The caret could jump to the start or end of the text." }
 
 [rules."ax_actions.volume"]
-android = { status = "could", reason = "The keyboard may change the media volume (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."ax_actions.tracks"]
-android = { status = "could", reason = "The keyboard may send media keys (AudioManager.dispatchMediaKeyEvent) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"nexttrack"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the media." }
 
 [rules."sg_actions.none"]
@@ -597,7 +597,7 @@ android = { status = "have", evidence = "android/Board.java#DELETE" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#delete" }
 
 [rules."sg_actions.delete_line_end"]
-android = { status = "could", reason = "A key could delete to the end of the line, as it deletes a word." }
+android = { status = "have", evidence = 'android/Actions.java#"deleteend"' }
 ios = { status = "could", reason = "A key could delete the text after the caret up to the line end." }
 
 [rules."sg_actions.send_text"]
@@ -733,7 +733,7 @@ android = { status = "have", evidence = "android/Layers.java#deleteword" }
 ios = { status = "could", reason = "A key could delete the word after the caret." }
 
 [rules."sg_actions.cmd_backspace"]
-android = { status = "could", reason = "A key could delete to the start of the line." }
+android = { status = "have", evidence = 'android/Actions.java#"deletestart"' }
 ios = { status = "could", reason = "A key could delete the text before the caret up to the line start." }
 
 [rules."sg_actions.space"]
@@ -769,11 +769,11 @@ android = { status = "have", evidence = "android/Board.java#CTRL" }
 ios = { status = "cannot", reason = "A keyboard extension sends no key event to the application." }
 
 [rules."sg_actions.caps_word"]
-android = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
 ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
 
 [rules."sg_actions.capsword"]
-android = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
+android = { status = "have", evidence = "android/CapsWord.java#Shared.CapsWord.ENDS" }
 ios = { status = "could", reason = "CapsWord (capitals to the end of the word) is not on the touch keyboard yet." }
 
 [rules."sg_actions.uppercase_selection"]
@@ -845,7 +845,7 @@ android = { status = "have", evidence = "android/Board.java#SETTINGS" }
 ios = { status = "have", evidence = "ios/app/HomeView.swift#HomeView" }
 
 [rules."sg_actions.open_system_settings"]
-android = { status = "could", reason = "The keyboard could open the system's settings (Settings.ACTION_SETTINGS)." }
+android = { status = "have", evidence = 'android/Actions.java#"systemsettings"' }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_metrics_typing"]
@@ -869,7 +869,7 @@ android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud
 ios = { status = "could", reason = "AVSpeechSynthesizer could read the text before the caret aloud." }
 
 [rules."sg_actions.search_web"]
-android = { status = "could", reason = "A key or a gesture could search the selection or the last word on the web, with the engine the user sets." }
+android = { status = "have", evidence = 'android/Actions.java#"search"' }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_url"]
@@ -901,31 +901,31 @@ android = { status = "partial", evidence = "android/Captures.java#screenshot", r
 ios = { status = "cannot", reason = "A keyboard extension cannot read the screen." }
 
 [rules."sg_actions.vol_up"]
-android = { status = "could", reason = "The keyboard may change the media volume (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.vol_down"]
-android = { status = "could", reason = "The keyboard may change the media volume (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"volumedown"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.mute"]
-android = { status = "could", reason = "The keyboard may mute the media (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"mute"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."sg_actions.track_play"]
-android = { status = "could", reason = "The keyboard may send media keys (AudioManager.dispatchMediaKeyEvent) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"playpause"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the media." }
 
 [rules."sg_actions.track_next"]
-android = { status = "could", reason = "The keyboard may send media keys (AudioManager.dispatchMediaKeyEvent) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"nexttrack"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the media." }
 
 [rules."sg_actions.track_prev"]
-android = { status = "could", reason = "The keyboard may send media keys (AudioManager.dispatchMediaKeyEvent) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"previoustrack"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the media." }
 
 [rules."sg_actions.track_stop"]
-android = { status = "could", reason = "The keyboard may send media keys (AudioManager.dispatchMediaKeyEvent) from a gesture." }
+android = { status = "partial", evidence = "android/Actions.java#\"playpause\"", reason = "Play or pause stops the media; there is no stop of its own." }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the media." }
 
 [rules."sg_actions.llm_generate_prediction"]
@@ -1152,15 +1152,15 @@ android = { status = "cannot", reason = "Android lets an application change the 
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the brightness." }
 
 [rules."layers.actions.vol_up"]
-android = { status = "could", reason = "The keyboard may change the media volume (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"volumeup"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.vol_down"]
-android = { status = "could", reason = "The keyboard may change the media volume (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"volumedown"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.mute"]
-android = { status = "could", reason = "The keyboard may mute the media (AudioManager) from a gesture." }
+android = { status = "have", evidence = 'android/Actions.java#"mute"' }
 ios = { status = "cannot", reason = "iOS gives a keyboard no access to the volume." }
 
 [rules."layers.actions.spotlight"]

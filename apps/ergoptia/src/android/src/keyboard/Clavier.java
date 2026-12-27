@@ -54,6 +54,9 @@ public class Clavier
 	/** Codes and passwords offered by Android; null before its version 11. */
 	private Autofills autofills;
 	private final Selected selected = new Selected(this);
+	private final CapsWord capsWord = new CapsWord();
+	/** The setting that lets Shift then ★ start CapsWord. */
+	static final String CAPS_WORD = "capsWord";
 	/** Whether the application says that some of its text is selected. */
 	private boolean chosen;
 	private Layout layout;
@@ -186,6 +189,15 @@ public class Clavier
 		Hotstrings.Edit e = hot().match(before, ch);
 		if (e != null || hotless || !Store.prefs(this).getBoolean(Dates.ON, Shared.Dates.ON)) return e;
 		return Dates.match(before, ch, java.util.Calendar.getInstance());
+	}
+
+	/** Shows on Shift whether CapsWord holds, which a pause may have ended. */
+	private void capsShown() {
+		boolean on = capsWord.on();
+		if (view.capsWord == on) return;
+		view.capsWord = on;
+		view.invalidate();
+		view.announceForAccessibility(on ? "CapsWord activé" : "CapsWord terminé");
 	}
 
 	/** The hotstrings, waited for when a word needs them while they are still being read. */
@@ -634,6 +646,7 @@ public class Clavier
 		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
 		read = seen = null;
+		capsWord.stop();
 		SharedPreferences p = Store.prefs(this);
 		if (!app.equals(from)) {
 			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
@@ -1069,6 +1082,14 @@ public class Clavier
 			view.invalidate();
 			return;
 		}
+		if (v.equals(Hotstrings.MAGIC) && view.shift == 1 && view.byHand && Store.prefs(this).getBoolean(CAPS_WORD, true)) {
+			view.shift = 0;
+			capsWord.toggle();
+			capsShown();
+			return;
+		}
+		v = capsWord.apply(v);
+		capsShown();
 		if (v.equals(Hotstrings.MAGIC)) {
 			if (selected.making()) {
 				selected.save();
@@ -1240,6 +1261,18 @@ public class Clavier
 	public void act(String a) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
+		if (a.equals("capsword")) {
+			capsWord.toggle();
+			capsShown();
+			return;
+		}
+		if (Actions.has(a)) {
+			last = null;
+			if (Actions.edits(a)) remember(History.DELETE);
+			Actions.run(this, c, a, current());
+			done();
+			return;
+		}
 		if (a.startsWith(Bottom.TEXT + "=")) {
 			last = null;
 			put(0, a.substring(Bottom.TEXT.length() + 1));
