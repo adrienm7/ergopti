@@ -109,18 +109,6 @@ _A4UiPageTable(Records) {
 	for Index, Page in Pages
 		AssertEqual(10 + Index, _GestureToggleUIPage(Page).Hwnd.Call(), Page . " names its own window")
 	Trace := []
-	Openers := Map("metrics_typing", KLUI_ToggleTyping, "metrics_apps", KLUI_ToggleApps,
-		"hotstrings_editor", OpenPersonalEditor, "paths_editor", FilePathsEditor,
-		"hotstrings_settings", OpenHotstringsConfigWindow, MenuCommand.LAYOUT_MANAGER, LayoutManager_Open,
-		"studio_nav", LayoutEditorWindow_OpenOnNav, MenuCommand.TYPING_TRAINER, TypingTrainer_Open,
-		MenuCommand.KEYBOARD_MAP, KeyboardMap_Open, "model_browser", LLM_ModelBrowser_Show,
-		"changelog", Updater_ShowChangelog)
-	for Page, Target in Openers
-		_A4Stub(Target, _A4UiOpened.Bind(Trace, Page))
-	for Page, _ in Openers {
-		_GestureToggleUIPage(Page).Open.Call()
-		AssertEqual(Page, Trace[Trace.Length], Page . " opens its own window")
-	}
 	_A4Stub(KLWV_Close, (Name) => Trace.Push("close " . Name))
 	_GestureToggleUIPage("metrics_typing").Close.Call()
 	_GestureToggleUIPage("metrics_apps").Close.Call()
@@ -139,16 +127,22 @@ _A4UiOpened(Trace, Page, *) {
 }
 Test("gesture catalog: each page has its own window and opener (gesture-catalog)", _A4UiCase.Bind(_A4UiPages))
 
-; Apart from the pages above: the health check's window is defined beside the
-; lifecycle, which only a full suite load provides.
-_A4UiHealth(Records) {
+; Each opener is looked up in its own case: some of these windows are defined
+; only where a full suite load provides them.
+_A4UiOpens(Page, Opener, Records) {
 	Trace := []
-	_A4Stub(ShowHealthCheck, _A4UiOpened.Bind(Trace, "healthcheck"))
-	_GestureToggleUIPage(MenuCommand.HEALTHCHECK).Open.Call()
-	AssertEqual("healthcheck", Trace[1])
+	_A4Stub(Opener.Call(), _A4UiOpened.Bind(Trace, Page))
+	_GestureToggleUIPage(Page).Open.Call()
+	AssertEqual(Page, Trace[1], "its own window is opened")
 }
-Test("gesture catalog: the health check action opens the health check (gesture-catalog)",
-	_A4UiCase.Bind(_A4UiHealth))
+for _A4Page, _A4Opener in Map("metrics_typing", () => KLUI_ToggleTyping, "metrics_apps", () => KLUI_ToggleApps,
+	"hotstrings_editor", () => OpenPersonalEditor, "paths_editor", () => FilePathsEditor,
+	"hotstrings_settings", () => OpenHotstringsConfigWindow, MenuCommand.LAYOUT_MANAGER, () => LayoutManager_Open,
+	"studio_nav", () => LayoutEditorWindow_OpenOnNav, MenuCommand.TYPING_TRAINER, () => TypingTrainer_Open,
+	MenuCommand.KEYBOARD_MAP, () => KeyboardMap_Open, "model_browser", () => LLM_ModelBrowser_Show,
+	"changelog", () => Updater_ShowChangelog, MenuCommand.HEALTHCHECK, () => ShowHealthCheck)
+	Test("gesture catalog: the " . _A4Page . " action opens its window (gesture-catalog)",
+		_A4UiCase.Bind(_A4UiOpens.Bind(_A4Page, _A4Opener)))
 
 _A4UiDispatch(Records) {
 	Given := [], Requested := []
