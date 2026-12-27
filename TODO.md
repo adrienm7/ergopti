@@ -33,6 +33,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `updater-lua` (branch `mutation/updater-lua-end`): no whole-lot score yet; five Linux UI files measured
+    (3,015 mutants, 4 survivors). Left: the full run of about 25,000 mutants, the survivors, the unreviewed
+    equivalents and the `node` lane. No bug seen is left unfixed besides those listed for the maintainer in
+    [the lot page](docs/plans/mutation-lots/updater-lua.md), which says how to resume.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
