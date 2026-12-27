@@ -6289,9 +6289,11 @@ function M.regenerate(
 	context.built_layout_serial = _layout_event_serial
 	context.built_after_tis_settle = _layout_settled_serial >= context.built_layout_serial
 
-	local lease_token = LeaseController.token()
-	if type(lease_token) ~= "string" then
-		Logger.error(LOG, "Karabiner generation refused — no exact Ergopti lease token is available.")
+	-- A raise here would leave the request unanswered and its context in the way of the next one.
+	local token_ok, lease_token = pcall(LeaseController.token)
+	if not token_ok or type(lease_token) ~= "string" then
+		Logger.error(LOG, "Karabiner generation refused — no exact Ergopti lease token is available: %s.",
+			tostring(lease_token))
 		return fail("token-unavailable")
 	end
 	context.lease_token = lease_token
