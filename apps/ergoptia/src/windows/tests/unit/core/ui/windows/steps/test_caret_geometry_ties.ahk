@@ -52,3 +52,16 @@ _CGT_AnyName() {
 	}
 }
 Test("caret geometry: no name is taken for the absent one (caret-geometry-ties)", _CGT_AnyName)
+
+_CGT_NothingKept() {
+	Answer := CaretGeomRectFromBoxes(0, 0, 0)
+	AssertTrue(Answer is Integer && Answer == 0, "without any box the answer is 0, as documented")
+	Now := 0
+	Memory := CaretGeomMemory(50, () => Now)
+	Memory.Remember("closed.exe", "uia")
+	Now := 50
+	Memory.Remember("app.exe", "msaa")
+	AssertEqual(1, Memory.Entries.Count, "a write lets the expired processes go")
+	AssertEqual("msaa", Memory.Learned("app.exe"))
+}
+Test("caret geometry: what is unknown or expired leaves nothing (caret-geometry-ties)", _CGT_NothingKept)
