@@ -130,6 +130,8 @@ return {
 	"tests.unit.settings.ui.test_paths_bridge_saving_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_shortcuts_mutation",
 	"tests.unit.settings.migration.test_legacy_folder_quoted_shortcuts",
+	"tests.unit.settings.scope.test_reset_failure_refusals",
+	"tests.unit.settings.test_program_parameter_values",
 	"tests.unit.settings.preferences.test_program_binding_debt_mutation",
 	"tests.unit.settings.scope.test_script_scope_retry_mutation",
 	"tests.unit.settings.ui.test_log_tags_mutation",
