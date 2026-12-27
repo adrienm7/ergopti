@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-_NLE_Entry() => KeyFileExpect("nav_layer.ahk", [
+_NLE_Entry() => KeyFileExpect("NavLayer_BuildTable/nav_layer.ahk", [
 	["what loading it asks for", "", "loaded", "limit:1234 bindings(shared,config)"],
 	["Left Alt under the layer it opened", "on=thumb,layer", "SC038", "lift(LAlt)"],
 	["Left Alt before the layer", "on=thumb", "SC038", "native"],

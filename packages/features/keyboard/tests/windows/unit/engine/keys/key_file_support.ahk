@@ -96,8 +96,9 @@ _KFS_World(Source) {
 }
 
 ; Presses the keys of each case in a child script holding one key file.
-; @param Symbol {String} A function only that key file defines, or the name of a
-;   file that defines none (« nav_layer.ahk »).
+; @param Symbol {String} A function only that key file defines. For a file that
+;   defines none, a function of a file beside it, then its name
+;   (« NavLayer_BuildTable/nav_layer.ahk »).
 ; @param Cases {Array} Arrays holding a case's name, setup, presses and trace.
 ; @param Extra {String} Another file of fixtures/keyboard, for what only this key calls.
 KeyFileExpect(Symbol, Cases, Extra := "") {
@@ -115,8 +116,11 @@ _KFS_Complete(State, Code, Output, ErrorText) {
 
 ; @returns {Array} The trace of each case, in order.
 KeyFileRun(Symbol, Cases, Extra := "") {
-	Source := _KFS_Generated(InStr(Symbol, ".ahk") ? _DriverFileSource(Symbol)
-		: FileRead(_DriverProductionFileForSymbol(Symbol), "UTF-8"))
+	Owner := StrSplit(Symbol, "/")
+	KeyFile := _DriverProductionFileForSymbol(Owner[1])
+	if (Owner.Length > 1)
+		KeyFile .= "\..\" . Owner[2]
+	Source := _KFS_Generated(FileRead(KeyFile, "UTF-8"))
 	Directory := A_Temp . "\key_file_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	Lines := ""
 	for Row in Cases

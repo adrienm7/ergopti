@@ -23,7 +23,7 @@ _KTD_Keys() {
 	for Id, Code in Map("left_shift", "SC02A", "left_ctrl", "SC01D", "right_ctrl", "SC11D", "right_shift", "SC036")
 		Cases.Push([Id . " that holds itself", "dance=" . Id . "~", Code . "," . Code . " up",
 			"~ dance_down(" . Id . ") ~ dance_up(" . Id . ")"])
-	KeyFileExpect("tap_dance_keys.ahk", Cases, "key_world_dance.ahk")
+	KeyFileExpect("HomeRowKeysCreate/tap_dance_keys.ahk", Cases, "key_world_dance.ahk")
 }
 Test("tap dance: each key reports its own presses and releases (keyboard-windows)", _KTD_Keys)
 
@@ -33,6 +33,6 @@ _KTD_Navigation() {
 		Cases.Push([Code . " during a dance", "on=waiting", Code, "other(*" . Code . ")"],
 			[Code . " on its own", "", Code, "native"],
 			[Code . " during a dance with the layer on", "on=waiting,layer", Code, "native"])
-	KeyFileExpect("tap_dance_keys.ahk", Cases, "key_world_dance.ahk")
+	KeyFileExpect("HomeRowKeysCreate/tap_dance_keys.ahk", Cases, "key_world_dance.ahk")
 }
 Test("tap dance: a navigation key struck in a dance waits for it (keyboard-windows)", _KTD_Navigation)

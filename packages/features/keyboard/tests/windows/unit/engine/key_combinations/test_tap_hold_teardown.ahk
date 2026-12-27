@@ -69,10 +69,12 @@ _THTD_OwnersAreRetiredBody() {
 }
 Test("tap-hold teardown: a hold from before the pause can no longer act", _THTD_OwnersAreRetired)
 
+_THTD_Answer(Value, *) => Value
+
 _THTD_ExitGate() {
 	AssertEqual(1, TapHoldShutdownReleaseGate(() => true), "the driver may stop once every key is up")
 	for Other in [false, "", "yes", 2]
-		AssertEqual(0, TapHoldShutdownReleaseGate((*) => Other), "not after « " . Other . " »")
+		AssertEqual(0, TapHoldShutdownReleaseGate(_THTD_Answer.Bind(Other)), "not after « " . Other . " »")
 	AssertEqual(0, TapHoldShutdownReleaseGate(() => _THTD_Raise("busy")), "nor after an error")
 	for Answer in [true, false]
 		AssertEqual(Answer . " | TapHoldReleaseSyntheticKeys()", KCX_Play(Map("TapHoldReleaseSyntheticKeys", Answer), TapHoldShutdownReleaseGate),
