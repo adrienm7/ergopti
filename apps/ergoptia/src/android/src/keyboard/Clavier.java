@@ -2685,8 +2685,27 @@ public class Clavier
 
 	@Override
 	public boolean onShowInputRequested(int flags, boolean configured) {
+		if (configured && !awaited()) return false;
 		// Android opens nothing by itself beside a physical keyboard.
 		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
+	}
+
+	/**
+	 * Whether a field still waits for the keys. The Home key turns the screen upright before Android tells us to close: it
+	 * then opened the keyboard again by itself, for the new screen, and left it over the home screen. A field that is made
+	 * anew with the screen asks for its keys itself.
+	 */
+	private boolean awaited() {
+		InputConnection c = field();
+		EditorInfo a = getCurrentInputEditorInfo();
+		if (c == null) return false;
+		// A field of keys alone, like a terminal, may tell no text. That of an application that left answers nothing at all.
+		return (
+			a == null ||
+			a.inputType == InputType.TYPE_NULL ||
+			c.getTextBeforeCursor(1, 0) != null ||
+			c.getExtractedText(new android.view.inputmethod.ExtractedTextRequest(), 0) != null
+		);
 	}
 
 	/** Shows the keys, or the bar alone for a physical keyboard. */

@@ -259,6 +259,29 @@ public class WindowsTest extends Options {
 		settle(a);
 	}
 
+	/** Home turns the screen upright, and Android would show the keys again over the home screen: no field waits for them. */
+	@Test
+	public void theKeysDoNotComeBackWithoutAField() throws Exception {
+		start(1170);
+		Assert.assertTrue("the screen turned under a field", k.onShowInputRequested(0, true));
+		k.f.mute = true;
+		Assert.assertTrue("a field that tells little", k.onShowInputRequested(0, true));
+		k.f = new Fake(new View(k)) {
+			@Override
+			public CharSequence getTextBeforeCursor(int n, int flags) {
+				return null;
+			}
+		};
+		Assert.assertTrue("a field that tells its text otherwise", k.onShowInputRequested(0, true));
+		k.f.mute = true;
+		Assert.assertFalse("the application left", k.onShowInputRequested(0, true));
+		Assert.assertTrue("asked for by an application", k.onShowInputRequested(0, false));
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		Assert.assertTrue("a terminal", k.onShowInputRequested(0, true));
+		k.f = null;
+		Assert.assertFalse(k.onShowInputRequested(0, true));
+	}
+
 	/** Languages turned on and off quickly end as the user left them. */
 	@Test
 	public void languagesInOrder() throws Exception {
