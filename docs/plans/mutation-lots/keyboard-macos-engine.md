@@ -4,7 +4,7 @@ Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`
 
 ## Under way
 
-State on 27 December, 01:42 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
+State on 27 December, 01:56 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
 ### How to resume
 
@@ -82,37 +82,27 @@ enable_transaction/test_bulk_owner_snapshots.lua): keep them in the test list. T
 
 **Agent 3: lease and guardian recovery (engine/init.lua 432-493, 644-1179, 1541-2845)**
 
-All tests are committed on lot-a3 (last commit 18f80d86d3), green, quality 0. Nothing is under way.
+All tests are committed on lot-a3 (last commit 6dde3cae72), green, quality 0. Nothing is under way.
 
-**Measured with the real tool (tools/mutation)**
+**Second pass (the 198 alive of the report, 221 lines in a3q/left.json, plus 17 mutants of 1162-1179: 238 mutants)**
 
-- 960-1160: 203/248 killed, 20 alive, 17 not run, 8 left out as listed equivalents (see the caution below).
-- 2409-2560 (run_lease_recovery_attempt): 188/210 killed, 22 alive.
+- Screened in process, not by the real tool: 96 killed (51 were already dead, 45 by new cases), 140 listed equivalent with a proof,
+  2 alive (line 2638, see below). No mutant of the part is left without a verdict.
+- New file test_recovery_crossed_events.lua; cases added to test_guardian_leftovers, test_lease_activation_refusals and \_intents.
 
-**Screened in process only (a3q/quick.lua, agent 1's method), not by the real tool: judged / killed / alive / equivalent**
+**Measured with the real tool in the first pass only**
 
-- stop_lease_bound_inputs 72/70/0/2; input-start failure and rollback 101/101/0/0; start_lease_bound_inputs 186/182/0/4;
-  refresh_managed_output_set 22/22/0/0; activate_lease_generation 268/236/14/18; start_or_join_lease_activation 58/37/14/7
-- cleanup and cancel_lease_recovery 123/116/1/6; defer for layout 56/51/4/1; block reason, environment, observation 52/46/6/0
-- waiters and queue helpers 177/125/28/24; enable waiter and replay 71/53/16/2; regeneration poll and probe 224/190/30/4
-- probe_guardian_for_recovery 192/146/26/20; run_lease_recovery_attempt 210/187/18/5; schedule_lease_recovery 95/82/7/6
-- schedule_guardian_status_poll 86/67/13/6; begin and resume after layout 75/65/10/0; on_lease_phase 128/111/11/6
-- Lines 1162-1179 were not judged. Tests were added after some of these screenings, so a few alive may be dead.
-
-**Left**
-
-- Run the real tool over the whole range with the full test list, then judge the equivalents with --check-equivalents.
-- Alive mutants: a3q/left.json ([line, operator, original, replacement, nth]). Many repeat a check made elsewhere (current record, current wait);
-  not listed as equivalent because that was not proven one by one. Worth a test first: 1573 (two helpers held at once), 1716 (loss after teardown),
-  1836-1872 (bulk edit waiters), 1996-2020 (a switch saved for later), 2332 (0 -> 1), 2479 (timer cleanup before a typing wait), 978.
+- 960-1160: 203/248 killed; 2409-2560: 188/210 killed. The second pass was not measured with it.
 
 **A successor must know**
 
-- Two bugs in a3.bugs.md: a layout change while a recovery polls the guardian stops that recovery for good. No test pins it.
-- a3.equivalents.json has 111 entries, never judged by --check-equivalents. Their `occurrence` counts over the whole file: the `mut` wrapper filters
-  lines before counting, so on a slice the entries can name the wrong mutant. Use them only on a run of the whole file.
-- Fixtures: tests/support/keyboard/lease_inputs_probe.lua (inputs, fence, faults), recovery_probe.lua (timers, guardian questions, faults).
-- The in-process screener skips a case when a condition of several lines stops before the mutant's line: such a survivor needs the real tool.
+- a3.equivalents.json now has 251 entries: the 111 already in the lot's configuration, then 140 new ones. --check-equivalents has judged none.
+  `occurrence` counts over the whole file: use them on a run of the whole file only.
+- Line 2638 (`recovery.waiting_for_guardian = true` in schedule_guardian_status_poll) is NOT equivalent on the fixed engine of 03f38b4c19: the fix
+  reads that flag. a3.test_guardian_poll_attempt.lua kills it. It is red on the old engine of this worktree, so it is not
+  committed: add it on the lot's branch, in tests/macos/unit/engine/guardian_recovery/test_guardian_poll_attempt.lua.
+- The 547 cases of the eleven files pass on the fixed engine (in process). The proofs were written against the old one; the fix only touches
+  defer_lease_recovery_for_layout.
 
 ### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
 

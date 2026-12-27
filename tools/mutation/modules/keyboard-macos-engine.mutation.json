@@ -4359,6 +4359,1044 @@
 			"original": "Logger.success(LOG, \"%s: %d key(s) saved into '%s'.\", label, #request.keys, path)",
 			"replacement": "do end",
 			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"lease activation\", on_done, ok == true, reason)",
+			"original": "\"lease activation\"",
+			"replacement": "\"\"",
+			"reason": "on_done is the settle function of start_or_join_lease_activation, which contains the failure of each callback itself, so this label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local safely_remained_paused = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag only feeds the return value. When it could differ, finish has already settled the transaction, and the caller reads that value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "safely_remained_paused = true",
+			"original": "safely_remained_paused = true",
+			"replacement": "do end",
+			"reason": "The flag only feeds the return value. When it could differ, finish has already settled the transaction, and the caller reads that value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "safely_remained_paused = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flag only feeds the return value. When it could differ, finish has already settled the transaction, and the caller reads that value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"lease activation\", on_done, false, \"activation-token-unavailable\")",
+			"original": "\"lease activation\"",
+			"replacement": "\"\"",
+			"reason": "The callback is the activation answer of M.regenerate: each outside call it makes is protected, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 20,
+			"reason": "The answer was given just above, and the caller reads this return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"lease activation\", on_done, false, \"activation-generation-changed\")",
+			"original": "\"lease activation\"",
+			"replacement": "\"\"",
+			"reason": "The callback is the activation answer of M.regenerate: each outside call it makes is protected, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 21,
+			"reason": "The answer was given just above, and the caller reads this return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "ok = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "transaction.ok only matters when activate_lease_generation did not accept; the transaction is then settled, and the caller reads the return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if transaction.settled then return end",
+			"original": "transaction.settled",
+			"replacement": "false",
+			"reason": "A second settle finds no callback left, because the first one emptied the list, and the slot is already empty."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.settled = true",
+			"original": "transaction.settled = true",
+			"replacement": "do end",
+			"reason": "A second settle finds no callback left, because the first one emptied the list, and the slot is already empty."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A second settle finds no callback left, because the first one emptied the list, and the slot is already empty."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "transaction.callbacks = {}",
+			"original": "transaction.callbacks = {}",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A second settle returns at once on transaction.settled, so the list is never read again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"lease activation join\", callback, ok == true, reason)",
+			"original": "\"lease activation join\"",
+			"replacement": "\"\"",
+			"reason": "The callback is the activation answer of M.regenerate: each outside call it makes is protected, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 22,
+			"reason": "The answer was given just above, and the caller reads this return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle(false, \"activation-request-rejected\")",
+			"original": "settle(false, \"activation-request-rejected\")",
+			"replacement": "do end",
+			"reason": "Each refusal of activate_lease_generation calls finish first, so the transaction is always settled here and the call does nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle(false, \"activation-request-rejected\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Each refusal of activate_lease_generation calls finish first, so the transaction is always settled here and the call does nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "settle(false, \"activation-request-rejected\")",
+			"original": "\"activation-request-rejected\"",
+			"replacement": "\"\"",
+			"reason": "Each refusal of activate_lease_generation calls finish first, so the transaction is always settled here and the call does nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return accepted_or_err == true or transaction.ok == true",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "transaction.ok only matters when activate_lease_generation did not accept; the transaction is then settled, and the caller reads the return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return accepted_or_err == true or transaction.ok == true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "transaction.ok only matters when activate_lease_generation did not accept; the transaction is then settled, and the caller reads the return value only when no answer came."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled then return end",
+			"original": "_lease_recovery ~= recovery or recovery.cancelled",
+			"replacement": "false",
+			"reason": "The only caller passes _lease_recovery itself, and a record is canceled only after it left that slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only caller passes _lease_recovery itself, and a record is canceled only after it left that slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _state == nil then return \"lifecycle-inactive\" end",
+			"original": "not _running or _state == nil",
+			"replacement": "false",
+			"reason": "Wherever _running is cleared, _shutdown_requested is set with it, so the next line blocks; when nothing blocks, schedule_lease_recovery refuses a record of an ended lifecycle. The state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _state == nil then return \"lifecycle-inactive\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Wherever _running is cleared, _shutdown_requested is set with it, so the next line blocks; when nothing blocks, schedule_lease_recovery refuses a record of an ended lifecycle. The state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _state == nil then return \"lifecycle-inactive\" end",
+			"original": "\"lifecycle-inactive\"",
+			"replacement": "nil",
+			"reason": "Wherever _running is cleared, _shutdown_requested is set with it, so the next line blocks; when nothing blocks, schedule_lease_recovery refuses a record of an ended lifecycle. The state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _state == nil then return \"lifecycle-inactive\" end",
+			"original": "\"lifecycle-inactive\"",
+			"replacement": "\"\"",
+			"reason": "Wherever _running is cleared, _shutdown_requested is set with it, so the next line blocks; when nothing blocks, schedule_lease_recovery refuses a record of an ended lifecycle. The state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _shutdown_requested then return \"shutdown-in-progress\" end",
+			"original": "\"shutdown-in-progress\"",
+			"replacement": "\"\"",
+			"reason": "Callers only test that a reason exists. Its text goes to a debug line written when a series exists, and shutdown and switch-off have canceled the series before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _enabled_transition ~= nil then return \"enabled-transition-in-progress\" end",
+			"original": "\"enabled-transition-in-progress\"",
+			"replacement": "\"\"",
+			"reason": "Callers only test that a reason exists. Its text goes to a debug line written when a series exists, and shutdown and switch-off have canceled the series before."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"lease-less resume\", callback, false,",
+			"original": "\"lease-less resume\"",
+			"replacement": "\"\"",
+			"reason": "The callback is finish_resume, whose outside calls are all protected, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and wait.cancelled ~= true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A wait leaves the slot, is marked canceled and loses its timer and question together. A late callback is then stopped by its own timer or question check, which always answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and is_current_lifecycle(wait.epoch)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A wait leaves the slot, is marked canceled and loses its timer and question together. A late callback is then stopped by its own timer or question check, which always answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_bulk_guardian_waiters[callback] = nil",
+			"original": "_bulk_guardian_waiters[callback] = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The callback has just been taken out of the context, the only place from which its entry is looked up; the entry is only left in memory."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "invoke_public_callback(\"bulk settings guardian wait\", saver, reason, deploys_when)",
+			"original": "\"bulk settings guardian wait\"",
+			"replacement": "\"\"",
+			"reason": "The callback is save_for_later of a settings edit, whose public callback is protected, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not wait or not saved or not guardian_regeneration_wait_is_current(wait) then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "saved exists for each reason passed, and a wait still in the slot is current, because each lifecycle change cancels it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_bulk_guardian_waiters[callback] = nil",
+			"original": "_bulk_guardian_waiters[callback] = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The callback has just been taken out of the context, the only place from which its entry is looked up; the entry is only left in memory."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "duplicate.callbacks = {}",
+			"original": "duplicate.callbacks = {}",
+			"replacement": "do end",
+			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "duplicate.settled = true",
+			"original": "duplicate.settled = true",
+			"replacement": "do end",
+			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "duplicate.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "duplicate.attempt_finished = true",
+			"original": "duplicate.attempt_finished = true",
+			"replacement": "do end",
+			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "duplicate.attempt_finished = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The duplicate has just left _regeneration_contexts and is in no wait, so nothing reads it again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_regeneration_contexts[duplicate] = nil",
+			"original": "_regeneration_contexts[duplicate] = nil",
+			"replacement": "do end",
+			"reason": "The duplicate is marked settled and was never built, and both loops over _regeneration_contexts skip such a context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.handle = nil end",
+			"original": "probe",
+			"replacement": "true",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.handle = nil end",
+			"original": "probe",
+			"replacement": "false",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.handle = nil end",
+			"original": "probe.handle = nil",
+			"replacement": "do end",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not handle then return true end",
+			"original": "not handle",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The handle is stored before the deadline is armed, and a question is only stopped at or after that point, so it always has one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.timeout = nil end",
+			"original": "probe",
+			"replacement": "true",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.timeout = nil end",
+			"original": "probe",
+			"replacement": "false",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe then probe.timeout = nil end",
+			"original": "probe.timeout = nil",
+			"replacement": "do end",
+			"reason": "Each caller passes a question, and none stops the same question twice: the question left the wait, or its own settled flag answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_guardian_regeneration_wait = nil",
+			"original": "_guardian_regeneration_wait = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A canceled wait left in the slot is not current: every reader checks that first, and the next rebuild cancels it again, with no context left, before it starts a new one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled and type(context.settle) == \"function\" then",
+			"original": "not context.settled and type(context.settle) == \"function\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "context.settle returns at once for a settled context, and each context has that function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled and type(context.settle) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "context.settle returns at once for a settled context, and each context has that function."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "context:settle(false, reason or \"guardian-readiness-cancelled\")",
+			"original": "\"guardian-readiness-cancelled\"",
+			"replacement": "\"\"",
+			"reason": "Each caller gives a reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not transaction or transaction.kind ~= \"enabling\" then return end",
+			"original": "not transaction or transaction.kind ~= \"enabling\"",
+			"replacement": "false",
+			"reason": "A context has the intent enable only when its capability is the transaction being turned on, so without one, or with another kind, none matches."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled and context.intent == \"enable\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "While the switch is being turned on, every other rebuild is refused, so an unsettled context of the wait is always the one of that transaction."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and context.capability == transaction then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A context has the intent enable only when its capability is the transaction being turned on, so without one, or with another kind, none matches."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not retained then return end",
+			"original": "not retained",
+			"replacement": "false",
+			"reason": "A transaction being turned on that is not in this wait has none: every other rebuild is refused meanwhile, so no wait is answered then."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retained:settle(false, commit_reason or \"persistence-failed\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "finish_enable also asks that the transaction is committed, which it is not here, and commit_enable_transition always gives its reason, which can only be this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retained:settle(false, commit_reason or \"persistence-failed\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "finish_enable also asks that the transaction is committed, which it is not here, and commit_enable_transition always gives its reason, which can only be this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retained:settle(false, commit_reason or \"persistence-failed\")",
+			"original": "\"persistence-failed\"",
+			"replacement": "\"\"",
+			"reason": "finish_enable also asks that the transaction is committed, which it is not here, and commit_enable_transition always gives its reason, which can only be this one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "cancel_guardian_regeneration_wait(\"no-retained-regeneration\")",
+			"original": "\"no-retained-regeneration\"",
+			"replacement": "\"\"",
+			"reason": "No unsettled context is left in the wait, so the reason is given to nobody."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "retained.callbacks = {}",
+			"original": "retained.callbacks = {}",
+			"replacement": "do end",
+			"reason": "The callback left is finish_enable, which returns at once because the transaction has left its slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not guardian_regeneration_wait_is_current(wait) then return end",
+			"original": "not guardian_regeneration_wait_is_current(wait)",
+			"replacement": "false",
+			"reason": "The only caller has just checked that the wait is current."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_guardian_regeneration_wait = nil",
+			"original": "_guardian_regeneration_wait = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The wait left in the slot has no context, question or timer, so the next rebuild uses it exactly like a new one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.contexts = {}",
+			"original": "wait.contexts = {}",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The wait has left the slot and nothing reads its contexts again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not context.settled then",
+			"original": "not context.settled",
+			"replacement": "true",
+			"reason": "M.regenerate refuses a settled context at once, and the refusal is ignored for a settled context."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not guardian_regeneration_wait_is_current(wait)",
+			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\tor wait.probe ~= nil or wait.timer ~= nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Each caller has just checked that the wait is current and emptied its question and timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not guardian_regeneration_wait_is_current(wait)",
+			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\t\t\tor wait.timer ~= timer",
+			"replacement": "false",
+			"reason": "A canceled timer also belongs to a wait that is no longer current, and start_guardian_regeneration_probe checks that again before it does anything."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.timer ~= timer then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A canceled timer also belongs to a wait that is no longer current, and start_guardian_regeneration_probe checks that again before it does anything."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "run_async_step(\"Karabiner regeneration guardian-status poll\", function()",
+			"original": "\"Karabiner regeneration guardian-status poll\"",
+			"replacement": "\"\"",
+			"reason": "Everything the step calls is protected and reports itself, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not guardian_regeneration_wait_is_current(wait)",
+			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\tor wait.probe ~= nil or wait.timer ~= nil",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe.settled or probe.cancelled then return end",
+			"original": "probe.settled or probe.cancelled",
+			"replacement": "false",
+			"reason": "After an answer the question has left the wait, and after a cancel the wait is not current: the check that follows stops both."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if probe.settled or probe.cancelled then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "After an answer the question has left the wait, and after a cancel the wait is not current: the check that follows stops both."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not guardian_regeneration_wait_is_current(wait)",
+			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\t\tor wait.probe ~= probe",
+			"replacement": "false",
+			"reason": "A question leaves its wait only once it is settled or canceled, and the first line of the function stops both."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= probe then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A question leaves its wait only once it is settled or canceled, and the first line of the function stops both."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait.last_wait_status = nil",
+			"original": "wait.last_wait_status = nil",
+			"replacement": "do end",
+			"reason": "The next line replays the wait, which leaves its slot and is not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_guardian_regeneration_poll(wait, status or probe_error or reason)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The value only goes to the debug line of the next wait; the warning just above names the same status, error and reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_guardian_regeneration_poll(wait, status or probe_error or reason)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The value only goes to the debug line of the next wait; the warning just above names the same status, error and reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= probe or probe.timeout ~= timeout then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "When any of the three conditions holds, the deadline has been taken from the question, so the last one holds too."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or wait.probe ~= probe or probe.timeout ~= timeout then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "When any of the three conditions holds, the deadline has been taken from the question, so the last one holds too."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if wait and not guardian_regeneration_wait_is_current(wait) then",
+			"original": "wait and not guardian_regeneration_wait_is_current(wait)",
+			"replacement": "false",
+			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
+			"original": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
+			"replacement": "do end",
+			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
+			"original": "\"guardian-readiness-owner-stale\"",
+			"replacement": "\"\"",
+			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "wait = nil",
+			"original": "wait = nil",
+			"replacement": "do end",
+			"reason": "A wait in the slot is always current: each lifecycle change cancels it and empties the slot."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "completed = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "and retained.capability == context.capability",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The intent is derived from the capability, so two contexts with the same intent have the same capability and one with another intent differs in both."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "_lease_recovery ~= recovery or recovery.cancelled\n\t\tor recovery.guardian_probe ~= nil\n\t\tor not is_current_lifecycle(recovery.epoch)",
+			"replacement": "false",
+			"reason": "Each caller has just checked that the record is the current one, and none asks while a question is open: waiting_for_guardian or the emptied slot answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Each caller has just checked that the record is the current one, and none asks while a question is open: waiting_for_guardian or the emptied slot answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or recovery.guardian_probe ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Each caller has just checked that the record is the current one, and none asks while a question is open: waiting_for_guardian or the emptied slot answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Each caller has just checked that the record is the current one, and none asks while a question is open: waiting_for_guardian or the emptied slot answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "local probe = { handle = nil, timeout = nil, completed = false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads the completed field."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = true",
+			"original": "recovery.waiting_for_guardian = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Without the flag, a second question is refused by probe_guardian_for_recovery, which sees the open one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Without the flag, a second question is refused by probe_guardian_for_recovery, which sees the open one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.timeout = nil",
+			"original": "probe.timeout = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "An answer or a cancel uses the field once: afterward the question has left the record, or callback_fired answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "probe.handle = nil",
+			"original": "probe.handle = nil",
+			"replacement": "do end",
+			"reason": "An answer or a cancel uses the field once: afterward the question has left the record, or callback_fired answers first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not handle then return true end",
+			"original": "not handle",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The handle is stored before the deadline is armed, and a question is only stopped at or after that point, so it always has one."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if callback_fired then return end",
+			"original": "callback_fired",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "After the first answer the question has left the record, which the check below sees."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A canceled record has also left _lease_recovery and lost its question, and a second answer is stopped by callback_fired."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or recovery.guardian_probe ~= probe",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A canceled record has also left _lease_recovery and lost its question, and a second answer is stopped by callback_fired."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A canceled record has also left _lease_recovery and lost its question, and a second answer is stopped by callback_fired."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if refund_attempt then",
+			"original": "refund_attempt",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only the continuation of an attempt can raise, and it always asks for the refund; the others only call schedule_lease_recovery, whose outside calls are protected."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_guardian_status_poll(recovery, status or probe_error or reason)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The value only goes to the debug line of the next wait; the warning just above names the same status, error and reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_guardian_status_poll(recovery, status or probe_error or reason)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The value only goes to the debug line of the next wait; the warning just above names the same status, error and reason."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.guardian_probe ~= probe",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When any of the three conditions holds, the deadline has been taken from the question, so the last one holds too."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or probe.timeout ~= timer then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When any of the three conditions holds, the deadline has been taken from the question, so the last one holds too."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "_lease_recovery ~= recovery or recovery.cancelled\n\t\tor not is_current_lifecycle(recovery.epoch)",
+			"replacement": "false",
+			"reason": "Each timer and each guardian answer that leads here has just checked that the record is the current one, and a lifecycle change cancels it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Each timer and each guardian answer that leads here has just checked that the record is the current one, and a lifecycle change cancels it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Each timer and each guardian answer that leads here has just checked that the record is the current one, and a lifecycle change cancels it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_layout = true",
+			"original": "recovery.waiting_for_layout = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is already set: a layout change sets it on the current record, and a record created during one starts with it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_phase = true",
+			"original": "recovery.waiting_for_phase = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "While the lease is in transition nothing schedules the series: a settled layout waits for a settled phase too, and each settled phase clears the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_phase = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "While the lease is in transition nothing schedules the series: a settled layout waits for a settled phase too, and each settled phase clears the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "A canceled record has also left _lease_recovery, and an ended lifecycle cancels it, so the first condition holds whenever another does."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "A canceled record has also left _lease_recovery, and an ended lifecycle cancels it, so the first condition holds whenever another does."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.last_reason = reason or \"regeneration-failed\"",
+			"original": "recovery.last_reason = reason or \"regeneration-failed\"",
+			"replacement": "do end",
+			"reason": "The field is only read when a settled phase schedules a series without a timer, and each way to that state writes its own reason first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.last_reason = reason or \"regeneration-failed\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The field is only read when a settled phase schedules a series without a timer, and each way to that state writes its own reason first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.last_reason = reason or \"regeneration-failed\"",
+			"original": "\"regeneration-failed\"",
+			"replacement": "\"\"",
+			"reason": "The field is only read when a settled phase schedules a series without a timer, and each way to that state writes its own reason first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or _pending_layout_refresh ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While the guardian is awaited there is an open question or a timer, a pending layout also sets waiting_for_layout, and an ended lifecycle has emptied _lease_recovery: another condition of the list always holds."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "While the guardian is awaited there is an open question or a timer, a pending layout also sets waiting_for_layout, and an ended lifecycle has emptied _lease_recovery: another condition of the list always holds."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.last_reason = reason",
+			"original": "recovery.last_reason = reason",
+			"replacement": "do end",
+			"reason": "The field is only read when a settled phase schedules a series without a timer, and each way to that state writes its own reason first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled or recovery.in_flight",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "The function is only called for the current record, outside an attempt and after its question left it, so these conditions never hold here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if _lease_recovery ~= recovery or recovery.cancelled or recovery.in_flight",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "The function is only called for the current record, outside an attempt and after its question left it, so these conditions never hold here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or not is_current_lifecycle(recovery.epoch) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "The function is only called for the current record, outside an attempt and after its question left it, so these conditions never hold here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "run_async_step(\"Karabiner guardian-status poll\", function()",
+			"original": "\"Karabiner guardian-status poll\"",
+			"replacement": "\"\"",
+			"reason": "Everything the step calls is protected and reports itself, so it cannot raise and the label is never written."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = false",
+			"original": "recovery.waiting_for_guardian = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The next question sets the flag again, or the series is canceled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.waiting_for_guardian = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The next question sets the flag again, or the series is canceled."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if blocked then",
+			"original": "blocked",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "probe_guardian_for_recovery, called next, reads the same reason first and cancels the series."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.exhausted = true",
+			"original": "recovery.exhausted = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "waiting_for_guardian stays set, so every later schedule is refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.exhausted = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "waiting_for_guardian stays set, so every later schedule is refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "layout_barrier_exhausted = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only read during a layout change, whose arrival clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "refund_current_attempt = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Each attempt clears the flag before it starts."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not recovery or recovery.cancelled or not recovery.waiting_for_layout then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A pending layout always sets waiting_for_layout on the current record, so it is set whenever a layout has just been taken up."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.layout_barrier_exhausted = false",
+			"original": "recovery.layout_barrier_exhausted = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is only read during a layout change, whose arrival clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "recovery.layout_barrier_exhausted = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The flag is only read during a layout change, whose arrival clears it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_lease_recovery(recovery, recovery.last_reason or \"recovery-fence-settled\")",
+			"original": "\"recovery-fence-settled\"",
+			"replacement": "\"\"",
+			"reason": "Whenever this line schedules a series, last_reason is set: a fence, an attempt or a schedule wrote it; otherwise the schedule is refused."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "schedule_lease_recovery(recovery, recovery.last_reason or \"owned-phase-settled\")",
+			"original": "\"owned-phase-settled\"",
+			"replacement": "\"\"",
+			"reason": "Whenever this line schedules a series, last_reason is set: a fence, an attempt or a schedule wrote it; otherwise the schedule is refused."
 		}
 	]
 }
