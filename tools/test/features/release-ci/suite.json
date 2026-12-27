@@ -623,6 +623,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-rename-shared-to-common.cjs"],
 			"repro": "npm run test:rename-shared-to-common"
+		},
+		{
+			"id": "module-roots",
+			"ordinal": 1436,
+			"name": "every mounted Lua module resolves through the module roots table to the very package file its copy came from",
+			"cmd": "node",
+			"args": ["tools/test/test-module-roots.cjs"],
+			"repro": "npm run test:module-roots"
 		}
 	]
 }
