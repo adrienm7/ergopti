@@ -71,6 +71,43 @@ Mostly or wholly not judged:
   and not -1 for the GDI and USER counts when `GetGuiResources` fails, and
   `_HotPathNestingOwner` divides by the clock frequency without a check.
 
+## To try on a real Windows computer
+
+Nothing of this lot ran on a real Windows computer: the tests run under Wine, and the ones Wine cannot run
+are listed as impossible. Use a
+copy of the configuration folder, since a purge cannot be undone. Type a rare
+word first (for example `zyxomatic`), then look for it in the files.
+
+1. **Plain purge.** Type the word, purge from the statistics page. Expected:
+   « Métriques purgées sur chaque appareil. », empty charts without a reload,
+   and the word absent from `data.sql`, from the cache and from every temporary
+   copy (with the vault off, so that the text is readable).
+2. **Typing during the purge.** Type without a pause while it runs, on a
+   large history (several months). Expected: no lost or late key, and what was
+   typed after the purge is counted.
+3. **Stop during the purge.** Kill the driver just after the confirmation, then
+   start it. Expected: the purge finishes at the start, and no old row returns.
+4. **Day change.** Purge just before midnight, type just after. Expected: the
+   rows of the new day stay.
+5. **Safety copy.** With a copy folder chosen, purge. Expected: the `data.sql` of
+   the copy is rewritten without the word.
+6. **Copy folder away.** Unplug the drive of the copy folder, purge, plug it back.
+   Expected: one warning that does not hold the keyboard, still due after a
+   restart, then the copy is rewritten.
+7. **Vault closed at the start.** Restart with a purge still due for the copy and
+   the vault not opened yet. Expected: no warning before the vault had its
+   chance to open. Known doubt: the warning may come too early.
+8. **Metrics off.** Purge, turn the metrics off, restart. Expected: the erasure
+   still happens, once.
+9. **Two computers.** Purge on one of two computers that share the folder.
+   Expected: the other one erases its own files after the synchronization.
+10. **File in use.** Purge while the antivirus, OneDrive or an editor holds
+    `data.sql` or the cache. Expected: the message says what is left, and it is
+    erased as soon as the file is free.
+11. **Page closed.** Close the statistics page during the purge, then during
+    « Réinitialiser ». Expected: no error window, right figures when reopened.
+12. **Copy folder changed during a copy.** Expected: the new folder is kept.
+
 ## Pitfalls
 
 - `engine/` and `adapters/` are mounted byte for byte into the driver: edit the
