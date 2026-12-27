@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:07 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:08 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -55,7 +55,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-build-python-a` pushed `6253845f92`, `d2006faf9f` being pushed: 96 to 99.7 % by file, except `remap_runtime_build` (89 %, signing lines not judged); equivalents to refute and to list. For the maintainer: `--export-owned` and `--source-controls` of `remap_runtime_build` always refuse, files they need were never committed.
 - `tools-diagnostics-rest`: first push done; second refused by the quality ratchet, being repaired.
 - Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
-- `gestures-linux`: head `c3322ede07` being pushed; 18 files between 89 and 100 %, still `combo_emitter`, `mt_decoder`, `manager`.
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
@@ -77,6 +76,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: `886384550e` on GitHub (hook passed; `test_duration_transaction.ahk` red, red on its base `ff096b65e4` too, but not seen red in the whole suite on the newer dev `0e16aa8071`; 244 Windows files not run). `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
 - `keyboard-linux`: `2b1fae29df` on GitHub, whole hook green (Windows suite 8,876 green). Closing measure 6,395 of 7,928. After `actions-workflows-lua` is on dev, its workflow editor contract is adapted (tell that container). Next lot there: `tap-hold`.
 - `web-hotstring-editor` on GitHub at `0e91f2b924`, every gate green; its equivalents are being read again, then the final measure. `web-packages`: `1005a38a64` being pushed (five equivalents, Android tools 99.09 %).
+- `gestures-linux` pushed `fca63a8d72`: 20 of 21 files measured, 89 to 100 %, 141 equivalents not yet checked again; `manager.lua` at 252 of 3,631. The tool does not see the coverage of a constant table under LuaJIT: false survivors in `combo_emitter`, killed by hand.
 
 ## Branches
 
@@ -88,7 +88,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-workflows-windows-tests` | 27/12 03:37 | 66 | `286dcdae86` | docs(actions): record the scores of the Windows actions and workflows lot |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 04:24 | 49 | `7722479b51` | test(gestures): record the size of the linux test suite |
+| `mutation/gestures-linux-tests` | 27/12 05:01 | 50 | `fca63a8d72` | test(mutation): record the equivalent mutants of twenty gesture files |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
 | `mutation/gestures-windows-wip` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
@@ -111,6 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
+| `mutation/tools-dev-bench-tests` | 27/12 05:01 | 35 | `6d4861f1db` | chore(test): record what the tool behaviour tests read |
 | `mutation/tools-diagnostics-python-tests` | 27/12 04:48 | 42 | `00b4d239ef` | test(mutation): kill the owner module name rather than list it |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 04:18 | 42 | `49d975125c` | test(tools): record what the checks read with the split diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
