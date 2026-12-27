@@ -333,6 +333,8 @@ final class KeyboardView extends View {
 		LOOK_NAMES = Shared.Choices.LOOK_NAME;
 	static final String[] FONTS = Shared.Choices.FONT_ID,
 		FONT_NAMES = Shared.Choices.FONT_NAME;
+	private String keyShape = KeyShape.SHAPES[0];
+	private final Motion motion = new Motion();
 	private String look,
 		style = Dress.STYLES[0],
 		wordSign = WORD_SIGNS[0];
@@ -853,6 +855,8 @@ final class KeyboardView extends View {
 		geared = s.getBoolean("barGear", true);
 		look = s.getString("look", LOOKS[0]);
 		style = s.getString("style", Dress.STYLES[0]);
+		keyShape = s.getString(KeyShape.SHAPE, KeyShape.SHAPES[0]);
+		motion.follow(s.getString(Motion.MOTION, Motion.MOTIONS[0]));
 		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", false);
 		bumps = s.getBoolean("bumps", false);
@@ -1006,21 +1010,56 @@ final class KeyboardView extends View {
 			p.setStyle(Paint.Style.STROKE);
 			p.setStrokeWidth(1.2f * dp);
 			p.setColor(Palette.clear(around, 112));
-			c.drawRoundRect(r, x, x, p);
+			body(c, r.left, r.top, r.right, r.bottom, x, pill);
 			p.setStyle(Paint.Style.FILL);
 			return;
 		}
 		if (look.equals("relief") && fill >>> 24 > 100) {
 			p.setColor(Palette.clear(colors.shadow, fill >>> 24));
-			c.drawRoundRect(r.left, r.top + 1.5f * dp, r.right, r.bottom + 1.5f * dp, x, x, p);
+			body(c, r.left, r.top + 1.5f * dp, r.right, r.bottom + 1.5f * dp, x, pill);
 		}
 		p.setColor(fill);
-		c.drawRoundRect(r, x, x, p);
-		edge(c, r, fill, x);
+		boolean swells = look.equals("swell") && fill >>> 24 > 100;
+		if (swells) p.setShader(swell(r, fill));
+		body(c, r.left, r.top, r.right, r.bottom, x, pill);
+		if (swells) p.setShader(null);
+		edge(c, r, fill, x, !pill);
+	}
+
+	/** The outline the user chose for the keys; a pill stays one. */
+	private void body(Canvas c, float l, float t, float r, float b, float corner, boolean pill) {
+		if (pill) c.drawRoundRect(l, t, r, b, corner, corner, p);
+		else KeyShape.draw(c, keyShape, l, t, r, b, corner, p);
+	}
+
+	/** How much a key that swells changes from one end to the other. */
+	private static final float SWELL_LIGHT = .5f,
+		SWELL_DARK = .22f;
+
+	/** The color of a key, then away from its letter: whatever the theme, the letter only reads better on it. */
+	private static android.graphics.Shader swell(RectF r, int fill) {
+		boolean light = Palette.luminance(fill) > .18;
+		int other = Palette.clear(
+			light ? Palette.mix(fill, Palette.WHITE, SWELL_LIGHT) : Palette.mix(fill, Palette.BLACK, SWELL_DARK),
+			fill >>> 24
+		);
+		return new android.graphics.LinearGradient(
+			0,
+			r.top,
+			0,
+			r.bottom,
+			light ? other : fill,
+			light ? fill : other,
+			android.graphics.Shader.TileMode.CLAMP
+		);
 	}
 
 	/** The line inside the edge of what was just drawn. */
 	private void edge(Canvas c, RectF r, int fill, float corner) {
+		edge(c, r, fill, corner, false);
+	}
+
+	private void edge(Canvas c, RectF r, int fill, float corner, boolean shaped) {
 		if (colors.edge == 0) return;
 		float w = colors.edge * dp,
 			in = w / 2,
@@ -1028,7 +1067,7 @@ final class KeyboardView extends View {
 		p.setStyle(Paint.Style.STROKE);
 		p.setStrokeWidth(w);
 		p.setColor(colors.edge(fill));
-		c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, round, round, p);
+		body(c, r.left + in, r.top + in, r.right - in, r.bottom - in, round, !shaped);
 		p.setStyle(Paint.Style.FILL);
 	}
 
@@ -1101,6 +1140,8 @@ final class KeyboardView extends View {
 		RectF r = shape;
 		int lv = level();
 		Picture[] drawn = still ? null : keys();
+		long now = SystemClock.uptimeMillis();
+		boolean moving = drawn != null && !carried && motion.moves(now);
 		for (int i = 0; i < board.keys.size(); i++) {
 			Board.Key k = board.keys.get(i);
 			boolean hit = !fingers.isEmpty() && struck(k);
@@ -1114,8 +1155,15 @@ final class KeyboardView extends View {
 				drawKey(drawn[i].beginRecording(getWidth(), getHeight()), k, r, lv, false);
 				drawn[i].endRecording();
 			}
-			drawn[i].draw(c);
+			float force = moving ? motion.of(k, now) : 0;
+			if (force == 0) {
+				drawn[i].draw(c);
+				continue;
+			}
+			box(k, r);
+			motion.draw(c, drawn[i], r, force, colors.pressed, Math.min(round, r.height() / 2), dp, p);
 		}
+		if (moving) postInvalidateOnAnimation();
 		if (!fingers.isEmpty()) for (Finger f : fingers.values())
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.pick != null) drawPick(c, f);
@@ -1963,6 +2011,7 @@ final class KeyboardView extends View {
 		group.clear();
 		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
 		fingers.clear();
+		motion.stop();
 		if (repeat != null) hand.removeCallbacks(repeat);
 		invalidate();
 	}
@@ -2372,6 +2421,7 @@ final class KeyboardView extends View {
 			repeat = null;
 		}
 		if (f == null) return;
+		if (!f.draws) motion.left(f.key, SystemClock.uptimeMillis(), calm);
 		if (group.contains(f)) lifted(f);
 		else if (f.draws) drew(f);
 		else fire(f);

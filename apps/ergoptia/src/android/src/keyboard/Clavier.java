@@ -264,7 +264,7 @@ public class Clavier
 
 	private void refresh() {
 		sparing = battery.now();
-		view.calm = sparing;
+		view.calm = sparing || battery.saves();
 		load();
 		hands();
 		view.requestLayout();
@@ -274,7 +274,7 @@ public class Clavier
 			if (stage != null) stage.refresh();
 		}
 		changed = false;
-		fond.refresh(view.colors.back);
+		fond.refresh(view.colors);
 		frame.setBackgroundColor(view.colors.back);
 		dressBar();
 		words.keys(view.neighbours());

@@ -700,7 +700,7 @@ public class GuardTest {
 		b.recycle();
 		Store.prefs(t.k).edit().putString("back", "image").putLong("backAt", 5).commit();
 		Fond f = new Fond(t.k);
-		f.refresh(0);
+		f.refresh(Palette.of(f.getContext()));
 		android.graphics.Bitmap shown = (android.graphics.Bitmap) get(f, Fond.class, "still");
 		Assert.assertTrue(shown.getByteCount() + " bytes", shown.getByteCount() <= 4 * 12000000);
 	}

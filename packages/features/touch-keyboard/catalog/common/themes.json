@@ -1,0 +1,342 @@
+{
+	"_comment": "The ready-made themes of the phone keyboards: Android compiles this file in. Each names the six colors a person chooses; every other one is derived from them, and moved until its contrast is reached (look.json, contrast). top is the background above the keys and back below them: the same color twice makes a plain background, two make a gradient. strong gives every key a border that contrasts. A theme of the contrast group reads at 7:1 as it stands, without any color being moved.",
+	"groups": [
+		{ "id": "light", "name": "Clairs" },
+		{ "id": "deep", "name": "Sombres" },
+		{ "id": "black", "name": "Noirs, pour les écrans AMOLED" },
+		{ "id": "contrast", "name": "Très contrastés" },
+		{ "id": "playful", "name": "Pour le plaisir" }
+	],
+	"ready": [
+		{
+			"id": "ergopti_day",
+			"name": "Ergopti, jour",
+			"group": "light",
+			"top": "#f4f9ff",
+			"back": "#dbe9f8",
+			"key": "#ffffff",
+			"ink": "#14171a",
+			"accent": "#0f5fae",
+			"strong": false
+		},
+		{
+			"id": "paper",
+			"name": "Papier",
+			"group": "light",
+			"top": "#faf5ea",
+			"back": "#ece2cf",
+			"key": "#fffdf8",
+			"ink": "#2b2118",
+			"accent": "#8f3f17",
+			"strong": false
+		},
+		{
+			"id": "mist",
+			"name": "Brume",
+			"group": "light",
+			"top": "#f0f4f7",
+			"back": "#d5dfe7",
+			"key": "#ffffff",
+			"ink": "#17222b",
+			"accent": "#2f5f80",
+			"strong": false
+		},
+		{
+			"id": "cherry",
+			"name": "Cerisier",
+			"group": "light",
+			"top": "#fef3f6",
+			"back": "#f5d3dd",
+			"key": "#fffbfc",
+			"ink": "#331722",
+			"accent": "#a12a55",
+			"strong": false
+		},
+		{
+			"id": "mint",
+			"name": "Menthe",
+			"group": "light",
+			"top": "#eefaf4",
+			"back": "#cbe8da",
+			"key": "#fbfffd",
+			"ink": "#10281e",
+			"accent": "#12694a",
+			"strong": false
+		},
+		{
+			"id": "lemon",
+			"name": "Citron",
+			"group": "light",
+			"top": "#fffae3",
+			"back": "#f6e8a6",
+			"key": "#fffef7",
+			"ink": "#2b2406",
+			"accent": "#725400",
+			"strong": false
+		},
+		{
+			"id": "lilac",
+			"name": "Lilas",
+			"group": "light",
+			"top": "#f6f2fe",
+			"back": "#ddd3f4",
+			"key": "#fefdff",
+			"ink": "#221737",
+			"accent": "#5b39a8",
+			"strong": false
+		},
+		{
+			"id": "dune",
+			"name": "Dune",
+			"group": "light",
+			"top": "#fbf2e4",
+			"back": "#ead4b7",
+			"key": "#fffaf3",
+			"ink": "#2e1e10",
+			"accent": "#8c421c",
+			"strong": false
+		},
+		{
+			"id": "ergopti_night",
+			"name": "Ergopti, nuit",
+			"group": "deep",
+			"top": "#15324d",
+			"back": "#0c1927",
+			"key": "#203d59",
+			"ink": "#f3f8fd",
+			"accent": "#6cb6ff",
+			"strong": false
+		},
+		{
+			"id": "slate",
+			"name": "Ardoise",
+			"group": "deep",
+			"top": "#29313a",
+			"back": "#1a1f25",
+			"key": "#353f4a",
+			"ink": "#f2f5f7",
+			"accent": "#8fc1e3",
+			"strong": false
+		},
+		{
+			"id": "forest",
+			"name": "Forêt",
+			"group": "deep",
+			"top": "#1d3e2d",
+			"back": "#0e1d15",
+			"key": "#28493a",
+			"ink": "#eff7f1",
+			"accent": "#8fd6a8",
+			"strong": false
+		},
+		{
+			"id": "ocean",
+			"name": "Océan",
+			"group": "deep",
+			"top": "#0d485c",
+			"back": "#05202c",
+			"key": "#164f62",
+			"ink": "#ecf9fc",
+			"accent": "#5fd4e6",
+			"strong": false
+		},
+		{
+			"id": "dusk",
+			"name": "Crépuscule",
+			"group": "deep",
+			"top": "#5b2b51",
+			"back": "#261433",
+			"key": "#573160",
+			"ink": "#fdf1f6",
+			"accent": "#ffb08a",
+			"strong": false
+		},
+		{
+			"id": "ember",
+			"name": "Braise",
+			"group": "deep",
+			"top": "#501f14",
+			"back": "#1c0e0b",
+			"key": "#4e2b22",
+			"ink": "#fff3ec",
+			"accent": "#ff9a5c",
+			"strong": false
+		},
+		{
+			"id": "plum",
+			"name": "Prune",
+			"group": "deep",
+			"top": "#3d2150",
+			"back": "#1e1028",
+			"key": "#472b59",
+			"ink": "#faf1fe",
+			"accent": "#e3a8ff",
+			"strong": false
+		},
+		{
+			"id": "coffee",
+			"name": "Café",
+			"group": "deep",
+			"top": "#392b21",
+			"back": "#1c1612",
+			"key": "#46372d",
+			"ink": "#faf4ee",
+			"accent": "#e3b98a",
+			"strong": false
+		},
+		{
+			"id": "aurora",
+			"name": "Aurore boréale",
+			"group": "deep",
+			"top": "#0f4e4c",
+			"back": "#0b1330",
+			"key": "#1e3b5b",
+			"ink": "#eefbfa",
+			"accent": "#7cf0c0",
+			"strong": false
+		},
+		{
+			"id": "black_blue",
+			"name": "Noir et bleu",
+			"group": "black",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#171a1e",
+			"ink": "#f4f6f8",
+			"accent": "#6cb6ff",
+			"strong": false
+		},
+		{
+			"id": "black_green",
+			"name": "Noir et vert",
+			"group": "black",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#121b16",
+			"ink": "#f0f8f3",
+			"accent": "#5fe39b",
+			"strong": false
+		},
+		{
+			"id": "black_amber",
+			"name": "Noir et ambre",
+			"group": "black",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#1c170f",
+			"ink": "#fbf6ec",
+			"accent": "#ffc46b",
+			"strong": false
+		},
+		{
+			"id": "black_rose",
+			"name": "Noir et rose",
+			"group": "black",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#1d1217",
+			"ink": "#fdf2f6",
+			"accent": "#ff9dbb",
+			"strong": false
+		},
+		{
+			"id": "contrast_dark",
+			"name": "Contraste, sombre",
+			"group": "contrast",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#0b0b0b",
+			"ink": "#ffffff",
+			"accent": "#ffe600",
+			"strong": true
+		},
+		{
+			"id": "contrast_light",
+			"name": "Contraste, clair",
+			"group": "contrast",
+			"top": "#ffffff",
+			"back": "#ffffff",
+			"key": "#ffffff",
+			"ink": "#000000",
+			"accent": "#003a8c",
+			"strong": true
+		},
+		{
+			"id": "contrast_yellow",
+			"name": "Contraste, jaune sur noir",
+			"group": "contrast",
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#0b0b0b",
+			"ink": "#ffee32",
+			"accent": "#7fe9ff",
+			"strong": true
+		},
+		{
+			"id": "neon",
+			"name": "Néon",
+			"group": "playful",
+			"top": "#5c1b70",
+			"back": "#160d36",
+			"key": "#2c1d60",
+			"ink": "#fdf3ff",
+			"accent": "#ff7ad9",
+			"strong": false
+		},
+		{
+			"id": "handheld",
+			"name": "Console de poche",
+			"group": "playful",
+			"top": "#d3dcb4",
+			"back": "#a9b886",
+			"key": "#e4ebcb",
+			"ink": "#1b2a10",
+			"accent": "#3d5216",
+			"strong": false
+		},
+		{
+			"id": "terminal",
+			"name": "Terminal",
+			"group": "playful",
+			"top": "#061006",
+			"back": "#020502",
+			"key": "#0e1c0f",
+			"ink": "#8dffa6",
+			"accent": "#ffd166",
+			"strong": false
+		},
+		{
+			"id": "marshmallow",
+			"name": "Guimauve",
+			"group": "playful",
+			"top": "#ffdcec",
+			"back": "#d3e4ff",
+			"key": "#ffffff",
+			"ink": "#2b1a35",
+			"accent": "#7a3fae",
+			"strong": false
+		},
+		{
+			"id": "sunset",
+			"name": "Soleil couchant",
+			"group": "playful",
+			"top": "#ffdfb3",
+			"back": "#f6b3ab",
+			"key": "#fff8f1",
+			"ink": "#36181a",
+			"accent": "#972f36",
+			"strong": false
+		},
+		{
+			"id": "galaxy",
+			"name": "Galaxie",
+			"group": "playful",
+			"top": "#2b1e66",
+			"back": "#05060f",
+			"key": "#241f4a",
+			"ink": "#f4f2ff",
+			"accent": "#a7b8ff",
+			"strong": false
+		}
+	]
+}
