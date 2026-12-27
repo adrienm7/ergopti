@@ -18,6 +18,13 @@
 						"id": "caps",
 						"label": "Majuscule en début de phrase",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "shiftCase",
+						"label": "Majuscule change la casse du mot",
+						"help": "Curseur au milieu d’un mot, ou texte sélectionné : minuscules, initiale, capitales",
+						"default": true
 					}
 				]
 			},

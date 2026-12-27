@@ -2368,6 +2368,11 @@ public final class Reglages
 	public void tool(int i) {}
 
 	@Override
+	public boolean cased() {
+		return false;
+	}
+
+	@Override
 	public void raise() {}
 
 	@Override

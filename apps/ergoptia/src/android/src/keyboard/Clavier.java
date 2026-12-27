@@ -1118,6 +1118,51 @@ public class Clavier
 		c.setSelection(t.startOffset + r[0], t.startOffset + r[1]);
 	}
 
+	static final String CASES = "shiftCase";
+	/** A longer selection is no word, and may be a whole page. */
+	private static final int CASED_MOST = 2000;
+
+	/** At the end of a word Shift waits for the next sign, often « ? » or « ! »: only a word around the cursor changes. */
+	@Override
+	public boolean cased() {
+		if (secret || numbers || typing != null || !Store.prefs(this).getBoolean(CASES, true)) return false;
+		String b = before(),
+			a = following();
+		int left = b.length(),
+			right = 0;
+		if (!marked) {
+			while (Words.letterBefore(b, left) < left) left = Words.letterBefore(b, left);
+			while (Words.letterAfter(a, right) > right) right = Words.letterAfter(a, right);
+			if (left == b.length() || right == 0) return false;
+		}
+		InputConnection c = getCurrentInputConnection();
+		android.view.inputmethod.ExtractedText t =
+			c == null ? null : c.getExtractedText(new android.view.inputmethod.ExtractedTextRequest(), 0);
+		if (t == null || t.text == null || t.selectionStart < 0 || t.selectionEnd < 0) return false;
+		int from = Math.min(t.selectionStart, t.selectionEnd) - (b.length() - left),
+			to = Math.max(t.selectionStart, t.selectionEnd) + right;
+		if (from < 0 || to > t.text.length() || to - from > CASED_MOST) return false;
+		String was = t.text.toString().substring(from, to),
+			now = Words.recased(was);
+		if (now.equals(was)) return false;
+		last = null;
+		words.lift();
+		remember(History.OTHER);
+		c.beginBatchEdit();
+		c.setSelection(t.startOffset + from, t.startOffset + to);
+		c.commitText(now, 1);
+		// What was selected stays so, for the next tap; the cursor goes back into its word.
+		if (marked) c.setSelection(t.startOffset + from, t.startOffset + from + now.length());
+		else {
+			int at = t.startOffset + Math.min(t.selectionEnd, from + now.length());
+			c.setSelection(at, at);
+		}
+		c.endBatchEdit();
+		read = null;
+		view.invalidate();
+		return true;
+	}
+
 	/** Removes the word after the cursor, with the spaces before it. */
 	private void after() {
 		last = null;

@@ -114,6 +114,8 @@ final class KeyboardView extends View {
 		void clips();
 		void paste(String text);
 		void act(String action);
+		/** Shift was tapped: whether it changed the case of what is at the cursor, instead of waiting for a letter. */
+		boolean cased();
 		/** Brings the keys back over a bar left alone. */
 		void raise();
 		/** A key was tapped in the preview. */
@@ -2152,6 +2154,7 @@ final class KeyboardView extends View {
 				host.value(Hotstrings.MAGIC);
 				break;
 			case Board.SHIFT:
+				if (shift == 0 && host.cased()) break;
 				shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0;
 				shiftAt = t;
 				byHand = shift > 0;
