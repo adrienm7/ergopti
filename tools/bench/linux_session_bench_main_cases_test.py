@@ -13,6 +13,7 @@ import io
 import json
 import signal
 import stat
+import subprocess
 import sys
 import tempfile
 import types
@@ -163,7 +164,7 @@ TRAY = {
     "rounds": [
         {
             "root_ms": 9.126,
-            "submenus": {"A": {"ms": 3.14, "rows": 4}, "B": {"ms": 2.22, "rows": 1}},
+            "submenus": {"A": {"ms": 3.14159, "rows": 4}, "B": {"ms": 2.22, "rows": 1}},
         },
         {"root_ms": 2.0, "submenus": {"A": {"ms": 1.0, "rows": 4}, "B": {"ms": 5.0, "rows": 1}}},
         {"root_ms": 4.0, "submenus": {"A": {"ms": 3.0, "rows": 4}}},
@@ -291,6 +292,20 @@ class MainTests(unittest.TestCase):
         silent = Run(self, hotstrings=none, editor="MATCH").report()
         self.assertIs(silent["hotstring_editor_intact"], False)
 
+    def test_a_single_expansion_is_enough_to_judge_the_field(self):
+        once = ([1.0], [2.0], [0.5], None)
+        report = Run(self, hotstrings=once, editor=" MATCH").report()
+        self.assertIs(report["hotstring_editor_intact"], True)
+
+    def test_run_as_a_script_it_answers_the_command_line(self):
+        done = subprocess.run(
+            [sys.executable, "-B", str(base.BENCH_DIR / "linux-session-bench.py"), "--help"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("--boot-only", done.stdout)
+
     def test_the_options_size_each_phase(self):
         run = Run(
             self,
@@ -308,9 +323,11 @@ class MainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder, "out.json")
             run = Run(self, ["--boot-only", "--runs", "2", "--json", str(target)])
-            written = json.loads(target.read_text())
+            text = target.read_text()
+            written = json.loads(text)
         self.assertEqual(run.code, 0)
         self.assertEqual(written, run.report())
+        self.assertEqual(text + "\n", run.out)
         self.assertEqual(written["shutdown_ms"]["n"], 1)
         self.assertNotIn("key_press_to_output_ms", written)
         self.assertEqual(run.trace[-3:], [("first_key",), ("stop",), ("stop",)])

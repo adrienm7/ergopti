@@ -20,6 +20,9 @@ from unittest import mock
 
 BENCH_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BENCH_DIR))
+sys.path.insert(0, str(BENCH_DIR.parent / "lib" / "_generated"))
+
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 
 def load():
@@ -150,6 +153,13 @@ class BenchSessionTests(unittest.TestCase):
         self.read(session, [event(cs.EV_KEY, 30, 1) + other])
         self.assertEqual(session.stamped, [])
 
+    def test_only_keys_become_rows(self):
+        session = self.session()
+        cs = bench.cs
+        frame = event(cs.EV_REL, 0, 5) + event(cs.EV_SYN, 3, 0) + event(cs.EV_KEY, 30, 1)
+        self.read(session, [frame + event(cs.EV_SYN, 0, 0)])
+        self.assertEqual([row for _, row in session.stamped], ["K 30 1"])
+
     def test_a_frame_is_not_repeated_by_the_next_one(self):
         session = self.session()
         cs = bench.cs
@@ -212,8 +222,8 @@ class WaitTests(unittest.TestCase):
     def test_noisy_output_is_given_up_after_three_seconds(self):
         clock = Clock()
         with mock.patch.object(bench, "time", clock):
-            answer = bench.wait_quiet(Rows([(100.0, "a"), (200.0, "b")]), 0)
-        self.assertEqual(answer, (200.0, ["a", "b"]))
+            answer = bench.wait_quiet(Rows([(100.0, "a"), (150.0, "b"), (200.0, "c")]), 0)
+        self.assertEqual(answer, (200.0, ["a", "b", "c"]))
         self.assertAlmostEqual(clock.now, 103.0, delta=0.0051)
 
     def test_no_row_at_all_answers_nothing(self):
@@ -290,7 +300,7 @@ class LogTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_a_value_comes_from_the_shared_timing_registry(self):
         with tempfile.TemporaryDirectory() as folder:
-            data = Path(folder, "apps/ergoptia/src/_shared/core/timing/data")
+            data = Path(folder, rel("ergoptia.shared", "core", "timing", "data"))
             data.mkdir(parents=True)
             (data / "constants.toml").write_text("[logger]\nhotpath_slow_ms = 77\n")
             with mock.patch.object(bench, "ROOT", Path(folder)):

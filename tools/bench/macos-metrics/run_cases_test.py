@@ -15,6 +15,7 @@ import io
 import json
 import signal
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
@@ -22,6 +23,10 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "lib" / "_generated"))
+
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 spec = importlib.util.spec_from_file_location("metrics_run", HERE / "run.py")
 run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run)
@@ -355,7 +360,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(
             config, {"repo_root": str(HERE.parents[2]), "output_dir": str(run_.output)}
         )
-        self.assertTrue((HERE.parents[2] / "tools/bench").is_dir())
+        self.assertTrue((HERE.parents[2] / rel("tools", "bench")).is_dir())
 
     def test_a_receipt_still_being_written_is_read_again(self):
         run_ = Supervisor(self, first="{")

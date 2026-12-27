@@ -80,15 +80,15 @@ class KeyTests(PhaseCase):
         self.assertIsNone(value)
 
     def test_plain_letters_rotate_and_a_space_breaks_every_twelve(self):
-        latencies, trace = self.timed(bench.bench_keys, None, 14)
-        self.assertFigures(latencies, [2.0] * 14)
+        latencies, trace = self.timed(bench.bench_keys, None, 25)
+        self.assertFigures(latencies, [2.0] * 25)
         pressed = [row[1] for row in trace if row[0] == "press" and row[2] == 1]
-        self.assertEqual(pressed, [35, 36, 37, 38, 23, 24, 25] * 2)
+        self.assertEqual(pressed, ([35, 36, 37, 38, 23, 24, 25] * 4)[:25])
         self.assertEqual(
             trace[:4], [("press", 35, 1), ("sleep", 0.015), ("press", 35, 0), ("sleep", 0.03)]
         )
         taps = [i for i, row in enumerate(trace) if row[0] == "tap"]
-        self.assertEqual(taps, [12 * 4])
+        self.assertEqual(taps, [12 * 4, 24 * 4 + 1])
         self.assertEqual(trace[12 * 4], ("tap", KEYBOARD, 57, 0.01, 0.03))
 
     def test_a_lost_key_is_not_counted(self):
@@ -176,6 +176,11 @@ class HotstringTests(PhaseCase):
         self.assertFigures(first, [1.0])
         self.assertFigures(last, [2.0])
         self.assertEqual(per_char, [])
+
+    def test_one_character_after_the_erase_costs_no_typing_time(self):
+        rows = [(0.001, "K 14 0"), (0.004, "a")]
+        (_, _, per_char, _), _ = self.timed(bench.bench_hotstrings, expansion(rows), 1)
+        self.assertEqual(per_char, [0.0])
 
     def test_the_typing_cost_counts_from_the_last_erase(self):
         rows = [(0.001, "K 14 0"), (0.003, "K 14 0"), (0.011, "a"), (0.016, "b")]
@@ -277,6 +282,27 @@ class DaemonTests(unittest.TestCase):
         _, clock, _, _, failure = self.start(1000.0)
         self.assertEqual(failure, "the daemon did not report itself ready")
         self.assertAlmostEqual(clock.now, 160.0, delta=0.0041)
+
+    def test_a_daemon_at_exactly_one_minute_is_still_waited_for(self):
+        clock = base.Clock()
+        clock.sleep = lambda seconds: (
+            clock.trace.append(seconds),
+            setattr(clock, "now", clock.now + 30),
+        )
+        session = Booting(clock, 1000.0)
+        self.addCleanup(session.folder.cleanup)
+
+        def popen(argv, **kwargs):
+            kwargs["stdout"].close()
+            return Process()
+
+        with (
+            mock.patch.object(bench, "time", clock),
+            mock.patch.object(bench.subprocess, "Popen", popen),
+            self.assertRaises(bench.cs.ProofFailure),
+        ):
+            bench.start_daemon(session)
+        self.assertEqual(clock.trace, [0.002] * 3)
 
     def test_stopping_signals_the_group_and_times_the_exit(self):
         clock, session, sent = base.Clock(), types.SimpleNamespace(daemon=Process()), []
