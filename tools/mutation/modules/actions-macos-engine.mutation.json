@@ -803,6 +803,192 @@
 			"reason": "Only comments follow this return in the action: returning or falling through ends the same way. The write itself is the condition and still runs."
 		},
 		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(fn) ~= \"function\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The second result stays nil: every caller requires both results, readable == true and paused to be the exact boolean it expects, so a nil paused is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(fn) ~= \"function\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The second result stays nil: every caller requires both results, readable == true and paused to be the exact boolean it expects, so a nil paused is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not ok or type(paused) ~= \"boolean\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The second result stays nil: every caller requires both results, readable == true and paused to be the exact boolean it expects, so a nil paused is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not ok or type(paused) ~= \"boolean\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second result stays nil: every caller requires both results, readable == true and paused to be the exact boolean it expects, so a nil paused is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(fn) ~= \"function\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The second result stays nil: every caller requires both results, readable == true and pending to be the exact boolean it expects, so a nil pending is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(fn) ~= \"function\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The second result stays nil: every caller requires both results, readable == true and pending to be the exact boolean it expects, so a nil pending is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not ok or type(pending) ~= \"boolean\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The second result stays nil: every caller requires both results, readable == true and pending to be the exact boolean it expects, so a nil pending is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not ok or type(pending) ~= \"boolean\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second result stays nil: every caller requires both results, readable == true and pending to be the exact boolean it expects, so a nil pending is refused whatever the first result says."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Adding two instead of one still puts the epoch past every earlier question, those asked inside the cleanup included, and the attempt copies the new value right after."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if lifecycle.transition == attempt then",
+			"original": "lifecycle.transition == attempt",
+			"replacement": "false",
+			"reason": "Skipping the block leaves transition on a finished attempt, admission already closed and the epoch as it was: nothing asks about that attempt again, admission needs both fields, and the next cleanup resets all three before a resume can open."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.transition = nil",
+			"original": "lifecycle.transition = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Admission is already closed here, which alone refuses every action; the finished attempt is never compared again and the next cleanup clears transition."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "lifecycle.epoch = lifecycle.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "A question is taken only while admission is open, at epoch n. Each later cleanup adds one and each resume adds one, a rollback takes back one at most, so every epoch at which admission opens again is above n; attempts are told apart by their own table."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "A question is taken only while admission is open, at epoch n. Each later cleanup adds one and each resume adds one, a rollback takes back one at most, so every epoch at which admission opens again is above n; attempts are told apart by their own table."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "lifecycle.epoch = lifecycle.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A question is taken only while admission is open, at epoch n. Each later cleanup adds one and each resume adds one, a rollback takes back one at most, so every epoch at which admission opens again is above n; attempts are told apart by their own table."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not action_resume_is_current(lifecycle, attempt) then",
+			"original": "not action_resume_is_current(lifecycle, attempt)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Nothing runs between the previous check of the same attempt (the start of the resume, or the last operand of the previous child's check) and this one, so the attempt is always current here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return rollback_resume()",
+			"original": "rollback_resume()",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Nothing runs between the previous check of the same attempt (the start of the resume, or the last operand of the previous child's check) and this one, so the attempt is always current here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if not action_resume_is_current(lifecycle, attempt) then",
+			"original": "not action_resume_is_current(lifecycle, attempt)",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "Nothing runs between the last operand of the last child's check in the loop above and this one, so the attempt is always current here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return rollback_resume()",
+			"original": "rollback_resume()",
+			"replacement": "nil",
+			"occurrence": 7,
+			"reason": "Nothing runs between the last operand of the last child's check in the loop above and this one, so the attempt is always current here."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched text {1} holds no pattern magic character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The searched text {1} holds no pattern magic character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The revision is private and only compared for equality with an earlier value; adding two instead of one still gives a value never seen before."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "_program_revision = _program_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The revision is private and only compared for equality with an earlier value; adding two instead of one still gives a value never seen before."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if type(fn) == \"function\" then",
+			"original": "type(fn) == \"function\"",
+			"replacement": "true",
+			"reason": "AX is a private table filled only by the 16 ax(...) calls of this file, each with two functions, so the selected step is always a function."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 72,
+			"reason": "Reached only when the selected step is not a function; AX is a private table filled only by the 16 ax(...) calls of this file, each with two functions."
+		},
+		{
 			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
 			"source": "local _next_id = 0",
 			"original": "0",
