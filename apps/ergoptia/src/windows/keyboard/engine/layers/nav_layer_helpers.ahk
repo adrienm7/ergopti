@@ -74,11 +74,12 @@ NavLayerAdoptPointerRows(Labels, Criterion, HotkeyFn, HotIfFn) {
 NavLayerSyncPointerRows() {
 	global LayerEnabled, _NavLayerPointerLabels, _NavLayerPointerCriterion, _NavLayerPointerRowsOn
 	global _NavLayerPointerHotkeyFn, _NavLayerPointerHotIfFn
-	Wanted := (IsSet(LayerEnabled) && LayerEnabled) ? true : false
-	if (_NavLayerPointerLabels.Length == 0 || Wanted == _NavLayerPointerRowsOn)
-		return
 	PreviousCritical := Critical("On")
 	try {
+		; Read with the switch: a layer that ended in between left them On.
+		Wanted := (IsSet(LayerEnabled) && LayerEnabled) ? true : false
+		if (_NavLayerPointerLabels.Length == 0 || Wanted == _NavLayerPointerRowsOn)
+			return
 		; HotIf is process-wide: reset it even when a toggle throws.
 		_NavLayerPointerHotIfFn.Call(_NavLayerPointerCriterion)
 		try {

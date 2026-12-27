@@ -35,6 +35,9 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/lifecycle_fixture.ahk"] := true
 		Names["unit/ai/ui_mutation/transactions/transactions_support.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/key_combination_fixtures.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/shared_tap_hold_fixtures.ahk"] := true
+		Names["unit/keyboard/engine/keys/key_file_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/catalogue_behaviour_support.ahk"] := true
 		Names["unit/layouts/engine/keylayout/custody_behaviour_support.ahk"] := true
 		Names["unit/ai/actions/test_agent.ahk"] := true
@@ -1039,7 +1042,12 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_combos_stand_down.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_detection.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_family_follows_layout.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_family_foreground_hook.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_family_switch_steps.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_hold_leaves_no_lctrl.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_character.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_custom_modifier.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_owner.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_readers.ahk"] := true
@@ -1047,26 +1055,85 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_lctrl_not_typed.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_owner_matrix.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_probe_real_layouts.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_script_chord_dispatch.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_effective_text.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_evidence.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_handover.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_owner.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_press.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_start.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_altgr_role_edges.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_changes_while_waiting.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_configuration.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_engine_interruptions.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_engine_steps.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_policy.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_writers.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_effects.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_menu.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_press.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_scope.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_slots.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_combination_writers.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_copy_check_steps.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_hold_handback.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_key_combinations.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_multi_tap_counter.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_multi_tap_runs.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_owned_hold.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_pair_hotkeys_sync.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_pause_between_guards.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_press_tracker.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_script_chords_follow_their_slot.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_semantic_scope.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_shared_tap_hold_timings.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_slot_role_refusals.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_slot_win_space.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_synthetic_ledger.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_synthetic_lifts.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_tap_decision.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_tap_dispatch.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_tap_emission.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_tap_hold_teardown.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_ai_action_gate.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_copilot.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_home_row.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_pairs.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_simple.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_space.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_tab.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_tap_dance.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_win.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_tap_keys_edges.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_timings_config.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_user_lctrl_held.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_auto_off_answers.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_auto_off_lifecycle.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_entry_and_touch.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_state_ports.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_chord_notation_answers.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_bindings.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_context.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_long_text.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_toml.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_entry.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_helpers.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_hold.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_rows.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_save.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_save_refusals.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_table.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_one_shot_shift.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_state_interrupted.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_sticky_modifier_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_duration_transaction.ahk"] := true
@@ -1075,7 +1142,14 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row_window.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_altgr.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_capslock.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_history.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_lalt.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_left_ctrl.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_left_shift.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_rctrl.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_key_rshift.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_loader.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_lone_tap.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_migration.ahk"] := true
@@ -1094,6 +1168,9 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
+		Names["unit/keyboard/engine/test_keyboard_map_window.ahk"] := true
 		Names["unit/keyboard/test_caps_word_auto_off_submenu.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_canonical_form.ahk"] := true
@@ -1605,11 +1682,20 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_shortcuts.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_pair_letter_case.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_pair_values.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_before_init.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_catalogue.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_changes.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_default_off.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_leftovers.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_publication.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_save.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk"] := true
+		Names["unit/shortcuts/engine/test_wrap_symbols_source.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_interpreter.ahk"] := true
@@ -1762,6 +1848,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/lifecycle_fixture.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/transactions_support.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/key_combination_fixtures.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/shared_tap_hold_fixtures.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/key_file_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/catalogue_behaviour_support.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/custody_behaviour_support.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/actions/test_agent.ahk
@@ -2766,7 +2855,12 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_combos_stand_down.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_detection.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_family_follows_layout.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_family_foreground_hook.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_family_switch_steps.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_hold_leaves_no_lctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_character.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_custom_modifier.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_owner.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_readers.ahk
@@ -2774,26 +2868,85 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_lctrl_not_typed.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_owner_matrix.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_probe_real_layouts.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_script_chord_dispatch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_effective_text.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_evidence.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_handover.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_owner.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_start.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_takes_its_lctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_altgr_role_edges.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_changes_while_waiting.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_configuration.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine_interruptions.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine_steps.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_policy.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_writers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_effects.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_menu.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_scope.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_slots.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_writers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_copy_check_steps.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_hold_handback.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_multi_tap_counter.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_multi_tap_runs.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_owned_hold.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pair_hotkeys_sync.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pause_between_guards.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_press_tracker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_script_chords_follow_their_slot.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_semantic_scope.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_shared_tap_hold_timings.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_slot_neutral_roles.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_slot_role_refusals.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_slot_win_space.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_synthetic_ledger.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_synthetic_lifts.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_tap_decision.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_tap_dispatch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_tap_emission.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_tap_hold_teardown.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_ai_action_gate.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_capsword_taphold_unlatch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_copilot.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_home_row.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_pairs.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_simple.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_space.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tab.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tap_dance.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_win.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_edges.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_kana_native.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_timings_config.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_user_lctrl_held.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_auto_off_answers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_auto_off_lifecycle.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_entry_and_touch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_state_ports.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_chord_notation_answers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_bindings.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_context.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_long_text.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_toml.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_entry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_helpers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_hold.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_rows.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save_refusals.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_one_shot_shift.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_state_interrupted.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_sticky_modifier_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_duration_transaction.ahk
@@ -2802,7 +2955,14 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hold_picker_options.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_altgr.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_capslock.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_history.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_lalt.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_left_ctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_left_shift.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_rctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_rshift.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_lone_tap.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration.ahk
@@ -2821,6 +2981,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_user_held.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_window.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/test_caps_word_auto_off_submenu.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_altgr_characterization.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_form.ahk
@@ -3332,11 +3495,20 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_shortcuts.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_pair_letter_case.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_pair_values.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbol_add_dialog.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_before_init.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_catalogue.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_changes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_default_off.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_global_transaction.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_leftovers.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_publication.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_single_symbol.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_source.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_unreadable_blocks_save.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_interpreter.ahk

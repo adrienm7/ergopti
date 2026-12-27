@@ -35,11 +35,6 @@
 
 ; Helper predicates -------------------------------------------------------
 
-; True when CapsLock has a tap action or hold action configured.
-_CapsLockIsRemapped() {
-	return TapHoldIsActive(TapHold, "caps_lock")
-}
-
 ; True when tap=backspace and hold=none (the plain-backspace variant that
 ; needs *SC03A with Blind passthrough — no modifier pre-arming needed).
 _CapsLockIsPlainBackspace() {

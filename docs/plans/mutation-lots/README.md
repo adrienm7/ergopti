@@ -19,7 +19,6 @@ session that writes the tests measures them too.
 | --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
 | [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
 | [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                 |    26 |  11,546 |
-| [keyboard-windows](keyboard-windows.md)                   | windows                               |    46 |  13,561 |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
 | [actions-macos-shortcuts](actions-macos-shortcuts.md)     | macos                                 |    12 |   9,205 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
@@ -40,8 +39,6 @@ session that writes the tests measures them too.
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
 | [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
-
-343,248 mutants in all.
 
 ## Lots to finish
 
