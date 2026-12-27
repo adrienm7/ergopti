@@ -2,8 +2,8 @@
  * ==============================================================================
  * MODULE: Android Keyboard Assets
  * DESCRIPTION:
- * Writes what the app carries, from the repository's own data: one JSON file per
- * layout of the analyzer's library, the shipped hotstrings, and the cases that
+ * Writes what the app carries, from the repository's own data: the layouts of the
+ * analyzer's library, several to a file (Packs.java), the shipped hotstrings, and the cases that
  * compare the Java engine with the web engine. Everything goes to out/, which
  * Git ignores.
  * ==============================================================================
@@ -41,7 +41,29 @@ const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matcher.ts'));
 const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
-/** One file per layout, and the index the lists read. */
+/**
+ * How many layouts share a file. Alone they weigh 543 KB once compressed, by 16 217 KB, by 64 185 KB; choosing one
+ * reads its whole pack, at most 104 KB by 16 and 212 KB by 64.
+ */
+const PACK = 16;
+
+/** The packs of layouts, « id, tab, JSON » to a line, with the first id of each, in the order Java compares them. */
+function pack(texts) {
+	const ids = [...texts.keys()].sort((a, b) => (a < b ? -1 : 1));
+	const write = (name, lines) =>
+		fs.writeFileSync(path.join(ASSETS, 'layouts', `${name}.txt`), `${lines.join('\n')}\n`);
+	const firsts = [];
+	for (let at = 0; at < ids.length; at += PACK) {
+		write(
+			firsts.length,
+			ids.slice(at, at + PACK).map((id) => `${id}\t${texts.get(id)}`)
+		);
+		firsts.push(ids[at]);
+	}
+	write('packs', firsts);
+}
+
+/** The packs, and the index the lists read. */
 function layouts() {
 	const context = {};
 	vm.createContext(context);
@@ -51,6 +73,7 @@ function layouts() {
 	);
 	const { data } = context;
 	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
+	const texts = new Map();
 	const index = data.layouts.map((layout) => {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
 		const rows = {};
@@ -69,13 +92,14 @@ function layouts() {
 			: layout.origin === 'reference'
 				? 'Référence système'
 				: 'Ergopti';
-		fs.writeFileSync(
-			path.join(ASSETS, 'layouts', `${layout.id}.json`),
+		texts.set(
+			layout.id,
 			JSON.stringify({ name: layout.name, language: layout.language, source, rows, dead })
 		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
-	index.unshift(...bigBoards());
+	index.unshift(...bigBoards(texts));
+	pack(texts);
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
 	boards(data.boards);
 	return index.length;
@@ -90,7 +114,7 @@ const SIGNAL = '\u0003';
  * The boards of big keys, each as a layout whose codes name a key and a side (Big.java): « k3 » is the touch of the
  * fourth key, « k3ne » its slide up and right. The digits and signs are the level of AltGr.
  */
-function bigBoards() {
+function bigBoards(texts) {
 	const folder = feature('touch-keyboard/catalog/common/boards');
 	const files = fs.readdirSync(folder).filter((name) => name.startsWith('board-'));
 	return files.map((name) => {
@@ -117,8 +141,8 @@ function bigBoards() {
 		});
 		const keys = board.keys.map(({ tap, slides, numbers, signal, other, ...place }) => place);
 		const { columns, rows: high, row, most, split, guess, way } = board;
-		fs.writeFileSync(
-			path.join(ASSETS, 'layouts', `${id}.json`),
+		texts.set(
+			id,
 			JSON.stringify({
 				name: title,
 				language: languages[0],

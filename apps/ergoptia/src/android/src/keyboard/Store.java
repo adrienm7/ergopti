@@ -203,7 +203,7 @@ final class Store {
 		try {
 			Layout l = Layout.parse(
 				id,
-				id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : asset(c, "layouts/" + id + ".json")
+				id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : Packs.layout(c, id)
 			);
 			JSONObject own = own(c, id);
 			for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
