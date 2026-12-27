@@ -309,6 +309,10 @@ margin_form = { quiet = 52, normal = 40, eager = 30 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]
+# « ich haben » is « ich habe », but « ich hab » is only said so.
+agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß"]
+agreed_by = ["wir", "er", "ich"]
+between = ["nicht", "auch", "noch", "schon", "immer", "nie", "mich", "dich", "sich", "uns", "euch"]
 sounds = ["f v", "f ph", "ei ai", "s ss", "d t", "ie i", "k ck", "z tz", "eu au", "v w", "b p", "g k", "ks x", "chs x", "e a", "i y", "t th", "k c"]
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
 
@@ -326,6 +330,10 @@ margin_real = { quiet = 68, normal = 50, eager = 38 }
 margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
 silent_endings = ["- s", "o ó", "e é", "- n"]
+# « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
+agreed_endings = ["s", "n", "o"]
+agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo"]
+between = ["no", "me", "te", "se", "le", "les", "nos", "lo", "la", "ya", "también", "siempre", "nunca"]
 sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
 
@@ -353,6 +361,9 @@ elisions = []
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
+agreed_endings = ["s", "m"]
+agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas"]
+between = ["não", "me", "te", "se", "já", "também", "sempre", "nunca"]
 sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
 
