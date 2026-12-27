@@ -17,6 +17,63 @@ A session that runs on the maintainer's own computer reads [TODO-local.md](TODO-
 delete the finished branches, try the app on the real machine and the phone, bring back the mutation lots. That page also
 says who owns what, so that it and the cloud session never touch the same thing. The cloud session alone pushes `dev`.
 
+## Roadmap: 2.0 then 3.0 (maintainer, 2026-12-27)
+
+- **2.0: every feature decided, native code kept.** Each system keeps its own language for its shell: AutoHotkey v2
+  on Windows, Hammerspoon Lua on macOS, LuaJIT on Linux, Java on Android, Swift on iOS. The engines that are ready by
+  then may already run in the shared Rust core (`packages/core/ergopti-core`); 2.0 never waits for that migration.
+- **Starting now, for 2.0 and after: one Rust core for the engines** (maintainer, 2026-12-27 20:44; plan and figures:
+  [docs/plans/shared-core.md](docs/plans/shared-core.md) on `shared-core-study`). Order: the « = » sums, the word
+  engine, then hotstrings with typography and CapsWord, tap-hold with home row, tap dance and one-shot keys, the
+  clipboard model with emoji search and swipe typing, the layout formats and key mapping. Rules: pure logic in the core,
+  system glue (hooks, menus, windows, permissions, sending keys, storage and encryption) in adapters; panics caught at
+  the boundary; a time budget per call on the key path; a copy is deleted only once the Rust module passes every
+  shared case file on that system. macOS tap-hold stays executed by Karabiner, its rules generated from the core and
+  replayed against it in CI. Before relying on the core on Windows and macOS: a trial on the maintainer's PC (antivirus
+  on the unsigned DLL) and on a real Mac (signing of the Lua C module, arm64 and x86_64).
+- **Rule since 2026-12-27: nothing duplicated.** Data, defaults, texts and rule tables have one source and are
+  generated into each system; system folders hold adapters only; no new engine logic is written in a system language
+  (skill `shared-first`, gates on `shared-core-study`). Every feature exists on every system, or the shared parity
+  table (`phone_parity.toml`, both directions) says why it cannot.
+- **Shape of the code, 2.0 and 3.0 (maintainer, 2026-12-27 21:30).** 2.0 is clean: everything in packages, one folder per
+  system in each. `src/common` holds what is shared: data, defaults and texts (catalogs), the shared case files, and the
+  engine, in Rust as each engine moves (Lua and JavaScript there only until then). `src/windows` (AutoHotkey),
+  `src/macos` (Hammerspoon Lua and Karabiner rules), `src/linux` (LuaJIT), `src/android` (Java), `src/ios` (Swift) and
+  `src/web` hold the adapters alone. In 3.0 the adapters move to Rust too. The system folders stay, as Rust modules per
+  system: a keyboard hook, a way to send keys and a tray are different calls on each system in any language. Android
+  and iOS keep a small Java and Swift entry, since Android starts a keyboard from a Java service and iOS from a Swift
+  extension; everything behind them is Rust.
+- **3.0: try to move everything to Rust** (maintainer, 2026-12-27 21:25), decided on benefits and risks. The aim: one
+  language instead of four or five (AutoHotkey, Lua, Java, Swift, JavaScript), no versions of AutoHotkey, Hammerspoon
+  or Karabiner to follow and update, behavior that is more predictable, and a bug fixed once for every system.
+  Once the engines live in the core, each shell is thin; then measure and decide, system by system:
+  - **Windows:** replace AutoHotkey by a Rust program (low-level hook, sending keys, tray). Gains: one language, memory
+    safety, no interpreter, a hook path easier to bound, tests on Linux without Wine, maybe fewer antivirus alarms (to
+    measure). Cost: AutoHotkey gives hotstrings, Send, hotkeys, windows and the tray for free; the Windows suite holds
+    more than 3,400 cases to keep green. Kanata shows a remapper in Rust works on the three computers.
+  - **Linux:** the LuaJIT daemon to Rust (evdev and uinput are its natural ground).
+  - **macOS:** Hammerspoon to Rust (event tap, menus through the shared web pages), and, if a real Mac measures it as fast
+    and safe, Karabiner too (a virtual keyboard of our own, as Karabiner does with DriverKit); until then Karabiner stays
+    for its speed.
+  - **Settings windows:** the same web pages on every system (`_shared/ui` already serves part of them), not three
+    native rewrites.
+  - **Android:** Java stays: Kotlin runs at the same speed (same bytecode), and with the logic in the core the Java
+    layer is thin; Kotlin would only matter for Jetpack Compose screens. **iOS:** Swift stays (Apple's own language).
+  - First step, after 2.0: a measured study of Windows and Linux shells in Rust with one small prototype each.
+- **Size of the work, estimated on 2026-12-27:** about 165,000 lines are written two to five times today in nine
+  engines (`tools/audit/shared-core-inventory.cjs`); in Rust the logic should take 30,000 to 50,000 lines. With six
+  sessions in parallel, one to two weeks for the large engines (word engine and layouts the longest); roughly the cost
+  of 500 to 1,500 dollars of API use, tens of millions of tokens, mostly cached context. A rough guess, to correct with
+  the real figures.
+- **Not lost by the migration:** the shared case files (the most valuable part: every port must pass them), the rules
+  already decided (translated, not redesigned) and every system shell. Engine tests in Lua, AutoHotkey, Java and Swift
+  become shared cases or Rust tests.
+- **Mutation testing and the move to Rust:** the lots on code that stays (updater, menus, settings, AI, metrics,
+  diagnostics, gestures, shell glue, tools, web pages) keep their value and go on. The lots on engines that move to the
+  core (hotstrings matcher, tap-hold, word engine, layout conversion) land what is finished but stop chasing their last
+  survivors: their tests become shared case files the Rust module must pass, and the core itself is measured once with
+  `cargo-mutants`, one implementation instead of four.
+
 ## Resume here: state of 2026-12-26
 
 Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
