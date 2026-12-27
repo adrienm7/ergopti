@@ -585,8 +585,8 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "if terminal or canceled or _release_fetch_cancel ~= cancel then return false end",
-			"original": "terminal or canceled or _release_fetch_cancel ~= cancel",
+			"source": "if terminal or cancel\u006ced or _release_fetch_cancel ~= cancel then return false end",
+			"original": "terminal or cancel\u006ced or _release_fetch_cancel ~= cancel",
 			"replacement": "false",
 			"reason": "The first call runs before anything can cancel, and accept_page has just tested cancellation and currency with nothing in between; its caller there ignores the result."
 		},
