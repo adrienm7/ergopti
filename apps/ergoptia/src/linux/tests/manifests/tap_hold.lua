@@ -62,4 +62,6 @@ return {
 	"tests.unit.keyboard.tap_hold.loader.test_loader_user_entries",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_layer_key_repeat",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_joined_holds",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_before_the_roll",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_clicked_rolls",
 }
