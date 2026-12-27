@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 03:18 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:19 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -70,6 +70,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
 - Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
+- `web-packages` pushed `f78ff2ba22` (tests, one bug fixed), not measured yet. `web-hotstring-editor`: measure at 6,800 of 10,987.
 
 ## Branches
 
@@ -107,6 +108,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 02:18 | 70 | `6da3002f2f` | fix(ui): name no held key in « My keyboard » when there is no layer |
+| `mutation/web-layout-editor-tests` | 27/12 02:34 | 71 | `65d036ae4f` | docs(tools): record the layout editor lot's first scores |
 | `mutation/web-metrics-tests` | 27/12 02:29 | 109 | `f974df0e43` | fix(metrics): keep the Chinese distance note in short sentences |
-| `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-packages-tests` | 27/12 02:00 | 40 | `f78ff2ba22` | test(tools): register the remaining web package checks |
