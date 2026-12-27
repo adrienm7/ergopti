@@ -66,6 +66,16 @@ function M.has_dance(cfg)
 	return false
 end
 
+--- A delay in the whole milliseconds Karabiner takes and the menus show: the
+--- nearest one, halves up, as Linux and Windows round theirs, and never none. A
+--- value that is no positive delay comes back as it is.
+--- @param ms any
+--- @return any ms
+function M.whole_ms(ms)
+	if type(ms) ~= "number" or not (ms > 0) then return ms end
+	return math.max(1, math.floor(ms + 0.5))
+end
+
 --- A detached copy, its tap and hold filled in.
 --- @param cfg table|nil
 --- @return table binding

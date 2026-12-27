@@ -581,6 +581,7 @@ function main() {
 			'tools/test/validate-ahk-e2e-manifest.cjs',
 			'tools/test/test-ahk-test-coverage.cjs',
 			repoPaths.rel('tools.lib', 'android-app.cjs'),
+			repoPaths.rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',

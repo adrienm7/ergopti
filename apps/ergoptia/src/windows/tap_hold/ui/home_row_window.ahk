@@ -129,7 +129,7 @@ class HomeRowWindowSession {
 	Ready := false
 
 	/**
-	 * @param {Map} Ports - Func values: read () => the parsed sections of the file;
+	 * @param {Map} Ports - Func values: read () => the home row tables of the file;
 	 *   write(Sections) => saved; board () => the parsed shared home_row.toml;
 	 *   layout () => Map("layout", "levels"); push(Message); fingering () => the
 	 *   stored profile or ""; reason () => a locale key or ""; needs_restart () =>
@@ -297,7 +297,7 @@ HomeRowWindow_Open(OpenFn := 0) {
 		OpenFn := (Opts) => WebViewHost.TryOpen(WindowApp.HOME_ROW, Opts)
 	Window := { Host: 0 }
 	Session := HomeRowWindowSession(Map(
-		"read", () => ParseTomlFile(_TH_TapHoldConfigPath()),
+		"read", () => HomeRowReadFile(_TH_TapHoldConfigPath()),
 		"write", _HomeRowWindowWrite,
 		"board", () => ParseTomlFile(_HomeRowWindowBoardPath()),
 		"layout", () => Map("layout", LayoutManager_ActiveId(), "levels", _KeyboardMap_Levels()),

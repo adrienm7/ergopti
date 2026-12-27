@@ -25,6 +25,24 @@ _DPSS_SingleSourceNoUnsetBuiltin() {
 }
 Test("boot: DriverPid is the single PID source, A_Pid is never read", _DPSS_SingleSourceNoUnsetBuiltin)
 
+_DPSS_TextOf(Source) {
+	try return FileRead(Source, "UTF-8")
+	catch as Err {
+		; Another desktop of the same run lists its batch here and removes it: one gone
+		; since the listing is no test. Any other refusal is one.
+		if FileExist(Source)
+			throw Err
+		return ""
+	}
+}
+
+_DPSS_AFileGoneSinceTheListing() {
+	AssertEqual("", _DPSS_TextOf(A_ScriptDir . "\gone_since_the_listing.ahk"))
+	AssertContains(_DPSS_TextOf(A_LineFile), "A_Pid")
+	AssertThrows(() => _DPSS_TextOf(A_ScriptDir), "a source that is there and cannot be read")
+}
+Test("tests: a file gone since the listing is no reader of A_Pid", _DPSS_AFileGoneSinceTheListing)
+
 ; Tests read it too: the personal editor modal fixture used A_Pid in its dialog
 ; pump, so its first tick threw UnsetError and the whole hotstrings group died
 ; at startup on CI. This file names the token in its own assertions.
@@ -36,7 +54,7 @@ _DPSS_TestsNeverReadUnsetBuiltin() {
 			Sources.Push(A_LoopFileFullPath)
 	}
 	for Source in Sources {
-		if InStr(_StripFullLineComments(FileRead(Source, "UTF-8")), "A_Pid")
+		if InStr(_StripFullLineComments(_DPSS_TextOf(Source)), "A_Pid")
 			Readers.Push(Source)
 	}
 	Assert(Readers.Length = 0,

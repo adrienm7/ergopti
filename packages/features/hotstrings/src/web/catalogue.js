@@ -159,7 +159,7 @@ export function defaultSelection(index, mode) {
 /**
  * Resolves a selection to its families and sections, refusing unknown ids.
  * @param {CatalogueIndex} index
- * @param {Iterable<string>} selection - Section identities.
+ * @param {Set<string>|string[]} selection - Section identities.
  * @returns {Map<string, Set<string>>} Family id → section ids.
  */
 function resolve(index, selection) {
@@ -180,7 +180,7 @@ function resolve(index, selection) {
 /**
  * The family files a selection needs, in index order.
  * @param {CatalogueIndex} index
- * @param {Iterable<string>} selection - Section identities.
+ * @param {Set<string>|string[]} selection - Section identities.
  * @returns {{id: string, file: string, bytes: number}[]}
  */
 export function familiesToLoad(index, selection) {
@@ -254,7 +254,7 @@ function hotstringOf(row, index, familyId, section) {
  * The hotstrings of the selected sections, in menu order.
  * @param {CatalogueIndex} index
  * @param {Record<string, object>|Map<string, object>} families - Family id → parsed family file.
- * @param {Iterable<string>} selection - Section identities.
+ * @param {Set<string>|string[]} selection - Section identities.
  * @returns {CatalogueHotstring[]}
  * @throws {RangeError|TypeError} On an unknown section, or a missing or stale family file.
  */
@@ -280,7 +280,7 @@ export function catalogueHotstrings(index, families, selection) {
 /**
  * Loads the families a selection needs, then gives its hotstrings.
  * @param {CatalogueIndex} index
- * @param {Iterable<string>} selection - Section identities.
+ * @param {Set<string>|string[]} selection - Section identities.
  * @param {(file: string) => Promise<object>} loadFamily - Fetches a family file beside index.json.
  * @returns {Promise<CatalogueHotstring[]>}
  */

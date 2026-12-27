@@ -60,6 +60,7 @@ _HLE_Plans() {
 	AssertSameText("anew|2|2|0|a / x abc|1|3|3", _HLE_Edit(New("x abc", 2, "outc"), "bc", 3))
 	; « x abc » begins before it: what still stood there goes too.
 	AssertSameText("new|1|1|0| / x abc|1|5|5", _HLE_Edit(New("x abc", 2, "outc"), "x abc", 0))
+	AssertSameText("new|1|1|0| / 😀abc|1|5|5", _HLE_Edit(New("😀abc", 2, "outc"), "😀abc", 0), "an emoji that comes back is one character")
 	AssertSameText("new|-1|-1|0| / x a.|1|2|1", _HLE_Edit(New("x a.", 2, "."), "a", 2, "."), "with its end character")
 	AssertSameText("new|-1|-1|0| / x a :|1|3|1", _HLE_Edit(New("x a :", 2, "o:"), "a", 2, ":", true), "and the space before it")
 	AssertSameText("new|3|2|0| / x a😀|1|3|3", _HLE_Edit(New("x a😀", 2, "o😀😀t"), "a😀", 2), "in characters where the keys count them")

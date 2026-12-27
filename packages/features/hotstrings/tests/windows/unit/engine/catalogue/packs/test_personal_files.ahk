@@ -102,7 +102,9 @@ _PFI_Scans() {
 	Words := '[_meta]`ndelay = 1`n[[One]]`n"x" = "1"`n"y" = { output = "2", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }`n'
 		. '# note`n[_meta.sections.one]`npriority = 3`n[[two]] # last`n"z" = "3"`n'
 	Files := Map("a.toml", Words, "b.toml", "", "c.toml", '[[one]]`n"x" = "bad\uD800"`n', "d.toml", '[[One]]`n"x" = "1"`n[[one]]`n"y" = "2"`n',
-		"e.toml", '[[a..b]]`n"x" = "1"`n', "f.toml", Chr(0xFEFF) . '[[one]]`n"x" = "1"`n', "g.toml", "", "personal_hotstrings.toml", '[[one]]`n"x" = "1"`n')
+		"e.toml", '[[a..b]]`n"x" = "1"`n', "f.toml", Chr(0xFEFF) . '[[one]]`n"x" = "1"`n', "g.toml", "",
+		"h.toml", '[[one]]`n"x" = "1"`n[_meta]`n"color" = "#112233"`n', "i.toml", '[_meta]`nx = [`n[1, 2]`n]`n', "j.toml", '[["a\q"]]`n"x" = "1"`n',
+		"personal_hotstrings.toml", '[[one]]`n"x" = "1"`n')
 	_PFI_With(Files, "", Body)
 	Body(Folder) {
 		Text := ""
@@ -110,7 +112,7 @@ _PFI_Scans() {
 		for Record in Found
 			Text .= Record["source"]["label"] . " " . Record["admitted"] . Record["exclusive"] . " " . Record["count"] . " " . Record.Get("reason", "-") . "`n"
 		AssertEqual("a 11 3 -`nb 00 0 unreadable-source`nc 00 1 malformed-source`nd 00 2 ambiguous-section-owner`ne 00 0 unaddressable-section`n"
-			. "f 11 1 -`ng 11 0 -`n", Text, "each file with its hotstrings, or its reason")
+			. "f 11 1 -`ng 11 0 -`nh 11 1 -`ni 00 0 unaddressable-section`nj 00 0 unaddressable-section`n", Text, "each file with its hotstrings, or its reason")
 		AssertEqual(Folder . "a.toml", Found[1]["path"])
 		AssertEqual(Folder . "a.toml", Found[1]["pack"]["Path"])
 		AssertEqual(Words, Found[1]["content"])
@@ -158,7 +160,7 @@ _PFI_Identity() {
 	AssertEqual("[a] é", PersonalFileControls.ParseContent("[a] é"))
 	for Raw, Name in Map(" One ", "one", '"A.b"', "a.b", " A . b ", "a . b", "A.B", "a.b")
 		AssertTrue(PersonalFileControls.SectionName(Raw) == Name, "section « " . Raw . " » is « " . PersonalFileControls.SectionName(Raw) . " »")
-	for Header, Metadata in Map("_meta", 1, "_META", 1, "_meta.sections.a", 1, "_metal", 0, "a._meta", 0, "a..b", 0)
+	for Header, Metadata in Map("_meta", 1, "_META", 1, "_meta.sections.a", 1, "_metal", 0, "a._meta", 0, "a..b", 0, '_meta."a\q"', 0)
 		AssertEqual(Metadata, _PersonalFileMetadataHeader(Header), "table " . Header)
 }
 Test("personal files: a file is known by its place on the disk (personal-files)", _PFI_Identity)
@@ -174,7 +176,7 @@ Test("personal files: a file is known by its place on the disk (personal-files)"
 ; ================================
 
 _PFI_Loads() {
-	Files := Map("a.toml", '[[one]]`n"x" = "1"`n"y" = "2"`n[[Two]]`n"z" = "3"`n[[one]]`n"w" = "4"`n', "b.toml", "", "c.toml", '[[one]]`n"x" = "1"`n')
+	Files := Map("a.toml", '[[one]]`n"x" = "1"`n"y" = "2"`n[[Two]]`n"z" = "3"`n[[one]]`n"w" = "4"`n', "b.toml", "", "c.toml", '"lost" = "0"`n[[one]]`n"x" = "1"`n')
 	_PFI_With(Files, _PFI_Config("[hotstrings.modules.<id>]`ntwo = false`n"), Body)
 	Body(Folder) {
 		global ConfigurationFile
@@ -217,9 +219,9 @@ Test("personal files: only adopted files load and count (personal-files)", _PFI_
 _PFI_Gates() {
 	Source := '[[one]]`n"x" = "1"`n[[two]]`n"y" = "2"`n[_meta]`nx = 1`n'
 	Off := _PFI_Config("[hotstrings.groups]`n<id> = false`n[hotstrings.modules.<id>]`ntwo = false`none = true`n")
-	_PFI_Owned(Source, Off, (Owner, _) => AssertEqual("0 0 1 0 0", Owner.Enabled() . " " . Owner.Enabled("one") . " " . Owner.Selected("one") . " "
+	_PFI_Owned(Source, Off, (Owner, _) => AssertEqual("0 0 1 0 0", Owner.Enabled("") . " " . Owner.Enabled("one") . " " . Owner.Selected("one") . " "
 		. Owner.Selected("two") . " " . Owner.ActiveCount(), "a file switched off keeps its sections' choices"))
-	_PFI_Owned(Source, _PFI_Config("[hotstrings]`ngroups = 5`nmodules = 5`n"), (Owner, _) => AssertEqual("1 1 2 2", Owner.Enabled() . " " . Owner.Enabled("two")
+	_PFI_Owned(Source, _PFI_Config("[hotstrings]`ngroups = 5`nmodules = 5`n"), (Owner, _) => AssertEqual("1 1 2 2", Owner.Enabled("") . " " . Owner.Enabled("two")
 		. " " . Owner.ActiveCount() . " " . Owner.sectionNames.Count, "a file starts switched on"))
 	_PFI_Owned(Source, "", Gate)
 	Gate(Owner, _) {
@@ -247,6 +249,14 @@ _PFI_Changed() {
 		AssertEqual(Missing, Adopt("parsed", Map("content", "other")))
 		AssertEqual("", Owner.Recheck())
 		Stale := "Error: The personal hotstring source changed before scoped publication."
+		AssertTrue(DllCall("kernel32\CreateHardLinkW", "Str", Folder . "b.toml", "Str", Folder . "a.toml", "Ptr", 0, "Int"))
+		AssertEqual(Stale, _EXP_Answer(() => Owner.Recheck()), "the same file now has two names")
+		FileDelete(Folder . "b.toml")
+		AssertEqual("", Owner.Recheck())
+		FileMove(Folder . "a.toml", Folder . "a.old"), FileCopy(Folder . "a.old", Folder . "a.toml")
+		AssertEqual(Stale, _EXP_Answer(() => Owner.Recheck()), "another file with the same text took its place")
+		FileMove(Folder . "a.old", Folder . "a.toml", true)
+		AssertEqual("", Owner.Recheck())
 		_PFI_Write(Folder . "a.toml", '[[one]]`n"x" = "2"`n')
 		AssertEqual(Stale, _EXP_Answer(() => Owner.Recheck()), "the file changed since the menu was drawn")
 		_PFI_Write(Folder . "a.toml", Buffer(3, 0xFF))

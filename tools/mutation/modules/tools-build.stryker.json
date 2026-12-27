@@ -3180,80 +3180,8 @@
 			"reason": "the only call that may fail with \"ping\" sits in a try that ignores the error"
 		},
 		{
-			"file": "dev/ahk/remove_ahk_personal_configuration.js",
-			"line": 16,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/ahk/remove_ahk_personal_configuration.js",
-			"line": 24,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/ahk/remove_ahk_personal_configuration.js",
-			"line": 37,
-			"column": 10,
-			"mutator": "Regex",
-			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
-			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
-		},
-		{
-			"file": "dev/ahk/remove_ahk_personal_configuration.js",
-			"line": 37,
-			"column": 10,
-			"mutator": "Regex",
-			"source": ".match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n))/m",
-			"reason": "the leftmost match starts the file either way, and one greedy blank run takes every blank line"
-		},
-		{
 			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 52,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "what precedes this point already ends a line"
-		},
-		{
-			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 54,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
-			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 66,
-			"column": 40,
-			"mutator": "Regex",
-			"source": "const after2Match = after2Slice.match(/^([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m);",
-			"replacement": "/([\\s\\S]*?\\n#InputLevel[^\\n]*\\n(?:\\s*\\n)*)/m",
-			"reason": "what precedes this point already ends a line"
-		},
-		{
-			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 67,
-			"column": 48,
-			"mutator": "StringLiteral",
-			"source": "const extra2 = after2Match ? after2Match[0] : '';",
-			"replacement": "\"Stryker was here!\"",
-			"reason": "the block is only compared, and both sides get the same placeholder"
-		},
-		{
-			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 82,
+			"line": 62,
 			"column": 24,
 			"mutator": "StringLiteral",
 			"source": "let publicForCompare = '';",
@@ -3262,7 +3190,7 @@
 		},
 		{
 			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 83,
+			"line": 63,
 			"column": 21,
 			"mutator": "StringLiteral",
 			"source": "let publicContent = '';",
@@ -3271,7 +3199,7 @@
 		},
 		{
 			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 113,
+			"line": 95,
 			"column": 47,
 			"mutator": "Regex",
 			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
@@ -3280,7 +3208,7 @@
 		},
 		{
 			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 113,
+			"line": 95,
 			"column": 58,
 			"mutator": "StringLiteral",
 			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
@@ -3289,7 +3217,7 @@
 		},
 		{
 			"file": "dev/ahk/sync-private-ahk.js",
-			"line": 113,
+			"line": 95,
 			"column": 64,
 			"mutator": "StringLiteral",
 			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",

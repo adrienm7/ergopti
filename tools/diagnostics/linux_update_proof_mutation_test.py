@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import tarfile
 import tempfile
 import unittest
@@ -130,12 +131,12 @@ class Pieces(unittest.TestCase):
         (state / "a").mkdir()
         (state / "a/x.log").write_bytes(b"one\xff")
         (state / "a/x.txt").write_text("no")
-        self.assertEqual(proof.read_logs({"XDG_STATE_HOME": str(state)}), "one\ufffd")
+        self.assertEqual(proof.daemon_logs({"XDG_STATE_HOME": str(state)}), "one\ufffd")
         (state / "y.log").write_text("two")
-        self.assertEqual(
-            sorted(proof.read_logs({"XDG_STATE_HOME": str(state)}).split("\n")),
-            ["one\ufffd", "two"],
-        )
+        os.utime(state / "a/x.log", (2, 2))
+        os.utime(state / "y.log", (1, 1))
+        # Oldest first, whatever the folder or the name.
+        self.assertEqual(proof.daemon_logs({"XDG_STATE_HOME": str(state)}), "two\none\ufffd")
 
     def test_the_bounds(self):
         self.assertEqual(

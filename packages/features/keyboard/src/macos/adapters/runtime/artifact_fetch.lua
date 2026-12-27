@@ -179,7 +179,6 @@ function M.new(ports)
 	local function settle(ok, value, detail)
 		local pending = waiters
 		waiters = nil
-		active_pin = nil
 		if ok then
 			Logger.success(LOG, "Owned runtime artifact ready at %s.", tostring(value))
 			if progress then progress.released() end

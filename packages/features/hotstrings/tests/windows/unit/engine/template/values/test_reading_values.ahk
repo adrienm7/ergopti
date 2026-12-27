@@ -62,6 +62,9 @@ _TRV_InOrder() {
 	Box.Do.Call(() => Box.Fetch.Start())
 	AssertExact("armed:1000 / error:HsTemplate|The source of '{1}' raised ({2}).|user|OSError / disarmed / done", Box.Text.Call())
 	AssertExact("host:=h user:=!unavailable", _TRV_Shown(Box.Values), "the next one is still read")
+	; What goes wrong after the last value is no fault of its source.
+	Failing := HsTplFetch([Map("name", "host")], Map("deadline_ms", 1000, "ports", Map("host", Give("h")), "arm", (*) => 0, "now", () => 0), Raise)
+	AssertTrue(InStr(_TRF_Raised(() => Failing.Start()), "OSError") == 1, "the run itself hears about it")
 }
 Test("template values: read once each, in order (template-reading-values)", _TRV_InOrder)
 

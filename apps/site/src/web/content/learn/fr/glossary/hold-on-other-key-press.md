@@ -2,7 +2,7 @@
 type: term
 slug: hold-on-other-key-press
 locale: fr
-translates: '8bd048ccd89b'
+translates: '386b2baaa49b'
 title: Hold On Other Key Press
 term: Hold On Other Key Press
 aliases:
@@ -41,10 +41,9 @@ Ctrl/Échap »{en: may work well for a ctrl/escape key}, mais pas forcément aux
 tape vite, on presse souvent la lettre suivante avant d’avoir relâché la
 précédente, et cette règle prend ce chevauchement pour un modificateur.
 
-Elle convient aux touches que l’on enchaîne rarement avec d’autres, comme Verr.
-Maj transformé en Ctrl ou Échap. Ergoptia, de son côté, active le modificateur
-dès que la touche est enfoncée, si bien qu’un raccourci fonctionne tout de
-suite. Elle ne donne l’appui bref que si la touche est relâchée seule, avant son
-délai.
+Elle convient aux touches que l’on enchaîne rarement avec d’autres, comme Verr. Maj
+transformé en Ctrl ou Échap. Sur une touche comme Verr. Maj, Ergoptia active le
+modificateur dès que la touche est enfoncée, si bien qu’un raccourci fonctionne tout de
+suite. Elle ne donne l’appui bref que si la touche est relâchée seule, avant son délai.
 
 ::demo{name="tap-hold-timeline"}

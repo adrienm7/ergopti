@@ -2,7 +2,7 @@
 type: post
 slug: dead-keys-1dfh-and-direct-accents
 locale: fr
-translates: '1af45e9a7262'
+translates: '25d38d6d78a1'
 title: Touches mortes, 1DFH et accents directs pour le français
 summary: Les dispositions françaises donnent accès à é, è, à, ê et ç de trois grandes façons. Le bépo et Optimot mêlent touches directes, touches mortes et AltGr. Ergo-L confie tous les accents à une touche morte pour garder chaque lettre à une touche du repos. Ergopti leur donne leurs propres touches. Chaque choix a son prix.
 description: Comment le bépo, Optimot, Ergo-L et Ergopti donnent accès aux accents du français, et ce que coûtent touches mortes, AltGr et touches directes.
@@ -97,13 +97,13 @@ tomber sur un même doigt.
 base, et place ç sur AltGr + c, avec sa lettre de base. Deux touches mortes, `^` et
 `¨`, occupent une septième colonne à droite pour les accents plus rares.
 
-Le prix à payer, c’est la place. La page d’autocritique d’Ergopti le dit sans
-détour : la disposition n’est pas 1DFH. Avec les lettres accentuées du français en
-accès direct, il y a trop de touches à placer par rapport à l’espace disponible, et
-le 1DFH devient impossible. Ergo-L, ajoute la page, est 1DFH « au prix d’une touche
-morte »{fr: at the price of a dead key} pour les accents, donc avec plus de frappes
-pour les mots accentués. Ergopti ne convient donc pas bien aux
-[claviers très compacts](term:compact-keyboard).
+Le prix à payer, c’est la place. L’autocritique de l’auteur le dit sans détour : la
+disposition n’est pas 1DFH. Avec les lettres accentuées du français en accès direct, il
+y a trop de touches à placer par rapport à l’espace disponible, et le 1DFH devient
+impossible. Ergo-L, ajoute-t-elle, est 1DFH « au prix d’une touche morte »{fr: at the
+price of a dead key} pour les accents, donc avec plus de frappes pour les mots
+accentués. Ergopti ne convient donc pas bien aux [claviers très
+compacts](term:compact-keyboard).
 
 ## Ce que coûte chaque choix
 

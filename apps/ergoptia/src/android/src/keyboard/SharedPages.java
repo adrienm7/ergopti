@@ -70,13 +70,22 @@ final class SharedPages {
 			name,
 			r.optString("unit"),
 			key,
-			r.has("follows") ? prefs.getInt(r.getString("follows"), r.getInt("default")) : r.getInt("default"),
+			usual(r),
 			r.getInt("min"),
 			r.getInt("max"),
 			r.getInt("step")
 		);
 		else if (type.equals("choice")) choice(r, name, help, key, then);
 		else throw new JSONException("type " + type);
+	}
+
+	/** What a slider shows until it is moved: its own default, or the setting it follows, of the same mode when asked. */
+	private int usual(JSONObject r) throws JSONException {
+		int own = r.getInt("default");
+		if (!r.has("follows")) return own;
+		String name = r.getString("follows");
+		if (name.equals("side")) return mode.side(prefs);
+		return prefs.getInt(name + (r.optBoolean("followsMode") ? mode.key : ""), own);
 	}
 
 	private void choice(JSONObject r, String name, String help, String key, Act then) throws JSONException {

@@ -20,6 +20,7 @@ public final class Suites {
 		int status = 2;
 		try {
 			status = work(a) > 0 ? 1 : 0;
+			held();
 		} catch (Throwable e) {
 			// A full disk, once: the count of a suite could not be written, and four idle workers held a push for ever.
 			e.printStackTrace();
@@ -27,6 +28,13 @@ public final class Suites {
 			// Robolectric leaves threads behind that would keep the worker alive.
 			System.exit(status);
 		}
+	}
+
+	/** Says the most memory this worker held, pictures included, where Linux tells it. */
+	private static void held() throws IOException {
+		Path own = Paths.get("/proc/self/status");
+		if (Files.exists(own)) for (String line : Files.readAllLines(own))
+			if (line.startsWith("VmHWM:")) System.out.println("Memory of this worker, at most: " + line.substring(6).trim());
 	}
 
 	private static int work(String[] a) throws Exception {
@@ -40,6 +48,8 @@ public final class Suites {
 				continue;
 			}
 			failed += run(a[i], mine);
+			// The pictures a suite drew are given back only once Java has cleaned: they would add up from suite to suite.
+			System.gc();
 		}
 		return failed;
 	}

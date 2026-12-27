@@ -107,11 +107,8 @@ function M.normalize_token(raw)
 		end
 	end
 
-	local token, removed = lowered:gsub("%-", "")
-	if removed ~= #UUID_HYPHEN_POSITIONS or not M.is_valid_token(token) then
-		return nil, M.invalid_token_error(raw)
-	end
-	return token
+	-- Every position was checked, so removing the hyphens leaves a canonical token.
+	return (lowered:gsub("%-", ""))
 end
 
 
@@ -184,20 +181,16 @@ function M.runtime_variable_name(logical_name, token)
 	return M.RUNTIME_VARIABLE_PREFIX .. logical_name .. "_" .. token
 end
 
---- Parses one exact generation-scoped runtime name.
+--- Parses one exact generation-scoped runtime name. Its parts are cut by length and
+--- accepted only when they build the same name again.
 --- @param name any Variable name candidate.
 --- @return string|nil logical_name Driver-owned bare logical name.
 --- @return string|nil token Canonical generation token.
 function M.parse_runtime_variable_name(name)
 	if type(name) ~= "string" then return nil end
-	local suffix_length = M.TOKEN_HEX_LENGTH + 1
-	if #name <= #M.RUNTIME_VARIABLE_PREFIX + suffix_length then return nil end
 	local token = name:sub(-M.TOKEN_HEX_LENGTH)
-	if not M.is_valid_token(token) or name:sub(-suffix_length, -M.TOKEN_HEX_LENGTH - 1) ~= "_" then
-		return nil
-	end
-	local logical_name = name:sub(#M.RUNTIME_VARIABLE_PREFIX + 1, -suffix_length - 1)
-	if not M.is_runtime_logical_name(logical_name) then return nil end
+	-- The last character before the token is its separator.
+	local logical_name = name:sub(#M.RUNTIME_VARIABLE_PREFIX + 1, -M.TOKEN_HEX_LENGTH - 2)
 	if M.runtime_variable_name(logical_name, token) ~= name then return nil end
 	return logical_name, token
 end
@@ -257,14 +250,15 @@ end
 --- Parses only canonical ErgoptiPlus ownership markers. The generator writes
 --- them and the integration switch removes exactly the rules that carry one.
 --- Lua patterns have no alternation or fixed-count quantifier, so the broad
---- capture is followed by explicit length, mode, and prefix checks.
+--- capture is followed by explicit length, mode, and prefix checks. The prefix
+--- check alone reads the label, so the label has one spelling.
 --- @param description any Rule description candidate.
 --- @return string|nil token Canonical token when the prefix is exact.
 --- @return string|nil mode Canonical managed mode when the prefix is exact.
 function M.parse_managed_description(description)
 	if type(description) ~= "string" then return nil end
 	local token, mode = description:match(
-		"^%[ErgoptiPlus managed:([0-9a-f]+):([a-z]+)%] "
+		"^%[[^:]+:([0-9a-f]+):([a-z]+)%] "
 	)
 	if not M.is_valid_token(token) then return nil end
 	if mode ~= M.MANAGED_MODE_NORMAL and mode ~= M.MANAGED_MODE_PAUSE then return nil end

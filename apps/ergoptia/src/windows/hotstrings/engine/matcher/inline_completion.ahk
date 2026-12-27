@@ -48,7 +48,7 @@ global _HSE_INLINE_PORTS := 0
 
 ; Installs the test ports, or restores the desktop with 0.
 ; @param Ports {Map|Integer} The ports named above, or 0.
-HSE_InlineCompletionConfigure(Ports := 0) {
+HSE_InlineCompletionConfigure(Ports) {
 	global _HSE_INLINE_PORTS
 	if Ports != 0 {
 		if !(Ports is Map)

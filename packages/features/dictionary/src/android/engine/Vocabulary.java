@@ -17,7 +17,8 @@ import java.util.Map;
  */
 public final class Vocabulary {
 	private static final int INDEX_BASE = 36;
-	private static final String FORMAT = "1";
+	private static final String DICTIONARY_FORMAT = "1";
+	private static final String CONTEXT_FORMAT = "2";
 	private static final String UTF_8 = "UTF-8";
 	/** Slots of the word table for each word: a power of two follows. */
 	private static final int SLOTS_PER_WORD = 2;
@@ -171,6 +172,10 @@ public final class Vocabulary {
 	private static final int BLOCK = 64;
 	private final int predicted;
 	private String alphabet = "";
+	/** The class of each word, by place, and how much each class around a word speaks for each other one (word-grammar.cjs). */
+	private final byte[] classes;
+	private final ByteBuffer grammar;
+	private final int classCount;
 
 	/**
 	 * @param dictionary The bytes of <language>.txt.
@@ -185,8 +190,8 @@ public final class Vocabulary {
 		if (!language.equals(named)) {
 			throw new IllegalArgumentException("the context of " + named + " beside the words of " + language);
 		}
-		for (byte[] file : new byte[][] { dictionary, context }) {
-			if (!header(file, "format ").equals(FORMAT)) throw new IllegalArgumentException("word data of another format");
+		if (!header(dictionary, "format ").equals(DICTIONARY_FORMAT) || !header(context, "format ").equals(CONTEXT_FORMAT)) {
+			throw new IllegalArgumentException("word data of another format");
 		}
 		int[] marks = marks(context);
 		int[] marked = marks(dictionary);
@@ -196,7 +201,14 @@ public final class Vocabulary {
 		words.trim();
 		alone = Arrays.copyOf(alone, words.count);
 		int[] paired = section(context, marks, "pairs", "triples");
-		int[] tripled = section(context, marks, "triples", "end");
+		int[] tripled = section(context, marks, "triples", "classes");
+		classes = hexadecimal(context, section(context, marks, "classes", "grammar"));
+		if (classes.length != words.count) {
+			throw new IllegalArgumentException(classes.length + " classes for " + words.count + " words of " + language);
+		}
+		byte[] table = hexadecimal(context, section(context, marks, "grammar", "end"));
+		grammar = ByteBuffer.wrap(table);
+		classCount = side(table.length);
 		// The words of the first section are placed: only what follows them is kept.
 		byte[] followed = Arrays.copyOfRange(context, paired[0], tripled[1]);
 		pairs = new Lines(followed, new int[] { 0, paired[1] - paired[0] });
@@ -213,7 +225,7 @@ public final class Vocabulary {
 	// ======= Prepared file =======
 
 	/** The first number of a prepared file: another one when what write() writes changes. */
-	private static final int PREPARED = 0x45525631;
+	private static final int PREPARED = 0x45525632;
 
 	/**
 	 * Opens what write() wrote, in a moment: what every letter reads is copied, the long texts stay in the file, whose
@@ -241,6 +253,9 @@ public final class Vocabulary {
 		ByteBuffer listed = in.kept();
 		lexicon = new Lines(listed, in.numbers());
 		accents = new Lines(listed, in.numbers());
+		classes = in.bytes();
+		grammar = in.kept();
+		classCount = side(grammar.limit());
 	}
 
 	/** Writes the vocabulary as it stands, for the constructor above. */
@@ -267,6 +282,8 @@ public final class Vocabulary {
 			out.kept(shared[0].text);
 			for (Lines lines : shared) out.numbers(lines.starts);
 		}
+		out.bytes(classes);
+		out.kept(grammar);
 	}
 
 	// ======= Bytes =======
@@ -368,6 +385,24 @@ public final class Vocabulary {
 		int value = 0;
 		for (int i = from; i < to; i++) value = value * base + Character.digit(file.get(i), base);
 		return value;
+	}
+
+	/** The bytes written as two hexadecimal digits each, in as many lines as wanted. */
+	private static byte[] hexadecimal(byte[] file, int[] section) {
+		byte[] out = new byte[(section[1] - section[0]) / 2];
+		int count = 0;
+		for (int i = section[0]; i < section[1]; i++) {
+			if (file[i] == '\n') continue;
+			out[count++] = (byte) (Character.digit(file[i], 16) << 4 | Character.digit(file[++i], 16));
+		}
+		return Arrays.copyOf(out, count);
+	}
+
+	/** How many classes a grammar of this many scores has. */
+	private static int side(int scores) {
+		int side = (int) Math.round(Math.sqrt(scores / (double) POSITIONS));
+		if (side * side * POSITIONS != scores) throw new IllegalArgumentException("a grammar of " + scores + " scores");
+		return side;
 	}
 
 	/** Whether these bytes are small unaccented letters, which are stored as they are. */
@@ -512,6 +547,28 @@ public final class Vocabulary {
 		return first.isEmpty() ? null : followers(triples, first + " " + second);
 	}
 
+	/** Where the words that speak for another one stand: three, two and one before it, then one after it. */
+	static final int POSITIONS = 4;
+	/** The classes of what is no word of this language: any other word, the marks of Context, and nothing at all. */
+	private static final int UNKNOWN_CLASS = 0;
+	private static final int START_CLASS = 1;
+	private static final int BREAK_CLASS = 2;
+	private static final int NO_CLASS = 3;
+
+	/** The class of a word around another one, or of a mark of Context; empty when there is none. */
+	int classOf(String around) {
+		if (around.isEmpty()) return NO_CLASS;
+		if (around.equals(Context.START)) return START_CLASS;
+		if (around.equals(Context.BREAK)) return BREAK_CLASS;
+		int place = placeOf(around);
+		return place < 0 ? UNKNOWN_CLASS : classes[place];
+	}
+
+	/** How much a class at one position speaks for a word there, in the unit of the scores. */
+	int agreement(int position, int around, int place) {
+		return grammar.get((position * classCount + around) * classCount + classes[place]);
+	}
+
 	/** The place of a lower-case word that may be offered or corrected to, or -1. */
 	int placeOf(String word) {
 		return placeOf(word.toCharArray(), word.length());
@@ -605,6 +662,37 @@ public final class Vocabulary {
 		return shown.containsKey(placeOf(word)) && !isListed(word);
 	}
 
+	/** Receives the words of a language one after the other. */
+	public interface Visitor {
+		/**
+		 * @param text The word, in lower case.
+		 * @param score Its score without context, in zipf10; 0 for a word no text shows.
+		 */
+		void word(String text, int score);
+	}
+
+	/**
+	 * Goes through every known word once: those with a score, then those the dictionary only lists. They are read where
+	 * they are, without a list of them all.
+	 */
+	public void each(Visitor visitor) {
+		for (int place = 0; place < words.count; place++) visitor.word(words.get(place), alone[place]);
+		ByteBuffer file = lexicon.text;
+		byte[] letters = new byte[1 << 7];
+		for (int start : lexicon.starts) {
+			int at = start;
+			while (file.get(at) != '\t') at++;
+			for (int end = lineEnd(file, at); at < end;) {
+				int length = 0;
+				for (at++; at < end && file.get(at) != ' '; at++) {
+					if (length == letters.length) letters = Arrays.copyOf(letters, 2 * length);
+					letters[length++] = file.get(at);
+				}
+				if (length > 0 && find(letters, 0, length) < 0) visitor.word(text(letters, 0, length), 0);
+			}
+		}
+	}
+
 	/** Whether a lower-case word exists. */
 	public boolean knows(String word) {
 		return placeOf(word) >= 0 || isListed(word);
@@ -687,6 +775,11 @@ public final class Vocabulary {
 	int endOfFolds(int first, byte[] prefix, int length) {
 		int low = first;
 		int high = folds.count;
+		// Most starts are those of a few words: the end is looked for nearby first.
+		for (int step = 1; low + step < high; step *= 2) {
+			if (folds.startsWith(low + step, prefix, length)) low += step;
+			else high = low + step;
+		}
 		while (low < high) {
 			int middle = (low + high) >>> 1;
 			if (folds.startsWith(middle, prefix, length)) low = middle + 1;
@@ -716,16 +809,9 @@ public final class Vocabulary {
 		return byFold[position];
 	}
 
-	private volatile int[] signatures;
-
-	/** The letters of each folded word, by position: made the first time a word is far from every other. */
-	int[] signatures() {
-		int[] made = signatures;
-		if (made != null) return made;
-		made = new int[folds.count];
-		for (int i = 0; i < made.length; i++) made[i] = Distant.signature(folds.bytes, folds.starts[i], folds.starts[i + 1]);
-		signatures = made;
-		return made;
+	/** How many positions there are. */
+	int foldCount() {
+		return folds.count;
 	}
 
 	int foldLength(int position) {

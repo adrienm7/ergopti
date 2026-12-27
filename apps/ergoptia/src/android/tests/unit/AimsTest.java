@@ -293,6 +293,35 @@ public class AimsTest {
 		Assert.assertTrue(Aims.away(a, 11, 1) <= 0 && Aims.away(a, 9, 1) > 0);
 	}
 
+	private static String said(float x, float y) {
+		RectF drawn = new RectF(0, 0, 100, 100);
+		Aims.Spot spot = new Aims.Spot();
+		spot.add(x, y);
+		return AimsPicture.said(
+			java.util.Arrays.asList(
+				new AimsPicture.Area(drawn, new float[] { 0, 0 }, spot, 1, 1),
+				new AimsPicture.Area(drawn, new float[] { 0, 0 }, null, 1, 1)
+			)
+		);
+	}
+
+	/** A screen reader hears where the fingers land, on each side of the middle. */
+	@Test
+	public void thePictureIsSaidInWords() {
+		String start = "Image du clavier et de ses zones : ",
+			fingers = start + "les doigts se posent ";
+		Assert.assertEquals(fingers + "au milieu des touches", said(0, 0));
+		Assert.assertEquals(fingers + "plutôt à droite des touches", said(.2f, 0));
+		Assert.assertEquals(fingers + "plutôt à gauche des touches", said(-.2f, 0));
+		Assert.assertEquals(fingers + "plutôt en bas des touches", said(0, .2f));
+		Assert.assertEquals(fingers + "plutôt en haut des touches", said(0, -.2f));
+		Assert.assertEquals(fingers + "plutôt en haut, à gauche des touches", said(-.2f, -.2f));
+		Assert.assertEquals(
+			start + "aucun appui appris",
+			AimsPicture.said(java.util.Collections.<AimsPicture.Area>emptyList())
+		);
+	}
+
 	private void settings(int width, String name) throws Exception {
 		start(width);
 		if (width > 1500) set(Store.prefs(t.k).edit().putString("theme", "light"));

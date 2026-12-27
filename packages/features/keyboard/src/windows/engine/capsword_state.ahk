@@ -138,13 +138,18 @@ CapsWordLedWanted() {
 	return (CapsWordEnabled or _HardwareCapsLockOn) ? true : false
 }
 
-; Writes the LED once and refreshes the navigation indicator.
+; Writes the LED once and refreshes the navigation indicator. Each effect goes
+; with the state read for it: a click that ended CapsWord between the two would
+; leave CapsLock on, and a second layer key would keep the layer's tray text.
 ; @param Ports {Map} Optional port replacements.
 CapsWordSyncLed(Ports := "") {
 	global _HardwareCapsLockOn
-	LedOn := CapsWordLedWanted()
-	_CapsWordPort(Ports, "set_led").Call(LedOn ? "On" : "Off")
-	_CapsWordPort(Ports, "nav_indicator").Call(LayerEnabled and !A_IsSuspended)
+	PreviousCritical := Critical("On")
+	try {
+		LedOn := CapsWordLedWanted()
+		_CapsWordPort(Ports, "set_led").Call(LedOn ? "On" : "Off")
+		_CapsWordPort(Ports, "nav_indicator").Call(LayerEnabled and !A_IsSuspended)
+	} finally Critical(PreviousCritical)
 	try {
 		if LoggerIsDebugEnabled() {
 			LoggerDebug("CapsLockState",

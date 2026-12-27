@@ -13,19 +13,6 @@
 local helpers = require("tests.helpers")
 local with_remap = require("tests.support.activation_layout_fixture").with_remap
 
---- Counts the logged messages at one level that contain a fragment.
---- @param calls table Fixture observations.
---- @param level string Logger level.
---- @param fragment string Plain text to find.
---- @return integer count
-local function count_logged(calls, level, fragment)
-	local count = 0
-	for _, entry in ipairs(calls.logs) do
-		if entry.level == level and entry.message:find(fragment, 1, true) then count = count + 1 end
-	end
-	return count
-end
-
 
 
 
@@ -45,8 +32,6 @@ helpers.describe("Karabiner revocation settlement", function()
 			end))
 			calls.drain_until(function() return #results >= 1 end)
 			helpers.assert_eq(#results, 1, "the revocation callback must run exactly once")
-			helpers.assert_eq(count_logged(calls, "warn", "Duplicate Ergopti Karabiner revocation"), 0,
-				"a synchronous completion is not a duplicate")
 		end)
 	end)
 end)

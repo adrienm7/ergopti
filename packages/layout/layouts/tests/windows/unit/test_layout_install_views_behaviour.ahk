@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/fixtures/core/native_owned_button.ahk
+
 
 
 
@@ -104,7 +106,7 @@ _LIVB_DefaultTitle() {
 			TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000)
 		ControlGetPos(, , &Width, , "Static1", "ahk_id " . Hwnd)
 		AssertTrue(Abs(Width - 560 * A_ScreenDPI // 96) <= 2, "the caption is as wide as the box")
-		ControlClick("Button1", "ahk_id " . Hwnd)
+		_TestClickOwnedNativeButton(GuiFromHwnd(Hwnd), ControlGetHwnd("Button1", "ahk_id " . Hwnd))
 		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !Titles.Length && A_TickCount < Deadline
 			Sleep(10)

@@ -89,6 +89,9 @@ _HOP_Owners() {
 		Index := _HOP_Index(Row[1])
 		AssertSameText(Row[2] . "|" . Row[3], _HOP_Offered(Index, "abricot") . "|" . _HOP_Offered(Index, "ablette"), "row " . A_Index)
 	}
+	; A trigger may begin with the mark that tells the two kinds of owner apart.
+	for Row in [[Low("=ab", "abricot"), High("=AB", "ablette", "fold")], [Low("~ab", "abricot"), High("AB", "ablette", "fold")], [Low("ab", "abricot"), High("=ab", "ablette", "fold")]]
+		AssertSameText(A_Index == 1 ? "" : Row[1].Trigger, _HOP_Offered(_HOP_Index(Row), "abricot"), "owner " . A_Index)
 	; Registered in the other order, the earlier rank still wins.
 	One := Low("ab", "abricot"), Two := Low("ab", "ablette")
 	AssertSameText("ab|", _HOP_Offered(_HOP_Index([Two, One]), "abricot") . "|" . _HOP_Offered(_HOP_Index([Two, One]), "ablette"))
@@ -110,9 +113,10 @@ Test("missed hotstring: the shortest trigger first, then the strongest, then the
 
 _HOP_Casings() {
 	Conform := _HOP_Entry("ct★", "c’était", { Mode: "conform" }), One := _HOP_Entry("a★", "avec", { Mode: "conform", OneChar: true })
-	Index := _HOP_Index([Conform, One, _HOP_Entry("Ry", "Royaume Uni"), _HOP_Entry("fo", "forêt", { Mode: "fold" })])
+	Index := _HOP_Index([Conform, One, _HOP_Entry("Ry", "Royaume Uni"), _HOP_Entry("fo", "forêt", { Mode: "fold" }), _HOP_Entry("ce", "c’est tout"),
+		_HOP_Entry("ma", "Mardi Matin"), _HOP_Entry("mm", "mardi matin")])
 	for Row in [["c'était", "ct★"], ["C’était", "Ct★"], ["C'ÉTAIT", "CT★"], ["c'ÉTAIT", ""], ["Avec", "A★"], ["AVEC", ""], ["Royaume Uni", "Ry"], ["Royaume" . Chr(0xA0) . "Uni", "Ry"],
-			["Royaume" . Chr(0x202F) . "Uni", "Ry"], ["royaume uni", ""], ["forêt", "fo"], ["foret", ""], ["nothing", ""]] {
+			["Royaume" . Chr(0x202F) . "Uni", "Ry"], ["royaume uni", ""], ["forêt", "fo"], ["foret", ""], ["C’est tout", ""], ["mardi matin", "mm"], ["Mardi Matin", "ma"], ["nothing", ""]] {
 		Found := HotstringOpportunity_Find(Index, Row[1] . " ", StrLen(Row[1]) + 1, true)
 		AssertSameText(Row[2], IsObject(Found) ? Found.Trigger : "", Row[1])
 		if IsObject(Found)

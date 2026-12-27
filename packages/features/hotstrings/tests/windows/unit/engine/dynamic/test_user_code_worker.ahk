@@ -31,7 +31,7 @@ _UCW_With(Body, Context := 0) {
 		global _UserHotstringsJobs
 		_UCS_Write(Bench, "code")
 		Bench.answers := [], Bench.native := [], Bench.event := 9, Bench.eventError := 0, Bench.stage := true, Bench.writes := true
-		Bench.deletes := true, Bench.starts := true, Bench.ends := true, Bench.task := 0
+		Bench.deletes := true, Bench.keeps := "|", Bench.starts := true, Bench.ends := true, Bench.task := 0
 		Bench.worker := UserHotstringWorker(Map("path", Bench.path, "present", 1, "content", "code"), "execute", "clock",
 			(Code, Out, Err) => (Bench.answers.Push(Code . "|" . Out . "|" . Err), "done"), Context, "@c", "é")
 		_UserHotstringsJobs[Bench.worker] := Bench.worker
@@ -62,7 +62,7 @@ _UCW_Ports(Bench) {
 	return Map(UHN_CreateCancellationEvent, Event, UHN_SignalEvent, (_This, Handle) => Bench.native.Push("signal" . Handle),
 		UHN_CloseEvent, (_This, Handle) => Bench.native.Push("close" . Handle), ShellRunner_SpawnTreeOwned, Spawn,
 		FSCreateDirectoryExclusiveStrict, Create, FSWriteCreateDurable, Store,
-		FSDelete, (_This, Path) => Bench.deletes ? Native(Delete, Path) : false)
+		FSDelete, (_This, Path) => Bench.deletes && !InStr(Path, Bench.keeps) ? Native(Delete, Path) : false)
 }
 
 ; The deliveries, native calls and jobs left since the last call.
@@ -94,6 +94,8 @@ _UCW_Starts() {
 		AssertTrue(Bench.timers[3] == Worker.timer && Bench.timers[4] == -1, "the program is launched outside the typing")
 		AssertEqual("execute clock @c é   0 0 0 0", Worker.mode . " " . Worker.id . " " . Worker.suffix . " " . Worker.preview . " " . Worker.stage
 			. " " . " " . Worker.task . " " . Worker.event . " " . Worker.cancelled . " " . Worker.pending)
+		Reader := UserHotstringWorker(Map(), "load", "", 0)
+		AssertExact("|", Reader.suffix . "|" . Reader.preview, "a reading of the rules has no trigger")
 	}
 }
 Test("user code worker: a run is launched outside the typing (user-code-worker)", _UCW_Starts)
@@ -227,6 +229,14 @@ _UCW_WaitsForItsFiles() {
 		AssertEqual("0|out|err / terminate close9 / 0", _UCW_State(Bench))
 		AssertEqual(0, Worker.finishing)
 	}
+	; One of its two files is held.
+	_UCW_With(Held)
+	Held(Bench, Worker) {
+		Worker.Run(), Bench.keeps := "source.ahk"
+		AssertEqual(0, Worker.cancel())
+		Bench.keeps := "|"
+		AssertEqual(1, Worker.cancel())
+	}
 	_UCW_With(Foreign)
 	; A file nobody expected keeps the folder, so the run is not over.
 	Foreign(Bench, Worker) {
@@ -281,3 +291,40 @@ _UCW_Invokes() {
 	}
 }
 Test("user code worker: a program's text, action or failure reaches the rule (user-code-worker)", _UCW_Invokes)
+
+_UCW_OwnTurn() {
+	_UCW_With(Body)
+	Body(Bench, Worker) {
+		Ran := 0
+		Worker.DefineProp("Run", { Call: (*) => Ran += 1 })
+		AssertTrue(Worker.start() == true)
+		AssertEqual(0, Ran, "never in the turn of the key")
+		Bench.timers[3].Call()
+		AssertEqual(1, Ran)
+		Worker.paths := [Bench.path . ".a", Bench.path . ".b"], Bench.deletes := false
+		AssertTrue(Worker.Cleanup() == false, "no file could be deleted")
+		Bench.deletes := true, Worker.paths := []
+		AssertTrue(Worker.Cleanup() == true)
+		Bench.timers := []
+		AssertTrue(Worker.cancel() == true, "a run that is over may be canceled again")
+		for Timer in Bench.timers
+			AssertTrue(!(Timer is Integer) || A_Index > 1, "it has no timer left to stop")
+	}
+}
+Test("user code worker: a run gets its own turn and ends once (user-code-worker)", _UCW_OwnTurn)
+
+; The example is a file AutoHotkey reads, whose rule answers the time.
+_UCW_Example() {
+	Written := ""
+	_HUI_With([[FSWriteCreateDurable, (Path, Text) => (Written := Text, 1)]], () => AssertTrue(UserHotstringsCreateExample() == true))
+	Stem := A_Temp . "\hotstring_example_" . A_ScriptHwnd . "_" . A_TickCount
+	try {
+		FileAppend(SubStr(Written, 2) . 'Rule := ErgoptiDynamicHotstrings(0)[1]`nTell(Cancelled) => Rule["callback"].Call(Map("cancelled", () => Cancelled))`n'
+			. 'FileAppend(Rule["id"] . " " . Rule["suffix"] . " " . Rule["preview"] . " " . StrLen(Tell(false)) . " " . Tell(true), A_Args[1])`n', Stem . ".ahk", "UTF-8")
+		RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Stem . '.ahk" "' . Stem . '.txt"', , "Hide")
+		AssertEqual("clock @clock Current time 5 0", FSReadUtf8Exact(Stem . ".txt"))
+	} finally {
+		try FileDelete(Stem . ".*")
+	}
+}
+Test("user code worker: the example the menu creates works as it is (user-code-worker)", _UCW_Example)

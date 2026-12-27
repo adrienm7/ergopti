@@ -48,11 +48,10 @@ Names in each tool:
 | ZMK    | `flavor = "balanced"`     |
 | kanata | `tap-hold-release`        |
 
-ZMK's documentation says its balanced flavor is similar to QMK's permissive
-hold. The stricter cousin is
-[hold on other key press](term:hold-on-other-key-press), which needs only a
-press. Ergoptia's Linux engine uses the same idea for Space, Enter and the
-other typing keys it can give a hold: the key struck under them coming up
-first makes a hold.
+ZMK's documentation says its balanced flavor is similar to QMK's permissive hold. A
+quicker cousin is [hold on other key press](term:hold-on-other-key-press), which needs
+only a press. On Windows and Linux, Ergoptia uses the same idea for Space, Enter and the
+other typing keys it can give a hold: the key struck under them coming up first makes a
+hold.
 
 ::demo{name="tap-hold-timeline"}

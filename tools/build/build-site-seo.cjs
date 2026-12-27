@@ -25,8 +25,8 @@
 
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { siteSeo: lib } = require('../lib/site/site-seo.cjs');
 
-const lib = (name) => import(repoPaths.abs('tools', 'site-seo', 'lib', name));
 /** Findings shown before the rest is only counted. */
 const SHOWN = 20;
 

@@ -65,15 +65,18 @@ const home = (data, language = 'en', options = undefined) =>
 /** The title, the download and the drawing. */
 async function hero() {
 	const page = await home(DATA, 'fr');
-	const { out, head, t, list } = page;
+	const { out, head, t } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-home'], '');
 	assert.equal(only(out, 'h1').text, t('home.hero.title'));
 	assert.ok(texts(out, 'p').includes(t('home.hero.lead')));
 	assert.deepEqual(given(out, 'MainDownload'), [DATA.main]);
 	const [layout] = elements(out, 'a');
 	assert.deepEqual([layout.attributes.href, layout.text], ['/fr/ergopti', t('home.hero.layout')]);
-	const promises = byAttribute(out, 'ul', 'class', 'promises');
-	assert.deepEqual(texts(promises.inner, 'li'), list('app.privacy.none'));
+	const pledge = byAttribute(out, 'aside', 'aria-label', t('pledge.label'));
+	assert.deepEqual(texts(pledge.inner, 'p'), [
+		`${t('pledge.never')} ${t('pledge.ever')}`,
+		t('pledge.home')
+	]);
 	assert.deepEqual(given(out, 'Board'), [
 		{
 			stage: true,
@@ -187,7 +190,13 @@ async function linksAndFigures() {
 	const { ROUTES } = navigation;
 	const links = elements(out, 'a').map((a) => [a.attributes.href, a.text]);
 	const fr = (route) => `/fr${route}`;
-	assert.deepEqual(links.slice(5), [
+	const proofs = [
+		[navigation.REPOSITORY, t('pledge.code')],
+		[fr(`${ROUTES.app}#privacy`), t('pledge.online')],
+		...(navigation.LEGAL_PUBLISHED ? [[fr(ROUTES.privacy), t('pledge.policy')]] : [])
+	];
+	assert.deepEqual(links.slice(1, 1 + proofs.length), proofs);
+	assert.deepEqual(links.slice(5 + proofs.length), [
 		[fr(ROUTES.expansion), t('home.expansion.link', { count: 42 })],
 		[fr(ROUTES.compare), t('home.measure.all')],
 		[fr(ROUTES.scoring), t('home.measure.link')],

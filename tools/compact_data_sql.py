@@ -25,6 +25,7 @@
 
 import sys
 import re
+import math
 import os
 import sqlite3
 import shutil
@@ -172,6 +173,9 @@ def quote_val(v) -> str:
     """
     if v is None:
         return "NULL"
+    if isinstance(v, float) and math.isinf(v):
+        # SQLite has no « inf » keyword; an overflowing literal reads back infinite.
+        return "9e999" if v > 0 else "-9e999"
     if isinstance(v, (int, float)):
         return repr(v)
     return "'" + str(v).replace("'", "''") + "'"
@@ -248,6 +252,10 @@ EVENT_TABLES = [
     "events_mouse",
     "events_ergo",
     "events_window_topo",
+    "events_av",
+    "events_network",
+    "events_clipboard",
+    "events_roi",
 ]
 
 AGG_TABLES = [
