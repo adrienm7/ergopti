@@ -12,8 +12,8 @@ import java.util.List;
 final class BoardPicture extends Drawable {
 
 	/** Its size and the space between two keys, in dp. */
-	private static final int WIDE = 60,
-		HIGH = 44;
+	private static final int WIDE = 52,
+		HIGH = 38;
 	private static final float GAP = .75f,
 		ROUND = 2;
 
