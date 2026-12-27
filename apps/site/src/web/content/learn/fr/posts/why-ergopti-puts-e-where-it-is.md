@@ -2,7 +2,7 @@
 type: post
 slug: why-ergopti-puts-e-where-it-is
 locale: fr
-translates: '2e8c908dc100'
+translates: 'ae3a1e5b9e40'
 title: Pourquoi Ergopti place le E sur le majeur et non sur l’index
 summary: Le E est la lettre la plus fréquente en français et en anglais, mais Ergopti le place sous le majeur gauche, pas sous l’index, plus fort. L’auteur donne trois raisons, moins de paires de même doigt, de meilleurs roulements et un index moins chargé, et dit ce qu’il y perd. Ce billet distingue ce qui est écrit du reste.
 description: Pourquoi Ergopti met le E sous le majeur gauche et les voyelles à gauche, d’après les notes de l’auteur et les anciens fichiers de la disposition.
@@ -31,8 +31,8 @@ Le fichier source de la disposition, dans le dépôt, donne pour la rangée de r
 l’auriculaire à l’index : **A I E U**. Le O est au-dessus du E, sur la rangée du haut. La rangée
 de repos droite, de l’index à l’auriculaire, est **S N T R**.
 
-Les pages du projet décrivent ce partage : toutes les voyelles sont à gauche et les consonnes à
-droite, sauf W, B et K. La suite de l’histoire en dépend.
+Les pages du projet décrivent ce partage : toutes les voyelles sont à gauche et les
+consonnes à droite, sauf W, B, K et J. La suite de l’histoire en dépend.
 
 ::demo{name="finger-load-heatmap"}
 
@@ -58,12 +58,13 @@ qu’Ergopti a changée : TSRN est devenu SNTR dans Optim7 v1.
 
 ## Les raisons que donne l’auteur
 
-L’explication la plus complète est sur la page « Autocritiques » du site. L’auteur commence par
-admettre que le choix peut sembler étrange, tant le E est présent dans presque tous les textes.
-Le roman _La Disparition_ réussit pourtant l’exploit de ne jamais l’utiliser. Cette lettre est si
-fréquente que le clavier du site qui affiche la fréquence des lettres a dû passer au logarithme.
-Sans cela, le E aurait écrasé toutes les autres touches, et aucun code couleur n’aurait permis de
-les comparer. La page donne ensuite trois raisons.
+L’explication la plus complète était sur la page « Autocritiques » de l’ancien site.
+L’auteur commence par admettre que le choix peut sembler étrange, tant le E est présent
+dans presque tous les textes. Le roman _La Disparition_ réussit pourtant l’exploit de ne
+jamais l’utiliser. Cette lettre est si fréquente que le clavier du site qui affiche la
+fréquence des lettres a dû passer au logarithme. Sans cela, le E aurait écrasé toutes
+les autres touches, et aucun code couleur n’aurait permis de les comparer. La page donne
+ensuite trois raisons.
 
 ### 1. Moins de bigrammes de même doigt
 

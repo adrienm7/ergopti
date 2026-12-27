@@ -25,7 +25,7 @@ _WCR_Category() {
 ; soon as an earlier test had loaded one.
 _WCR_BreakResolver(Category) {
 	global _HotstringsOverrides
-	Unreadable := {}
+	Unreadable := _HotstringsNewOverrideEntry()
 	Unreadable.DefineProp("Color", { Get: _WCR_RefuseColor })
 	_HotstringsOverrides[Category] := Unreadable
 	HotstringsResolveBumpGen()

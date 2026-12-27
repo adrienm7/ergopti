@@ -773,6 +773,7 @@ public class GuardTest {
 		t.fr.dispatchApplyWindowInsets(
 			new WindowInsets.Builder()
 				.setInsets(WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, 144))
+				.setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, 144))
 				.build()
 		);
 		t.lay();

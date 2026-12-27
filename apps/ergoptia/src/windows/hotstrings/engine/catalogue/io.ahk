@@ -478,7 +478,7 @@ _HotstringsOverrideCategoryIsRepresentable(CategoryName, Values, Seen) {
 			if Key == "" || !_HotstringsOverrideIdentifiersAreValid(CategoryName, Key)
 					|| Sections.Has(StrLower(Key))
 				return false
-			Sections[StrLower(Key)] := true
+			Sections[StrLower(Key)] := StrLower(Key)
 			for Leaf, Scalar in Value
 				if !_HotstringsOverrideLeafIsRepresentable(Leaf, Scalar)
 					return false
@@ -677,7 +677,6 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 				; Extension keys are stored as "ext.name" — the header must be written
 				; as [ext.name] (2 segments), not [ext.name] which would be ambiguous
 				; when parsed back. Section headers for ext keys: [ext.name.section].
-				IsExt := SubStr(Cat, 1, 4) == "ext."
 
 				EntryPrio := Entry.HasOwnProp("Priority") ? Entry.Priority : ""
 				EntryDelay := _HotstringsDelayLine(Entry, BaseDelay)

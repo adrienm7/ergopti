@@ -76,7 +76,7 @@ _HsTplFrenchTens(Words, Number, Ends) {
 	}
 	if (Rest == 0)
 		return Name
-	Joint := Unit == 1 && Ten > 1 ? " " . Words["and"] . " " : "-"
+	Joint := Unit == 1 ? " " . Words["and"] . " " : "-"
 	return Name . Joint . _HsTplFrenchTens(Words, Rest, Ends)
 }
 
@@ -148,7 +148,7 @@ _HsTplEnglishGroup(Words, Number, Scale, Follows) {
 ; ======================================
 
 ; A whole number (digits as text) in words; ScaleEnds says it ends with a noun such as million.
-_HsTplWholeWords(Words, Digits, &ScaleEnds := false) {
+_HsTplWholeWords(Words, Digits, &ScaleEnds := unset) {
 	ScaleEnds := false
 	if (Digits == "0")
 		return Words["units"][1]

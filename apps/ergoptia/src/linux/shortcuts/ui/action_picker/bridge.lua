@@ -39,12 +39,13 @@ local _active_session = nil
 local _handle_json, _handle_table
 
 --- Handles a JSON string payload (shared — no duplicated JSON parsing).
-local function _handle_json(payload_str, state, context)
+function _handle_json(payload_str, state, context)
 	local ok, data = pcall(function()
 		local json_mod = require("core.text.engine.json")
 		return json_mod.decode(payload_str)
 	end)
 	if not ok or type(data) ~= "table" then
+		Logger.warn(LOG, "The picker page sent a text that is not a JSON message.")
 		return nil
 	end
 	return _handle_table(data, state, context)
@@ -378,7 +379,7 @@ local function _push_init()
 end
 
 --- Handles a structured table payload — the page's real protocol.
-local function _handle_table(data, state, context)
+function _handle_table(data, state, context)
 	local action = data.action
 
 	if action == "confirm" then

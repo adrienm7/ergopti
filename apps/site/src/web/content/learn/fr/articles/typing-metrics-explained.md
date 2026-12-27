@@ -2,9 +2,9 @@
 type: article
 slug: typing-metrics-explained
 locale: fr
-translates: 'e1894e3fe232'
+translates: '03e7d05c4a06'
 title: Que veulent dire SFB, roulement et les autres mesures de frappe ?
-summary: Un analyseur compte les mouvements des doigts sur un texte. Un bigramme de même doigt (SFB), ce sont deux touches de suite pour un seul doigt ; un roulement enchaîne en douceur sur une main. Ciseaux et extensions écartent les doigts. Chaque mesure est un pourcentage, et son poids dans une note est un choix.
+summary: Un analyseur compte les mouvements des doigts sur un texte. Un bigramme de même doigt (SFB), ce sont deux touches de suite pour un seul doigt ; un roulement s’enchaîne sur une main. Ciseaux et extensions écartent les doigts. La plupart des mesures sont des pourcentages, et leur poids dans une note est un choix.
 description: 'Les mesures d’une disposition de clavier en mots simples : SFB, SFS, roulements, redirections, ciseaux, charge des doigts, distance, mots par minute.'
 keywords:
   - SFB clavier définition
@@ -19,11 +19,11 @@ keywords:
 ---
 
 Les mesures de la frappe décrivent les mouvements des doigts avec une disposition
-donnée. La plus importante est le bigramme de même doigt (SFB, pour
-<span lang="en">same-finger bigram</span>) : deux touches différentes pressées de
-suite par un seul doigt. D’autres comptent les roulements fluides, les redirections
-maladroites, les extensions, le travail de chaque doigt et la distance parcourue.
-Chacune est un pourcentage du texte, et l’importance qu’on lui donne est un choix.
+donnée. La plus importante est le bigramme de même doigt (SFB, pour <span
+lang="en">same-finger bigram</span>) : deux touches différentes pressées de suite par un
+seul doigt. D’autres comptent les roulements fluides, les redirections maladroites, les
+extensions, le travail de chaque doigt et la distance parcourue. La plupart sont des
+pourcentages du texte, et l’importance qu’on leur donne est un choix.
 
 ## D’où viennent ces mesures ?
 

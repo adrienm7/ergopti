@@ -44,11 +44,11 @@ global HSTPL_REGISTRY_VERSION := 1
 ; ===========================
 ; ===========================
 
-; A set (Map of true) of the items of a list.
+; A set (Map of each to itself) of the items of a list.
 _HsTplSetOf(List) {
 	Set := Map()
 	for Item in List
-		Set[Item] := true
+		Set[Item] := Item
 	return Set
 }
 
@@ -141,7 +141,7 @@ HsTplCompile(Registry, Template, Os := "") {
 ; @param {Map} Compiled A successful HsTplCompile result.
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
 ; @returns {Array} Maps { name, argument } in first-use order.
-HsTplRequirements(Compiled, &Acts := false) {
+HsTplRequirements(Compiled, &Acts := unset) {
 	return HsTplRequirementsOf("", Compiled["nodes"], &Acts)
 }
 

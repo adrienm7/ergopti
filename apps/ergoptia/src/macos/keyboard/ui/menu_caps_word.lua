@@ -52,7 +52,8 @@ end
 --- The provider lists of the group: one checkbox per delimiter, one per key
 --- kind, then one per pointer kind. The count of the group title reads the same rows.
 --- @param state table Driver state.
---- @param commit function Stores one leaf, fn(key, value) -> boolean.
+--- @param commit function|nil Stores one leaf, fn(key, value) -> boolean; a clicked
+---   row calls it, so a caller that only reads the ticks gives none.
 --- @return table providers
 local function providers_for(state, commit)
 	return {
@@ -98,7 +99,7 @@ end
 function M.enabled_count()
 	local count = 0
 	local values = CapsWordAutoOff.current_values()
-	for _, provider in pairs(providers_for(values, function() return false end)) do
+	for _, provider in pairs(providers_for(values)) do
 		for _, row in ipairs(provider() or {}) do
 			if row.checked == true then count = count + 1 end
 		end

@@ -162,8 +162,12 @@ _KeystrokeBenchmark(*) {
 		}
 		Sleep(50)
 	}
+	Longest := 0
+	for Index in [HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_EndByTriggerCI, HSE_EndByTriggerCS]
+		for Trigger in Index
+			Longest := Max(Longest, StrLen(Trigger))
 	Report := Format('{"hotstrings":{1},"longest_trigger":{2},"field_focused":{3},"metrics":{4}}', HSE_Size(),
-		Max(HSE_MaxStarTriggerLen, HSE_MaxEndTriggerLen), WIGetFocusedControlToken() == Field.Hwnd ? "true" : "false",
+		Longest, WIGetFocusedControlToken() == Field.Hwnd ? "true" : "false",
 		MetricsShortcuts.enabled ? "true" : "false") . "`n"
 	for Step in Steps
 		Report .= _KeystrokeBenchmarkLine(Step, Taken[Step])

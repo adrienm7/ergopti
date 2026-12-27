@@ -72,12 +72,16 @@ class CapsWordTouch {
 		}
 		Device := CapsWordTouch._devices[Payload.device]
 		loop Payload.count {
-			if !IsObject(Device) || !IsObject(CapsWordTouch._watch)
+			; A key may end CapsWord while a report is read: go on with this watch,
+			; and tell its listener only while it is still the one that listens.
+			Watch := CapsWordTouch._watch, OnLand := CapsWordTouch._on_land
+			if !IsObject(Device) || !IsObject(Watch)
 				return
 			Device.reader.Point(Payload.ptr + (A_Index - 1) * Payload.size, Payload.size)
 			Contacts := _CapsWordTouchContacts(Device)
-			if (Contacts is Array) && CapsWordTouch._watch.Observe(Payload.device, Contacts, CapsWordTouch.NowFn.Call())
-				CapsWordTouch._on_land.Call()
+			if (Contacts is Array) && Watch.Observe(Payload.device, Contacts, CapsWordTouch.NowFn.Call())
+					&& Watch == CapsWordTouch._watch
+				OnLand.Call()
 		}
 	}
 }

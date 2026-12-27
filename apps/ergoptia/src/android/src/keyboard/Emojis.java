@@ -63,7 +63,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 
 	/** `counts` is false where the application asks to learn nothing. */
 	Emojis(Context c, final Host host, Palette colors, int width, boolean counts) {
-		super(c, colors);
+		super(c, colors, width);
 		this.host = host;
 		this.counts = counts;
 		catalog = Emoji.catalog(c);
@@ -72,7 +72,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 			c,
 			colors,
 			uses,
-			width,
+			width - 2 * gap,
 			new OnClickListener() {
 				public void onClick(View v) {
 					write(((EmojiRows.Cell) v).emoji);
@@ -95,7 +95,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 		);
 
 		LinearLayout top = row();
-		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
+		addView(top, new LayoutParams(-1, (int) (TOUCH * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher un emoji", Icons.SEARCH);
 		Ui.tap(
@@ -162,8 +162,8 @@ final class Emojis extends Page implements EmojiTones.Host {
 		addView(bar, new LayoutParams(-1, (int) (TOUCH * dp)));
 		tabs = new LinearLayout(c);
 		bar.addView(tabs);
-		tab(MOST, Icons.CLOCK, width);
-		for (String[] g : GROUPS) tab(g[1], g[2], width);
+		tab(MOST, Icons.CLOCK, width - 2 * gap);
+		for (String[] g : GROUPS) tab(g[1], g[2], width - 2 * gap);
 		list.setOnScrollListener(
 			new AbsListView.OnScrollListener() {
 				@Override
@@ -207,7 +207,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 
 	@Override
 	int height() {
-		return (int) ((TOP + FOUND_ROWS * EmojiRows.CELL) * dp);
+		return gap + line(TOUCH) + line(FOUND_ROWS * EmojiRows.CELL);
 	}
 
 	private void search() {

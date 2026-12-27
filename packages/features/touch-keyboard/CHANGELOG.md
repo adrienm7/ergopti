@@ -2,6 +2,9 @@
 
 # @ergopti/touch-keyboard
 
-## Unreleased
+## 0.1.0
 
+- Boards of big keys, with their letters placed for one thumb or two, and the Morse and French braille codes.
+- What reads a letter drawn with a finger, learned from UJI Pen Characters (Version 2), CC BY 4.0.
+- First version on npm: `listEmoji`, `searchEmoji`, and the data of the phone keyboards.
 - Created.

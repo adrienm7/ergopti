@@ -605,7 +605,9 @@ CapsWordAutoOffNativeKey(Key, SendFn := TextPressKey, WaitFn := KeyWait) {
 }
 
 ; Whether an armed listener still speaks for an active CapsWord. A flag cleared
-; without DisableCapsWord leaves listeners that disarm themselves here.
+; without DisableCapsWord leaves listeners that disarm themselves here. A caller
+; reads the policy before asking: a click may end CapsWord right after the answer,
+; and the policy then read would be gone.
 _CapsWordAutoOffActive(Generation) {
 	global CapsWordEnabled
 	if Generation != CapsWordAutoOff.Generation || !(CapsWordAutoOff.Armed is Map)
@@ -643,10 +645,10 @@ _CapsWordAutoOffEnd(Generation, Reason, Kind := "") {
 ; ring does not record either (a poke later erased) is never reported.
 ; @param Text {String} The literal characters that reached the screen.
 CapsWordAutoOffObserveOutput(Text) {
-	Generation := CapsWordAutoOff.Generation
+	Generation := CapsWordAutoOff.Generation, Policy := CapsWordAutoOff.Armed
 	if Type(Text) != "String" || Text == "" || !_CapsWordAutoOffActive(Generation)
 		return
-	if CapsWordAutoOffEndsOnText(CapsWordAutoOff.Armed, Text)
+	if CapsWordAutoOffEndsOnText(Policy, Text)
 		_CapsWordAutoOffEnd(Generation, "a delimiter in " . StrLen(Text) . " sent character(s)")
 }
 
@@ -658,7 +660,7 @@ CapsWordAutoOffObserveKeystroke(Payload) {
 	global CAPSWORD_KEY_NAMES
 	static Stroke := "i)(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}"
 	static Prefixes := Map("^", "ctrl", "!", "alt", "+", "shift", "#", "meta")
-	Generation := CapsWordAutoOff.Generation
+	Generation := CapsWordAutoOff.Generation, Policy := CapsWordAutoOff.Armed
 	if CapsWordAutoOff.Judged || !_CapsWordAutoOffActive(Generation)
 			|| (IsSet(TapHoldTapInDispatch) && TapHoldTapInDispatch() != "")
 		return
@@ -685,7 +687,7 @@ CapsWordAutoOffObserveKeystroke(Payload) {
 		return
 	if InStr(Payload, "{Blind}") == 1
 		Mods.Push(CapsWordAutoOff.ModsFn.Call()*)
-	if _CapsWordAutoOffKeyEnds(CapsWordAutoOff.Armed, KeyVk, Mods)
+	if _CapsWordAutoOffKeyEnds(Policy, KeyVk, Mods)
 		_CapsWordAutoOffEnd(Generation, "sent key " . Key)
 }
 
@@ -709,8 +711,8 @@ _CapsWordAutoOffKeyEnds(Policy, Vk, Mods, Bare := true) {
 ; @param RunFn {Func} Runs the action.
 ; @returns {Any} What RunFn returns.
 CapsWordAutoOffRunAction(ActionId, RunFn) {
-	Generation := CapsWordAutoOff.Generation
-	if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnAction(CapsWordAutoOff.Armed, ActionId)
+	Generation := CapsWordAutoOff.Generation, Policy := CapsWordAutoOff.Armed
+	if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnAction(Policy, ActionId)
 		_CapsWordAutoOffEnd(Generation, "action " . ActionId)
 	return _CapsWordAutoOffRunJudged(RunFn)
 }
@@ -724,7 +726,8 @@ CapsWordAutoOffRunShortcut(RunFn) {
 	Generation := CapsWordAutoOff.Generation
 	try return _CapsWordAutoOffRunJudged(RunFn)
 	finally {
-		if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnChord(CapsWordAutoOff.Armed, ["ctrl"])
+		Policy := CapsWordAutoOff.Armed
+		if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnChord(Policy, ["ctrl"])
 			_CapsWordAutoOffEnd(Generation, "keyboard shortcut")
 	}
 }
@@ -744,22 +747,24 @@ _CapsWordAutoOffDescribe(Text) {
 }
 
 _CapsWordAutoOff_OnChar(Generation, Hook, Char) {
+	Policy := CapsWordAutoOff.Armed
 	if !_CapsWordAutoOffActive(Generation)
 		return
 	; Under Ctrl, Alt or Win the key is a shortcut, judged on its key-down.
-	if CapsWordAutoOffEndsOnText(CapsWordAutoOff.Armed, Char)
+	if CapsWordAutoOffEndsOnText(Policy, Char)
 			&& !_CapsWordAutoOffMakesShortcut(CapsWordAutoOff.ModsFn.Call())
 		_CapsWordAutoOffEnd(Generation, "delimiter " . _CapsWordAutoOffDescribe(Char))
 }
 
 _CapsWordAutoOff_OnKeyDown(Generation, Hook, Vk, Sc) {
 	global CAPSWORD_KEY_NAMES, CAPSWORD_MODIFIER_VKS, CAPSWORD_IGNORED_VKS
+	Policy := CapsWordAutoOff.Armed
 	if !_CapsWordAutoOffActive(Generation) || CAPSWORD_IGNORED_VKS.Has(Vk)
 		return
 	; A modifier alone, a Kana-style AltGr included, waits for the key it is held with.
 	if CAPSWORD_MODIFIER_VKS.Has(Vk) || (Sc && Sc == KS_AltGrScanCode())
 		return
-	if _CapsWordAutoOffKeyEnds(CapsWordAutoOff.Armed, Vk, CapsWordAutoOff.ModsFn.Call(), false) {
+	if _CapsWordAutoOffKeyEnds(Policy, Vk, CapsWordAutoOff.ModsFn.Call(), false) {
 		_CapsWordAutoOffEnd(Generation, "key " . CAPSWORD_KEY_NAMES.Get(Vk, Format("vk{:x} in a shortcut", Vk)))
 		return
 	}
@@ -780,9 +785,10 @@ _CapsWordAutoOff_OnIdle(Generation) {
 			return
 		CapsWordAutoOff.IdleRunning := false
 	} finally Critical(PreviousCritical)
+	Policy := CapsWordAutoOff.Armed
 	if A_IsSuspended || !_CapsWordAutoOffActive(Generation)
 		return
-	_CapsWordAutoOffEnd(Generation, "no keystroke for " . CapsWordAutoOff.Armed["idle_ms"] . " ms")
+	_CapsWordAutoOffEnd(Generation, "no keystroke for " . Policy["idle_ms"] . " ms")
 }
 
 _CapsWordAutoOff_OnPointer(Generation, Kind, *) {

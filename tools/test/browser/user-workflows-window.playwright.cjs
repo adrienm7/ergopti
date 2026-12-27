@@ -208,7 +208,7 @@ async function open(browser, base) {
 	await page.addInitScript(() => {
 		window.messages = [];
 		window.webkit = {
-			messageHandlers: { hsWorkflows: { postMessage: (m) => window.messages.push(m) } }
+			messageHandlers: { hsWorkflows: { postMessage: (m) => window.messages.push(JSON.parse(m)) } }
 		};
 	});
 	await page.goto(base + '/ui/user_workflows/index.html');

@@ -74,6 +74,7 @@ local _recovery_observer = nil
 -- Revisions describe logical user intent, not subprocess completion. They stay
 -- monotonic across lease generations so an old asynchronous probe can never
 -- clear a newer generation that happens to have the same desired value.
+-- The CapsWord revision exists from the start and is never removed.
 local _logical_token = nil
 local _logical_values = {}
 local _logical_revisions = { [CAPSWORD_LOGICAL_NAME] = 0 }
@@ -136,11 +137,10 @@ local function settle_operation(operation, ok, reason)
 end
 
 --- Settles every still-live operation in one batch.
---- @param batch table|nil Batch whose callbacks must settle.
+--- @param batch table Batch whose callbacks must settle.
 --- @param ok boolean Settlement outcome.
 --- @param reason string Stable settlement reason.
 local function settle_batch(batch, ok, reason)
-	if not batch then return end
 	for _, scoped_name in ipairs(batch.names) do
 		settle_operation(batch.operations[scoped_name], ok, reason)
 	end
@@ -148,9 +148,8 @@ end
 
 --- Holds poisoned callbacks until an exact fence request is accepted or retired.
 --- @param token string Poisoned exact token.
---- @param batch table|nil Batch awaiting terminal settlement.
+--- @param batch table|nil Batch awaiting terminal settlement; none adds nothing.
 local function queue_poison_settlement(token, batch)
-	if not batch then return end
 	local batches = _poison_settlements[token]
 	if not batches then
 		batches = {}
@@ -237,7 +236,7 @@ local function build_write(name, value, callback)
 		return nil
 	end
 	local token = type(snapshot) == "table" and snapshot.token or nil
-	if not synchronize_token or synchronize_token(token) ~= true then
+	if synchronize_token(token) ~= true then
 		Logger.error(LOG, "set(): exact Karabiner lease generation changed during validation.")
 		return nil
 	end
@@ -251,7 +250,7 @@ local function build_write(name, value, callback)
 	end
 	local rechecked_token = type(rechecked_snapshot) == "table" and rechecked_snapshot.token or nil
 	if rechecked_token ~= token then
-		if LeaseContract.is_valid_token(rechecked_token) then synchronize_token(rechecked_token) end
+		synchronize_token(rechecked_token)
 		Logger.error(LOG, "set(): exact Karabiner lease changed from %s to %s during validation.",
 			tostring(token), tostring(rechecked_token))
 		return nil
@@ -269,12 +268,8 @@ local function build_write(name, value, callback)
 			tostring(token), name)
 		return nil
 	end
-	local scoped_name, scope_err = LeaseContract.runtime_variable_name(name, token)
-	if not scoped_name then
-		Logger.error(LOG, "set(): could not scope '%s': %s — nothing written.",
-			name, tostring(scope_err))
-		return nil
-	end
+	-- The name and the token both passed the contract above, so this always scopes.
+	local scoped_name = LeaseContract.runtime_variable_name(name, token)
 	local revision = allocate_revision(name, value)
 	local operation = {
 		logical_name = name,
@@ -289,7 +284,6 @@ local function build_write(name, value, callback)
 		values = { [scoped_name] = value },
 		operations = { [scoped_name] = operation },
 		attempts = 0,
-		accepted_async = false,
 	}
 end
 
@@ -298,26 +292,22 @@ end
 --- one while a disjoint CapsWord write remains in the next serialized payload.
 --- @param target table Existing pending batch.
 --- @param newer table Newer desired state.
---- @return table target Updated pending batch.
 local function merge_batches(target, newer)
 	local superseded = {}
 	for _, name in ipairs(newer.names) do
-		local old_operation = target.operations[name]
+		-- A name the target does not hold yet appends nothing.
+		superseded[#superseded + 1] = target.operations[name]
 		if target.values[name] == nil then
 			target.names[#target.names + 1] = name
 		end
 		target.values[name] = newer.values[name]
 		target.operations[name] = newer.operations[name]
-		if old_operation and old_operation ~= newer.operations[name] then
-			superseded[#superseded + 1] = old_operation
-		end
 	end
 	-- Publish every newer value before invoking user code. A settlement callback
 	-- may re-enter set(), and must observe the complete latest-wins state.
 	for _, operation in ipairs(superseded) do
 		settle_operation(operation, false, "superseded")
 	end
-	return target
 end
 
 
@@ -380,20 +370,16 @@ end
 --- Retries older cleanup first, then cancels or retains this exact timer.
 --- @param timer table|nil Opaque TimerScheduler handle.
 --- @param label string Diagnostic timer role.
---- @return boolean cancelled True only when this timer cancellation settled.
 local function cancel_timer_safely(timer, label)
 	retry_timer_cleanup()
-	if cancel_timer_handle(timer, label) then return true end
-	retain_timer_cleanup(timer, label)
-	return false
+	if not cancel_timer_handle(timer, label) then retain_timer_cleanup(timer, label) end
 end
 
 --- Terminates one exact child through the ShellRunner strict boolean contract.
---- @param handle table|nil Opaque ShellRunner child handle.
+--- @param handle table Opaque ShellRunner child handle.
 --- @param label string Diagnostic child role.
 --- @return boolean terminated True only when no native task remains live.
 local function terminate_child_handle(handle, label)
-	if not handle then return true end
 	if type(handle) ~= "table" or type(handle.terminate) ~= "function" then
 		Logger.error(LOG, "Could not terminate Karabiner variable %s child; invalid exact handle.",
 			tostring(label))
@@ -421,7 +407,6 @@ local function retain_child_cleanup(handle, label)
 end
 
 --- Retries every exact child termination not previously proven complete.
---- @return boolean complete Whether the cleanup backlog is empty.
 local function retry_child_cleanup()
 	for index = #_child_cleanup_backlog, 1, -1 do
 		local entry = _child_cleanup_backlog[index]
@@ -429,30 +414,22 @@ local function retry_child_cleanup()
 			table.remove(_child_cleanup_backlog, index)
 		end
 	end
-	return #_child_cleanup_backlog == 0
 end
 
 --- Retries older cleanup first, then terminates or retains this exact child.
---- @param handle table|nil Opaque ShellRunner child handle.
+--- @param handle table Opaque ShellRunner child handle.
 --- @param label string Diagnostic child role.
---- @return boolean terminated True only when this child termination settled.
 local function terminate_child_safely(handle, label)
 	retry_child_cleanup()
-	if terminate_child_handle(handle, label) then return true end
-	retain_child_cleanup(handle, label)
-	return false
+	if not terminate_child_handle(handle, label) then retain_child_cleanup(handle, label) end
 end
 
---- Detaches the exact active batch before any cancellation side effect can
---- synchronously deliver its completion callback. Batch identity is the
---- serializer authority; a late callback therefore observes a mismatch and is
+--- Detaches the active writer before any cancellation side effect can
+--- synchronously deliver its completion callback. The active slot is the
+--- serializer authority; a late callback therefore no longer owns it and is
 --- ignored instead of releasing a newer writer.
---- @param batch table Expected active batch identity.
 --- @param terminate_child boolean Whether to terminate its subprocess handle.
---- @return boolean detached True only when batch still owned the active slot.
-local function detach_active(batch, terminate_child)
-	if _active_batch ~= batch then return false end
-
+local function detach_active(terminate_child)
 	local handle = _active_handle
 	local timeout = _active_timeout
 	_active_batch = nil
@@ -461,7 +438,6 @@ local function detach_active(batch, terminate_child)
 
 	cancel_timer_safely(timeout, "watchdog")
 	if terminate_child then terminate_child_safely(handle, "writer") end
-	return true
 end
 
 --- Cancels the exact retry timer without allowing its late callback to act.
@@ -478,7 +454,7 @@ synchronize_token = function(token)
 	if not LeaseContract.is_valid_token(token) then return false end
 	if _active_batch and _active_batch.token ~= token then
 		local retired = _active_batch
-		detach_active(retired, true)
+		detach_active(true)
 		settle_batch(retired, false, "generation-retired")
 		if _active_batch and _active_batch.token ~= token then return false end
 	end
@@ -620,11 +596,10 @@ poison_token = function(token, reason, detached_batch)
 	_poisoned_tokens[token] = true
 	if _retry_token == token then cancel_retry() end
 
-	local batches = {}
-	if detached_batch then batches[#batches + 1] = detached_batch end
+	local batches = { detached_batch }
 	if _active_batch and _active_batch.token == token then
 		local active = _active_batch
-		detach_active(active, true)
+		detach_active(true)
 		batches[#batches + 1] = active
 	end
 	if _pending_batch and _pending_batch.token == token then
@@ -651,8 +626,8 @@ end
 --- guarantees that the child had no opportunity to mutate Karabiner state.
 --- @param batch table Validated variable batch.
 --- @return boolean started Whether the asynchronous attempt started.
---- @return string|nil reason Stable failure reason.
---- @return boolean fatal Whether an accepted batch must fence instead of retry.
+--- @return string|nil reason Stable failure reason, always given when the attempt did not start.
+--- @return boolean|nil fatal Whether an accepted batch must fence instead of retry.
 local function start_batch(batch)
 	if not retry_timer_cleanup() then
 		Logger.error(LOG, "Karabiner variable writer blocked by timer cleanup debt.")
@@ -673,12 +648,19 @@ local function start_batch(batch)
 		return false, "encode-failed", true
 	end
 	batch.attempts = batch.attempts + 1
+	local attempt = batch.attempts
+
+	-- A retry reuses the batch, so the batch alone does not name this child.
+	local function owns_writer()
+		return _active_batch == batch and batch.attempts == attempt
+	end
 
 	local function on_done(exit_code, _stdout, stderr)
-		if not detach_active(batch, false) then
+		if not owns_writer() then
 			Logger.debug(LOG, "Ignoring detached Karabiner variable-writer completion.")
 			return
 		end
+		detach_active(false)
 		if exit_code == 0 then
 			Logger.debug(LOG, "Serialized Karabiner variable write completed (%d value(s)).", #batch.names)
 			settle_batch(batch, true, "written")
@@ -717,7 +699,8 @@ local function start_batch(batch)
 				watchdog_fired_before_start = true
 				return
 			end
-			if not detach_active(batch, true) then return end
+			if not owns_writer() then return end
+			detach_active(true)
 			Logger.error(LOG,
 				"Karabiner variable writer timed out after %.1f s; fencing exact lease %s.",
 				VARIABLE_WRITER_TIMEOUT_SEC, batch.token)
@@ -728,7 +711,7 @@ local function start_batch(batch)
 		or timeout_or_err.fired == true or watchdog_fired_before_start then
 		-- terminate() is also the ShellRunner GC-pin release for a task that was
 		-- constructed but deliberately never started.
-		detach_active(batch, true)
+		if owns_writer() then detach_active(true) end
 		if type(timeout_or_err) == "table" then cancel_timer_safely(timeout_or_err, "watchdog") end
 		Logger.error(LOG, "Could not arm Karabiner variable-writer watchdog: %s",
 			tostring(timer_ok and "timer unavailable" or timeout_or_err))
@@ -741,18 +724,17 @@ local function start_batch(batch)
 	-- generation instead of being mistaken for a pre-start validation failure.
 	child_started = true
 	local start_ok, started_or_err = pcall(handle_or_err.start)
-	if _active_batch ~= batch then
-		-- A synchronous completion or timeout already settled/recovered this batch.
-		return true, nil, false
+	if not owns_writer() then
+		-- A synchronous completion or timeout already settled/recovered this attempt.
+		return true
 	end
 	if not start_ok or started_or_err ~= true then
-		child_started = false
-		detach_active(batch, true)
+		detach_active(true)
 		Logger.error(LOG, "Could not run '%s' — is Karabiner-Elements installed? (%s)",
 			KePaths.CLI, tostring(started_or_err))
 		return false, "start-refused", false
 	end
-	return true, nil, false
+	return true
 end
 
 --- Restores a batch whose deferred launch failed without overwriting newer input.
@@ -787,26 +769,22 @@ end
 --- Arms one bounded retry for an already accepted pending batch.
 --- @param batch table Current coalesced pending batch.
 --- @param failure_reason string Failure that requested recovery.
---- @return boolean scheduled True only for a live retry timer.
 schedule_retry = function(batch, failure_reason)
 	if not retry_timer_cleanup() then
 		Logger.error(LOG, "Karabiner variable writer retry blocked by timer cleanup debt.")
-		return false
+		return
 	end
-	if _poisoned_tokens[batch.token] then
-		poison_token(batch.token, "retry-on-poisoned-token", nil)
-		return false
-	end
+	-- A cancellation above may call back into this module and poison the lease,
+	-- which already settled its batches: it must not get another timer.
+	if _poisoned_tokens[batch.token] then return end
 	if batch.attempts >= VARIABLE_WRITER_MAX_ATTEMPTS then
 		Logger.error(LOG, "Karabiner variable writer exhausted %d attempts for exact lease %s.",
 			VARIABLE_WRITER_MAX_ATTEMPTS, batch.token)
 		poison_token(batch.token, "retry-exhausted:" .. tostring(failure_reason), nil)
-		return false
+		return
 	end
-	if _retry_timer then
-		if _retry_token == batch.token then return true end
-		cancel_retry()
-	end
+	if _retry_token == batch.token then return end
+	cancel_retry()
 
 	local retry_handle = nil
 	local fired_before_return = false
@@ -832,13 +810,22 @@ schedule_retry = function(batch, failure_reason)
 		Logger.error(LOG, "Could not arm Karabiner variable-writer retry timer: %s",
 			tostring(timer_ok and "timer unavailable" or timer_or_err))
 		poison_token(token, "retry-timer-unavailable", nil)
-		return false
+		return
 	end
 	_retry_timer = timer_or_err
 	_retry_token = token
 	Logger.warn(LOG, "Retrying serialized Karabiner variable write in %.2f s after %s.",
 		VARIABLE_WRITER_RETRY_DELAY_SEC, tostring(failure_reason))
-	return true
+end
+
+--- Retries what still waits after a failure. Restoring a failed state settles the
+--- callbacks it supersedes, which may write that state or replace its lease.
+--- @param token string Lease of the failed state.
+--- @param failure_reason string Failure that requested recovery.
+local function retry_pending(token, failure_reason)
+	if _pending_batch and _pending_batch.token == token then
+		schedule_retry(_pending_batch, failure_reason)
+	end
 end
 
 --- Restores and schedules recovery for a failed accepted child.
@@ -849,9 +836,7 @@ recover_failed_batch = function(batch, failure_reason)
 	local restored = restore_failed_pending(batch)
 	_recovery_in_progress = false
 	if not restored then return end
-	if _pending_batch and _pending_batch.token == batch.token then
-		schedule_retry(_pending_batch, failure_reason)
-	end
+	retry_pending(batch.token, failure_reason)
 end
 
 --- Starts the coalesced pending state after the active child has exited.
@@ -864,9 +849,9 @@ drain_pending = function()
 	if not restore_failed_pending(next_batch) then return end
 	Logger.error(LOG, "Pending Karabiner variable state could not launch: %s.", tostring(reason))
 	if fatal then
-		poison_token(next_batch.token, reason or "fatal-launch-failure", nil)
+		poison_token(next_batch.token, reason, nil)
 	else
-		schedule_retry(_pending_batch, reason or "launch-failure")
+		retry_pending(next_batch.token, reason)
 	end
 end
 
@@ -876,7 +861,6 @@ end
 local function enqueue_batch(batch)
 	if _active_batch then
 		local active = _active_batch
-		batch.accepted_async = true
 		if _pending_batch then
 			merge_batches(_pending_batch, batch)
 		else
@@ -886,7 +870,8 @@ local function enqueue_batch(batch)
 		-- regardless of whether the old child eventually reports exit zero.
 		-- Settlement invokes user code, so act only on the captured owner: a
 		-- callback may retire this token and install a different active batch.
-		if _active_batch == active and active.token == batch.token then
+		-- Names carry their token, so another lease's operation is never matched.
+		if _active_batch == active then
 			for _, name in ipairs(batch.names) do
 				settle_operation(active.operations[name], false, "superseded")
 			end
@@ -897,7 +882,6 @@ local function enqueue_batch(batch)
 	end
 
 	if _retry_timer or _recovery_in_progress or _pending_batch then
-		batch.accepted_async = true
 		if _pending_batch then
 			merge_batches(_pending_batch, batch)
 		else
@@ -907,15 +891,13 @@ local function enqueue_batch(batch)
 		return true
 	end
 
-	batch.accepted_async = true
 	local started, reason, fatal = start_batch(batch)
 	if started then return true end
 	if fatal then
-		poison_token(batch.token, reason or "fatal-launch-failure", batch)
+		poison_token(batch.token, reason, batch)
 		return false
 	end
-	batch.accepted_async = false
-	settle_batch(batch, false, reason or "launch-failed")
+	settle_batch(batch, false, reason)
 	return false
 end
 
@@ -986,13 +968,13 @@ function M.capsword_revision()
 	if not status_ok then
 		Logger.error(LOG, "capsword_revision(): exact Karabiner lease status failed: %s",
 			tostring(phase))
-		return _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+		return _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	end
 	local token = type(snapshot) == "table" and snapshot.token or nil
 	if LeaseContract.is_valid_token(token) and synchronize_token(token) ~= true then
 		Logger.error(LOG, "capsword_revision(): lease generation changed during synchronization.")
 	end
-	return _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+	return _logical_revisions[CAPSWORD_LOGICAL_NAME]
 end
 
 --- Records a control edge only for the already-adopted, currently ACTIVE lease.
@@ -1002,7 +984,7 @@ end
 --- @return boolean observed
 --- @return number revision Current or newly allocated logical revision.
 function M.observe_capsword_state(value, expected_token)
-	local revision = _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+	local revision = _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	if value ~= 0 and value ~= 1 then return false, revision end
 	if not LeaseContract.is_valid_token(expected_token) or _logical_token ~= expected_token
 		or _poisoned_tokens[expected_token] then return false, revision end
@@ -1029,22 +1011,22 @@ end
 function M.supersede_capsword_activation(on_done)
 	if on_done ~= nil and type(on_done) ~= "function" then
 		Logger.error(LOG, "supersede_capsword_activation(): callback must be a function or nil.")
-		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	end
 	local status_ok, phase, snapshot = pcall(LeaseController.status)
 	if not status_ok then
 		Logger.error(LOG, "supersede_capsword_activation(): lease status failed: %s", tostring(phase))
-		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	end
 	local token = type(snapshot) == "table" and snapshot.token or nil
 	if not LeaseContract.is_valid_token(token) then
-		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	end
 	if synchronize_token(token) ~= true then
 		Logger.error(LOG, "supersede_capsword_activation(): lease generation changed during synchronization.")
-		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+		return false, _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	end
-	local revision = _logical_revisions[CAPSWORD_LOGICAL_NAME] or 0
+	local revision = _logical_revisions[CAPSWORD_LOGICAL_NAME]
 	if _logical_values[CAPSWORD_LOGICAL_NAME] ~= 1 then return false, revision end
 	local accepted, clear_revision = M.set(CAPSWORD_LOGICAL_NAME, 0, on_done)
 	return accepted, clear_revision or revision

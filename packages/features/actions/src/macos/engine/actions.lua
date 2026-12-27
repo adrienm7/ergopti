@@ -469,7 +469,7 @@ function M.trigger_lookup(explicit_parent)
 			tostring(position_or_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
@@ -483,19 +483,20 @@ function M.trigger_lookup(explicit_parent)
 			tostring(event_types_or_error))
 		return false
 	end
+	operation.boundary_active = true -- A re-entrant cleanup waits for both events
 	local down_event, down_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseDown, position_or_error, parent, "down")
 	operation.down_event = down_event
 	local up_event, up_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseUp, position_or_error, parent, "up")
-	operation.up_event = up_event
+	operation.up_event, operation.boundary_active = up_event, false
 	if down_event == nil or up_event == nil then
 		cleanup_lookup_operation(parent)
 		Logger.error(LOG, "Dictionary lookup mouse event construction failed: %s / %s.",
 			tostring(down_error), tostring(up_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
@@ -1741,7 +1742,8 @@ end
 --- @param slot string `capture` or `restore`.
 --- @return table|userdata|nil handle
 local function get_search_timer(slot)
-	return slot == "capture" and _search_capture_timer or _search_restore_retry_timer
+	if slot == "capture" then return _search_capture_timer end
+	return _search_restore_retry_timer
 end
 
 local function get_search_timer_parent(slot)
@@ -2185,9 +2187,9 @@ sg("search_web", function(binding)
 		return
 	end
 	if not search_capture_is_current(parent, my_generation) then
-		stop_search_timer("capture", parent)
 		if _search_capture_in_flight and _search_parent == parent
 			and _search_capture_generation == my_generation then
+			stop_search_timer("capture", parent) -- Never the timer of a successor
 			_search_capture_authorized = false
 			local restored, restore_error = restore_search_clipboard(my_generation)
 			if not restored then
@@ -2336,10 +2338,10 @@ function M.resume_after_cleanup(parent)
 		-- dispatch from cleanup observes the closed composite fence as well.
 		if lifecycle.transition == attempt then
 			lifecycle.transition = nil
-			lifecycle.admission_open = false
 			lifecycle.epoch = lifecycle.epoch + 1
 		end
 		for index = #attempted, 1, -1 do
+			if lifecycle.admission_open then return false end -- The children of a later resume
 			call_scoped_child(attempted[index], "pause", scope_id)
 		end
 		return false

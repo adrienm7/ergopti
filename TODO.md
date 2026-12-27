@@ -11,6 +11,12 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## On the maintainer's computer: read TODO-local.md
+
+A session that runs on the maintainer's own computer reads [TODO-local.md](TODO-local.md) and does everything it lists:
+delete the finished branches, try the app on the real machine and the phone, bring back the mutation lots. That page also
+says who owns what, so that it and the cloud session never touch the same thing. The cloud session alone pushes `dev`.
+
 ## Resume here: state of 2026-12-26
 
 Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
@@ -19,11 +25,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       are repaired on `ci-green-3`; a job that ran and failed is never run again.
 - [ ] **Languages of the phone keyboard downloaded when chosen** (`keyboard-word-downloads`, after this batch), then the
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
-- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
-      (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
-- [ ] **Keyboard, next:** suggestions and correction with a Bluetooth keyboard, names of contacts and applications (each
-      asked for, off by default), Android's spell checker, a swipe action for each direction, the case of the word at the
-      cursor, the result of a sum, separate sizes upright and on its side, swipe typing last.
+- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
+      `site-phone-2`, `ci-green-3`.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
+      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
+      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
+      installed (15 and 16); the cause is not known.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -33,11 +40,64 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
+    branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
+    notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
+  - [ ] **1. Bring the finished lots to `dev`**, a few at a time, the whole Windows suite included
+        (`node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`). Shipped changes already read:
+        `actions-macos-shortcuts` `4995a4386a` (the joined branch holds `0f1372a558`; 17 more false equivalents have their test
+        since, to measure again), `tools-diagnostics-rest` `eb39c25de4` (the joined branch holds `716b89788d`), `tools-diagnostics-python`
+        `e337813cde`, `keyboard-macos-engine` `99d9ca1e2b` then `keyboard-macos-runtime` `7faae9b63a`,
+        `shortcuts-windows` `0ab6cbba`, `keyboard-linux-after` `e588455f55` (the joined branch holds `c9e2485841`), `gestures-windows` `6c285e3422`. They are
+        joined, in this order, on `mutation/integration-5` if that branch exists; if not, join them again. To read, then bring: `shortcuts-lua`, `gestures-linux`,
+        `tools-dev-bench`, then the unfinished lots, whose tests and corrections are worth having.
+  - [ ] **2. Bring the repaired measuring tool first** (`mutation/tools-maintainer-mutation-tests`, `dc04c85e66`): it
+        confirms the Windows kills, reads a truncated V8 report and refuses an equivalent that covers several mutants. 47
+        configurations must be narrowed before their final run passes. For a branch that waits:
+        `git checkout dc04c85e66 -- tools/mutation ':!tools/mutation/modules'`.
+  - [ ] **3. Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` cover 8,010 places
+        where a real survivor can hide (`ai-macos-models`, `platform-lua`, `ai-macos-api`, `hotstrings-macos`,
+        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`, 111 in `hotstrings-windows`.
+  - [ ] **4. Judge again the Windows lots called finished** with `--rejudge-unnamed`: the old tool could count a kill
+        that never happened. `keyboard-windows`, `tap-hold-windows` (11 files), `shortcuts-windows`, `gestures-windows`
+        (measure stopped at 1,923 of 6,812).
+  - [ ] **5. Finish the lots under way**:
+    - [ ] Windows: `core-windows`, `core-windows-b` (tests written, about 23,600 mutants never judged officially),
+          `hotstrings-windows` (541 open, and 45 files on `hotstrings-windows-b-end`), `menu-windows`,
+          `metrics-windows` (about 9,000 never judged), `actions-workflows-windows` (22 files), `ai-windows-engine`,
+          `ai-windows-ui` (not started), `settings-windows`, `diagnostics-windows`, `layouts-windows`, `updater-windows`.
+    - [ ] macOS: `keyboard-macos-engine` (half of `init.lua`), `shortcuts-macos` (15 files to confirm), `metrics-macos`
+          (29 of 67 files), `hotstrings-macos`, `updater-lua`, `settings`, `entry-points` (its macOS and Windows files).
+    - [ ] Linux: `ai-linux`, `metrics-linux`, `hotstrings-linux`, `tap-hold`.
+    - [ ] Web and tools: `web-layout-editor` (1,112 open; `editor_page.js` from line 3,640; lines 3,800 to 4,899 are on
+          `web-layout-editor-3800-tests`), `web-metrics` (366 open),
+          `web-hotstring-editor` (61 open), `core-shared`, `tools-build-python-a` (`remap_runtime_build.py`),
+          `tools-maintainer-mutation`.
+  - [ ] **6. `tap-hold`** (`mutation/tap-hold-end`, `cb2e1c3b16`): bring it after `keyboard-linux-after`. The correction of
+        the slow rolls is `8b9662ec67` with `07a5326b53`, never one alone. Still open on macOS, older than this work: a
+        modifier that stays on once every key is up (two paths), a letter typed late, a slow roll taken for a shortcut.
+        The lot page has the table of the differences to decide.
+  - [ ] **`hotstrings-macos`, read before `dev`** (`bbfb6ca6da`, damaged line alone in a personal file): Linux tolerates it
+        in `personal_hotstrings.toml` only, macOS in every file of the user; a truncated personal file is loaded without
+        its unreadable lines in place of the last valid version, and no test holds that choice.
+  - [ ] **7. `swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
+  - [ ] **Android build tools** (`web-packages`): the tests of `build-apk.cjs` and `make-assets.mjs`
+        (`tools/test/test-mutation-android-tools-*.cjs`, commit `b0db5d865e`) were written before the words became a
+        download. Give their stand-ins `#products` and `ANDROID_RELEASE_TAG`, then bring them to `dev`.
+  - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
+        touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
+        hand and « Stop » while the keyboard is being rebuilt.
+- [ ] **Diagnostics left by the mutation lot `tools-diagnostics-python`** (2026-12-27, all under `tools/diagnostics`):
+  - [ ] `hs274_native_build.py` lines 716, 992, 1117: a missing directory raises `FileNotFoundError`, not a typed
+        refusal. Sealed by digest in `tools/build` (lot `tools-build-python-a`).
+  - [ ] Stale source pins, none attesting a Mac trial, no command re-pins after review: `number_row_current_network_causal.py`
+        (`FIXED_SOURCE_PINS`, `CURRENT_NETWORK_ROLES`), the number-row preparer, generator and their fixtures, `INPUTS` of
+        `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
+  - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
+        (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
-- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
-      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
@@ -55,7 +115,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
-xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
+xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, decide
 whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Blocks every release: updates from the published versions (2026-12-23)
@@ -79,9 +139,6 @@ whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Requests of 2026-12-24 (comparison pages)
 
-- [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
-      and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
-      long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.
 - [ ] **Propose Ergopti to xkeyboard-config**, so that Linux includes it, as it does Bépo and Ergo-L. The MIT license
       allows it.
 
@@ -198,16 +255,6 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
 
 - [ ] **Hotstrings vectors as unit cases.** They keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
-- [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
-      `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
-      part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
-      repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
-      Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
-      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose license is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
-      (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
-      `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
-      settled, and the modules that leave the app tree.
 
 ## Ergopti Studio
 
@@ -277,10 +324,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
-      three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
-      moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
-      dirty, and the pre-push hook runs every gate again. The runner should remove it once its processes have ended.
+- [ ] **`enabled = 1` under `[home_row]` of `tap_hold.toml` turns the home row on under Windows only** (seen 2026-12-27).
+      macOS and Linux want a boolean, report the number and keep the default. `HomeRowSections` hands Windows the
+      booleans as 1 and 0, so `_HomeRowReadValues` cannot tell them from a number. Add the case to `home_row/settings.json`.
+- [ ] **Touchpad restart, to try on a real Windows with a precision touchpad:** « Auto-configure » from the Gestures
+      menu, accept the UAC prompt, and check that the touchpad comes back and the log says « Touchpad restart
+      completed ». The elevated script (`_GestureRestartBuildPsScript`, lines 1262-1307 of
+      `packages/features/gestures/src/windows/engine/config.ahk`) is tested only against stand-in PnP cmdlets
+      (`test_restart_worker_script.ahk`), and its elevation (`GestureRestartRunElevated`) against a stand-in `Run`.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
@@ -404,8 +455,8 @@ effort S, M or L).
 
 ### 2. Touch: the key the finger meant
 
-- [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode. (ContextType: 20.6 % fewer errors;
-      Android, iOS; M)
+- [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode: done on Android. (ContextType: 20.6 %
+      fewer errors; iOS; M)
 - [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
 
 ### 3. Prediction
@@ -415,34 +466,19 @@ The engine of sections 3 to 5 is written in Java and measured
 phone has tried it. The engine has: the next word, completion in context, several languages, strengths, a learned word and
 its removal, and every correction below except accents between two real words, the word before, and what is shown.
 
-- [ ] **Medium.** Names of contacts and of installed apps as known words, each asked for, off by default. (HeliBoard;
-      Android; S)
 - [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
-
-### 4. Correction
-
-- [ ] **Low.** Android's spell checker, so that other apps underline mistakes with our dictionaries. (HeliBoard; Android; M)
 
 ### 6. Gestures and editing
 
-- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
-      Android, then iOS; L)
-- [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)
-- [ ] **Low.** Shift changes the case of the word at the cursor. (SwiftKey, LeanType; all; S)
-- [ ] **Low.** The result of a sum when « = » is typed. (LeanType; all; S)
+- [ ] **Medium.** Swipe typing, what is left ([measures](packages/features/touch-keyboard/docs/swipe-typing.md)): try it on a
+      phone and time it there, then iOS. (CleverKeys, FUTO; Android, iOS; M)
+- [ ] **Low.** Shift changes the case of the word at the cursor: done on Android. (SwiftKey, LeanType; the others; S)
+- [ ] **Low.** The result of a sum when « = » is typed: done on Android. (LeanType; the others; S)
 
 ### 7. Comfort and accessibility
 
-- [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape. (HeliBoard, Unexpected Keyboard;
-      Android, iOS; S)
-- [ ] **Low.** A mode that turns off effects and prediction when the battery is low. (AnySoftKeyboard; Android; S)
-
-### 8. Physical keyboard on the phone
-
-- [ ] **High.** Suggestions and correction with a Bluetooth keyboard too, chosen without leaving the keys. (LeanType;
-      Android; M)
-- [ ] **Medium.** The on-screen keyboard hides when a physical one is used, and its bar can stay. (HeliBoard, FUTO;
-      Android; S)
+- [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape: done on Android. (HeliBoard,
+      Unexpected Keyboard; iOS; S)
 
 ## CI acceptance
 
@@ -615,7 +651,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
-    - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
           rows holding those features' tests, each with the listed files (`tools/ci/scope/unit-scope.cjs`; AHK `--files`,
           Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
@@ -683,6 +718,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
       on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
       once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
+- [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005` in `tap_hold.toml`,
+      2026-12-27). To confirm by the maintainer: macOS now rounds the global delay to the nearest whole millisecond (301 ms),
+      like a key's own delay and like Linux and Windows, and leaves the file as written; it used to refuse it and run the
+      default delay. The other option is to refuse such a delay on the three systems.
 
 ## Maintainer's own tasks
 
@@ -692,9 +731,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
-- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
-      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
-      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. The App Bundle is built and proven; the steps, the
+      forms and two choices are in [Publish on Google Play](docs/howto/publish-on-google-play.md): a version without the
+      access to the photos, which Google may refuse, and our signing key given to Google before the first release.
 - [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
       GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
 - [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:
@@ -706,7 +745,7 @@ Two agents work on `dev` at once: the cloud agent (Linux container: Node, Lua 5.
 PowerShell) and the Windows agent (a real Windows machine). The 2026-12-01 log and the Windows agent's review list
 were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
 
-**Rules for both agents**
+**Rules for both agents** (who pushes `dev` and who owns which files: [TODO-local.md](TODO-local.md), since 2026-12-27)
 
 - `dev` is linear: `git fetch origin dev && git rebase origin/dev`, never a merge commit, never a force push, never
   `main`, never a tag, never a release. The cloud agent alone publishes releases and moves `main`.

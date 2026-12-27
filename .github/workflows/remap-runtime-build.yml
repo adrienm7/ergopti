@@ -88,6 +88,12 @@ jobs:
           python3 tools/build/owned_runtime_product_build_test.py
           python3 tools/build/owned_runtime_helper_compile_check.py
 
+      # A producer and a consumer that disagree on the baseline version make every
+      # native run with the Hammerspoon consumer fail at admission.
+      - name: Refuse a baseline version mismatch between producer and consumer
+        working-directory: ergopti
+        run: python3 tools/diagnostics/hs274_baseline_contract.py
+
       - name: Compile and run each vendor-header test
         working-directory: ergopti
         run: |

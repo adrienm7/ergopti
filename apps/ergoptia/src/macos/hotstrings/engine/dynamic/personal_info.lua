@@ -543,6 +543,11 @@ local function do_expand(combo)
 	local n_back = 1 + utf8.len(combo)
 	local parts  = resolve_combo(combo)
 	_replacing = true
+	-- Several fields are typed in several places: no space follows the last one.
+	local value = parts[1]
+	local space = #parts == 1 and _keymap and type(_keymap.magic_key_space_after) == "function"
+		and _keymap.magic_key_space_after(value) or ""
+	if space ~= "" then parts = { value .. space } end
 	-- Two strings serve the historical emitter return contract; neither identifies
 	-- an OS event. Immutable transaction tags now provide that provenance.
 	-- `emitted` describes the character-producing key sequence: field values plus
@@ -589,6 +594,7 @@ local function do_expand(combo)
 			end, "personal", true)
 			assert(injected == true,
 				"keymap rejected the personal-info replacement transaction")
+			if space ~= "" then _keymap.note_magic_key_space() end
 		else
 			-- The fallback still needs one keymap-owned replacement transaction.
 			-- Independent implicit actions would expose its tabs/deletes as user input.

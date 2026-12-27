@@ -37,7 +37,8 @@
 			return { refusal: 'empty token' };
 		const tokens = slot.split('_');
 		const key = tokens.pop();
-		let last = -1;
+		// Undefined before the first role: no rank is then out of order.
+		let last;
 		for (const token of tokens) {
 			const rank = ROLES.indexOf(token);
 			if (rank < 0) return { refusal: 'unknown role ' + token };
@@ -162,15 +163,15 @@
 
 	/** @returns {{mode: string, apps: Set<string>}|null} */
 	function normalizeScope(scope) {
-		if (scope === undefined || scope === null) return { mode: 'all', apps: new Set() };
-		if (typeof scope !== 'object' || !DATA.scope_modes.includes(scope.mode)) return null;
+		const asked = scope ?? { mode: 'all' };
+		if (typeof asked !== 'object' || !DATA.scope_modes.includes(asked.mode)) return null;
 		const apps = new Set();
-		for (const app of scope.apps || []) {
+		for (const app of asked.apps || []) {
 			if (typeof app !== 'string' || app === '') return null;
 			apps.add(app.toLowerCase());
 		}
-		if (scope.mode === 'all') return { mode: 'all', apps: new Set() };
-		return apps.size === 0 ? null : { mode: scope.mode, apps };
+		if (asked.mode === 'all') return { mode: asked.mode, apps: new Set() };
+		return apps.size === 0 ? null : { mode: asked.mode, apps };
 	}
 
 	function inScope(scope, app) {
@@ -180,12 +181,13 @@
 	}
 
 	function scopesMeet(a, b) {
-		if (a.mode === 'all' || b.mode === 'all') return true;
-		if (a.mode === 'except' && b.mode === 'except') return true;
+		// Only a list of applications keeps two scopes apart: « all » and « except »
+		// always leave one in common.
+		if (a.mode !== 'only' && b.mode !== 'only') return true;
 		if (a.mode === 'only' && b.mode === 'only') return [...a.apps].some((app) => b.apps.has(app));
-		const only = a.mode === 'only' ? a : b;
-		const except = a.mode === 'only' ? b : a;
-		return [...only.apps].some((app) => !except.apps.has(app));
+		const [only, other] = a.mode === 'only' ? [a, b] : [b, a];
+		// « all » holds no list, so every application of the other is left over.
+		return [...only.apps].some((app) => !other.apps.has(app));
 	}
 
 	const joined = (steps, last) => steps.slice(0, last ?? steps.length).join(DATA.separator);
@@ -195,7 +197,8 @@
 		const [a, b] = [one.steps, other.steps];
 		if (one.kind !== other.kind) return a[0] === b[0] ? 'double_vs_sequence' : null;
 		if (one.count === other.count && joined(a) === joined(b)) return 'duplicate';
-		if (one.kind !== 'sequence' || a.length === b.length) return null;
+		// Only sequences differ in length: taps have one step, a release two.
+		if (a.length === b.length) return null;
 		const shorter = Math.min(a.length, b.length);
 		return joined(a, shorter) === joined(b, shorter) ? 'prefix' : null;
 	}

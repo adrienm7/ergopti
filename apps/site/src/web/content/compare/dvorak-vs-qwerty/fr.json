@@ -34,7 +34,7 @@
 		},
 		"standard": {
 			"dvorak": "ANSI, en {quoted.ansi}",
-			"qwerty": "Par l’usage seulement"
+			"qwerty": "ANSI aussi, pour la version américaine"
 		},
 		"printed": {
 			"dvorak": "Rarement",

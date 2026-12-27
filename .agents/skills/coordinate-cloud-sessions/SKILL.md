@@ -75,10 +75,18 @@ restart that discards a child's context.
    | a `_generated/` file                                                                                                | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
    | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
    | `.claude/skills/**`                                                                                                 | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
+   | `tools/data/check-scans.json`                                                                                       | `npm run merge:check-scans`, then `git add` it (below)                                                                              |
 
    Over a range that moved folders, replay with `git -c merge.directoryRenames=true
 -c merge.renameLimit=0 …`: Git then also moves the files a branch added in a
    folder the range emptied, such as a test now kept beside its module.
+
+   The record of what the checks read is merged check by check. Run
+   `npm run merge:check-scans -- --install` once in a clone and Git does it
+   itself, also where a text merge would say nothing. Once the whole merge or
+   rebase is over and `npm run gen` is done, `npm run merge:check-scans` judges
+   what one side never saw and observes that alone: about thirty checks, not
+   five hundred. Never keep one side of that file.
 
    Order matters for the locales: the package first, then `npm run gen`, so
    the mount and every generator that reads it see the merged catalogue;

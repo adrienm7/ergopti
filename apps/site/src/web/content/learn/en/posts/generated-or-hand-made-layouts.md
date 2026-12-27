@@ -222,11 +222,10 @@ hill climbing, tabu search and a genetic algorithm. Given the same start,
 options, corpus, seed and iteration budget, a run gives the same result
 everywhere, so it can be checked.
 
-Ergopti itself was not generated. Its genesis page tells a long hand-made
-evolution from Optimot through many numbered versions. Its changelog even
-records version 2.1, where `C` and `G` swapped although the analyzers scored
-the change a little worse, because the designer found it more comfortable in
-use.
+Ergopti itself was not generated. [How Ergopti began](post:how-ergopti-began) tells a
+long hand-made evolution from Optimot through many numbered versions. Its changelog even
+records version 2.1, where `C` and `G` swapped although the analyzers scored the change
+a little worse, because the designer found it more comfortable in use.
 
 ## The honest answer
 

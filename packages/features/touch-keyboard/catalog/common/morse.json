@@ -1,0 +1,231 @@
+{
+	"_comment": "Morse code. signs: Recommendation ITU-R M.1677-1 (2009), annex 1. more: usual signs the recommendation does not have, as Wikipedia lists them (Morse code, read 2026-12-27).",
+	"signs": [
+		{
+			"text": "a",
+			"code": ".-"
+		},
+		{
+			"text": "b",
+			"code": "-..."
+		},
+		{
+			"text": "c",
+			"code": "-.-."
+		},
+		{
+			"text": "d",
+			"code": "-.."
+		},
+		{
+			"text": "e",
+			"code": "."
+		},
+		{
+			"text": "f",
+			"code": "..-."
+		},
+		{
+			"text": "g",
+			"code": "--."
+		},
+		{
+			"text": "h",
+			"code": "...."
+		},
+		{
+			"text": "i",
+			"code": ".."
+		},
+		{
+			"text": "j",
+			"code": ".---"
+		},
+		{
+			"text": "k",
+			"code": "-.-"
+		},
+		{
+			"text": "l",
+			"code": ".-.."
+		},
+		{
+			"text": "m",
+			"code": "--"
+		},
+		{
+			"text": "n",
+			"code": "-."
+		},
+		{
+			"text": "o",
+			"code": "---"
+		},
+		{
+			"text": "p",
+			"code": ".--."
+		},
+		{
+			"text": "q",
+			"code": "--.-"
+		},
+		{
+			"text": "r",
+			"code": ".-."
+		},
+		{
+			"text": "s",
+			"code": "..."
+		},
+		{
+			"text": "t",
+			"code": "-"
+		},
+		{
+			"text": "u",
+			"code": "..-"
+		},
+		{
+			"text": "v",
+			"code": "...-"
+		},
+		{
+			"text": "w",
+			"code": ".--"
+		},
+		{
+			"text": "x",
+			"code": "-..-"
+		},
+		{
+			"text": "y",
+			"code": "-.--"
+		},
+		{
+			"text": "z",
+			"code": "--.."
+		},
+		{
+			"text": "é",
+			"code": "..-.."
+		},
+		{
+			"text": "0",
+			"code": "-----"
+		},
+		{
+			"text": "1",
+			"code": ".----"
+		},
+		{
+			"text": "2",
+			"code": "..---"
+		},
+		{
+			"text": "3",
+			"code": "...--"
+		},
+		{
+			"text": "4",
+			"code": "....-"
+		},
+		{
+			"text": "5",
+			"code": "....."
+		},
+		{
+			"text": "6",
+			"code": "-...."
+		},
+		{
+			"text": "7",
+			"code": "--..."
+		},
+		{
+			"text": "8",
+			"code": "---.."
+		},
+		{
+			"text": "9",
+			"code": "----."
+		},
+		{
+			"text": ".",
+			"code": ".-.-.-"
+		},
+		{
+			"text": ",",
+			"code": "--..--"
+		},
+		{
+			"text": ":",
+			"code": "---..."
+		},
+		{
+			"text": "?",
+			"code": "..--.."
+		},
+		{
+			"text": "'",
+			"code": ".----."
+		},
+		{
+			"text": "-",
+			"code": "-....-"
+		},
+		{
+			"text": "/",
+			"code": "-..-."
+		},
+		{
+			"text": "(",
+			"code": "-.--."
+		},
+		{
+			"text": ")",
+			"code": "-.--.-"
+		},
+		{
+			"text": "\"",
+			"code": ".-..-."
+		},
+		{
+			"text": "=",
+			"code": "-...-"
+		},
+		{
+			"text": "+",
+			"code": ".-.-."
+		},
+		{
+			"text": "@",
+			"code": ".--.-."
+		}
+	],
+	"more": [
+		{
+			"text": "à",
+			"code": ".--.-"
+		},
+		{
+			"text": "ç",
+			"code": "-.-.."
+		},
+		{
+			"text": "è",
+			"code": ".-..-"
+		},
+		{
+			"text": "!",
+			"code": "-.-.--"
+		},
+		{
+			"text": ";",
+			"code": "-.-.-."
+		},
+		{
+			"text": "_",
+			"code": "..--.-"
+		}
+	]
+}

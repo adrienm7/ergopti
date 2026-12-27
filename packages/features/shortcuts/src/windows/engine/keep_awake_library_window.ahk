@@ -191,6 +191,8 @@ _KALKeepImage(Host, PresetId, Path, Base, CaptureScale := 0) {
 	if !IsSet(Bytes) || !_KALIsPng(Bytes)
 		return _KALPush(Host, "onImage", Map("ok", false, "reason", "import_failed"))
 	Doc := AutoClickDocument()
+	if !IsObject(KeepAwakePresetsGet(Doc, PresetId))
+		return _KALPush(Host, "onImage", Map("ok", false, "reason", "preset_unknown"))
 	Used := Map()
 	for Preset in Doc["presets"]
 		for Kind in ["images", "texts"]
@@ -209,9 +211,18 @@ _KALKeepImage(Host, PresetId, Path, Base, CaptureScale := 0) {
 	if (CaptureScale > 0)
 		Target["capture_scale"] := CaptureScale
 	Ok := AutoClickEdit(KeepAwakePresetsPutTarget, PresetId, "images", Target)
-	LoggerInfo("KeepAwakeLibrary", "Library image {1} added to preset {2} (capture scale {3}).", Id, PresetId,
-		CaptureScale > 0 ? CaptureScale : "unknown")
-	_KALPush(Host, "onImage", Map("ok", Ok ? true : false, "id", Id))
+	Answer := Map("ok", Ok ? true : false, "id", Id)
+	if Ok
+		LoggerInfo("KeepAwakeLibrary", "Library image {1} added to preset {2} (capture scale {3}).", Id, PresetId,
+			CaptureScale > 0 ? CaptureScale : "unknown")
+	else {
+		; The store kept nothing: the PNG written above, often a screen capture, would be an orphan.
+		Answer["reason"] := AutoClickOwner.last_refusal
+		FSDelete(Images . "\" . Id . ".png")
+		LoggerWarn("KeepAwakeLibrary", "Library image {1} refused for preset {2}: reason={3}.", Id, PresetId,
+			AutoClickOwner.last_refusal)
+	}
+	_KALPush(Host, "onImage", Answer)
 	_KALPushDoc(Host)
 }
 
@@ -289,7 +300,7 @@ _KALImport(Host) {
 	AutoClickLibraryPaths(&Folder, &Images, &Index)
 	for Image in Preset["images"] {
 		Encoded := Imported["images"].Get(Image["file"], "")
-		Bytes := Encoded == "" ? 0 : CryptoBase64Decode(Encoded)
+		Bytes := Encoded is String ? CryptoBase64Decode(Encoded) : 0
 		if !_KALIsPng(Bytes)
 			return _KALPush(Host, "onImported", Map("ok", false, "reason", "presets_document_invalid"))
 		Stem := KeepAwakeLibraryFreshId(Preset["id"] . "_" . Image["id"],
@@ -303,7 +314,10 @@ _KALImport(Host) {
 	}
 	Added := AutoClickEdit(KeepAwakePresetsAdd, Preset)
 	LoggerInfo("KeepAwakeLibrary", "Preset file imported as {1}.", Preset["id"])
-	_KALPush(Host, "onImported", Map("ok", Added ? true : false, "id", Preset["id"]))
+	Answer := Map("ok", Added ? true : false, "id", Preset["id"])
+	if !Added
+		Answer["reason"] := AutoClickOwner.last_refusal
+	_KALPush(Host, "onImported", Answer)
 	_KALPushDoc(Host)
 }
 

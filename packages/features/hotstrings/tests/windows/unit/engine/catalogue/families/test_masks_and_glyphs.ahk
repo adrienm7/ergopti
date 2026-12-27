@@ -34,7 +34,8 @@ _MSG_Values() {
 	High := Chr(0x1F600), Joined := Chr(0xA0)
 	for Row in [["abcde", "ab**e"], ["abcd", "****"], ["a", "*"], ["ab-c de", "ab-* *e"], ["ab c d", "** * *"],
 		["a" . Joined . "bcde", "a" . Joined . "b**e"], ["abc" . High . High, "ab**" . High], [High . High . "abc", High . High . "**c"],
-		["ab_cde", "ab***e"], ["abcd" . Chr(0xD83D), "ab**" . Chr(0xD83D)], ["", ""]]
+		["ab_cde", "ab***e"], ["abcd" . Chr(0xD83D), "ab**" . Chr(0xD83D)],
+		[Chr(0x10000) . "bcde", Chr(0x10000) . "b**e"], [Chr(0x10FFFF) . "bcde", Chr(0x10FFFF) . "b**e"], [Chr(0xDC00) . "abcd", Chr(0xDC00) . "a**d"], ["", ""]]
 		AssertTrue(PersonalInfoMaskValue(Row[1], _MSG_Policy()) == Row[2],
 			"« " . Row[1] . " » is shown as « " . PersonalInfoMaskValue(Row[1], _MSG_Policy()) . " »")
 	AssertEqual("ab****e", PersonalInfoMaskValue("ab-c-de", _MSG_Policy("preserve_separators", 0)), "separators may be hidden too")
@@ -85,7 +86,7 @@ _MSG_Load(Text, Body := 0) {
 	Log(Level) => (_This, Tag, Line, Values*) => Logged.Push(Level . " " . Format(Line, Values*))
 	Read() {
 		PersonalInfoMaskReset()
-		Shown := PersonalInfoMaskForPreview("abcde", "city") . " " . PersonalInfoMaskForPreview("abcde", "iban") . " " . PersonalInfoMaskForPreview("abcde")
+		Shown := PersonalInfoMaskForPreview("abcde", "city") . " " . PersonalInfoMaskForPreview("abcde", "iban") . " " . PersonalInfoMaskForPreview("abcde", "")
 		if Body
 			Body.Call()
 		return Shown
@@ -96,7 +97,7 @@ _MSG_Load(Text, Body := 0) {
 			DirCreate(Folder . "\hotstrings\data\personal_info")
 			FileAppend(Text, Folder . "\hotstrings\data\personal_info\fields.toml", "UTF-8-RAW")
 		}
-		return { shown: _EXP_WithPorts(Map(LoggerError, Log("ERROR"), LoggerWarn, Log("WARN"), LoggerDebug, (*) => 0), Read), log: Logged }
+		return { shown: _EXP_WithPorts(Map(LoggerError, Log("ERROR"), LoggerWarn, Log("WARN"), LoggerDebug, Log("DEBUG")), Read), log: Logged }
 	} finally {
 		_SharedDir := SavedDir, _PIMaskDeclaration := SavedRules
 		DirDelete(Folder, true)
@@ -106,7 +107,7 @@ _MSG_Load(Text, Body := 0) {
 global _MSG_RULES := '[policy]`nmask_char = "*"`nreveal_head = 2`nreveal_tail = 1`nmin_length_to_reveal = 5`npreserve_separators = true`n'
 
 _MSG_Declaration() {
-	Fields := '[fields.city]`nmasked = false`n[fields.iban]`nmasked = true`n[fields.odd]`nmasked = 0`n[fields.quiet]`nlabel = "x"`n[other.home]`nmasked = false`n'
+	Fields := '[fields.city]`nmasked = false`n[fields.iban]`nmasked = true`n[fields.odd]`nmasked = 0`n[fields.quiet]`nlabel = "x"`n[other.home]`nmasked = false`n[fields.]`nmasked = false`n'
 	Checked := 0
 	Loaded := _MSG_Load(_MSG_RULES . Fields, Check)
 	Check() {
@@ -118,7 +119,8 @@ _MSG_Declaration() {
 		AssertTrue(PersonalInfoMaskDeclaration() == PersonalInfoMaskDeclaration(), "read once for the session")
 	}
 	AssertEqual("abcde ab**e ab**e", Loaded.shown, "only a field declared public is shown whole")
-	AssertEqual("1 0", Checked . " " . Loaded.log.Length)
+	AssertEqual("1 1", Checked . " " . Loaded.log.Length)
+	AssertEqual("DEBUG Field classification loaded (4 field(s) declared).", Loaded.log[1])
 	Hidden := StrReplace("5 5 5", "5", "•••••")
 	Failed(Text, Told) {
 		Bad := _MSG_Load(Text)
@@ -130,11 +132,12 @@ _MSG_Declaration() {
 	Failed(0, "fields.toml' is missing")
 	Failed(Fields, "declares no [policy] block")
 	Failed(StrReplace(_MSG_RULES, "= true", "= 1") . Fields, "non-boolean preserve_separators")
+	Failed(StrReplace(_MSG_RULES, "preserve_separators = true`n", "") . Fields, "invalid at 'preserve_separators'")
 	Failed(StrReplace(_MSG_RULES, "reveal_head = 2", "reveal_head = 9") . Fields, "invalid at 'reveal_window'")
 	Failed("policy = 5`n" . Fields, "declares no [policy] block")
 	Bare := _MSG_Load(_MSG_RULES)
 	AssertEqual("ab**e ab**e ab**e", Bare.shown)
-	AssertEqual(1, Bare.log.Length)
+	AssertEqual(2, Bare.log.Length)
 	AssertEqual(1, InStr(Bare.log[1], "WARN "))
 }
 Test("masks: only a field the shared rules make public is shown whole (masks-and-glyphs)", _MSG_Declaration)
@@ -159,6 +162,7 @@ _MSG_UnreadableRules() {
 	AssertContains(Told, "could not be read")
 	for Declaration in ["", 0]
 		AssertEqual(Chr(0x2022) . Chr(0x2022), PersonalInfoMaskFieldWith("ab", "city", Declaration), "no rules at all")
+	AssertEqual("", PersonalInfoMaskFieldWith("", "city", 0))
 	Rules := { Policy: _MSG_Policy(), Fields: Map("city", 0, 5, 0) }
 	AssertEqual("abcde", PersonalInfoMaskFieldWith("abcde", "city", Rules))
 	AssertEqual("ab**e", PersonalInfoMaskFieldWith("abcde", 5, Rules), "a field has a name")

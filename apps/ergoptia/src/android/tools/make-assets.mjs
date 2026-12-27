@@ -9,11 +9,15 @@
  * ==============================================================================
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
+import wordFiles from './word-files.cjs';
+import products from '#products';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -25,6 +29,12 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const DEAD = '\u0001';
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
+const { default: penNet } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
+);
+const { default: penShapes } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-shapes.cjs')
+);
 const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 	feature('hotstrings/src/web/catalogue.js')
 );
@@ -65,9 +75,61 @@ function layouts() {
 		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
+	index.unshift(...bigBoards());
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
 	boards(data.boards);
 	return index.length;
+}
+
+/** What comes before the letters of a key that may mean any of them (Guess.java). */
+const GROUP = '\u0002';
+/** What comes before a signal that is only a part of a letter (Way.java). */
+const SIGNAL = '\u0003';
+
+/**
+ * The boards of big keys, each as a layout whose codes name a key and a side (Big.java): « k3 » is the touch of the
+ * fourth key, « k3ne » its slide up and right. The digits and signs are the level of AltGr.
+ */
+function bigBoards() {
+	const folder = feature('touch-keyboard/catalog/common/boards');
+	const files = fs.readdirSync(folder).filter((name) => name.startsWith('board-'));
+	return files.map((name) => {
+		const {
+			id,
+			name: title,
+			hint,
+			languages,
+			...board
+		} = JSON.parse(read(path.join(folder, name)));
+		const rows = {};
+		board.keys.forEach((key, i) => {
+			if (key.does) return;
+			if (key.signal) {
+				rows[`k${i}`] = [SIGNAL + key.signal, null, key.other ? SIGNAL + key.other : null, null];
+				return;
+			}
+			const letter = key.tap?.length > 1 && board.guess ? GROUP + key.tap : key.tap;
+			const sides = new Set([...Object.keys(key.slides), ...Object.keys(key.numbers)]);
+			sides.delete('tap');
+			rows[`k${i}`] = [letter ?? null, null, key.numbers.tap ?? null, null];
+			for (const side of sides)
+				rows[`k${i}${side}`] = [key.slides[side] ?? null, null, key.numbers[side] ?? null, null];
+		});
+		const keys = board.keys.map(({ tap, slides, numbers, signal, other, ...place }) => place);
+		const { columns, rows: high, row, most, split, guess, way } = board;
+		fs.writeFileSync(
+			path.join(ASSETS, 'layouts', `${id}.json`),
+			JSON.stringify({
+				name: title,
+				language: languages[0],
+				source: hint,
+				rows,
+				dead: {},
+				board: { columns, rows: high, row, most, split, guess, way, keys }
+			})
+		);
+		return [id, title, languages[0], hint];
+	});
 }
 
 /** The column keyboards the app draws: « code x y row » per key, without the thumb keys. */
@@ -172,15 +234,52 @@ function withoutCompletions(dictionary) {
 	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
 }
 
-/** The dictionary of a language, and the words it expects after others. */
-function words(language, folder) {
-	const from = (...file) => feature('dictionary/catalog', ...file);
-	const to = (name) => path.join(ASSETS, 'words', name);
+/** Where a release keeps its files, for every program of the repository. */
+const { release_download: RELEASES } = repoPaths.manifest;
+
+/** The languages, whose words the app downloads: with them it would weigh twelve times as much. */
+const LANGUAGES = {
+	fr: 'french',
+	en: 'english',
+	de: 'german',
+	es: 'spanish',
+	it: 'italian',
+	pt: 'portuguese',
+	nl: 'dutch'
+};
+
+/**
+ * The files of the languages, published beside the APK, and the list the app holds of them:
+ * where they are, then the name, size and SHA-256 of each. A release has a place for them (ANDROID_RELEASE_TAG), and an
+ * app built by hand may carry them (word-files.cjs).
+ */
+function downloads() {
+	const folder = path.join(OUT, 'languages');
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(folder, { recursive: true });
+	const place = wordFiles.placeOf(RELEASES);
+	const carried = wordFiles.carries();
+	const lines = Object.entries(LANGUAGES).map(([language, name]) => {
+		const from = (file) => feature('dictionary/catalog/languages', name, file);
+		// The words the desktops ship too are with their files; the others stay beside their context.
+		const shipped = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
+		const words = fs.existsSync(shipped) ? shipped : from('words.txt');
+		const list = Buffer.from(withoutCompletions(read(words)));
+		const context = fs.readFileSync(from('context.txt'));
+		const packed = zlib.gzipSync(Buffer.concat([Buffer.from(`${list.length}\n`), list, context]), {
+			level: zlib.constants.Z_BEST_COMPRESSION
+		});
+		const file = `${products.name('app', 'asset_stem')}-android-words-${language}.gz`;
+		fs.writeFileSync(path.join(folder, file), packed);
+		const digest = crypto.createHash('sha256').update(packed).digest('hex');
+		const listed = carried ? wordFiles.carriedName(file) : file;
+		if (carried) fs.writeFileSync(path.join(ASSETS, 'words', listed), packed);
+		return [language, listed, packed.length, digest].join('\t');
+	});
 	fs.writeFileSync(
-		to(`${language}.txt`),
-		withoutCompletions(read(from('common/dictionaries', `${language}.txt`)))
+		path.join(ASSETS, 'words', 'downloads.tsv'),
+		`${[place, ...lines].join('\n')}\n`
 	);
-	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
 }
 
 /** The letters a word may hold, and the numbers the engine decides with. */
@@ -212,13 +311,55 @@ function scores() {
 	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), lines.join('\n'));
 }
 
+/** What pen-net.cjs reads of a shape of each letter, from the nearest to the farthest: the phone must read the same. */
+function penCases(data) {
+	const net = penNet.Net.of(data);
+	const all = data.letters + data.digits;
+	const lines = Object.entries(penShapes).map(([character, strokes]) => {
+		const scores = net.scores(
+			net.middle(penNet.featuresOf(strokes.map((stroke) => stroke.split(' ').map(Number))))
+		);
+		const order = [...all.slice(...net.setOf(all.indexOf(character)))].sort(
+			(a, b) => scores[all.indexOf(b)] - scores[all.indexOf(a)]
+		);
+		return [character, strokes.join(';'), order.join('')].join('\t');
+	});
+	fs.writeFileSync(path.join(OUT, 'pen.tsv'), lines.join('\n'));
+}
+
+/** The weights that read a letter drawn with a finger, as Pen.java reads them. */
+function pen() {
+	const data = JSON.parse(read(feature('touch-keyboard/catalog/common/pen.json')));
+	const text = (value) => {
+		const bytes = Buffer.from(value, 'utf8');
+		return Buffer.concat([Buffer.from([bytes.length >> 8, bytes.length & 255]), bytes]);
+	};
+	const floats = (values) => {
+		const bytes = Buffer.alloc(4 * values.length);
+		values.forEach((value, i) => bytes.writeFloatBE(value, 4 * i));
+		return bytes;
+	};
+	const hidden = Buffer.alloc(4);
+	hidden.writeInt32BE(data.first.bias.length);
+	const layers = [data.first, data.second].flatMap(({ bias, scales, weights }) => [
+		floats(bias),
+		floats(scales),
+		Buffer.from(weights, 'base64')
+	]);
+	fs.writeFileSync(
+		path.join(ASSETS, 'pen.bin'),
+		Buffer.concat([text(data.letters), text(data.digits), hidden, ...layers])
+	);
+	penCases(data);
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
-words('fr', 'french');
-words('en', 'english');
+downloads();
 rules();
 scores();
+pen();
 fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
 for (const name of ['list', 'words', 'license'])
 	fs.copyFileSync(

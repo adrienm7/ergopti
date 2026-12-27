@@ -16,10 +16,13 @@
 ; The disposable worker deliberately has no logger. Local no-ops cover the
 ; WindowInfo diagnostics it never executes and keep #Warn from opening an
 ; invisible modal dialog while the shared adapter is loaded.
-LoggerDebug(Args*) => ""
-LoggerError(Args*) => ""
+LoggerDebug(Args*) {
+}
+LoggerError(Args*) {
+}
 ; Nor a stall report: its window events are counted in the driver's process only.
-HotPath_NoteWinEvent() => 0
+HotPath_NoteWinEvent() {
+}
 
 #Include %A_ScriptDir%\..\..\..\vendor\UIA.ahk
 #Include %A_ScriptDir%\..\..\..\platform\focus\window_info.ahk

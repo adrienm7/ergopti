@@ -210,7 +210,14 @@ public class Bench {
 	/** A user of long standing: as many learned words and pairs as the keyboard keeps. */
 	private void experienced() throws Exception {
 		android.content.Context app = org.robolectric.RuntimeEnvironment.getApplication();
-		String all = Store.asset(app, "words/fr-context.txt");
+		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles()) {
+			java.util.regex.Matcher m = java.util.regex.Pattern.compile(".*-words-(fr|en)\\.gz").matcher(f.getName());
+			if (m.matches()) java.nio.file.Files.copy(
+				f.toPath(),
+				new java.io.File(app.getFilesDir(), "words-" + m.group(1) + "-bench.gz").toPath()
+			);
+		}
+		String all = new String(Languages.read(Languages.stored(app, "fr"))[1], "UTF-8");
 		String[] listed = all.substring(all.indexOf("\n@words\n") + 8, all.indexOf("\n@pairs\n")).split("[\\n: ]");
 		org.json.JSONObject words = new org.json.JSONObject(),
 			pairs = new org.json.JSONObject();
@@ -362,6 +369,7 @@ public class Bench {
 			show(" (again)");
 		}
 		memory();
+		carried();
 		print();
 		followsTheApplication();
 		preparesAgain();
@@ -400,7 +408,7 @@ public class Bench {
 	/** A prepared file of another version, or cut short, is made again instead of stopping the words. */
 	private void preparesAgain() throws Exception {
 		for (String wrong : new String[] { "", "not the words" }) {
-			java.io.File f = new java.io.File(service.getCodeCacheDir(), "words-fr.bin");
+			java.io.File f = Languages.prepared(service, Languages.stored(service, "fr"));
 			long whole = f.length();
 			// Another file: cutting short one that is mapped would stop the process.
 			if (!f.delete()) throw new AssertionError(f + " stayed");
@@ -440,6 +448,50 @@ public class Bench {
 		StringBuilder all = new StringBuilder();
 		for (Tip t : view.tips) all.append(t.label).append(' ');
 		return all.toString();
+	}
+
+	/** One move of the finger that carries a floating keyboard: a phone has 8 ms for its frame, most of it not ours. */
+	private void carried() throws Exception {
+		Store.prefs(service)
+			.edit()
+			.putString(Stand.WHERE + Stand.NARROW, Stand.FLOAT)
+			.putString(Stand.WHERE + Stand.WIDE, Stand.FLOAT)
+			.commit();
+		create();
+		Stage stage = new Stage(service, frame, (KeyboardView) frame.getChildAt(1), service);
+		int high = service.getResources().getDisplayMetrics().heightPixels;
+		Runnable place = () -> {
+			stage.measure(
+				View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(high, View.MeasureSpec.AT_MOST)
+			);
+			stage.layout(0, 0, width, stage.getMeasuredHeight());
+		};
+		place.run();
+		for (String name : new String[] { "Déplacer le clavier", "Changer la taille du clavier" }) {
+			java.util.ArrayList<View> found = new java.util.ArrayList<View>();
+			stage.findViewsWithText(found, name, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+			View handle = found.get(0);
+			handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0, 0, 0));
+			String row = name.startsWith("D") ? "10 floating keyboard, one move" : "11 floating keyboard, one stretch";
+			for (int i = 0; i < WARM + ROUNDS; i++) {
+				MotionEvent e = MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, i % 20, i % 30, 0);
+				long bytes = bytes(),
+					t = System.nanoTime();
+				handle.dispatchTouchEvent(e);
+				boolean laid = stage.isLayoutRequested();
+				// What it asks of the same frame is part of its cost.
+				if (laid) place.run();
+				long end = System.nanoTime(),
+					made = bytes() - bytes;
+				if (i < WARM) continue;
+				add(row, "ms", (end - t) / MILLION);
+				add(row + ".bytes", "B", made);
+				add(row + ": layouts", "", laid ? 1 : 0);
+			}
+			handle.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 0, 0, 0));
+			place.run();
+		}
 	}
 
 	/** What stays in memory for the words and for the hotstrings. */

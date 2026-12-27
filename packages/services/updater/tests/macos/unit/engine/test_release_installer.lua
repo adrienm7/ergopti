@@ -578,7 +578,9 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 	--- @param opts table swap() options.
 	--- @return table result
 	local function swap_with_live_pid(opts)
-		local producer = assert(io.popen([[sleep 3 >/dev/null 2>&1 & sleeper=$!; printf '%s\n' "$sleeper"; wait "$sleeper"]]))
+		-- The double lives until the test stops it: a fixed short life ended before
+		-- the probation on a loaded machine. Its bound only reaps it if Lua dies.
+		local producer = assert(io.popen([[sleep 600 >/dev/null 2>&1 & sleeper=$!; printf '%s\n' "$sleeper"; wait "$sleeper"]]))
 		local sleeper = producer:read("*l")
 		assert(sleeper and sleeper:match("^[1-9]%d*$"), "The successor double must publish its exact PID")
 		opts.successor_pid = opts.successor_pid or sleeper

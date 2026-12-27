@@ -155,9 +155,6 @@ ChordParse(chordString) {
 		}
 		tokens.Push(trimmed)
 	}
-	if (tokens.Length = 0) {
-		return Map("ok", false, "err", "a chord must name a key")
-	}
 
 	; The last token is always the key: a chord ending in a modifier name binds to
 	; nothing, and accepting "Ctrl+Shift" would let it reach Hotkey() and fail
@@ -195,11 +192,8 @@ ChordCanonicalize(chordString) {
 	if (!parsed["ok"]) {
 		return ""
 	}
-	formatted := ChordFormat(parsed["mods"], parsed["key"])
-	if (!formatted["ok"]) {
-		return ""
-	}
-	return formatted["label"]
+	; A parsed chord always has a key and known modifiers, so it always formats
+	return ChordFormat(parsed["mods"], parsed["key"])["label"]
 }
 
 /**

@@ -38,7 +38,8 @@ where it was measured to help phone messages, speech is added to what is written
 | English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
 The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below. The
-Android app does not hold these five languages yet: with them it weighs 12.2 MB, for a budget of 3.8 MB.
+Android app holds no language: each is a file of 1.1 to 1.8 MB beside the APK in its release, which comes by itself
+once its language is chosen. The app weighs 1.3 MB; with the seven languages it would weigh 12.
 
 ## Measured quality
 
@@ -93,6 +94,84 @@ How to read it:
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
+
+## The kinds of words around
+
+Pairs of words cannot say that a participle follows « j’ai » or a plural « les »: most pairs were
+never seen. `tools/lib/word-grammar.cjs` learns it from the same texts and puts it in two sections of
+`context.txt`:
+
+- `@classes`: the class of each word, 128 in all. The 60 most frequent words are the tools of the
+  grammar and have one each; the others share theirs with the words used like them.
+- `@grammar`: how much a class three, two or one word before, or one after, speaks for each class. The
+  tables are learned by telling each word of the texts from those a hand writes in its place.
+
+It is 57 to 74 KB compressed per language, whole numbers only: four reads for each word compared. A file without
+these sections is refused. The shares of each witness are in `[shares]` of `context.toml`: between two
+forms of one word the grammar counts most, since a rare form that was never seen before the next word
+proves nothing (« vous parlez allemand »).
+
+The kinds of words also choose which end of a word to offer, but at the start of a sentence, which says too
+little: « das Ha » offers « Haus » first. They brought nothing to the next word. Keys saved, in percent,
+before and with them:
+
+|                   | French      | French talk | English     | German      | Spanish     | Italian     | Portuguese  | Dutch       |
+| ----------------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| One suggestion    | 33.3 → 38.9 | 32.5 → 36.6 | 34.0 → 37.4 | 29.5 → 33.4 | 27.7 → 32.7 | 35.7 → 39.5 | 31.6 → 36.3 | 31.6 → 34.4 |
+| Three suggestions | 42.7 → 49.2 | 42.5 → 47.5 | 43.4 → 47.9 | 39.7 → 43.9 | 37.5 → 43.4 | 45.6 → 50.0 | 41.4 → 46.8 | 41.3 → 44.8 |
+
+Tried and left out: 256 or 512 classes (one or two more words repaired out of a hundred, for three to
+ten times the size), classes learned with the tables, positions further away, and tables of two
+classes together, which brought nothing on sentences kept aside.
+
+A language in the download, words included, compressed: French 1.75 MB, English 1.22 MB, German 1.96 MB, Spanish 1.98 MB, Italian 1.85 MB, Portuguese 1.70 MB, Dutch 1.96 MB.
+
+## Each kind of mistake
+
+`MeasureMistakes` makes each mistake alone, with touches that fall around the keys, on the sentences
+kept aside. In percent, repaired once the next word or the end of the sentence is known, by the
+engine of 2026-12-26 then by this one. The thresholds were chosen on other sentences, never learned
+from either; some were then made stricter to keep the right words of these.
+
+A finger may also miss a letter for the sign beside it: « ;e suis » is « Je suis »
+where « ; » shares its key with « , », beside « j ». `WordEngine.mend` is asked
+about all that stands since the last space when a sign or a digit is among its
+letters. It only tries the letters of the keys around that sign, and weighs the word
+against the sign itself, typed on purpose without its space (« fin,il »). Two signs
+or more (an address, a time, a version) are never touched. `MeasureSigns` measures
+it on Ergopti, AZERTY and QWERTY, with their digits, and holds what it must leave
+alone (`signs.txt`).
+
+|                               | French      | French talk | English    | German      | Spanish     | Italian    | Portuguese  | Dutch       |
+| ----------------------------- | ----------- | ----------- | ---------- | ----------- | ----------- | ---------- | ----------- | ----------- |
+| A letter left out             | 82 → 89     | 78 → 88     | 82 → 92    | 79 → 88     | 80 → 86     | 86 → 91    | 83 → 89     | 82 → 88     |
+| A letter twice                | 99 → 99     | 99 → 99     | 98 → 100   | 99 → 100    | 99 → 100    | 99 → 100   | 99 → 100    | 99 → 99     |
+| A letter three times          | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   | 100 → 100  | 100 → 100   | 100 → 100   |
+| Two letters swapped           | 95 → 97     | 95 → 98     | 96 → 98    | 95 → 97     | 93 → 95     | 96 → 97    | 95 → 96     | 95 → 97     |
+| The key beside                | 93 → 95     | 96 → 97     | 95 → 98    | 96 → 97     | 92 → 94     | 96 → 97    | 95 → 96     | 95 → 96     |
+| The key beside too            | 96 → 97     | 98 → 98     | 98 → 98    | 97 → 98     | 95 → 96     | 98 → 98    | 96 → 97     | 97 → 98     |
+| Accents left out              | 79 → 88     | 77 → 87     |            | 83 → 86     | 70 → 77     | 78 → 85    | 86 → 91     |             |
+| Apostrophe left out           | 80 → 92     | 84 → 97     | 67 → 98    |             |             | 65 → 92    |             |             |
+| No space                      | 82 → 85     | 88 → 90     | 65 → 72    | 76 → 79     | 75 → 80     | 83 → 86    | 83 → 86     | 70 → 73     |
+| A space too many              | 0 → 92      | 0 → 94      | 1 → 95     | 0 → 94      | 1 → 94      | 1 → 96     | 1 → 94      | 1 → 93      |
+| Two mistakes                  | 48 → 61     | 46 → 62     | 51 → 61    | 44 → 54     | 45 → 57     | 53 → 63    | 49 → 60     | 47 → 55     |
+| Words that sound alike        | 38 → 62     | 42 → 66     | 13 → 48    | 3 → 25      | 8 → 25      | 8 → 48     | 11 → 49     | 11 → 34     |
+| Another word written          | 37 → 66     | 30 → 58     | 26 → 60    | 15 → 20     | 21 → 21     | 27 → 51    | 17 → 42     | 22 → 29     |
+| A word of two letters         | 95 → 96     | 92 → 94     | 86 → 87    | 91 → 94     | 96 → 97     | 94 → 99    | 91 → 95     | 85 → 89     |
+| Written as it is heard        | 20 → 92     | 20 → 95     | 51 → 94    | 65 → 87     | 56 → 90     | 83 → 95    | 62 → 94     | 55 → 90     |
+| Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.02 | 0.62 → 0.4 | 0.87 → 0.47 | 0.58 → 0.44 | 0.7 → 0.35 | 1.56 → 1.42 | 0.93 → 0.54 |
+
+- The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
+- Before the next word is known, two mistakes are repaired for 39 % of the French words
+  (20 before) and words that exist are hardly touched.
+- A word written as it is heard (« restorant », « farmacie ») is looked for with the other ways to write its
+  sounds (`sounds` of each language in `context.toml`). The sounds measured are another list, but by the same
+  hand: real spelling mistakes are to be measured.
+- « A space too many » needs a question of its own (`join`), which the keyboard has to ask.
+- Nobody can tell some of the words that sound alike apart (« je suis arrivé », « arrivée »): 100 % is
+  out of reach.
+- A correction takes under a millisecond 99 times out of 100 on a server's processor, two mistakes
+  included; a phone is to be measured.
 
 ## German
 

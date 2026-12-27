@@ -293,6 +293,34 @@ public class AccessTest extends Options {
 		}
 	}
 
+	/** A menu of the list of layouts, opened again when a choice has closed it. */
+	View opened(String menu) {
+		View list = fr.getChildAt(2);
+		View open = shownMenu(list);
+		if (open == null) starting(list, menu).performClick();
+		settle();
+		return shownMenu(list);
+	}
+
+	static View shownMenu(View w) {
+		if (w instanceof ClipMenu) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View found = shownMenu(((ViewGroup) w).getChildAt(i));
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	/** The button whose name starts so. */
+	static View starting(View w, String name) {
+		if (w.hasOnClickListeners() && name(w).startsWith(name)) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View found = starting(((ViewGroup) w).getChildAt(i), name);
+			if (found != null) return found;
+		}
+		return null;
+	}
+
 	/** A page of the settings opened anew, as a choice of theme starts them again. */
 	View opened(int i) {
 		a = page();
@@ -330,7 +358,11 @@ public class AccessTest extends Options {
 			tabs += choices("Copies " + theme, () -> fr.getChildAt(2));
 			k.list();
 			settle();
-			tabs += choices("Dispositions " + theme, () -> fr.getChildAt(2));
+			tabs += choices("Filtre " + theme, () -> opened("Filtrer : "));
+			k.list();
+			k.list();
+			settle();
+			tabs += choices("Tri " + theme, () -> opened("Trier : "));
 			k.tool(9);
 			settle();
 			tabs += choices("GIF " + theme, () -> fr.getChildAt(2));

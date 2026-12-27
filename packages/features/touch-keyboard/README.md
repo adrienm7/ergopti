@@ -2,7 +2,39 @@
 
 # @ergopti/touch-keyboard
 
-What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.
+Every emoji of Unicode with a search in seven languages, and the data of a phone keyboard.
+
+- **Emojis**: all of them by group, with their skin tones and their French name.
+- **Search**: in French, English, German, Spanish, Italian, Portuguese and Dutch, accents and capitals aside.
+- **Keyboard**: shapes, rows of keys, themes and settings, as JSON.
+
+It runs in Node, without a dependency. The code is under the MIT license; the emoji names and words come from Unicode,
+under [its license](https://www.unicode.org/license.txt), which the package holds beside them.
+
+```sh
+npm install @ergopti/touch-keyboard
+```
+
+<!-- example -->
+
+```js
+import { listEmoji, searchEmoji } from '@ergopti/touch-keyboard';
+
+console.log(searchEmoji('red heart', 1)[0].emoji, searchEmoji('Hundegesicht', 1)[0].emoji);
+
+const wave = listEmoji().find(({ emoji }) => emoji === '👋');
+console.log(wave?.group, wave?.tones.length);
+```
+
+It prints:
+
+```text
+❤️ 🐶
+People & Body 5
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -17,6 +49,10 @@ No driver of a computer mounts this package, so nothing here makes those applica
 The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is
 downloaded or changed on the phone.
 
+npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`. The boards of big
+keys and their codes stay here: only the applications read them.
+
 ## Data
 
 - `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names
@@ -30,6 +66,12 @@ downloaded or changed on the phone.
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
+- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
+  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
+- `morse.json`, `braille.json` and `chords.json`: these codes, for the boards that write with them
+  ([how](docs/ways.md)).
+- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
+- `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of

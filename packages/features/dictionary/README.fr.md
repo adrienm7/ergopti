@@ -2,10 +2,9 @@
 
 # @ergopti/dictionary
 
-<!-- translates: 96f030354ab4 -->
+<!-- translates: 60abe9418003 -->
 
-Corrige un mot terminé qu’aucune des langues tapées ne connaît, et complète le mot en cours de frappe. Tout se
-passe hors ligne, avec les listes de mots français et anglais que partagent tous les pilotes.
+Des listes de mots en sept langues, pour vérifier, compléter et prédire des mots hors ligne.
 
 ## Rôle
 
@@ -26,7 +25,7 @@ dans l’application, avec le menu.
 
 ## API publique
 
-<!-- translates: 607d47b0953a -->
+<!-- translates: 8ba65bf6ffcb -->
 
 Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les
 langues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est
@@ -38,6 +37,13 @@ applications où l’utilisateur ne veut aucune correction.
 suivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de
 l’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et
 l’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.
+
+npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
+
+- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence
+  (`license`) et les auteurs à citer (`credit` et `contextCredit`).
+- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et
+  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre.
 
 ## Données
 

@@ -2,7 +2,7 @@
 type: post
 slug: corpora-decide-layouts
 locale: fr
-translates: '5bfc6d4720c2'
+translates: '5435fb3c064d'
 title: 'Le corpus fait le classement : quand le texte change les notes'
 summary: La note d’une disposition se mesure sur un texte, le corpus. Quand il change, les chiffres changent, et parfois le classement aussi. Beaucoup de résultats publiés ne nomment aucun corpus, ou un corpus introuvable. Ergopti Lab fournit les siens avec leurs licences et montre un même classement sur plusieurs d’entre eux.
 description: Pourquoi le texte mesuré change la note d’une disposition de clavier, quels corpus publiés se téléchargent, et un classement refait sur quatre corpus.
@@ -31,13 +31,12 @@ comment une disposition les taperait. Le billet sur [la mesure des
 SFB](post:how-we-measure-sfb), ces paires de touches tapées par un même doigt,
 en montre les étapes.
 
-Tout ce qui change ces comptes change donc le résultat. La page des benchmarks
-d’Ergopti en donne trois exemples français. Un corpus riche en dialogues
-contient beaucoup de « je ». Un corpus plus soutenu contient plus de `z`, à
-cause du vouvoiement. Un corpus qui parle de trains contient plus de `w`, à
-cause du mot « wagon ». La page en tire la bonne conclusion : les résultats des
-benchmarks montrent des tendances générales. Une disposition un peu meilleure
-sur un corpus n’est pas meilleure d’autant en général.
+Tout ce qui change ces comptes change donc le résultat. Trois exemples français le
+montrent. Un corpus riche en dialogues contient beaucoup de « je ». Un corpus plus
+soutenu contient plus de `z`, à cause du vouvoiement. Un corpus qui parle de trains
+contient plus de `w`, à cause du mot « wagon ». La conclusion est simple : les résultats
+des benchmarks montrent des tendances générales. Une disposition un peu meilleure sur un
+corpus n’est pas meilleure d’autant en général.
 
 ## Les corpus derrière les chiffres publiés
 

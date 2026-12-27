@@ -39,6 +39,8 @@ const APP_PAGES = [
 	'actions',
 	'ai',
 	'statistics',
+	'phone',
+	'phone/help',
 	'settings',
 	'help'
 ].map((page) => `/${products.name('app', 'route')}/${page}`);

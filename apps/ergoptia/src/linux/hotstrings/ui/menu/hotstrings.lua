@@ -1903,6 +1903,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[require("settings.engine.keys").COMMAND.TAP_HOLD_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_tap_hold_resets_word())
 			end
+			params_ctx.commands[COMMAND.MAGIC_KEY_SPACE] = function()
+				return word_reset_changed(WordReset.toggle_magic_key_space_enabled())
+			end
+			params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = WordReset.magic_key_space_enabled
 			-- The Backspace undo of an expansion: its checkbox and its window, a
 			-- `backspace_restore_window` choice (presets plus a free entry) answered
 			-- like the idle reset's, the shared value schema owning the range.
