@@ -1160,13 +1160,6 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "return TextUtils.shell_quote(value or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "no caller passes nil to shell_quote or url_encode_query"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
 			"source": "return TextUtils.percent_encode(tostring(value or \"\"))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1531,13 +1524,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "with no close function the refusal is the same: detail is chosen either way and the acknowledgment is nil"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if type(slot) == \"string\" then",
-			"original": "type(slot) == \"string\"",
-			"replacement": "true",
-			"reason": "a decoded TOML key is a string or an array index, and an index finds no manifest entry, so the mode is left unchanged"
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
