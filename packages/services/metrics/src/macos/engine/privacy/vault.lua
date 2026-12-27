@@ -133,10 +133,15 @@ end
 --- @param asked boolean Whether a person asked for it: a refusal then does not hold.
 local function ask_keychain(on_answer, asked)
 	if _refused and not asked then return on_answer() end
+	local before = _device_key
 	keychain().decrypt_async(DEVICE_REFERENCE, function(ok, hex, reason)
 		local key = ok and Codec.from_hex(hex) or nil
 		if key and #key == 32 then
 			_device_key, _device_reason = key, nil
+		elseif _device_key and _device_key ~= before then
+			-- A late answer knows nothing of the key stored since it was asked for:
+			-- without that key, the next request would store another one over it
+			return on_answer()
 		elseif reason == "absent" then
 			_device_key, _device_reason = false, nil
 		else
