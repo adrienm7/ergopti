@@ -1837,10 +1837,10 @@ _KeyCombinationChordSettle(Owner) {
 
 ; Ends a wait with no chord: the first key is sent again, as a press when it is
 ; still held (its physical release follows) and as a tap when it already came up.
-; It is queued meanwhile, which holds typing back, and nothing can interrupt this: a
-; drain that did would send it too.
+; The chords stay busy until it is out, which holds typing back, and nothing can
+; interrupt this: a letter that did would pass the key.
 _KeyCombinationChordFlush(Ports) {
-	global _KeyCombinationChordWaiting, _KeyCombinationChordQueue
+	global _KeyCombinationChordWaiting
 	Owner := _KeyCombinationChordCurrentOwner(Ports)
 	if !IsObject(Owner)
 		return
@@ -1851,16 +1851,8 @@ _KeyCombinationChordFlush(Ports) {
 		First := _KeyCombinationChordWaiting
 		if (First == "")
 			return
-		Queue := _KeyCombinationChordQueue
-		Queue.Push("key:" . First)
-		_KeyCombinationChordEndWait(Owner)
-		Held := Ports["is_held"].Call(First)
-		if !_KeyCombinationChordIsCurrent(Owner)
-			return
-		_KeyCombinationChordSendKey(First, Held, Ports, Owner)
-		if !_KeyCombinationChordIsCurrent(Owner)
-			return
-		Queue.RemoveAt(1)
+		_KeyCombinationChordWaiting := ""
+		_KeyCombinationChordSendKey(First, Ports["is_held"].Call(First), Ports, Owner)
 		_KeyCombinationChordSettle(Owner)
 	} finally Critical(PreviousCritical)
 }

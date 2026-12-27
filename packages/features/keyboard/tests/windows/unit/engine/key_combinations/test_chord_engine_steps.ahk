@@ -255,7 +255,7 @@ _KCES_QueuedPairBody(Stage) {
 	AssertEqual("'' | pair of enter | waiting '' taken {} queue []", Stage.Told(""), "the pair fires")
 	Stage.Held.Clear(), Stage.Press("caps_lock"), Stage.Checks := 0, Stage.CriticalChecks := 0
 	KeyCombinationChordInterrupt(0x010)
-	AssertEqual("10 of 11", Stage.CriticalChecks . " of " . Stage.Checks, "each change of the batch is checked where nothing can interrupt it")
+	AssertEqual("6 of 7", Stage.CriticalChecks . " of " . Stage.Checks, "each change of the batch is checked where nothing can interrupt it")
 }
 Test("key chord steps: a queued second key is offered to its pair", _KCES_QueuedPair)
 
