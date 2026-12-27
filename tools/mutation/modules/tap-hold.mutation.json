@@ -826,6 +826,137 @@
 			"occurrence": 2
 		},
 		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local HAND_NUMBER = { left = 1, right = 2 }",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The number only tells the two hands apart, from each other and from 0; every rule takes it from this table. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "\"alone\"",
+			"replacement": "\"\"",
+			"reason": "alone is read by a shortcut whose key is under, or by a letter held while others wait; the rules that make a key under or a letter wait set it again: what is left in it here is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(events, { set(\"under\", 0), set(\"chord\", 0), set(\"alone\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "alone is read by a shortcut whose key is under, or by a letter held while others wait; the rules that make a key under or a letter wait set it again: what is left in it here is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local keys, own, base = letters_over(ctx, key), is(\"under\", key.index), key.index * (Events.COMBINATIONS + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Seventeen numbers a key instead of sixteen: the fifteen combinations of a key still fall between its base and the next one, so no two keys share a number. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "events[#events + 1] = when({ key_code = key.code }, own, is(\"chord\", 0))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The event of the bare key and the copy of alone into nested change places in the list. Conditions are read before the list posts anything, and neither depends on the other. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "return extend(events, { set(\"under\", 0), set(\"chord\", 0) }, own)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "extend(typing, { set(\"under\", 0), set(\"chord\", 0), set_instant(\"typing_until\", ctx.prior_idle_ms) }, own)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every shortcut that reads chord also needs under to name its key, and the rule that sets under sets chord with it: what is left in chord afterwards is never read. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ is_not(\"nested\", 0), is(\"waiting\", 0), is(\"under\", 0), not_its_hand(ctx, key) })",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ is_not(\"nested\", 0), is(\"waiting\", 0), is(\"under\", 0), not_its_hand(ctx, key) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local manipulator = basic(key.code, { optional = { \"any\" } }, { is(\"held\", 1), is(\"waiting\", 0), not_its_hand(ctx, key) })",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ any_of(\"waiting\", \"nested\", \"held\"), is(\"hand\", HAND_NUMBER[key.hand]), is(\"under\", 0) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ any_of(\"waiting\", \"nested\", \"held\"), is(\"hand\", HAND_NUMBER[hand]), is(\"under\", 0) })",
+			"original": "\"under\"",
+			"replacement": "\"\"",
+			"reason": "A key is under only while its delayed action is pending. The struck key cancels that action on its way, in the withheld rules placed before these, which sets under and waiting back to 0: the condition always holds when this rule is reached, or an earlier rule has taken the key. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ ctx.no_layer(), is(\"test_field\", 0), past(\"typing_until\"), past(\"again_until_\" .. key.code) })",
+			"original": "\"typing_until\"",
+			"replacement": "\"\"",
+			"reason": "The two flowing rules of the same key come just before and take it while either term runs, on the same condition of the layer: the waiting rule is reached only once both are over. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "{ ctx.no_layer(), is(\"test_field\", 0), past(\"typing_until\"), past(\"again_until_\" .. key.code) })",
+			"original": "\"again_until_\"",
+			"replacement": "\"\"",
+			"reason": "The two flowing rules of the same key come just before and take it while either term runs, on the same condition of the layer: the waiting rule is reached only once both are over. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "table.insert(manipulator.to, 1, set(\"hand\", HAND_NUMBER[hand]))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "hand is then set after count instead of before it: the two events are independent, and no later one of the list reads hand. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "when(set(\"cancels\", 1), is(armed, 1)),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "cancels is only compared with 0. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
+			"source": "local modifier = by_id[settings.keys[code] or \"\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No modifier has the id \"\" nor \"mutated\": a key without one finds none either way, and the rules built are the same."
+		},
+		{
 			"file": "{packages}/features/tap-hold/src/linux/engine/engine.lua",
 			"source": "if state.undecided then return resolve_roll(self, code, \"tap\", now_ms, true) end",
 			"original": "\"tap\"",
