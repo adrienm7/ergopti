@@ -152,7 +152,9 @@ test('today is read like the history: by hand, any case, spaces counted', () => 
 });
 
 test('a single pair is already a share, spared or typed', () => {
-	assert.equal(shown({ history: { de: item(1) } }).text('sfb_val'), '100 %');
+	const one = shown({ history: { de: item(1) } });
+	assert.equal(one.text('sfb_val'), '100 %');
+	assert.equal(one.state.sfb_share, 100);
 	const spared = shown({ history: { de: item(1, { hs: 1 }), dea: item(9, { hs: 9 }) } });
 	assert.match(spared.text('sfb_avoided'), /^1 /);
 	const alone = shown({ history: { de: item(1, { hs: 1 }), ed: item(1) } });
