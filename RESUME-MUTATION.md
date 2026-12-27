@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:54 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:03 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -11,7 +11,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Bugs under way: modifier tap after a pause (`shortcuts-lua`, `shortcuts-macos`, `shortcuts-windows`); keyboard settings not restored or locked on macOS (`keyboard-macos-engine`).
 - Fixed on `web-hotstring-editor-tests`, not on dev: six bugs of the hotstring editor.
 - After every lot: sort `tools/build` and `tools/diagnostics` (`TODO.md`, branch `reorg/tools-build-diagnostics`).
-- Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
 - **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
 - Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
@@ -23,7 +22,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-packages` given to the container of `web-hotstring-editor` at 00:57.
 - `shortcuts-lua`: every file has tests, no official score yet; its about 100 proposed equivalents in `keyboard_shortcuts.lua` and `tap_keys.lua` are to be read closely before they are accepted.
 - `rename-drill-lists` (`fd0d7bcb06`, fleet): take it with the next push to dev, unless `ci-green-3` has already landed its own fix.
-- **`web-dialogs`: first lot nearly ready** (`d448c3b83c`): 8,564 mutants, 215 survivors, 97.5 %, three code fixes read by the coordinator and accepted. Under way before dev: a second, independent look at the survivors, the unreachable language editor of `action_picker`. Its container then takes `tools-dev-bench` (with the sudo fault of `install-cloud-host.sh`).
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
 - Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
 - `privacy_settings_probe.lua` (lot `settings`): `sleep` without a path, fixed by `actions-macos-engine`. `apple_shortcuts_query.js`, shipped but loaded by nothing except two condemned probes: deleted with them by `tools-diagnostics-python`.
@@ -51,8 +49,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `keyboard-windows` all on GitHub (`ff923fb890`): its 46 files measured at 100 % one by one; final measure on the assembled branch done for 21 files (100 %), running for 25. Not the final SHA.
-- At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
-- `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
 - `entry-points`: push started again at 03:29 (`f756d2bac0`, 27 commits, about two hours), every red repaired one by one. `test_accented_shortcuts_emit_behaviour.ahk` was red once in the whole Windows suite and green alone twice: unstable under load, to watch on dev.
 - **« Purger » is complete on GitHub on both systems**: `metrics-macos-end` `b7b84cb351`, `metrics-windows-end` `324122e6c5`, hooks green, the trials for a real Mac and Windows listed in the pages of the lots. Based on `ff096b65e4`; the new dev is merged with the next tests. macOS measure: 10 files of 67 judged. Windows measure waits for `ahk-runner.cjs`.
 - `actions-workflows-windows` pushed `286dcdae86`: 93 to 100 % by file, five bugs fixed; sent back to finish its survivors and equivalents.
@@ -66,7 +62,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
-- 04:19: the container of the coordinator restarted; nothing lost but the running check of the first batch, started again.
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
 - `entry-points`: the push of 03:29 failed on one Linux test only, fixed; `18db6f9ffb` (28 commits) being pushed.
 - `keyboard-macos-engine`: local head `886384550e`, 11 commits ahead of GitHub (`6a54fc7a5e`), in the hook since 02:56. Official measure slow: small files 791 of 1,621, `init.lua` 68 of 7,991 in 95 minutes; asked for reduced test lists first, then slices of `init.lua` for freed containers.
@@ -81,7 +76,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `core-windows` begins in the container of `tools-build-node` (`mutation/core-windows-end`); `core-windows-b` goes on in the one of `keyboard-macos-adapters`.
 - `web-metrics`: complete measure about 95.4 % before the last tests (553 survivors of 12,150), `b1663fe920` on GitHub, nine commits being pushed; 231 equivalents to commit with the page.
 - `web-packages`: head `1005a38a64` (survivors handled, Android tools 99.09 % by the Node lane), pushed after `web-hotstring-editor` (`0e91f2b924`, in the hook since 04:03).
-- Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:58).
+- Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
+- The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
+- Second batch, assembled in `wt2` on the first one: `gestures-macos`, `tools-build-node`, `keyboard-macos-adapters`; `web-dialogs` is next (**100 %**, `71044614801c`, 8,190 mutants).
+- `keyboard-macos-engine`: `init.lua` cut in eight slices (`--file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4`), to give to freed containers once `886384550e` is on GitHub; only the Windows tests of that push are left.
 
 ## Branches
 
@@ -95,8 +93,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 04:24 | 49 | `7722479b51` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 04:27 | 61 | `a550b3811f` | docs(tests): name the Windows trial and the reread equivalents of the gestures lot |
-| `mutation/gestures-windows-wip` | 27/12 04:27 | 61 | `a550b3811f` | docs(tests): name the Windows trial and the reread equivalents of the gestures lot |
+| `mutation/gestures-windows-tests` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
+| `mutation/gestures-windows-wip` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 03:59 | 253 | `28ab32d8ab` | fix(hotstrings): load the other hotstrings beside a long or damaged line |
@@ -104,19 +102,19 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 04:30 | 72 | `d524cc6e13` | test(keyboard): adopt a layout's second name without reporting it |
-| `mutation/keyboard-windows-tests` | 27/12 03:36 | 50 | `ea175997ec` | test(keyboard): kill five mutants that had been called equivalent |
+| `mutation/keyboard-windows-tests` | 27/12 04:12 | 59 | `84cfb41e5f` | fix(keyboard): read a layer file whatever the length of its texts |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
 | `mutation/metrics-windows-end` | 27/12 01:50 | 273 | `324122e6c5` | docs(metrics): list what to try on a real Windows computer |
 | `mutation/shortcuts-lua-tests` | 27/12 03:10 | 61 | `8b6e9ef613` | test(shortcuts): list the equivalent mutants of the shared and Linux shortcuts |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
-| `mutation/shortcuts-windows-tests` | 27/12 04:01 | 75 | `fa066cd771` | test(shortcuts): extend the Windows shortcut tests (batch b1) |
+| `mutation/shortcuts-windows-tests` | 27/12 04:31 | 76 | `8b6aba91cd` | docs(tools): record the scores of the Windows shortcuts mutation lot |
 | `mutation/swift-end` | 27/12 04:05 | 171 | `ac558f41eb` | test(launcher): wait for the whole stage and the last bounded wait |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-diagnostics-python-tests` | 27/12 03:57 | 39 | `a9b4c54eb0` | test(diagnostics): cover more refusals of the diagnostic scripts |
+| `mutation/tools-diagnostics-python-tests` | 27/12 04:48 | 42 | `00b4d239ef` | test(mutation): kill the owner module name rather than list it |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 04:18 | 42 | `49d975125c` | test(tools): record what the checks read with the split diagnostics tests |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
 | `mutation/updater-lua-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
@@ -124,5 +122,5 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 03:50 | 77 | `263c84c569` | docs(tools): record the second round of layout editor scores |
-| `mutation/web-metrics-tests` | 27/12 04:11 | 114 | `b1663fe920` | test(metrics): record what the new dashboard checks read |
+| `mutation/web-metrics-tests` | 27/12 04:50 | 124 | `8f727191b0` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 03:18 | 41 | `6136864bd8` | docs(repo): record the state of the web packages mutation lot |
