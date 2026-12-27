@@ -315,7 +315,9 @@ public class MemesTest extends Bench {
 		shot(all, name);
 	}
 
+	/** Waits for the threads a touch starts: the button of a window only acts on the next turn of the main thread. */
 	private static void away() throws Exception {
+		ShadowLooper.idleMainLooper();
 		for (Thread t : Thread.getAllStackTraces().keySet())
 			if (t.getName().equals("pictures") || t.getName().equals("picture")) t.join();
 		ShadowLooper.idleMainLooper();
@@ -372,6 +374,47 @@ public class MemesTest extends Bench {
 		away();
 		Assert.assertNull(sent);
 		Assert.assertEquals("Capture copiée : à coller dans le champ", f(k, "notice"));
+	}
+
+	/** A picture turned for one field never lands in the next one, and one that cannot be turned is copied as it is. */
+	@Test
+	public void turnedForItsFieldOnly() throws Exception {
+		start(1170);
+		File f = new File(k.getCacheDir(), "a.webp");
+		try (FileOutputStream o = new FileOutputStream(f)) {
+			o.write(bytes(disc(0xffffffff), Bitmap.CompressFormat.WEBP));
+		}
+		Clips c = (Clips) f(k, "clips");
+		c.add(f, "image/webp");
+		k.i.contentMimeTypes = new String[] { "image/png" };
+		sent = null;
+		k.picture(c.all.get(0));
+		k.onFinishInput();
+		k.onStartInput(k.i, false);
+		away();
+		Assert.assertNull("the field was left meanwhile", sent);
+
+		Store.write(c.picture(c.all.get(0)), "no picture any more");
+		k.picture(c.all.get(0));
+		k.onFinishInput();
+		k.onStartInput(k.i, false);
+		away();
+		Assert.assertEquals("", f(k, "notice"));
+		k.picture(c.all.get(0));
+		away();
+		Assert.assertNull(sent);
+		Assert.assertEquals("Capture copiée : à coller dans le champ", f(k, "notice"));
+	}
+
+	/** A sticker is a plain picture where no sticker is taken. */
+	@Test
+	public void stickerAsAPicture() throws Exception {
+		start(1170);
+		k.i.contentMimeTypes = new String[] { "image/png" };
+		sent = null;
+		k.picture(Sticker.of(disc(0xffffffff)));
+		away();
+		Assert.assertTrue("" + sent, sent.getLastPathSegment().endsWith(".png"));
 	}
 
 	/** A copied picture is kept with words from its page. */
