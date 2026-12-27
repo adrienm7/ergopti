@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 04:02 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 04:03 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -46,7 +46,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - dev is `0e16aa8071` since 02:52 (Windows pause fixed). Next push: `ci-green-3` of the orchestrator, then my first batch.
 - **`tools-build-python-b`: finished, read and accepted for dev, `ba55f27837`** (99.99 %, one mutant pins the hash of an upstream file). At integration: ordinal of `ai-and-network/suite.json`, one `package.json` alias, dev's side of `check-scans.json` then record again. Its container takes `tools-diagnostics-rest`.
 - **Question for the maintainer:** `packages/analysis/corpus/src/common/conversion_corpus.py`, offered by the site, maps many sequences to old layout shortcuts (« j’étais » → « gx★ », « âne » → « éêne »): which table is intended?
-- `tools-diagnostics-rest`: `ahk-line-sampler.ahk`, `run-windows-group7-*.ps1`, `notepad-callers.*` are to CONNECT, not to delete (decision in the README of the lots).
 - `keyboard-macos-runtime` pushed `7d67ac92`: 9,651 killed of 11,554 (83.5 %), `config.lua` (1,471 mutants) still to measure, about 400 equivalents to have refuted by others. Trial merge with `285ffd3e7c`: 5,094 keyboard tests green, only conflict `code-quality-baseline.json` (`--shrink`).
 - **`web-imports-palette`: finished, read and accepted for dev, `968f8ba146`** (96.9 % raw, every one of its 217 survivors has a reason; 12 bugs fixed). Its page and TSV stay (the web tool has no `--check-equivalents`). At integration: 55 `package.json` aliases, `shared-ui/suite.json`, dev's side of `check-scans.json`. Its container takes `tools-build-node`, leaving `build-word-context.cjs`, `build-dictionaries.cjs`, `hotstring-generators.cjs` until `keyboard-languages` has landed.
 - `gestures-windows` on GitHub (`bec485e9`, all green), later commits go to its `-wip` branch.
@@ -75,6 +74,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - First batch, second try at 04:01 on `a8492b5ee3` (local branch `batch-1b` of the coordinator). First try: Windows, macOS, Linux green; two incomplete records only, now redone. `fd0d7bcb06` is no longer needed: dev repaired the « Rename drill » itself.
 - `hotstrings-windows`: engine fix `28ab32d8ab` (local, pushed after the running push): texts up to 200,000 characters load, and a **second bug**, one damaged line (forbidden escape, duplicate key) lost every hotstring; that line alone is now left aside and the file keeps its bytes. It goes on with the same pattern in `ai/engine`, `menu/engine/helpers.ahk`, `toml/config_loader.ahk`, `layout_manager/editor_window.ahk`; `keyboard-windows` checks `layers/loader.ahk`; `hotstrings-macos` checks what macOS and Linux do with a damaged line (the shared decoder refuses the whole file).
 - `tools-build-node` pushed `0e5cbd4ef6`, head `465505dcfb` being pushed: every file done, 110 equivalents read by another agent, bugs fixed in two generators and two importers; final measure to run.
+- `tools-build-python-a` pushed `6253845f92`, `d2006faf9f` being pushed: 96 to 99.7 % by file, except `remap_runtime_build` (89 %, signing lines not judged); equivalents to refute and to list. For the maintainer: `--export-owned` and `--source-controls` of `remap_runtime_build` always refuse, files they need were never committed.
+- `tools-diagnostics-rest`: first push done; second refused by the quality ratchet, being repaired.
+- Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
 
 ## Branches
 
