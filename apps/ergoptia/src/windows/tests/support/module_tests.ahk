@@ -667,6 +667,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/cache/test_language_index.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_distances_rolls.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_equals_triggers.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/families/test_glyph_before_defaults.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_masks_and_glyphs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_register_everything.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/families/test_registration_order.ahk"] := true
@@ -2381,6 +2382,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/cache/test_language_index.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_distances_rolls.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_equals_triggers.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_glyph_before_defaults.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_masks_and_glyphs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_register_everything.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/families/test_registration_order.ahk
