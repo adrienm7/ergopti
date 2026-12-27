@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -21,15 +22,15 @@ import java.util.Set;
  * typed too, and must stay. The fingers fall as Typist says.
  *
  * <p>Arguments: catalog folder, language, folder of the language, sentences,
- * confused_words.txt; then « --show kind » to print what is not repaired, or
- * « --strength eager ».
+ * confused_words.txt, with written_wrong.txt beside it; then « --show kind » to print what is not repaired (« right »: the right words changed),
+ * « --strength eager », or « --words 500 » to measure fewer of each kind.
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
-	private static final int WANTED = 3000;
+	private int wanted = 3000;
 	private static final int SHORTEST = 3;
 	/** A word that takes two mistakes has at least this many letters. */
 	private static final int SHORTEST_TWO = 5;
@@ -44,10 +45,12 @@ public final class MeasureMistakes {
 		/** As the text writes it, without what an apostrophe joins to it. */
 		String shown;
 		String lower;
-		/** The word after it, « j’ » included, or null when the sentence stops or a mark parts them. */
+		/** The word after it, « j’ » included, or the mark of Context for what ends the sentence or cuts it; null for a dash. */
 		String next;
 		/** The same as the text writes it. */
 		String nextShown;
+		/** The word after it when only a space or an apostrophe parts them, else null. */
+		Word follower;
 		/** Whether an apostrophe joins it to the word before. */
 		boolean isJoined;
 		boolean isName;
@@ -72,8 +75,12 @@ public final class MeasureMistakes {
 	private final String[] elisions;
 	private final List<List<String>> confused = new ArrayList<>();
 	private final List<List<String>> endings = new ArrayList<>();
+	/** The mistakes of the sentences themselves: « written right », then the next word when it matters. */
+	private final Set<String> writtenWrong = new HashSet<>();
 	private int stem;
 	private Kind shown;
+	/** Whether the right words that change are printed. */
+	private boolean isRightShown;
 	private Rules.Strength strength = Rules.Strength.NORMAL;
 	private final List<Long> nanos = new ArrayList<>();
 
@@ -88,6 +95,9 @@ public final class MeasureMistakes {
 		engine = new WordEngine(letters, rules, all, all, new KeyNeighbours(keys), new UserWords(letters, rules));
 		typist = new Typist(letters, keys, Measure.SPREAD);
 		elisions = rules.elisions(language);
+		for (String line : Measure.read(lists.resolveSibling("written_wrong.txt")).split("\n")) {
+			if (line.startsWith(language + " ")) writtenWrong.add(line.substring(language.length() + 1));
+		}
 		for (String line : Measure.read(lists).split("\n")) {
 			String[] parts = line.split(" ", 3);
 			if (!parts[0].equals(language)) continue;
@@ -104,6 +114,20 @@ public final class MeasureMistakes {
 
 	private static boolean isInWord(String line, int at) {
 		return at < line.length() && (Character.isLetter(line.charAt(at)) || "'’".indexOf(line.charAt(at)) >= 0);
+	}
+
+	/** What stands after a word when it is no other word: the end of the sentence, or what cuts it. */
+	private String markAt(String line, int end) {
+		int at = end;
+		while (at < line.length() && Character.isWhitespace(line.charAt(at))) at++;
+		if (at == line.length()) return Context.START;
+		String mark = Context.of(line.substring(0, at + 1), elisions, letters).second;
+		return mark.equals(Context.START) || mark.equals(Context.BREAK) ? mark : null;
+	}
+
+	/** Whether what follows a word tells something of it. */
+	private boolean isTold(String next) {
+		return next != null && (next.equals(Context.START) || next.equals(Context.BREAK) || engine.knows(next));
 	}
 
 	/** The words of a sentence. */
@@ -132,7 +156,9 @@ public final class MeasureMistakes {
 				if (follows && word.lower != null) {
 					last.next = word.lower;
 					last.nextShown = word.shown;
+					last.follower = word;
 				}
+				if (cut == end) word.next = markAt(line, end);
 				out.add(word);
 				from = cut;
 			}
@@ -199,6 +225,13 @@ public final class MeasureMistakes {
 		Typist.Typed typed;
 		String right;
 		String next;
+		/** Whether a space cut the word, so that the one before is a part of it. */
+		boolean isCut;
+	}
+
+	/** Whether one finger alone makes this mistake. */
+	private static boolean isSlip(Kind kind) {
+		return kind.ordinal() <= Kind.EXTRA.ordinal() || kind == Kind.SHORT;
 	}
 
 	/** Types a word with a mistake; null when it takes no such one. */
@@ -216,25 +249,26 @@ public final class MeasureMistakes {
 				if (asTyped.equals(word.lower) || word.lower.indexOf(Letters.APOSTROPHE) >= 0) return null;
 				break;
 			case APOSTROPHE:
-				boolean isHead = word.lower.endsWith("’") && word.next != null;
+				boolean isHead = word.lower.endsWith("’") && word.nextShown != null;
 				if (word.lower.indexOf(Letters.APOSTROPHE) < 0) return null;
 				if (isHead) {
 					made.right = word.lower + word.next;
-					made.next = null;
+					made.next = word.follower.next;
 				}
 				asTyped = made.right.replace("’", "");
 				break;
 			case GLUED:
-				if (word.next == null || word.lower.endsWith("’") || word.next.endsWith("’") || word.next.length() < 2 || word.lower.length() < 2) return null;
+				if (word.nextShown == null || word.lower.endsWith("’") || word.next.endsWith("’") || word.next.length() < 2 || word.lower.length() < 2) return null;
 				if (!word.next.equals(word.nextShown) || !vocabulary.knows(word.next)) return null;
 				made.right = word.lower + " " + word.next;
 				asTyped = word.lower + word.next;
-				made.next = null;
+				made.next = word.follower.next;
 				break;
 			case SPACE:
 				if (word.lower.length() < SHORTEST_TWO || !isLong) return null;
 				int cut = 2 + random.nextInt(word.lower.length() - 3);
 				made.before += word.lower.substring(0, cut) + " ";
+				made.isCut = true;
 				asTyped = word.lower.substring(cut);
 				break;
 			case HOMOPHONE:
@@ -247,6 +281,9 @@ public final class MeasureMistakes {
 				break;
 			case REAL:
 				if (word.lower.length() < 2) return null;
+				break;
+			case SHORT:
+				if (word.lower.length() != 2 || word.lower.indexOf(Letters.APOSTROPHE) >= 0) return null;
 				break;
 			default:
 				if (!isLong) return null;
@@ -274,10 +311,10 @@ public final class MeasureMistakes {
 		if (kind == Kind.TWO) {
 			if (!spoil(SLIPS[random.nextInt(SLIPS.length)], made.typed, random)) return null;
 			if (!spoil(SLIPS[random.nextInt(SLIPS.length)], made.typed, random)) return null;
-		} else if (kind.ordinal() <= Kind.EXTRA.ordinal() && !spoil(kind, made.typed, random)) return null;
+		} else if (isSlip(kind) && !spoil(kind == Kind.SHORT ? Kind.NEIGHBOUR : kind, made.typed, random)) return null;
 		// Two mistakes may undo each other, and one may write a word that exists: REAL measures those.
 		String text = made.typed.text.toString();
-		if (text.equals(made.right) || (kind.ordinal() <= Kind.EXTRA.ordinal() && vocabulary.knows(text))) return null;
+		if (text.equals(made.right) || (isSlip(kind) && vocabulary.knows(text))) return null;
 		return made;
 	}
 
@@ -290,14 +327,16 @@ public final class MeasureMistakes {
 		if (!letters.toLower(context.typed).equals(typed)) return typed;
 		float[] touches = typed.indexOf(Letters.APOSTROPHE) >= 0 ? null : asked.typed.places();
 		long start = System.nanoTime();
-		WordEngine.Correction made = engine.correct(context, next, strength, touches);
+		WordEngine.Correction made = asked.before.endsWith(" ") ? engine.join(context, next, strength) : null;
+		if (made == null) made = engine.correct(context, next, strength, touches);
 		nanos.add(System.nanoTime() - start);
-		return made == null ? typed : made.text;
+		if (made != null && made.kind == WordEngine.Kind.JOIN && asked.isCut) return made.text;
+		return made == null ? typed : made.kind == WordEngine.Kind.JOIN ? "+" + made.text : made.text;
 	}
 
 	private String lower(String text) {
 		StringBuilder out = new StringBuilder();
-		for (String part : text.split(" ")) out.append(out.length() == 0 ? "" : " ").append(letters.toLower(part));
+		for (String part : text.split(" ")) out.append(out.length() == 0 ? "" : " ").append(part.startsWith("+") ? part : letters.toLower(part));
 		return out.toString();
 	}
 
@@ -307,7 +346,7 @@ public final class MeasureMistakes {
 		tally.all++;
 		if (alone.equals(asked.right)) tally.repaired++;
 		else if (!alone.equals(typed)) tally.wrong++;
-		if (asked.next == null || !engine.knows(asked.next)) {
+		if (!isTold(asked.next)) {
 			if (kind == shown && !alone.equals(asked.right)) show(asked, alone);
 			return;
 		}
@@ -338,7 +377,7 @@ public final class MeasureMistakes {
 		for (Kind kind : Kind.values()) {
 			Tally tally = new Tally();
 			// Another order for each kind, so that a rare one is not the first sentences alone.
-			for (int i = 0; i < words.size() && tally.all < WANTED; i++) {
+			for (int i = 0; i < words.size() && tally.all < wanted; i++) {
 				int at = (int) Math.floorMod(i * 7919L + kind.ordinal() * 104729L, (long) words.size());
 				Random random = new Random(Measure.SEED ^ (at + 1) * SHUFFLE ^ kind.ordinal());
 				Case asked = make(kind, words.get(at), random);
@@ -356,7 +395,6 @@ public final class MeasureMistakes {
 		int followed = 0;
 		int after = 0;
 		int all = 0;
-		boolean isShown = shown == null && System.getProperty("show.right") != null;
 		for (int at = 0; at < words.size(); at++) {
 			Word word = words.get(at);
 			if (word.lower == null || word.lower.endsWith("’")) continue;
@@ -365,26 +403,39 @@ public final class MeasureMistakes {
 			boolean canTouch = typist.canType(word.lower);
 			float[] touches = canTouch ? typist.right(word.lower, random).places() : null;
 			Context context = Context.of(word.before + word.shown, elisions, letters);
-			WordEngine.Correction made = engine.correct(context, null, strength, touches);
-			if (made != null) alone++;
+			// Two words that a dash joins are no word cut by a space.
+			boolean isApart = word.before.endsWith(" ");
+			WordEngine.Correction made = isApart ? engine.join(context, null, strength) : null;
+			if (made == null) made = engine.correct(context, null, strength, touches);
+			if (isSpoilt(word, made)) alone++;
 			WordEngine.Correction then = made;
-			if (word.next != null && engine.knows(word.next)) {
+			if (isTold(word.next)) {
 				followed++;
-				WordEngine.Correction better = engine.correct(context, word.next, strength, touches);
+				WordEngine.Correction better = isApart ? engine.join(context, word.next, strength) : null;
+				if (better == null) better = engine.correct(context, word.next, strength, touches);
 				if (better != null) then = better;
-				if (then != null) after++;
+				if (isSpoilt(word, then)) after++;
 			}
-			if (isShown && then != null) System.out.println("  right: " + word.before + "[" + word.shown + "] " + word.next + " => " + then.text);
+			if (isRightShown && isSpoilt(word, then)) System.out.println("  right: " + word.before + "[" + word.shown + "] " + word.next + " => " + then.text);
 		}
 		System.out.println(String.format(Locale.ROOT, "right words: %d, changed %.2f in 1000; %d with the next word, changed %.2f in 1000",
 			all, 1000.0 * alone / all, followed, 1000.0 * after / Math.max(1, followed)));
+	}
+
+	/** Whether a right word was changed: a mistake of the text itself may be repaired. */
+	private boolean isSpoilt(Word word, WordEngine.Correction made) {
+		if (made == null) return false;
+		String repair = word.lower + " " + lower(made.text);
+		return !writtenWrong.contains(repair) && !writtenWrong.contains(repair + " " + word.next);
 	}
 
 	public static void main(String[] arguments) throws IOException {
 		MeasureMistakes measure = new MeasureMistakes(Paths.get(arguments[0]), arguments[1], arguments[2], Paths.get(arguments[4]));
 		for (int i = 5; i + 1 < arguments.length; i += 2) {
 			String value = arguments[i + 1].toUpperCase(Locale.ROOT);
-			if (arguments[i].equals("--show")) measure.shown = Kind.valueOf(value);
+			if (arguments[i].equals("--words")) measure.wanted = Integer.parseInt(value);
+			else if (arguments[i].equals("--show") && value.equals("RIGHT")) measure.isRightShown = true;
+			else if (arguments[i].equals("--show")) measure.shown = Kind.valueOf(value);
 			else if (arguments[i].equals("--strength")) measure.strength = Rules.Strength.valueOf(value);
 			else throw new IllegalArgumentException(arguments[i]);
 		}

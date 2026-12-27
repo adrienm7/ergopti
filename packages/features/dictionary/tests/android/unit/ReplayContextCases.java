@@ -119,15 +119,16 @@ public final class ReplayContextCases {
 				return "";
 			case "suggest":
 			case "correct":
+			case "join":
 			case "next-letters":
 			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
-				if (f[0].equals("correct")) {
-					// The word after it, once it is known.
+				if (f[0].equals("correct") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
-					WordEngine.Correction made = engine.correct(context, next, strength, touches(f));
+					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
+						: engine.correct(context, next, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));

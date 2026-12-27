@@ -1,0 +1,47 @@
+# packages/features/dictionary/tests/android/integration/written_wrong.txt
+# Mistakes the measured sentences hold themselves, found by reading what the
+# engine changes in them: language, word written, right word, and the word after
+# it when the written one is right elsewhere. Repairing one of them is no right
+# word changed.
+fr a à cause
+fr appellé appelé
+fr marriage mariage
+fr soeur sœur
+fr oeuf œuf
+fr oeil œil
+fr foetale fœtale
+fr dêtre d’être
+fr accod accord
+fr tequilla tequila
+fr ll il
+fr cotés côtés
+en cafeine caffeine
+en gramatically grammatically
+en thi this
+de daß dass
+de muß muss
+de schluß schluss
+de verdruß verdruss
+de edinburg edinburgh
+de gleungen gelungen
+de einwwohner einwohner
+es simplement simplemente
+es reir reír
+es cuando cuándo te
+es quien quién eres
+es como cómo puedes
+es si sí quiero
+es tu tú lamentarás
+es vater váter
+es conversacion conversación
+es petroleo petróleo
+es dejame déjame
+it ucello uccello
+it siami siamo
+it seren serena
+pt praque parque
+pt casamo casamos
+pt alguem alguém
+pt bêbê bebê
+nl egoistisch egoïstisch
+nl gespeid gespreid

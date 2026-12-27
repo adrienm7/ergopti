@@ -109,6 +109,7 @@ function replayLines() {
 	for (const [table, kind] of [
 		['suggest', 'suggest'],
 		['correct', 'correct'],
+		['join', 'join'],
 		['next_letters', 'next-letters']
 	]) {
 		for (const c of vectors[table]) {

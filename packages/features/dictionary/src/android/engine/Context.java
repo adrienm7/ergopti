@@ -16,6 +16,8 @@ public final class Context {
 	/** A number, a quote or a bracket: nothing to rank from. */
 	public static final String BREAK = "#";
 
+	/** The word before the first one, in lower case; empty when unknown. */
+	public final String third;
 	/** The word before the previous one, in lower case; empty when unknown. */
 	public final String first;
 	/** The previous word, in lower case, START or BREAK. */
@@ -27,10 +29,11 @@ public final class Context {
 	public final List<String> earlier;
 
 	public Context(String first, String second, String typed) {
-		this(first, second, typed, Collections.<String>emptyList());
+		this("", first, second, typed, Collections.<String>emptyList());
 	}
 
-	private Context(String first, String second, String typed, List<String> earlier) {
+	private Context(String third, String first, String second, String typed, List<String> earlier) {
+		this.third = third;
 		this.first = first;
 		this.second = second;
 		this.typed = typed;
@@ -44,6 +47,7 @@ public final class Context {
 	public static Context of(String before, String[] elisions, Letters letters) {
 		List<String> cut = Arrays.asList(elisions);
 		List<String> earlier = new ArrayList<String>();
+		String oldest = "";
 		String older = "";
 		String previous = START;
 		int i = 0;
@@ -57,14 +61,16 @@ public final class Context {
 				for (int mark = word.indexOf(Letters.APOSTROPHE); mark > 0; mark = word.indexOf(Letters.APOSTROPHE)) {
 					String head = letters.toLower(word.substring(0, mark));
 					if (head == null || !cut.contains(head)) break;
+					oldest = older;
 					older = previous;
 					previous = head + Letters.APOSTROPHE;
 					earlier.add(previous);
 					word = word.substring(mark + 1);
 				}
-				if (end == before.length()) return new Context(known(older, previous), previous, word, earlier);
+				if (end == before.length()) return at(oldest, older, previous, word, earlier);
 				if (word.isEmpty()) continue;
 				String lower = letters.toLower(word);
+				oldest = older;
 				older = previous;
 				previous = lower == null ? BREAK : lower;
 				if (lower != null) earlier.add(lower);
@@ -79,7 +85,12 @@ public final class Context {
 			}
 			i++;
 		}
-		return new Context(known(older, previous), previous, "", earlier);
+		return at(oldest, older, previous, "", earlier);
+	}
+
+	private static Context at(String oldest, String older, String previous, String typed, List<String> earlier) {
+		String first = known(older, previous);
+		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier);
 	}
 
 	private static boolean isInWord(char c) {
@@ -89,6 +100,11 @@ public final class Context {
 	/** The older word counts only beside a real previous word. */
 	private static String known(String older, String previous) {
 		return previous.equals(START) || previous.equals(BREAK) ? "" : older;
+	}
+
+	/** The context of the previous word, for another one in its place; what stood further away is forgotten. */
+	Context ofPrevious() {
+		return new Context("", third, first.isEmpty() ? BREAK : first, "", Collections.<String>emptyList());
 	}
 
 	/** Whether the next word starts a sentence. */
