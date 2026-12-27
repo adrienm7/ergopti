@@ -33,6 +33,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] **`core-windows-b`** (branch `mutation/core-windows-b-end`): no official score. Tests written for all 58 files
+        (about 23,600 mutants), equivalents of `network`, `ui` and `logger` read again. Left: one official run, then the mutants of 32 entries that named
+        several; seen and not repaired, three red tests of the TOML engine. How to resume:
+        [core-windows-b](docs/plans/mutation-lots/core-windows-b.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

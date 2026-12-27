@@ -56,7 +56,7 @@ Most of their mutants are killed; the page lists what is left.
 
 | Lot                                           | Tests              | What is left                                                                                | Start from     |
 | --------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- | -------------- |
-| [core-windows-b](core-windows-b.md)           | windows            | 44 files of `network` and `ui` never judged, 18,712 mutants                                 | `dev`          |
+| [core-windows-b](core-windows-b.md)           | windows            | tests written and equivalents read again; the official run and 32 entries remain            | `dev`          |
 | [core-windows](core-windows.md)               | windows            | 3,482 mutants without a verdict, 882 to confirm                                             | `dev`          |
 | [hotstrings-macos](hotstrings-macos.md)       | macos              | 43 files never measured in full, 12,680 mutants; 170 open                                   | `dev`          |
 | [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
