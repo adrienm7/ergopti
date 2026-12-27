@@ -68,6 +68,9 @@ local _install_epoch = 0
 local _timer_owner = nil
 local _stop_waiters = {}
 local _stop_failure_detail = nil
+-- A stop could not cancel the wizard's timer; told only if it still runs once
+-- the installer has settled.
+local _stop_timer_refused = false
 local run_wizard_step
 local cancel_install_cleanup_retry
 local schedule_install_cleanup_retry
@@ -412,6 +415,7 @@ local function complete_stop_waiters(ok_result, detail)
 	local waiters = _stop_waiters
 	_stop_waiters = {}
 	_stop_failure_detail = nil
+	_stop_timer_refused = false
 	for _, callback in ipairs(waiters) do
 		local ok, err = xpcall(function()
 			callback(ok_result == true, detail)
@@ -429,7 +433,10 @@ local function complete_stop_waiters_if_settled()
 		complete_stop_waiters(false, _stop_failure_detail)
 		return
 	end
-	if _timer_owner ~= nil then return end
+	if _timer_owner ~= nil then
+		if _stop_timer_refused then complete_stop_waiters(false, "onboarding-stop-incomplete") end
+		return
+	end
 	complete_stop_waiters(true, "onboarding-stopped")
 end
 
@@ -1558,7 +1565,7 @@ function M.stop(on_done)
 	end
 	local settled = installer_settled and timer_settled
 	if joins_settlement and timer_settled ~= true then
-		_stop_failure_detail = "onboarding-stop-incomplete"
+		_stop_timer_refused = true
 	end
 	if settled then
 		complete_stop_waiters_if_settled()

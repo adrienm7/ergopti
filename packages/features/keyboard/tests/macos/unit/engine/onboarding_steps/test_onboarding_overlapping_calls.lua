@@ -153,3 +153,60 @@ helpers.describe("karabiner onboarding: a call inside a timer's call", function(
 		end)
 	end)
 end)
+
+helpers.describe("karabiner onboarding: a timer refused, then canceled, while the install exits", function()
+	--- Stops an install and a wizard whose timer refuses that stop's cancellations.
+	local function refused(run)
+		World.run({}, function(world)
+			local scheduler = require("core.events.timer_scheduler")
+			wizard(world)
+			local wait, task = world.calls.timers[1], World.advance(world, "download")
+			local cancel = scheduler.cancel
+			scheduler.cancel = function(handle)
+				if handle == wait then return false end
+				return cancel(handle)
+			end
+			stop(world)
+			helpers.assert_eq({ world.answers, wait.cancelled }, { {}, false })
+			run(world, wait, task, function() scheduler.cancel = cancel end)
+		end)
+	end
+
+	helpers.it("(stop-timer-settled-late) a later stop that cancels it leaves nothing to report", function()
+		refused(function(world, wait, task, let_go)
+			let_go()
+			stop(world)
+			helpers.assert_eq({ world.answers, wait.cancelled }, { {}, true })
+			task:complete(15, "", "")
+			helpers.assert_eq(world.answers, { STOPPED, STOPPED })
+		end)
+	end)
+
+	helpers.it("(stop-timer-settled-late) so does the timer's own next tick", function()
+		refused(function(world, wait, task, let_go)
+			let_go()
+			wait.callback()
+			helpers.assert_eq(wait.cancelled, true)
+			task:complete(15, "", "")
+			helpers.assert_eq(world.answers, { STOPPED })
+		end)
+	end)
+
+	helpers.it("a timer still refused is reported to every caller, and to them alone", function()
+		refused(function(world, _, task, let_go)
+			stop(world)
+			task:complete(15, "", "")
+			local incomplete = { false, "onboarding-stop-incomplete" }
+			helpers.assert_eq(world.answers, { incomplete, incomplete })
+			let_go()
+			local second = World.advance(world, "download")
+			world.answers = {}
+			stop(world)
+			wizard(world)
+			second:complete(15, "", "")
+			helpers.assert_eq(world.answers, {}, "the next stop waits for its own timer")
+			world.onboarding.stop()
+			helpers.assert_eq(world.answers, { STOPPED })
+		end)
+	end)
+end)
