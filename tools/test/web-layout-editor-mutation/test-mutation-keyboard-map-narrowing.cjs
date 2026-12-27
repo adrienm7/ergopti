@@ -85,3 +85,11 @@ test('a stored choice that cannot be read leaves the function row off', () => {
 	page.fire(page.byId('form'), 'change');
 	assert.equal(stored['ergopti-keyboard-map'], '{"form":"iso","functionRow":false}');
 });
+
+test('with no layer to show, the note says no key holds one', () => {
+	// A held key that opens no layer used to be named as the key of the missing one.
+	const rows = [row('tap_hold', ['caps_lock'], { hold: true, action: 'copy' })];
+	const page = openPage(snapshot({ levels: {}, rows }));
+	page.choose('view-layers');
+	assert.equal(page.byId('note').textContent, 'keyboard_map.note.layer_unheld');
+});
