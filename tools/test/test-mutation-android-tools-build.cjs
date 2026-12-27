@@ -98,6 +98,8 @@ const staged = box.build([], { STAGE: 'beta', ANDROID_JAR: '/own/android.jar' })
 assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45)\n`);
 assert.ok(staged.calls[2].argv.includes('/libraries/api.jar:/own/android.jar'));
 
+assert.match(box.build([], { SAY: 'aapt' }).stdout, /^aapt speaks$/m, 'a tool is heard');
+
 // =================================
 // ======= 2/ The test build =======
 // =================================

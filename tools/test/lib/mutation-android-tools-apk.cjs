@@ -46,6 +46,9 @@ fs.appendFileSync(process.env.TOOL_LOG, JSON.stringify({
 	name, argv, cwd: process.cwd(), pass: process.env.ANDROID_KEYSTORE_PASS ?? null,
 	...(at < 0 ? {} : { keyExisted: fs.existsSync(argv[at + 1]) })
 }) + '\\n');
+// keytool writes its file, so it needs the folder, and a tool's words reach the user.
+if (at >= 0) fs.writeFileSync(argv[at + 1], 'key');
+if (process.env.SAY === name) console.log(name + ' speaks');
 if (name === 'node') fs.mkdirSync(path.join(process.env.ANDROID_SANDBOX, '${APP}', 'out', 'assets'), { recursive: true });
 if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAIL_TOOL === name) process.exit(3);
