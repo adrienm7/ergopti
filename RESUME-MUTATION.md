@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:44 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 08:04 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -44,9 +44,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `swift` (`mutation/swift-end`, never to dev): tests of the second pass pushed, one more bug fixed (`ManagedOllamaConnection.line`, a read that cuts CR/LF); complete measure started at about 03:45, about five hours.
 - Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
-- `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
-- `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
 - **First batch**: `tools-build-python-b` + `web-imports-palette`, every gate green on `a8492b5ee3` at 04:45; put on `3d92237fb0` and checked again, then pushed to dev. The orchestrator waits for it.
 - **`gestures-macos` finished**: `301c4f67b6`, 100 % (6,267 mutants), page removed, hook passed. To bring to dev in the second batch. Its container now does `updater-lua` (`mutation/updater-lua-end`).
 - **Finished, to bring to dev in the second batch** (all 100 %): `gestures-macos` `301c4f67b6`, `tools-build-node` `aa89fb714e` (4,962 mutants), `keyboard-macos-adapters` `07dc8f0e27` (9,645 mutants, 19 bugs; dev not merged in it, only the two generated site files conflict; bring it before the two other macOS keyboard lots).
@@ -61,7 +59,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Lua measures about 40 times faster**: `nearest-killers.cjs` at the root of the branch `coordination`, loaded with `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs …`. Real fix in `lua-lane.cjs` given to `tools-maintainer-mutation`.
 - `tools-dev-bench`: `8025af4b97` (Node 100 % of 3,514; Python 98 to 100 %, survivors explained but not recorded; Lua benches not measured): its container finishes it, then takes `menu-windows`. **Privacy point to settle: `npm run sync:ahk` can copy the private AHK file whole into the public tree.**
 - **Second batch assembled in `wt2`** (branch `batch-2`, local): gestures-macos, tools-build-node, keyboard-macos-adapters, hotstrings-windows (`9f034aac83`), web-dialogs (`3023d22361`); its check-scans record is being written, then verify from the main clone. Third: actions-workflows-lua, keyboard-linux, actions-macos-engine (100 %, `07dedb00f2` not on GitHub yet).
-- `shortcuts-macos`: 48 of 128 and 81 of 148 equivalents fell; two groups left, then the complete measure.
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
@@ -69,7 +66,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
 - `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). `?instance=` repaired: `09722c96`. Still to come: rest of `included()`, Lua order, AHK continuation sections.
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
-- `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
 - **`web-packages` ready: `b0db5d865e`** (every file 100 % of what can be observed, 110 equivalents read again), page and TSV stay; third batch. `web-hotstring-editor` `2e7244f2ff` in its final measure. `settings` started: `mutation/settings-end`.
 - For Adrien: his decision of 24 December (« One SendInput call stays in the Windows app », for an accepted prediction typed in a terminal) keeps code nothing calls today; entry in TODO.md of `mutation/core-windows-b-end`.
@@ -94,16 +90,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`actions-workflows-lua`: FINISHED, 100 %, 87 equivalents judged again, `887e3c001c` on GitHub, every shipped change read and accepted**, third batch (after `keyboard-linux`; adapt `editor_host.lua`).
 - `keyboard-linux-after`: broken extension manifest hiding every extension's shortcuts in the Linux menu, corrected, SHA to come (third batch).
 - `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
-- `shortcuts-macos`: `2c750f438b` on GitHub, `7c7b874e` pushing; 218 of 557 equivalents were false; complete measure running; still to answer: AI switch in `script_control.lua`.
 - `tools-build-python-a`: `d2006faf9f` on GitHub, hook green; equivalents being tried again, signing lines left. A push killed for lack of memory passes with `taskset -c 0,1 git push`.
-- **Batch 2 verified on `97bbb845ee`, all green: `a76dccfa5a`**, saved on `mutation/integration-2`; the whole Windows suite runs. It waits for the orchestrator, then rebase, verify, push.
 - `hotstrings-macos`: damaged line alone in `a1f9e48deb`, pushing on `mutation/hotstrings-macos-end`.
 - **`keyboard-windows`: FINISHED, 100 % on 46 files, `209769ed2d` on `mutation/keyboard-windows-tests`** (take this SHA, not the head: the same branch now carries `ai-windows-engine`). Based on `ff096b65e4`, dev not merged. Every shipped change read and accepted, third batch. To try on a real Windows: fast typing with key chords, Caps Lock light, Caps Word touchpad.
 - `keyboard-macos-runtime`: 100 % of 11,278, `c10738186d` on GitHub, then `51ffa52ed6`. To dev after `keyboard-macos-engine`, with its seven lines of `init.lua`. Its container now does `settings-windows` on the same branch, from `51ffa52ed6`.
 - `web-metrics`: `7258f80ce6` on GitHub, final measure until about 08:50. `shortcuts-lua`: `ecb1e2df2a`, 64 mutants left in 4 files, and the AI switch in `script_chords.lua`. `shortcuts-macos`: AI switch corrected (`4d2c02c976`).
-- The orchestrator's batch: last checks, expected on dev at about 07:45.
 - `gestures-linux`: 200 equivalents, all read again (15 more were false); fourth bug (`set_action_parameter`); last measure running.
-- **Batch 3 assembled** on `a76dccfa5a` (local branch `batch-3`): `keyboard-windows` `209769ed2d`, `actions-workflows-lua` `887e3c001c`, `web-packages` `b0db5d865e`, the Linux Encryptor (`ebdea875db`, its files only), the AHK sync refusal `72a1c3c897`, updater corrections (`953d73acbe` `fdcf6567a5` `05df650cbd` `c74738fd26`), `hotstrings-windows` second part (`6d86690a05e..0596598548`). Linux suite green, macOS running. Still to do: check record (the same SHAs with `rec3.cjs`), whole verification.
 - `keyboard-macos-engine`: `1de1acf221` on GitHub, the guards and a real lease bug (a "Stop" of the menu could be undone by a late answer) pushing; judgment running; `init.lua` has 7,598 lines, limit 7,600.
 - `ai-linux`: nothing of its own on GitHub yet; key masking done (`63ffbb4ca3`), push refused by two structure rules, being repaired; 5,553 mutants never judged being measured.
 - `updater-lua`: new Linux bug, an update asked while paused blocks every later download window, corrected (`594120b4da`, next push). `settings`: `2fbb8ca263` pushing. `web-hotstring-editor`: `2e02e7a629` pushing (preview of a power of no number). `shortcuts-windows`: `db33cc17` in the hook.
@@ -114,7 +106,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `ai-windows-engine`: from `79943b3e3a` on `mutation/keyboard-windows-tests`, pushing: the reason of a refused Ollama start was lost (`e106ac9ca2`), a layer switched off while its first key was still held (Windows and macOS `generator.lua`).
 - **`actions-macos-shortcuts`: 100 %, `0f1372a558` on GitHub, every shipped change read and accepted**, fourth batch; seven macOS bugs. Its 581 equivalents: second reading asked. Its container then helps on `editor_page.js`, lines 3800 to 4899.
 - `web-layout-editor`: `editor_page.js` judged up to line 2699 (62.5 %, 820 survivors being handled); its container keeps lines 1 to 3799, `web-metrics` takes 4900 to the end later.
-- Fourth batch so far: `actions-macos-shortcuts`, `tools-diagnostics-rest` `716b89788d`.
+- **Batches 2 and 3 joined on dev `16b5a1b8e5`** (local branch `batch-4`; batch 2 alone is safe on `mutation/integration-2`, `a76dccfa5a`; the whole Windows suite ran on it: 31,952 passed, one red to look at, `test_accented_shortcuts_emit_behaviour.ahk`). Check record running, then the whole verification, then the push. If this container is lost: replay from the lot SHAs listed below.
+  Batch 3 = `keyboard-windows` `209769ed2d`, `actions-workflows-lua` `887e3c001c`, `web-packages` `b0db5d865e`, Linux Encryptor files of `ebdea875db`, `72a1c3c897`, `953d73acbe` `fdcf6567a5` `05df650cbd` `c74738fd26`, `6d86690a05e..0596598548`.
+- **Next batch, all read and accepted**: `actions-macos-shortcuts` `0f1372a558`, `tools-diagnostics-rest` `716b89788d`, `tools-diagnostics-python` `2f8da2b4c9` (its new PTY step of `ci-macos.yml` never ran on a Mac).
+- `core-windows`: `4b8dc379d0` on `mutation/core-windows-end`; nine big files, `lifecycle`, `boot` and four TOML files left. `shortcuts-macos`: `7c7b874ea6` on GitHub, AI switch `4d2c02c976` pushing, complete measure running. `layouts-windows` started on `mutation/layouts-windows-tests`. `diagnostics-windows` on `mutation/diagnostics-windows-end`.
+- `metrics`: Windows `703e6227be`, macOS `01c50b2870` on GitHub, `4e95a6520a` pushing; a cache left empty by an interrupted start hid history (corrected `7c1baaf16d`). Question for Adrien: repair the histories already renumbered (nothing is lost in the ledger; recommended, a lot of its own).
 
 ## Branches
 
@@ -127,11 +123,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/core-windows-b-end` | 27/12 06:25 | 48 | `2c587666d6` | chore(site): refresh the count of Windows tests |
+| `mutation/core-windows-end` | 27/12 07:41 | 8 | `4b8dc379d0` | chore(site): refresh the count of Windows tests |
+| `mutation/diagnostics-windows-end` | 27/12 07:16 | 0 | `16b5a1b8e5` | test(tools): record what the checks read after the merge |
 | `mutation/entry-points-tests` | 27/12 06:53 | 34 | `ebdea875db` | docs(tools): update the Encryptor scores of the entry points lot |
 | `mutation/gestures-linux-tests` | 27/12 06:31 | 61 | `03a84669d9` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 07:15 | 75 | `1774013185` | docs(tests): name the touchpad restart trial that needs a real Windows |
-| `mutation/gestures-windows-wip` | 27/12 07:15 | 75 | `1774013185` | docs(tests): name the touchpad restart trial that needs a real Windows |
+| `mutation/gestures-windows-tests` | 27/12 07:36 | 77 | `6c285e3422` | test(gestures): keep unproven race guards out of the equivalents and add the settings ones |
+| `mutation/gestures-windows-wip` | 27/12 07:36 | 77 | `6c285e3422` | test(gestures): keep unproven race guards out of the equivalents and add the settings ones |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 06:50 | 280 | `0596598548` | chore: drop the inventory entry of a binding table that is gone |
@@ -143,10 +141,10 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 05:25 | 171 | `01c50b2870` | chore(site): count the macOS purge and capture tests |
 | `mutation/metrics-windows-end` | 27/12 05:59 | 276 | `703e6227be` | test(mutation): record the equivalents of the Windows metrics journal |
-| `mutation/settings-end` | 27/12 04:51 | 0 | `97bbb845ee` | chore(test): record what the checks read after two mutation lots |
-| `mutation/shortcuts-lua-tests` | 27/12 06:41 | 75 | `ecb1e2df2a` | docs(shortcuts): record the re-measured scores of the lot |
-| `mutation/shortcuts-macos-tests` | 27/12 05:25 | 78 | `2c750f438b` | test(shortcuts): split the reentrant port cases of the macOS pause |
-| `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
+| `mutation/settings-end` | 27/12 06:59 | 7 | `2fbb8ca263` | test(settings): keep the test folders within bounds and share a stub |
+| `mutation/shortcuts-lua-tests` | 27/12 07:29 | 80 | `9ca99a67ea` | test(shortcuts): list the equivalent mutants of the auto-click matcher |
+| `mutation/shortcuts-macos-tests` | 27/12 06:09 | 81 | `7c7b874ea6` | chore: merge dev into the macOS shortcuts mutation lot |
+| `mutation/shortcuts-windows-tests` | 27/12 07:06 | 81 | `db33cc170a` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
 | `mutation/swift-end` | 27/12 05:01 | 172 | `8bd7aa57c2` | test(launcher): pin the stop wait wherever it falls among the supervisor waits |
 | `mutation/tap-hold-end` | 27/12 05:35 | 1 | `409ccc4084` | test(tap-hold): pin what a macOS tap-hold save and read hand on |
 | `mutation/tap-hold-windows-tests` | 27/12 03:38 | 68 | `668bb65491` | test(tap-hold): drop two entries a test now tells apart |
@@ -154,13 +152,13 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-python-a-tests` | 27/12 07:31 | 89 | `02784bb510` | test(tools): answer for changes between two signing commands |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
-| `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
+| `mutation/tools-diagnostics-python-tests` | 27/12 07:02 | 48 | `2f8da2b4c9` | test(tools): record the remaining reads of the new diagnostics files |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
 | `mutation/updater-lua-end` | 27/12 06:55 | 26 | `25e60fd1ef` | test(updater): settle the installer child and signal mutants |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 06:51 | 94 | `77ada314c0` | docs(tools): refresh the layout editor survivors |
+| `mutation/web-layout-editor-tests` | 27/12 07:40 | 97 | `d647b756d6` | docs(tools): refresh the layout editor survivors again |
 | `mutation/web-metrics-tests` | 27/12 06:30 | 144 | `7258f80ce6` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
