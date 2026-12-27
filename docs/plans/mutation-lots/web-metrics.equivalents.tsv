@@ -230,3 +230,82 @@ file	line	operator	original	replacement	reason
 {lab.ui}/metrics_apps/state.js	640	comparison	<	<=	writing an equal minute changes nothing
 {lab.ui}/metrics_apps/state.js	644	comparison	>	>=	writing an equal minute changes nothing
 {lab.ui}/metrics_apps/state.js	652	number	0	1	an unset or zero score compares < 0 false with a fallback of 0 or 1
+{lab.ui}/metrics_typing/data.js	1386	string	'bg'	''	Without the bg name only characters whose lowercase grows are folded differently, and such a key maps to no keycode either way.
+{lab.ui}/metrics_typing/data.js	1391	string	''	'mutated'	An empty last day becomes 'mutated', which sorts after every ISO date, so today stays included.
+{lab.ui}/metrics_typing/data.js	1399	string	'bg'	''	Without the bg name only characters whose lowercase grows are folded differently, and such a key maps to no keycode either way.
+{lab.ui}/metrics_typing/data.js	1404	number	0	1	bg_hs_total is written and never read.
+{lab.ui}/metrics_typing/data.js	1408	number	0	1	merge_dict only creates entries with a positive count, so the fallback never applies.
+{lab.ui}/metrics_typing/data.js	1409	arithmetic	+=	-=	bg_hs_total is written and never read.
+{lab.ui}/metrics_typing/data.js	1412	condition	!kc_a || !kc_b	false	An unmapped key has no SFB_COLUMNS entry, so the next guard returns.
+{lab.ui}/metrics_typing/data.js	1412	logic	||	&&	An unmapped key has no SFB_COLUMNS entry, so the next guard returns.
+{lab.ui}/metrics_typing/data.js	1416	condition	col_a2.includes('thumb') || col_b2.includes('thumb')	false	SFB_COLUMNS is built without the thumbs.
+{lab.ui}/metrics_typing/data.js	1416	logic	||	&&	SFB_COLUMNS is built without the thumbs.
+{lab.ui}/metrics_typing/data.js	1431	condition	bigram_total > 0	true	With no pair the percentage becomes NaN but every reader tests bigram_total again.
+{lab.ui}/metrics_typing/data.js	1431	comparison	>	>=	With no pair the percentage becomes NaN but every reader tests bigram_total again.
+{lab.ui}/metrics_typing/data.js	1431	number	0	1	The fallback percentage is never read when there is no pair.
+{lab.ui}/metrics_typing/data.js	1457	string	'same_finger'	''	The name only keys the waiting drawing and the empty name is used by no other one.
+{lab.ui}/metrics_typing/data.js	1534	string	''	'mutated'	finger is a label or its key and hand is a suffix or a dash, never empty.
+{lab.ui}/metrics_typing/data.js	1535	string	''	'mutated'	finger is a label or its key and hand is a suffix or a dash, never empty.
+{lab.ui}/metrics_typing/data.js	1644	condition	!kc_a || !kc_b	false	An undefined keycode has no finger, so no later loop counts it.
+{lab.ui}/metrics_typing/data.js	1644	logic	||	&&	An undefined keycode has no finger, so no later loop counts it.
+{lab.ui}/metrics_typing/data.js	1646	number	0	1	The item.count fallback never applies (merged entries have a positive count); the other fallback on this line is killed.
+{lab.ui}/metrics_typing/data.js	1662	condition	!fa || !pa	false	The only key without a finger (48) adds at most a zero length move, which the table filters out.
+{lab.ui}/metrics_typing/data.js	1662	logic	||	&&	The only key without a finger (48) adds at most a zero length move, which the table filters out.
+{lab.ui}/metrics_typing/data.js	1664	condition	!n	false	A move counted zero times adds 0 mm, and fingers at 0 mm are not shown.
+{lab.ui}/metrics_typing/data.js	1677	condition	!finger || !pos	false	Every finger key has a position and a key without a finger stops at the home guard.
+{lab.ui}/metrics_typing/data.js	1677	logic	||	&&	Every finger key has a position and a key without a finger stops at the home guard.
+{lab.ui}/metrics_typing/data.js	1679	condition	!home	false	All ten fingers of the generated keycode data have a home key.
+{lab.ui}/metrics_typing/data.js	1681	condition	total === 0	false	A total of zero gives 0 mm, which is neither listed nor summed to anything.
+{lab.ui}/metrics_typing/data.js	1743	number	0	1	A non zero finger distance is several millimeters at least, so > 0 and > 1 keep the same fingers.
+{lab.ui}/metrics_typing/data.js	1769	number	0	1	A non zero finger distance is several millimeters at least.
+{lab.ui}/metrics_typing/data.js	1815	number	10	11	There are only ten fingers.
+{lab.ui}/metrics_typing/data.js	1933	logic	||	&&	Only the !pa || !pb one survives: every key with a finger has a position; the two other || are killed.
+{lab.ui}/metrics_typing/data.js	1936	boolean	false	true	The sfb and skb flags are never read by the card.
+{lab.ui}/metrics_typing/data.js	1937	boolean	false	true	The sfb and skb flags are never read by the card.
+{lab.ui}/metrics_typing/data.js	1945	condition	kc_a === kc_b	false	A repeated key then takes the same finger branch, which also leaves shb false.
+{lab.ui}/metrics_typing/data.js	1946	boolean	true	false	The sfb and skb flags are never read by the card.
+{lab.ui}/metrics_typing/data.js	1950	boolean	true	false	The sfb and skb flags are never read by the card.
+{lab.ui}/metrics_typing/data.js	1959	number	3	4	The index rank stays the highest, so no comparison changes.
+{lab.ui}/metrics_typing/data.js	1962	comparison	<	<=	Two different fingers of one hand never share a rank.
+{lab.ui}/metrics_typing/data.js	1963	condition	ra > rb	true	After ra < rb failed, ra > rb is always true for two different fingers of one hand.
+{lab.ui}/metrics_typing/data.js	1963	comparison	>	>=	Two different fingers of one hand never share a rank.
+{lab.ui}/metrics_typing/data.js	1969	number	0	1	Fallback for a finger without home, which does not exist.
+{lab.ui}/metrics_typing/data.js	1969	condition	home_a	true	Every finger has a home key.
+{lab.ui}/metrics_typing/data.js	1970	number	0	1	Fallback for a finger without home, which does not exist.
+{lab.ui}/metrics_typing/data.js	1970	condition	home_b	true	Every finger has a home key.
+{lab.ui}/metrics_typing/data.js	1975	number	3	4	The middle finger stays the longest, so no comparison changes.
+{lab.ui}/metrics_typing/data.js	1979	comparison	>=	>	No two row heights differ by exactly 1.5.
+{lab.ui}/metrics_typing/data.js	1981	comparison	>	>=	dy is at least 1.5 in absolute value here, never 0.
+{lab.ui}/metrics_typing/data.js	1981	number	0	1	dy is at least 1.5 in absolute value here.
+{lab.ui}/metrics_typing/data.js	1982	comparison	>	>=	dy is at least 1.5 in absolute value here, never 0.
+{lab.ui}/metrics_typing/data.js	1982	number	0	1	dy is at least 1.5 in absolute value here.
+{lab.ui}/metrics_typing/data.js	1983	comparison	<	<=	Equal length means the same finger on one hand, which returned earlier.
+{lab.ui}/metrics_typing/data.js	2020	condition	!kc_a || !kc_b	false	The classifier returns null for an undefined keycode.
+{lab.ui}/metrics_typing/data.js	2020	logic	||	&&	The classifier returns null for an undefined keycode.
+{lab.ui}/metrics_typing/data.js	2163	number	3	4	The index rank stays the highest.
+{lab.ui}/metrics_typing/data.js	2167	comparison	<	<=	Ranks are only compared between different fingers of one hand.
+{lab.ui}/metrics_typing/data.js	2167	comparison	>	>=	Ranks are only compared between different fingers of one hand.
+{lab.ui}/metrics_typing/data.js	2168	comparison	>	>=	Ranks are only compared between different fingers of one hand.
+{lab.ui}/metrics_typing/data.js	2168	comparison	<	<=	Ranks are only compared between different fingers of one hand.
+{lab.ui}/metrics_typing/data.js	2204	condition	!kc1 || !kc2 || !kc3	false	The classifier returns null for an undefined keycode.
+{lab.ui}/metrics_typing/data.js	2204	logic	||	&&	The classifier returns null for an undefined keycode.
+{lab.ui}/metrics_typing/data.js	2554	logic	||	&&	Only the !word || length one survives: an empty word is dropped by len < 2 anyway.
+{lab.ui}/metrics_typing/data.js	2554	number	0	1	A one character word is dropped by len < 2 anyway.
+{lab.ui}/metrics_typing/data.js	2562	comparison	>=	>	A word of exactly 15 lands in bucket 15 either way.
+{lab.ui}/metrics_typing/data.js	2562	number	15	16	A word of exactly 15 lands in bucket 15 either way.
+{lab.ui}/metrics_typing/data.js	2601	condition	max_count > 0	true	With a counted word the longest bucket is positive.
+{lab.ui}/metrics_typing/data.js	2601	comparison	>	>=	With a counted word the longest bucket is positive.
+{lab.ui}/metrics_typing/data.js	2601	number	0	1	The zero fallback of the bar width is unreachable.
+{lab.ui}/metrics_typing/data.js	2609	string	`</div>`	``	The HTML parser closes the open div at the end of the cell: same DOM.
+{lab.ui}/metrics_typing/data.js	2694	condition	inter_count > 0	true	With no delay the mean is NaN, cv falls to 0 and both figures show a dash.
+{lab.ui}/metrics_typing/data.js	2694	comparison	>	>=	With no delay the mean is NaN, cv falls to 0 and both figures show a dash.
+{lab.ui}/metrics_typing/data.js	2694	number	0	1	The fallback mean is never shown without a delay.
+{lab.ui}/metrics_typing/data.js	2697	condition	inter_count > 0	true	With no delay the variance is never shown.
+{lab.ui}/metrics_typing/data.js	2697	comparison	>	>=	With no delay the variance is never shown.
+{lab.ui}/metrics_typing/data.js	2697	number	0	1	A single delay has sumsq = sum squared (variance 0) and the fallback is never shown; the Math.max floor is killed.
+{lab.ui}/metrics_typing/data.js	2718	arithmetic	+	-	The sum is only compared with 0 and buckets are not negative.
+{lab.ui}/metrics_typing/data.js	2723	number	0	1	Reached only with a positive bucket, so a floor of 1 changes no integer maximum.
+{lab.ui}/metrics_typing/data.js	2727	condition	max_bucket > 0	true	Reached only with a positive bucket.
+{lab.ui}/metrics_typing/data.js	2727	comparison	>	>=	Reached only with a positive bucket.
+{lab.ui}/metrics_typing/data.js	2727	number	0	1	The zero fallback of the bar width is unreachable.
+{lab.ui}/metrics_typing/data.js	2735	string	`</div>`	``	The HTML parser closes the open div at the end of the cell: same DOM.
