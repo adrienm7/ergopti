@@ -52,6 +52,21 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - Both test folders are measured: the module's own, and the ten AI files that
   stayed in `apps/ergoptia/src/windows/tests/unit/ai`.
 
+## Doubts left by the keyboard-windows lot
+
+Read in its sources, not corrected; each needs a test that shows it first.
+
+- `KeyCombinationChordTick` (`engine/keys/combinations.ahk`) reads the keyboard
+  outside its critical section: a chord can be missed, its first key still goes out.
+- `_ScriptAltGrChordDebounce` ignores a first press for 80 ms every 49.7 days.
+- `engine/layers/loader.ahk`: a quoted key holding `\u001f` could be taken for a
+  table path.
+- macOS: a layer key released before a pair's second key that also holds the layer
+  ends the layer at once; Windows and Linux keep it for the second key.
+- Red now and then on a busy machine, green alone: `test_perf_counters.lua:133`
+  (Linux) and `test_driver_pid_single_source.ahk`, which reads the test folder
+  while another test deletes a scratch file there.
+
 ## Pitfalls
 
 - `nav_event_owner`: `test_terminal_route_metadata.ahk` takes 141 s and
