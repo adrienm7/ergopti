@@ -329,15 +329,12 @@ end
 --- accepted cancel is its only terminal receipt; with one, handed-off batches
 --- stay owned until that observer proves the transaction terminal.
 --- @param owner table Text owner.
---- @return boolean cancel_ok
---- @return any answer
 local function cancel_synthetic(owner)
 	local cancel_ok, cancelled = pcall(SyntheticInput.cancel, owner.synthetic_tx)
 	if cancel_ok and cancelled == true and owner.synthetic_completion_registered ~= true then
 		owner.synthetic_pending = false
 		owner.synthetic_token = nil
 	end
-	return cancel_ok, cancelled
 end
 
 --- Restores an exact all-type snapshot. clearContents has no success return in
