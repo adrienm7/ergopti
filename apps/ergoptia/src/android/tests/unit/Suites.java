@@ -16,7 +16,20 @@ public final class Suites {
 
 	private Suites() {}
 
-	public static void main(String[] a) throws Exception {
+	public static void main(String[] a) {
+		int status = 2;
+		try {
+			status = work(a) > 0 ? 1 : 0;
+		} catch (Throwable e) {
+			// A full disk, once: the count of a suite could not be written, and four idle workers held a push for ever.
+			e.printStackTrace();
+		} finally {
+			// Robolectric leaves threads behind that would keep the worker alive.
+			System.exit(status);
+		}
+	}
+
+	private static int work(String[] a) throws Exception {
 		Path queue = Paths.get(a[0]);
 		int failed = 0;
 		for (int i = 1; i < a.length; i++) {
@@ -28,8 +41,7 @@ public final class Suites {
 			}
 			failed += run(a[i], mine);
 		}
-		// Robolectric leaves threads behind that would keep the worker alive.
-		System.exit(failed > 0 ? 1 : 0);
+		return failed;
 	}
 
 	private static int run(String name, Path mine) throws ClassNotFoundException, IOException {
