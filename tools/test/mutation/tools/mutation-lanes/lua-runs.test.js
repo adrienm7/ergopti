@@ -107,14 +107,14 @@ run('true', [], { timeoutMs: 20000 }).then(() => process.exit(0));`;
 	assert.match(result.stderr, /refused/);
 });
 
-test('the runs of a mutant hold three files, then twelve, then the rest', { skip }, () => {
+test('the runs of a mutant hold one file, then two, then four', { skip }, () => {
 	const tests = Object.fromEntries(
 		Array.from({ length: 17 }, (_, index) => [`test_${index + 10}`, ''])
 	);
 	tests.test_13 = 'error("red")';
 	return withRunner(RUNNER, tests, async ({ lane, names }) => {
 		const verdict = await judge(lane, names);
-		assert.deepEqual(verdict, { state: 'killed', tests: names.slice(3, 15) });
+		assert.deepEqual(verdict, { state: 'killed', tests: names.slice(3, 7) });
 	});
 });
 
@@ -125,14 +125,14 @@ test('a run may take twelve times what its files usually do', { skip }, () =>
 	})
 );
 
-test('a killer is not remembered from an output that was cut', { skip }, () => {
+test('a killer is remembered from an output that was cut', { skip }, () => {
 	const flood = 'io.write(string.rep("x", 400000)) io.stdout:flush()';
 	const tests = { test_a: '', test_b: flood, test_c: 'error("red")' };
 	return withRunner(RUNNER, tests, async ({ lane, names, root }) => {
 		assert.equal((await judge(lane, names)).state, 'killed');
 		ran(root);
 		await judge(lane, names);
-		assert.equal(ran(root)[0], 'tests/unit/test_a.lua');
+		assert.equal(ran(root)[0], 'tests/unit/test_c.lua');
 	});
 });
 
