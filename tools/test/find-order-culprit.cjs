@@ -24,6 +24,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const wine = require('./lib/wine-host.cjs');
 const { smallestCause } = require('./lib/order-culprit.cjs');
+const { batchesOf } = require('./lib/wine-batches.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const { BATCH_FILES, LISTED, allFiles, runFiles } = require('./run-ahk-wine-suite.cjs');
 
@@ -54,10 +55,9 @@ function parseArguments(argv) {
  */
 function processFiles(files, { seed, file }) {
 	const order = shuffled(files, seeded(seed));
-	const at = order.indexOf(file);
-	if (at < 0) throw new Error(`${file} is not a file of that run`);
-	const first = Math.floor(at / BATCH_FILES) * BATCH_FILES;
-	return order.slice(first, first + BATCH_FILES);
+	const batch = batchesOf(order, BATCH_FILES).find((files) => files.includes(file));
+	if (!batch) throw new Error(`${file} is not a file of that run`);
+	return batch;
 }
 
 async function main(argv) {

@@ -2,10 +2,9 @@
 
 # @ergopti/touch-keyboard
 
-<!-- translates: 41f0364990e8 -->
+<!-- translates: d0463d55ec92 -->
 
-Ce que les claviers de téléphone partagent : les emojis et les mots qui les trouvent, les formes du clavier, ses
-couleurs et ses thèmes, et les réglages proposés.
+Tous les emojis d’Unicode, avec une recherche en sept langues, et les données d’un clavier de téléphone.
 
 ## Rôle
 
@@ -19,10 +18,13 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: 3925ec8170b7 -->
+<!-- translates: 961d8d64d6eb -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
+
+npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`.
 
 ## Données
 

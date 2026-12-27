@@ -1833,6 +1833,9 @@ local function start_appimage_download(release, download_url, callback, failure_
 	return started == true
 end
 
+--- Whether an accepted AppImage swap still waits its turn: it owns the staged file.
+local function appimage_swap_queued() return _state == "installing" and _appimage_staged ~= nil end
+
 --- Swaps the staged AppImage over the user's file; the callback is told on the next
 --- loop turn, as every native install reports, never from inside this call.
 --- @return boolean Whether the install was admitted.
@@ -2141,7 +2144,8 @@ end
 --- must not pull either out from under it.
 --- @return boolean
 function M.cancel_update()
- if native_install then return true end -- Accepted installation remains its own physical owner.
+ -- An accepted installation remains its own physical owner.
+ if native_install or appimage_swap_queued() then return true end
  if cancel_appimage_download() then return true end
  if native_transfer then
   local record = native_transfer
@@ -2375,7 +2379,7 @@ end
 ---   only where config.toml is read).
 --- @return boolean Whether the active channel matches the request.
 function M.set_channel(new_channel)
- if native_install or native_channel_intent then return false end
+ if native_install or native_channel_intent or appimage_swap_queued() then return false end
  if type(new_channel) ~= "string" or CHANNELS.channel(new_channel) == nil then
   Logger.warn(LOG, "Unknown channel '%s' — keeping '%s'.", tostring(new_channel), _channel)
   return false
@@ -2465,7 +2469,7 @@ end
 
 --- Clears the cached release data.
 function M.clear_cached_release()
- if native_install or native_channel_intent then return false end
+ if native_install or native_channel_intent or appimage_swap_queued() then return false end
 	if (_state == "checking" or _state == "downloading") and (not M.cancel_update() or native_transfer ~= nil or _release_fetch_cancel ~= nil) then
 		Logger.error(LOG, "Cached release cannot clear while updater ownership is live.")
 		return false

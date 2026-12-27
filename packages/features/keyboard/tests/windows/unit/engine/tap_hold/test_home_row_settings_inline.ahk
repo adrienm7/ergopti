@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; keys and hands may be written as sections or as inline tables, which mean the same
 ; in TOML and to macOS and Linux. Windows read the sections only and dropped the
-; inline tables without a word.
+; inline tables without a word; both now go through HomeRowSections.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -24,7 +24,7 @@
 _THHR_InlineText(Body) {
 	Told := ""
 	Board := ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
-	Settings := HomeRowReadSettings(_ParseTomlFileImpl("", false, false, "[home_row]`n" . Body . "`n"), Board, "windows",
+	Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument("[home_row]`n" . Body . "`n")), Board, "windows",
 		(Path, Detail) => Told .= Path . ": " . Detail)
 	Keys := ""
 	for Code, Modifier in Settings["keys"]

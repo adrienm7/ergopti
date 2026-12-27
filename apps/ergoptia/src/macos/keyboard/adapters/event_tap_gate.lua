@@ -118,7 +118,6 @@ function M.new(types, callback, options)
 		native = native,
 		waits = not (type(options) == "table" and options.waits == false),
 		wanted = false,
-		serial = 0,
 	}
 	local tap = {}
 	local methods = {}
@@ -232,7 +231,7 @@ end
 
 --- Forgets the taps and the listeners, and opens the gate (tests only).
 function M._reset_for_test()
-	_open, _start_serial = true, 0
+	_open = true
 	_records = setmetatable({}, { __mode = "k" })
 	_listeners, _listener_names = {}, {}
 end

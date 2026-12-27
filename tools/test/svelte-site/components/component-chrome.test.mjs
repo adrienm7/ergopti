@@ -317,7 +317,7 @@ async function appPages() {
 	);
 	assert.equal(only(out, 'nav').attributes['aria-label'], t('app.subnav.label'));
 	// Pages of the app section, in menu order; written as text because they are routes, no source trees.
-	const pageIds = 'app expansion keys actions ai statistics settings help'.split(' ');
+	const pageIds = 'app expansion keys actions ai statistics phone settings help'.split(' ');
 	assert.deepEqual(
 		elements(out, 'a').map((a) => [a.attributes.href, a.attributes['aria-current'], a.text]),
 		pageIds.map((id) => [

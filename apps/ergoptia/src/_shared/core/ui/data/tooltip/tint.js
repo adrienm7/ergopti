@@ -184,11 +184,11 @@ function mixTint(accent, lightness = DEFAULT_LIGHTNESS, saturation = DEFAULT_SAT
 function parseHex(hex) {
 	if (typeof hex !== 'string' || hex === '') return null;
 	const h = hex.startsWith('#') ? hex.slice(1) : hex;
-	if (h.length !== 6) return null;
+	// parseInt alone reads "1z" as 1 and "-1" as a negative channel.
+	if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
 	const ri = parseInt(h.slice(0, 2), 16);
 	const gi = parseInt(h.slice(2, 4), 16);
 	const bi = parseInt(h.slice(4, 6), 16);
-	if (isNaN(ri) || isNaN(gi) || isNaN(bi)) return null;
 	return { r: ri / 255, g: gi / 255, b: bi / 255 };
 }
 

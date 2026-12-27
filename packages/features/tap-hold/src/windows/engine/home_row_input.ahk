@@ -75,13 +75,31 @@ class HomeRowHost {
 	}
 }
 
+; The home row tables of the user's tap_hold.toml. A file that cannot be decoded
+; has none, as on macOS and Linux, and says so.
+; @param Path {String} The user's tap_hold.toml.
+; @returns {Map} HomeRowSections' result.
+HomeRowReadFile(Path) {
+	if !FileExist(Path)
+		return Map()
+	Source := unset
+	try {
+		Source := FSReadStrict(Path)
+		return HomeRowSections(TOML_ParseDocument(Source))
+	} catch as Err {
+		try LoggerError("HomeRow", "Cannot read the home row of '{1}': {2}. It stays off.", Path,
+			IsSet(Source) ? TOML_DocumentFault(Source, Err) : Err.Message)
+		return Map()
+	}
+}
+
 ; Reads tap_hold.toml's home row and puts it in force, or takes it out. The boot
 ; calls it once the file is versioned; a change of the file calls it again.
 ; @param Path {String} The user's tap_hold.toml.
 HomeRowLoad(Path) {
 	global _SharedDir
 	Board := ParseTomlFile(_SharedDir . "\tap_hold\data\home_row.toml")
-	Settings := HomeRowReadSettings(ParseTomlFile(Path), Board, "windows", _HomeRowReport.Bind(Path))
+	Settings := HomeRowReadSettings(HomeRowReadFile(Path), Board, "windows", _HomeRowReport.Bind(Path))
 	HomeRowInstall(HomeRowMachineSettings(Settings, Board, _HomeRowScanCode, TapHoldLoneTapMaxMs()))
 }
 

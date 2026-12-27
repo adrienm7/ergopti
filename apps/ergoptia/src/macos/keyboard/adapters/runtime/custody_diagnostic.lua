@@ -169,8 +169,9 @@ function M.collect(exec, runtime_dir, callback)
 	exec(LS, args, M.TIMEOUT_S, function(_, anchors_out, anchors_err)
 		exec(LS, { "-leRA", runtime_dir }, M.TIMEOUT_S, function(_, tree_out, tree_err)
 			local errors = {}
-			for _, text in ipairs({ anchors_err, tree_err }) do
-				for line in tostring(text or ""):gmatch("[^\n]+") do errors[#errors + 1] = line end
+			-- A listing without an error text must not hide the other one's.
+			for _, text in ipairs({ anchors_err or "", tree_err or "" }) do
+				for line in tostring(text):gmatch("[^\n]+") do errors[#errors + 1] = line end
 			end
 			callback(M.summarize(anchors_out, tree_out), errors)
 		end)

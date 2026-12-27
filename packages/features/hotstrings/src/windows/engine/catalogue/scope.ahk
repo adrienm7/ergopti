@@ -160,10 +160,9 @@ _HotstringsScopeDelimiterRows(Path) {
 	if !(Hotstrings is Map)
 		return Rows
 	Builtin := Map()
-	Builtin.CaseSense := "On"
 	for Definition in HSE_Terminators.all() {
 		if Definition.Get("type", "") != "separator" && Definition.Has("key")
-			Builtin[Definition["key"]] := true
+			Builtin[Definition["key"]] := Definition["key"]
 	}
 	for Leaf in ["terminator_states", "terminator_consume"] {
 		Stored := Hotstrings.Get(Leaf, 0)
@@ -213,7 +212,7 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 			Reason := "unknown-category"
 			return false
 		}
-		Selected[Id] := true
+		Selected[Id] := Id
 		Changes.Push(Map("group", Id, "enabled", Enabled))
 		Sections := Map()
 		for Name in Inventory[Id] {
@@ -221,7 +220,7 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 				Reason := "invalid-section"
 				return false
 			}
-			Sections[Name] := true
+			Sections[Name] := Name
 			Changes.Push(Map("group", Id, "section", Name, "enabled", Enabled))
 		}
 		Leaves[Id] := Sections
@@ -244,7 +243,7 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 				Reason := "invalid-section"
 				return false
 			}
-			Names[Name] := true
+			Names[Name] := Name
 		}
 		if !Names.Has(Section) || (BoundSeen.Has(Id) && BoundSeen[Id].Has(Section)) {
 			Reason := "invalid-section"
@@ -257,7 +256,7 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 		; symbol choices and the group's gate untouched.
 		if Enabled && !Selected.Has(Id) {
 			Changes.Push(Map("group", Id, "enabled", true))
-			Selected[Id] := true
+			Selected[Id] := Id
 		}
 		if !Leaves.Has(Id)
 			Leaves[Id] := Map()
@@ -341,7 +340,7 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 		for Id in Inventory
 			NativeIds[StrLower(StrReplace(Id, "_"))] := Id
 		OwnedPack := false
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			if Pack.id != ExtensionId
 				continue
 			if OwnedPack
@@ -350,7 +349,7 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 			for PackFile in Pack.toml_files {
 				if Inventory.Has(PackFile.category)
 					throw Error("Extension category ownership is ambiguous.")
-				Inventory[PackFile.category] := [], ExtensionGroups[PackFile.category] := true
+				Inventory[PackFile.category] := [], ExtensionGroups[PackFile.category] := PackFile.category
 				Targets.Push(PackFile.category)
 				for Section in PackFile.sections
 					Inventory[PackFile.category].Push(Section["name"])
@@ -370,23 +369,30 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 			}
 		}
 		if !OwnedPack
-			throw Error("The extension no longer owns this selection.")
+			throw Error(HotstringExtensions_Refusal(Failures, "ext:" . ExtensionId . ":",
+				"The extension no longer owns this selection."))
 		Choices := HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, Bound)
 		if !(Choices is Array)
-			throw Error("Extension selection refused: " . Reason)
+			throw Error(HotstringExtensions_Refusal(Failures, "ext:" . ExtensionId . ":",
+				"Extension selection refused: " . Reason))
 		return _HotstringsScopeChoiceOperations(Choices, ExtensionGroups)
 	}
 	return ConfigScopeCommitOperations("hotstrings", Enabled ? "enable_all" : "disable_all", Operations, Options)
 }
 
 ; Catalogue identity comes from the same owners as the settings window and L4.
+; It holds the packs a start would load: one that cannot be read, or whose built-in
+; section another pack already supplies, runs nowhere, so listing it refused the
+; whole scope; left out, its stored choices stay.
 _HotstringsScopeCatalogue() {
 	Entries := []
 	for Entry in _HCW_BuildCategoryList(false) {
 		if !Entry.IsExtension
 			Entries.Push(Entry)
 	}
-	for Pack in HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots()) {
+	Packs := HotstringExtensions_ScanReadable(_HotstringExtensions_CurrentRoots())
+	_HotstringExtensions_AcceptOwners(Packs)
+	for Pack in Packs {
 		for PackFile in Pack.toml_files {
 			Entries.Push({ Key: PackFile.category, Path: PackFile.path, IsPersonal: false,
 				IsExtension: true, ExtId: Pack.id })
@@ -476,11 +482,11 @@ class HotstringsScopeFiles {
 		this.personal := Options.Has("personal_path") ? Options["personal_path"] : PersonalTomlPath()
 		this.personalKey := _HotstringsScopeSourceKey(this.personal)
 		this.paths := [this.overrides]
-		this.owned := Map(StrLower(this.overrides), true)
+		this.owned := Map(StrLower(this.overrides), this.overrides)
 		for Entry in this.catalogue.Call() {
 			if Entry.IsPersonal && !this.owned.Has(StrLower(Entry.Path)) {
 				this.paths.Push(Entry.Path)
-				this.owned[StrLower(Entry.Path)] := true
+				this.owned[StrLower(Entry.Path)] := StrLower(Entry.Path)
 			}
 		}
 	}
@@ -578,7 +584,7 @@ class HotstringsScopeFiles {
 			for Row in Rows {
 				Identity := Row.Section . "`n" . Row.Key
 				if !Seen.Has(Identity) {
-					Seen[Identity] := true
+					Seen[Identity] := Identity
 					Unique.Push(Row)
 				}
 			}

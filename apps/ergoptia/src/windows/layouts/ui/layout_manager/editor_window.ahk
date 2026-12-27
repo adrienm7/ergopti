@@ -873,8 +873,9 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 				; (LoadExtTomlFile): a whole word, expanded by an end character,
 				; any case, the section's priority.
 				if Row.Short {
-					Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1] != "" ? M[1] : M[2]),
-						UnescapeTomlString(M[3]), true, false, false, false, true, Inherited))
+					; The loader leaves out an entry TOML refuses, and says so.
+					if HS_DecodeEntryTexts(M[1] != "" ? M[1] : M[2], M[3], &Trigger, &Output)
+						Personal.Push(_LayEdWin_StudioEntry(Trigger, Output, true, false, false, false, true, Inherited))
 					continue
 				}
 				; Turned off in the editor: the loader registers nothing for it.
@@ -883,7 +884,9 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 				; An action, a template or a private entry types no fixed text.
 				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
 					continue
-				Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1]), UnescapeTomlString(M[2]),
+				if !HS_DecodeEntryTexts(M[1], M[2], &Trigger, &Output)
+					continue
+				Personal.Push(_LayEdWin_StudioEntry(Trigger, Output,
 					M[3] == "true", M[4] == "true", M[5] == "true", M[7] == "true", M[6] == "true",
 					_ParseEntryPriority(Row.Line, Inherited)))
 			}

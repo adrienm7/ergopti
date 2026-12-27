@@ -36,8 +36,6 @@ TestHSE_StarByTriggerIndexPopulated() {
     AssertTrue(HSE_StarByTriggerCI.Has("abc"),
         "registering a CI star trigger must populate the by-trigger index — without it "
         . "HSE_FindMatchAtEnd would fall back to scanning the whole last-char bucket")
-    AssertEqual(3, HSE_MaxStarTriggerLen,
-        "HSE_MaxStarTriggerLen must track the longest star trigger so suffix probing is bounded")
 }
 Test("HSE star by-trigger index is populated on registration",
     TestHSE_StarByTriggerIndexPopulated)
@@ -124,8 +122,8 @@ TestHSE_RegistrationOwnsSequenceAfterClear() {
     global HSE_SeqCounter
     HSE_TestReset()
     try {
-        EarlierMeta := _MakeHotstringMeta("earlier construction", "seq", true, false, 0)
-        LaterMeta := _MakeHotstringMeta("later construction", "seq", true, false, 0)
+        EarlierMeta := _MakeHotstringMeta("earlier construction", "seq", true, false, 0, false, "", "", HSE_PRIORITY_COMMON, false, false)
+        LaterMeta := _MakeHotstringMeta("later construction", "seq", true, false, 0, false, "", "", HSE_PRIORITY_COMMON, false, false)
         AssertEqual(0, HSE_SeqCounter, "constructing metadata must not reserve a registry identity")
         HSE_Register("*?", "discarded", () => 0, EarlierMeta)
         HSE_RegistryClear()

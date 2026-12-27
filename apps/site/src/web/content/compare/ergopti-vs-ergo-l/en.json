@@ -73,7 +73,7 @@
 			},
 			"keyboards": {
 				"verdict": "Ergo‑L",
-				"text": "No letter of Ergo‑L is more than one key away from a resting finger. That is why it fits split and column keyboards with three rows of five keys. {@layout} uses the keys on the right edge and needs a full keyboard."
+				"text": "No letter of Ergo‑L is more than one key away from a resting finger. That is why it fits split and column keyboards with three rows of five keys per hand. {@layout} uses the keys on the right edge and needs a full keyboard."
 			},
 			"community": {
 				"verdict": "Ergo‑L",
@@ -140,7 +140,7 @@
 			},
 			{
 				"question": "Is {@layout} usable on a split keyboard?",
-				"answer": "On a large one, yes. On one with three rows of five keys, no: letters would be missing."
+				"answer": "On a large one, yes. On one with three rows of five keys per hand, no: letters would be missing."
 			},
 			{
 				"question": "Can both be compared on my own text?",

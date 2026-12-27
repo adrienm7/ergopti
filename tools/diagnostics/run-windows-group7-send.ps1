@@ -67,7 +67,7 @@ function Save-Receipt {
 
 function Get-SourceBindings {
 	$Paths = @($PSCommandPath, $Probe, $Reader, $Builder, $Dll, $Manifest) + @(
-		Get-ChildItem -LiteralPath (Join-Path $WindowsRoot 'native/nav_event_owner') -File |
+		Get-ChildItem -LiteralPath (Join-Path $WindowsRoot 'platform/native') -File |
 			Where-Object { $_.Extension -cin @('.c', '.h', '.def') -or $_.Name -ceq 'CMakeLists.txt' } |
 			ForEach-Object { $_.FullName }
 	)

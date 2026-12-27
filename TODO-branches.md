@@ -1,9 +1,9 @@
 # Branches to delete
 
-State of 26 December 2026, judged against `dev`. Nothing here was deleted: this page is for the maintainer.
+State of 27 December 2026, judged against `dev`. Nothing here was deleted. The local session of the maintainer deletes these
+branches: see [TODO-local.md](TODO-local.md), which first keeps a copy of all of them in one file.
 
-The workflow `finished-branches.yml` removes the branches of part 1 by itself, a day after their last push. Parts 2 and 4 need you:
-the program cannot prove that their work is on `dev`, since their commits were adapted on the way.
+The program `finished-branches.yml` cannot do it: it proves that a commit is on `dev` only when nothing was adapted on the way.
 
 ## Delete them all at once
 
@@ -13,83 +13,7 @@ From a checkout of the repository. Each branch goes only if it is still at the c
 git fetch origin --prune && grep -E '^- \[ \] delete ' TODO-branches.md | sed -E 's/^- \[ \] delete `([^`]+)` at `([^`]+)`.*/\1 \2/' | while read -r branch tip; do case "$(git rev-parse "origin/$branch" 2>/dev/null)" in "$tip"*) git push origin --delete "$branch" ;; *) echo "kept: $branch" ;; esac; done
 ```
 
-## 1. Certain: `dev` holds all their work (73)
-
-- [ ] delete `bash-wait-status` at `03d45c0270`: every patch is on dev
-- [ ] delete `ccr-aa99fa58-plqepm` at `62c28b701c`: every commit is on dev
-- [ ] delete `circut-editor-2` at `da4b8d9260`: every file ended on dev in this version
-- [ ] delete `circut-typing` at `068712321c`: every patch is on dev
-- [ ] delete `deploy-plan-name` at `4a7bc9f65f`: every patch is on dev
-- [ ] delete `deterministic-tests-lua` at `df2cbfd892`: every file ended on dev in this version
-- [ ] delete `docs-site-rules` at `22aab67aa2`: every commit is on dev
-- [ ] delete `feat-actions-word-deletion` at `490dfa83ba`: every commit is on dev
-- [ ] delete `feat-menu-actions-section` at `c0ca25f413`: every patch is on dev
-- [ ] delete `feat-menu-capability-gating` at `7cbdcac7b1`: every commit is on dev
-- [ ] delete `feat-menu-command-action` at `a70aa468c7`: every commit is on dev
-- [ ] delete `feat-personal-shortcuts-section` at `d52486aefa`: every commit is on dev
-- [ ] delete `feat-typing-trainer-menu` at `581ef93bc9`: every commit is on dev
-- [ ] delete `feat-typing-trainer-v2` at `25d0f266bb`: every commit is on dev
-- [ ] delete `fix-absolute-command-paths` at `f0d59351ad`: every file ended on dev in this version
-- [ ] delete `fix-linux-system-command-resolver-ergoptia` at `38538dabe8`: every commit is on dev
-- [ ] delete `fix-macos-dock-flicker` at `7863ddd834`: every commit is on dev
-- [ ] delete `fix-macos-launcher-identity` at `61f9dd3748`: every commit is on dev
-- [ ] delete `fix-one-click-update` at `ff836c775c`: every commit is on dev
-- [ ] delete `fix-promo-film-semantics` at `fba0d7b844`: every commit is on dev
-- [ ] delete `fix-wpm-widget-dock-placement` at `eccbb0746d`: every commit is on dev
-- [ ] delete `fix-wrap-symbol-dialog` at `c2b7df1133`: every commit is on dev
-- [ ] delete `hotstring-insertion` at `3503b9cef4`: every file ended on dev in this version
-- [ ] delete `idle-wait-proof` at `9231ea1263`: every patch is on dev
-- [ ] delete `lua-watchdogs` at `0c4ab0ff36`: every patch is on dev
-- [ ] delete `metrics-check-memory` at `dccd81196c`: every patch is on dev
-- [ ] delete `mutation/ai-macos-api` at `8705ff10f0`: its work is on dev; pushed today
-- [ ] delete `mutation/merge-spelling` at `c183623e4c`: its work is on dev; pushed today
-- [ ] delete `mutation/optimizer` at `eb253d6a7c`: every file ended on dev in this version
-- [ ] delete `packages-keyviz` at `4826eb56f7`: every patch is on dev
-- [ ] delete `perf-gates` at `f0da63c403`: every patch is on dev
-- [ ] delete `perf-gates-ci` at `4f26872688`: every patch is on dev
-- [ ] delete `reduced-motion-colours` at `18b8a54088`: every patch is on dev
-- [ ] delete `reload-evidence` at `f3294eab2e`: every patch is on dev
-- [ ] delete `reload-lost-count` at `8148afa0cc`: every patch is on dev
-- [ ] delete `remove-metrics-collection-rows` at `a361d341bb`: every commit is on dev
-- [ ] delete `research-software` at `3cd9498cd2`: every patch is on dev
-- [ ] delete `restructure-analysis` at `5610549d00`: every commit is on dev
-- [ ] delete `restructure-app` at `cff929df60`: every commit is on dev
-- [ ] delete `restructure-corpus` at `3aa443b1ee`: every commit is on dev
-- [ ] delete `restructure-drill` at `430b9fcf5e`: every commit is on dev
-- [ ] delete `restructure-field-test-name` at `1a5b24c385`: every commit is on dev
-- [ ] delete `restructure-hotstrings` at `300bb7bebe`: every commit is on dev
-- [ ] delete `restructure-hotstrings-web` at `e6a98f4dd4`: every commit is on dev
-- [ ] delete `restructure-keyviz-classic-style` at `0f75ee9414`: every commit is on dev
-- [ ] delete `restructure-lab` at `d2defd632b`: every commit is on dev
-- [ ] delete `restructure-layout` at `9458ef5757`: every commit is on dev
-- [ ] delete `restructure-leftovers` at `43c53d4d29`: every commit is on dev
-- [ ] delete `restructure-metrics` at `53f0969776`: every commit is on dev
-- [ ] delete `restructure-placeholders` at `4fca70f06e`: every commit is on dev
-- [ ] delete `restructure-product-names` at `1fb044a116`: every commit is on dev
-- [ ] delete `restructure-repo-paths` at `0a28aaee41`: every commit is on dev
-- [ ] delete `restructure-services` at `587ae4e4e2`: every commit is on dev
-- [ ] delete `restructure-site` at `56383fe04b`: every commit is on dev
-- [ ] delete `restructure-video` at `bc6af9f21a`: every commit is on dev
-- [ ] delete `site-learn` at `2d7a092fac`: every patch is on dev
-- [ ] delete `terminal-taps` at `b3356d4462`: every patch is on dev
-- [ ] delete `todo-wp1-offline-network` at `760ab62b1c`: every commit is on dev
-- [ ] delete `todo-wp10-manual-checks` at `5a424013ac`: every commit is on dev
-- [ ] delete `todo-wp11-macos-bundle` at `d7263fdf7d`: every patch is on dev
-- [ ] delete `todo-wp1b-offline-ai` at `86541e88b6`: every patch is on dev
-- [ ] delete `todo-wp5-linux` at `1fa51736cf`: every patch is on dev
-- [ ] delete `todo-wp7-repo-tooling` at `c18a55aaec`: every commit is on dev
-- [ ] delete `ui-clarity-geometry` at `a1e9b52d32`: every patch is on dev
-- [ ] delete `ui-clarity-live` at `a3e02cf623`: every patch is on dev
-- [ ] delete `ui-clarity-reds` at `1e143e0a4d`: every patch is on dev
-- [ ] delete `unicode-erase-timer` at `93ebcf1737`: every patch is on dev
-- [ ] delete `v2-batch-83` at `d853e23b23`: its work is on dev; pushed today
-- [ ] delete `v2-site-articles` at `13fff92830`: every patch is on dev
-- [ ] delete `v2-xkeyboard-config` at `478ce15077`: every patch is on dev
-- [ ] delete `video-data-repair` at `6062a1505d`: every commit is on dev
-- [ ] delete `video-ergoptia` at `f95b887cbc`: every commit is on dev
-- [ ] delete `wine-gates` at `f6a80f0e46`: every patch is on dev
-
-## 2. Judged by hand: replayed on `dev` under other commits (111)
+## 1. Judged by hand: replayed on `dev` under other commits (111)
 
 - [ ] delete `capsword-any-touch` at `23bac8f8a6`: replayed on dev; what differs is recorded counts, seals or tests dev has since rewritten
 - [ ] delete `caret-tooltip` at `d52c5e8a0d`: replayed on dev; what differs is recorded counts, seals or tests dev has since rewritten
@@ -203,20 +127,21 @@ git fetch origin --prune && grep -E '^- \[ \] delete ' TODO-branches.md | sed -E
 - [ ] delete `windows-exe-size` at `3f6ccf2713`: every commit was replayed on dev, some adapted
 - [ ] delete `windows-suite-order` at `92fecc06df`: replayed on dev; what differs is recorded counts, seals or tests dev has since rewritten
 
-## 3. Keep (17, and `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`)
+## 2. Keep
 
-- every branch that starts with `android` (`android-037`, `android-audit`, `android-audit-fixes`, `android-comfort`, `android-performance`, `android-tests`, the first version for testers), `deps-security`,
-  `ios-keyboard`: the features session still works on them
-- `fix-site-reds`: on `dev`, but the features session ends it itself
-- `dependabot/npm_and_yarn/npm_and_yarn-aaf5c04653`: open pull request of Dependabot: close the request, GitHub removes the branch
-- `dependabot/uv/static/ergopti_plus/macos/uv-9fea418d9d`: open pull request of Dependabot: close the request, GitHub removes the branch
-- `fix-ci-reds-b24`: three small corrections are not on dev: the clone restart on Linux (2ef1a05351), the icon of a menu row (bb4a502064), the pause of a prepared reload (dbf96ce8f3)
-- `keyboard-intelligence`: work in progress of the features session
-- `site-redesign`: the research and the five mockup directions of the site are only there; delete it if you no longer want them
-- `v2-macos-shared-mode-deletion`: the removal of the shared Karabiner mode is not on dev (TODO.md plans it)
-- `v2-reorg-tools-7`: its folders for tools/build and tools/diagnostics are being replayed on dev; delete it once they are there
+- `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`
+- being written now by the cloud sessions: `android-real-systems`, `ci-green-8`, `corrector-2`, `ios-keyboard`, `keyboard-boards`,
+  `keyboard-more`, `keyboard-reviews`, `magic-key-space`, and any branch this page does not name
+- the other `android-*` branches: the first version for testers, and three audit pages that are not on `dev`
+- `dependabot/*`: close the pull request, GitHub removes the branch
+- `fix-ci-reds-b24`: three small corrections are not on `dev`: the clone restart on Linux (2ef1a05351), the icon of a menu row
+  (bb4a502064), the pause of a prepared reload (dbf96ce8f3)
+- `keyboard-metrics-words`: the words of the metrics in the completion of the computers wait there
+- `site-redesign`: the research and the five mockup directions of the site are only there; the maintainer decides
+- `v2-macos-shared-mode-deletion`: the removal of the shared Karabiner mode is not on `dev` (`TODO.md` plans it)
+- `v2-reorg-tools-7`: its folders for `tools/build` and `tools/diagnostics` are being replayed on `dev`
 
-## 4. Mutation branches (64 to delete, 7 to keep)
+## 3. Mutation branches (64 to delete)
 
 To delete:
 
@@ -285,7 +210,7 @@ To delete:
 - [ ] delete `mutation/updater-lua` at `5a97c15446`: its lot is on `dev` as one commit
 - [ ] delete `mutation/updater-windows` at `b877df1709`: its lot is on `dev` as one commit
 
-To keep:
+To keep, with every other `mutation/*` branch this page does not name:
 
 - `mutation/ai-common-policy`: one contract test of the AI profiles is not on `dev`
 - `mutation/hotstrings-windows`: holds work `dev` does not have; its lot is still to finish
@@ -294,3 +219,45 @@ To keep:
 - `mutation/metrics-windows`: the Windows side of « Purge » is only there
 - `mutation/swift`: waits for the test on a real Mac
 - `mutation/swift-lane`: goes with `swift`
+
+## 4. Landed on 26 and 27 December (37)
+
+Every commit has its own on `dev`, under the same title, some adapted on the way; what differs is recorded counts.
+
+- [ ] delete `android-037` at `0702201f72`: every commit was replayed on dev
+- [ ] delete `android-audit-fixes` at `ea3bbd1101`: every commit was replayed on dev
+- [ ] delete `android-comfort` at `2b72c67adb`: every commit was replayed on dev
+- [ ] delete `android-performance` at `3988023f43`: every commit was replayed on dev
+- [ ] delete `android-tests` at `68b364dd09`: every commit was replayed on dev
+- [ ] delete `batch-keyboard-044` at `2583413b8f`: every commit was replayed on dev
+- [ ] delete `ci-green-3` at `339b555307`: every commit was replayed on dev
+- [ ] delete `ci-green-3-apt` at `2dade422d0`: every commit was replayed on dev
+- [ ] delete `ci-green-3-fetch` at `b407d2fb20`: every commit was replayed on dev
+- [ ] delete `ci-green-3-final` at `a8492b5ee3`: every commit was replayed on dev
+- [ ] delete `ci-green-3-quiet-grep` at `7f8137f917`: every commit was replayed on dev
+- [ ] delete `ci-green-3-third` at `09b926aa64`: every commit was replayed on dev
+- [ ] delete `ci-green-3-windows-build` at `e1c3f5c465`: every commit was replayed on dev
+- [ ] delete `ci-green-4` at `75e518c991`: every commit was replayed on dev
+- [ ] delete `ci-green-5` at `26bbfe5622`: every commit was replayed on dev
+- [ ] delete `ci-green-6` at `887120b478`: every commit was replayed on dev
+- [ ] delete `ci-green-7` at `5fffa8845c`: every commit was replayed on dev
+- [ ] delete `ci-unstable` at `af5efc2c5d`: every commit was replayed on dev
+- [ ] delete `deps-security` at `a911fb03fe`: every commit was replayed on dev
+- [ ] delete `dictionary-npm` at `d2f31feb54`: every commit was replayed on dev
+- [ ] delete `fix-site-reds` at `44f901a4f7`: every commit was replayed on dev
+- [ ] delete `fix-site-reds-2` at `792d2aa465`: every commit was replayed on dev
+- [ ] delete `keyboard-intelligence` at `3982b00fc8`: every commit was replayed on dev
+- [ ] delete `keyboard-languages` at `e6eaf9813d`: every commit was replayed on dev
+- [ ] delete `keyboard-learning` at `66ba32985c`: every commit was replayed on dev
+- [ ] delete `keyboard-word-downloads` at `41797068fd`: every commit was replayed on dev
+- [ ] delete `keyboard-word-downloads-2` at `ab53fc9498`: every commit was replayed on dev
+- [ ] delete `mutation/core-shared-end` at `ff096b65e4`: every commit was replayed on dev
+- [ ] delete `mutation/hotstrings-linux-end` at `0e16aa8071`: every commit was replayed on dev
+- [ ] delete `mutation/integration-2` at `a76dccfa5a`: every commit was replayed on dev
+- [ ] delete `packages-wave-2` at `c37ca8ba76`: every commit was replayed on dev
+- [ ] delete `site-phone-043` at `1e10708686`: every commit was replayed on dev
+- [ ] delete `site-phone-044` at `4e3678c8ae`: every commit was replayed on dev
+- [ ] delete `site-phone-046` at `ad3aacfb46`: every commit was replayed on dev
+- [ ] delete `site-phone-2` at `03ce61b627`: every commit was replayed on dev
+- [ ] delete `site-phone-keyboard` at `e843a51eb1`: every commit was replayed on dev
+- [ ] delete `site-phone-languages` at `e832ce15b1`: every commit was replayed on dev

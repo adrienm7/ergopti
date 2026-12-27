@@ -97,20 +97,25 @@ function M.new(ports)
 				state.cancel_timer = ports.after(effect.deadline_ms, function()
 					if state.token ~= token or running[state.workflow.id] ~= state then return end
 					state.cancel_timer = nil
-					if ports.cancel then ports.cancel(effect) end
+					-- Spent before the cancel: a port that answers while it stops is late.
 					state.token = state.token + 1
+					if ports.cancel then ports.cancel(effect) end
 					state.run.complete({ ok = false, reason = "timeout" })
 					drive(state)
 				end)
 			end
 			if ports.on_step then ports.on_step(state.workflow, effect) end
-			ports.perform(effect, function(result)
-				if state.token ~= token or running[state.workflow.id] ~= state then return end
-				state.token = state.token + 1
-				if state.cancel_timer then state.cancel_timer(); state.cancel_timer = nil end
-				state.run.complete(type(result) == "table" and result or { ok = false })
-				drive(state)
-			end, state.workflow)
+			-- The listener may have stopped the run, or its deadline may have passed:
+			-- its step is not performed, and the loop still reads the run's outcome.
+			if state.token == token then
+				ports.perform(effect, function(result)
+					if state.token ~= token or running[state.workflow.id] ~= state then return end
+					state.token = state.token + 1
+					if state.cancel_timer then state.cancel_timer(); state.cancel_timer = nil end
+					state.run.complete(type(result) == "table" and result or { ok = false })
+					drive(state)
+				end, state.workflow)
+			end
 		until not state.again
 		state.driving = false
 	end

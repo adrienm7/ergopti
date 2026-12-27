@@ -63,9 +63,8 @@
 		<main id="list" class="list" tabindex="0" aria-labelledby="title"></main>
 
 		<!-- The editor of a send_text / send_key / send_shortcut value, or of the
-		     prompt and count of an llm_prompt_prediction, the vision backend of a
-		     screen action or the target language of a translation, shown in place of the
-		     list once such an action is picked, so it is the main landmark then
+		     prompt and count of an llm_prompt_prediction or the vision backend of a
+		     screen action, shown in place of the list once such an action is picked, so it is the main landmark then
 		     (one main is shown at a time). -->
 		<section id="param" class="param" role="main" aria-labelledby="param-title" hidden>
 			<h2 id="param-title" class="param-title"></h2>
@@ -97,10 +96,6 @@
 					autocorrect="off"
 					spellcheck="false"
 				/>
-			</p>
-			<p id="param-language" class="param-language" hidden>
-				<label id="param-language-label" for="param-language-select"></label>
-				<select id="param-language-select"></select>
 			</p>
 			<!-- Groups named by ARIA rather than fieldsets: their names are the
 			     action's title and the provider's label, not a legend of their own. -->

@@ -107,5 +107,6 @@ _MKR_SparseTrigger() {
 ; rule alone cost the start another decode.
 Test("magic key rules: the physical keys come from the shared decode (shared-json-roots)", () => (
 	Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json",
+	AssertTrue(MagicKeyRulesShared() == MagicKeyRulesShared(), "the rules are read once"),
 	AssertEqual(ObjPtr(JsonParseShared(Path, FSReadStrict(Path))["keys"]), ObjPtr(_MagicKeyPhysicalKeys()),
 		"one decoded registry serves every reader")))

@@ -133,7 +133,7 @@ _EXS_Prepares() {
 	Saved := _HotstringBoundSources
 	Packs := [_EXP_Bound(_EXS_Packs()[1], ["rolls.toml", "rolls"])], Target := Map("hotstrings", Map())
 	try {
-		Found := _EXP_WithPorts(Map(HotstringExtensions_Scan, (_This, Roots) => Roots == "the roots" ? Packs : []),
+		Found := _EXP_WithPorts(Map(HotstringExtensions_Scan, (_This, Roots, *) => Roots == "the roots" ? Packs : []),
 			() => HotstringExtensions_Prepare(Target, "the roots"))
 		AssertTrue(Found == Packs)
 		AssertEqual("rolls.toml", _HotstringBoundSources["rolls"]["path"], "the start routes the bound category")
@@ -163,7 +163,7 @@ _EXS_Click(Action, Packs := _EXS_Packs()) {
 			Seen.rows := Type(Err) . ": " . Err.Message
 		return "the receipt"
 	}
-	Scan(_This, Roots) {
+	Scan(_This, Roots, *) {
 		Seen.roots := Roots
 		return Packs
 	}
@@ -315,6 +315,8 @@ _EXS_StoredChoices() {
 		Read(_This, Target, Path) => Path == ConfigurationFile ? -1 : 0
 		AssertEqual("Error: The configuration could not be read for the extension packs.",
 			_EXP_WithPorts(Map(ApplyConfigToml, Read), () => _EXP_Answer(() => _HotstringExtensions_StoredFeatures([]))))
+		_EXP_WithPorts(Map(ApplyConfigToml, (*) => 0),
+			() => AssertTrue(_HotstringExtensions_StoredFeatures([]) is Map, "a file without a choice is read all the same"))
 	} finally {
 		ConfigurationFile := Saved
 		_ScopeOwnerCleanup(Fixture)

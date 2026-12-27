@@ -79,8 +79,9 @@ _TPD_Typing() {
 	_TDP_WithSends(Body)
 	Body(Sent) {
 		Told := []
-		_HUI_With([[KL_MarkSynthetic, _HUI_Note(Told, "mark", 7)], [KL_ClearSynthetic, _HUI_Note(Told, "clear")]], () => (_HsTplSendKeys(true, "z"), Sleep(HSE_SUPPRESS_RELEASE_DELAY_MS + 60)))
-		AssertExact("mark:hotstring|1 / clear:7", _HUI_Join(Told, " / "), "marked, then let go once the keys are out")
+		_HUI_With([[KL_MarkSynthetic, _HUI_Note(Told, "mark", 7)], [KL_ClearSynthetic, _HUI_Note(Told, "clear")], [PrefixWatcherSuppress, _HUI_Note(Told, "hidden")]],
+			() => (_HsTplSendKeys(true, "z"), Sleep(3 * HSE_SUPPRESS_RELEASE_DELAY_MS + 60)))
+		AssertExact("hidden:1 / mark:hotstring|1 / hidden:0 / clear:7", _HUI_Join(Told, " / "), "hidden and marked, then let go once, when the keys are out")
 		Lines := []
 		Note := (Args*) => Lines.Push(_HUI_Join(Args))
 		Refuse(*) {
@@ -96,6 +97,13 @@ _TPD_Typing() {
 	}
 }
 Test("template ports: a burst Windows refuses is written in the log (template-ports-detail)", _TPD_Typing)
+
+_TPD_Recorded() {
+	Seen := []
+	_TDP_WithSends((Sent) => AssertTrue(_HsTplSendKeys(false, "a") == true), (Args*) => (Seen.Push(_HUI_Join(Args)), true))
+	AssertExact("SendFinalResult|a|0", _HUI_Join(Seen, " / "), "a recorder is told it is the last text of the hotstring")
+}
+Test("template ports: a recorder hears each burst (template-ports-detail)", _TPD_Recorded)
 
 _TPD_Addresses() {
 	Lines := []

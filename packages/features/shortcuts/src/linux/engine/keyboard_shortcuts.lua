@@ -566,7 +566,7 @@ function M.set_action(slot_id, action_id)
 	local assignments, explicit, generation = _assignments, _explicit_assignments, _dispatch_generation
 	local bytes, status = Writer.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then return false end
-	local ok, expected = pcall(function() return M.configuration_candidate(Codec.decode(bytes or "")) end)
+	local ok, expected = pcall(function() return M.configuration_candidate((Codec.decode(bytes or ""))) end)
 	if not ok or type(expected) ~= "table" or type(expected.assignments) ~= "table"
 		or type(expected.explicit_assignments) ~= "table" or _assignments ~= assignments
 		or _explicit_assignments ~= explicit or _dispatch_generation ~= generation or _configuration_owner ~= nil then return false end
@@ -1094,7 +1094,7 @@ function M.capture_collision_inventory()
 	local path = route("config.toml")
 	local bytes, status = read(path)
 	if status ~= "ok" and status ~= "absent" then return nil end
-	local expected = M.configuration_candidate(Codec.decode(bytes or ""))
+	local expected = M.configuration_candidate((Codec.decode(bytes or "")))
 	local actual, explicit, epoch = _assignments, _explicit_assignments, _dispatch_generation
 	local function same(left, right)
 		for key, value in pairs(left) do if right[key] ~= value then return false end end

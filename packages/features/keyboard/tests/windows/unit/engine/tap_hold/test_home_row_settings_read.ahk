@@ -25,7 +25,7 @@ _THHR_Board() => ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_
 ; Reads Text, a tap_hold.toml, as System does. Told receives each refusal, sorted.
 _THHR_Read(Text, System, &Told) {
 	Refusals := ""
-	Settings := HomeRowReadSettings(_ParseTomlFileImpl("", false, false, Text), _THHR_Board(), System,
+	Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument(Text)), _THHR_Board(), System,
 		(Path, Detail) => Refusals .= (Refusals == "" ? "" : "`n") . Path . ": " . Detail)
 	Told := Sort(Refusals, "C")
 	return Settings

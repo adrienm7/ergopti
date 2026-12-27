@@ -158,8 +158,9 @@ refuses([`${FEATURE}/config.ts`], /zz\/config.ts: unknown file/);
 refuses([`${FEATURE}/data/x.toml`], /zz\/data\/: unknown folder/);
 refuses([`${FEATURE}/notes.txt`], /zz\/notes.txt: unknown file/);
 refuses([`${FEATURE}/src/index.js`], /zz\/src\/index.js: unknown file/);
-refuses([`${FEATURE}/src/ios/x.js`], /zz\/src\/ios\/: unknown folder/);
+refuses([`${FEATURE}/src/watch/x.js`], /zz\/src\/watch\/: unknown folder/);
 assert.deepEqual(check([`${FEATURE}/src/android/x.java`]), []);
+assert.deepEqual(check([`${FEATURE}/src/ios/x.swift`, `${FEATURE}/Package.swift`]), []);
 refuses([`${FEATURE}/tests/node/unit/x.js`], /zz\/tests\/node\/: unknown folder/);
 refuses([`${FEATURE}/tests/cases/x.json`], /zz\/tests\/cases\/: unknown folder/);
 refuses(
@@ -169,7 +170,10 @@ refuses(
 refuses([`${FEATURE}/tests/macos/x.lua`], /zz\/tests\/macos\/x.lua: unknown file/);
 refuses([`${FEATURE}/tests/web/repo.cjs`], /zz\/tests\/web\/repo.cjs: unknown file/);
 refuses([`${FEATURE}/catalog/french/x.toml`], /zz\/catalog\/french\/: unknown folder/);
-refuses([`${FEATURE}/catalog/platforms/ios/x.toml`], /catalog\/platforms\/ios\/: unknown folder/);
+refuses(
+	[`${FEATURE}/catalog/platforms/watch/x.toml`],
+	/catalog\/platforms\/watch\/: unknown folder/
+);
 refuses(
 	[`${FEATURE}/src/macos/core/x.lua`],
 	/zz\/src\/macos\/core\/: a shared folder is named common/

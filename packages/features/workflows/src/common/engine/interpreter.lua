@@ -41,7 +41,6 @@ local function placeholder_fields(catalogue, kind)
 	for name, spec in pairs(catalogue.kinds[kind].fields) do
 		if spec.type == "text" and spec.placeholders then fields[#fields + 1] = name end
 	end
-	table.sort(fields)
 	return fields
 end
 
@@ -181,7 +180,7 @@ function M.new(options)
 				else
 					local effect = { op = step.kind, path = path, kind = step.kind, deadline_ms = timeout_of(step.kind) }
 					for name, value in pairs(step) do
-						if name ~= "kind" and name ~= "note" then effect[name] = copy(value) end
+						if name ~= "note" then effect[name] = copy(value) end
 					end
 					for _, name in ipairs(placeholder_fields(catalogue, step.kind)) do
 						if type(effect[name]) == "string" then

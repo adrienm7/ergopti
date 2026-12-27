@@ -159,8 +159,8 @@ request. The version and the changelog come from changesets
 ([Publish a package](../howto/publish-a-package.md#tell-users-what-changed)).
 
 Trusted publishing (OIDC) authenticates every upload, so no token is stored.
-Before a package's first release, the maintainer creates the `@ergopti` npm
-organization and links the package to this repository and workflow file
-(npmjs.com, package settings, « Trusted publisher »); for PyPI, a pending
-trusted publisher names the project, this repository, the workflow file and
-the `pypi` environment. Every package stays private until then.
+npm links a package only once it exists, so the maintainer publishes each first
+version, then links it with `npm trust` on the day of the second; PyPI accepts a
+pending publisher (project, repository, workflow file and the `pypi`
+environment) before the first. The steps are in
+[Publish a package](../howto/publish-a-package.md#npm-the-first-version-of-a-package). Every package stays private until then.

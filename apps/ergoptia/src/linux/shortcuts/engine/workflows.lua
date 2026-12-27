@@ -159,7 +159,7 @@ local function effect_ports(deps)
 			local focused = deps.window_info.getFocused()
 			local wanted = app:lower()
 			local id = tostring(focused.appId or ""):lower()
-			done(id ~= "" and (id == wanted or id:find(wanted, 1, true) ~= nil))
+			done(id == wanted or id:find(wanted, 1, true) ~= nil)
 		end,
 	}
 end

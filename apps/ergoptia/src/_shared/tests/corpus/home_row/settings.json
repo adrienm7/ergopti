@@ -185,6 +185,110 @@
 				"machine": false
 			},
 			"refused": []
+		},
+		{
+			"id": "a_dotted_key_is_the_same_table",
+			"description": "`keys.KeyF` under [home_row] is [home_row.keys] KeyF: the spelling changes nothing.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\nkeys.KeyF = \"ctrl\"\nkeys.KeyJ = \"shift\"\nhands.KeyB = \"right\"\n",
+			"expected": {
+				"enabled": true,
+				"preset": null,
+				"keys": {
+					"KeyF": "ctrl",
+					"KeyJ": "shift"
+				},
+				"hands": {
+					"KeyB": "right"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "a_dotted_key_at_the_top_is_the_same_table",
+			"description": "",
+			"system": "windows",
+			"toml": "home_row.enabled = true\nhome_row.hold_ms = 300\nhome_row.keys.KeyF = \"ctrl\"\n",
+			"expected": {
+				"enabled": true,
+				"hold_ms": 300,
+				"preset": null,
+				"keys": {
+					"KeyF": "ctrl"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "an_inline_table_is_the_same_table",
+			"description": "",
+			"system": "macos",
+			"toml": "[home_row]\nenabled = true\nkeys = { KeyF = \"super\" }\nhands = { KeyB = \"right\" }\n",
+			"expected": {
+				"preset": null,
+				"keys": {
+					"KeyF": "super"
+				},
+				"hands": {
+					"KeyB": "right"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "a_quoted_header_is_the_same_table",
+			"description": "",
+			"system": "windows",
+			"toml": "[\"home_row\"]\nenabled = true\n[\"home_row\".\"keys\"]\n\"KeyF\" = \"alt\"\n",
+			"expected": {
+				"enabled": true,
+				"preset": null,
+				"keys": {
+					"KeyF": "alt"
+				},
+				"machine": true
+			},
+			"refused": []
+		},
+		{
+			"id": "a_value_is_no_table",
+			"description": "Keys and hands that are not tables are told, and the preset and the board apply.",
+			"system": "linux",
+			"toml": "[home_row]\nenabled = true\nkeys = \"ctrl\"\nhands = 3\n",
+			"expected": {
+				"enabled": true,
+				"preset": "gacs",
+				"keys": {
+					"KeyA": "super",
+					"KeyS": "alt",
+					"KeyD": "ctrl",
+					"KeyF": "shift",
+					"KeyJ": "shift",
+					"KeyK": "ctrl",
+					"KeyL": "alt",
+					"Semicolon": "super"
+				},
+				"hands": {
+					"KeyB": "left"
+				},
+				"machine": true
+			},
+			"refused": ["home_row.hands", "home_row.keys"]
+		},
+		{
+			"id": "a_home_row_that_is_no_table_is_off",
+			"description": "",
+			"system": "linux",
+			"toml": "home_row = true\n",
+			"expected": {
+				"enabled": false,
+				"preset": "gacs",
+				"machine": false
+			},
+			"refused": ["home_row"]
 		}
 	]
 }
