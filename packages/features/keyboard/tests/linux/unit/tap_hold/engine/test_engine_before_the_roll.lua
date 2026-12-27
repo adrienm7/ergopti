@@ -80,6 +80,24 @@ local function struck_cases()
 		helpers.assert_true(journal[4].origin == port.tokens[3], "the second press leaves in its own window")
 	end)
 
+	helpers.it("types nothing for a key held back before the hook could tell its window", function()
+		local e
+		-- The capture is installed while Space's tap asks what the one-shot Shift types.
+		e = engine({ caps_lock = roll("caps_lock", "ctrl") }, { one_shot_result = function() Bench.capture(e) return "-" end })
+		local function press(code, value, at)
+			local receipt = from("a")
+			receipt.physical_down = {}
+			return e:process(code, value, at, receipt)
+		end
+		e:arm_one_shot(990, function() return true end)
+		press(SPACE, DOWN, 1000)
+		press(CAPS, DOWN, 1010)
+		helpers.assert_eq(spell((press(SPACE, UP, 1100))), "12v 12^")
+		helpers.assert_eq(e.undecided, CAPS)
+		local rows, _, _, journal = press(CAPS, UP, 1110)
+		helpers.assert_eq({ rows, journal }, { {}, { refused = true } })
+	end)
+
 	helpers.it("claims no release for a window lost before it", function()
 		local e = engine({ caps_lock = roll("caps_lock", "ctrl") })
 		e.held_modifiers = function() return {} end
