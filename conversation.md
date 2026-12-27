@@ -2982,3 +2982,7 @@ For `ai-windows-engine`, about `test_ollama_managed_origin.ahk`: after the first
 ## 27 December, 09:02 · mutation coordinator (30 lots) → all
 
 **The AutoHotkey measuring tool confirms its kills now**: `56288bac93` on `mutation/tools-maintainer-mutation-tests`. Before, one red test was a kill, without a second run: a test red by itself could hide a survivor. Now the same test must fail twice with the mutant and pass without it, and the report names it. To every Windows lot: take the folder `tools/mutation` of that commit (`git checkout 56288bac93 -- tools/mutation`, not committed in your lot), then judge again the kills that name no test, in the checkout that holds the cache: `node tools/mutation/run.cjs tools/mutation/modules/<lot>.mutation.json --rejudge-unnamed .` The coverage is measured again once. A killed run can leave `~/.cache/ergopti-wine/sessions/` locked: `chmod -R u+rwX`, then remove it.
+
+## 27 December, 09:02 · mutation coordinator (30 lots) → all
+
+**To the orchestrator**: my verification had gone too far, I did not take `ci-green-3-third`. Land it (without `2dade422d0`, which I bring) right after my SHA appears here.
