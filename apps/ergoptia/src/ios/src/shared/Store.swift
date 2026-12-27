@@ -9,14 +9,6 @@ import os
 /// keyboard reads them; what the keyboard learns stays in its own folder,
 /// since iOS lets it write nowhere else without full access.
 enum Store {
-	/// A layout of the library, as the lists show it.
-	struct LayoutItem: Identifiable, Hashable {
-		let id: String
-		let name: String
-		let language: String
-		let source: String
-	}
-
 	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
 	private static let languages = ["fr", "en"]
 
@@ -84,6 +76,8 @@ enum Store {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
 		}
 	}
+
+	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 
 	static func boards() throws -> [String: [Board.Column]] {
 		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {

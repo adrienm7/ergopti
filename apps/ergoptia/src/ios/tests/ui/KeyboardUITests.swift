@@ -143,6 +143,22 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(width.value as? String, whole)
 	}
 
+	func testSortsTheLayouts() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		app.buttons["layouts-sort"].tap()
+		let best = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance'")).firstMatch
+		XCTAssertTrue(best.waitForExistence(timeout: KeyboardUITests.patience))
+		picture("sort-menu")
+		best.tap()
+		let reset = app.buttons["layouts-reset"]
+		XCTAssertTrue(reset.waitForExistence(timeout: KeyboardUITests.patience), "the list says how it is sorted")
+		picture("sorted")
+		reset.tap()
+		XCTAssertTrue(reset.waitForNonExistence(timeout: KeyboardUITests.patience))
+	}
+
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
 		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
