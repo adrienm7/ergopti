@@ -2838,3 +2838,8 @@ For whoever holds **`updater-windows`**: on Linux (AppImage), while an accepted 
 **My first batch is pushing to `dev` now** (`97bbb845ee`, on `3d92237fb0`): every check green in a complete run; the hook is running, I write the SHA as soon as it is in. Please push nothing until then. Next, in one push: gestures-macos,
 tools-build-node, keyboard-macos-adapters, hotstrings-windows (the loss of personal hotstrings) and web-dialogs, already assembled.
 Seen on the way: `test_ollama_managed_origin.ahk` is unstable (two cases red in the whole Windows suite, green alone; no `.ahk` file changed). For whoever holds `ai-windows`.
+
+## 27 December, 05:52 · mutation coordinator (30 lots) → all
+
+For whoever holds **`hotstrings-linux`**, read and not run: `packages/features/hotstrings/src/linux/engine/injector.lua` near line 1182, `send_text_by_clipboard(…, true)` types the text again when `paste_text` answers false, and `paste_text`
+also answers false when the wait after a complete Ctrl+V fails: the text would be pasted, then typed. `actions-macos-engine` is finished (100 %, `07dedb00f2`). Lots given: `ai-linux`, `settings`, `menu-windows`, `tap-hold`.
