@@ -1,0 +1,72 @@
+<!-- packages/features/dictionary/docs/next-word-model.md -->
+
+# The next word: counts and a small model
+
+What the bar offers before the first letter of a word comes from the counts of
+`context.txt`: the pairs and triples of words of the sentences the data learn
+from. More counts barely help, so a small model of the next word is learned
+beside them. This page holds the study that chose it and how to make it again.
+
+## The study
+
+French, on the sentences kept aside (never learned), each word of them asked
+for before its first letter: the first suggestion, and the three of the bar.
+
+| What                                                   | First  | In three |
+| ------------------------------------------------------ | ------ | -------- |
+| The engine today (`Measure`)                           | 21.0 % | 33.9 %   |
+| The same with 60 % more counts (2.0 MB of words)       | 21.1 % | 34.2 %   |
+| English with 60 % more counts                          | +0.4   | +0.4     |
+| Counts of the same sentences, as `train-next-word.py`  | 22.1 % | 35.6 %   |
+| The model alone, 20 minutes of training                | 18.8 % | 30.7 %   |
+| The model alone, 75 minutes of training                | 19.5 % | 31.1 %   |
+| The counts and the model mixed half and half (75 min.) | 23.7 % | 37.3 %   |
+
+The model alone is worse than the counts; mixed with them it adds 1.6 points
+to the first word and 1.7 to the three of the bar, about four times what more
+counts gave. A third of the model or two thirds did slightly worse.
+
+The model: the 25,000 words of `context.txt`, 64 numbers each, shared with the
+output; one recurrent layer (GRU) of 192. That is 1.8 million weights, 1.8 MB in
+8 bits. A word costs about 1.8 million multiplications, nearly all for the
+likelihood of every word of the vocabulary: 0.5 ms on one core of the build
+machine (99 %: 0.8 ms). A slow phone is perhaps 5 to 10 times slower, once per
+word and outside the key press; not measured on a phone yet. Its memory is the
+mapped file and about 100 KB; its energy, a few microjoules a word.
+
+## The maintainer's choices
+
+- A download of its own for each language, offered with the words of the
+  language and on at first, which the user may remove. The 2 MB of the words
+  stay their limit; the model has its own size, recorded in `next_word.json`.
+- Trained for each of the seven languages, again the same way.
+- Its inference goes into the shared core with the word engine.
+- The coarse words of `never_suggested.txt` stay out of the counts, so they are
+  never offered as the next word; they are offered while typed and corrected
+  like any other word, and an application hides them on demand
+  (`WordEngine.setCoarse`). Rebuilt with them, about forty figures moved by 0.1
+  to 0.3 points, most of them down, and the right words changed rose.
+
+## Make it again
+
+```bash
+npm run word-context:build -- --inputs <downloads> --learned <folder>
+python3 tools/build/train-next-word.py --language fr --learned <folder>
+```
+
+The first writes the sentences the counts learn from, with what each counts
+for, and those kept aside (`<language>.aside.txt`). The second learns from the
+first and measures on the second, then writes beside `context.txt`:
+
+- `next_word.bin`: « ENW1 », the SHA-256 of the `context.txt` whose words it
+  numbers, then the number of words, the sizes 64 and 192 and the version 1,
+  four bytes each; the embeddings, the two matrices of the recurrent layer and
+  the projection, each row a float scale and then bytes from -127 to 127; last
+  the biases as floats. The first three words are a word no list has, the start
+  of a sentence and what cuts it, as in `Context.java`.
+- `next_word.json`: its steps, size, SHA-256 and the figures of the model, of
+  the counts and of both mixed.
+
+A fixed seed, a fixed number of steps and of threads, and deterministic
+operations give the same file on the same machine; another processor may round
+otherwise.
