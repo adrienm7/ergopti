@@ -85,6 +85,21 @@ helpers.describe("backend rows: a selection that moves on", function()
 		end)
 	end)
 
+	helpers.it("tests no entry saved under a selection refused for one check", function()
+		with_world(function(w)
+			local current, refused = w.llm.api_selection_is_current, 0
+			w.llm.api_selection_is_current = function(ticket, source_current)
+				if #w.adds == 1 and source_current == nil and refused == 0 then refused = 1; return false end
+				return current(ticket, source_current)
+			end
+			w.answers = { "k", "m" }
+			helpers.assert_eq(w.add("cloud"), false)
+			helpers.assert_eq(refused, 1)
+			helpers.assert_eq(#w.adds, 1, "the entry itself stays saved")
+			helpers.assert_eq(#w.tests, 0)
+		end)
+	end)
+
 	helpers.it("lets a store that cannot be read stop the test of the active entry", function()
 		with_world(function(w)
 			local cloud = entry("a", "cloud")

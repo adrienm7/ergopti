@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- Drives ai/ui/prompt_editor/bridge.lua through a save its owner refuses while
 --- the editor is replaced, canceled or answered without a state: the failure is
---- told only to the editor whose draft is still open.
+--- told only to the editor whose draft is still open. An editor that could not
+--- open leaves none behind.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -48,6 +49,30 @@ helpers.describe("prompt editor bridge: a refused save", function()
 			helpers.assert_eq(bridge.on_message(World.saving(data), world.state).saved, false)
 			helpers.assert_eq(canceled, { cancelled = true, closed = false })
 			helpers.assert_eq(world.notices, {})
+		end)
+	end)
+end)
+
+helpers.describe("prompt editor bridge: an editor that did not open", function()
+	helpers.it("leaves none open when the next one cannot be named", function()
+		World.with_editor(function(world, bridge)
+			World.open(world)
+			package.loaded["core.i18n.engine.i18n"].get = function() error("no catalogue") end
+			helpers.assert_eq(pcall(World.open, world), false)
+			helpers.assert_eq(bridge.is_open(), false)
+		end)
+	end)
+
+	helpers.it("leaves none open when the window is refused, nor after a reset", function()
+		World.with_editor(function(world, bridge)
+			world.show_ok = false
+			helpers.assert_eq((World.open(world)), false)
+			helpers.assert_eq(bridge.is_open(), false)
+			world.show_ok = true
+			World.open(world)
+			helpers.assert_eq(bridge.is_open(), true)
+			bridge._reset()
+			helpers.assert_eq(bridge.is_open(), false)
 		end)
 	end)
 end)
