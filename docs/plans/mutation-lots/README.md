@@ -39,6 +39,8 @@ session that writes the tests measures them too.
 | [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
 
+267,309 mutants in all.
+
 ## Lots to finish
 
 Most of their mutants are killed; the page lists what is left.
