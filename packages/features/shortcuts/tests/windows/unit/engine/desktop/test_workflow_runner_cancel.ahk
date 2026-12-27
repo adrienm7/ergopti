@@ -269,6 +269,15 @@ _TWRC_DeadlineOnStep(World) {
 }
 _TWRC_Test("a deadline as a step starts performs nothing", _TWRC_DeadlineOnStep)
 
+; A run whose first step raises holds no effect: its abort has none to cancel.
+_TWRC_AbortWithoutEffect(World) {
+	AssertThrows(() => World.Runner.Start(_TWRC_Workflow([Map("kind", "no_such_kind")])), "an unchecked step raises")
+	AssertEqual(true, World.Runner.Abort("w"))
+	AssertEqual(0, World.Canceled.Length, "no effect was pending")
+	AssertFalse(World.Runner.IsRunning())
+}
+_TWRC_Test("an abort of a run without an effect cancels nothing", _TWRC_AbortWithoutEffect)
+
 _TWRC_AbortEverything(World) {
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a")], "one"))
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a")], "two"))

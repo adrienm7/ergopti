@@ -200,6 +200,19 @@ _TWMR_Digest() {
 }
 Test("workflow model: the digest is of the exact approved commands (workflow-model-refusals)", _TWMR_Digest)
 
+; The approval of an imported command is bound to the digest: a system that
+; cannot hash must refuse, never hand back an empty or partial one.
+_TWMR_NoDigest() {
+	global CRYPTO_BCRYPT_SHA256_ALG
+	Saved := CRYPTO_BCRYPT_SHA256_ALG
+	try {
+		CRYPTO_BCRYPT_SHA256_ALG := "ERGOPTI_NO_SUCH_ALGORITHM"
+		_TWST_Raises(() => WorkflowShellDigest(_TWMR_Shell("a"), _TWMR_Catalogue()), "OSError",
+			"The shell digest of a workflow could not be computed.", "WorkflowShellDigest")
+	} finally CRYPTO_BCRYPT_SHA256_ALG := Saved
+}
+Test("workflow model: a system that cannot hash gives no approval digest (workflow-model-refusals)", _TWMR_NoDigest)
+
 _TWMR_Encode() {
 	AssertEqual('[1,2,"a"]', WorkflowJsonEncode([1, 2, "a"]))
 	Unsupported := {}
