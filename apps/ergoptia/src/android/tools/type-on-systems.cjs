@@ -14,7 +14,8 @@
  *    insets and the views are those the keyboard gets, not a guess from outside.
  * 2. The keys are measured again once the sentence is typed and once the keyboard
  *    was closed and opened, then chosen anew: Android makes the window differently each time.
- * 3. Another keyboard stays on, or Android would draw no globe.
+ * 3. The keyboard also floats, as low as it goes: its keys and its controls stay above the bar.
+ * 4. Another keyboard stays on, or Android would draw no globe.
  *
  * USAGE:  node {ergoptia.android}/tools/type-on-systems.cjs   (after build-probe.cjs)
  * ==============================================================================
@@ -138,6 +139,21 @@ function emptyBelow(state) {
 	return empty >= bottom - top ? empty : 0;
 }
 
+/** The controls under a floating keyboard: Android's bar must not cover them either. */
+const CONTROLS = ['Place du clavier', 'Déplacer le clavier', 'Changer la taille du clavier'];
+
+/**
+ * The controls of a floating keyboard as more keys to judge.
+ * @param {object} state An answer of the probe.
+ * @returns {object} The same with its controls among its keys.
+ */
+function withControls(state) {
+	const controls = viewsOf(state.tree, ({ says, shown }) => shown && CONTROLS.includes(says));
+	const missing = CONTROLS.filter((name) => !controls.some(({ says }) => says === name));
+	if (missing.length > 0) throw new Error(`the keyboard does not float: no ${missing.join(', ')}`);
+	return { ...state, keys: [...state.keys, ...controls] };
+}
+
 /** What is wrong in the places of the keys. */
 function placed(state, when) {
 	const under = covered(state);
@@ -236,6 +252,36 @@ function chooseAgain() {
 	sleep(SETTLE_MS);
 }
 
+/** Presses what a screen reader calls by this name, a key or a view. */
+function press(name) {
+	const found = until(`« ${name} »`, () => {
+		const state = look();
+		if (!state) return null;
+		const views = viewsOf(state.tree, ({ says, shown }) => shown && says?.startsWith(name));
+		return state.keys.find(({ says }) => says === name) ?? views[0];
+	});
+	tap(middle(found.place));
+	sleep(SETTLE_MS);
+}
+
+/** Makes the keyboard float, as low as it goes, and says what is wrong there; then puts it back. */
+function float(name) {
+	// Without a word before the cursor, the bar shows its buttons
+	ask('FIELD', 'clear');
+	press('À une main ou flottant');
+	press('Flottant');
+	const [grip] = viewsOf(look().tree, ({ says }) => says === 'Déplacer le clavier');
+	if (!grip) throw new Error('the floating keyboard has no bar to move it');
+	const { x, y } = middle(grip.place);
+	const { screen } = look();
+	shell('input', 'swipe', String(x), String(y), String(x), String(screen[1] - 1), '600');
+	sleep(SETTLE_MS);
+	const under = covered(withControls(keep(`${name}-floating`)));
+	press('Place du clavier');
+	press('Toute la largeur');
+	return under.length > 0 ? [`under the bar of Android while floating: ${under.join(', ')}`] : [];
+}
+
 /** The figures of one state that the table shows. */
 function figures(state) {
 	const px = ({ left, right, bottom }) => `${bottom}${left || right ? ` (${left}/${right})` : ''}`;
@@ -285,6 +331,7 @@ function measure(api, mode, turn) {
 			row[way] = figures(again);
 			problems.push(...placed(again, when));
 		}
+		problems.push(...float(name));
 	} catch (error) {
 		problems.push(error.message);
 		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
@@ -373,5 +420,6 @@ module.exports = Object.freeze({
 	emptyBelow,
 	moved,
 	start,
-	type
+	type,
+	withControls
 });

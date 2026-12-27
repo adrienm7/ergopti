@@ -25,7 +25,9 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
-const { covered, emptyBelow, moved } = require(path.join(TOOLS, 'type-on-systems.cjs'));
+const { covered, emptyBelow, moved, withControls } = require(
+	path.join(TOOLS, 'type-on-systems.cjs')
+);
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
@@ -113,6 +115,21 @@ function checkEmptyBelow() {
 	);
 }
 
+/** A floating keyboard ends with the bar that moves it, which is a view and no key. */
+function checkFloating() {
+	const names = ['Place du clavier', 'Déplacer le clavier', 'Changer la taille du clavier'];
+	const floating = (bottom, says) => ({
+		...answer({ key: [300, 1600, 700, 1700], navigation: { ...none, bottom: 150 } }),
+		tree: {
+			shown: true,
+			inside: says.map((name) => ({ says: name, shown: true, place: [300, 1720, 400, bottom] }))
+		}
+	});
+	assert.deepEqual(covered(withControls(floating(1850, names))), []);
+	assert.deepEqual(covered(withControls(floating(1851, names))), names);
+	assert.throws(() => withControls(floating(1850, names.slice(1))), /does not float: no Place/);
+}
+
 /** The first letters went to the wrong keys when Android took its band back under a finger. */
 function checkMoved() {
 	const at = (top, says = 'b') => ({ keys: [{ says, place: [0, top, 10, top + 10] }] });
@@ -172,6 +189,7 @@ function checkBundleUpload() {
 }
 
 checkCovered();
+checkFloating();
 checkMoved();
 checkEmptyBelow();
 checkCrashes();
