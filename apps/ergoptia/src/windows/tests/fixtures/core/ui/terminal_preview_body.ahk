@@ -11,6 +11,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 global _LLM_NavEventOwnerTerminalRouteOwner := 7, Output := "ab", Spoiled := 0, Port := 0
@@ -20,6 +21,7 @@ _LLM_NavEventOwnerPortFn(Name, Port) => Story.Ask("port", Port, Name)
 _LLM_NavEventOwnerNativeRequireOk(Status, What) => Story.Ask("require", 1, Status . "," . What)
 _LLM_NavEventOwnerNativeExport(Name) => Story.Ask("export", Name, Name)
 DllCall(Name, Kinds*) {
+	DllCallRefuseUnsetReferences(Kinds)
 	Types := "", Values := []
 	for Part in Kinds
 		Mod(A_Index, 2) ? Types .= Part . " " : Values.Push(Part)

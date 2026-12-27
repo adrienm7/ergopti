@@ -12,17 +12,16 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn All, Off
+#Include ..\stand_ins\references.ahk
 
 ; Stands for the built-in function in the whole script, the adapters included.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	static List := Buffer(540, 0), Attributes := Buffer(600, 0)
 	Name := RegExReplace(Target, "^.*\\")
 	; The mutation coverage reports from here as well.
 	if Name == "GetCurrentProcessId"
 		return ProcessExist()
-	loop Parts.Length // 2
-		if SubStr(Parts[2 * A_Index - 1], -1) == "*" && !IsSetRef(Parts[2 * A_Index])
-			throw UnsetError("This local variable has not been assigned a value.")
 	switch Name {
 		case "WlanOpenHandle": %Parts[8]% := 77
 		case "WlanEnumInterfaces":

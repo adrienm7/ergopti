@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include references.ahk
 
 class FakeWindows {
 	; What is refused, what raises (call name and rank), and the answers that differ from the usual ones.
@@ -98,7 +99,7 @@ class FakeWindows {
 	}
 }
 
-DllCall(Target, Parts*) => FakeWindows.Call(Target, Parts)
+DllCall(Target, Parts*) => (DllCallRefuseUnsetReferences(Parts), FakeWindows.Call(Target, Parts))
 
 ; The answer of each call, by its name.
 class FakeWindowsCalls {
