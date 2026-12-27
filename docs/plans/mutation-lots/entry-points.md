@@ -2,7 +2,7 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
-## State (27 December, 02:15)
+## State (27 December, 07:10)
 
 Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`).
 
@@ -23,6 +23,9 @@ Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wi
 - **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a launcher
   that is not running as « unknown »; the number row policy of Windows threw on a capture with no layout instead of
   refusing it.
+- **Windows measurements:** the tool loses the sources a skipped test under `packages/` includes; until it is
+  repaired, survivors of an AutoHotkey run whose log names failing tests are provisional (`conversation.md`).
+- **Push:** from a clean checkout, `git` as one user only; the first full check takes about 45 minutes.
 - **Suspected, not proven:** the Windows entry file throws when `BuildTrayMenuDeferred()` returns false, which
   `lifecycle.ahk` expects when a pause is restored during the build. **Question:** the comments of the macOS
   `init.lua` promise a session without remapping when `keyboard.engine` fails to load; the boot exits instead.
