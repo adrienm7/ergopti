@@ -98,7 +98,8 @@ final class Emojis extends Page implements EmojiTones.Host {
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "Rechercher un emoji", Icons.SEARCH);
-		field.setOnClickListener(
+		Ui.tap(
+			field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search();
@@ -106,7 +107,8 @@ final class Emojis extends Page implements EmojiTones.Host {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setOnClickListener(
+		Ui.tap(
+			clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					browse();
@@ -189,7 +191,8 @@ final class Emojis extends Page implements EmojiTones.Host {
 		Picture t = new Picture(icon, title, colors.back);
 		t.tab = true;
 		final int section = tabs.getChildCount();
-		t.setOnClickListener(
+		Ui.tap(
+			t,
 			new OnClickListener() {
 				public void onClick(View v) {
 					list.setSelection(rows.start(section));
@@ -265,7 +268,9 @@ final class Emojis extends Page implements EmojiTones.Host {
 		current = section;
 		for (int i = 0; i < tabs.getChildCount(); i++) tabs.getChildAt(i).setSelected(i == section);
 		View t = tabs.getChildAt(section);
-		bar.smoothScrollTo(t.getLeft() - (bar.getWidth() - t.getWidth()) / 2, 0);
+		int x = t.getLeft() - (bar.getWidth() - t.getWidth()) / 2;
+		if (android.animation.ValueAnimator.areAnimatorsEnabled()) bar.smoothScrollTo(x, 0);
+		else bar.scrollTo(x, 0); // Who turned the animations of Android off sees nothing glide.
 	}
 
 	/** Writes the first emoji found. */

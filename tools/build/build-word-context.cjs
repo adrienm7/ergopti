@@ -25,6 +25,7 @@
  * USAGE:
  *     npm run word-context:build -- --inputs <folder>
  *     npm run word-context:build -- --check [--inputs <folder>]
+ * Either takes --language <code>, to leave the other languages as they are.
  * The folder receives the downloads and is reused when they are already there.
  * ==============================================================================
  */
@@ -35,7 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
+const { fold, normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	BREAK,
@@ -206,13 +207,18 @@ function spelling(word, counts, share) {
 function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	const chosen = [];
 	const charset = readCharset();
+	// A spelling no dictionary has is another one's without its accent (« Strasse ») as often as a name.
+	const listed = rules.refuse_bare
+		? new Set([...dictionary.words].map((word) => fold(word, charset)))
+		: new Set();
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
 		// A foreign name may hold a letter no engine can read.
 		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
-		const unlisted = count >= rules.min_count_unlisted;
 		const elided = word.includes('’');
+		const isBare = !elided && listed.has(fold(word, charset));
+		const unlisted = count >= rules.min_count_unlisted && !isBare;
 		if (!dictionary.words.has(word) && !(unlisted && (elided || shown !== word))) continue;
 		const here = count / counts.total;
 		const there = dictionary.frequent.has(word)
@@ -386,8 +392,10 @@ async function main(argv) {
 	if (!check && !folder) throw new Error('--inputs <folder> is required to build');
 	const constants = parse(fs.readFileSync(CONSTANTS, 'utf8'));
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
+	const only = argv.includes('--language') ? argv[argv.indexOf('--language') + 1] : null;
 	const problems = [];
 	for (const source of document.languages) {
+		if (only && source.language !== only) continue;
 		const outputs = [source.context, source.held_out, source.spoken].filter(Boolean);
 		const files = outputs.map(({ path: template }) =>
 			path.join(repoPaths.REPO_ROOT, repoPaths.expand(template))

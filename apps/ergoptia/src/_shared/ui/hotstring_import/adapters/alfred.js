@@ -25,7 +25,14 @@
 
 /* global HOTSTRING_IMPORT */
 HOTSTRING_IMPORT.registerSyntax('alfred', (body, ctx) => {
-	const MODIFIERS = { uppercase: 'upper', lowercase: 'lower', capitals: 'title', trim: 'trim' };
+	// Looked up by what the file says: no name an object inherits may answer.
+	const MODIFIERS = {
+		__proto__: null,
+		uppercase: 'upper',
+		lowercase: 'lower',
+		capitals: 'title',
+		trim: 'trim'
+	};
 	const STYLES = new Set(['short', 'medium', 'long', 'full']);
 	const UNITS = { Y: 'y', M: 'm', D: 'd', h: 'h', m: 'min', s: 's' };
 	const pattern =

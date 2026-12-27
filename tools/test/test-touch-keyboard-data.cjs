@@ -1,0 +1,200 @@
+// tools/test/test-touch-keyboard-data.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Phone Keyboard Data Gate
+ * DESCRIPTION:
+ * Holds the data the phone keyboards share: each file to the others and to the
+ * catalogs it names. Android and iOS read it at build time, so a wrong line would
+ * otherwise show on a phone first.
+ *
+ * ROOT CAUSES:
+ * 1. The words of the emojis are found by line number: one line more or less in
+ *    either file gives every emoji after it the words of its neighbor.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const data = (...parts) =>
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...parts),
+		'utf8'
+	);
+
+/**
+ * What is wrong with the emojis and their words.
+ * @param {string} list The content of list.txt.
+ * @param {string} words The content of words.txt.
+ * @returns {string[]} The problems, none when the files agree.
+ */
+function emojiProblems(list, words) {
+	const [versions, ...lines] = list.trimEnd().split('\n');
+	const emojis = lines.filter((line) => !line.startsWith('# ')).map((line) => line.split('\t'));
+	const found = words.trimEnd().split('\n');
+	const problems = [];
+	if (!/^# Unicode [\d.]+, CLDR [\d.]+$/.test(versions)) problems.push('no versions');
+	if (emojis.length !== found.length)
+		problems.push(`${emojis.length} emojis, ${found.length} lines of words`);
+	if (new Set(emojis.map(([emoji]) => emoji)).size !== emojis.length) problems.push('a twin');
+	emojis.forEach(([emoji, name], i) => {
+		// The French name comes first on both sides, so it ties the two lines together.
+		const plain = (name ?? '')
+			.toLowerCase()
+			.replaceAll('œ', 'oe')
+			.replaceAll('æ', 'ae')
+			.normalize('NFD')
+			.replace(/\p{M}/gu, '')
+			.split(/[^\p{L}\p{N}]+/u)
+			.filter(Boolean)
+			.join(' ');
+		if (!plain || found[i]?.split(/[;|]/)[0] !== plain) problems.push(`${emoji}: other words`);
+	});
+	return problems;
+}
+
+const list = data('emoji', 'list.txt');
+const words = data('emoji', 'words.txt');
+assert.deepEqual(emojiProblems(list, words), []);
+const shifted = words.split('\n').slice(1).join('\n');
+assert.match(emojiProblems(list, shifted)[0], /lines of words/, 'a line lost is seen');
+assert.ok(
+	emojiProblems(list, `${shifted.trimEnd()}\nx|\n`).length > 1000,
+	'words that slid by one line are seen'
+);
+assert.match(data('emoji', 'license.txt'), /UNICODE LICENSE V3/, 'the data keeps its license');
+
+/** The choices of a file must be told apart, and a phone stores their ids. */
+for (const file of ['shapes', 'arrangements', 'look', 'hotstrings'])
+	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
+		if (!Array.isArray(value) || value[0]?.id === undefined) continue;
+		const ids = value.map(({ id }) => id);
+		assert.deepEqual(ids, [...new Set(ids)], `${file}.json: ${name} names an id twice`);
+	}
+const catalog = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue', 'index.json'),
+		'utf8'
+	)
+).families.flatMap(({ id, sections }) => [id, ...sections.map((s) => `${id}.${s.id}`)]);
+for (const { id } of JSON.parse(data('hotstrings.json')).families)
+	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
+
+/** A name iOS skips must be the one of an action, or iOS would offer a key that does nothing. */
+const { actions, androidOnly } = JSON.parse(data('arrangements.json'));
+for (const id of androidOnly)
+	assert.ok(
+		actions.some((action) => action.id === id),
+		`arrangements.json: androidOnly names no action « ${id} »`
+	);
+
+/** What a copy is must be told by its form, and by one form only. */
+const { kinds, days, styles, usualDays } = JSON.parse(
+	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
+);
+const recognized = (text) =>
+	Object.entries(kinds)
+		.filter(([, { pattern }]) => pattern)
+		// JavaScript has no (?i) inside a pattern; Java and Swift have it.
+		.filter(([, { pattern }]) => new RegExp(`^(?:${pattern.replace('(?i)', '')})$`, 'i').test(text))
+		.map(([id]) => id);
+for (const [text, kind] of Object.entries({
+	'https://ergopti.fr/a?b': 'link',
+	'moi@exemple.fr': 'mail',
+	'#6cb6ff': 'color',
+	'482 913': 'code',
+	'le 25 décembre': undefined
+}))
+	assert.deepEqual(recognized(text), kind ? [kind] : [], text);
+assert.ok(
+	days.some(({ count }) => count === usualDays),
+	'the usual number of days is one of the choices'
+);
+
+/** The settings: every setting once, every default among its choices, every condition on a setting that exists. */
+const { pages } = JSON.parse(data('settings', 'pages.json'));
+const choices = JSON.parse(data('settings', 'choices.json'));
+const rows = Object.values(pages).flatMap((sections) =>
+	sections.flatMap((section) => section.rows)
+);
+const settings = new Map(rows.filter(({ id }) => id).map((row) => [row.id, row]));
+assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is described twice');
+const lists = {
+	choices,
+	look: JSON.parse(data('look.json')),
+	clipboard: { days, styles }
+};
+const TYPES = { switch: 'boolean', slider: 'number' };
+for (const row of rows) {
+	if (row.type === 'slot') continue;
+	if (row.type === 'choice') {
+		const [file, name] = row.choices.split('.');
+		const ids = lists[file][name].map(({ id, count }) => id ?? count);
+		assert.ok(ids.includes(row.default), `${row.id}: « ${row.default} » is none of its choices`);
+	} else assert.equal(typeof row.default, TYPES[row.type], row.id);
+	if (row.follows) assert.ok(settings.has(row.follows), `${row.id}: no setting ${row.follows}`);
+	if (row.type === 'slider')
+		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
+}
+for (const { when } of [...rows, ...Object.values(pages).flat()])
+	if (when)
+		assert.ok(
+			settings.has(when.id) || when.default !== undefined,
+			`when: no setting « ${when.id} »`
+		);
+const themes = lists.look.themes.map(({ id }) => id);
+for (const { when } of [...rows, ...Object.values(pages).flat()])
+	if (when?.id === 'theme') {
+		assert.equal(when.default, themes[0], 'the first theme is the one until the user chooses');
+		for (const id of when.in ?? when.notIn) assert.ok(themes.includes(id), `when: no theme ${id}`);
+	}
+
+/**
+ * The defaults the Android code reads a setting with, when it writes them as plain values.
+ * @param {Record<string, string>} sources The Java sources, by class.
+ * @returns {[string, boolean|number][]} Each key with its default.
+ */
+function defaultsIn(sources) {
+	// Several classes name a key ON: each is the one of its class.
+	const names = new Map(
+		Object.entries(sources).flatMap(([type, source]) =>
+			[...source.matchAll(/\b([A-Z][A-Z_]*) = "([^"]+)"/g)].map(([, name, text]) => [
+				`${type}.${name}`,
+				text
+			])
+		)
+	);
+	const reads =
+		/\.get(?:Boolean|Int)\(\s*(?:"(\w+)"|(?:(\w+)\.)?([A-Z][A-Z_]*)),\s*(true|false|-?\d+)\s*\)/g;
+	return Object.entries(sources).flatMap(([type, source]) =>
+		[...source.matchAll(reads)].map(([, text, owner, name, value]) => [
+			text ?? names.get(`${owner ?? type}.${name}`),
+			JSON.parse(value)
+		])
+	);
+}
+assert.deepEqual(
+	defaultsIn({ A: 'ON = "a"; p.getBoolean(ON, true); p.getInt(B.ON, 3)', B: 'ON = "b";' }),
+	[
+		['a', true],
+		['b', 3]
+	]
+);
+const JAVA = repoPaths.abs('ergoptia.android', 'src', 'keyboard');
+const read = defaultsIn(
+	Object.fromEntries(
+		fs
+			.readdirSync(JAVA)
+			.map((name) => [path.parse(name).name, fs.readFileSync(path.join(JAVA, name), 'utf8')])
+	)
+).filter(([key]) => settings.has(key));
+assert.ok(read.length > 20, 'the code reads its settings another way: this check sees none');
+for (const [key, value] of read)
+	assert.equal(value, settings.get(key).default, `the code reads « ${key} » with another default`);
+
+console.log('[OK] the data of the phone keyboards agrees with itself.');

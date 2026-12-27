@@ -611,6 +611,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
+		Names["unit/dictionary/test_learned.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid.ahk"] := true
@@ -1702,6 +1703,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_offered_install.ahk"] := true
 		Names["unit/updater/engine/test_offline_update_check.ahk"] := true
 		Names["unit/updater/engine/test_pause_notices.ahk"] := true
+		Names["unit/updater/engine/test_pause_stops_checks.ahk"] := true
 		Names["unit/updater/engine/test_recovery_exit.ahk"] := true
 		Names["unit/updater/engine/test_recovery_handoff.ahk"] := true
 		Names["unit/updater/engine/test_recovery_inputs.ahk"] := true
@@ -2355,6 +2357,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid.ahk
@@ -3446,6 +3449,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offered_install.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offline_update_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_notices.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_stops_checks.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_exit.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_handoff.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_inputs.ahk

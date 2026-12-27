@@ -20,8 +20,11 @@ OnExit(_ChildSweep)
 ; A scenario's scratch files are named after its output, which the parent reads.
 _ChildSweep(*) {
 	global CHILD_OUT
+	; Told apart by its name: the full path spells a short folder (RUNNER~1) in full,
+	; and the output was then swept with the scratch files.
+	SplitPath(CHILD_OUT, &OutputName)
 	loop files, CHILD_OUT . "*", "FD" {
-		if (A_LoopFileFullPath = CHILD_OUT)
+		if (A_LoopFileName = OutputName)
 			continue
 		if InStr(A_LoopFileAttrib, "D") {
 			try DirDelete(A_LoopFileFullPath, true)
