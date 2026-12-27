@@ -1,0 +1,319 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-honeycomb",
+	"name": "Nid d’abeille",
+	"hint": "Dix-sept hexagones, les lettres rares en glissant",
+	"languages": ["fr", "en"],
+	"columns": 6,
+	"rows": 3.5,
+	"row": 72,
+	"most": 90,
+	"keys": [
+		{
+			"x": 0,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": ".",
+			"slides": {
+				"n": ",",
+				"e": "é",
+				"s": "-"
+			},
+			"seldom": ["s"],
+			"numbers": {
+				"tap": "1",
+				"w": "(",
+				"e": ")"
+			}
+		},
+		{
+			"x": 1,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "o",
+			"slides": {},
+			"numbers": {
+				"tap": "2",
+				"w": "[",
+				"e": "]"
+			}
+		},
+		{
+			"x": 2,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "u",
+			"slides": {},
+			"numbers": {
+				"tap": "3",
+				"w": "{",
+				"e": "}"
+			}
+		},
+		{
+			"x": 3,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "s",
+			"slides": {},
+			"numbers": {
+				"tap": "4",
+				"w": "<",
+				"e": ">"
+			}
+		},
+		{
+			"x": 4,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "r",
+			"slides": {},
+			"numbers": {
+				"tap": "5",
+				"w": "«",
+				"e": "»"
+			}
+		},
+		{
+			"x": 5,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "l",
+			"slides": {},
+			"numbers": {
+				"tap": "6",
+				"w": "…",
+				"e": "°"
+			}
+		},
+		{
+			"x": 0.5,
+			"y": 0.75,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "i",
+			"slides": {},
+			"numbers": {
+				"tap": "7",
+				"w": "*",
+				"e": "+"
+			}
+		},
+		{
+			"x": 1.5,
+			"y": 0.75,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "e",
+			"slides": {},
+			"numbers": {
+				"tap": "8",
+				"w": "\"",
+				"e": ";"
+			}
+		},
+		{
+			"x": 2.5,
+			"y": 0.75,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "p",
+			"slides": {
+				"n": "x",
+				"s": "z",
+				"w": "q"
+			},
+			"numbers": {
+				"tap": "9",
+				"w": ":",
+				"e": "~"
+			}
+		},
+		{
+			"x": 3.5,
+			"y": 0.75,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "t",
+			"slides": {},
+			"numbers": {
+				"tap": "0",
+				"w": "|",
+				"e": "\\"
+			}
+		},
+		{
+			"x": 4.5,
+			"y": 0.75,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "n",
+			"slides": {},
+			"numbers": {
+				"tap": "-",
+				"w": "_",
+				"e": "–"
+			}
+		},
+		{
+			"x": 0,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "g",
+			"slides": {
+				"n": "ç",
+				"e": "è"
+			},
+			"seldom": ["n", "e"],
+			"numbers": {
+				"tap": "@",
+				"w": "^",
+				"e": "`"
+			}
+		},
+		{
+			"x": 1,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "a",
+			"slides": {},
+			"numbers": {
+				"tap": "#",
+				"w": "§",
+				"e": "&"
+			}
+		},
+		{
+			"x": 2,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "h",
+			"slides": {
+				"n": "'",
+				"e": "?",
+				"s": "ê"
+			},
+			"seldom": ["s"],
+			"numbers": {
+				"tap": "€",
+				"w": "$",
+				"e": "£"
+			}
+		},
+		{
+			"x": 3,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "d",
+			"slides": {
+				"n": "w",
+				"s": "j",
+				"w": "y"
+			},
+			"numbers": {
+				"tap": "%",
+				"w": "×",
+				"e": "÷"
+			}
+		},
+		{
+			"x": 4,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "m",
+			"slides": {
+				"n": "f",
+				"s": "v",
+				"w": "b"
+			},
+			"numbers": {
+				"tap": "/"
+			}
+		},
+		{
+			"x": 5,
+			"y": 1.5,
+			"w": 1,
+			"h": 1,
+			"shape": "hexagon",
+			"tap": "c",
+			"slides": {
+				"n": "à",
+				"s": "!",
+				"w": "k"
+			},
+			"numbers": {
+				"tap": "="
+			}
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 2.65,
+			"w": 0.9,
+			"h": 0.85
+		},
+		{
+			"does": "alt",
+			"x": 0.9,
+			"y": 2.65,
+			"w": 0.8,
+			"h": 0.85
+		},
+		{
+			"does": "star",
+			"x": 1.7,
+			"y": 2.65,
+			"w": 0.8,
+			"h": 0.85
+		},
+		{
+			"does": "space",
+			"x": 2.5,
+			"y": 2.65,
+			"w": 1.7,
+			"h": 0.85
+		},
+		{
+			"does": "back",
+			"x": 4.2,
+			"y": 2.65,
+			"w": 0.9,
+			"h": 0.85
+		},
+		{
+			"does": "enter",
+			"x": 5.1,
+			"y": 2.65,
+			"w": 0.9,
+			"h": 0.85
+		}
+	]
+}

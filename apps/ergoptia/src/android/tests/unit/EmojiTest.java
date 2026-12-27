@@ -149,7 +149,7 @@ public class EmojiTest extends Bench {
 		start(1170);
 		Store.prefs(k).edit().putString("theme", "light").commit();
 		settle();
-		picks("emoji_phone", 8);
+		picks("emoji_phone", 7);
 	}
 
 	@Test

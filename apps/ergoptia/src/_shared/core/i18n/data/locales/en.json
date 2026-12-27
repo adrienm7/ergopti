@@ -3522,6 +3522,7 @@
 	"menu.hotstrings.personal_header": "My hotstrings",
 	"menu.hotstrings.preview_bubbles": "Preview bubbles",
 	"menu.hotstrings.repeat_key_toggle": "★ key repeats last keystroke",
+	"menu.hotstrings.magic_key_space_enabled": "Add a space after a ★ expansion",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace undoes the last expansion",
 	"menu.hotstrings.backspace_restore_window": "Backspace undo window",
 	"menu.hotstrings.backspace_restore_window_custom": "Other value…",

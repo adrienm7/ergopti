@@ -2276,7 +2276,7 @@
 		},
 		{
 			"id": "gate-failures",
-			"ordinal": 1300,
+			"ordinal": 1289,
 			"name": "a red gate is compared with the base failure by failure, and one that names none stops the push",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-failures.cjs"],
@@ -2284,7 +2284,7 @@
 		},
 		{
 			"id": "check-outputs",
-			"ordinal": 1303,
+			"ordinal": 1290,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
@@ -2292,7 +2292,7 @@
 		},
 		{
 			"id": "wine-batches",
-			"ordinal": 1306,
+			"ordinal": 1291,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-batches.cjs"],
@@ -2300,7 +2300,7 @@
 		},
 		{
 			"id": "merge-check-scans",
-			"ordinal": 1308,
+			"ordinal": 1292,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
 			"args": ["tools/test/test-merge-check-scans.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1309,
+			"ordinal": 1293,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],

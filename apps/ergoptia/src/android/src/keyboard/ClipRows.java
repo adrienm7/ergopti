@@ -36,7 +36,7 @@ final class ClipRows extends BaseAdapter {
 	private final float dp;
 	private final List<Row> rows = new ArrayList<Row>();
 
-	ClipRows(Context c, Palette colors, Clips clips, ClipApps apps, int style, int width, ClipCell.Host host) {
+	ClipRows(Context c, Palette colors, Clips clips, ClipApps apps, int style, int width, int gap, ClipCell.Host host) {
 		context = c;
 		this.colors = colors;
 		this.clips = clips;
@@ -44,8 +44,8 @@ final class ClipRows extends BaseAdapter {
 		this.style = style;
 		this.host = host;
 		dp = c.getResources().getDisplayMetrics().density;
-		gap = (int) (3 * dp);
-		columns = style == ClipCell.CARDS ? Math.max(LEAST, (int) (width / (CARD * dp))) : 1;
+		this.gap = gap;
+		columns = style == ClipCell.CARDS ? Math.max(LEAST, (int) ((width + gap) / (CARD * dp + gap))) : 1;
 	}
 
 	/** Shows these texts, the pinned ones being first. */
@@ -114,12 +114,11 @@ final class ClipRows extends BaseAdapter {
 		LinearLayout l = (LinearLayout) old;
 		if (l == null) {
 			l = new LinearLayout(context);
-			l.setPadding(gap, gap, gap, gap);
+			Page.apart(l, gap);
 			for (int k = 0; k < columns; k++) {
-				int high = style == ClipCell.DAYS ? -2 : (int) (ClipCell.HEIGHTS[style] * dp);
-				LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, high, 1);
-				p.setMargins(gap, 0, gap, 0);
-				l.addView(new ClipCell(context, colors, clips, apps, style, host), p);
+				ClipCell cell = new ClipCell(context, colors, clips, apps, style, gap, host);
+				int high = style == ClipCell.DAYS ? -2 : cell.high();
+				l.addView(cell, new LinearLayout.LayoutParams(0, high, 1));
 			}
 		}
 		for (int k = 0; k < columns; k++) {
@@ -135,7 +134,6 @@ final class ClipRows extends BaseAdapter {
 		t.setTextSize(14);
 		t.setTextColor(colors.contrastOnBack());
 		t.setGravity(Gravity.CENTER_VERTICAL);
-		t.setPadding((int) (12 * dp), (int) (6 * dp), (int) (12 * dp), (int) (2 * dp));
 		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
 		return t;
 	}

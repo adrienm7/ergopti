@@ -224,9 +224,14 @@ function checkCarriedWords() {
 	assert.throws(() => words.refuse(carried), /without it/);
 	for (const tool of ['run-tests.cjs', 'bench.cjs'])
 		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /wordFiles\.refuse\(\)/, tool);
+	// The emulated phones type with an app of their own, which no release takes: that workflow publishes nothing.
+	const typed = path.join('workflows', 'android-emulator.yml');
 	const github = repoPaths.abs('github');
+	const phones = YAML.parse(fs.readFileSync(path.join(github, typed), 'utf8'));
+	assert.deepEqual(phones.permissions, { contents: 'read' }, 'It cannot write a release');
+	assert.deepEqual(Object.keys(phones.on), ['workflow_dispatch'], 'Only a person starts it');
 	for (const file of fs.readdirSync(github, { recursive: true }))
-		if (/\.ya?ml$/.test(file))
+		if (/\.ya?ml$/.test(file) && file !== typed)
 			assert.doesNotMatch(
 				fs.readFileSync(path.join(github, file), 'utf8'),
 				/ANDROID_CARRY_WORDS/,

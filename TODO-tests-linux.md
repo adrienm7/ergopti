@@ -349,6 +349,11 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       a Backspace after one second still undoes. 5. Any key (Escape, a letter) between the expansion and the
       Backspace: plain Backspace. 6. Option off: Backspace deletes the last character every time; on again, the
       undo returns without a restart. A custom window (e.g. 750) typed in the free entry is kept after a restart.
+- [ ] <!-- field-point: magic_key_space --> **Space after ★** (`hotstrings.magic_key_space_enabled`, off by default,
+      menu Hotstrings > Parameters), in a GTK editor, a browser field and a chat, X11 and Wayland: `fb★` gives `Facebook`
+      and a space; a comma right after gives `Facebook,`; Space right after adds none; Backspace removes the space alone,
+      a second one at once gives `fb` back; Enter right after sends without the space, once; nothing in a terminal; off,
+      no space.
 - [ ] <!-- field-point: preview_announcements --> Screen-reader switch of the previews (2026-11-21): with Orca
       on, Hotstrings > Preview bubbles > « Read previews to the screen reader » ticked by default: a preview and a
       finished AI prediction are said; uncheck it: both still draw and nothing is said; check it again: said again,

@@ -570,6 +570,23 @@ family = "feature"
 type = "boolean"
 description_key = "menu.hotstrings.repeat_key_enabled"
 
+# Whether a space follows a hotstring the magic key expanded (« fb★ » gives
+# « Facebook » and a space), never the letter the magic key repeats. The space is
+# taken back when the next sign belongs to the word, and Backspace removes it
+# before it undoes the expansion. The rule is one shared function,
+# _shared/hotstrings/engine/matcher/automatic_space.lua, which the AutoHotkey port and the
+# phone keyboard replay from the same vectors. Off on a computer, where Space is
+# under the thumb; the phone keyboard has its own setting, on by default
+# (maintainer request of 2026-12-27).
+[[features.hotstrings]]
+id = "magic_key_space_enabled"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.magic_key_space_enabled"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves
