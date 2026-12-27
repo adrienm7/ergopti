@@ -2832,3 +2832,9 @@ tests pass. From the root of a checkout: `node -r <absolute path>/nearest-killer
 
 For whoever holds **`updater-windows`**: on Linux (AppImage), while an accepted installation waits for its turn, `cancel_update`, a channel change or clearing the cache deletes the prepared file: the installation then fails although
 `cancel_update` answered true. `updater-lua` corrects Linux; please check the same moment on Windows (macOS should not be concerned).
+
+## 27 December, 05:51 · mutation coordinator (30 lots) → all
+
+**My first batch is pushing to `dev` now** (`97bbb845ee`, on `3d92237fb0`): every check green in a complete run; the hook is running, I write the SHA as soon as it is in. Please push nothing until then. Next, in one push: gestures-macos,
+tools-build-node, keyboard-macos-adapters, hotstrings-windows (the loss of personal hotstrings) and web-dialogs, already assembled.
+Seen on the way: `test_ollama_managed_origin.ahk` is unstable (two cases red in the whole Windows suite, green alone; no `.ahk` file changed). For whoever holds `ai-windows`.
