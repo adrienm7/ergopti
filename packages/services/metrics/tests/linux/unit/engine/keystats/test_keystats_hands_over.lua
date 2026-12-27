@@ -78,6 +78,35 @@ helpers.describe("keystats shows what it just wrote", function()
 	end, { writer = { get_revision = function() return 1 end } })
 end)
 
+helpers.describe("keystats shows generated text before it is written", function()
+	World.it("whole, when its bytes are not text", function(w)
+		w.kl.record_synthetic_output(APP, "\255x", "llm", w.advance(100))
+		local today = w.kl.get_today_payload().today[APP]
+		helpers.assert_eq(#w.committed, 0)
+		local counted = {}
+		for _, item in pairs(today.c) do counted[#counted + 1] = { item.c, item.llm } end
+		helpers.assert_eq(counted, { { 1, 1 } }, "one piece, typed by the model")
+	end)
+
+	World.it("erasing in the hour it was generated", function(w)
+		w.kl.record_synthetic_output(APP, "ok", "llm", w.advance(100), 2)
+		w.kl.flush()
+		local hours = {}
+		for _, args in ipairs(w.upserts("hourly")) do hours[#hours + 1] = args[1].hour end
+		helpers.assert_eq(hours, { "12" })
+	end)
+end)
+
+helpers.describe("keystats counts the savings of its hotstrings", function()
+	World.it("even when an expansion says no time of its own", function(w)
+		for _ = 1, 10 do w.kl.record_hotstring(APP, "brb", "be right back", nil, "autocorrect", 0) end
+		w.kl.flush()
+		local rows = w.raw("roi")
+		helpers.assert_eq(#rows, 1)
+		helpers.assert_eq(rows[1].meta, { session_fired = 10, session_saved = 100 })
+	end)
+end)
+
 helpers.describe("keystats lets go of what it has written", function()
 	World.it("freeing the details of each written key", function(w)
 		local Walker = require("metrics.engine.aggregate_walker")
