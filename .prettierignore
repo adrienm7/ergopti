@@ -127,7 +127,6 @@ tools/data/check-scans.json
 **/macos/gestures/engine/app_switch.lua
 **/macos/gestures/engine/apple_shortcut_action.lua
 **/macos/gestures/engine/pointer_actions.lua
-**/macos/gestures/engine/search_timers.lua
 **/macos/gestures/engine/session_actions.lua
 **/macos/gestures/engine/speech_actions.lua
 **/macos/gestures/engine/system_actions.lua

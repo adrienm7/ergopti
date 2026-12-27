@@ -399,6 +399,13 @@
 			"reason": "The caller replaces nil by the same empty rectangle."
 		},
 		{
+			"file": "{actions}/src/macos/adapters/search_timers.lua",
+			"source": "if not request.is_current() then return end",
+			"original": "not request.is_current()",
+			"replacement": "false",
+			"reason": "Both callbacks ask the same again: the capture starts with the test of the current search, and a stale attempt to restore is refused by restore_search_clipboard and returns silently."
+		},
+		{
 			"file": "{actions}/src/macos/engine/actions.lua",
 			"source": "local _program_revision = 0",
 			"original": "0",
@@ -2146,13 +2153,6 @@
 			"original": "\"cancelled\"",
 			"replacement": "\"\"",
 			"reason": "The run is canceled: release() replaces both arguments by false and \"cancelled\" first."
-		},
-		{
-			"file": "{actions}/src/macos/engine/search_timers.lua",
-			"source": "if not request.is_current() then return end",
-			"original": "not request.is_current()",
-			"replacement": "false",
-			"reason": "Both callbacks ask the same again: the capture starts with the test of the current search, and a stale attempt to restore is refused by restore_search_clipboard and returns silently."
 		},
 		{
 			"file": "{actions}/src/macos/engine/system_actions.lua",

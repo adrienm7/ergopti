@@ -46,7 +46,6 @@ return {
 			["gestures/engine/actions_click.lua"] = 5,
 			["gestures/engine/engine.lua"] = 1,
 			["gestures/engine/init.lua"] = 17,
-			["gestures/engine/search_timers.lua"] = 2,
 			["hotstrings/engine/catalogue/extension_packs.lua"] = 2,
 			["hotstrings/engine/expander/init.lua"] = 3,
 			["hotstrings/engine/expander/registry_groups.lua"] = 1,
