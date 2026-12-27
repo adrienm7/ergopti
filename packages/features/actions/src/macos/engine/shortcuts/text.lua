@@ -794,7 +794,6 @@ local _wrap_in_flight      = false
 -- referenced by a local in wrap_selection may be collected before it restores the
 -- user's clipboard, and a late callback from an older wrap must never release the
 -- ownership bit of a newer one.
-local _wrap_restore_timer  = nil
 local _wrap_generation     = 0
 local TRANSFORM_LOCK_TIMEOUT_SEC = 2.0
 
@@ -1484,9 +1483,8 @@ function M.surround_with_parens(parent)
 		token = SyntheticInput.retain(tx)
 		assert(type(token) == "table", "surround retain token was not created")
 		owner.synthetic_token = token
-		SyntheticInput.on_complete(tx, function(completed_tx, status)
+		SyntheticInput.on_complete(tx, function(completed_tx)
 			if owner.synthetic_tx ~= completed_tx or owner.synthetic_pending ~= true then return end
-			owner.synthetic_status = status
 			owner.synthetic_pending = false
 			owner.synthetic_token = nil
 			owner.business_open = false
@@ -1596,7 +1594,6 @@ function M.surround_with_parens(parent)
 			-- exact onSettled observer above. Repeated synchronous broker/timer
 			-- failures retain the intent instead of recursively exhausting the stack.
 			if not entry or owner.timers[entry.id] ~= entry then
-				owner.closing_retry_entry = nil
 				if owner.direct_close_recovery == true then return false end
 				owner.direct_close_recovery = true
 				owner.closing_retry_needed = false
@@ -1705,7 +1702,6 @@ function M.surround_with_parens(parent)
 		if owner.closing_batch ~= batch or owner.closing_terminal_seen == true then return end
 		owner.closing_terminal_seen = true
 		owner.closing_batch = nil
-		owner.closing_status = status
 		if status == "dispatched" then
 			owner.closing_dispatched = true
 			finish_surround()
@@ -2112,9 +2108,6 @@ function M.wrap_selection(sel, left, right, parent)
 		committed = false,
 		paste_dispatched = false,
 		mutated = false,
-		prior = nil,
-		prior_empty = true,
-		timer = nil,
 		timer_entry = nil,
 	}
 	_wrap_in_flight = true
@@ -2191,8 +2184,6 @@ function M.wrap_selection(sel, left, right, parent)
 	owner.on_timer_settled = function(_, entry)
 		if transaction.timer_entry == entry then
 			transaction.timer_entry = nil
-			transaction.timer = nil
-			if _wrap_restore_timer == entry.handle then _wrap_restore_timer = nil end
 		end
 		if owner.business_open ~= true then
 			settle_text_owner(owner)
@@ -2207,11 +2198,10 @@ function M.wrap_selection(sel, left, right, parent)
 		end
 	end
 
-	local function detach_timer(should_stop)
+	local function detach_timer()
 		local entry = transaction.timer_entry
 		if not entry then return true end
-		if should_stop then return cancel_text_timer(owner, entry) end
-		return entry.delivered == true
+		return cancel_text_timer(owner, entry)
 	end
 
 	local function rollback(reason, detail)
@@ -2226,7 +2216,7 @@ function M.wrap_selection(sel, left, right, parent)
 			settle_text_owner(owner)
 			return false
 		end
-		detach_timer(true)
+		detach_timer()
 		local restored, restore_error = true, nil
 		if transaction.mutated then
 			restored, restore_error = restore_prior()
@@ -2275,8 +2265,6 @@ function M.wrap_selection(sel, left, right, parent)
 		transaction.restore_scheduling = false
 		if entry and owner.timers[entry.id] == entry then
 			transaction.timer_entry = entry
-			transaction.timer = entry.handle
-			_wrap_restore_timer = entry.handle
 		end
 		if timer_ok ~= true or not entry then
 			if transaction.timer_entry ~= nil then transaction.restore_waiting = true end
@@ -2348,8 +2336,6 @@ function M.wrap_selection(sel, left, right, parent)
 	if prior_or_error ~= nil and type(prior_or_error) ~= "table" then
 		return rollback("clipboard snapshot", "readAllData returned " .. type(prior_or_error))
 	end
-	transaction.prior = prior_or_error
-	transaction.prior_empty = prior_or_error == nil or next(prior_or_error) == nil
 	owner.clipboard_prior = prior_or_error or {}
 
 	if not destination_cached() then return rollback("destination", "focus changed") end

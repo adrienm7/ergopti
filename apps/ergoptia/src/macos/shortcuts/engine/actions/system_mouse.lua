@@ -84,8 +84,8 @@ local _spotlight_operations = {}
 -- =============================================
 -- =============================================
 
---- Allocates one stable identity for an owned native capability.
---- @return integer id Monotonic owner identity.
+--- Allocates one stable identity for an owned spotlight canvas.
+--- @return integer id Monotonic canvas identity.
 local function next_mouse_owner_id()
 	_next_mouse_owner_id = _next_mouse_owner_id + 1
 	return _next_mouse_owner_id
@@ -161,7 +161,6 @@ end
 --- @param ... any Callback arguments.
 --- @return boolean completed
 local function invoke_mouse_callback(label, callback, ...)
-	if type(callback) ~= "function" then return true end
 	local args = table.pack(...)
 	local ok, result_or_error = xpcall(function()
 		return callback(table.unpack(args, 1, args.n))
@@ -419,7 +418,6 @@ end
 local function retire_spotlight_timer(operation, field, slot)
 	if operation[field] == slot then operation[field] = nil end
 	slot.committed = false
-	slot.settled = true
 	release_spotlight_if_settled(operation)
 end
 
@@ -483,7 +481,6 @@ end
 local function schedule_spotlight_timer(operation, field, delay, label, callback)
 	if not spotlight_is_authorized(operation) or operation[field] ~= nil then return false end
 	local slot = {
-		id = next_mouse_owner_id(),
 		label = label,
 		committed = false,
 		discard = false,
@@ -735,7 +732,6 @@ function M.toggle_display_mirror(parent)
 	end
 	Logger.start(LOG, "Toggling display mirror via CoreGraphics…")
 	local operation = {
-		id = next_mouse_owner_id(),
 		parent = scope.id,
 		scope = scope,
 		generation = scope.generation,
@@ -993,7 +989,6 @@ function M.spotlight_mouse(duration_s, parent)
 	end
 
 	local operation = {
-		id = next_mouse_owner_id(),
 		parent = scope.id,
 		scope = scope,
 		generation = scope.generation,

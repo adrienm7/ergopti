@@ -702,8 +702,6 @@ end
 --- @param apps table Ordered list of application names.
 --- @return boolean True if one was successfully activated.
 local function launch_first_available(apps)
-	if type(apps) ~= "table" then return false end
-
 	local ok_run, running = pcall(hs.application.runningApplications)
 	running = ok_run and running or {}
 
