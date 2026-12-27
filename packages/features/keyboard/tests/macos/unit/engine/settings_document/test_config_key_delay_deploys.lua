@@ -109,3 +109,27 @@ helpers.describe("a key's own delay between two milliseconds", function()
 		assert_whole(built, built.taps.left_shift)
 	end)
 end)
+
+helpers.describe("the global delay between two milliseconds (global-delay-fraction)", function()
+	local ESCAPE_TAPS = "[tap_hold.keys.escape]\ntap_action = \"copy\"\nhold_modifier = \"ctrl\"\n"
+
+	helpers.it("deploys as the nearest whole one, halves up, as on Linux and Windows", function()
+		for delay, ms in pairs({ ["0.3005"] = 301, ["0.2504"] = 250, ["0.0014"] = 1, ["9.9996"] = 10000 }) do
+			local built = deploy(("[tap_hold]\ntime_activation_seconds = %s\n%s"):format(delay, ESCAPE_TAPS))
+			helpers.assert_eq({ built.said, built.taps.escape }, { {}, ms }, delay)
+			assert_whole(built, ms)
+		end
+	end)
+
+	helpers.it("deploys whole in a tap-dance, and beside the lone modifier window", function()
+		local built = deploy("[tap_hold]\ntime_activation_seconds = 0.3005\n" .. ESCAPE_TAPS .. FIELDS.taps[2] .. " = \"cut\"\n")
+		helpers.assert_eq(built.waits, { escape = 602 })
+		assert_whole(built, 301)
+		for window, tap in pairs({ [0] = 301, [301] = 301, [500] = 500 }) do
+			built = deploy("[tap_hold]\ntime_activation_seconds = 0.3005\n[tap_hold.keys.left_shift]\ntap_action = \"copy\"\n"
+				.. "hold_modifier = \"shift\"\n", ("lone_modifier_tap_max_ms = %d\n"):format(window))
+			helpers.assert_eq(built.taps.left_shift, tap)
+			assert_whole(built, tap)
+		end
+	end)
+end)

@@ -113,6 +113,20 @@ local function candidate_cases()
 		end)
 	end)
 
+	helpers.it("leaves a global delay of 0.3005 s as written until the user changes it (global-delay-fraction)", function()
+		local head = META .. "[tap_hold]\ntime_activation_seconds = "
+		World.with(head .. "0.3005 # mine\n", nil, function(world)
+			local state = World.load(world)
+			state.enabled, state.close_other_instances = nil, nil
+			state.tap_hold_config.escape.tap = "copy"
+			helpers.assert_eq((World.save(world, state)), true)
+			helpers.assert_eq(world.files[TAP_HOLD], head .. "0.3005 # mine\n\n[tap_hold.keys.escape]\ntap_action = \"copy\"\n")
+			state.tap_hold_timeout_ms = 250
+			helpers.assert_eq((World.save(world, state)), true)
+			helpers.assert_contains(world.files[TAP_HOLD], "time_activation_seconds = 0.25")
+		end)
+	end)
+
 	helpers.it("changes a one-shot timeout and a lone-tap window already set", function()
 		helpers.assert_eq(saved(META, "[tap_holds]\nlone_modifier_tap_max_ms = 300\nsticky_timeout_ms = 7\n",
 			{ sticky_timeout_ms = 9, lone_modifier_tap_max_ms = 400 })[2],

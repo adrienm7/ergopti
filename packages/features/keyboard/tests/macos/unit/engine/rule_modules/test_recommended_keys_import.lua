@@ -60,6 +60,16 @@ local function binding_cases()
 			Binding.same_actions({ tap = "copy" }, { tap = "copy", tap_action_5 = "cut" }) }, { true, false })
 	end)
 
+	helpers.it("rounds a delay to the nearest millisecond, halves up, never to none (global-delay-fraction)", function()
+		for _, case in ipairs({ { 300.5, 301 }, { 300.4, 300 }, { 0.2, 1 }, { 1.4, 1 }, { 300, 300 }, { 0, 0 }, { -1.5, -1.5 },
+			{ "300.5", "300.5" }, { math.huge, math.huge } }) do
+			helpers.assert_eq(Binding.whole_ms(case[1]), case[2])
+		end
+		helpers.assert_eq({ math.type(Binding.whole_ms(300.5)), Binding.whole_ms(nil) }, { "integer" })
+		local nan = Binding.whole_ms(0 / 0)
+		helpers.assert_true(nan ~= nan)
+	end)
+
 	helpers.it("recommends what is shipped, nothing for a key without a preset", function()
 		with_shipped(function()
 			helpers.assert_eq({ Binding.recommended("danced"), Binding.recommended("plain"), Binding.recommended("nose") },

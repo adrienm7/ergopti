@@ -74,7 +74,7 @@ helpers.describe("the delays a generated rule refuses", function()
 	-- The state field, the value, the reason.
 	local SETTINGS = {
 		{ "tap_hold_timeout_ms", 0, TAP }, { "tap_hold_timeout_ms", -200, TAP },
-		{ "tap_hold_timeout_ms", 1.5, TAP }, { "tap_hold_timeout_ms", "200", TAP },
+		{ "tap_hold_timeout_ms", -1.5, TAP }, { "tap_hold_timeout_ms", "200", TAP },
 		{ "simultaneous_threshold_ms", 0, SIMULTANEOUS }, { "simultaneous_threshold_ms", -1, SIMULTANEOUS },
 		{ "simultaneous_threshold_ms", 0.5, SIMULTANEOUS }, { "simultaneous_threshold_ms", "100", SIMULTANEOUS },
 	}
@@ -93,6 +93,14 @@ helpers.describe("the delays a generated rule refuses", function()
 			local config, err = build({ on_a({ to = B }) }, nil, { field })
 			helpers.assert_nil(config)
 			helpers.assert_eq(err, reason)
+		end
+	end)
+
+	helpers.it("a global delay between two milliseconds is the nearest whole one (global-delay-fraction)", function()
+		for written, deployed in pairs({ [1.5] = 2, [1.4] = 1, [0.2] = 1 }) do
+			local config, err = build({ on_a({ to_if_alone = B }) }, { tap_hold_timeout_ms = written })
+			helpers.assert_nil(err)
+			helpers.assert_eq(config.profiles[1].complex_modifications.rules[1].manipulators[1].parameters, { [ALONE] = deployed })
 		end
 	end)
 

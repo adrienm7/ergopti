@@ -68,11 +68,26 @@ local function timing_cases()
 		end)
 	end
 
-	-- The warning gave its bounds as « nil..nil »: a fraction is no fault of the
-	-- declared range, so the refusal carried none.
-	helpers.it("names the bounds of a delay refused for a fraction of a millisecond (fraction-bounds)", function()
-		check({ tap_hold = META .. "[tap_hold]\ntime_activation_seconds = 0.3005\n", says = { outdated(place, TAP_HOLD,
-			"300.5 is refused (not_integer, 0.001..10); the canonical default is used") } })
+	-- A fraction of a millisecond was refused, on this system alone.
+	helpers.it("keeps a global delay between two milliseconds as the file has it (global-delay-fraction)", function()
+		for written, ms in pairs({ ["0.3005"] = 300.5, ["0.0014"] = 1.4, ["9.9996"] = 9999.6 }) do
+			World.with(META .. "[tap_hold]\ntime_activation_seconds = " .. written .. "\n", nil, function(world)
+				helpers.assert_true(math.abs(World.load(world).tap_hold_timeout_ms - ms) < 1e-6, written)
+				helpers.assert_eq(World.said(world), { LOADED })
+			end)
+		end
+	end)
+
+	helpers.it("judges the written delay against its bounds, never the rounded one (global-delay-fraction)", function()
+		for written, reason in pairs({ ["0.0009"] = "0.9 is refused (below_minimum", ["10.0004"] = "10000.4 is refused (above_maximum",
+			["inf"] = "inf is refused (not_finite", ["true"] = "true is refused (wrong_type" }) do
+			check({ tap_hold = META .. "[tap_hold]\ntime_activation_seconds = " .. written .. "\n",
+				says = { outdated(place, TAP_HOLD, reason .. ", 0.001..10); the canonical default is used") } })
+		end
+		World.with(META .. "[tap_hold]\ntime_activation_seconds = nan\n", nil, function(world)
+			helpers.assert_eq(World.load(world).tap_hold_timeout_ms, 200)
+			helpers.assert_contains(World.said(world, "warn")[1], " is refused (not_finite, 0.001..10)")
+		end)
 	end)
 
 	helpers.it("reads the chord window in milliseconds, up to a second", function()

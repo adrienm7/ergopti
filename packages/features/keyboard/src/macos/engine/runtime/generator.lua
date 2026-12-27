@@ -2291,7 +2291,7 @@ end
 local function own_delay_ms(cfg)
 	local ms = cfg.timeout_ms
 	if type(ms) ~= "number" or ms ~= ms or ms <= 0 or ms > Defaults.tap_hold_max_timeout_ms then return nil end
-	return is_integer(ms) and ms or math.max(1, math.floor(ms + 0.5))
+	return require("keyboard.engine.runtime.key_binding").whole_ms(ms)
 end
 
 --- An action of a key's binding, none when the catalogue has no such id.
@@ -2302,7 +2302,7 @@ local function action_of(ctx, id, role, key_id)
 end
 
 --- Builds the rule of one tap-hold key as it is deployed.
---- @param ctx table { state, action_index, none_action, lone_window_ms, release_partners }.
+--- @param ctx table { state, global_ms, action_index, none_action, lone_window_ms, release_partners }.
 --- @param key_def table Entry from TAP_HOLD_KEYS.
 --- @param cfg table Its binding.
 --- @param own_count string|nil Suffix of its tap-dance variables (tap_dance_builder.lua).
@@ -2324,17 +2324,17 @@ local function build_key_rule(ctx, key_def, cfg, own_count)
 	-- own delay, which is what older releases deployed.
 	local deployed_ms = per_key_ms
 	if is_lone_modifier_key(key_def, tap_action, hold_action) then
-		deployed_ms = LoneTap.tap_max_ms(per_key_ms or ctx.state.tap_hold_timeout_ms, true, ctx.lone_window_ms)
-		if deployed_ms == (per_key_ms or ctx.state.tap_hold_timeout_ms) then deployed_ms = per_key_ms end
+		deployed_ms = LoneTap.tap_max_ms(per_key_ms or ctx.global_ms, true, ctx.lone_window_ms)
+		if deployed_ms == (per_key_ms or ctx.global_ms) then deployed_ms = per_key_ms end
 	end
-	local timeout_ms = deployed_ms or ctx.state.tap_hold_timeout_ms
+	local timeout_ms = deployed_ms or ctx.global_ms
 	local one_shot_cfg = ctx.state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
 	local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
 		type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
 	local wait_ms = nil
 	local dance = TapDanceBuilder.of(key_def, cfg, ctx.action_index)
 	if dance then
-		local term_ms = per_key_ms or ctx.state.tap_hold_timeout_ms
+		local term_ms = per_key_ms or ctx.global_ms
 		rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
 			term_ms = term_ms, first_tap_max_ms = timeout_ms, own_count = own_count,
 			one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
@@ -2593,7 +2593,8 @@ function M.build_karabiner_json(
 	local deployed_tap_timeouts = {}
 	local tap_dance_rules, deployed_tap_waits = {}, {}
 	local key_rule_of, tap_hold_rules = {}, {}
-	local key_ctx = { state = state, action_index = action_index, none_action = none_action,
+	local global_ms = require("keyboard.engine.runtime.key_binding").whole_ms(state.tap_hold_timeout_ms)
+	local key_ctx = { state = state, global_ms = global_ms, action_index = action_index, none_action = none_action,
 		lone_window_ms = lone_window_ms, release_partners = ReleasePartner.partners(state.release_pairs) }
 	for _, key_def in ipairs(tap_hold_keys) do
 		local built = build_key_rule(key_ctx, key_def, state.tap_hold_config[key_def.id] or {})
@@ -2802,7 +2803,7 @@ function M.build_karabiner_json(
 
 	-- A single deployed config contains both pause states. Pause and resume only
 	-- toggle the generation-scoped variable; they never rewrite karabiner.json
-	local timeout_ms = state.tap_hold_timeout_ms
+	local timeout_ms = global_ms
 	local simultaneous_ms = state.simultaneous_threshold_ms
 	local timed_rules, timing_err = apply_managed_timing_parameters(
 		all_rules,
