@@ -25,5 +25,8 @@ const shorter = (candidate, other) =>
 assert.strictEqual(shorter('ΑΣ.', 'σ'), 1);
 // A trigger in capitals fires while a longer one in capitals is typed.
 assert.strictEqual(shorter('ΑΣ.', 'ΑΣ'), 1);
+// An entry that says it ignores case does, whatever the case typed.
+const anyCase = { trigger: 'ab', auto_expand: true, is_case_sensitive: false };
+assert.strictEqual(CONFLICTS.analyse(auto('ABC'), [anyCase], options).shorter.length, 1);
 
 console.log('hotstring trigger conflicts: final sigma OK');
