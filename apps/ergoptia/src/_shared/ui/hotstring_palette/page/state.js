@@ -60,9 +60,14 @@ var HOTSTRING_PALETTE_PAGE = {
 		return ['pause', t('hotstring_palette.pause_word')];
 	}
 
-	/** The results the query keeps, in the palette's order. */
+	/**
+	 * The results the query keeps, in the palette's order. A pause command lists
+	 * none: its row hides them, so no key may act on one.
+	 */
 	function results() {
-		return page.state ? HotstringPaletteSearch.search(page.state.entries, page.query) : [];
+		if (!page.state) return [];
+		if (HotstringPaletteSearch.pauseMinutes(page.query, pauseWords()) !== null) return [];
+		return HotstringPaletteSearch.search(page.state.entries, page.query);
 	}
 
 	Object.assign(page, { t: t, fill: fill, pauseWords: pauseWords, results: results });

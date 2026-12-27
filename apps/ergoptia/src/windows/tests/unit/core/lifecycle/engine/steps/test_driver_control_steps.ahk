@@ -380,7 +380,7 @@ __DCS_Whole() {
 	return ["control", "ready active started handled 0 known heard files App\control\s.json,driver_control.json | S<Starting the local reload control…> read(driver_control.json) environment(HOME) RegisterWindowMessageW(App.Reload) folder(F:\App\control) read(App\control\o.txt,300) BCryptGenRandom(0,32,32,2) message 3 " . P.Ready . 'write(App\control\s.json,{"schema":1,"driver":"windows","pid":OWN,"token":"072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82"}\n' . P.Tagged . " OK<Local reload control ready.>",
 		"control without read1", "raised The driver control declaration could not be read: S:\diagnostics\data\control\driver_control.json free | E<Local reload control could not start: The driver control declaration could not be read: S:\diagnostics\data\control\driver_control.json.>",
 		"control without environment1", "raised The driver control folder has no base: HOME is not set. free | RegisterWindowMessageW(App.Reload) E<Local reload control could not start: The driver control folder has no base: HOME is not set..>",
-		"control without RegisterWindowMessageW1", "raised (5) Access denied. free | E<Local reload control could not start: (5) Access denied..>",
+		"control without RegisterWindowMessageW1", "raised " . OSError(5).Message . " free | E<Local reload control could not start: " . OSError(5).Message . ".>",
 		"control without folder1", "ready active started handled 0 known heard files App\control\s.json,driver_control.json | read(App\control\o.txt,300) BCryptGenRandom(0,32,32,2) message 3 " . P.Ready . 'write(App\control\s.json,{"schema":1,"driver":"windows","pid":OWN,"token":"072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82"}\n' . P.Tagged . " OK<Local reload control ready.>",
 		"control without read2", "ready active started handled 0 known heard files App\control\s.json,driver_control.json | BCryptGenRandom(0,32,32,2) message 3 " . P.Ready . 'write(App\control\s.json,{"schema":1,"driver":"windows","pid":OWN,"token":"072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82"}\n' . P.Tagged . " OK<Local reload control ready.>",
 		"control without BCryptGenRandom1", "ready active started handled 0 known heard files App\control\s.json,driver_control.json | message 3 " . P.Ready . 'write(App\control\s.json,{"schema":1,"driver":"windows","pid":OWN,"token":"072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82"}\n' . P.Tagged . " OK<Local reload control ready.>",
@@ -405,7 +405,7 @@ __DCS_Whole() {
 		"control retired twice", "- idle started closed handled 0 known heard files driver_control.json | deaf read(App\control\s.json,300) delete(App\control\s.json) I<Local reload control retired.>",
 		"control that stays", "raised Error no end | deaf read(App\control\s.json,300) delete(App\control\s.json)",
 		"message", "777 | RegisterWindowMessageW(App.Reload)",
-		"message without RegisterWindowMessageW1", "raised OSError (5) Access denied. at DriverControl_RegisterMessage [The driver control message could not be registered.] |",
+		"message without RegisterWindowMessageW1", "raised OSError " . OSError(5).Message . " at DriverControl_RegisterMessage [The driver control message could not be registered.] |",
 		"message without RegisterWindowMessageW1 raising", "raised Error no RegisterWindowMessageW1 |",
 		"message without name", "raised ValueError The driver control message needs a name. |",
 		"message of a number", "raised ValueError The driver control message needs a name. |",
@@ -416,7 +416,7 @@ __DCS_Whole() {
 		"digits 3", "raised ValueError The driver control token needs an even number of digits. |",
 		"digits in words", "raised ValueError The driver control token needs an even number of digits. |",
 		"digits 1.0", "raised ValueError The driver control token needs an even number of digits. |",
-		"digits refused", "raised OSError (5) Access denied. at DriverControl_RandomHex [The driver control token could not be generated.] | BCryptGenRandom(0,4,4,2)"]
+		"digits refused", "raised OSError " . OSError(5).Message . " at DriverControl_RandomHex [The driver control token could not be generated.] | BCryptGenRandom(0,4,4,2)"]
 }
 
 __DCS_All() {

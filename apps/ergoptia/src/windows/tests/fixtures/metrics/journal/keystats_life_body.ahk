@@ -352,7 +352,8 @@ Case_Midnight() {
 	KL_MidnightCheck()
 	Same(KL_Today(), Keystats.today_log_date)
 	Ledger := FileRead(Keystats.data_sql_path, "UTF-8")
-	Same("1 1", (InStr(Ledger, Yesterday . " 23:59:59.999") > 0) . " " . (InStr(Ledger, "-- === day rollover " . Yesterday . " -> " . KL_Today()) > 0),
+	; The instant is written in UTC, and the day beside it is the local one.
+	Same("1 1", (InStr(Ledger, "59.999', '" . Yesterday . "', 'editor.exe', NULL, ") > 0) . " " . (InStr(Ledger, "-- === day rollover " . Yesterday . " -> " . KL_Today()) > 0),
 		"the open window's share of the closed day goes with that day")
 	Keystats.today_log_date := ""
 	KL_MidnightCheck()

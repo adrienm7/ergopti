@@ -108,8 +108,10 @@ A fast run names in its summary what it leaves to the complete one
 answer is needed, before anything is published. To ask for one, start `CI` by
 hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
 `rerun-unstarted.yml`, which asks for that job again three times at most.
-The unstable tests run beside a release and do not hold it: their red names a
-test to repair, not a fault of the commit.
+The live checks of the real Windows driver (`windows-live-checks.cjs`) hold a
+release: they are the only ones that click its menus. The unstable tests run
+beside a release and do not hold it: their red names a test to repair, not a
+fault of the commit.
 
 One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
 dependency is published while nothing changes here.

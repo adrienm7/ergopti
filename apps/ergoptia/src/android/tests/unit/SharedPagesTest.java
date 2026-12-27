@@ -1,0 +1,96 @@
+package keyboard;
+
+import android.content.*;
+import android.view.*;
+import android.widget.SeekBar;
+import java.util.*;
+import org.json.*;
+import org.junit.*;
+import org.robolectric.annotation.*;
+
+/** The pages of settings that Android draws from the shared data. */
+@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class SharedPagesTest extends Options {
+
+	/** What the page says, each line after the other. */
+	String said(int page) throws Exception {
+		a.show(page);
+		settle(a);
+		StringBuilder b = new StringBuilder();
+		for (View w : body()) b.append(words(w)).append('\n');
+		return b.toString();
+	}
+
+	/** A row that another setting hides comes with the value it asks for, and leaves with any other. */
+	@Test
+	public void conditions() throws Exception {
+		open(1170);
+		String glow = "Lenteur de la lueur",
+			tint = "Teinte des touches de commande";
+		p.edit().putString(Dress.STAR, "plain").putString("theme", "custom").commit();
+		String s = said(Reglages.THEME);
+		Assert.assertFalse(s.contains(glow));
+		Assert.assertFalse(s.contains(tint));
+		p.edit().remove(Dress.STAR).putString("theme", "light").commit();
+		s = said(Reglages.THEME);
+		Assert.assertTrue("the usual star glows", s.contains(glow));
+		Assert.assertTrue(s.contains(tint));
+	}
+
+	/** The margin of the sides is that of the keys until it is changed, and each mode has its own. */
+	@Test
+	public void followed() throws Exception {
+		open(1170);
+		p.edit().putInt("space", 11).commit();
+		Assert.assertEquals("the margin that is drawn", Mode.NARROW.side(p), margin());
+		Assert.assertEquals(11, margin());
+		p.edit()
+			.putInt("side" + Mode.NARROW.key, 23)
+			.putInt("side" + Mode.SPLIT.key, 40)
+			.commit();
+		Assert.assertEquals(23, margin());
+	}
+
+	/** Where the slider of the sides stands; it begins at 0. */
+	int margin() throws Exception {
+		a.show(Reglages.SIZE);
+		settle(a);
+		for (View w : body())
+			if (w instanceof SeekBar && words(w).equals("Marge sur les côtés")) return ((SeekBar) w).getProgress();
+		throw new AssertionError("no slider for the sides");
+	}
+
+	/** Data that says something this version does not know stops the page rather than hide a setting. */
+	@Test
+	public void unknown() throws Exception {
+		open(1170);
+		java.lang.reflect.Field f = SharedPages.class.getDeclaredField("pages");
+		f.setAccessible(true);
+		Object whole = f.get(null);
+		String[] wrong = {
+			"{\"x\":[{\"title\":\"T\",\"rows\":[{\"type\":\"dial\",\"id\":\"a\"}]}]}",
+			"{\"x\":[{\"title\":\"T\",\"when\":{\"id\":\"none\",\"in\":[1]},\"rows\":[]}]}",
+			"{\"y\":[]}",
+			"{\"x\":[{\"title\":\"T\",\"rows\":[{\"type\":\"slot\",\"slot\":\"none\"}]}]}",
+		};
+		try {
+			for (String s : wrong) {
+				f.set(null, new JSONObject(s));
+				try {
+					((SharedPages) pages()).draw(Mode.NARROW, "x");
+					Assert.fail(s);
+				} catch (IllegalStateException | IllegalArgumentException e) {
+					Assert.assertNotNull(e.getMessage());
+				}
+			}
+		} finally {
+			f.set(null, whole);
+		}
+	}
+
+	Object pages() throws Exception {
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("settings");
+		f.setAccessible(true);
+		return f.get(a);
+	}
+}

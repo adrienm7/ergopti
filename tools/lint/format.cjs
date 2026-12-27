@@ -24,6 +24,9 @@
  *    VERIFY_CHANGE_SCOPE, so a pre-push run does not re-read the whole tree.
  * 5. Every command takes its checkout and its Ruff command from a context, so
  *    the tests run it on planted trees.
+ * 6. Java has a Prettier of its own, prettier-java: its plugin needs a newer one than
+ *    the release the repository is formatted with, whose output would change. A folder
+ *    opts in with a .java-format.json, the options of its files and of those below.
  * USAGE:  node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version
  * ==============================================================================
  */
@@ -100,6 +103,48 @@ function requireRuff([command, ...before]) {
 		);
 	}
 }
+
+/** The options of the Java files of a folder and below; without it they are left alone. */
+const JAVA_OPTIONS = '.java-format.json';
+
+/** The Java files among some, by the options file that owns them. */
+function javaGroups(files, root) {
+	const groups = new Map();
+	for (const file of files) {
+		if (path.extname(file) !== '.java') continue;
+		let folder = path.posix.dirname(file);
+		while (folder !== '.' && !fs.existsSync(path.join(root, folder, JAVA_OPTIONS)))
+			folder = path.posix.dirname(folder);
+		if (folder === '.') continue;
+		const options = path.join(root, folder, JAVA_OPTIONS);
+		groups.set(options, [...(groups.get(options) ?? []), file]);
+	}
+	return groups;
+}
+
+/** Runs the Prettier of Java over the files a folder opted in; the worst exit status. */
+function java(mode, files, root) {
+	let worst = 0;
+	for (const [options, owned] of javaGroups(files, root)) {
+		const status = run(
+			process.execPath,
+			[
+				require.resolve('prettier-java/bin/prettier.cjs'),
+				...['--config', options, '--plugin', require.resolve('prettier-plugin-java')],
+				...[mode, '--log-level', 'warn', '--', ...owned]
+			],
+			root
+		);
+		worst = Math.max(worst, status ?? 1);
+	}
+	return worst;
+}
+
+/** The tracked Java files that are still there. */
+const trackedJava = (root) =>
+	gitList(['ls-files', '-z', '--', '*.java'], root).filter((file) =>
+		fs.existsSync(path.join(root, file))
+	);
 
 function prettier(args, root) {
 	return run(process.execPath, [prettierBin(), ...args], root);
@@ -257,8 +302,9 @@ function ruff(args, { root, ruff: command }) {
 /** Formats the whole tree, or only checks it. */
 async function all(check, context) {
 	const prettierStatus = await prettierTree(check ? '--check' : '--write', context);
+	const javaStatus = java(check ? '--check' : '--write', trackedJava(context.root), context.root);
 	const ruffStatus = ruff(check ? ['format', '--check', '.'] : ['format', '.'], context);
-	if (prettierStatus !== 0 || ruffStatus !== 0) {
+	if (prettierStatus !== 0 || javaStatus !== 0 || ruffStatus !== 0) {
 		console.error(
 			check ? 'Formatting differs: run npm run format.' : 'Formatting failed (see above).'
 		);
@@ -289,10 +335,11 @@ function changed(context) {
 		python.length === 0
 			? 0
 			: ruff(['format', '--check', '--force-exclude', '--', ...python], context);
+	const javaStatus = java('--check', listed, context.root);
 	console.log(
 		`[format] checked ${pretty.length} Prettier and ${python.length} Ruff file(s) of this change.`
 	);
-	if (prettierStatus !== 0 || ruffStatus !== 0) {
+	if (prettierStatus !== 0 || javaStatus !== 0 || ruffStatus !== 0) {
 		console.error('Formatting differs: run npm run format.');
 		return 1;
 	}
@@ -308,7 +355,8 @@ function staged(context) {
 	);
 	const pretty = listed.filter((file) => PRETTIER_EXTENSIONS.has(path.extname(file)));
 	const python = listed.filter((file) => path.extname(file) === '.py');
-	const owned = [...pretty, ...python];
+	const javaFiles = [...javaGroups(listed, root).values()].flat();
+	const owned = [...pretty, ...python, ...javaFiles];
 	if (owned.length === 0) return 0;
 
 	const unstaged = new Set(gitList(['diff', '--name-only', '-z', '--', ...owned], root));
@@ -334,6 +382,7 @@ function staged(context) {
 	) {
 		return 1;
 	}
+	if (java('--write', javaFiles, root) !== 0) return 1;
 	gitList(['add', '--', ...owned], root);
 	return 0;
 }

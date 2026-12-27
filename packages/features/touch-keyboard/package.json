@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/touch-keyboard",
+	"version": "0.0.0",
+	"private": true,
+	"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+	"license": "MIT",
+	"main": "catalog/common/emoji/list.txt"
+}

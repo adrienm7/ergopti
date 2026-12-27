@@ -33,25 +33,35 @@ final class Gifs extends Page {
 	interface Host extends Page.Host {
 		/** Gives a picture to the application: its bytes, as they were received. */
 		void picture(byte[] b);
+		/** Opens the page of a site. */
+		void open(String address);
 	}
 
 	/** Nothing is asked before the typing pauses this long. */
 	private static final int PAUSE_MS = 450,
 		CELL = 108,
 		GAP = 4,
-		FOUND_ROWS = 2;
+		FOUND_ROWS = 2,
+		KEPT_MOST = 8 << 20;
 	private final Host host;
 	private final SharedPreferences prefs;
 	private final PageInput search;
 	private final Field field;
 	private final Picture clear;
-	private final TextView state;
+	private final TextView state, credit;
 	private final LinearLayout chips;
 	private final GridView grid;
 	private final Handler hand = new Handler(Looper.getMainLooper());
 	private final ExecutorService work = Executors.newFixedThreadPool(4);
 	private List<Web.Item> items = new ArrayList<Web.Item>();
 	private Web.Source source;
+	/** The pictures of this page, so that a cell seen again asks nothing: in memory, and gone with the page. */
+	private final android.util.LruCache<String, byte[]> kept = new android.util.LruCache<String, byte[]>(KEPT_MOST) {
+		@Override
+		protected int sizeOf(String address, byte[] b) {
+			return b.length;
+		}
+	};
 	/** The number of the last question: an older answer is dropped. */
 	private int asked;
 
@@ -73,13 +83,9 @@ final class Gifs extends Page {
 		LinearLayout top = row();
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
-		// Klipy asks for these words in the field of its search.
-		field = new Field(
-			search,
-			source != null && "klipy".equals(source.key) ? "Search KLIPY" : "Rechercher un GIF",
-			Icons.SEARCH
-		);
-		field.setOnClickListener(
+		field = new Field(search, "", Icons.SEARCH);
+		Ui.tap(
+			field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					write(true);
@@ -87,7 +93,8 @@ final class Gifs extends Page {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setOnClickListener(
+		Ui.tap(
+			clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search.set("");
@@ -99,7 +106,24 @@ final class Gifs extends Page {
 
 		HorizontalScrollView bar = new HorizontalScrollView(c);
 		bar.setHorizontalScrollBarEnabled(false);
-		addView(bar, new LayoutParams(-1, (int) (TOUCH * dp)));
+		LinearLayout sources = row();
+		addView(sources, new LayoutParams(-1, (int) (TOUCH * dp)));
+		sources.addView(bar, new LayoutParams(0, -1, 1));
+		credit = new TextView(c);
+		credit.setTextSize(12);
+		credit.setGravity(Gravity.CENTER);
+		credit.setMinHeight((int) (TOUCH * dp));
+		credit.setPadding((int) (8 * dp), 0, (int) (8 * dp), 0);
+		credit.setTextColor(colors.contrastOnBack());
+		Ui.tap(
+			credit,
+			new OnClickListener() {
+				public void onClick(View v) {
+					host.open(source.home);
+				}
+			}
+		);
+		sources.addView(credit, new LayoutParams(-2, -1));
 		chips = new LinearLayout(c);
 		chips.setGravity(Gravity.CENTER_VERTICAL);
 		bar.addView(chips);
@@ -141,18 +165,40 @@ final class Gifs extends Page {
 		search.set(first);
 		field.show();
 		clear.setVisibility(first.isEmpty() ? GONE : VISIBLE);
-		ask();
+		Ui.tap(
+			state,
+			new OnClickListener() {
+				public void onClick(View v) {
+					if (waiting) ask();
+					else if (!items.isEmpty()) show(items, "");
+				}
+			}
+		);
+		if (first.isEmpty() || source == null) ask();
+		else {
+			// The words come from the text being written: the user decides whether they leave the phone.
+			hand.removeCallbacks(asking);
+			waiting = true;
+			show(items, "Toucher pour chercher « " + first + " » sur " + source.name);
+		}
 	}
 
-	/** The source chosen is filled, and said to a screen reader. */
+	/** Whether the words filled in at the start still wait for a touch. */
+	private boolean waiting;
+
+	/** The source chosen is filled, and said to a screen reader; its credit stands beside, always in sight. */
 	private void chosen() {
+		// Klipy asks for these words in the field of its search.
+		field.hint(source != null && "klipy".equals(source.key) ? "Search KLIPY" : "Rechercher un GIF");
+		credit.setText(source == null ? "" : source.credit);
+		credit.setVisibility(source == null ? GONE : VISIBLE);
 		for (int i = 0; i < chips.getChildCount(); i++) {
 			TextView t = (TextView) chips.getChildAt(i);
 			boolean on = t.getTag() == source;
-			int fill = on ? colors.accent : colors.special;
+			int fill = on ? colors.chosen(colors.special) : colors.special;
 			t.setSelected(on);
 			t.setBackground(colors.edged(fill, (TOUCH / 2f) * dp, dp));
-			t.setTextColor(Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT));
+			t.setTextColor(on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT));
 		}
 	}
 
@@ -164,7 +210,6 @@ final class Gifs extends Page {
 	@Override
 	void entered() {
 		write(false);
-		ask();
 	}
 
 	/** Lets the keys write in the search, or gives the whole page back to the pictures. */
@@ -188,6 +233,7 @@ final class Gifs extends Page {
 
 	private void ask() {
 		hand.removeCallbacks(asking);
+		waiting = false;
 		final int mine = ++asked;
 		if (source == null) {
 			show(new ArrayList<Web.Item>(), "Aucune source : ajoute une clé dans les réglages, page « GIF et mèmes »");
@@ -246,9 +292,30 @@ final class Gifs extends Page {
 		work.shutdownNow();
 	}
 
-	private static Drawable read(Context c, byte[] b) throws IOException {
-		if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(b)));
-		android.graphics.Bitmap still = BitmapFactory.decodeByteArray(b, 0, b.length);
+	/** The longest side drawn, in pixels: a site may answer with a picture of any size. */
+	private static final int SIDE_MOST = 1024;
+
+	/** How many times smaller a picture of this size is read. */
+	private static int smaller(int width, int height) {
+		return Math.max(1, (Math.max(width, height) + SIDE_MOST - 1) / SIDE_MOST);
+	}
+
+	static Drawable read(Context c, byte[] b) throws IOException {
+		if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeDrawable(
+			ImageDecoder.createSource(ByteBuffer.wrap(b)),
+			new ImageDecoder.OnHeaderDecodedListener() {
+				@Override
+				public void onHeaderDecoded(ImageDecoder d, ImageDecoder.ImageInfo i, ImageDecoder.Source s) {
+					d.setTargetSampleSize(smaller(i.getSize().getWidth(), i.getSize().getHeight()));
+				}
+			}
+		);
+		BitmapFactory.Options o = new BitmapFactory.Options();
+		o.inJustDecodeBounds = true;
+		BitmapFactory.decodeByteArray(b, 0, b.length, o);
+		o.inJustDecodeBounds = false;
+		o.inSampleSize = smaller(o.outWidth, o.outHeight);
+		android.graphics.Bitmap still = BitmapFactory.decodeByteArray(b, 0, b.length, o);
 		if (still == null) throw new IOException("no picture");
 		return new BitmapDrawable(c.getResources(), still);
 	}
@@ -282,7 +349,8 @@ final class Gifs extends Page {
 			if (item == v.getTag()) return v;
 			v.setTag(item);
 			v.setImageDrawable(null);
-			v.setOnClickListener(
+			Ui.tap(
+				v,
 				new OnClickListener() {
 					public void onClick(View x) {
 						take(item);
@@ -299,6 +367,9 @@ final class Gifs extends Page {
 							(Animatable) d
 						).start();
 					}
+
+					/** Its cell stays empty, with its name for a screen reader. */
+					public void lost() {}
 				}
 			);
 			return v;
@@ -307,6 +378,7 @@ final class Gifs extends Page {
 
 	private interface Taken {
 		void got(byte[] b, Drawable d);
+		void lost();
 	}
 
 	private void load(final String address, final Taken then) {
@@ -315,7 +387,9 @@ final class Gifs extends Page {
 			new Runnable() {
 				public void run() {
 					try {
-						final byte[] b = Web.picture(getContext(), address);
+						byte[] known = kept.get(address);
+						final byte[] b = known == null ? Web.picture(address) : known;
+						if (known == null) kept.put(address, b);
 						final Drawable d = read(getContext(), b);
 						hand.post(
 							new Runnable() {
@@ -326,6 +400,13 @@ final class Gifs extends Page {
 						);
 					} catch (IOException e) {
 						android.util.Log.w("Clavier", "picture", e);
+						hand.post(
+							new Runnable() {
+								public void run() {
+									then.lost();
+								}
+							}
+						);
 					}
 				}
 			}
@@ -337,7 +418,12 @@ final class Gifs extends Page {
 			item.full,
 			new Taken() {
 				public void got(byte[] b, Drawable d) {
-					host.picture(b);
+					// The page was left meanwhile: the field in use now is not the one the picture was chosen for.
+					if (getParent() != null) host.picture(b);
+				}
+
+				public void lost() {
+					show(items, "L’image n’arrive pas : la connexion fonctionne-t-elle ?");
 				}
 			}
 		);

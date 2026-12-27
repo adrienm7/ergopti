@@ -1,0 +1,65 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The families of hotstrings the phones offer, in this order, and whether each is on until the user chooses. An id is a family of the hotstrings catalog, or one of its sections (family.section), which then leaves its family.",
+	"families": [
+		{
+			"id": "distances_reduction.qu",
+			"name": "Q écrit QU devant une voyelle",
+			"hint": "qa → qua, qe → que, q’ → qu’",
+			"on": true
+		},
+		{
+			"id": "french_autocorrection",
+			"name": "Accents français",
+			"hint": "etait → était",
+			"on": true
+		},
+		{
+			"id": "french_magickey",
+			"name": "Abréviations françaises avec ★",
+			"hint": "bjr★ → bonjour",
+			"on": true
+		},
+		{
+			"id": "autocorrection",
+			"name": "Marques et sigles",
+			"hint": "youtube → YouTube",
+			"on": true
+		},
+		{
+			"id": "magic_key",
+			"name": "Symboles et émojis avec ★",
+			"hint": "Flèches, exposants, git",
+			"on": true
+		},
+		{
+			"id": "english_autocorrection",
+			"name": "Corrections anglaises",
+			"hint": "recieve → receive",
+			"on": false
+		},
+		{
+			"id": "rolls",
+			"name": "Rolls",
+			"hint": "Pensés pour Ergopti",
+			"on": false
+		},
+		{
+			"id": "sfbs_reduction",
+			"name": "Moins de doigts répétés",
+			"hint": "Pensé pour Ergopti",
+			"on": false
+		},
+		{
+			"id": "distances_reduction",
+			"name": "Moins de distance",
+			"hint": "Virgule et ê, pensés pour Ergopti",
+			"on": false
+		},
+		{
+			"id": "french_distancesreduction",
+			"name": "Suffixes français",
+			"hint": "Pensés pour Ergopti",
+			"on": false
+		}
+	]
+}
