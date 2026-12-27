@@ -226,8 +226,9 @@ class ProgramProviderSession {
 				if !(Info is Map) || !Info["executable"] || Info["token"] != Target["token"]
 					return false
 				Fresh := this.Ports["interpreter"].Call(Provider["commands"]["ahk"], Provider["id"])
-				if !(Fresh is Map) || Fresh.Get("executable", 0) != Target["executable"]
-						|| Fresh.Get("token", 0) != Target["token"]
+				; A missing token read as 0 would equal a discovered token "0".
+				if !(Fresh is Map) || !Fresh.Has("token") || Fresh.Get("executable", 0) != Target["executable"]
+						|| Fresh["token"] != Target["token"]
 					return false
 				Executable := Target["executable"]
 				for Value in Provider["prefix"]
