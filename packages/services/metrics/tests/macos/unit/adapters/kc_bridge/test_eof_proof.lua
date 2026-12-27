@@ -10,19 +10,15 @@
 
 local helpers = require("tests.helpers")
 local fixture = require("tests.support.kc_bridge_fixture")
+local refusals = require("tests.support.kc_bridge_refusals")
 
 local CAUSE = "injected cause"
 
 --- Runs a scenario on a loaded bridge that records its rows and its log.
 local function with_bridge(callback)
 	fixture.with_context(function(ctx)
-		ctx.bridge, ctx.rows, ctx.lines = ctx.load(), {}, {}
-		local logger = package.loaded["core.logger.engine.logger"]
-		for _, level in ipairs({ "info", "debug", "warn", "error" }) do
-			logger[level] = function(_, message, ...)
-				ctx.lines[#ctx.lines + 1] = level .. ": " .. string.format(message, ...)
-			end
-		end
+		ctx.bridge, ctx.rows = ctx.load(), {}
+		local lines = refusals.record({ "info", "debug", "warn", "error" })
 		local sink = {
 			log_karabiner_press = function(keycode) ctx.rows[#ctx.rows + 1] = keycode end,
 			log_karabiner_release = function() end,
@@ -30,28 +26,12 @@ local function with_bridge(callback)
 		function ctx.init()
 			return ctx.bridge.init({ active_app_name = "Notes" }, sink, {}, {}, function() return true end)
 		end
-		--- Counts the records that contain a fragment.
-		function ctx.logged(fragment)
-			local count = 0
-			for _, line in ipairs(ctx.lines) do
-				if line:find(fragment, 1, true) then count = count + 1 end
-			end
-			return count
-		end
+		--- Counts the records of a fragment written since the last forget().
+		local seen = 0
+		function ctx.logged(fragment) return refusals.count({ table.unpack(lines, seen + 1) }, fragment) end
+		function ctx.forget() seen = #lines end
 		callback(ctx)
 	end)
-end
-
---- Answers every opening of the ledger for reading during one call.
-local function with_reader(open_reader, body)
-	local real = io.open
-	io.open = function(path, mode, ...)
-		if mode == "r" then return open_reader(real, path) end
-		return real(path, mode, ...)
-	end
-	local ok, failure = pcall(body)
-	io.open = real
-	if not ok then error(failure, 0) end
 end
 
 --- A reader whose measure or closing is replaced.
@@ -88,8 +68,8 @@ helpers.describe("KC ledger end-of-file proof on restart", function()
 				ctx.watcher_callback()
 				helpers.assert_eq(ctx.bridge.stop(), true)
 				ctx.append("b")
-				ctx.lines = {}
-				with_reader(refusal[2], function()
+				ctx.forget()
+				refusals.with_open("r", refusal[2], function()
 					helpers.assert_eq(ctx.bridge.start(), false, refusal[1])
 				end)
 				helpers.assert_eq(#ctx.watchers, 1, refusal[1] .. ": no watcher may be armed")
@@ -110,7 +90,7 @@ helpers.describe("KC ledger end-of-file proof on restart", function()
 			ctx.append("a")
 			helpers.assert_eq(ctx.init(), true)
 			ctx.bridge.stop()
-			ctx.lines = {}
+			ctx.forget()
 			helpers.assert_eq(ctx.bridge.start(), true)
 			helpers.assert_eq(ctx.logged("info: "), 0)
 			ctx.bridge.stop()
@@ -126,7 +106,7 @@ helpers.describe("KC ledger end-of-file proof at the first start", function()
 	helpers.it("warns with the cause, then reads the new ledger from its first byte", function()
 		for _, refusal in ipairs(REFUSALS) do
 			with_bridge(function(ctx)
-				with_reader(refusal[2], function() helpers.assert_eq(ctx.init(), true, refusal[1]) end)
+				refusals.with_open("r", refusal[2], function() helpers.assert_eq(ctx.init(), true, refusal[1]) end)
 				helpers.assert_eq(ctx.logged("warn: "), 1, refusal[1])
 				helpers.assert_eq(ctx.logged(CAUSE), 1, refusal[1])
 				ctx.append("a")
@@ -140,7 +120,7 @@ helpers.describe("KC ledger end-of-file proof at the first start", function()
 	helpers.it("proves the end again when it starts on an unproven cursor", function()
 		with_bridge(function(ctx)
 			ctx.append("a")
-			with_reader(REFUSALS[1][2], ctx.init)
+			refusals.with_open("r", REFUSALS[1][2], ctx.init)
 			helpers.assert_eq(ctx.bridge.start(), true)
 			ctx.append("b")
 			ctx.watcher_callback()

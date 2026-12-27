@@ -10,17 +10,15 @@
 
 local helpers = require("tests.helpers")
 local fixture = require("tests.support.kc_bridge_fixture")
+local refusals = require("tests.support.kc_bridge_refusals")
 
 local CAUSE = "injected cause"
 
 --- Runs a scenario on a loaded bridge that records its warnings and errors.
 local function with_bridge(callback)
 	fixture.with_context(function(ctx)
-		ctx.bridge, ctx.rows, ctx.lines = ctx.load(), {}, {}
-		local logger = package.loaded["core.logger.engine.logger"]
-		for _, level in ipairs({ "warn", "error" }) do
-			logger[level] = function(_, message, ...) ctx.lines[#ctx.lines + 1] = string.format(message, ...) end
-		end
+		ctx.bridge, ctx.rows = ctx.load(), {}
+		local lines, seen = refusals.record({ "warn", "error" }), 0
 		local sink = {
 			log_karabiner_press = function(keycode) ctx.rows[#ctx.rows + 1] = keycode end,
 			log_karabiner_release = function(keycode) ctx.rows[#ctx.rows + 1] = keycode end,
@@ -28,24 +26,11 @@ local function with_bridge(callback)
 		function ctx.init(gate)
 			return ctx.bridge.init({}, sink, {}, {}, gate or function() return true end)
 		end
-		function ctx.causes()
-			local _, count = table.concat(ctx.lines, "\n"):gsub(CAUSE, "")
-			return count
-		end
+		--- Counts the causes written since the last forget().
+		function ctx.causes() return refusals.count({ table.unpack(lines, seen + 1) }, CAUSE) end
+		function ctx.forget() seen = #lines end
 		callback(ctx)
 	end)
-end
-
---- Replaces io.open for one mode during one call.
-local function with_open(refused_mode, answer, body)
-	local real = io.open
-	io.open = function(path, mode, ...)
-		if mode == refused_mode then return answer(real, path) end
-		return real(path, mode, ...)
-	end
-	local ok, failure = pcall(body)
-	io.open = real
-	if not ok then error(failure, 0) end
 end
 
 helpers.describe("KC bridge persistence gate", function()
@@ -78,7 +63,7 @@ helpers.describe("KC bridge hand-off folder", function()
 			helpers.assert_eq(ctx.init(), true)
 			helpers.assert_true(ctx.causes() >= 1, "the first start must name the refusal")
 			ctx.bridge.stop()
-			ctx.lines = {}
+			ctx.forget()
 			local handle = assert(io.open(ctx.root .. "/metrics/karabiner_kc.log", "a"))
 			handle:close()
 			helpers.assert_eq(ctx.bridge.start(), true)
@@ -101,17 +86,17 @@ helpers.describe("KC bridge hand-off folder", function()
 
 	helpers.it("loads and gives the cause when the ledger cannot be created", function()
 		with_bridge(function(ctx)
-			with_open("a", function() return nil, CAUSE end, function()
+			refusals.with_open("a", function() return nil, CAUSE end, function()
 				helpers.assert_eq(ctx.init(), true)
 			end)
-			helpers.assert_true(ctx.causes() >= 1, table.concat(ctx.lines, "\n"))
+			helpers.assert_true(ctx.causes() >= 1, "the cause is logged")
 		end)
 	end)
 
 	helpers.it("closes every ledger it creates", function()
 		with_bridge(function(ctx)
 			local opened, closed = 0, 0
-			with_open("a", function(real, path)
+			refusals.with_open("a", function(real, path)
 				local file = real(path, "a")
 				opened = opened + 1
 				return { close = function() closed = closed + 1; return file:close() end }
@@ -124,17 +109,17 @@ end)
 
 helpers.describe("KC bridge unmeasured ledger and malformed actions", function()
 	helpers.it("gives the cause of each refusal of a drain, and reads the lines later", function()
-		local refusals = {
+		local drains = {
 			{ function() return nil, CAUSE end, function() return true end },
 			{ function() error(CAUSE) end, function() return true end },
 			{ function() return nil, "no size" end, function() return nil, CAUSE end },
 			{ function() return nil, "no size" end, function() error(CAUSE) end },
 		}
-		for index, refusal in ipairs(refusals) do
+		for index, refusal in ipairs(drains) do
 			with_bridge(function(ctx)
 				ctx.init()
 				ctx.append("a")
-				with_open("r", function() return { seek = refusal[1], close = refusal[2] } end, ctx.watcher_callback)
+				refusals.with_open("r", function() return { seek = refusal[1], close = refusal[2] } end, ctx.watcher_callback)
 				helpers.assert_eq(ctx.causes(), 1, "refusal " .. index)
 				helpers.assert_eq(ctx.rows, {})
 				ctx.watcher_callback()

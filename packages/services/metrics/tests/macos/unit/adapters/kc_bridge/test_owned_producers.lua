@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local fixture = require("tests.support.kc_bridge_fixture")
+local refusals = require("tests.support.kc_bridge_refusals")
 
 -- Longer than one drain window, shorter than two.
 local BURST = 250
@@ -61,18 +62,6 @@ local function with_bridge(callback)
 		function ctx.drained() return ctx.bridge.get_stats().drained_total end
 		callback(ctx)
 	end)
-end
-
---- Makes the ledger's reader answer something else during one call.
-local function with_reader(answer, body)
-	local real = io.open
-	io.open = function(path, mode, ...)
-		if mode == "r" then return answer() end
-		return real(path, mode, ...)
-	end
-	local ok, failure = pcall(body)
-	io.open = real
-	if not ok then error(failure, 0) end
 end
 
 helpers.describe("KC ledger watcher ownership", function()
@@ -200,7 +189,7 @@ helpers.describe("KC ledger continuation ownership", function()
 		}
 		with_bridge(function(ctx)
 			ctx.init()
-			for _, answer in ipairs(answers) do with_reader(answer, ctx.watcher_callback) end
+			for _, answer in ipairs(answers) do refusals.with_open("r", answer, ctx.watcher_callback) end
 			helpers.assert_eq(ctx.scheduler.delays, {}, "a refused read must not be retried in a loop")
 		end)
 	end)
