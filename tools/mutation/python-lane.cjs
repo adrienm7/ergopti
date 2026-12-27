@@ -262,7 +262,12 @@ class PythonLane {
 	/** Ends the servers with the tests they run; also called when the process exits early. */
 	dispose() {
 		process.off('exit', this.end);
-		for (const { child } of this.servers.values()) child.kill('SIGTERM');
+		for (const { child } of this.servers.values()) {
+			// Python defers a signal landing just before it blocks on its input, so the
+			// input is closed too.
+			child.stdin.end();
+			child.kill('SIGTERM');
+		}
 		removeTree(this.temporary);
 	}
 }
