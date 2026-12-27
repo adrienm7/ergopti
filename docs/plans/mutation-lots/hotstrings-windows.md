@@ -18,8 +18,9 @@ Lane `windows` (AutoHotkey under Wine), configuration
   equivalents and lost their entry, and one is `open` in the list (`menu/hotstrings.ahk`, line 84).
   This is a reading, **not a measure**: the final run with `--check-equivalents` judges it.
 - **Of these 81**, 62 seem to have a test already. 8 (`personal_toml_io.ahk`, the defaults of the write steps) are caught by
-  `test_refusal_of_native_write.ahk`, seen red on each. 11 still need one: lines 67, 212, 242, 250, 260 and 1435 of
-  `menu/hotstrings.ahk`, and line 735 of `catalogue.ahk`.
+  `test_refusal_of_native_write.ahk`, seen red on each. The last 11, lines 67, 212, 242,
+  250, 260 and 1435 of `menu/hotstrings.ahk` and line 735 of `catalogue.ahk`, are caught by `test_menu_refused_rows.ahk` and
+  `test_clear_override_write.ahk`, seen red on each.
 - **Trap:** `apps/ergoptia/src/windows/hotstrings/engine` is a tracked copy of the package's sources, and the suite loads the copy.
   A change tried by hand in `packages/` alone leaves every test green.
 
