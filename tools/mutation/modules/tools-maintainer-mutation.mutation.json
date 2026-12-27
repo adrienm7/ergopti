@@ -175,6 +175,27 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "COMMENT_LINE swallows a whole line up to its terminator, so the replacement always stands between a line start and a line end; 'mutated' has no script extension and can never be followed directly by one, so namedScripts reads the same names"
+		},
+		{
+			"file": "{tools}/mutation/sandbox.cjs",
+			"source": "{ encoding: 'utf8' }",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "spawnSync decodes output only for a truthy encoding, so stdout and stderr stay Buffers; the only consumers are copy.status, unchanged, and the template literal of the refusal, where Buffer#toString decodes UTF-8 to the same text"
+		},
+		{
+			"file": "{tools}/mutation/cache.cjs",
+			"source": "const decoder = new StringDecoder('utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "StringDecoder normalizes the empty encoding name to utf8 (its encoding property reads utf8 and it still joins a character split across two reads), so the decoder is the same"
+		},
+		{
+			"file": "{tools}/mutation/equivalents.cjs",
+			"source": "if (mutant.entries.length === 0) continue;",
+			"original": "mutant.entries.length === 0",
+			"replacement": "false",
+			"reason": "for a mutant with no entries the rest of the loop does nothing: forEach adds nothing to used and says is empty, so neither the accepted nor the unproven branch changes its state; the early continue is only a shortcut"
 		}
 	]
 }
