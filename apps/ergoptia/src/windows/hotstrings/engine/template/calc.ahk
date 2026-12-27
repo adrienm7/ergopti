@@ -76,14 +76,18 @@ _HsTplCeilF(Value) {
 _HsTplPow(Left, Right) {
 	if (Right == 0)
 		return 1.0
+	; NaN compares false with everything, so no test below may see it: only 1 absorbs it.
+	if (Left != 1 && (_HsTplIsNaN(Left) || _HsTplIsNaN(Right)))
+		return _HsTplInfinity() - _HsTplInfinity()
 	if _HsTplIsInfinite(Right) {
 		Magnitude := Abs(Left)
 		if (Magnitude == 1)
 			return 1.0
 		return ((Magnitude > 1) == (Right > 0)) ? _HsTplInfinity() : 0.0
 	}
+	; An odd power keeps the sign of a negative zero, which max and min then tell apart.
 	if (Left == 0 && Right < 0)
-		return _HsTplInfinity()
+		return Mod(Right, 2) == -1 && SubStr(String(Left), 1, 1) == "-" ? -_HsTplInfinity() : _HsTplInfinity()
 	if (Left < 0 && _HsTplFloorF(Right) != Right) {
 		if _HsTplIsInfinite(Left)
 			return Right > 0 ? _HsTplInfinity() : 0.0

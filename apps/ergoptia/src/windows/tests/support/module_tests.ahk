@@ -1002,6 +1002,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/template/test_vectors.ahk"] := true
 		Names["unit/hotstrings/engine/template/values/test_calculator_parts.ahk"] := true
 		Names["unit/hotstrings/engine/template/values/test_function_edges.ahk"] := true
+		Names["unit/hotstrings/engine/template/values/test_power_table.ahk"] := true
 		Names["unit/hotstrings/engine/template/values/test_reading_values.ahk"] := true
 		Names["unit/hotstrings/engine/template/values/test_text_pieces.ahk"] := true
 		Names["unit/hotstrings/engine/test_dynamic_hotstrings_module.ahk"] := true
@@ -2729,6 +2730,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/test_vectors.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/values/test_calculator_parts.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/values/test_function_edges.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/values/test_power_table.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/values/test_reading_values.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/template/values/test_text_pieces.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/test_dynamic_hotstrings_module.ahk
