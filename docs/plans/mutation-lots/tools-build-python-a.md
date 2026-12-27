@@ -6,24 +6,24 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 
 On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:55 (Paris).
 
-| File (`tools/build/`)                     | Score now | What is left                                  |
-| ----------------------------------------- | --------: | --------------------------------------------- |
-| `remap_runtime_auth_transport.py`         |   99.47 % | 5 equivalents                                 |
-| `remap_runtime_patch.py`                  |   99.11 % | 7 equivalents, 1 untyped refusal (below)      |
-| `stage-macos-managed-ollama-catalogue.py` |   98.98 % | 11 equivalents                                |
-| `stage-macos-managed-ollama-inputs.py`    |   99.02 % | 1 equivalent                                  |
-| `remap_runtime_publish.py`                |   98.57 % | 4 equivalents                                 |
-| `remap_runtime_macho.py`                  |   97.85 % | 17 equivalents                                |
-| `remap_runtime_vhd_transport.py`          |   99.39 % | 4 equivalents                                 |
-| `owned_runtime_helper_compile_check.py`   |   98.57 % | 1 equivalent                                  |
-| `remap_runtime_producer.py`               |   99.67 % | 1 equivalent                                  |
-| `remap_runtime_artifact.py`               |   98.20 % | 11 equivalents                                |
-| `stage-linux-network-runtime.py`          |    96.2 % | 48 equivalents                                |
-| `remap_runtime_source.py`                 |  unscored | listed survivors killed or equivalent; rerun  |
-| `owned_runtime_product_build.py`          |  unscored | listed survivors killed or equivalent; rerun  |
-| `remap_runtime_build.py`                  |   33.31 % | score with the tests of `dev`; agents working |
+| File (`tools/build/`)                     | Score now | What is left                                 |
+| ----------------------------------------- | --------: | -------------------------------------------- |
+| `remap_runtime_auth_transport.py`         |   99.47 % | 5 equivalents                                |
+| `remap_runtime_patch.py`                  |   99.11 % | 7 equivalents, 1 untyped refusal (below)     |
+| `stage-macos-managed-ollama-catalogue.py` |   98.98 % | 11 equivalents                               |
+| `stage-macos-managed-ollama-inputs.py`    |   99.02 % | 1 equivalent                                 |
+| `remap_runtime_publish.py`                |   98.57 % | 4 equivalents                                |
+| `remap_runtime_macho.py`                  |   97.85 % | 17 equivalents                               |
+| `remap_runtime_vhd_transport.py`          |   99.39 % | 4 equivalents                                |
+| `owned_runtime_helper_compile_check.py`   |   98.57 % | 1 equivalent                                 |
+| `remap_runtime_producer.py`               |   99.67 % | 1 equivalent                                 |
+| `remap_runtime_artifact.py`               |   98.20 % | 11 equivalents                               |
+| `stage-linux-network-runtime.py`          |    96.2 % | 48 equivalents                               |
+| `remap_runtime_source.py`                 |  unscored | listed survivors killed or equivalent; rerun |
+| `owned_runtime_product_build.py`          |  unscored | listed survivors killed or equivalent; rerun |
+| `remap_runtime_build.py`                  |   89.33 % | signing lines 1190-2202 not re-run           |
 
-- **Under way**: two agents on `remap_runtime_build.py` (signing code, the rest).
+- **Under way**: one agent on the signing code (lines 1190-2202) of `remap_runtime_build.py`.
 - **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
   and a command whose main thread had exited outlived its deadline.
 - **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
@@ -32,6 +32,10 @@ On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:55 (Paris
   build providers, themselves pinned: the fix (commit `2b42d46123`, reverted) has to reseal that chain.
 - **Found, maintainer's call**: `--export-owned` of `remap_runtime_build.py` always refuses, as
   `tools/build/remap_runtime_distribution.py` was never committed.
+- **Found, not fixed** in `remap_runtime_build.py` (pinned by digest like the patch): `--source-controls`
+  always refuses, five of its `SOURCE_CONTROL_INPUTS` being untracked; `validate_plist` lets an
+  `ExpatError` through on a truncated plist, so `main` writes no refusal receipt; the `staged_image`
+  branches after the early return of `_compile_product_images` never run.
 - **To resume**, as a normal user after `npm ci`:
   `node tools/mutation/run.cjs tools/mutation/modules/tools-build-python-a.mutation.json --file=<source> --report=<file outside the checkout>`
 
