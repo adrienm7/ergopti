@@ -141,7 +141,7 @@ function checkSkipped(shared, used, skipped) {
 /** The pairs of signs that go around a selection, and the names of their groups, which the computers share. */
 const WRAPS = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs('keyboard.package', 'catalog', 'common', 'wrap_symbols', 'wrap_symbols.json'),
+		repoPaths.abs('keyboard.package', 'catalog/common/wrap_symbols/wrap_symbols.json'),
 		'utf8'
 	)
 ).groups;

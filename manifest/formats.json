@@ -641,8 +641,18 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-emoji",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-layouts",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/layouts.json"],
 			"version": 1
 		},
 		{

@@ -5559,11 +5559,25 @@
 				"rows.hands": ["string"],
 				"rows.handsFree": ["string"],
 				"rows.side": ["string"],
+				"rows.sideKey": ["string"],
 				"rows.wide": ["string"],
 				"zero": ["list"],
 				"zero[]": ["table"],
 				"zero[].keys": ["string"],
 				"zero[].name": ["string"]
+			}
+		},
+		"touch-keyboard-emoji": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"groups": ["list"],
+				"groups[]": ["table"],
+				"groups[].id": ["string"],
+				"groups[].name": ["string"],
+				"tones": ["list"],
+				"tones[]": ["string"],
+				"usual": ["string"]
 			}
 		},
 		"touch-keyboard-hotstrings": {
@@ -5576,6 +5590,29 @@
 				"families[].id": ["string"],
 				"families[].name": ["string"],
 				"families[].on": ["boolean"]
+			}
+		},
+		"touch-keyboard-layouts": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"filters": ["list"],
+				"filters[]": ["table"],
+				"filters[].help": ["string"],
+				"filters[].language": ["string"],
+				"filters[].name": ["string"],
+				"filters[].writes": ["string"],
+				"measures": ["list"],
+				"measures[]": ["table"],
+				"measures[].help": ["string"],
+				"measures[].less": ["boolean"],
+				"measures[].name": ["string"],
+				"measures[].unit": ["string"],
+				"orders": ["list"],
+				"orders[]": ["table"],
+				"orders[].help": ["string"],
+				"orders[].name": ["string"],
+				"recent": ["string"]
 			}
 		},
 		"touch-keyboard-look": {
