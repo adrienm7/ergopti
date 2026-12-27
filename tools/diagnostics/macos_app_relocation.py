@@ -100,6 +100,8 @@ class Relocation:
             self.home / "Applications" / self.installed.name if scenario == "translocated" else None
         )
         self.own_folder_existed = True
+        # What enter() did itself; leave() undoes that and nothing else.
+        self.made_folder = self.made_link = self.bundle_moved = self.copy_is_ours = False
 
     def enter(self):
         """Return the bundle path to open; the installed path is empty until leave()."""
@@ -110,10 +112,14 @@ class Relocation:
             if self.own_copy.exists() or self.own_copy.is_symlink():
                 raise RuntimeError(f"The user already has a copy: {self.own_copy}")
             self.own_folder_existed = self.own_copy.parent.is_dir()
+            self.copy_is_ours = True
         self.folder.mkdir(parents=True)
+        self.made_folder = True
         shutil.move(str(self.installed), str(self.moved))
+        self.bundle_moved = True
         if self.link is not None:
             self.link.symlink_to(self.folder, target_is_directory=True)
+            self.made_link = True
             return self.link / self.installed.name
         if self.scenario == "translocated":
             self.runner(
@@ -171,9 +177,12 @@ class Relocation:
         ]
 
     def leave(self):
-        """Undo enter(): unmount, unquarantine, move back and remove the folders."""
+        """Undo what enter() did: unmount, unquarantine, move back, remove its folders.
+
+        The gate also leaves a refused entry, whose paths may hold the user's own files.
+        """
         problems = []
-        if self.scenario == "translocated":
+        if self.scenario == "translocated" and self.bundle_moved:
             for target in self.translocation_mounts():
                 for attempt in range(UMOUNT_ATTEMPTS):
                     result = self.runner(["umount", target], capture_output=True, text=True)
@@ -190,16 +199,16 @@ class Relocation:
                     )
             if self.moved.exists():
                 self.runner(["xattr", "-dr", "com.apple.quarantine", str(self.moved)], check=True)
-        if self.own_copy is not None:
+        if self.copy_is_ours:
             if self.own_copy.exists():
                 shutil.rmtree(self.own_copy)
             if not self.own_folder_existed and self.own_copy.parent.is_dir():
                 self.own_copy.parent.rmdir()
-        if self.moved.exists():
+        if self.bundle_moved and self.moved.exists():
             shutil.move(str(self.moved), str(self.installed))
-        if self.link is not None and self.link.is_symlink():
+        if self.made_link and self.link.is_symlink():
             self.link.unlink()
-        if self.folder.is_dir():
+        if self.made_folder and self.folder.is_dir():
             self.folder.rmdir()
         if problems:
             raise RuntimeError("; ".join(problems))

@@ -8,21 +8,21 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "e9e40ea824487a7f00d393b9a52d6f905452f94ee14652646cf52f0a465d6290"
+			"sha256": "d8bf3c230bf19270989f2b90576ac724ad8d323bdee1eecb7e7633eb913c6968"
 		},
 		{
 			"id": "windows-control",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "1dc7fa59d3a6875db0fc1f45cdb67d57fe7d3a58934d2e08c8656e13af0a1c05"
+			"sha256": "affa0c126751ff73c303d673ed06fb2a0987233f0b8aebbb4f5f4dc6eaf8c574"
 		},
 		{
 			"id": "windows-undo",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "9b10b4b0b68b3506a3fe9a7fd5de0f2e9008488606717f15a0a0645129cce173"
+			"sha256": "378a8190563fea6103465541227c39a456bbd07c12382709639a3d2e31437fa3"
 		},
 		{
 			"id": "macos-repeat",

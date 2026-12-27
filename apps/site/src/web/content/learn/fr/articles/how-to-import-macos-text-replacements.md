@@ -2,7 +2,7 @@
 type: article
 slug: how-to-import-macos-text-replacements
 locale: fr
-translates: 'eae7e4319904'
+translates: 'e01b524b142c'
 title: Comment importer les remplacements de texte de macOS ?
 summary: Il faut sélectionner ses remplacements de texte dans les Réglages Système et les glisser sur le bureau. Le fichier écrit par macOS se dépose ensuite dans la fenêtre d’import. Chaque raccourci et son texte sont repris, sans rien perdre.
 description: 'Importer les remplacements de texte de macOS dans Ergoptia : comment les sortir des Réglages Système, ce qui change, et quand ceux de macOS suffisent.'
@@ -43,7 +43,7 @@ de macOS ne font pas.
 
 Mieux vaut les couper ou les supprimer une fois l’import vérifié, sinon les deux
 risquent de se déclencher. Mieux vaut les garder s’ils servent aussi sur un iPhone ou un
-iPad : Ergoptia n’a pas de version pour téléphone.
+iPad : Ergoptia n’existe ni sur l’un ni sur l’autre.
 
 ## Quand ceux de macOS suffisent-ils ?
 

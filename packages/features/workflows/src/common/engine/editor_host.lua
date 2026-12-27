@@ -127,6 +127,18 @@ local REASON = {
 --- The file name an export proposes.
 M.EXPORT_FILE_NAME = "workflows.json"
 
+--- One message of the page, from the JSON text it posts. Only the text tells an
+--- array from an object, and an empty one at that, which the model checks: the
+--- web view's own conversion to Lua tables loses it, and every save was refused.
+--- @param body any What the web view hands over.
+--- @return table|nil message Nil when it is not a JSON object.
+function M.message(body)
+	local message = type(body) == "string" and Json.decode_lossless(body) or nil
+	if type(message) == "table" and not Json.is_array(message) and not Json.is_null(message) then return message end
+	Logger.warn(LOG, "The workflow editor sent a message that is not a JSON object.")
+	return nil
+end
+
 --- Builds one window's host.
 --- @param ports table {
 ---   workflows = the driver's workflow module (Owner.driver_module),
@@ -281,7 +293,7 @@ function M.new(ports)
 		local path = ports.open_path("workflows")
 		if not path then return end
 		local text = ports.read_file(path)
-		local ok, doc = pcall(Json.decode_lossless, text or "")
+		local ok, doc = pcall(Json.decode_lossless, text)
 		if not ok or doc == nil then return ports.push("onImported", { ok = false, reason = REASON.not_object, path = "/" }) end
 		local result = Model.validate_file(doc, owner.catalogue(), owner.context())
 		if not result.ok then return ports.push("onImported", { ok = false, reason = result.reason, path = result.path }) end

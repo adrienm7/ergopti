@@ -37,7 +37,7 @@ const _post = makeHostBridge('hsKeepAwake');
 let _strings = {};
 let _os = 'linux';
 let _defaults = { threshold: 0.92, threshold_min: 0.5, threshold_max: 1, text_max_distance: 1 };
-let _doc = { active: '', presets: [] };
+let _doc = { presets: [] };
 let _thumbnails = {};
 let _selected = '';
 

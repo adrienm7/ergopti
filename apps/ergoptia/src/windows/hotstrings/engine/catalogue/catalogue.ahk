@@ -91,7 +91,7 @@ HotstringsBaseDelay() {
 				return Stored
 		Shown := IsObject(Stored) ? Type(Stored) : String(Stored)
 		if !Reported.Has(Shown) {
-				Reported[Shown] := true
+				Reported[Shown] := Shown
 				try LoggerWarn("HotstringsConfig",
 						"[hotstrings] expansion_delay = '{1}' is refused ({2}, {3} to {4} s): the default {5} s applies.",
 						Shown, Checked["reason"], Checked["min"], Checked["max"], GLOBAL_DEFAULT_DELAY)
@@ -935,7 +935,7 @@ _HSE_TerminatorShippedKeys() {
 		if !(Keys is Map) {
 				Keys := Map()
 				for _, D in Terminators().all()
-						Keys[D["key"]] := true
+						Keys[D["key"]] := D
 		}
 		return Keys
 }

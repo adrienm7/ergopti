@@ -64,6 +64,7 @@ _TPR_UnownedStateIsPutBack() {
 	global _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
 	global _LLM_AcceptInProgress, _Stub_LlmTooltipText, _PrefixModifierIsDown
+	global _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed, _I18nCacheLoaded
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -80,7 +81,15 @@ _TPR_UnownedStateIsPutBack() {
 	_SR_TreeEnsurePoller(), _SR_EnsurePoller()
 	_LLM_Ollama_WarmupRetryFn := () => 0
 	Asked := _PrefixModifierIsDown, _PrefixModifierIsDown := (*) => true
+	_PrefixBuffer := "residue", HSE_Buffer := "residue", _PrefixWatcherSuppressed := 1, HSE_Suppressed := 1
+	KLErgo.pinky_run := 3, KLErgo.pinky_vk := 0x41, KLErgo.bs_run := 2, KLErgo.bs_burst_app := "residue"
+	_I18nCacheLoaded := false
 	ProcessStatePutBack()
+	AssertEqual("", _PrefixBuffer . HSE_Buffer, "no text of an earlier test is before the caret")
+	AssertEqual(0, _PrefixWatcherSuppressed + HSE_Suppressed, "and the next keys are heard")
+	AssertEqual(0, KLErgo.pinky_run + KLErgo.pinky_vk + KLErgo.bs_run, "no run of keys goes on")
+	AssertEqual("", KLErgo.bs_burst_app)
+	AssertTrue(_I18nCacheLoaded, "the translations are loaded before a test listens to the log")
 	Assert(_PrefixModifierIsDown == Asked, "the keyboard is asked for a held modifier again")
 	AssertEqual(Categories, _FLAT_HOTSTRING_V1_CATS.Length, "the categories a menu build added are gone")
 	AssertFalse(_V1CatToV2CatMap.Has("Residue") || _LegacyTopCategoryMap.Has("Residue"), "from the three tables")

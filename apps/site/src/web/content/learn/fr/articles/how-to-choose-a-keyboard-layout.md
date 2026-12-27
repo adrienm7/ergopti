@@ -2,7 +2,7 @@
 type: article
 slug: how-to-choose-a-keyboard-layout
 locale: fr
-translates: '043aef18fd30'
+translates: '768cfaee6f0b'
 title: Quelle disposition de clavier choisir ?
 summary: 'Tout part de ce que l’on tape : du français, de l’anglais, les deux ou du code. Il faut aussi penser aux ordinateurs utilisés, aux raccourcis et au clavier. Il reste alors à comparer quelques candidates sur le même texte et avec les mêmes réglages, puis à garder celle dont les compromis conviennent.'
 description: 'Un guide neutre pour choisir une disposition de clavier : langues, raccourcis, systèmes, ordinateurs partagés, matériel et comparaison équitable.'
@@ -122,7 +122,7 @@ raccourcis. Il y a trois façons de s’en accommoder :
   que le QWERTY, indique son site.
 - **Les déplacer et l’accepter.** Avec Dvorak, C, V et Z passent à la main
   droite.
-- **Garder les positions plutôt que les lettres.** Ergopti conserve Ctrl+X, C, V
+- **Garder la main gauche, mais pas les mêmes touches.** Ergopti conserve Ctrl+X, C, V
   et Z à la main gauche : ils se font sur les touches qui tapent Ê, É, À et È.
 
 Un logiciel peut aussi aider. Un outil de [remappage](term:key-remapping) ou un

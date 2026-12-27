@@ -235,7 +235,8 @@ final class Learned {
 		return w;
 	}
 
-	private static boolean inside(char x) {
+	/** Whether a word goes on with this sign. */
+	static boolean inside(char x) {
 		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
 	}
 
@@ -301,6 +302,15 @@ final class Learned {
 		if (kept.add(Hotstrings.lower(word))) dirty = true;
 	}
 
+	/** The user parted two words again that a correction had joined: they stay two. */
+	synchronized void part(String both) {
+		if (prefs().getBoolean(ON, true) && kept.add(Hotstrings.lower(both))) dirty = true;
+	}
+
+	synchronized boolean parts(String both) {
+		return kept.contains(Hotstrings.lower(both));
+	}
+
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
 	synchronized List<String> suggest(String typed, int max) {
 		if (!prefs().getBoolean(ON, true)) return new ArrayList<String>();
@@ -328,6 +338,11 @@ final class Learned {
 		List<String> r = new ArrayList<String>();
 		for (LearnedCore.Entry e : LearnedCore.known(core, limits())) if (offers(e.word)) r.add(e.word);
 		return r;
+	}
+
+	/** The same for what is drawn over the keys: none once the user turned the learning off. */
+	List<String> often() {
+		return prefs().getBoolean(ON, true) ? known() : new ArrayList<String>();
 	}
 
 	/** Whether a word may be offered: the user has not sent it away. */

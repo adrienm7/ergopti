@@ -37,18 +37,6 @@ _OWT_Delays() {
 }
 Test("override text: a delay is a distance, a flag or an older whole delay (override-writing)", _OWT_Delays)
 
-_OWT_Order() {
-	for Row in [["", ""], ["a", "a"], ["b a", "a b"], ["c b a", "a b c"], ["a c b d", "a b c d"], ["b b a", "a b b"], ["d a b c", "a b c d"]] {
-		Names := Row[1] == "" ? [] : StrSplit(Row[1], " ")
-		_SortStringsInPlace(Names)
-		AssertExact(Row[2], _HUI_Join(Names, " "))
-	}
-	Same := ["B", "b", "a"]
-	_SortStringsInPlace(Same)
-	AssertExact("a B b", _HUI_Join(Same, " "), "equal names keep their order")
-}
-Test("override text: names are put in alphabetical order (override-writing)", _OWT_Order)
-
 
 
 

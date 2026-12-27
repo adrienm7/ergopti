@@ -2,7 +2,10 @@
 
 # @ergopti/hotstrings
 
-## Unreleased
+## 0.1.0
+
+- First version on npm: the web adapter and the catalog it reads, by family, with the license of each
+  section that was built from data of others.
 
 - `matcher/sentence_language.lua`: a rule kept out because a word of another
   language fires it (`même`, kept out for English) fires again where the words

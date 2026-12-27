@@ -76,9 +76,8 @@ _HsTplCeilF(Value) {
 _HsTplPow(Left, Right) {
 	if (Right == 0)
 		return 1.0
-	if (Left == 1)
-		return 1.0
-	if (_HsTplIsNaN(Left) || _HsTplIsNaN(Right))
+	; NaN compares false with everything, so no test below may see it: only 1 absorbs it.
+	if (Left != 1 && (_HsTplIsNaN(Left) || _HsTplIsNaN(Right)))
 		return _HsTplInfinity() - _HsTplInfinity()
 	if _HsTplIsInfinite(Right) {
 		Magnitude := Abs(Left)
@@ -86,8 +85,9 @@ _HsTplPow(Left, Right) {
 			return 1.0
 		return ((Magnitude > 1) == (Right > 0)) ? _HsTplInfinity() : 0.0
 	}
+	; An odd power keeps the sign of a negative zero, which max and min then tell apart.
 	if (Left == 0 && Right < 0)
-		return _HsTplInfinity()
+		return Mod(Right, 2) == -1 && SubStr(String(Left), 1, 1) == "-" ? -_HsTplInfinity() : _HsTplInfinity()
 	if (Left < 0 && _HsTplFloorF(Right) != Right) {
 		if _HsTplIsInfinite(Left)
 			return Right > 0 ? _HsTplInfinity() : 0.0
@@ -114,7 +114,7 @@ _HsTplCalcFunctions() {
 
 ; Whether a character is one of a set of operators ("" never is).
 _HsTplCalcIsOperator(Character, Operators) {
-	return Character != "" && InStr(Operators, Character, true)
+	return Character != "" && InStr(Operators, Character)
 }
 
 _HsTplCalcPeek(Parser) {
@@ -220,8 +220,6 @@ _HsTplCalcSum(Parser) {
 ; @returns {Object|String} The tree, or "" when the expression is malformed.
 HsTplCalcParse(Source) {
 	Parser := { Source: RegExReplace(Source, "[ \t\n\x0B\f\r]+"), Index: 1 }
-	if (Parser.Source == "")
-		return ""
 	Tree := _HsTplCalcSum(Parser)
 	if (!IsObject(Tree) || Parser.Index <= StrLen(Parser.Source))
 		return ""

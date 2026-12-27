@@ -446,7 +446,7 @@ remove_native_startup() {
 
 if [ "$SCRIPT_DIR" = /usr/lib/ergopti ]; then
 	# Never remove package files ourselves, even if authorization is refused.
-	if command -v dpkg-query >/dev/null 2>&1 && dpkg-query -S "$SCRIPT_DIR/uninstall.sh" | grep -Fxq "${PACKAGE_NAME}: $SCRIPT_DIR/uninstall.sh"; then
+	if command -v dpkg-query >/dev/null 2>&1 && grep -Fxq "${PACKAGE_NAME}: $SCRIPT_DIR/uninstall.sh" <<< "$(dpkg-query -S "$SCRIPT_DIR/uninstall.sh")"; then
 		if "$CHECK_ONLY"; then exit 0; fi
 		# EX_UNAVAILABLE: the package manager that owns the package is missing.
 		# The stderr line is a machine-readable token, not a sentence.

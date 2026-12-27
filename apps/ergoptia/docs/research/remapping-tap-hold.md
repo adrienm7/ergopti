@@ -717,7 +717,7 @@ All URLs accessed 2026-12-21.
 | R44 | https://www.autohotkey.com/docs/v2/lib/_InputLevel.htm (accessed 2026-12-21)                                                                                     |
 | R45 | https://learn.microsoft.com/en-us/windows/win32/winmsg/lowlevelkeyboardproc (accessed 2026-12-21)                                                                |
 | R46 | https://learn.microsoft.com/en-nz/archive/blogs/alejacma/global-hooks-getting-lost-on-windows-7 (accessed 2026-12-21)                                            |
-| R47 | https://deadlydog.github.io/Prevent-Admin-apps-from-blocking-AutoHotkey-by-using-UI-Access/ (accessed 2026-12-21)                                                |
+| R47 | https://blog.danskingdom.com/Prevent-Admin-apps-from-blocking-AutoHotkey-by-using-UI-Access/ (accessed 2026-12-27)                                               |
 | R48 | https://developer.apple.com/forums/thread/726353 (accessed 2026-12-21)                                                                                           |
 | R49 | https://1password.community/discussion/comment/663503 (accessed 2026-12-21)                                                                                      |
 | R50 | https://github.com/Hammerspoon/hammerspoon/issues/1103 (accessed 2026-12-21)                                                                                     |

@@ -80,9 +80,9 @@ var _currentChannel =
 	_channels.resolve(window.__changelog_channel) || _subscribedChannel || _channels.ids[0];
 // Hosts whose channel change restarts the app ask the user to confirm first.
 var _switchRestarts = window.__channel_switch_restarts === true;
-// Banner state: 'idle', 'confirming' (restart question shown), 'pending'
+// Banner state: null when idle, 'confirming' (restart question shown), 'pending'
 // (request posted, waiting for the host) or 'failed' (the host refused).
-var _subscribeState = 'idle';
+var _subscribeState = null;
 var _releases = [];
 // The last complete, unfiltered release list a host or the preview fetch
 // delivered, or null. A tab filters it locally; an error clears it, as the
@@ -93,7 +93,7 @@ var _listFromFeed = false;
 // Whether the host's own updater can install a feed-only list's newest release
 // after verifying its signature itself (macOS: Sparkle), seeded before the page runs.
 var _feedHandoff = window.__feed_install_handoff === true;
-var _selectedIndex = -1;
+var _selectedIndex = null;
 var _currentReleaseUrl = null;
 var _ghOwner = window.__changelog_gh_owner || 'adrienm7';
 var _ghRepo = window.__changelog_gh_repo || 'ergopti';
@@ -110,18 +110,18 @@ var CLIENT_FETCH_TIMEOUT_MS = 15000;
 // The install phases a host reports, in order; 'failed' ends any of them.
 // "restart_pending": installed (or armed for the quit), waiting for a restart
 // the host refused.
-var INSTALL_PHASES = {
-	handed_off: true,
-	backing_up: true,
-	downloading: true,
-	installing: true,
-	restarting: true,
+var INSTALL_PHASES = [
+	'handed_off',
+	'backing_up',
+	'downloading',
+	'installing',
+	'restarting',
 	// Installed (or armed for the quit), waiting for a restart the host refused.
-	restart_pending: true,
-	failed: true
-};
+	'restart_pending',
+	'failed'
+];
 // The restore phases a host reports.
-var RESTORE_PHASES = { restoring: true, restored: true, failed: true };
+var RESTORE_PHASES = ['restoring', 'restored', 'failed'];
 // The only locale keys a host may name for an install or a restore: a host
 // message is data, so any other key shows the generic failure instead.
 var INSTALL_REASON_KEY = /^changelog_window\.install_error_[a-z_]+$/;
@@ -129,7 +129,7 @@ var INSTALL_BLOCKED_KEY = /^changelog_window\.install_blocked_[a-z_]+$/;
 var RESTORE_REASON_KEY = /^changelog_window\.restore_error_[a-z_]+$/;
 // Identifies the active load; a late timer or fetch of a superseded load is
 // ignored instead of overwriting the current state.
-var _loadToken = 0;
+var _loadToken = null;
 var _watchdogTimer = null;
 var _hasNativeHost = _detectNativeHost();
 // The running build as the host names it ("local" for a source run); null when
@@ -152,7 +152,7 @@ var _restorable = _hostBackup(window.__restorable_backup);
 _adoptPendingInstall(_hostPendingInstall(window.__install_pending));
 // Restore state: 'idle', 'pending' (request posted), 'restoring', 'restored' or 'failed'.
 var _restoreState = 'idle';
-var _restoreReasonKey = '';
+var _restoreReasonKey; // set with every phase the host reports
 var _restorePath = '';
 
 /**
@@ -351,7 +351,6 @@ function _showReleases(records, channel) {
 	_releases = records.filter(function (r) {
 		return _channels.visibleIn(channel, r.tag_name);
 	});
-	_selectedIndex = -1;
 	renderReleaseList();
 	if (_releases.length > 0) {
 		selectRelease(0);
@@ -511,7 +510,7 @@ function setChannel(channel) {
 	if (shown === _currentChannel && _releases.length > 0) return;
 	// The complete list is already here and no load replaces it: filter it.
 	if (_allReleases !== null) {
-		if (_subscribeState !== 'pending') _subscribeState = 'idle';
+		if (_subscribeState !== 'pending') _subscribeState = null;
 		_showReleases(_allReleases, shown);
 		return;
 	}
@@ -605,7 +604,7 @@ function confirmSubscription() {
 /** Withdraws the pending restart question. */
 function cancelSubscription() {
 	if (_subscribeState !== 'confirming') return;
-	_subscribeState = 'idle';
+	_subscribeState = null;
 	_renderSubscribeBanner();
 }
 
@@ -618,7 +617,7 @@ function cancelSubscription() {
  */
 function setSubscribedChannel(channel, ok) {
 	_adoptSubscription(channel);
-	_subscribeState = ok === false ? 'failed' : 'idle';
+	_subscribeState = ok === false ? 'failed' : null;
 	_renderSubscribeBanner();
 }
 
@@ -634,14 +633,13 @@ function _adoptSubscription(channel) {
  */
 function _requestReleases(channel) {
 	_currentChannel = channel;
-	if (_subscribeState !== 'pending') _subscribeState = 'idle';
+	if (_subscribeState !== 'pending') _subscribeState = null;
 	_renderChannelTabs();
 	_renderSubscribeBanner();
 
 	_releases = [];
 	_allReleases = null;
 	_listFromFeed = false;
-	_selectedIndex = -1;
 	var list = document.getElementById('release-list');
 	if (list) list.replaceChildren();
 	clearContent();
@@ -665,11 +663,11 @@ function retry() {
 
 /**
  * Starts the watchdog of a new load and shows the spinner.
- * @return {number} Token identifying the load.
+ * @return {Object} Token identifying the load.
  */
 function _beginLoad() {
-	_loadToken += 1;
-	var token = _loadToken;
+	var token = {};
+	_loadToken = token;
 	clearTimeout(_watchdogTimer);
 	showLoading();
 	// Every later load or answer clears this timer: it only fires for its own.
@@ -690,7 +688,7 @@ function _endLoad() {
  * Direct GitHub API fetch for a browser preview, where no native host owns the
  * network. Bounded by CLIENT_FETCH_TIMEOUT_MS.
  * @param {string} channel
- * @param {number} token - Load that owns this request.
+ * @param {Object} token - Load that owns this request.
  */
 function _clientFetch(channel, token) {
 	var url =
@@ -886,7 +884,8 @@ function selectRelease(idx) {
 	var metaEl = document.getElementById('release-meta');
 	var btnGh = document.getElementById('btn-github');
 	if (tagEl) {
-		tagEl.textContent = release.tag_name || '';
+		// Without a tag the heading is hidden, then named for the window below.
+		tagEl.textContent = release.tag_name;
 		tagEl.hidden = !release.tag_name;
 		_nameHiddenReleaseTag();
 	}
@@ -1081,7 +1080,6 @@ function _handoffRelease() {
 		return release.tag_name;
 	});
 	var best = _channels.pickLatest(tags, _currentChannel, ReleaseVersionOrder.compare);
-	if (best < 0) return null;
 	var offered = _channels.shouldOffer(
 		tags[best],
 		_installedVersion,
@@ -1175,12 +1173,9 @@ function _renderInstallControls() {
 		}
 	}
 	if (note) {
-		var noteKey = installed
-			? 'changelog_window.installed_note'
-			: handoff
-				? 'changelog_window.install_handoff_note'
-				: '';
-		var noteText = refusal || (noteKey ? _t(noteKey) || '' : '');
+		var noteText = refusal;
+		if (installed) noteText = _t('changelog_window.installed_note') || '';
+		else if (!noteText && handoff) noteText = _t('changelog_window.install_handoff_note') || '';
 		note.style.display = noteText ? 'block' : 'none';
 		note.textContent = noteText;
 	}
@@ -1261,13 +1256,7 @@ function _adoptPendingInstall(pending) {
 		tag: pending.tag,
 		channel: _currentChannel,
 		phase: 'restart_pending',
-		handoff: false,
-		reasonKey: '',
-		backupPath: pending.backupPath,
-		operation: 0,
-		failureEpoch: 0,
-		managedFailure: false,
-		failureReport: null
+		backupPath: pending.backupPath
 	};
 }
 
@@ -1278,7 +1267,7 @@ function _adoptPendingInstall(pending) {
  */
 function _postInstall(tag, channel) {
 	if (typeof tag !== 'string' || tag === '') return;
-	_install = { tag: tag, channel: channel, phase: 'requested', reasonKey: '', backupPath: '' };
+	_install = { tag: tag, channel: channel, phase: 'requested' };
 	_renderInstallControls();
 	_postChangelogMessage({ action: 'install_release', tag: tag, channel: channel });
 }
@@ -1295,8 +1284,6 @@ function _postHandoff(tag, channel) {
 		tag: tag,
 		channel: channel,
 		phase: 'handing_off',
-		reasonKey: '',
-		backupPath: '',
 		handoff: true
 	};
 	_renderInstallControls();
@@ -1312,7 +1299,7 @@ function _postHandoff(tag, channel) {
 function setInstallProgress(message) {
 	if (!message || typeof message !== 'object') return;
 	var tag = _hostString(message.tag);
-	if (!tag || !Object.prototype.hasOwnProperty.call(INSTALL_PHASES, message.phase)) return;
+	if (!tag || !INSTALL_PHASES.includes(message.phase)) return;
 	var transfer = _installTransfer(tag, message);
 	_install = {
 		tag: tag,
@@ -1498,7 +1485,6 @@ function requestRestore() {
 	if (_restoreState !== 'idle' && _restoreState !== 'failed') return;
 	if (_installRunning()) return;
 	_restoreState = 'pending';
-	_restoreReasonKey = '';
 	_restorePath = '';
 	_renderRestoreBanner();
 	_postChangelogMessage({ action: 'restore_backup', id: _restorable.id });
@@ -1510,12 +1496,7 @@ function requestRestore() {
  * @param {Object} message
  */
 function setRestoreProgress(message) {
-	if (
-		!message ||
-		typeof message !== 'object' ||
-		!Object.prototype.hasOwnProperty.call(RESTORE_PHASES, message.phase)
-	)
-		return;
+	if (!message || typeof message !== 'object' || !RESTORE_PHASES.includes(message.phase)) return;
 	_restoreState = message.phase;
 	_restoreReasonKey = _hostKey(message.reason_key, RESTORE_REASON_KEY);
 	_restorePath = _hostString(message.backup_path) || '';

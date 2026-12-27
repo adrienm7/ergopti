@@ -47,8 +47,9 @@ Keys can be named by their label, by their
 [keyboard layout](term:keyboard-layout) is active; the built-in Key History
 window shows the code of any key.
 
-The Ergoptia app's Windows driver is written in AutoHotkey v2. It provides the
-app's hotstrings, tap-hold keys and layers on Windows, while
-[Hammerspoon](term:hammerspoon) does that job on macOS and an evdev daemon
-does it on Linux. See [Ergoptia features](page:ergoptia-features). Other
-Windows options include [kanata](term:kanata).
+The Ergoptia app's Windows driver is written in AutoHotkey v2. It provides the app's
+hotstrings, tap-hold keys and layers on Windows. On macOS,
+[Hammerspoon](term:hammerspoon) runs the hotstrings, and a Karabiner runtime shipped
+with the app runs the tap-holds and layers. On Linux, an evdev daemon does it all. See
+[Ergoptia features](page:ergoptia-features). Other Windows options include
+[kanata](term:kanata).

@@ -72,10 +72,10 @@ _HsTplPlainLetter(Fold, Character, Following) {
 	if Fold.Has(Character)
 		return Fold[Character]
 	Small := StrLower(Character)
-	if (Small == Character || !Fold.Has(Small))
+	if !Fold.Has(Small)
 		return Character
 	Target := Fold[Small]
-	if (Following != "" && StrUpper(Following) !== Following)
+	if (StrUpper(Following) !== Following)
 		return StrUpper(SubStr(Target, 1, 1)) . SubStr(Target, 2)
 	return StrUpper(Target)
 }
@@ -145,7 +145,7 @@ _HsTplWords(Registry, Source) {
 }
 
 ; One word with a capital first letter and small others.
-_HsTplCapitalWord(Word, Index := 0) {
+_HsTplCapitalWord(Word, *) {
 	Characters := HsTplChars(StrLower(Word))
 	return StrUpper(Characters[1]) . HsTplJoin(Characters, 2, Characters.Length)
 }
@@ -178,9 +178,9 @@ _HsTplSentence(Source) {
 	AtStart := true
 	Pending := false
 	for Character in HsTplChars(StrLower(Source)) {
-		if (Character == "`n" || Character == "`r" || (Pending && InStr(HSTPL_WHITESPACE, Character, true))) {
+		if (Character == "`n" || Character == "`r" || (Pending && InStr(HSTPL_WHITESPACE, Character))) {
 			AtStart := true
-		} else if InStr(".!?…", Character, true) {
+		} else if InStr(".!?…", Character) {
 			Pending := true
 		} else if (HsTplIsLetter(Character) || HsTplIsDigit(Character)) {
 			if AtStart

@@ -1,0 +1,29 @@
+{
+	"_description": "Where the hotstring sections that were not written by hand for this project come from, with the license and the credit each asks for. A section absent from this list is Ergopti's own, under the repository's MIT license. Both npm packages that ship the hotstrings (@ergopti/hotstrings and @ergopti/hotstrings-catalog) read it, and NOTICE.txt beside it holds the license texts. Compared with their sources on 2026-12-26.",
+	"sections": {
+		"french_autocorrection.forgotten_accents": {
+			"license": "CC-BY-SA-4.0",
+			"credit": "Selected from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes, www.lexique.org (CC BY-SA 4.0)",
+			"url": "https://www.lexique.org",
+			"note": "Every output is a word form of Lexique; the trigger is that form without its accents, kept when it is no French word and has one usual accented reading."
+		},
+		"french_autocorrection.forgotten_accents_shared": {
+			"license": "CC-BY-SA-4.0",
+			"credit": "Selected from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes, www.lexique.org (CC BY-SA 4.0)",
+			"url": "https://www.lexique.org",
+			"note": "The same selection, for the words another language also writes."
+		},
+		"magic_key.text_expansion_symbols_typst": {
+			"license": "Apache-2.0",
+			"credit": "Symbol names of codex, the notation of Typst (Apache-2.0)",
+			"url": "https://github.com/typst/codex",
+			"note": "Every name is one of codex 0.2.0, put between two dollar signs. Symbols that cannot be seen are written as their code point."
+		},
+		"magic_key.text_expansion_emoji_shortcodes": {
+			"license": "MIT",
+			"credit": "Shortcodes shared with gemoji, copyright (c) 2014 Titus Wormer (MIT)",
+			"url": "https://github.com/wooorm/gemoji",
+			"note": "256 of the 313 codes are names of gemoji 8.1.0, and five of these give another emoji; the others, most of them French, are Ergopti's own."
+		}
+	}
+}

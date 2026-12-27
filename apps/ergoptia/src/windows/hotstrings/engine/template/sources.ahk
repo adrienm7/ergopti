@@ -48,7 +48,6 @@ class HsTplFetch {
 		this.Now := Options.Get("now", () => A_TickCount)
 		this.Started := this.Now.Call()
 		this.CancelTimer := 0
-		this.Calling := false
 	}
 
 	; Starts the fetch; Done(Values) runs once, possibly before Start returns.
@@ -204,15 +203,13 @@ _HsTplSourceSelection(Argument, Request, Answer) {
 }
 
 _HsTplSourceUrl(Argument, Request, Answer) {
-	Hwnd := WinExist("A")
-	try Process := StrLower(WinGetProcessName("ahk_id " . Hwnd))
-	catch
-		return Answer.Call(Map("reason", "no_browser_url"))
+	Window := WMGetFocused()
+	Process := StrLower(Window["process"])
 	if !_HsTplBrowserProcesses().Has(Process)
 		return Answer.Call(Map("reason", "no_browser_url"))
 	if !IsSet(UIA)
 		return Answer.Call(Map("reason", "not_supported"))
-	Context := Map("Hwnd", Hwnd, "Control", WIGetFocusedControlToken(),
+	Context := Map("Hwnd", Window["hwnd"], "Control", WIGetFocusedControlToken(),
 		"InputEpoch", KS_GetPhysicalInputGeneration(), "ProcName", Process)
 	OnTerminal(Status, Context, Result) {
 		if (Status == "ok")
@@ -253,11 +250,11 @@ _HsTplSourceApp(Argument, Request, Answer) {
 }
 
 _HsTplSourceUser(Argument, Request, Answer) {
-	Answer.Call(A_UserName == "" ? Map("reason", "unavailable") : Map("value", A_UserName))
+	Answer.Call(Map("value", A_UserName))
 }
 
 _HsTplSourceHost(Argument, Request, Answer) {
-	Answer.Call(A_ComputerName == "" ? Map("reason", "unavailable") : Map("value", A_ComputerName))
+	Answer.Call(Map("value", A_ComputerName))
 }
 
 _HsTplSourceLang(Argument, Request, Answer) {
@@ -266,7 +263,7 @@ _HsTplSourceLang(Argument, Request, Answer) {
 }
 
 _HsTplSourceClipboardHistory(Argument, Request, Answer) {
-	Answer.Call(HsTplDesktopClipboardHistory(Integer(Argument), A_TickCount + Max(1, Request.Remaining()),
+	Answer.Call(HsTplDesktopClipboardHistory(Integer(Argument), A_TickCount + Request.Remaining(),
 		Request.Options["poll_ms"]))
 }
 

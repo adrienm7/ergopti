@@ -291,6 +291,9 @@ function main() {
 	const register = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8')).files;
 	const only = option('only');
 	const archiveDir = option('archive-dir');
+	const listed = [...sources.texts, ...sources.wikisource_texts];
+	if (only && !listed.some((source) => source.output === only))
+		fail(`--only ${only}: text_sources.json lists no such output`);
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-corpus-texts-'));
 	try {
 		for (const source of sources.texts) {

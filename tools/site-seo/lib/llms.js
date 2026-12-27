@@ -92,6 +92,9 @@ const BLOCK_SKIP = new Set([
 	'select'
 ]);
 
+/** A block that holds one link and nothing else. */
+const LONE_LINK = /^\[[^\]\n]+\]\([^()\s]+\)$/;
+
 function inline(node, page, config) {
 	if (node.type === 'text') return node.text;
 	if (BLOCK_SKIP.has(node.tag) || isHidden(node)) return '';
@@ -204,7 +207,9 @@ export function pageMarkdown(config, page) {
 		}
 	};
 	walk(page.scope, 0);
-	return blocks.join('\n\n');
+	// A reference links each of its entries to the same source file: once per page says it.
+	const once = blocks.filter((block, i) => !LONE_LINK.test(block) || blocks.indexOf(block) === i);
+	return once.join('\n\n');
 }
 
 /**

@@ -2,7 +2,7 @@
 type: layout
 slug: hands-down
 locale: fr
-translates: '504ddeb3854b'
+translates: 'd1dd53592fcc'
 title: 'Hands Down : origine, idée, forces et faiblesses'
 layout: Hands Down
 summary: Hands Down est une famille de dispositions de clavier pour l’anglais, commencée par Alan Reiser en 2020. Elle équilibre plusieurs mesures à la fois, ménage les auriculaires et place parfois une consonne sous le pouce.
@@ -47,8 +47,8 @@ elle marque le bord d’une syllabe.
 
 - Dans Neu, `H` est sous l’auriculaire droit. Reiser appelle `HE` et `THE` son
   « talon d’Achille »{en: Achilles heel}, et y répond par des
-  [combos](term:combo), deux touches pressées ensemble.
-- Ces combos et d’autres aides demandent un clavier programmable. Les chiffres
+  [combinaisons](term:combo), deux touches pressées ensemble.
+- Ces combinaisons et d’autres aides demandent un clavier programmable. Les chiffres
   publiés n’en tiennent pas compte.
 - `A` et `U` partagent un doigt, `E` et `O` aussi. Reiser y compte environ un
   tiers des suites tapées par un même doigt dans la famille.

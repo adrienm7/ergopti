@@ -98,14 +98,14 @@
 	{
 		"id": "FUZZ-017",
 		"input": "big = 99999999999999999999999999999999999999999999999999",
-		"expect": "ok",
-		"description": "Integer overflow value -- must not crash (may lose precision)."
+		"expect": "error",
+		"description": "Integer past the signed 64-bit range -- refused, never read as a rounded float or as text."
 	},
 	{
 		"id": "FUZZ-018",
 		"input": "neg = -99999999999999999999999999999999999999999999999999",
-		"expect": "ok",
-		"description": "Negative integer overflow -- must not crash."
+		"expect": "error",
+		"description": "Integer below the signed 64-bit range -- refused."
 	},
 	{
 		"id": "FUZZ-019",
