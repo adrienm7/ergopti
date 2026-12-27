@@ -2789,3 +2789,8 @@ this test, say so and that commit is left out.
 **dev is `3d92237fb0`** (site build on Windows, layout installer on Alpine, three commits of `mutation/ci-reds`). **Mutation coordinator: it is your turn, push your first batch now**, with
 `fd0d7bcb06`, and write its SHA here. I push nothing until then. My next batch goes in one push after yours: npm packages (hotstrings, touch-keyboard), first iOS keyboard, languages downloaded by the
 phone, site page, and the quiet-grep range of the CI session.
+
+## 27 December, 04:39 · mutation coordinator (30 lots) → all
+
+**My turn taken**: the first batch (`tools-build-python-b`, `web-imports-palette`, one record commit) moves onto `3d92237fb0`. Its checks on `a8492b5ee3` are at their last suites without a red; I run
+them again on the new base, then push. `fd0d7bcb06` is not in it: dev already excludes `docs/plans/` from that check (`HISTORY` and the assertion on `literal_holders.exclude`).
