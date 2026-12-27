@@ -25,6 +25,7 @@ final class TipsBar: UIView {
 	private let stack = UIStackView()
 	/// Beside the offers, so that they never hide the way to the emojis.
 	private let always = UIStackView()
+	private lazy var alwaysWidth = always.widthAnchor.constraint(equalToConstant: 0)
 	private var shown: [Tip]?
 	var look: Look {
 		didSet {
@@ -50,7 +51,7 @@ final class TipsBar: UIView {
 		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
 			scroll.leadingAnchor.constraint(equalTo: leadingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
-			always.trailingAnchor.constraint(equalTo: trailingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
+			alwaysWidth, always.trailingAnchor.constraint(equalTo: trailingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
 			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: TipsBar.inset),
@@ -93,12 +94,15 @@ final class TipsBar: UIView {
 		for view in always.arrangedSubviews { view.removeFromSuperview() }
 		if !keepsEmojis { return }
 		let emojis = button(.emoji)
-		emojis.widthAnchor.constraint(equalToConstant: TipsBar.target).isActive = true
 		always.addArrangedSubview(emojis)
 	}
 
 	private func fill(_ views: [UIView], besideAlways: Bool = false) {
-		always.arrangedSubviews.first?.isHidden = !besideAlways
+		always.isHidden = !besideAlways
+		// Without a width of its own, the empty place of the button took a third of the bar.
+		alwaysWidth.constant = besideAlways && keepsEmojis ? TipsBar.target : 0
+		// The buttons share the bar, as on Android; an offer takes the room of its word.
+		stack.distribution = besideAlways ? .fillProportionally : .fillEqually
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }
 		for view in views { stack.addArrangedSubview(view) }
 		scroll.contentOffset = .zero

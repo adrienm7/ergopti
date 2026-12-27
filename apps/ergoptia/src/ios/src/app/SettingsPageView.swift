@@ -30,11 +30,20 @@ struct SettingsPageView: View {
 		case .switch:
 			Toggle(row.label, isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) }))
 		case .choice:
-			// A menu cuts long names in its row: those get a page, where each is read whole.
+			// A menu cuts long names: those get a page, and the row shows the one chosen under its title, whole.
 			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
-				picker(row).pickerStyle(.navigationLink)
+				NavigationLink {
+					ChoicePage(row: row)
+				} label: {
+					VStack(alignment: .leading) {
+						Text(row.label)
+						Text(name(row)).foregroundStyle(Color.beside).fixedSize(horizontal: false, vertical: true)
+					}
+				}
 			} else {
-				picker(row).pickerStyle(.menu)
+				Picker(row.label, selection: .init(get: { model.settings[row.id] }, set: { model.settings[row.id] = $0 })) {
+					ForEach(row.choices, id: \.value) { Text($0.name).tag($0.value) }
+				}
 			}
 		case .slider:
 			VStack(alignment: .leading) {
@@ -51,10 +60,9 @@ struct SettingsPageView: View {
 		}
 	}
 
-	private func picker(_ row: SettingsCatalog.Row) -> some View {
-		Picker(row.label, selection: .init(get: { model.settings[row.id] }, set: { model.settings[row.id] = $0 })) {
-			ForEach(Array(zip(row.values ?? [], row.names ?? [])), id: \.0) { value, name in Text(name).tag(value) }
-		}
+	/// How the choice in force is called.
+	private func name(_ row: SettingsCatalog.Row) -> String {
+		row.choices.first { $0.value == model.settings[row.id] }?.name ?? ""
 	}
 
 	private func text(_ row: SettingsCatalog.Row) -> Binding<String> {
@@ -63,5 +71,30 @@ struct SettingsPageView: View {
 
 	private func number(_ row: SettingsCatalog.Row) -> Binding<Double> {
 		.init(get: { Double(model.settings.number(row.id)) }, set: { model.settings[row.id] = .number(Int($0.rounded())) })
+	}
+}
+
+/// The choices of one setting, each on as many lines as its name takes.
+private struct ChoicePage: View {
+	let row: SettingsCatalog.Row
+	@EnvironmentObject private var model: AppModel
+
+	var body: some View {
+		List(row.choices, id: \.value) { choice in
+			let isChosen = model.settings[row.id] == choice.value
+			Button {
+				model.settings[row.id] = choice.value
+			} label: {
+				HStack {
+					Text(choice.name).foregroundStyle(Color.primary)
+					Spacer()
+					if isChosen { Image(systemName: "checkmark") }
+				}
+			}
+			.accessibilityAddTraits(isChosen ? .isSelected : [])
+		}
+		.pageFrame()
+		.navigationTitle(row.label)
+		.navigationBarTitleDisplayMode(.inline)
 	}
 }
