@@ -843,6 +843,7 @@ final class KeyboardView extends View {
 		String font = s.getString("font", FONTS[0]);
 		face = Typeface.create(font, s.getBoolean("heavy", false) ? Typeface.BOLD : Typeface.NORMAL);
 		bold = Typeface.create(font, Typeface.BOLD);
+		EmojiStyle.open(getContext());
 		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(
 			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) * dp * tall,
@@ -917,7 +918,8 @@ final class KeyboardView extends View {
 	}
 
 	private void text(Canvas c, String s, float x, float y, float size, float max, int color, boolean bold) {
-		p.setTypeface(bold ? this.bold : face);
+		Typeface emojis = EmojiStyle.is(s) ? EmojiStyle.of(s) : null;
+		p.setTypeface(emojis != null ? emojis : bold ? this.bold : face);
 		p.setTextSize(size);
 		p.setColor(color);
 		p.setTextAlign(Paint.Align.CENTER);
@@ -1470,7 +1472,8 @@ final class KeyboardView extends View {
 			prior = null;
 			if (pass == 1 && fills && fit > 1) wider = Math.min(spare / fit, WIDER * dp);
 			if (!typing || !shownTools) for (Tip e : tips) {
-				p.setTypeface(face);
+				Typeface emojis = EmojiStyle.is(e.label) ? EmojiStyle.of(e.label) : null;
+				p.setTypeface(emojis == null ? face : emojis);
 				p.setTextSize(14 * dp);
 				float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
 				boolean copied = e.hint.equals(Icons.CLIPS);
