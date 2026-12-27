@@ -198,6 +198,8 @@ final class KeyboardView extends View {
 	private final float dp;
 	private Layout layout;
 	private Board board;
+	/** Whether Space and an apostrophe leave the page of signs. */
+	static final String LETTERS_BACK = "lettersBack";
 	private boolean sym, compact;
 
 	private boolean bubble, still;
@@ -743,6 +745,25 @@ final class KeyboardView extends View {
 		build(getWidth());
 		requestLayout();
 		invalidate();
+	}
+
+	/** From the letters to the signs, or back. */
+	private void turn() {
+		sym = !sym;
+		stale = true;
+		alt = 0;
+		build(getWidth());
+		requestLayout();
+	}
+
+	/** After what ends a visit to the signs, the letters come back by themselves. */
+	private void letters() {
+		if (sym && prefs().getBoolean(LETTERS_BACK, true)) turn();
+	}
+
+	/** Another field starts with its letters. */
+	void fresh() {
+		if (sym) turn();
 	}
 
 	/** Whether the digits wait behind the letters. */
@@ -2204,14 +2225,10 @@ final class KeyboardView extends View {
 		flush();
 		// Fast typing: a second finger ends the key the first one still holds. On big keys the first one may still slide: the
 		// second then waits for it.
-		if (!overlaps) for (Finger o : new ArrayList<Finger>(line)) fire(o);
-		for (Finger o : fingers.values())
-			if (
-				!overlaps &&
-				!o.done &&
-				o.pick == null &&
-				(o.key.kind == Board.CHAR || o.key.kind == Board.TEXT || o.key.kind == Board.SPACE)
-			) fire(o);
+		if (!overlaps) {
+			for (Finger o : new ArrayList<Finger>(line)) fire(o);
+			for (Finger o : fingers.values()) if (!o.done && !o.inside && o.pick == null && ordered(o.key.kind)) fire(o);
+		}
 		if (onBar(y) && !meantKey(x, y)) {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 			if (keysBox.contains(x, y)) {
@@ -2350,6 +2367,18 @@ final class KeyboardView extends View {
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", HOLD_MS));
 		}
+	}
+
+	/** What a key does before the one pressed next, in the order of the fingers: Shift counts for the letter that overlaps it. */
+	private static boolean ordered(int kind) {
+		return (
+			kind == Board.CHAR ||
+			kind == Board.TEXT ||
+			kind == Board.SPACE ||
+			kind == Board.SHIFT ||
+			kind == Board.STAR ||
+			kind == Board.ENTER
+		);
 	}
 
 	private static boolean types(Finger f) {
@@ -2692,6 +2721,20 @@ final class KeyboardView extends View {
 		else fire(f);
 	}
 
+	/** Whether the last tap on Shift took away the capital the keyboard had raised by itself. */
+	private boolean lowered;
+
+	/** One tap for the next letter, a second one soon after to lock, whether or not the keyboard had raised it before. */
+	private void tapped(long now) {
+		boolean soon = now - shiftAt < 400,
+			raised = shift == 1 && !byHand;
+		if (shift == 0 && !(lowered && soon) && host.cased(false)) return;
+		shift = raised || shift == 2 ? 0 : shift == 0 ? (lowered && soon ? 2 : 1) : soon ? 2 : 0;
+		lowered = raised;
+		shiftAt = now;
+		byHand = shift > 0;
+	}
+
 	private void fire(Finger f) {
 		line.remove(f);
 		if (f.done) return;
@@ -2755,22 +2798,21 @@ final class KeyboardView extends View {
 					aims.touch(f.key.code, v, ax, ay, ax - f.key.x - f.key.w / 2, ay - f.key.y - f.key.h / 2);
 				}
 				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - keysTop) / unit);
+				if ("'".equals(v) || "’".equals(v)) letters();
 				break;
 			}
 			case Board.SPACE:
 				if (!f.moved) {
 					String v = level() > 1 ? layout.at("Space", level()) : null;
 					host.value(v == null ? " " : v);
+					letters();
 				}
 				break;
 			case Board.STAR:
 				host.value(Hotstrings.MAGIC);
 				break;
 			case Board.SHIFT:
-				if (shift == 0 && host.cased(false)) break;
-				shift = shift == 0 ? 1 : shift == 1 && t - shiftAt < 400 ? 2 : 0;
-				shiftAt = t;
-				byHand = shift > 0;
+				tapped(t);
 				break;
 			case Board.ALT:
 				alt = alt == 0 ? 1 : alt == 1 && t - altAt < 400 ? 2 : 0;
@@ -2781,11 +2823,7 @@ final class KeyboardView extends View {
 					padOrLetters();
 					break;
 				}
-				sym = !sym;
-				stale = true;
-				alt = 0;
-				build(getWidth());
-				requestLayout();
+				turn();
 				break;
 			case Board.ENTER:
 				host.enter();

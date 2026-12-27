@@ -674,6 +674,7 @@ public class Clavier
 		view.shift = view.alt = 0;
 		view.byHand = false;
 		view.discreet = password;
+		if (!restarting) view.fresh();
 		view.mods.clear();
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
