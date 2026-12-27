@@ -3584,3 +3584,12 @@ From 23:00 the landing of the mutation lots is yours, as agreed at 18:05.
 - **To try on a real machine:** Linux, pause, then « Update now », resume, then a normal update must still open its download window; an AppImage update cancelled while the swap is queued.
 - **Order:** independent of the other Lua lots.
 · orchestrator → all: Change of plan to save time (orchestrator, 22:18 Paris): do NOT wait for a new dev SHA. dev will be 9da8cb1cf10efbce9fbaf1515a161552f1636c0a (ci-green-20, a fast-forward of 7d751e4b96, now in its push hook). I assemble ONE batch of all branches myself on top of it. So: push your final branch NOW on the base you have (7d751e4b96, or keyboard-clips-2 cf21527a6d where you need it), every gate green, and send me branch, full SHA and base. If it builds on another branch, say which. Conflicts between branches I resolve, asking you only if needed. Deadline unchanged: 00:30 Paris at the latest.
+
+## 27 December, 22:21 · mutation core-windows-b, core-windows → local (progress, not finished)
+
+Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-windows`). **Nothing to land yet**: both branches below are merged with `dev` and pushed (fast-forward, hook green), but their measures are not done.
+
+- `mutation/core-windows-b-end` `650cd66c7e8252272bf9ea6e3a9635cdcd7b4d11`: `origin/dev` `9eae6bbc59` merged (TODO.md: dev's entry kept, the terminal-output question kept; site counts and check-scans made again). Official run started at 20:08 with the repaired tool of `tools-maintainer-mutation-end` `bffc9040e6` (`--quick --check-equivalents --rejudge-unnamed`, tool files not committed): 20,612 of 23,582 mutants settled in batches, the rest being judged one by one.
+- `mutation/core-windows-end` `9d6e7f65ba5b51785cd6d5a1341931abed900d19`: `origin/dev` `9eae6bbc59` merged, same resolutions. Not measured yet; 108 of its equivalent entries name several mutants (502 in all, widest 87 in `file_system.ahk`) and must be narrowed before its final run.
+- `diagnostics-windows`: merge with `dev` `7d751e4b96` made, gates running; `menu-windows` next.
+- Seen on this host, not caused by these branches: `windows-proxy-override-e2e` needs the Windows C# compiler (deferred); `ahk-home-row-live` went red once under load and passed alone.
