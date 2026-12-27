@@ -200,3 +200,59 @@ test('a start copy that loses something says what it lost', async () => {
 	assert.match(page.text('#le-lost'), /Left and right modifiers are merged/);
 	assert.equal(page.tabs()[0].name, 'My layout (based on Odd)');
 });
+
+// ============================================
+// ======= 4/ Closing and saving ==============
+// ============================================
+
+/** Two tabs: « first » and a blank one, the blank one shown. */
+async function two() {
+	const page = await mounted();
+	page.click('#le-tab-add');
+	await page.settle();
+	return page;
+}
+
+const names = (page) => page.tabs().map((tab) => tab.name);
+
+test('closing another tab commits the typed name and keeps the shown layout', async () => {
+	const page = await two();
+	await typing(page, 'Typed');
+	page.fire('[data-close-tab="0"]', 'click');
+	assert.deepEqual(names(page), ['Typed •']);
+	assert.equal(page.tabs()[0].current, true);
+});
+
+test('closing a tab after the shown one leaves the shown one in place, still unsaved', async () => {
+	const page = await two();
+	page.click('[data-tab="0"]');
+	await typeOn(page, 'KeyB', 'q');
+	page.click('[data-close-tab="1"]');
+	assert.deepEqual(names(page), ['first •']);
+	assert.equal(page.tabs()[0].current, true);
+});
+
+test('closing a tab before the shown one keeps the shown layout', async () => {
+	const page = await two();
+	page.click('#le-tab-add');
+	await page.settle();
+	page.click('[data-tab="1"]');
+	await page.open('middle');
+	page.click('[data-close-tab="0"]');
+	assert.equal(page.run('__editor.current().layout.id'), 'middle');
+	assert.equal(page.tabs()[0].current, true);
+});
+
+const REFUSAL = `Object.assign(new Error('full'), { code: 'zzz_store' })`;
+
+test('tabs that cannot be packed or stored say why', async () => {
+	const page = await boot();
+	page.run(`LayoutEditorWorkspace.backup = () => { throw ${REFUSAL}; };`);
+	page.click('#le-tabs-export');
+	assert.deepEqual(page.message(), { kind: 'error', text: 'Refused (zzz_store).' });
+	page.run(`LayoutEditorWorkspace.serialize = () => { throw ${REFUSAL}; };`);
+	await typeOn(page, 'KeyB', 'q');
+	await page.advance(5000);
+	assert.equal(page.get('#le-autosave').getAttribute('class'), 'le-autosave failed');
+	assert.match(page.text('#le-autosave'), /Refused \(zzz_store\)\./);
+});
