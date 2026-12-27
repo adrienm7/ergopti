@@ -159,3 +159,76 @@ test('a file that does not load loses all its tests for that source', { skip }, 
 		assert.deepEqual(asked.at(-1).files, [['test_b.py', ['one']]]);
 	})
 );
+
+test(
+	'the tests of a plan run the quickest first, whatever order they were measured in',
+	{
+		skip
+	},
+	() =>
+		withPlans(({ python, unit, keep }) => {
+			keep('test_a.py', [unit('slower', 30), unit('quickest', 5), unit('middle', 10)]);
+			const [plan] = python.reaching(PATHS, at(2));
+			assert.deepEqual(
+				plan.units.map(([name]) => name),
+				['quickest', 'middle', 'slower']
+			);
+		})
+);
+
+test(
+	'a file that does not load keeps its tests that reached nothing of the mutant',
+	{
+		skip
+	},
+	() =>
+		withPlans(async ({ python, unit, keep }) => {
+			// test_b.py shares a test name with a test of test_a.py that misses line 2:
+			// only the planned tests of the broken file may be left out, by their own file.
+			keep('test_a.py', [unit('one', 5), unit('three', 6, [5])]);
+			keep('test_b.py', [unit('three', 7)]);
+			const broken = { state: 'killed', file: 'test_a.py', unit: null };
+			const asked = judges(python, [broken, broken, { state: 'survived' }]);
+			const log = console.log;
+			console.log = () => {};
+			try {
+				await python.judge(0, ['test_a.py'], undefined, mutant);
+				await python.judge(0, ['test_a.py'], undefined, { ...at(5), paths: PATHS });
+			} finally {
+				console.log = log;
+			}
+			assert.deepEqual(asked.at(-1).files, [['test_a.py', ['three']]]);
+		})
+);
+
+test(
+	'a test trusted on the comment of one source is asked again for another',
+	{ skip },
+	async () => {
+		const made = await lane({
+			files: { 'mod.py': 'LIMIT = 3\n', 'other.py': 'WIDTH = 4\n', 'test_a.py': 'import mod\n' }
+		});
+		const { made: python } = made;
+		try {
+			python.coverage.clear();
+			const lines = Object.fromEntries([...python.digests.values()].map((digest) => [digest, [2]]));
+			python.keep('test_a.py', {
+				units: [{ name: 'one', green: true, ms: 5, lines }],
+				ms: 1,
+				library: [],
+				lines: {}
+			});
+			const killed = { state: 'killed', file: 'test_a.py', unit: 'one' };
+			const asked = judges(python, [killed, { state: 'survived' }, killed, { state: 'survived' }]);
+			for (const paths of [['mod.py'], ['other.py']])
+				assert.deepEqual(await python.judge(0, ['test_a.py'], undefined, { ...at(2), paths }), {
+					state: 'killed',
+					tests: ['test_a.py']
+				});
+			// A comment changes each source apart: each one needs its own control.
+			assert.equal(asked.length, 4);
+		} finally {
+			made.dispose();
+		}
+	}
+);
