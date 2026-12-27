@@ -193,6 +193,9 @@ TestEncryptorSecrets_TooShort() {
 		AssertEqual("The Encryptor key could not be derived.", _ESC_Message(() => Encryptor_Open(Envelope, Whole, "pw")))
 		AssertEqual(1, Derived.Length)
 		AssertEqual(Whole.Ptr + 8, Derived[1], "the salt follows the mark")
+		AssertEqual("An Encryptor password is one non-empty line.",
+			_ESC_Message(() => Encryptor_Open(Envelope, Read(Magic . Salt . "00"), "")),
+			"the password is judged from the first byte of text on")
 	}
 }
 Test("encryptor secrets: a container without a text is refused before any key (bundled-apps)",

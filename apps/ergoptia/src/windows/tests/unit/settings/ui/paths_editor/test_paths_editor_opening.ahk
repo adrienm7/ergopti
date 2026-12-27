@@ -241,3 +241,50 @@ _PEO_LateBrowser(CloseFails, World) {
 for _PEO_Fails in [false, true]
 	Test("paths opening: a window closed while its browser starts, " . (_PEO_Fails ? "the browser gone" : "the browser late"),
 		_PEO_With.Bind(_PEO_LateBrowser.Bind(_PEO_Fails), _PEO_ClosedWhileStarting.Bind(_PEO_Fails)))
+
+; The window closes during a call to the browser: nothing of it is published.
+_PEO_ClosedWhilePrepared(World) {
+	global _PathsEdWeb_Gui, _PathsEdWeb_Controller, _PathsEdWeb_WebView
+	AssertEqual(true, _PathsEdWeb_TryOpen())
+	AssertFalse(IsSet(_PathsEdWeb_Controller) || IsSet(_PathsEdWeb_WebView))
+	AssertEqual(0, _PathsEdWeb_Gui)
+	AssertEqual("close", World.steps[World.steps.Length], "the page is never loaded")
+}
+_PEO_ClosingMap(World) {
+	Controller := _PEO_Controller(World.steps)
+	Controller.CoreWebView2.DefineProp("SetVirtualHostNameToFolderMapping", { Call: (*) => _PathsEdWeb_Close() })
+	return Controller
+}
+Test("paths opening: a window closed while its page is prepared publishes nothing",
+	_PEO_With.Bind(_PEO_ClosingMap, _PEO_ClosedWhilePrepared))
+
+_PEO_MuteBrowser(World) {
+	Controller := _PEO_Controller(World.steps)
+	Refuse(*) {
+		throw Error("no messages")
+	}
+	Controller.CoreWebView2.DefineProp("WebMessageReceived", { Call: Refuse })
+	return Controller
+}
+_PEO_Mute(World) {
+	global _PathsEdWeb_Gui
+	Said := ""
+	try _PathsEdWeb_TryOpen()
+	catch as Err
+		Said := Err.Message
+	AssertEqual("no messages", Said)
+	AssertEqual(0, _PathsEdWeb_Gui, "the next request opens another window")
+	AssertFalse(DllCall("IsWindow", "Ptr", World.placeholder))
+}
+Test("paths opening: a page that could not answer is not left open", _PEO_With.Bind(_PEO_MuteBrowser, _PEO_Mute))
+
+_PEO_Resizes(World) {
+	global _PathsEdWeb_Gui
+	_PathsEdWeb_TryOpen()
+	World.controller.ParentWindow := _PathsEdWeb_Gui.Hwnd
+	World.steps.Length := 0
+	_PathsEdWeb_Gui.Move(, , 900, 700)
+	_PEB_Flush()
+	AssertTrue(World.steps.Length > 0 && World.steps[1] == "fill", "the page follows its window")
+}
+Test("paths opening: resizing the window resizes the page", _PEO_With.Bind(_PEO_Browser, _PEO_Resizes))

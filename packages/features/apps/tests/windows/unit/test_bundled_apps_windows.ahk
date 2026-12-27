@@ -44,11 +44,20 @@ _BAW_Read(Hwnd) {
 ; Runs Open(), which waits for its window to close, and calls Act(Hwnd, Seen)
 ; once the window has been up for several ticks. Seen.shown is what it showed.
 _BAW_While(Caption, Open, Act) {
-	Seen := { sightings: 0, shown: 0, answer: "", error: 0 }
+	Seen := { sightings: 0, shown: 0, answer: "", error: 0, hwnd: 0 }
 	Tick() {
 		Hwnd := WinExist(Caption . " ahk_pid " . DllCall("GetCurrentProcessId", "UInt"))
-		if !Hwnd || ++Seen.sightings != 10
+		if !Hwnd
 			return
+		Seen.sightings += 1
+		if Seen.sightings == 200 {
+			; What was done to the window left it open: the opener must not wait for ever.
+			Seen.error := Error("the window is still open")
+			WinKill("ahk_id " . Hwnd)
+		}
+		if Seen.sightings != 10
+			return
+		Seen.hwnd := Hwnd
 		try {
 			Seen.shown := _BAW_Read(Hwnd)
 			Act.Call(Hwnd, Seen)
@@ -68,6 +77,7 @@ _BAW_While(Caption, Open, Act) {
 	}
 	if Seen.error
 		throw Seen.error
+	AssertFalse(DllCall("IsWindow", "Ptr", Seen.hwnd), "a window left is destroyed, not hidden")
 	return Seen
 }
 

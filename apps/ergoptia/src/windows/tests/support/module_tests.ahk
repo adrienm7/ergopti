@@ -584,6 +584,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/transactions/test_transactions_retained.ahk"] := true
 		Names["unit/ai/vision/test_binding_and_configuration.ahk"] := true
 		Names["unit/ai/vision/test_request_bodies.ahk"] := true
+		Names["unit/apps/test_app_picker_descriptions.ahk"] := true
 		Names["unit/apps/test_app_picker_gaps.ahk"] := true
 		Names["unit/apps/test_app_picker_order.ahk"] := true
 		Names["unit/apps/test_app_picker_receipts.ahk"] := true
@@ -2254,6 +2255,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/transactions/test_transactions_retained.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_binding_and_configuration.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_request_bodies.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_descriptions.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_order.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_receipts.ahk
