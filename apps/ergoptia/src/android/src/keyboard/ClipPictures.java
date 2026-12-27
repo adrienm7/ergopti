@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 
 /**
- * The pictures copied in other applications, kept beside the texts when the user asks for it. They are copied whole, so
+ * The pictures copied in other applications, kept beside the texts unless the user turns it off. They are copied whole, so
  * that a GIF still moves, off the thread that draws; what is too heavy or is no picture is left where it was.
  */
 final class ClipPictures {
@@ -76,7 +76,7 @@ final class ClipPictures {
 	}
 
 	static boolean on(Context c) {
-		return Store.prefs(c).getBoolean(ON, false);
+		return Store.prefs(c).getBoolean(ON, true);
 	}
 
 	/** The type of a file by the end of its name. */

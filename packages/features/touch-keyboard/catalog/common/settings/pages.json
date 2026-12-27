@@ -989,8 +989,8 @@
 						"type": "switch",
 						"id": "clipPictures",
 						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone seulement, jusqu’à 16 Mo chacune. Un appui les redonne à un champ qui prend les images",
-						"default": false,
+						"help": "Celles que copient les autres applications, dans le téléphone seulement, sauf celles signalées comme privées ; 16 Mo au plus chacune. Un appui les redonne à un champ qui prend les images",
+						"default": true,
 						"redraws": true
 					},
 					{

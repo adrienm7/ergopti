@@ -37,7 +37,7 @@ has none.
   kept). `ClipOrder` is where the pinned ones are put in order; `ClipTips` is what the bar offers of them.
 - `ClipParts`: the link, the code, the date… that a longer copy holds. `ClipLinks`: its links without their trackers. Both
   read their rules in `packages/services/clipboard/catalog/common/clipboard.json`, written by hand.
-- `ClipPictures`: the pictures copied in other applications, off until asked for, within limits of number, weight and age.
+- `ClipPictures`: the pictures copied in other applications, kept unless turned off, within limits of number, weight and age.
 - `Memes`: the user's own pictures, found by the words they give them (`MemesPage`), in the page of the GIFs without asking
   any site. `Sticker` makes a sticker of one: only a plain background is removed, as telling a subject from any other takes a
   model of tens of megabytes. `Fit` turns a picture into a form the field takes.
