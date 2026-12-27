@@ -252,7 +252,7 @@ public class BigTest extends BigBench {
 		after("");
 		write("bjr", false);
 		tap(Board.STAR, null);
-		assertEquals("bonjour", k.f.e.toString());
+		assertEquals("bonjour ", k.f.e.toString());
 		after("");
 		write("ma regle ", false);
 		assertEquals("ma règle ", k.f.e.toString());

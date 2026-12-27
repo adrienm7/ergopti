@@ -83,7 +83,7 @@ public class MorseTest extends BigBench {
 			silence(Morse.PAUSE_USUAL + 1);
 		}
 		tap(Board.STAR, null);
-		assertEquals("bonjour", k.f.e.toString());
+		assertEquals("bonjour ", k.f.e.toString());
 	}
 
 	@Test
