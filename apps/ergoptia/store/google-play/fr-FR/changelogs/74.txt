@@ -1,3 +1,0 @@
-Nouveau dans cette version :
-• La fin de la phrase : Un point, une virgule ou un autre signe aide aussi à corriger le mot d’avant.
-• Les mots qui sonnent pareil : Les mots voisins distinguent ceux qui se prononcent de la même façon.

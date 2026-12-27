@@ -306,7 +306,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -327,7 +327,8 @@
 						"fr": "Écrire un mot en le traçant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -357,6 +358,452 @@
 						"glisser",
 						"tracer",
 						"saisie gestuelle"
+					]
+				}
+			}
+		},
+		{
+			"id": "big-keys",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "bigSlide",
+					"name": {
+						"en": "Length of a slide",
+						"fr": "Longueur d’un glissé"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Keyboards of big keys",
+					"summary": "Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.",
+					"details": "They are among the layouts, for one thumb, for two, or for a wide screen: big keys, honeycomb, wheel. With nine or twelve keys, each key holds several letters and the dictionaries find the word. How far a slide must go can be set. The order of the letters has to be learned, except on the one that keeps the order of Ergopti.",
+					"example": "Choose “Neuf touches” in the layouts: one touch for each letter, and the word is found.",
+					"keywords": [
+						"big keys",
+						"one thumb",
+						"t9",
+						"honeycomb",
+						"large keyboard"
+					]
+				},
+				"fr": {
+					"name": "Des claviers à grandes touches",
+					"summary": "Peu de touches, deux à trois fois plus larges que d’habitude : un appui écrit une lettre, un glissé en écrit une plus rare.",
+					"details": "Ils sont parmi les dispositions, pour un pouce, pour deux ou pour un grand écran : grandes touches, nid d’abeille, roue. Avec neuf ou douze touches, chaque touche porte plusieurs lettres et les dictionnaires trouvent le mot. La longueur du glissé se règle. L’ordre des lettres s’apprend, sauf sur celui qui garde l’ordre d’Ergopti.",
+					"example": "Choisir « Neuf touches » dans les dispositions : un appui par lettre, et le mot est trouvé.",
+					"keywords": [
+						"grandes touches",
+						"un pouce",
+						"t9",
+						"nid d’abeille",
+						"gros clavier"
+					]
+				}
+			}
+		},
+		{
+			"id": "morse-keyboard",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "morsePause",
+					"name": {
+						"en": "Silence that ends a letter",
+						"fr": "Silence qui termine une lettre"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "morseDash",
+					"name": {
+						"en": "A press becomes a dash after",
+						"fr": "Un appui devient un trait après"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "morseSound",
+					"name": {
+						"en": "Sound of the dot and the dash",
+						"fr": "Son du point et du trait"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Morse code",
+					"summary": "One key or two write in Morse code, and the bar shows the letter as it forms.",
+					"details": "The bar also shows the shortest letters that begin the same way. The silence that ends a letter, the length of a dash with a single key and the sound can be set. Backspace takes the last signal back.",
+					"example": "Dot, dash, then a silence: “a” is written.",
+					"keywords": [
+						"morse",
+						"one key",
+						"dot",
+						"dash"
+					]
+				},
+				"fr": {
+					"name": "Le morse",
+					"summary": "Une ou deux touches écrivent en morse, et la barre montre la lettre qui se forme.",
+					"details": "La barre montre aussi les lettres les plus courtes qui commencent pareil. Le silence qui termine une lettre, la durée d’un trait avec une seule touche et le son se règlent. Retour arrière reprend le dernier signal.",
+					"example": "Un point, un trait, puis un silence : « a » s’écrit.",
+					"keywords": [
+						"morse",
+						"une touche",
+						"point",
+						"trait"
+					]
+				}
+			}
+		},
+		{
+			"id": "braille-keyboard",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "braillePause",
+					"name": {
+						"en": "Wait for the other dots",
+						"fr": "Attente des autres points"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Braille with six dots",
+					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
+					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
+					"keywords": [
+						"braille",
+						"six dots",
+						"perkins",
+						"accessibility"
+					]
+				},
+				"fr": {
+					"name": "Le braille à six points",
+					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
+					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
+					"keywords": [
+						"braille",
+						"six points",
+						"perkins",
+						"accessibilité"
+					]
+				}
+			}
+		},
+		{
+			"id": "one-button",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "scanStep",
+					"name": {
+						"en": "Length of each step",
+						"fr": "Durée de chaque étape"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Writing with one button",
+					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
+					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
+					"keywords": [
+						"switch",
+						"scanning",
+						"one button",
+						"accessibility"
+					]
+				},
+				"fr": {
+					"name": "Écrire avec un seul bouton",
+					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
+					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
+					"keywords": [
+						"contacteur",
+						"balayage",
+						"un seul bouton",
+						"accessibilité"
 					]
 				}
 			}
@@ -959,6 +1406,205 @@
 			}
 		},
 		{
+			"id": "finger-writing",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "penPause",
+					"name": {
+						"en": "End of a letter",
+						"fr": "Fin d’une lettre"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Letters drawn with a finger",
+					"summary": "A finger draws one letter at a time, large, and the letter is written.",
+					"details": "Everything is read on the phone: nothing drawn is kept nor sent. A key switches to digits, and the time that ends a letter can be set. A letter can be misread: Backspace, then the same drawing, gives another one.",
+					"example": "Draw an “m” in the area, lift the finger: “m” is written.",
+					"keywords": [
+						"handwriting",
+						"draw",
+						"stylus",
+						"letters"
+					]
+				},
+				"fr": {
+					"name": "Les lettres dessinées au doigt",
+					"summary": "Un doigt dessine une lettre à la fois, en grand, et la lettre s’écrit.",
+					"details": "Tout est lu sur le téléphone : rien de ce qui est dessiné n’est gardé ni envoyé. Une touche passe aux chiffres, et le temps qui termine une lettre se règle. Une lettre peut être mal lue : Retour arrière, puis le même dessin, en donne une autre.",
+					"example": "Dessiner un « m » dans la zone, lever le doigt : « m » s’écrit.",
+					"keywords": [
+						"écriture manuscrite",
+						"dessiner",
+						"stylet",
+						"lettres"
+					]
+				}
+			}
+		},
+		{
+			"id": "finger-chords",
+			"module": "packages/features/touch-keyboard",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the Android keyboard for now.",
+						"fr": "Seulement dans le clavier pour Android pour l’instant."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Chords of eight fingers",
+					"summary": "On an open screen, one or several fingers pressed together write a letter.",
+					"details": "One finger writes the eight most frequent letters, two or three together write the others. A chord is one letter, never a whole word.",
+					"keywords": [
+						"chords",
+						"eight fingers",
+						"tablet",
+						"foldable"
+					]
+				},
+				"fr": {
+					"name": "Les accords à huit doigts",
+					"summary": "Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une lettre.",
+					"details": "Un doigt écrit les huit lettres les plus fréquentes, deux ou trois ensemble écrivent les autres. Un accord est une lettre, jamais un mot entier.",
+					"keywords": [
+						"accords",
+						"huit doigts",
+						"tablette",
+						"pliant"
+					]
+				}
+			}
+		},
+		{
 			"id": "layer-while-held",
 			"module": "packages/features/touch-keyboard",
 			"category": "typing",
@@ -1253,6 +1899,18 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "hotstrings.magic_key_space_enabled",
+					"name": {
+						"en": "Add a space after a ★ expansion",
+						"fr": "Ajouter une espace après une expansion par ★"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
 				}
 			],
 			"repeated": {
@@ -1264,7 +1922,7 @@
 				"en": {
 					"name": "Text expansion",
 					"summary": "A few letters and the ★ key write a whole phrase, in any program.",
-					"details": "Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen.",
+					"details": "Lists of everyday words, work phrases, emoji, symbols, brands and Git commands come ready, in French and English. Each list has its own switch, and the key that serves as ★ can be chosen. A space can follow what ★ wrote.",
 					"example": "asap★ writes “as soon as possible”.",
 					"keywords": [
 						"text expander",
@@ -1276,7 +1934,7 @@
 				"fr": {
 					"name": "Abréviations",
 					"summary": "Quelques lettres et la touche ★ écrivent une phrase entière, dans tous les programmes.",
-					"details": "Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit.",
+					"details": "Des listes de mots courants, de formules de travail, d’emojis, de symboles, de marques et de commandes Git sont prêtes, en français et en anglais. Chaque liste a son interrupteur, et la touche qui sert de ★ se choisit. Une espace peut suivre ce que ★ a écrit.",
 					"example": "cdt★ écrit « cordialement ».",
 					"keywords": [
 						"abréviations",
@@ -3271,6 +3929,98 @@
 			}
 		},
 		{
+			"id": "space-after-star",
+			"module": "packages/features/touch-keyboard",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.47.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "text-expansion",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "text-expansion",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "text-expansion",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "starSpace",
+					"name": {
+						"en": "Space after the ★ key",
+						"fr": "Espace après la touche ★"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A space after ★",
+					"summary": "An abbreviation opened by ★ is followed by its space.",
+					"details": "Punctuation, Enter or Backspace right after takes the space back. None is added in an address or a password.",
+					"example": "bjr★ writes “bonjour” and a space.",
+					"keywords": [
+						"space",
+						"abbreviation",
+						"star"
+					]
+				},
+				"fr": {
+					"name": "Une espace après ★",
+					"summary": "Une abréviation développée par ★ est suivie de son espace.",
+					"details": "La ponctuation, Entrée ou Retour arrière juste après reprend cette espace. Aucune n’est ajoutée dans une adresse ou un mot de passe.",
+					"example": "bjr★ écrit « bonjour » et une espace.",
+					"keywords": [
+						"espace",
+						"abréviation",
+						"étoile"
+					]
+				}
+			}
+		},
+		{
 			"id": "write-qu",
 			"module": "packages/features/touch-keyboard",
 			"category": "writing",
@@ -3388,7 +4138,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -3409,7 +4159,8 @@
 						"fr": "Majuscule change la casse du mot"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -3614,10 +4365,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "The contacts only.",
+						"fr": "Les contacts seulement."
+					}
 				}
 			},
 			"on": {
@@ -3636,6 +4390,16 @@
 					},
 					"systems": [
 						"android"
+					]
+				},
+				{
+					"id": "nameContacts",
+					"name": {
+						"en": "Names of the contacts",
+						"fr": "Noms des contacts"
+					},
+					"systems": [
+						"ios"
 					]
 				}
 			],
@@ -12439,6 +13203,18 @@
 		{
 			"family": "android",
 			"versions": [
+				{
+					"version": "0.47.0",
+					"features": [
+						"big-keys",
+						"morse-keyboard",
+						"braille-keyboard",
+						"one-button",
+						"finger-writing",
+						"finger-chords",
+						"space-after-star"
+					]
+				},
 				{
 					"version": "0.45.0",
 					"features": [

@@ -3,6 +3,10 @@ Ergoptia is a free and open keyboard for people who care about how they type.
 TYPING
 • Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
 • A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
+• Keyboards of big keys: Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.
+• Morse code: One key or two write in Morse code, and the bar shows the letter as it forms.
+• Braille with six dots: Six dots, three for each hand, are pressed together and write a letter in braille.
+• Writing with one button: The rows, then the keys, light up in turn: a single press chooses.
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Keys that follow your fingers: After 200 touches, the area of each key moves to where the fingers land.

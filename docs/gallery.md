@@ -48,7 +48,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | Feature                                                                                                                                                                            | Windows         | macOS           | Linux           | Android         | iOS             |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | --------------- | --------------- |
 | [**Hundreds of layouts**](../apps/ergoptia/docs/features.md#phone-layouts)<br>The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.            | In another form | In another form | In another form | Yes             | Yes             |
-| [**A word drawn with one finger**](../apps/ergoptia/docs/features.md#swipe-typing)<br>One finger slides from letter to letter without lifting, and the word is written.            | No              | No              | No              | Yes             | Not yet         |
+| [**A word drawn with one finger**](../apps/ergoptia/docs/features.md#swipe-typing)<br>One finger slides from letter to letter without lifting, and the word is written.            | No              | No              | No              | Yes             | Yes             |
 | [**Text expansion**](../apps/ergoptia/docs/features.md#text-expansion)<br>A few letters and the ★ key write a whole phrase, in any program.                                        | Yes             | Yes             | Yes             | In another form | In another form |
 | [**Your own abbreviations**](../apps/ergoptia/docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
 | [**Abbreviations on the phone**](../apps/ergoptia/docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
@@ -71,7 +71,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Themes and colors**](../apps/ergoptia/docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](../apps/ergoptia/docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 106 features](../apps/ergoptia/docs/features.md), system by system.
+[All 113 features](../apps/ergoptia/docs/features.md), system by system.
 
 <!-- features:end -->
 

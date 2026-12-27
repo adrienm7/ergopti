@@ -14,6 +14,8 @@ that every path and npm script a recipe names exists.
   its version and its migration.
 - [Change the social preview picture](../../tools/social-preview/README.md): the
   image shown for a link to the repository or the website.
+- [Describe a feature](describe-a-feature.md): what the app does, once, for the
+  site, the documentation and the application stores.
 - [Publish the Android keyboard on Google Play](publish-on-google-play.md): the
   forms, the texts and the steps, and what F-Droid would need.
 - [Publish a package](publish-a-package.md): a module released on npm or PyPI.

@@ -414,6 +414,39 @@
 		"clips": {
 			"label": "Keep the copied texts",
 			"help": "Asks for full access, in the settings of iOS"
+		},
+		"bigSlide": {
+			"label": "Length of a slide",
+			"help": "On the keyboards of big keys, as a part of the height of a key"
+		},
+		"morsePause": {
+			"label": "Silence that ends a letter"
+		},
+		"morseDash": {
+			"label": "A press becomes a dash after",
+			"help": "With a single key"
+		},
+		"morseSound": {
+			"label": "Sound of the dot and the dash"
+		},
+		"braillePause": {
+			"label": "Wait for the other dots",
+			"help": "Above zero, the dots of a letter can be pressed one after the other, with a single finger"
+		},
+		"penPause": {
+			"label": "End of a letter",
+			"help": "The time without a finger that ends the letter: longer to draw without hurry"
+		},
+		"scanStep": {
+			"label": "Length of each step"
+		},
+		"starSpace": {
+			"label": "Space after the ★ key",
+			"help": "bjr★ writes bonjour and a space, which punctuation takes back"
+		},
+		"nameContacts": {
+			"label": "Names of the contacts",
+			"help": "Offered from their first letters, never corrected, written nowhere"
 		}
 	}
 }
