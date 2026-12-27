@@ -171,6 +171,8 @@ final class KeyboardView extends View {
 		/** What it does on a big key, null on another; and whether it lifted while one that landed before still writes. */
 		Stroke stroke;
 		boolean waits;
+		/** Whether it draws a letter. */
+		boolean inks;
 
 		void went(float px, float py) {
 			if (tn == tx.length) {
@@ -1100,7 +1102,7 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead;
+		String state = shift + "," + alt + "," + held() + "," + listening + "," + mods.state() + "," + dead + "," + inked();
 		Picture[] l = recorded.get(state);
 		if (l != null) return l;
 		if (recorded.size() == MOST_RECORDED) recorded.clear();
@@ -1140,6 +1142,8 @@ final class KeyboardView extends View {
 			boolean hit = false;
 			for (Finger f : fingers.values()) hit |= f.key == k && !f.done && !f.draws;
 			hit |= scan != null && scan.lights(i);
+			// The line drawn there tells enough.
+			hit &= !drawnOn(k, lv);
 			// The star moves by itself.
 			if (drawn == null || hit || k.kind == Board.STAR) {
 				drawKey(c, k, r, lv, hit);
@@ -1159,10 +1163,16 @@ final class KeyboardView extends View {
 			c.drawRoundRect(tipBoxes.get(i), round, round, p);
 			p.setStyle(Paint.Style.FILL);
 		}
+		if (inked()) {
+			pen();
+			p.setColor(colors.mark);
+			ink.draw(c, p);
+			p.setStyle(Paint.Style.FILL);
+		}
 		for (Finger f : fingers.values())
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.pick != null) drawPick(c, f);
-			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && value(f, lv) != null) {
+			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && value(f, lv) != null) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
 					x = Math.max(w / 2 + 2 * dp, Math.min(getWidth() - w / 2 - 2 * dp, r.centerX())),
@@ -1957,12 +1967,14 @@ final class KeyboardView extends View {
 			if (code.equals(lit)) way(c, k, r, spot[0], spot[1]);
 		}
 		String v = value(k, lv);
-		if (v == null) return;
+		// What is drawn takes the place of what says to draw.
+		boolean drawn = Pen.draws(v);
+		if (v == null || (drawn && inked())) return;
 		big.middle(k, r, unit, rowH, spot);
 		boolean group = Guess.is(v) || (big.guess && Layout.letter(v));
-		int most = Way.is(v) ? SIGNAL : group ? GROUPED : TOUCHED;
+		int most = Way.is(v) && !drawn ? SIGNAL : group ? GROUPED : TOUCHED;
 		float size = Math.min(r.height() * MIDDLE, most * dp) * scale;
-		int strong = k.code.equals(lit) ? colors.mark : meant == null || meant.equals(k.code) ? ink : quiet;
+		int strong = drawn ? quiet : k.code.equals(lit) ? colors.mark : meant == null || meant.equals(k.code) ? ink : quiet;
 		String s = shown(v, lv);
 		// A lone letter among groups is written as they are.
 		text(c, group ? Hotstrings.upper(s) : s, spot[0], spot[1], size, r.width() * GROUP, strong, group);
@@ -2154,6 +2166,7 @@ final class KeyboardView extends View {
 		fingers.clear();
 		line.clear();
 		if (scan != null) scan.stop();
+		if (ink != null) ink.dry();
 		if (layout != null && layout.big != null) layout.big.turns.save(prefs());
 		if (repeat != null) hand.removeCallbacks(repeat);
 		invalidate();
@@ -2257,6 +2270,13 @@ final class KeyboardView extends View {
 		if (big() != null && types(f)) {
 			line.add(f);
 			if (f.key.kind == Board.CHAR) f.stroke = new Stroke(x, y, slides());
+			if (drawnOn(f.key, level())) {
+				f.inks = true;
+				if (ink == null) ink = new Ink(dp);
+				// The letter goes on: its end must not come under the finger. A letter of the other set ends here, with its line.
+				host.value(value(f.key, level()));
+				ink.begin(x, y);
+			}
 		}
 		if (drawable && big() == null && f.key.kind == Board.CHAR && fingers.size() == 1 && dead == null) {
 			f.tx = new float[TRACE];
@@ -2536,6 +2556,7 @@ final class KeyboardView extends View {
 		}
 		if (f.stroke != null && f.pick == null) {
 			f.stroke.to(x, y);
+			if (f.inks) ink.to(x, y);
 			if (f.stroke.left() && f.hold != null) hand.removeCallbacks(f.hold);
 		} else if (f.pick != null) f.at = Math.max(
 			0,
@@ -2559,7 +2580,10 @@ final class KeyboardView extends View {
 	private boolean draw(Finger f, MotionEvent e, int at) {
 		if (f != null && f.stroke != null) {
 			// A circle drawn in two frames would else be a line.
-			for (int h = 0; h < e.getHistorySize(); h++) f.stroke.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+			for (int h = 0; h < e.getHistorySize(); h++) {
+				f.stroke.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+				if (f.inks) ink.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
+			}
 			return false;
 		}
 		if (f == null || f.tx == null || f.done || f.pick != null || group.contains(f)) return false;
@@ -2605,14 +2629,36 @@ final class KeyboardView extends View {
 		);
 	}
 
-	private void trace(Canvas c, Finger f) {
-		android.graphics.Path l = new android.graphics.Path();
-		l.moveTo(f.tx[0], f.ty[0]);
-		for (int i = 1; i < f.tn; i++) l.lineTo(f.tx[i], f.ty[i]);
+	/** The letter a finger draws on a board made for it, until it is read; null until one does. */
+	private Ink ink;
+
+	private boolean drawnOn(Board.Key k, int lv) {
+		return k.kind == Board.CHAR && big() != null && Pen.draws(value(k, lv));
+	}
+
+	private boolean inked() {
+		return ink != null && ink.wet();
+	}
+
+	/** The letter drawn was read, or let go. */
+	void dry() {
+		if (ink != null) ink.dry();
+		invalidate();
+	}
+
+	/** Round lines as wide as a finger draws them. */
+	private void pen() {
 		p.setStyle(Paint.Style.STROKE);
 		p.setStrokeCap(Paint.Cap.ROUND);
 		p.setStrokeJoin(Paint.Join.ROUND);
 		p.setStrokeWidth(INK * dp);
+	}
+
+	private void trace(Canvas c, Finger f) {
+		android.graphics.Path l = new android.graphics.Path();
+		l.moveTo(f.tx[0], f.ty[0]);
+		for (int i = 1; i < f.tn; i++) l.lineTo(f.tx[i], f.ty[i]);
+		pen();
 		// The letters stay readable under it.
 		p.setColor(Palette.clear(Palette.readable(colors.accent, colors.key, Palette.SIGN), SEEN));
 		c.drawPath(l, p);
@@ -2677,6 +2723,10 @@ final class KeyboardView extends View {
 				}
 			case Board.CHAR: {
 				if (f.stroke != null) {
+					if (f.inks) {
+						host.value(value(f.key, level()) + ink.points());
+						break;
+					}
 					String v = value(f, level());
 					if (Way.is(v)) {
 						host.value(Way.value(Way.signal(v, t - f.at0, prefs())));

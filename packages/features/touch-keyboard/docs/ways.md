@@ -1,4 +1,4 @@
-# Morse, braille, one button, chords
+# Morse, braille, drawn letters, one button, chords
 
 Boards whose keys are only a part of a letter. Each is chosen in the list of layouts; until then nothing of it is
 loaded. The board gives signals (`signal` in its file), and one class of the application makes letters of them
@@ -26,6 +26,25 @@ loaded. The board gives signals (`signal` in its file), and one class of the app
   digits are those of table 2, not the older ones of Louis Braille.
 - With `braillePause` above zero, the dots may come one after the other, from a single finger.
 
+## Letters drawn with a finger
+
+One letter at a time, large, in one area (`Pen.java`); a finger lifted for 600 ms ends it (`penPause`), as Space, ★
+and Enter do. The key `#` makes the area read digits. Nothing drawn is kept or sent.
+
+- **How it reads**: where the lines go, on a grid of 6 × 6 cells and 8 directions, then a network of 48 hidden cells.
+  Its weights take 16 KB in the application and are read when the first letter is drawn (`pen-net.cjs`,
+  `catalog/common/pen.json`).
+- **What it learned from**: 40 writers of
+  [UJI Pen Characters (Version 2)](https://doi.org/10.24432/C5FG8S) by F. Prat, M. Castro, D. Llorens, A. Marzal and
+  J. Vilar, under CC BY 4.0. The letters are not in this repository: `train-pen.cjs` takes their file.
+- **What it reads**: of 20 other writers, 90.7 % of the letters (96.8 % are among its first three) and 98.5 % of the
+  digits. Those are letters alone, written with a pen on a tablet, not with a finger on a phone.
+- **The word helps**: the letters likely there count beside the drawing. With the two letters before as the only help, and
+  the frequencies of the French corpora, the letters read right go from 89.7 to 94.2 %. The phone uses its words instead,
+  which is not measured.
+- After Backspace, the same drawing is not read as the same letter again.
+- A capital comes from Shift. « é » can be drawn; it and four other accented letters have a key.
+
 ## One button
 
 For who can press one button only (`Scan.java`): the row of suggestions then each row of keys light up in turn, a press
@@ -47,7 +66,8 @@ stenography are not there: one chord is one letter.
 
 ## Not known yet
 
-- No one who writes Morse or braille every day, or with a switch, has tried them.
+- No one who writes Morse or braille every day, or with a switch, has tried them, and no finger drew letters on a real
+  phone yet.
 - TalkBack has a braille keyboard of its own. While it explores by touch it keeps the fingers for itself, so this
   board is for who writes braille without it.
 - Contracted braille and the English code are not there.

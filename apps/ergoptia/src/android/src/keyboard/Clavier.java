@@ -1037,10 +1037,12 @@ public class Clavier
 	private Way way() {
 		if (way == null) way = Way.of(
 			layout.big.way,
-			Store.prefs(this),
+			this,
+			view.likely,
 			new Way.Host() {
 				public void wrote(String text) {
 					Way w = way;
+					view.dry();
 					// Its own letter must not end it again.
 					way = null;
 					value(view.shift > 0 ? Hotstrings.upper(text) : text);
@@ -1054,6 +1056,7 @@ public class Clavier
 				}
 
 				public void refused() {
+					view.dry();
 					view.buzz(android.view.HapticFeedbackConstants.LONG_PRESS);
 					waits();
 				}
@@ -1235,7 +1238,10 @@ public class Clavier
 		InputConnection c = hearing ? getCurrentInputConnection() : null;
 		if (c != null) unhear(c);
 		if (combined(null, Board.BACK)) return;
-		if (way != null && way.back()) return;
+		if (way != null && way.back()) {
+			view.dry();
+			return;
+		}
 		if (guessing() && guess.back()) {
 			done();
 			return;

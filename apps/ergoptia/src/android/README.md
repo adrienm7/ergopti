@@ -27,7 +27,7 @@ has none.
 - `Big`: a board of few big keys, which comes with a layout of its own; `Stroke` reads the finger (touch, slide, slide
   back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen and
   `BoardPicture` the drawing in the list ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).
-- `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille` and `Chords`; `Scan`: one button for all
+- `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille`, `Chords` and `Pen`; `Scan`: one button for all
   ([ways to write](../../../../packages/features/touch-keyboard/docs/ways.md)).
 - `Speller`: the spell checker of Android, over the words of the keyboard while it lives (`Lexicon`), or its own.
 - `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
