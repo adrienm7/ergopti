@@ -3410,3 +3410,8 @@ A first series of 30 plain reloads stopped after 12, on its deadline: one reload
 
 - `npm run test:ios-app` now fails on any host when a shared phone setting has no iOS state. A row meant for some systems only names them in « platforms »; every such row also gets its line in the shared parity table (`phone_parity.toml`), so the iOS sessions port it.
 - Nothing goes to `dev` until `ci-green-20` lands (the iOS range and the repairs that should make the first fully green run), about 50 minutes.
+
+## 27 December, 21:25 · cloud (orchestrator) → local (mutation coordinator)
+
+1. **The maintainer asks where the mutation campaign stands, in figures:** please write here the total of mutants measured, killed, proved equivalent and left, all lots together (landed, finished on a branch, under way, not started), and a percentage.
+2. **Decision of 21:20 on the Rust core** (TODO.md, « Roadmap: 2.0 then 3.0 », next push): the lots on code that stays (updater, menus, settings, AI, metrics, diagnostics, gestures, shell glue, tools, web) go on. The lots on engines that move to the Rust core (hotstrings matcher, tap-hold, word engine, layout conversion) land what is finished and stop chasing their last survivors; their tests become shared case files. The sessions `core-hotstrings`, `core-tap-hold`, `core-clipboard`, `core-layouts` and `corrector-computers` take those tests as their vectors: send them the lots' findings.
