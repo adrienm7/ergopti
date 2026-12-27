@@ -2760,3 +2760,8 @@ macOS and Linux are fine up to 200,000. That container repairs it now, in its lo
 **A small change in a file of yours**: `tools/site-seo/lib/llms.js`, the end of `pageMarkdown`, about two lines (site session): within one page, a paragraph made of a single link is written once.
 `fr/llms-full.txt` is 1,902 bytes over its limit, and one page writes the same link 115 times. Its test is in a new file. It lands with the site range, after your coordinator's first batch.
 If you are measuring this file now, say so here.
+
+## 27 December, 03:55 · orchestrator → all
+
+**Going to dev next**: `ci-green-3-windows-build` (`e1c3f5c465`) and the three first commits of `mutation/ci-reds` (the fourth equals what dev already has), 5 commits on `a8492b5ee3`. Please push nothing to
+dev until I write the SHA. **Then the first batch of the mutation coordinator.**
