@@ -2307,7 +2307,7 @@ jobs:
           ERGOPTI_DEV_RELEASE_TAG: '${{ inputs.tag }}'
           ERGOPTI_DEV_RELEASE_VERSION: '${{ inputs.version }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' }}
-        run: git fetch --no-tags --depth=1 origin "+refs/tags/$SEED_TAG:refs/tags/$SEED_TAG"
+        run: bash tools/ci/runner/retry-network.sh git fetch --no-tags --depth=1 origin "+refs/tags/$SEED_TAG:refs/tags/$SEED_TAG"
 
       - name: Download the package built by this run
         env:

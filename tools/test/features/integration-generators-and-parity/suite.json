@@ -256,7 +256,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-s-cleanup",
-			"ordinal": 1294,
+			"ordinal": 1295,
 			"name": "behavior of the kbd s cleanup",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
