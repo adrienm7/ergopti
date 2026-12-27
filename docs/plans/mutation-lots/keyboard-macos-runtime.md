@@ -6,7 +6,7 @@ Key event runtime and the keyboard menus. Branch `mutation/keyboard-macos-runtim
 
 Under way on `mutation/keyboard-macos-runtime-tests`, started on 26 December. The tables below « Work to do » are the first measurement; this one is newer.
 Killed and survived come from staged runs: a survivor may still meet an older test that kills it, and a source changed since its last run counts as
-not measured. The listed equivalents are in the lot's configuration, each with its reason; none was run with `--check-equivalents` yet.
+not measured. The listed equivalents are in the lot's configuration, each with its reason; none was run with `--check-equivalents` yet, except those of `watchers.lua`, `onboarding.lua` and `legacy_release_fixtures.lua`, which met every test.
 
 New tests, in folders of their own under `packages/features/keyboard/tests/macos/unit/engine/`: `generator_rules/` (generator.lua up to line 1700),
 `generator_build/` (to 2930), `generator_deploy/` and `generator_legacy/` (the rest), `legacy_release/`, `settings_document/` (config.lua),
@@ -16,9 +16,14 @@ Bugs fixed, each in its own commit with its test:
 
 - a missing conditional writer let `deploy_string` overwrite an edit the user had just made to karabiner.json;
 - a chord whose first key holds the navigation layer sent F19 to the application while the driver was not listening;
-- a delay refused for its fraction did not say which bounds it has.
+- a delay refused for its fraction did not say which bounds it has;
+- a historical block of karabiner.json damaged by hand made the recognition raise instead of refusing with a reason (test seen red, commit on its way).
 
-Frozen: `save_user_config` (config.lua), which `keyboard-macos-engine` corrects. Its tests in `settings_document/` state what it did before that fix.
+`save_user_config` (config.lua) is corrected by `keyboard-macos-engine` (285ffd3e7c), which reaches `dev` first; the tests here pass with it.
+
+Under way: `config.lua` is being measured (its tests are written), and every listed equivalent is being refuted by an agent that did not propose it.
+An entry ends killed by a test, as a bug, as dead code removed (never a guard of safety), or proven equivalent; « the callers do not do it » is no reason.
+At the end the conflict on `tools/lint/baselines/code-quality-baseline.json` with `keyboard-macos-engine` is redone with `--shrink`.
 
 To resume, one source at a time, as a normal user:
 
@@ -31,28 +36,28 @@ Last steps: the run with `--check-equivalents` and no budget, `verify-change`, t
 | `action_catalogue.lua`         |      55 |     55 |        0 |            0 |                 0 |
 | `capsword_rule.lua`            |      63 |     63 |        0 |            0 |                 0 |
 | `component_update.lua`         |      69 |     69 |        0 |            0 |                 0 |
-| `config.lua`                   |    1471 |      0 |        0 |         1471 |                 0 |
+| `config.lua`                   |    1432 |     13 |        0 |         1419 |                 0 |
 | `defaults.lua`                 |      85 |     84 |        1 |            0 |                 1 |
-| `driver_signals.lua`           |      38 |      0 |        0 |           38 |                 0 |
-| `generator.lua`                |    3767 |   1788 |       47 |         1932 |               121 |
+| `driver_signals.lua`           |      46 |     43 |        3 |            0 |                 3 |
+| `generator.lua`                |    3767 |   3617 |      122 |           28 |               121 |
 | `install_progress.lua`         |     248 |    248 |        0 |            0 |                 0 |
 | `install_step_log.lua`         |     178 |    176 |        2 |            0 |                 2 |
-| `key_binding.lua`              |      79 |      0 |        0 |           79 |                 0 |
-| `keyboard_rules.lua`           |     188 |    104 |        1 |           83 |                 0 |
-| `legacy_release_fixtures.lua`  |     674 |    254 |        0 |          420 |                26 |
+| `key_binding.lua`              |      79 |     79 |        0 |            0 |                 0 |
+| `keyboard_rules.lua`           |     188 |    188 |        0 |            0 |                 0 |
+| `legacy_release_fixtures.lua`  |     674 |    655 |       19 |            0 |                45 |
 | `onboarding.lua`               |    1650 |   1474 |      176 |            0 |               176 |
-| `recommended_keys.lua`         |      65 |      0 |        0 |           65 |                 0 |
-| `relayed_actions.lua`          |     184 |      0 |        0 |          184 |                 0 |
-| `release_partner.lua`          |      32 |      0 |        0 |           32 |                 0 |
-| `runtime_variables.lua`        |     116 |      0 |        0 |          116 |                 0 |
-| `tap_dance_builder.lua`        |     174 |      0 |        0 |          174 |                 0 |
-| `tap_dance_rules.lua`          |     167 |      0 |        0 |          167 |                 0 |
-| `watchers.lua`                 |    1602 |   1524 |       78 |            0 |                 0 |
-| `keyboard_map.lua`             |      79 |      0 |        0 |           79 |                 0 |
+| `recommended_keys.lua`         |      65 |     65 |        0 |            0 |                 0 |
+| `relayed_actions.lua`          |     184 |    179 |        5 |            0 |                 5 |
+| `release_partner.lua`          |      32 |     32 |        0 |            0 |                 0 |
+| `runtime_variables.lua`        |     116 |    115 |        1 |            0 |                 1 |
+| `tap_dance_builder.lua`        |     174 |    171 |        3 |            0 |                 3 |
+| `tap_dance_rules.lua`          |     167 |    167 |        0 |            0 |                 0 |
+| `watchers.lua`                 |    1602 |   1536 |       66 |            0 |                66 |
+| `keyboard_map.lua`             |      79 |     79 |        0 |            0 |                 0 |
 | `legacy_rules_cleanup.lua`     |     130 |    130 |        0 |            0 |                 0 |
-| `menu_caps_word.lua`           |      91 |      0 |        0 |           91 |                 0 |
+| `menu_caps_word.lua`           |      91 |     90 |        1 |            0 |                 1 |
 | `runtime_install_progress.lua` |     227 |    226 |        1 |            0 |                 1 |
-| `typed_layout.lua`             |      14 |      0 |        0 |           14 |                 0 |
+| `typed_layout.lua`             |      14 |     14 |        0 |            0 |                 0 |
 | `virtual_hid_update.lua`       |     100 |     96 |        4 |            0 |                 4 |
 
 ## Work to do

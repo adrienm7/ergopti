@@ -1109,6 +1109,92 @@
 			"reason": "No rule follows the last retained one, so both loops copy the same rules in the same order."
 		},
 		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "for bits = 0, 2 ^ #MODIFIERS - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two more sets it tries hold no modifier and Control alone, and a digit keeps only sets of two or more."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "for bits = 0, 2 ^ #MODIFIERS - 1 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The set it skips holds no modifier, and a digit keeps only sets of two or more."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "local _read = { value = 0, count = 0, at = nil }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The time of the last digit starts empty, so the first digit read sets the value and the count to 0 itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "local _read = { value = 0, count = 0, at = nil }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The time of the last digit starts empty, so the first digit read sets the value and the count to 0 itself."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua",
+			"source": "_handles = nil",
+			"original": "_handles = nil",
+			"replacement": "do end",
+			"reason": "The list is empty there, and M.stop and M.sync answer the same for an empty list as for none."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua",
+			"source": "if #events_of(first_hold) > 0 then hold_ids[1] = \"ordinary\" end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Without an ordinary hold, early_taps already answers that nothing runs early at the first hold of any count, whether or not count 1 has a name."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua",
+			"source": "if #events_of(first_hold) > 0 then hold_ids[1] = \"ordinary\" end",
+			"original": "#events_of(first_hold) > 0",
+			"replacement": "true",
+			"reason": "Without an ordinary hold, early_taps already answers that nothing runs early at the first hold of any count, whether or not count 1 has a name."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua",
+			"source": "if count > 1 and key.dance.taps[count] then return key.dance.taps[count] end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The slots of a dance start at the second press (shared_file.toml), so a dance has no tap of its own for count 1."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua",
+			"source": "if type(nested) == \"table\" then",
+			"original": "type(nested) == \"table\"",
+			"replacement": "true",
+			"reason": "M.walk answers true at once for a value that is not a table, so visiting it changes nothing."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if before > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list keeps none of its zero items, so nothing differs and nothing is replaced."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if before > 0 then",
+			"original": "before > 0",
+			"replacement": "true",
+			"reason": "An empty list keeps none of its zero items, so nothing differs and nothing is replaced."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/driver_signals.lua",
+			"source": "if #kept ~= before then",
+			"original": "#kept ~= before",
+			"replacement": "true",
+			"reason": "When every item was kept, the list put in place holds the same items in the same order, on a copy only this module holds."
+		},
+		{
 			"file": "{keyboard.package}/src/macos/engine/runtime/defaults.lua",
 			"source": "local src = debug.getinfo(1, \"S\").source:gsub(\"^@\", \"\")",
 			"original": "1",
@@ -2482,6 +2568,517 @@
 			"replacement": "true",
 			"occurrence": 7,
 			"reason": "The cancellation just before or after this line clears the same committed flag, so the timer's tick is inert either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _notification_before_baseline = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first start of the module sets this flag before anything reads it."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "With no retained read the first start resets the flag and then goes on, with the same answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _input_source_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation number has no meaning of its own: it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _capsword_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation number has no meaning of its own: it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "local _app_switch_watcher_gen = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation number has no meaning of its own: it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_capsword_watcher_gen = _capsword_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if type(raw) ~= \"string\" or raw == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text and the replaced text both hold no layout name, so the parser answers nil either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_handle == handle then _layout_poll_handle = nil end",
+			"original": "_layout_poll_handle == handle",
+			"replacement": "true",
+			"reason": "After a refused start the published handle is this read or already nil, since no other read can start meanwhile."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "or _layout_poll_termination_pending",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A handle without a pending termination belongs to a running read, whose watcher still owns its subscription, which already refuses the start."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "or _layout_poll_pending",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Whenever a termination is pending the read is pending too, so requiring both changes no answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_handle == handle then",
+			"original": "_layout_poll_handle == handle",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "When the handle was already released, the flags it would set are reset by the next retry before a read or a start looks at them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = true",
+			"original": "_layout_poll_pending = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The retained termination is checked and refuses the next read before the pending flag is looked at, and its settlement clears the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The retained termination is checked and refuses the next read before the pending flag is looked at, and its settlement clears the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if abandoned then",
+			"original": "abandoned",
+			"replacement": "true",
+			"reason": "A termination is pending only while its handle is retained, so there is always a handle here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = false",
+			"original": "_layout_poll_pending = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The settlement that lets this line run already cleared the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "The settlement that lets this line run already cleared the flag."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "settled = false",
+			"original": "settled = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The subscription that could not be released is still owned, and the caller refuses the start for that debt as well."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "settled = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The subscription that could not be released is still owned, and the caller refuses the start for that debt as well."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every stop and every refused start already moved the generation, and it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "INPUT_SOURCE_DEBOUNCE_SEC * 1000)",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "250 ms and 250.25 ms are both printed as 250."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_termination_pending then",
+			"original": "_layout_poll_termination_pending",
+			"replacement": "true",
+			"reason": "The retry answers true at once when no termination is pending."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_watchdog then",
+			"original": "_layout_poll_watchdog",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\") then",
+			"original": "not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\")",
+			"replacement": "true",
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\") then",
+			"original": "not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\")",
+			"replacement": "false",
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\") then",
+			"original": "not",
+			"replacement": "",
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if not cancel_scheduled_timer(_layout_poll_watchdog, \"Superseded layout watchdog\") then",
+			"original": "\"Superseded layout watchdog\"",
+			"replacement": "\"\"",
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "retain_cleanup_handle(_layout_watchdog_cleanup_backlog, _layout_poll_watchdog)",
+			"original": "retain_cleanup_handle(_layout_watchdog_cleanup_backlog, _layout_poll_watchdog)",
+			"replacement": "do end",
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_watchdog = nil",
+			"original": "_layout_poll_watchdog = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A new read starts only when none is pending, and every path that ends a read clears its watchdog first, so this block never has a watchdog to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_pending then",
+			"original": "_layout_poll_pending",
+			"replacement": "true",
+			"reason": "The watchdog is the current one only while its read is pending; an answer clears it first."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = false",
+			"original": "_layout_poll_pending = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The retirement that follows sets the flag itself: cleared when the read settled, raised when it did not."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The retirement that follows sets the flag itself: cleared when the read settled, raised when it did not."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_handle then",
+			"original": "_layout_poll_handle",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A pending read always has its handle published before its watchdog can fire."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "or not methods_ok",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When reading the methods raises, the start and stop values are not functions, which refuses the timer as well."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_committed = false",
+			"original": "_layout_poll_committed = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every stop and every refused start already left the flag false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_committed = false",
+			"original": "_layout_poll_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag is only raised after a start succeeded, so it is already false here."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _layout_poll_timer == poll_candidate then _layout_poll_timer = nil end",
+			"original": "_layout_poll_timer == poll_candidate",
+			"replacement": "true",
+			"reason": "The retained timer can only be the candidate this same start published."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "notification_before_refresh_ready = false",
+			"original": "notification_before_refresh_ready = false",
+			"replacement": "do end",
+			"reason": "The local flag is not read again after this line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "notification_before_refresh_ready = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The local flag is not read again after this line."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_input_source_watcher_gen = _input_source_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "for index = #_layout_watchdog_cleanup_backlog, 1, -1 do",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A read blocks on a retained watchdog before it can arm another, so this list never holds two."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_pending = false",
+			"original": "_layout_poll_pending = false",
+			"replacement": "do end",
+			"occurrence": 8,
+			"reason": "The retirement of the read in flight, the only one that can be pending, sets the flag again right after."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "_layout_poll_termination_pending = false",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_layout_poll_termination_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "The flag is only read together with a retained handle, and here the handle is released: the next read, start or stop resets the flag before it can change an answer."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The tracker is already inactive, and the next one moves the generation before it is made."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if target then",
+			"original": "target",
+			"replacement": "true",
+			"reason": "Activating a missing application fails inside the protected call, which answers false as well."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The tracker is made inactive on the same path, and the next one moves the generation before it is made."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "_app_switch_watcher_gen = _app_switch_watcher_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The generation moves by another amount, but it is only compared for equality, and a step or a start of another nonzero size still never gives two watchers the same number."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/runtime/watchers.lua",
+			"source": "if _app_switch_watcher == watcher then",
+			"original": "_app_switch_watcher == watcher",
+			"replacement": "true",
+			"reason": "A native stop runs no Lua, so the tracker is still the one being stopped."
+		},
+		{
+			"file": "{ergoptia.macos}/keyboard/ui/menu_caps_word.lua",
+			"source": "for _, provider in pairs(providers_for(values, function() return false end)) do",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The count only reads the rows' ticks and never clicks one, so the function that would store a change is never called."
 		}
 	]
 }
