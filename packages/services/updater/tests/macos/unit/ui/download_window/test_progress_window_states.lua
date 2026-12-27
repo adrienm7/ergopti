@@ -81,7 +81,9 @@ helpers.describe("progress window: install steps", function()
 			helpers.assert_eq(#told, 2)
 		end)
 	end)
+end)
 
+helpers.describe("progress window: transfers and observers", function()
 	helpers.it("words a transfer from its counts and caps what it tells", function()
 		opened("mlx_model", function(Window, world, lines)
 			local told = {}
@@ -174,7 +176,9 @@ helpers.describe("progress window: outcomes", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("progress window: errors and retired windows", function()
 	helpers.it("shows an error with its words and closes after the shared delay", function()
 		opened("mlx_install", function(Window, world, lines)
 			Window.set_error(7)
