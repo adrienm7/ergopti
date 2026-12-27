@@ -103,7 +103,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`entry-points`: everything on GitHub, `14fd4b27bd`**, checks green, not finished: encryptor_core 96.0 % (26 equivalents to write), Linux tap-hold 96.6 to 100 %, macOS, AHK and demo to measure. Bugs: a file name with a line break could overwrite another file (Linux Encryptor), macOS refusal message, number row without a layout (Windows).
 - **Purge**: macOS `01c50b2870` on GitHub (unreadable history), `e70cb24896` pushing (four purge corrections, all read), Windows `78b0624949` on GitHub then `703e6227be`; 174 metrics Windows files run by hand, 0 failure. macOS measure (28 of 67 files judged) then Windows (about 9,000 mutants never judged) start behind the pushes.
 - For the third batch from `entry-points`: file name with a line break, `3cfd1b0396` then `73dc4a6b3a`, `18db6f9ffb` (Linux only; macOS and Windows read, not concerned).
-- **`actions-workflows-lua`: `887e3c001c` on GitHub, every shipped change read and accepted**, third batch (after `keyboard-linux`; adapt `editor_host.lua`).
+- **`actions-workflows-lua`: FINISHED, 100 %, 87 equivalents judged again, `887e3c001c` on GitHub, every shipped change read and accepted**, third batch (after `keyboard-linux`; adapt `editor_host.lua`).
 - `keyboard-windows`: `209769ed2d` on GitHub, final report to come. `actions-macos-shortcuts`: 99.98 %, measured again.
 - `keyboard-linux-after`: broken extension manifest hiding every extension's shortcuts in the Linux menu, corrected, SHA to come (third batch).
 - `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
@@ -113,6 +113,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: `aba2373e52` on GitHub; 32 of 89 older equivalents were false: 17 tests, 15 through four missing guards of `init.lua` around a quit (`cdecd846e6`, local, pushed next; no production path found today). Last judgment started again at about 07:00 on that code, 2 h to 2 h 30.
 - `tools-diagnostics-rest`: `07369547ee` on GitHub; Node part 100 % proven again on a fresh install (5,225 mutants: 5,091 killed, 4 timeouts, 130 equivalents). Left: two Lua files, final SHA.
 - **Batch 2 verified on `97bbb845ee`, all green: `a76dccfa5a`**, being saved on `mutation/integration-2`; then the whole Windows suite. It waits for the orchestrator, then rebase, verify, push.
+- `hotstrings-macos`: damaged line alone in `a1f9e48deb`, pushing on `mutation/hotstrings-macos-end`.
 
 ## Branches
 
