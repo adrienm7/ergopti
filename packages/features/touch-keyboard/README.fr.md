@@ -18,17 +18,18 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: 961d8d64d6eb -->
+<!-- translates: 103cc320fdf0 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et
+`hotstrings.json`.
 
 ## Données
 
-<!-- translates: 39b972399d39 -->
+<!-- translates: 3b176e0bc696 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -41,6 +42,7 @@ npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et c
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
+- `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur

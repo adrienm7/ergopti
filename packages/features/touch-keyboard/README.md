@@ -50,7 +50,8 @@ The files of `catalog/common/`. The build of each application copies them or tur
 downloaded or changed on the phone.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and
+`hotstrings.json`.
 
 ## Data
 
@@ -65,6 +66,7 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
+- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of

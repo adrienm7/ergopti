@@ -663,6 +663,11 @@
 			"data_keys": ["pages"]
 		},
 		{
+			"id": "touch-keyboard-themes",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-shapes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/shapes.json"],
 			"version": 1
