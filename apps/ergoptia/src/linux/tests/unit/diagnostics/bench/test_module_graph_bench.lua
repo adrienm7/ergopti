@@ -187,6 +187,31 @@ helpers.describe("module graph bench: the parent's refusals and real sample", fu
 		helpers.assert_true(result.err:find("getcwd refused", 1, true) ~= nil, result.err)
 	end)
 
+	helpers.it("stops when the folder it runs from is longer than it reads", function()
+		-- A folder of 4,096 bytes leaves no room for the end of its name: getcwd refuses.
+		local setup = table.concat({
+			"local base = os.tmpname() os.remove(base) assert(os.execute('mkdir ' .. base))",
+			"io.stdout:write('BASE ', base, '\\n')",
+			"local ffi = require('ffi') ffi.cdef('int chdir(const char *path);')",
+			"assert(ffi.C.chdir(base) == 0)",
+			"local left = 4096 - #base",
+			"while left > 0 do",
+			"	local step = math.min(200, left - 1)",
+			"	if left - step - 1 == 1 then step = step - 1 end",
+			"	local name = string.rep('d', step)",
+			"	assert(os.execute('mkdir ' .. name))",
+			"	assert(ffi.C.chdir(name) == 0)",
+			"	left = left - step - 1",
+			"end",
+		}, "\n")
+		local result = Spawned.run({ script = SCRIPT, arg0 = "bench.lua", args = { "unused root", "1" }, setup = setup })
+		local base = result.out:match("BASE (%S+)")
+		helpers.assert_true(base ~= nil, result.out)
+		os.execute("rm -rf '" .. base .. "'")
+		helpers.assert_eq(result.status, 3)
+		helpers.assert_true(result.err:find("getcwd refused", 1, true) ~= nil, result.err)
+	end)
+
 	helpers.it("needs the checkout to measure", function()
 		local result = Spawned.run({ script = SCRIPT })
 		helpers.assert_eq(result.status, 3)

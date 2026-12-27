@@ -575,7 +575,7 @@
 			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The extra pass reads past the end and changes no total."
+			"reason": "At i = lines.length the line is undefined, and /^\\S/ tests it as the text « undefined », which matches: the loop stops there as it does at the end."
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
@@ -841,13 +841,6 @@
 			"original": "4096",
 			"replacement": "4097",
 			"reason": "One byte more of buffer is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-module-graph.lua",
-			"source": "assert(ffi.C.getcwd(buffer, 4096) ~= nil, \"getcwd refused\")",
-			"original": "4096",
-			"replacement": "4097",
-			"reason": "getcwd would need a working folder of exactly 4096 bytes to differ."
 		},
 		{
 			"file": "{tools}/bench/linux-trigger-recognition.lua",
