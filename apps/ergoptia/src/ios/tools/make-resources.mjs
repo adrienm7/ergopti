@@ -365,7 +365,7 @@ function settings() {
 	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
 	for (const id of KEYLAYOUTS)
 		fs.copyFileSync(
-			repoPaths.abs('packages', 'layout', 'layouts', 'catalog', 'common', id, `${id}.keylayout`),
+			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
 	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
