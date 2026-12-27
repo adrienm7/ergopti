@@ -19,7 +19,23 @@ The figures of « State » and of « Scores » are those **before** this work: n
   292, 573, 582 and 593 may not either. The tool may leave them without a verdict.
 - **Known reds, also on dev:** `test_config_file_steps`, `test_toml_canonical_steps`,
   `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
-- **Bugs:** none a user can reach. Latent: if the path of the personal information file changed while
+- **Second reading:** two readers who had not proposed the new equivalents tried to refute them. Each one
+  refuted has a test, or an entry that names only the half that holds.
+- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading; its 75 survivors are in the
+  save and in what follows it (from line 1726).
+- **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
+  copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
+  `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
+  `hotstrings/engine/catalogue/{helpers,autocorrection,distances}` and
+  `hotstrings/ui/{hotstrings_config_window/webview,personal_info_editor/init}`.
+- **Three TOML tests of dev expect something else here** (`test_config_snapshot_steps`, `test_config_loading_steps`,
+  `test_toml_reading_steps`): a refused file says why, and an integer is read over 64 bits or refused with its
+  line, where Windows kept a text. macOS and Linux answer the same to the same four numbers, with the
+  same words, and the three systems replay `integer_range_vectors.json`; LuaJIT rounds beyond 2^53.
+- **Bug repaired:** a personal text of some thousands of quotes raised « PCRE execution error » and hid every
+  personal hotstring (Windows only). `core/text/engine/toml/loader.ahk`, of the lot core-windows, still has it from
+  3,000 characters on: reported to the coordinator, with the patterns to write.
+- **Latent, not reachable:** if the path of the personal information file changed while
   its editor opens, the opening would stop but report success. The path is only set at the start.
 - **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
   the command below. The tool of dev is in the branch: skip its restore step.
