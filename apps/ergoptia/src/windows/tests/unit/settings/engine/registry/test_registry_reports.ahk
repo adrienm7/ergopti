@@ -156,7 +156,7 @@ _RRP_Deletes(Key) {
 	Lines := _RRP_Lines(() => Answer := Reg_DeleteKey(Key))
 	AssertEqual(true, Answer)
 	_RRP_AssertLine(Lines, "DEBUG", "Reg_DeleteKey", Key)
-	for Given in [_RRP_UnusableKey()] {
+	for Given in [_RRP_UnusableKey(), "HKNOPE\Software\kkkk"] {
 		Path := Given
 		Lines := _RRP_Lines(() => Answer := Reg_DeleteValue(Path, "v"))
 		AssertEqual(false, Answer, "a refused delete is not an absent value")
