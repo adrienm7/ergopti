@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:01 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:02 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -93,7 +93,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Node lane alert (06:31)**: a mutant that starts npm could empty `node_modules/@*/`, then false kills. Correction `7b62b022` (not pushed yet). `tools-build-node`, `tools-diagnostics-rest`, `tools-dev-bench`, `web-packages`, `settings` asked whether their kills hold.
 - `web-metrics`: nine bugs, dev merged (`b4ac138e6c`), push in checks, then final measure.
 - `actions-workflows-windows`: `286dcdae86` on GitHub, `b1b7d035c7` local next; 95 survivors in notes/programs being refuted, 5 not testable here.
-- `gestures-linux`: `5200f6e3a0` on GitHub, all 21 files scored; manager.lua 95.0 %, 182 survivors in hand; then equivalents and the final SHA.
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
@@ -112,6 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-linux-after`: broken extension manifest hiding every extension's shortcuts in the Linux menu, corrected, SHA to come (third batch).
 - `tap-hold`: `409ccc4084` on GitHub, 18 commits in the hook; bugs `d17cd0a556`, `a5a404a107` (Linux), `8b9662ec67` (macOS, slow one-hand roll loses a letter, to try on a real Mac). Tell its container when `keyboard-linux` is on dev (leak of about 170 KB per reload in `manager.lua`).
 - `shortcuts-macos`: `2c750f438b` on GitHub, `7c7b874e` pushing; 218 of 557 equivalents were false; complete measure running; still to answer: AI switch in `script_control.lua`.
+- `gestures-linux`: `03a84669d9` on GitHub, dev merged (`03ef5797bf`), final measure running; 209 equivalents, second reading asked; third bug (gestures switch without a TOML writer left clicks blocked).
 
 ## Branches
 
