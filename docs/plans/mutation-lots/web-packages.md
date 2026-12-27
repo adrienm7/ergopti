@@ -2,6 +2,14 @@
 
 Behaviors the site and the pages share, Windows keyboard DLL generator, Android build. Branch `mutation/web-packages`. Tests: JavaScript. Rules: [README.md](README.md).
 
+## State and how to resume
+
+27 December, 03:35 (Paris time). Branch `mutation/web-packages-tests` (not `mutation/web-packages`).
+
+Done and pushed: behavior tests for every source of the tasks below, in `tools/test/test-mutation-{kbd,keyboard-web,tap-hold,shared-data,android-tools}-*.cjs` (helpers in `tools/test/lib/`), registered in their feature's `suite.json`. The score since these tests is **not measured**: the figures below are the ones before them. The writers checked them with mutants written into a copy of the checkout, on most files every mutant; the survivors they saw looked unobservable.
+
+To resume: create the branch from `origin/mutation/web-packages-tests`, run `npm ci`, then `git restore --overlay --source=origin/mutation/measure-web tools/mutation/modules` (never committed) and `node tools/mutation/modules/web-lots.measure.cjs web-packages.web.json`. The package tests under `packages/layout/generator/tests` are not in the lot's configuration and kill mutants of `kbd-dll` too.
+
 ## Work to do
 
 Measured on 2026-12-26 at 17:59 (Paris time): 406 mutants of the 7,753 judged in the files a check loads, 267 killed (**66 %**), 139 survived, 0 that no check executes. Files judged almost in full: 1 of 27; in the others the score is that of a sample spread over the file. Files no check loads: 1. Survivors: [web-packages.survivors.tsv](web-packages.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
