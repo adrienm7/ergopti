@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Session = require("tests.unit.keyboard.tap_hold.manager.manager_session")
+local World = require("tests.unit.keyboard.tap_hold.manager.manager_ports_world")
 
 local ONE_KEY = "[tap_hold]\nenabled = true\ninherit_defaults = false\n[tap_hold.keys.tab]\nenabled = false\ntap_action = \"copy\"\n"
 	.. "[tap_hold.keys.caps_lock]\ntap_action = \"enter\"\nhold_modifier = \"ctrl\"\n"
@@ -61,8 +62,11 @@ local function start_cases()
 
 	helpers.it("names where it was used before its start", function()
 		Session.run({ idle = true }, function(s)
-			local ok, err = pcall(s.manager.keys)
-			helpers.assert_eq({ ok, tostring(err):match(":%d+: (.*)$") }, { false, "tap-hold manager used before init()" }, err)
+			for _, name in ipairs({ "keys", "global_seconds", "has_own_delay", "key_catalog", "file_enabled", "config_path",
+				"user_path", "defaults_path", "tap_actions", "tap_dance_fields", "hold_options", "canonical_hold" }) do
+				local ok, err = pcall(s.manager[name], "none")
+				helpers.assert_eq({ ok, tostring(err):match(":%d+: (.*)$") }, { false, "tap-hold manager used before init()" }, name)
+			end
 		end)
 	end)
 end
@@ -155,6 +159,71 @@ local function stop_cases()
 	end)
 end
 
+local function forgotten_cases()
+	helpers.it("holds no engine of the session before for installed", function()
+		Session.run(nil, function(s)
+			helpers.assert_eq({ s.manager.is_active(), s.manager._reset_for_test() }, { true, true })
+			s.install = function() return false end
+			helpers.assert_eq({ s.start(), s.manager.is_initialized() }, { false, false })
+		end)
+	end)
+
+	helpers.it("ends the pause for the key pairs too", function()
+		Session.run(nil, function(s)
+			local pairs_owner = s.manager.configuration_snapshot().combinations
+			s.manager.set_paused(true)
+			helpers.assert_nil(pairs_owner.capture_runtime())
+			helpers.assert_eq({ s.manager._reset_for_test(), type(pairs_owner.capture_runtime()) }, { true, "function" })
+		end)
+	end)
+
+	helpers.it("answers and runs nothing once stopped, and starts afresh after a dry run", function()
+		Session.run({ idle = true }, function(s)
+			local m = s.manager
+			helpers.assert_eq(s.start({ dry_run = true }), true)
+			local tap = s.hook.on_tap
+			helpers.assert_eq(m._reset_for_test(), true)
+			for _, name in ipairs({ "config_path", "user_path", "defaults_path", "keys" }) do
+				helpers.assert_eq({ (pcall(m[name])) }, { false }, name)
+			end
+			helpers.assert_eq({ tap("copy", "tap_hold__left_shift"), s.actions }, { false, {} })
+			helpers.assert_nil(m.capture_configuration_edit())
+			helpers.assert_nil(m.capture_tap_action("tap_hold__left_shift", "copy"))
+			helpers.assert_nil(m.capture_collision_inventory())
+			helpers.assert_eq({ s.start({ config_path = false }), m.config_path(), m.get_tap_action("left_shift") },
+				{ true, s.config_path, "copy" })
+			helpers.assert_eq({ s.hook.on_tap("copy", "tap_hold__left_shift"), s.actions }, { true, { "copy@tap_hold__left_shift" } })
+		end)
+	end)
+
+	helpers.it("lets go of what its caller gave it", function()
+		Session.run({ idle = true, text = ONE_KEY }, function(s)
+			local given = setmetatable({}, { __mode = "v" })
+			do
+				local calls = 0
+				given.execute = function() calls = calls + 1 end
+				assert(s.start({ execute_action = given.execute }) == true)
+			end
+			helpers.assert_eq(s.manager._reset_for_test(), true)
+			collectgarbage(); collectgarbage()
+			helpers.assert_nil(given.execute)
+		end)
+	end)
+
+	helpers.it("lets go of the proof a rolled key was given", function()
+		World.session({}, function(s, world)
+			local given = setmetatable({}, { __mode = "v" })
+			given.proof = assert(world.pair.roll.capture_runtime())
+			collectgarbage()
+			helpers.assert_true(given.proof ~= nil, "it serves the next roll")
+			helpers.assert_eq(s.manager._reset_for_test(), true)
+			for _ = 1, 3 do collectgarbage() end
+			helpers.assert_nil(given.proof)
+		end)
+	end)
+end
+
 helpers.describe("tap-hold manager: its start (manager-start)", start_cases)
 helpers.describe("tap-hold manager: a refused start (manager-start)", refused_cases)
 helpers.describe("tap-hold manager: its stop (manager-start)", stop_cases)
+helpers.describe("tap-hold manager: what a stop forgets (manager-start)", forgotten_cases)
