@@ -21,6 +21,15 @@ final class Scores {
 		"Alternance",
 		"Roulements",
 	};
+	/** What each says, and which end is the better one. */
+	static final String[] HELP = {
+		"Note de l’ensemble : plus elle est haute, mieux c’est",
+		"Moins le même doigt tape deux fois de suite, mieux c’est",
+		"Moins l’index s’écarte de sa colonne, mieux c’est",
+		"Moins les doigts font de chemin, mieux c’est",
+		"Plus les deux mains tapent à tour de rôle, mieux c’est",
+		"Plus les doigts d’une main s’enchaînent, mieux c’est",
+	};
 	private static final boolean[] LESS = { false, true, true, true, false, false };
 	private static final String[] UNITS = { "", " %", " %", " mm", " %", " %" };
 	/** A layout writes a language when it lacks at most this share of its characters, in percent. */
@@ -66,14 +75,11 @@ final class Scores {
 		return LESS[sort] ? Float.compare(x, y) : Float.compare(y, x);
 	}
 
-	/** A measure as it is shown beside a layout. */
-	String shown(String id, String language, int sort) {
+	/** A measure as it is shown beside a layout, without its name. */
+	String figure(String id, String language, int sort) {
 		float v = value(id, language, COLUMNS[sort]);
 		return Float.isNaN(v)
 			? "non mesurée"
-			: NAMES[sort] +
-					" " +
-					String.format(java.util.Locale.FRANCE, COLUMNS[sort] == TOTAL ? "%.0f" : "%.1f", v) +
-					UNITS[sort];
+			: String.format(java.util.Locale.FRANCE, COLUMNS[sort] == TOTAL ? "%.0f" : "%.1f", v) + UNITS[sort];
 	}
 }

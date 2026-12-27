@@ -203,24 +203,30 @@ public class KeptTest extends Bench {
 		Assert.assertEquals("nothing to do", before, changes[0]);
 	}
 
-	/** The list of layouts, by hand: a filter, an order, then the choice; its search opens the settings. */
+	private void picks(Chooser c, String menu, String line) throws Exception {
+		named(c, menu).performClick();
+		settle();
+		named(c, line).performClick();
+		settle();
+	}
+
+	/** The list of layouts, by hand: a filter, an order, a search the keys write, then the choice. */
 	@Test
 	public void chosenLayout() throws Exception {
 		start(1170);
 		k.list();
 		settle();
-		Chooser c = (Chooser) fr.getChildAt(2);
+		final Chooser c = (Chooser) fr.getChildAt(2);
 		int all = c.listed().size();
-		named(c, "Trier : " + Scores.NAMES[0]).performClick();
-		settle();
-		named(c, "Afficher : " + Chooser.FILTERS[1]).performClick();
-		settle();
+		picks(c, "Trier : Récentes", "Performance, " + Scores.HELP[0]);
+		picks(c, "Filtrer : Toutes", "Françaises, Pensées pour le français");
 		Assert.assertTrue(c.listed().size() < all);
+		Assert.assertNotNull(says(c, "Françaises · Tri : performance"));
+		Assert.assertTrue(named(c, "Filtrer : Françaises").isSelected());
 		list(c).setSelection(40);
 		settle();
 		Assert.assertEquals(40, list(c).getFirstVisiblePosition());
-		named(c, "Trier : Nom").performClick();
-		settle();
+		picks(c, "Trier : Performance", "Nom, De A à Z");
 		Assert.assertEquals("another order starts at its top", 0, list(c).getFirstVisiblePosition());
 		for (int i = 1; i < c.listed().size(); i++) Assert.assertTrue(
 			c
@@ -228,32 +234,62 @@ public class KeptTest extends Bench {
 				.get(i - 1)
 				.name.compareToIgnoreCase(c.listed().get(i).name) <= 0
 		);
-		ListView l = list(c);
-		String id = c.listed().get(2).id;
-		l.performItemClick(l.getAdapter().getView(2, null, l), 2, 2);
+		named(c, "Tout afficher, les récentes d’abord").performClick();
 		settle();
-		Assert.assertEquals(id, Store.prefs(k).getString("layout", ""));
-		Assert.assertEquals(id, ((keyboard.Layout) g("layout")).id);
+		Assert.assertEquals(all, c.listed().size());
+		// The keys of the keyboard write in the search, under what it finds.
+		named(c, "Nom, langue").performClick();
+		settle();
+		write("bépo");
+		settle();
+		eq("");
+		Assert.assertTrue(c.listed().size() > 0 && c.listed().size() < all);
+		for (Store.Item t : c.listed()) Assert.assertTrue(t.name, Words.fold(t.name + t.source).contains("bepo"));
+		Store.Item first = c.listed().get(0);
+		Assert.assertTrue("its name first: " + first.name, Words.fold(first.name).contains("bepo"));
+		// Held, a layout tells all that is known of it.
+		View line = ((ViewGroup) list(c).getChildAt(0)).getChildAt(0);
+		line.performLongClick();
+		settle();
+		Assert.assertNotNull(says(c, "Source : " + first.source));
+		named(c, "Fermer le menu").performClick();
+		k.enter();
+		settle();
+		Assert.assertEquals(first.id, Store.prefs(k).getString("layout", ""));
+		Assert.assertEquals(first.id, ((keyboard.Layout) g("layout")).id);
 		Assert.assertEquals("the list closed", 2, fr.getChildCount());
+		// Closed by its cross, the search gives the list back; closed by its arrow, the list gives the keys back.
 		k.list();
-		says(fr.getChildAt(2), "Chercher un nom, une langue").performClick();
-		Assert.assertTrue(Shadows.shadowOf(k).getNextStartedActivity().getBooleanExtra(Reglages.CHOOSE, false));
-		// The search itself, in the settings.
+		settle();
+		Chooser again = (Chooser) fr.getChildAt(2);
+		named(again, "Nom, langue").performClick();
+		write("zzzz");
+		settle();
+		Assert.assertEquals(0, again.listed().size());
+		named(again, "Fermer la recherche").performClick();
+		settle();
+		Assert.assertEquals(all, again.listed().size());
+		named(again, "Retour aux lettres").performClick();
+		Assert.assertEquals(2, fr.getChildCount());
+	}
+
+	/** The same list in the settings, whose search is a field like another. */
+	@Test
+	public void chosenLayoutInTheSettings() throws Exception {
+		start(1170);
 		Chooser s = new Chooser(
 			k,
 			new Chooser.Host() {
 				public void chosen(String id) {}
 
-				public Runnable search() {
-					return null;
-				}
+				public void close() {}
+
+				public void typing(PageInput s) {}
 			},
-			0,
-			0,
-			0,
-			0
+			v.colors,
+			1170,
+			false
 		);
-		Store.prefs(k).edit().remove("pickFilter").commit();
 		edit(s).setText(" BÉPO ");
 		Assert.assertTrue(s.listed().size() > 0);
 		for (Store.Item t : s.listed()) Assert.assertTrue(t.name, Words.fold(t.name + t.source).contains("bepo"));
@@ -262,9 +298,11 @@ public class KeptTest extends Bench {
 	}
 
 	static ListView list(ViewGroup w) {
-		for (int i = 0; i < w.getChildCount(); i++) if (w.getChildAt(i) instanceof ListView) return (ListView) w.getChildAt(
-			i
-		);
+		for (int i = 0; i < w.getChildCount(); i++) {
+			View v = w.getChildAt(i);
+			ListView l = v instanceof ListView ? (ListView) v : v instanceof ViewGroup ? list((ViewGroup) v) : null;
+			if (l != null) return l;
+		}
 		return null;
 	}
 

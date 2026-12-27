@@ -35,6 +35,7 @@ public class Clavier
 		Clips.Place,
 		Captures.Host,
 		Gifs.Host,
+		Chooser.Host,
 		Dictee.Host,
 		Lecture.Host,
 		Stage.Host,
@@ -567,6 +568,12 @@ public class Clavier
 	@Override
 	public void onComputeInsets(Insets o) {
 		super.onComputeInsets(o);
+		if (list instanceof Chooser && typing == null) {
+			// Higher than the keys for a moment: the application keeps its height under it, but no touch goes through.
+			o.contentTopInsets += frame.above;
+			o.visibleTopInsets += frame.above;
+			o.touchableInsets = Insets.TOUCHABLE_INSETS_FRAME;
+		}
 		if (stage != null) stage.insets(o);
 	}
 
@@ -2503,34 +2510,17 @@ public class Clavier
 		}
 		closeList();
 		raise();
-		list = new Chooser(
-			this,
-			new Chooser.Host() {
-				public void chosen(String id) {
-					closeList();
-					Store.choose(Clavier.this, id);
-				}
+		Chooser l = new Chooser(this, this, view.colors, view.getWidth(), true);
+		list = l;
+		int high = l.full(view.high());
+		frame.above = high - view.high();
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, high));
+	}
 
-				public Runnable search() {
-					return new Runnable() {
-						public void run() {
-							closeList();
-							requestHideSelf(0);
-							startActivity(
-								new Intent(Clavier.this, Reglages.class)
-									.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-									.putExtra(Reglages.CHOOSE, true)
-							);
-						}
-					};
-				}
-			},
-			view.colors.back,
-			view.colors.special,
-			view.colors.contrastOnBack(),
-			Palette.readable(view.colors.accent, view.colors.back, Palette.TEXT)
-		);
-		over();
+	@Override
+	public void chosen(String id) {
+		closeList();
+		Store.choose(this, id);
 	}
 
 	private void over() {
@@ -2600,9 +2590,10 @@ public class Clavier
 	public void typing(PageInput s) {
 		typing = s;
 		drawable();
-		int above = s == null ? 0 : ((Page) list).height();
-		frame.above = Math.max(0, above - (int) view.keysTop);
-		list.getLayoutParams().height = s == null ? view.high() : above;
+		Page page = (Page) list;
+		int high = s == null ? page.full(view.high()) : page.height();
+		frame.above = Math.max(0, high - (s == null ? view.high() : (int) view.keysTop));
+		list.getLayoutParams().height = high;
 		frame.requestLayout();
 		done();
 	}

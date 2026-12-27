@@ -49,14 +49,15 @@ final class Dialogues {
 					then.run();
 				}
 
-				public Runnable search() {
-					return null;
+				public void close() {
+					d[0].dismiss();
 				}
+
+				public void typing(PageInput s) {}
 			},
-			ui.card,
-			ui.page,
-			ui.ink,
-			ui.hot
+			Palette.of(ui.a),
+			ui.a.getResources().getDisplayMetrics().widthPixels,
+			false
 		);
 		d[0] = new AlertDialog.Builder(ui.a)
 			.setTitle("Dispositions")
