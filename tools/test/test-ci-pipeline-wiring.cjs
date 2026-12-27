@@ -2681,7 +2681,8 @@ function commonSiteProblems(source) {
 				'actual production dependencies'
 			);
 		}
-		same(build.steps.length, 6, 'closed production build steps');
+		const SEO = repoPaths.rel('tools.build', 'build-site-seo.cjs');
+		same(build.steps.length, 7, 'closed production build steps');
 		command(
 			build,
 			'Build and seal production site — ${{ matrix.lot }}',
@@ -2701,6 +2702,11 @@ function commonSiteProblems(source) {
 				}
 			},
 			'retain complete sealed output'
+		);
+		command(
+			build,
+			'Check the search engine rules of the production site — ${{ matrix.lot }}',
+			`set -euo pipefail\nnode ${SEO} --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"\n`
 		);
 		same(scan.steps.length, 8, 'closed accessibility shard steps');
 		same(

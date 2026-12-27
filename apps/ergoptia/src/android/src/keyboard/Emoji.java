@@ -104,7 +104,8 @@ final class Emoji {
 						boolean alone =
 							text == e.words
 								? to - from >= KEYWORD
-								: (from == 1 || text.charAt(from - 2) == ';') && (to == text.length() - 1 || text.charAt(to + 1) == ';');
+								: (from == 1 || text.charAt(from - 2) == ';') &&
+									(to == text.length() - 1 || text.charAt(to + 1) == ';');
 						if (!alone) continue;
 						if (count == found.length) found = Arrays.copyOf(found, 2 * count);
 						found[count++] = text.substring(from, to).hashCode();

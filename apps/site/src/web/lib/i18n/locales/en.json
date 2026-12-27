@@ -1983,7 +1983,7 @@
 	},
 	"statistics": {
 		"name": "Statistics",
-		"title": "Typing statistics: speed, errors, fingers and time per app | {@app}",
+		"title": "Typing statistics: speed, errors and finger load | {@app}",
 		"description": "Try the typing dashboards of {@app} on example data: words per minute, errors, finger load, keys saved, time per application. Everything stays on your computer.",
 		"heading": "See how you really type.",
 		"lead": "{@app} can measure your typing, on your own computer. It is off until you turn it on.",

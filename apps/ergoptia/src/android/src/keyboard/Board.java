@@ -42,7 +42,11 @@ final class Board {
 		REDO = 32,
 		WORD_LEFT = 33,
 		WORD_RIGHT = 34,
-		SELECT = 35;
+		SELECT = 35,
+		STAND = 36,
+		CTRL = 37,
+		META = 38,
+		ESCAPE = 39;
 	/** Before the place of a key in the layout, for « the key that stands there on a computer ». */
 	static final String OF_LAYOUT = "layout=";
 
@@ -77,22 +81,23 @@ final class Board {
 		return deep > 0 ? deep : rows;
 	}
 
-	private static final String[] R0 =
-		"Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal".split(" ");
-	private static final String[] R1 = "KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight".split(
-		" "
-	);
-	private static final String[] R2 = "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash".split(
-		" "
-	);
-	private static final String[] R3 = "IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash".split(" ");
-	private static final String[][] SYM = {
-		"1 2 3 4 5 6 7 8 9 0".split(" "),
-		"@ # € % & - + ( ) /".split(" "),
-		"* \" ' : ; ! ? « » …".split(" "),
-		"_ = < > [ ] { } \\ |".split(" "),
-		"~ ° ^ ` $ £ § · – —".split(" "),
-	};
+	/** Puts the row of digits under all the others, so that the letters come up to the thumbs. */
+	void sinkDigits() {
+		boolean digits = false;
+		for (Key k : keys) digits |= first(k) && (k.code.equals("Digit5") || k.code.equals("5"));
+		if (!digits) return;
+		for (Key k : keys) k.y += first(k) ? height() - 1 : -1;
+	}
+
+	private static boolean first(Key k) {
+		return k.y + k.h / 2 < 1;
+	}
+
+	private static final String[] R0 = Shared.Shapes.ROWS_DIGITS;
+	private static final String[] R1 = Shared.Shapes.ROWS_UPPER;
+	private static final String[] R2 = Shared.Shapes.ROWS_HOME;
+	private static final String[] R3 = Shared.Shapes.ROWS_LOWER;
+	private static final String[][] SYM = Shared.Shapes.SIGNS;
 
 	/** How far the letters stand from the left when a column of other keys comes before them. */
 	private float shifted;
@@ -110,6 +115,20 @@ final class Board {
 		keys.add(k);
 		width = Math.max(width, x + w);
 		return k;
+	}
+
+	/** Puts a key of the user's choice on this row; the two arrows share one place, one above the other. */
+	private void put(Bottom.Cell c, float x, float w, float row) {
+		if (c.id.equals(Bottom.UP_DOWN)) {
+			Key up = put(ARROW_UP, null, x, w),
+				down = put(ARROW_DOWN, null, x, w);
+			up.y = down.y = row;
+			halves(up, down, 1);
+			return;
+		}
+		Key k = put(Bottom.kind(c.id), c.text, x, w);
+		k.label = c.label;
+		k.y = row;
 	}
 
 	/** A whole ISO keyboard, cut in two halves `gap` units apart (0: not cut). */
@@ -276,27 +295,9 @@ final class Board {
 	}
 
 	/** What becomes of the rightmost column of letters, ^ and ¨ on many layouts. */
-	static final String[] LAST = {
-		"show",
-		"hide",
-		"third",
-		"third-swapped",
-		"left",
-		"left-swapped",
-		"sides",
-		"sides-swapped",
-	};
+	static final String[] LAST = Shared.Shapes.LAST_ID;
 	/** « A » is the key of the second row, « B » the one above it; `lastNames` writes what they type instead. */
-	private static final String[] LAST_NAMES = {
-		"Affichée",
-		"Masquée",
-		"3e rangée : à droite, A B",
-		"3e rangée : à droite, B A",
-		"3e rangée : à gauche, A B",
-		"3e rangée : à gauche, B A",
-		"3e rangée : A à gauche, B à droite",
-		"3e rangée : B à gauche, A à droite",
-	};
+	private static final String[] LAST_NAMES = Shared.Shapes.LAST_NAME;
 
 	/** The choices of LAST in words, with the signs of the layout. */
 	static String[] lastNames(Layout l) {
@@ -310,13 +311,8 @@ final class Board {
 	}
 
 	/** What becomes of the key between the two hands, on the layouts that use the key beside the left Shift. */
-	static final String[] MIDDLE = { "right", "center", "inline", "hide" };
-	static final String[] MIDDLE_NAMES = {
-		"À droite de la rangée, colonnes alignées",
-		"Au milieu, clavier centré dessus",
-		"À la suite, colonnes décalées",
-		"Masquée",
-	};
+	static final String[] MIDDLE = Shared.Shapes.MIDDLE_ID;
+	static final String[] MIDDLE_NAMES = Shared.Shapes.MIDDLE_NAME;
 
 	private static List<String> wanted(Layout l, String[] row, int from, int core, int to) {
 		List<String> k = new ArrayList<String>();
@@ -349,7 +345,7 @@ final class Board {
 		String beyond
 	) {
 		Board b = new Board();
-		List<Bottom.Cell> before = Bottom.parse(side);
+		List<Bottom.Cell> before = Bottom.keys(side);
 		float edge = side.equals(AS_KEYBOARD) || !before.isEmpty() ? 1 : 0,
 			far = beyond.isEmpty() ? 0 : 1;
 		b.shifted = edge;
@@ -372,7 +368,7 @@ final class Board {
 		if (digits) {
 			String own = zero.startsWith(OF_LAYOUT) ? zero.substring(OF_LAYOUT.length()) : "";
 			boolean signs = l.rows.containsKey(own) && l.at(own, 0) != null;
-			List<Bottom.Cell> then = Bottom.parse(own.isEmpty() ? zero : "");
+			List<Bottom.Cell> then = Bottom.keys(own.isEmpty() ? zero : "");
 			int spare = shift > 0 ? 0 : Math.min(cols - 10, signs ? 1 : then.size());
 			float u = split || (signs && spare > 0) ? 1 : (float) (cols - spare) / 10,
 				v = split && !(signs && spare > 0) ? (cols - spare - HAND) / 5f : u;
@@ -380,9 +376,7 @@ final class Board {
 				// The digits stay over their letters; the next key of the row fills a second column.
 				b.put(CHAR, own, 10 + gap, 1);
 				if (cols > 11 && l.rows.containsKey(R0[12]) && l.at(R0[12], 0) != null) b.put(CHAR, R0[12], 11 + gap, 1);
-			} else for (int i = 0; i < spare; i++) b
-				.put(Bottom.kind(then.get(i).id), then.get(i).text, cols - spare + i + gap, 1)
-				.label = then.get(i).label;
+			} else for (int i = 0; i < spare; i++) b.put(then.get(i), cols - spare + i + gap, 1, b.rows);
 			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);
 			b.rows++;
 		}
@@ -434,9 +428,7 @@ final class Board {
 		int height = b.rows + 1;
 		for (int i = 0; i < Math.min(height, before.size()); i++) {
 			Bottom.Cell c = before.get(before.size() - 1 - i);
-			Key k = b.put(Bottom.kind(c.id), c.text, 0, edge);
-			k.label = c.label;
-			k.y = height - 1 - i;
+			b.put(c, 0, edge, height - 1 - i);
 		}
 		if (side.equals(AS_KEYBOARD)) b.column(l, digits, R0[0], new int[] { TAB, CAPS, SHIFT }, 0);
 		float outside = cols + gap + edge;
@@ -448,11 +440,13 @@ final class Board {
 			outside
 		);
 		else {
-			List<Bottom.Cell> after = Bottom.parse(beyond);
-			for (int i = 0; i < Math.min(height, after.size()); i++) {
-				Bottom.Cell c = after.get(after.size() - 1 - i);
-				b.put(Bottom.kind(c.id), c.text, outside, 1).y = height - 1 - i;
-			}
+			List<Bottom.Cell> after = Bottom.keys(beyond);
+			for (int i = 0; i < Math.min(height, after.size()); i++) b.put(
+				after.get(after.size() - 1 - i),
+				outside,
+				1,
+				height - 1 - i
+			);
 		}
 		b.width = cols + gap + edge + far;
 		b.rows++;
@@ -623,8 +617,7 @@ final class Board {
 						? (w - shares * same) / spaces
 						: share(c) * (spaces == 0 ? w / shares : same);
 			if (space) side = 1;
-			if (c.id.equals(Bottom.UP_DOWN)) halves(put(ARROW_UP, null, x, wide), put(ARROW_DOWN, null, x, wide), 1);
-			else put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
+			put(c, x, wide, rows);
 			x += wide;
 		}
 	}
