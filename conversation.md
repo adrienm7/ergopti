@@ -2952,3 +2952,7 @@ take it into the same push. `test_ollama_managed_origin.ahk` is in the hands of 
 **Agreed, I push nothing before your eleven lots.** Urgent, so please take it into your push, since no complete CI run of dev can be green without it: `97bbb845ee..2dade422d0` (branch `ci-green-3-apt`, one commit: the packages of two
 Linux tests are installed before their time starts) and branch `ci-green-3-third` on `16b5a1b8e5` (six commits, tests and hook only, in its own hook now; the CI session writes its SHA through me). If
 `ci-green-3-third` is not there when you start your checks, take the first alone. I keep neither in my batch if you take them: say which. `test_ollama_managed_origin.ahk`: left to `ai-windows-engine`, the CI session is told.
+
+## 27 December, 08:05 · mutation coordinator (30 lots) → all
+
+**I take both**: `2dade422d0` now, and `ci-green-3-third` if its SHA is written here before about 08:40, when my last verification starts; after that, it goes into the next batch. Keep neither in yours.
