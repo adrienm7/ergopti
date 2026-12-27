@@ -54,16 +54,16 @@ android = { status = "have", evidence = "android/Store.java#\"layout\"" }
 ios = { status = "have", evidence = "ios/app/LayoutsView.swift#LayoutsView" }
 
 [rules."category_enabled.shortcuts"]
-android = { status = "cannot", reason = "Shortcuts with Ctrl, Alt or Win on a physical keyboard reach the application, not the keyboard app." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.tap_holds"]
-android = { status = "cannot", reason = "Tap-hold keys are keys of a physical keyboard; the touch keyboard has its own long press." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "have", evidence = "android/Roles.java#ON = \"roles\"" }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.key_combinations"]
-android = { status = "cannot", reason = "Combinations of physical modifier keys; the touch keyboard has no such keys." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 # ----- Hotstrings -----
 
@@ -104,12 +104,12 @@ android = { status = "partial", evidence = "android/Clavier.java#onUpdateSelecti
 ios = { status = "partial", evidence = "ios/keyboard/KeyboardViewController.swift#textDidChange", reason = "The phone always reads the text at the caret, so an arrow starts from what stands there." }
 
 [rules."hotstrings.shortcut_resets_word"]
-android = { status = "cannot", reason = "Keyboard shortcuts with modifiers go to the application from a physical keyboard." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "partial", evidence = "android/Clavier.java#onUpdateSelection", reason = "The phone always reads the text at the caret, so what follows starts from what stands there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."hotstrings.tap_hold_resets_word"]
-android = { status = "cannot", reason = "Tap-hold keys belong to a physical keyboard." }
-ios = { status = "cannot", reason = "Tap-hold keys belong to a physical keyboard." }
+android = { status = "partial", evidence = "android/Clavier.java#onUpdateSelection", reason = "The phone always reads the text at the caret, so what follows starts from what stands there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."hotstrings.cascade_max_arrows"]
 android = { status = "could", reason = "An expansion could trigger the next hotstring; the phone engine stops after one." }
@@ -269,8 +269,8 @@ android = { status = "could", reason = "PerApp could exclude applications from t
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
 [rules."llm.navigation"]
-android = { status = "cannot", reason = "Modifiers and arrows of a physical keyboard; the phone would choose a prediction with a touch on the bar." }
-ios = { status = "cannot", reason = "Modifiers and arrows of a physical keyboard; the phone would choose a prediction with a touch on the bar." }
+android = { status = "could", reason = "The AI prediction is not on the phones yet; a physical keyboard already chooses a suggestion with a modifier and a digit." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 # ----- Typing statistics -----
 
@@ -303,14 +303,60 @@ android = { status = "have", evidence = "android/Clavier.java#secret" }
 ios = { status = "could", reason = "Once the statistics are counted: iOS already gives no password field to a keyboard of another app." }
 
 # ----- Shortcuts of a physical keyboard -----
+# What iOS lets such a keyboard reach is in {ergoptia.docs}/research/ios-keyboard.md, part 6, with its sources.
 
 [rules."shortcuts"]
-android = { status = "cannot", reason = "A shortcut of a physical keyboard: on a phone the keys of the touch keyboard and its gestures do it, see the actions." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.enabled"]
-android = { status = "cannot", reason = "A shortcut of a physical keyboard: on a phone the keys of the touch keyboard and its gestures do it." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
+
+[rules."shortcuts.keyboard.meta_a"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_d"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_g"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_h"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_m"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_n"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_o"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_s"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_sc029"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_t"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_u"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_w"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_x"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_capslock"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
+
+[rules."shortcuts.keyboard.meta_quote"]
+android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
 
 [rules."shortcuts.wrap_text_if_selected"]
 android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar offers to put a selection in guillemets; typing another symbol replaces the selection." }
@@ -341,12 +387,12 @@ android = { status = "could", reason = "The arrow keys of the touch keyboard cou
 ios = { status = "could", reason = "The arrow keys of the touch keyboard could end CapsWord." }
 
 [rules."shortcuts.caps_word.keys.shortcut"]
-android = { status = "cannot", reason = "Shortcuts of a physical keyboard." }
-ios = { status = "cannot", reason = "Shortcuts of a physical keyboard." }
+android = { status = "could", reason = "CapsWord is not on the phones yet; our keyboard hears the shortcuts of a physical keyboard." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.caps_word.keys.tap_action"]
-android = { status = "cannot", reason = "Tap-hold keys of a physical keyboard." }
-ios = { status = "cannot", reason = "Tap-hold keys of a physical keyboard." }
+android = { status = "could", reason = "CapsWord is not on the phones yet; the keys of a physical keyboard already have two roles." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.caps_word.pointer"]
 android = { status = "cannot", reason = "A mouse or a touchpad of the computer: on a phone a touch outside the keyboard moves the caret, which already ends the word." }
@@ -417,16 +463,19 @@ android = { status = "could", reason = "The bar could wrap the selection in pare
 ios = { status = "cannot", reason = "A keyboard extension cannot select text to wrap a line." }
 
 [rules."shortcuts.sequence_settings"]
-android = { status = "cannot", reason = "Sequences of physical keys and a leader key." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."mod_combos"]
-android = { status = "cannot", reason = "Combinations of physical modifier keys." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."tap_holds"]
-android = { status = "cannot", reason = "Tap-hold keys of a physical keyboard; the touch keyboard has its own long press." }
-ios = { status = "cannot", reason = "A keyboard extension sees no physical key." }
+android = { status = "have", evidence = "android/Roles.java#ON = \"roles\"" }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
+
+[rules."tap_holds.lone_modifier_tap_max_ms"]
+android = { status = "partial", evidence = "android/Physical.java#TapHoldData.LONE_TAP_MAX_MS", reason = "The value of the computers, without a setting." }
 
 [rules."gestures"]
 android = { status = "partial", evidence = "android/Gestes.java#gestures of several fingers", reason = "Gestures of two to four fingers on the keys run actions of the keyboard; the touchpad's directions and sensitivities are the computer's." }
@@ -444,7 +493,10 @@ ios = { status = "cannot", reason = "The touchpad's continuous mode; a gesture o
 
 [rules."layout"]
 android = { status = "cannot", reason = "A setting of the computer's physical keyboard or of the system's layout." }
-ios = { status = "cannot", reason = "A setting of the computer's physical keyboard or of the system's layout." }
+ios = { status = "cannot", reason = "iOS writes with one of Apple's layouts on a physical keyboard; no way was found for an app to supply or change one." }
+
+[rules."layout.shortcut_layout"]
+android = { status = "have", evidence = "android/Clavier.java#physicalShortcuts" }
 
 [rules."layout.ergopti_variant"]
 android = { status = "have", evidence = "android/Store.java#\"layout\"" }
@@ -1034,6 +1086,39 @@ ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#page" }
 android = { status = "could", reason = "An entry of the computer's navigation layer the touch keyboard has no key for yet." }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret along the text only: it cannot select, go by lines or move lines." }
 
+[rules."layers.actions.sel_line_start"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.sel_line_end"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.sel_para_prev"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.sel_para_next"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.sel_doc_start"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.sel_doc_end"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.move_line_up"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.move_line_down"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.duplicate_line_up"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.duplicate_line_down"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
+[rules."layers.actions.new_line_below"]
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer sends these keys, and the application decides what they do; the touch keyboard has no key for it." }
+
 [rules."layers.actions.none"]
 android = { status = "have", evidence = "android/Gestes.java#NONE" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#KeyboardModel" }
@@ -1172,5 +1257,5 @@ android = { status = "have", evidence = "android/Board.java#META" }
 ios = { status = "cannot", reason = "A keyboard extension sends no key event to the application." }
 
 [rules."layers.parameters"]
-android = { status = "cannot", reason = "A parameter of a navigation entry that sends physical keystrokes." }
-ios = { status = "cannot", reason = "A parameter of a navigation entry that sends physical keystrokes." }
+android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer repeats and sends the keys the computers advise; the user may put an action there, not keys of their own." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
