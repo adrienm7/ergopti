@@ -87,24 +87,24 @@ helpers.describe("Linux script chords: exact configuration ownership", function(
 	end)
 end)
 
+--- Queues the pause chord, lets `between` move the configuration, runs the tick.
+local function after(between)
+	with_chords(nil, function(Chords, log)
+		log.init()
+		helpers.assert_true(Chords.on_key(ENTER))
+		between(Chords, log)
+		log.run()
+		helpers.assert_eq(log.executed, {})
+	end)
+end
+
+local function own_and_release(Chords)
+	local owner = {}
+	helpers.assert_true(Chords.acquire_configuration(owner))
+	helpers.assert_true(Chords.release_configuration(owner))
+end
+
 helpers.describe("Linux script chords: a queued press the configuration moved under", function()
-	--- Queues the pause chord, lets `between` move the configuration, runs the tick.
-	local function after(between)
-		with_chords(nil, function(Chords, log)
-			log.init()
-			helpers.assert_true(Chords.on_key(ENTER))
-			between(Chords, log)
-			log.run()
-			helpers.assert_eq(log.executed, {})
-		end)
-	end
-
-	local function own_and_release(Chords)
-		local owner = {}
-		helpers.assert_true(Chords.acquire_configuration(owner))
-		helpers.assert_true(Chords.release_configuration(owner))
-	end
-
 	helpers.it("(mutation-chords) stays canceled after an edit that follows a released owner", function()
 		after(function(Chords)
 			own_and_release(Chords)
@@ -119,6 +119,34 @@ helpers.describe("Linux script chords: a queued press the configuration moved un
 		end)
 	end)
 
+	helpers.it("(mutation-chords) stays canceled after the switch was set", function()
+		after(function(Chords)
+			helpers.assert_true(Chords.set_chords_enabled(true))
+		end)
+	end)
+
+	helpers.it("(mutation-chords) an owner taken while the press is judged is outdated by its apply", function()
+		with_chords(nil, function(Chords, log)
+			local owner, take = {}, false
+			Chords.init({
+				is_paused = function()
+					if take then
+						take = false
+						Chords.acquire_configuration(owner)
+					end
+					return false
+				end,
+				defer = log.ports.defer,
+			})
+			take = true
+			helpers.assert_true(Chords.on_key(ENTER))
+			helpers.assert_true(Chords.apply_configuration(owner, Chords.configuration_snapshot(owner)))
+			helpers.assert_true(Chords.release_configuration(owner))
+			log.run()
+			helpers.assert_eq(log.executed, {})
+		end)
+	end)
+
 	helpers.it("(mutation-chords) stays canceled after the owner reapplied the state", function()
 		after(function(Chords)
 			local owner = {}
@@ -128,6 +156,9 @@ helpers.describe("Linux script chords: a queued press the configuration moved un
 		end)
 	end)
 
+end)
+
+helpers.describe("Linux script chords: a queued press the daemon moved under", function()
 	helpers.it("(mutation-chords) stays canceled across a reset and a new boot", function()
 		after(function(Chords, log)
 			Chords._reset()
@@ -167,7 +198,7 @@ helpers.describe("Linux script chords: the reset seam", function()
 			log.init()
 			log.paused = true
 			local catalogue = Chords.catalogue()
-			helpers.assert_eq(Chords.catalogue(), catalogue, "read once")
+			helpers.assert_true(rawequal(Chords.catalogue(), catalogue), "read once")
 			helpers.assert_eq(Chords.slot_runs("script_altgr_delete"), false)
 			Chords.acquire_configuration({})
 			Chords._reset()
