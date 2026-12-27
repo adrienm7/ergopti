@@ -185,6 +185,108 @@
 				]
 			},
 			{
+				"title": "Texte sélectionné",
+				"help": "Un signe tapé se met des deux côtés, au lieu de remplacer le texte. Les lettres, les chiffres et l’espace le remplacent toujours.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "wrap",
+						"label": "Entourer avec un signe",
+						"help": "« ( » ou « ) » sur un mot sélectionné écrit (mot). Le texte reste sélectionné, pour ajouter un autre signe",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "wrap_delimiters",
+						"label": "Parenthèses et crochets",
+						"help": "( ) [ ] { } < >",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_quotes",
+						"label": "Guillemets et apostrophes",
+						"help": "« » “ ” \" ' ‘ ’ „",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_formatting",
+						"label": "Mise en forme",
+						"help": "* _ ~ `",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_dashes",
+						"label": "Tirets",
+						"help": "- – —",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_decorative",
+						"label": "Crochets décoratifs",
+						"help": "【 】 《 》 ❬ ❭",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_punctuation",
+						"label": "Ponctuation",
+						"help": "! ? . , ; :",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_operators",
+						"label": "Barres et opérateurs",
+						"help": "| / \\ + = ^ %",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_signs",
+						"label": "Autres signes",
+						"help": "@ # $ & °",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
 				"title": "Précision",
 				"help": "Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien.",
 				"rows": [

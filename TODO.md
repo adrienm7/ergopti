@@ -507,8 +507,7 @@ Faults others are blamed for, and we deserve too:
 
 New, by use:
 
-- [ ] **High.** A sign typed over a selection goes on both sides, with the pairs of the computers (`wrap_symbols.json`); the text stays
-      selected. Cases in `wrap_vectors.json`. (HeliBoard; Android, iOS; S)
+- [ ] **High.** A sign typed over a selection goes on both sides: done on Android. Cases in `wrap_vectors.json`. (HeliBoard; iOS; S)
 - [ ] **High.** Backspace held erases words after a while; a slide on it selects words, back gives them back. (Gboard, SwiftKey; S)
 - [ ] **Medium.** Slide from ?123 to a sign, then the letters. (Gboard, iOS; Android; S)
 - [ ] **Medium.** Enter shows what it does (send, search, next); a long press gives a new line where it sends. (Android; S)

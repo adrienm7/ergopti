@@ -90,4 +90,74 @@ public class WrapTest extends Bench {
 		Assert.assertTrue(Wrap.of("»", usual()).around(f));
 		Assert.assertEquals("le «\u00a0mot\u00a0» ici", f.e.toString());
 	}
+
+	private void open(String text, int from, int to) throws Exception {
+		start(1170);
+		ready();
+		pick(text, from, to);
+	}
+
+	private void pick(String text, int from, int to) {
+		k.f.e.clear();
+		k.f.e.append(text);
+		Selection.setSelection(k.f.e, from, to);
+		k.onUpdateSelection(0, 0, from, to, -1, -1);
+	}
+
+	/** From the keys: each sign goes around, one step at a time for « Annuler », and Backspace still erases. */
+	@Test
+	public void theKeysWrapAndUndoGivesBack() throws Exception {
+		open("le mot ici", 3, 6);
+		k.value("(");
+		Assert.assertEquals("le (¦mot¦) ici", marked(k.f));
+		k.value("*");
+		Assert.assertEquals("le (*¦mot¦*) ici", marked(k.f));
+		k.act("undo");
+		eq("le (mot) ici");
+		k.act("undo");
+		Assert.assertEquals("le ¦mot¦ ici", marked(k.f));
+		k.value("a");
+		eq("le a ici");
+	}
+
+	/** A French layout writes its quote and its space with one key. */
+	@Test
+	public void aKeyOfTwoSignsIsOne() throws Exception {
+		open("mot", 0, 3);
+		k.value("«\u00a0");
+		Assert.assertEquals("«\u00a0¦mot¦\u00a0»", marked(k.f));
+	}
+
+	@Test
+	public void theUserChooses() throws Exception {
+		open("mot", 0, 3);
+		Store.prefs(k).edit().putBoolean("wrap_dashes", true).putBoolean("wrap_delimiters", false).commit();
+		k.value("-");
+		eq("-mot-");
+		pick("mot", 0, 3);
+		k.value("(");
+		eq("(");
+		Store.prefs(k).edit().putBoolean(Wrap.ON, false).commit();
+		pick("mot", 0, 3);
+		k.value("-");
+		eq("-");
+	}
+
+	/** Where a sign is a part of an address or of code, it is written as it is. */
+	@Test
+	public void notInAnAddressNorAPassword() throws Exception {
+		start(1170);
+		int text = android.text.InputType.TYPE_CLASS_TEXT;
+		for (int type : new int[] {
+			text | android.text.InputType.TYPE_TEXT_VARIATION_URI,
+			text | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+			text | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD,
+			text | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+		}) {
+			field(type);
+			pick("mot", 0, 3);
+			k.value("_");
+			eq("_");
+		}
+	}
 }
