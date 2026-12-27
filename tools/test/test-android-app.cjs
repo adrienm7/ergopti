@@ -249,6 +249,15 @@ function checkEmojiStyles() {
 	const text = fs.readFileSync(file, 'utf8');
 	const styles = JSON.parse(text);
 	assert.equal(text, `${JSON.stringify(styles, null, '\t')}\n`, 'its tool compares every byte');
+	// Its release stands beside those of the app: no program may take it for a version (channel_vectors.json).
+	assert.doesNotMatch(styles.release, /^v?\d/);
+	const release = fs.readFileSync(
+		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
+		'utf8'
+	);
+	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
+		assert.ok(release.includes(told), told);
+	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
 	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
 	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
 	for (const { published, fonts, archive } of SETS)
