@@ -2523,6 +2523,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/refusals/test_private_handoff_steps.ahk
 #Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
 #Include unit/core/text/toml/test_session_refusal_queries.ahk
+#Include unit/core/text/test_tail_scalar_words.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
