@@ -50,6 +50,7 @@ local OPPOSITE_HAND = {
 	{ "+j 20 +spacebar 20 -spacebar 20 +k 20 +s 20 -s 20 +f 20 -f -k -j", "ctrl+spacebar ctrl+shift+s ctrl+shift+f" },
 	{ "+d 300 +s 20 +l 20 -l 20 +f 300 +k -k -f -s -d", "shift+alt+l ctrl+shift+alt+k" },
 	{ "+s 120 +f 220 -s 20 +d 20 -f 20 -d", "s f d" },
+	{ "+f -f 160 +f 20 -f 20 +l 300 +r -r -l", "f f l r" },
 	{ "+left_arrow -left_arrow 20 +f 300 +j -j -f", "left_arrow ctrl+j" },
 }
 
