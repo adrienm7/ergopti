@@ -747,6 +747,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/dynamic/test_user_code_run.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_source.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_worker.ahk"] := true
+		Names["unit/hotstrings/engine/dynamic/typography/test_corrected_text.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_layer_steps.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_settled_signs.ahk"] := true
@@ -2482,6 +2483,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_run.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_source.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_worker.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_corrected_text.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_layer_steps.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_same_as_lua.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_settled_signs.ahk
