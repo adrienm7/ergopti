@@ -7,7 +7,7 @@
 		"dead_export": 455,
 		"long_function": 4876,
 		"duplicate_block": 3300,
-		"long_file": 5636,
+		"long_file": 5635,
 		"import_cycle": 308
 	},
 	"files": {
@@ -7263,8 +7263,7 @@
 			"complex_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/extension_packs.lua": {
-			"complex_function": 1,
-			"long_file": 1
+			"complex_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/personal_hotstrings.lua": {
 			"complex_function": 2,

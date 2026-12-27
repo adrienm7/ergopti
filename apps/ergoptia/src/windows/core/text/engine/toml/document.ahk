@@ -453,6 +453,27 @@ TOML_ParseDocument(Source, &Records := 0, &Physical := 0, KeepWideIntegers := fa
 }
 
 /**
+ * What a log says of a document TOML_ParseDocument refused: the number of the line
+ * and the reason, never the text of the line, which is the user's.
+ * @param {String} Source - The refused text.
+ * @param {Error} Err - What the parse raised.
+ * @returns {String} "line 3: the reason".
+ */
+TOML_DocumentFault(Source, Err) {
+	; The refusal of a wide integer already says its line.
+	if RegExMatch(Err.Message, "^line \d+: ")
+		return Err.Message
+	Physical := [], Line := 1
+	; A refused document leaves in Physical the records read before the fault.
+	try TOML_ParseDocument(Source, , &Physical)
+	for Row in Physical {
+		StrReplace(Row.Text, "`n", , , &Breaks)
+		Line += Breaks
+	}
+	return "line " . Line . ": " . Err.Message
+}
+
+/**
  * Reads a hotstring file to list or show it. One entry whose priority is no
  * integer must not hide the other hotstrings of the file, so that number stays
  * text; a save reads the file through TOML_ParseDocument, which refuses it.

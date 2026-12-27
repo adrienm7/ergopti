@@ -8,7 +8,7 @@ Lane `windows` (AutoHotkey under Wine), configuration
 ## Under way (27 December)
 
 Branch `mutation/hotstrings-windows-end`, made from the branch above. It holds dev `ff096b65e4`.
-The figures of « State » and of « Scores » are those **before** this work: nothing is measured yet.
+The figures of « State » and of « Scores » are those **before** this work.
 
 - **Done:** a test or a written reason for each of the 390 `survived` rows of the list, and for the
   110 `open` rows of `personal_info_editor/init.ahk`. The new tests were seen red on the change for
@@ -43,10 +43,39 @@ The figures of « State » and of « Scores » are those **before** this work: n
   `ai/engine/defaults.ahk` read short shipped files, `ollama_payload.ahk` and `settings/profiles.ahk` hold it in
   functions no shipped code calls. `keyboard/engine/layers/loader.ahk` goes to the lot keyboard-windows, and a damaged
   line that makes macOS and Linux refuse a whole file to hotstrings-macos.
+- **Repaired after the reviews**, each with a test seen red first: a damaged priority no longer loses the other
+  hotstrings; the editor names the damaged line when it cannot save; a power of a template refuses what is no number;
+  a broken extension is left alone when another is switched (Windows) or loaded (Linux; macOS was right).
+- **Dotted keys (Windows only):** `keys.KeyF = "ctrl"` under `[home_row]` of `tap_hold.toml`, a binding of an extension's manifest
+  and the Win shortcuts read again after a change were read as flat rows. They are read as documents now, and
+  `home_row/settings.json` and `extension_binding_vectors.json` hold the three systems. `config.toml` was already read so.
+  `ParseTomlFile` stays flat: its other readers read shipped files only.
+- **Seen, not repaired:** `enabled = 1` under `[home_row]` turns it on under Windows and is refused elsewhere; the macOS and
+  Linux editors do not name the damaged line; Linux `shortcuts/ui/menu/shortcuts.lua` lists a broken extension without telling it.
 - **Latent, not reachable:** if the path of the personal information file changed while
   its editor opens, the opening would stop but report success. The path is only set at the start.
 - **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
   the command below. The tool of dev is in the branch: skip its restore step.
+
+## To try on a real Windows
+
+Everything ran under Wine, which types into no real application. Keep a copy of `personal_hotstrings.toml` first.
+
+1. **Fast typing.** In Notepad, Word, a browser field and Windows Terminal, type twenty triggers in a row without a pause,
+   an end character after each. Expected: every text is whole, in order, with no letter lost or doubled.
+2. **Change of window during a send.** Fire a hotstring of 2,000 characters and press Alt+Tab at once. Expected: nothing is typed
+   in the second window beyond what was already sent, and the next hotstring there works.
+3. **Undo and selection.** Fire a hotstring, press Backspace at once, then type the trigger again. Do it once with text selected.
+   Expected: the trigger comes back, then expands again; the clipboard still holds what it held.
+4. **A long hotstring.** In the editor, save one whose text is a page of code of 10,000 characters full of quotes and backslashes.
+   Expected: it is saved, types whole, and the other hotstrings still work after a restart of the driver.
+5. **A damaged file.** Close the driver, add the line `x = { output = "\uD800" }` between two hotstrings, start it. Expected: the
+   two others expand, the log says one is left out without its text, the editor refuses to save, and the file is unchanged.
+6. **Read again after a save.** Change a hotstring in the editor and fire it without a restart; then change the file in
+   another program and open the editor again. Expected: the new text both times.
+7. **Settings window and Studio.** With the damaged file of step 5, open both. Expected: every section and the two hotstrings are listed.
+8. **Personal information.** Open its editor, change a value, save, and fire the tag. Expected: the preview hides the private
+   value, and the text typed is the new one.
 
 ## State
 

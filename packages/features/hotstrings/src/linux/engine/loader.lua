@@ -52,6 +52,7 @@ local TableUtil = require("core.text.engine.table_util")
 local NativePath = require("core.fs.engine.native_path")
 local OutputTokens = require("hotstrings.engine.output_tokens")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local Extensions = require("hotstrings.engine.extensions")
 local FileHead = require("core.fs.engine.file_head")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local LanguageConflicts = require("hotstrings.engine.language_conflicts")
@@ -226,6 +227,7 @@ end
 --- where a category is
 ---   { id, path, description = {locale → text}, delay, show_tooltip, color,
 ---     sections_order = array, sections = { [name] = { count } }, count }
+--- and, when it did not commit, failed = the set of the source paths that refuse it.
 function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 	Logger.start(LOG, "Loading hotstrings from %d file(s)…", type(paths) == "table" and #paths or 0)
 	if type(paths) ~= "table" then
@@ -237,6 +239,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 	local categories = {}
 	local errors = 0
 	local aggregate_committed = true
+	-- The sources that refuse this catalogue, for a caller that can do without one.
+	local failed = {}
 	local deferred = type(options) == "table" and options.defer_source_snapshots == true
 	local inverse = inverse_receipt and _source_receipts[inverse_receipt] or nil
 	local prepared_snapshots = deferred and {} or nil
@@ -280,8 +284,14 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 			if data then
 				Logger.warn(LOG, "Source '%s' did not commit — retaining its last healthy snapshot.",
 					tostring(path))
+			elseif Extensions.parse_category_key(forced_group) then
+				-- An extension adds categories: a file of it that cannot be read costs
+				-- itself, as on Windows and macOS, never every other hotstring.
+				Logger.error(LOG, "Extension file '%s' cannot be read and is left out; the other hotstrings still load.",
+					tostring(path))
 			else
 				aggregate_committed = false
+				failed[path] = true
 				Logger.error(LOG, "Source '%s' did not commit and has no healthy snapshot.", tostring(path))
 			end
 		elseif prepared == nil and not deferred then
@@ -463,6 +473,7 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		categories = categories,
 		errors = errors,
 		committed = aggregate_committed,
+		failed = failed,
 		source_receipt = receipt,
 	}
 end
