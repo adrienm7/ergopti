@@ -66,4 +66,7 @@ return {
 	"tests.unit.gestures.engine.config.test_manager_switch_recovery",
 	"tests.unit.gestures.engine.config.test_manager_parameter_reads",
 	"tests.unit.gestures.engine.config.test_manager_scope_lifecycle",
+	"tests.unit.gestures.engine.engine.test_reading_answers",
+	"tests.unit.gestures.engine.engine.test_reading_lifecycle",
+	"tests.unit.gestures.engine.engine.test_running_fallthrough",
 }
