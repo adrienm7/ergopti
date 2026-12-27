@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Spawned = require("tests.lua.diagnostics.spawned_script")
+local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.module_graph_bench_fixture")
 local RepoPaths = require("core.text.engine.repo_paths")
 

@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Spawned = require("tests.lua.diagnostics.spawned_script")
+local Spawned = require("tests.lua.platform.spawned_script")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
 local ADAPTER = Spawned.tool(checkout, "lib/layouts/layout_source_export.lua")

@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Spawned = require("tests.lua.diagnostics.spawned_script")
+local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.hot_path_bench_fixture")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
