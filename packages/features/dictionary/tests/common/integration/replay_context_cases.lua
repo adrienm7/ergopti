@@ -1,4 +1,4 @@
---- packages/features/dictionary/tests/common/integration/replay_context_cases.lua
+--- dictionary/tests/integration/replay_context_cases.lua
 
 --- ==============================================================================
 --- MODULE: Replay Of The Shared Word Cases (Lua)
@@ -8,18 +8,18 @@
 --- and Swift engines, and fails on the first answer that differs. Runs on Lua
 --- 5.4 and on LuaJIT.
 ---
---- USAGE: lua replay_context_cases.lua <package> <catalog> fr=french … < lines
+--- USAGE: lua replay_context_cases.lua <engine> <generated> <catalog> fr=french … < lines
 --- ==============================================================================
 
-local package_dir = assert(arg[1], "the dictionary package folder")
-local catalog = assert(arg[2], "the catalog folder")
+local folders = { assert(arg[1], "the folder of the engine"), assert(arg[2], "the folder of its generated modules") }
+local catalog = assert(arg[3], "the catalog folder")
 
 -- The engine's modules come from the package as the drivers' mount places them.
 local function searcher(name)
 	local leaf = name:match("^dictionary%.engine%.words%.([%w_]+)$")
 	if not leaf then return nil end
-	for _, folder in ipairs({ "/src/common/engine/words/", "/_generated/common/engine/words/" }) do
-		local path = package_dir .. folder .. leaf .. ".lua"
+	for _, folder in ipairs(folders) do
+		local path = folder .. "/" .. leaf .. ".lua"
 		local file = io.open(path, "rb")
 		if file then
 			file:close()
@@ -57,7 +57,7 @@ local rules = Rules.new(read(catalog .. "/languages/context.toml"))
 local user = UserWords.new(letters, rules)
 local languages, keyboards, engines = {}, {}, {}
 
-for i = 3, #arg do
+for i = 4, #arg do
 	local code, folder = arg[i]:match("^([^=]+)=(.+)$")
 	local shipped = catalog .. "/common/dictionaries/" .. code .. ".txt"
 	local words = exists(shipped) and shipped or (catalog .. "/languages/" .. folder .. "/words.txt")
@@ -168,70 +168,94 @@ local function context_of(text, language)
 	return Context.of(text, rules:elisions(language), rules:shortened(language), letters)
 end
 
-local function answer(f)
-	local op = f[1]
-	if op == "keyboard" then
-		keyboards[f[2]] = keyboard(f[3])
-		return ""
-	elseif op == "forget-all" then
-		user = UserWords.new(letters, rules)
-		return ""
-	elseif op == "learn" then
-		user:learn(context_of(f[3], f[2]), f[4])
-		return ""
-	elseif op == "keep" then
-		user:keep(f[2])
-		return ""
-	elseif op == "forget" then
-		user:forget(f[2])
-		return ""
-	elseif op == "reload" then
-		local saved = user:save()
-		user = UserWords.new(letters, rules)
-		user:load(saved)
-		return ""
-	elseif op == "words" then
-		return table.concat(user:list(), "|")
-	elseif op == "each" then
-		return visited(languages[f[2]], split(f[3], ","))
-	elseif op == "context" then
-		local read_context = context_of(f[3], f[2])
-		return read_context.first .. "|" .. read_context.second .. "|" .. read_context.typed
-	elseif op == "min-times" then
-		user:set_min_times(tonumber(f[2]))
-		return ""
-	end
-	local first_language = split(f[2], ",")[1]
-	local context = context_of(f[6], first_language)
-	-- An engine keeps nothing but what it already found out: one serves every question it would answer alike.
+--- The engine that answers the questions of a line; one serves every question it would answer alike, since an
+--- engine keeps nothing but what it already found out.
+local function engine_for(f)
 	local key = table.concat({ f[2], f[3], f[4] }, "\t")
 	local engine = engines[key]
 	if not engine or engine.user ~= user or engine.neighbors ~= keyboards[f[4]] then
 		engine = Engine.new(letters, rules, named(f[2]), named(f[3]), keyboards[f[4]], user)
 		engines[key] = engine
 	end
-	local strength = f[5]
-	if op == "correct" or op == "mend" or op == "join" then
-		local next_word = (#f > 8 and f[9] ~= "") and f[9] or nil
-		local made
-		if op == "join" then made = engine:join(context, next_word, strength)
-		elseif op == "mend" then made = engine:mend(f[6], next_word, strength, touches(f))
-		else
-			local beyond = (#f > 9 and f[10] ~= "") and f[10] or nil
-			made = engine:correct(context, next_word, beyond, strength, touches(f), strays(f))
-		end
-		return made == nil and "" or (made.kind .. "|" .. made.text)
-	elseif op == "next-letters" then
-		return likeliest(engine:next_letters(context))
-	elseif op == "alternatives" then
+	return engine
+end
+
+local function next_of(f)
+	if #f > 8 and f[9] ~= "" then return f[9] end
+	return nil
+end
+
+local function made(correction)
+	if correction == nil then return "" end
+	return correction.kind .. "|" .. correction.text
+end
+
+--- What each operation of a line answers, by its name.
+local OPERATIONS = {
+	keyboard = function(f)
+		keyboards[f[2]] = keyboard(f[3])
+		return ""
+	end,
+	["forget-all"] = function()
+		user = UserWords.new(letters, rules)
+		return ""
+	end,
+	learn = function(f)
+		user:learn(context_of(f[3], f[2]), f[4])
+		return ""
+	end,
+	keep = function(f)
+		user:keep(f[2])
+		return ""
+	end,
+	forget = function(f)
+		user:forget(f[2])
+		return ""
+	end,
+	reload = function()
+		local saved = user:save()
+		user = UserWords.new(letters, rules)
+		user:load(saved)
+		return ""
+	end,
+	words = function() return table.concat(user:list(), "|") end,
+	each = function(f) return visited(languages[f[2]], split(f[3], ",")) end,
+	context = function(f)
+		local read_context = context_of(f[3], f[2])
+		return read_context.first .. "|" .. read_context.second .. "|" .. read_context.typed
+	end,
+	["min-times"] = function(f)
+		user:set_min_times(tonumber(f[2]))
+		return ""
+	end,
+	correct = function(f, engine, context)
+		local beyond = nil
+		if #f > 9 and f[10] ~= "" then beyond = f[10] end
+		return made(engine:correct(context, next_of(f), beyond, f[5], touches(f), strays(f)))
+	end,
+	mend = function(f, engine) return made(engine:mend(f[6], next_of(f), f[5], touches(f))) end,
+	join = function(f, engine, context) return made(engine:join(context, next_of(f), f[5])) end,
+	["next-letters"] = function(_, engine, context) return likeliest(engine:next_letters(context)) end,
+	alternatives = function(f, engine, context)
 		return table.concat(engine:alternatives(context, tonumber(f[8])), "|")
-	elseif op == "suggest" then
-		local count = (#f > 7 and f[8] ~= "") and tonumber(f[8]) or nil
+	end,
+	suggest = function(f, engine, context)
+		local count = nil
+		if #f > 7 and f[8] ~= "" then count = tonumber(f[8]) end
 		local texts = {}
-		for _, offer in ipairs(engine:suggest(context, strength, count)) do texts[#texts + 1] = offer.text end
+		for _, offer in ipairs(engine:suggest(context, f[5], count)) do texts[#texts + 1] = offer.text end
 		return table.concat(texts, "|")
-	end
-	error("unknown operation " .. op)
+	end,
+}
+
+--- The operations that ask an engine, from the place of a text.
+local ASKED = { correct = true, mend = true, join = true, ["next-letters"] = true, alternatives = true, suggest = true }
+
+local function answer(f)
+	local operation = OPERATIONS[f[1]]
+	if not operation then error("unknown operation " .. f[1]) end
+	if not ASKED[f[1]] then return operation(f) end
+	return operation(f, engine_for(f), context_of(f[6], split(f[2], ",")[1]))
 end
 
 io.stdout:setvbuf("full")

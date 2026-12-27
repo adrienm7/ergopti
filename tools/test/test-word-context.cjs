@@ -28,7 +28,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFile, spawn, spawnSync } = require('node:child_process');
+const { execFile, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -38,6 +38,7 @@ const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');
+const { regressionLines, replayLua } = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const CATALOG = path.join(PACKAGE, 'catalog');
@@ -307,80 +308,6 @@ function replaySwift(lines, names, answers) {
 	console.log(`word context: Java and Swift answer ${lines.length} lines alike.`);
 }
 
-/** The Lua engine of macOS (Lua 5.4) and Linux (LuaJIT), with the names their interpreters go by. */
-const LUA_ENGINES = [
-	{ name: 'Lua 5.4', commands: ['lua5.4', 'lua'], version: /^Lua 5\.4/ },
-	{ name: 'LuaJIT', commands: ['luajit'], version: /^LuaJIT 2\./ }
-];
-const LUA_REPLAY = path.join(PACKAGE, 'tests', 'common', 'integration', 'replay_context_cases.lua');
-
-/**
- * The interpreter of one Lua engine on this host, or null.
- * @param {{commands: string[], version: RegExp}} engine The engine.
- * @returns {string|null} Its command.
- */
-function luaCommand(engine) {
-	for (const command of engine.commands) {
-		const probe = spawnSync(command, ['-v'], { encoding: 'utf8' });
-		if (!probe.error && engine.version.test(`${probe.stdout}${probe.stderr}`)) return command;
-	}
-	return null;
-}
-
-/**
- * Runs a program with an input and answers its output once it ends, failing with it otherwise.
- * @param {string} command Program.
- * @param {string[]} args Arguments.
- * @param {string} input Standard input.
- * @returns {Promise<string>} Standard output.
- */
-function startWith(command, args, input) {
-	return new Promise((resolve, reject) => {
-		const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
-		const out = [];
-		const err = [];
-		child.stdout.on('data', (chunk) => out.push(chunk));
-		child.stderr.on('data', (chunk) => err.push(chunk));
-		child.on('error', reject);
-		child.on('close', (code) => {
-			if (code === 0) resolve(Buffer.concat(out).toString('utf8'));
-			else reject(new Error(`${command}: ${Buffer.concat(err).toString('utf8')}`));
-		});
-		child.stdin.end(input);
-	});
-}
-
-/**
- * Replays the lines with the Lua engine of the computers, on each interpreter, and compares every answer with
- * Java's, recorded or not. CI has both interpreters; elsewhere a missing one is said and skipped.
- * @param {{line: string, where: string}[]} lines The lines.
- * @param {string[]} names The languages, as ReplayContextCases takes them.
- * @param {string[]} answers The answers of the Java engine.
- */
-async function replayLua(lines, names, answers) {
-	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
-	await Promise.all(
-		LUA_ENGINES.map(async (engine) => {
-			const command = luaCommand(engine);
-			if (!command) {
-				assert.ok(
-					!process.env.CI,
-					`word context: CI needs ${engine.name} to replay the computers' engine`
-				);
-				console.log(
-					`word context: no ${engine.name} here, the computers' engine is replayed by CI.`
-				);
-				return;
-			}
-			const lua = (await startWith(command, [LUA_REPLAY, PACKAGE, CATALOG, ...names], input)).split(
-				'\n'
-			);
-			lines.forEach(({ where }, i) => assert.equal(lua[i], answers[i], `${engine.name}: ${where}`));
-			console.log(`word context: Java and ${engine.name} answer ${lines.length} lines alike.`);
-		})
-	);
-}
-
 /**
  * Holds the quality on each held-out text to its recorded floors.
  * @param {string[]} jvm What starts a compiled class.
@@ -481,7 +408,11 @@ async function main() {
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
 		const recorded = replayLines();
-		const lines = [...recorded, ...drawnLines({ sources, keyboards: vectors.keyboards, readHeld })];
+		const lines = [
+			...recorded,
+			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld }),
+			...regressionLines()
+		];
 		const names = sources.map(
 			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
 		);
@@ -498,7 +429,7 @@ async function main() {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
 		replaySwift(lines, names, answers);
-		await replayLua(lines, names, answers);
+		await replayLua(lines, [CATALOG, ...names], answers);
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
 		checkLearned(jvm);
