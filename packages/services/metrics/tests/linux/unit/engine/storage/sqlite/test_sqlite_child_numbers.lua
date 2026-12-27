@@ -29,6 +29,7 @@ helpers.describe("sqlite child: numbers the kernel hands out again", function()
 				file = file or assert(io.open(dir .. "/notes", "w"))
 				return real(...)
 			end
+			calls.clock_gettime = Kernel.clock(0, 0, 50e6)
 			helpers.assert_eq(child.close(50), true)
 			helpers.assert_true(file:write("kept") and file:flush(), "a file of the daemon's was closed")
 			file:close()

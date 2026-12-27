@@ -94,38 +94,40 @@ helpers.describe("sqlite child: a call that fails for good", function()
 	helpers.it("sees the end of the output whatever an earlier refusal left behind", function()
 		-- A read that succeeds leaves the last error number as it was.
 		Kernel.with({ read = function(real, ...) return real(...), Kernel.EAGAIN end }, function(child, dir, db)
-			local result = child.run(Host.stand_in(dir, "quits", "exit 3"), db, "SELECT 1;", 1500)
+			local result = child.run(Host.stand_in(dir, "quits", "exit 3"), db, "SELECT 1;", RUN)
 			helpers.assert_eq({ result.status, result.exit_code }, { "refused", 3 })
 		end)
 	end)
 
 	helpers.it("returns every diagnostic of a child that left before its whole script was sent", function()
 		Kernel.with({}, function(child, dir, db)
-			-- Its own child keeps the diagnostics open: their end never comes.
-			local program = Host.stand_in(dir, "leaves", "sleep 4 >/dev/null </dev/null & printf '%05000d' 0 >&2; exit 3")
-			local result
-			local elapsed = Host.seconds(function() result = child.run(program, db, string.rep("x", 4000000), RUN) end)
+			-- Its own child keeps the diagnostics open as long as the folder exists:
+			-- waiting for their end would last until the deadline.
+			local program = Host.stand_in(dir, "leaves", "while [ -d '" .. dir .. "' ]; do sleep 0.1; done >/dev/null </dev/null &"
+				.. " printf '%05000d' 0 >&2; exit 3")
+			local result = child.run(program, db, string.rep("x", 4000000), RUN)
 			helpers.assert_eq(result, { status = "refused", exit_code = 3, stderr = string.rep("0", 5000) })
-			helpers.assert_true(elapsed < 3, "waited " .. elapsed .. " s") -- host-bound: the stand-in's own child sleeps 4 s
 		end, 7)
 	end)
 
 	helpers.it("ends the exchange when the answer cannot be read", function()
 		Kernel.with({ read = function() return -1, Kernel.EIO end }, function(child, _, db)
-			local result = child.run("sqlite3", db, "SELECT 1;", 1500)
+			local result = child.run("sqlite3", db, "SELECT 1;", RUN)
 			helpers.assert_eq({ result.status, result.output, result.stderr }, { "refused", nil, "" })
 			helpers.assert_nil(child.pid())
 		end)
 	end)
 
 	helpers.it("calls the outcome unknown when it can no longer wait for the child", function()
-		Kernel.with({ poll = Kernel.refused_first(Kernel.ENOMEM) }, function(child, dir, db)
+		local calls = {}
+		local waits, asked = Kernel.waits()
+		calls.poll = function() calls.poll = waits return -1, Kernel.ENOMEM end
+		Kernel.with(calls, function(child, dir, db)
 			local program = Host.stand_in(dir, "sleeps", "exec sleep 30")
-			local result
-			local elapsed = Host.seconds(function() result = child.run(program, db, "SELECT 1;", RUN) end)
+			local result = child.run(program, db, "SELECT 1;", 300)
 			helpers.assert_eq({ result.status, result.detail }, { "lost", "deadline" })
+			helpers.assert_eq(asked(), {}, "it waited again")
 			helpers.assert_nil(child.pid())
-			helpers.assert_true(elapsed < 10, "waited " .. elapsed .. " s") -- host-bound: the stand-in sleeps 30 s
 		end)
 	end)
 
@@ -137,8 +139,10 @@ helpers.describe("sqlite child: a call that fails for good", function()
 			helpers.assert_eq(child.run(program, db, "SELECT 1;", RUN).status, "ok")
 			local pid = child.pid()
 			calls.waitpid = Kernel.refused_first(10) -- ECHILD
-			local elapsed = Host.seconds(function() helpers.assert_eq(child.close(RUN), true) end)
-			helpers.assert_true(elapsed < 10, "waited " .. elapsed .. " s") -- host-bound: the wait allowed is 20 s
+			local asked
+			calls.poll, asked = Kernel.waits()
+			helpers.assert_eq(child.close(300), true)
+			helpers.assert_eq(asked(), {}, "it waited for that child")
 			helpers.assert_nil(child.pid())
 			helpers.assert_true(Host.reaped(pid))
 		end)
@@ -184,14 +188,19 @@ helpers.describe("sqlite child: waiting costs the daemon nothing", function()
 
 	helpers.it("for a child that takes a moment to leave", function()
 		local calls = {}
-		Kernel.with(calls, function(child, dir, db)
-			local program = Host.stand_in(dir, "leaves", Host.ANSWER_TOKENS
-				.. 'echo "${line#.print }";; esac; done; sleep 0.1')
-			helpers.assert_eq(child.run(program, db, "SELECT 1;", RUN).status, "ok")
-			local made
-			calls.waitpid, made = Kernel.counted()
+		Kernel.with(calls, function(child, _, db)
+			helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
+			local asked
+			local turns = 0
+			calls.poll, asked = Kernel.waits()
+			calls.clock_gettime = Kernel.clock(0)
+			calls.waitpid = function(real, pid, status)
+				turns = turns + 1
+				if turns <= 3 then return 0 end
+				return real(pid, status, 0)
+			end
 			helpers.assert_eq(child.close(RUN), true)
-			helpers.assert_true(made() < FEW_CALLS, made() .. " waits")
+			helpers.assert_eq({ turns = turns, waits = #asked() }, { turns = 4, waits = 3 })
 		end)
 	end)
 end)
