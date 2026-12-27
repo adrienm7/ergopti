@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -71,6 +72,37 @@ class LinkTests(FolderCase):
         self.assertEqual(self.redact()[0], [])
         self.assertEqual(self.names(), [])
         self.assertEqual((self.root / "zelda.quux" / "kept.txt").read_bytes(), b"zelda.quux")
+
+
+class StagedGateTests(unittest.TestCase):
+    """The pre-commit gate on a real index."""
+
+    def staged(self, data: bytes):
+        with tempfile.TemporaryDirectory() as temporary:
+            (Path(temporary) / "notes.txt").write_bytes(data)
+            environment = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            for command in (["git", "init", "-q"], ["git", "add", "notes.txt"]):
+                subprocess.run(command, cwd=temporary, env=environment, check=True)
+            saved = dict(os.environ)
+            os.environ.clear()
+            os.environ.update(environment)
+            try:
+                with contextlib.chdir(temporary):
+                    return MODULE.staged_leaks(PAIRS)
+            finally:
+                os.environ.clear()
+                os.environ.update(saved)
+
+    def test_a_line_after_a_bare_carriage_return_is_read(self) -> None:
+        for separator in (b"\r", b"\x0c", "\u2028".encode()):
+            with self.subTest(separator=separator):
+                found = self.staged(b"progress 1%" + separator + b"on zeldabox\n")
+                self.assertEqual(found, [("notes.txt", "zeldabox")])
+
+    def test_an_added_line_that_looks_like_a_header_is_read(self) -> None:
+        found = self.staged(b"++ zeldabox\nthen acmeworks\n")
+        self.assertEqual(found, [("notes.txt", "zeldabox"), ("notes.txt", "acmeworks")])
+        self.assertEqual(self.staged(b"ok\n++ zeldabox\n"), [("notes.txt", "zeldabox")])
 
 
 if __name__ == "__main__":

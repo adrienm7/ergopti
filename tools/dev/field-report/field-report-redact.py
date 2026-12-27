@@ -84,6 +84,8 @@ LABELLED_SERIAL = re.compile(
 PLACEHOLDER_SERIAL = "<serial>"
 # A placeholder still followed by a domain: a redaction that ran out of order.
 LEFTOVER_DOMAIN = re.compile(r"<(?:user|email)>@[A-Za-z0-9.-]+")
+# A hunk header of `git diff`, with the number of lines it adds (1 when unsaid).
+HUNK = re.compile(r"^@@ -\S+ \+\d+(?:,(\d+))? @@")
 
 
 def _run(command):
@@ -479,11 +481,18 @@ def staged_leaks(pairs):
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8", errors="replace")
-    found, current = [], None
-    for line in diff.splitlines():
-        if line.startswith("+++ "):
+    found, current, added_left = [], None, 0
+    # Only a line feed ends a diff line: an added line may hold a bare carriage
+    # return or another Unicode break, and what follows it is added too.
+    for line in diff.split("\n"):
+        hunk = HUNK.match(line)
+        if hunk:
+            added_left = int(hunk.group(1) or 1)
+        # An added line "++ x" reads "+++ x": inside a hunk it is no header.
+        elif line.startswith("+++ ") and not added_left:
             current = _diff_path(line[4:])
         elif line.startswith("+") and current is not None:
+            added_left = max(added_left - 1, 0)
             added = line[1:]
             found += [
                 (current, m.group(0))
