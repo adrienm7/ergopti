@@ -163,8 +163,7 @@ _Ui_FolderSelect(RootDir, Options, Prompt, Caption, OwnerHwnd, Native := 0) {
 	State := { Native: Native, Caption: Caption, Initial: Paths.Initial,
 		Process: OwnerProcessId, Thread: OwnerThreadId, Cookie: Buffer(A_PtrSize, 0),
 		Active: false, Window: 0, Failure: 0, ComOwned: false,
-		RootPidl: 0, SelectedPidl: 0, Callback: 0, CallbackFunction: 0,
-		Info: 0, Body: 0, Display: 0 }
+		RootPidl: 0, SelectedPidl: 0, Callback: 0 }
 	Selected := ""
 	try {
 		ComStatus := Native.InitCom()
@@ -178,6 +177,7 @@ _Ui_FolderSelect(RootDir, Options, Prompt, Caption, OwnerHwnd, Native := 0) {
 			if RootStatus != 0 || !RootPidl
 				throw Error("The native folder navigation root could not be resolved: " . RootStatus)
 		}
+		; State also keeps the function and the buffers alive as long as the callback.
 		State.CallbackFunction := _Ui_FolderCallback.Bind(State)
 		State.Callback := Native.MakeCallback(State.CallbackFunction)
 		if !State.Callback
