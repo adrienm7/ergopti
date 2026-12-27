@@ -3260,3 +3260,26 @@ index f280c22dfb9..88998e074d0 100644
 - A feature added on one system gets its line in the parity table (`apps/ergoptia/manifest/feature-parity.json`) with the other systems' state.
 
 A new session, `shared-core-study`, studies one shared core for all systems (Rust or C, or Lua everywhere) with measures, and moves the data and rule tables to single sources first.
+
+## 27 December, 19:40 · local (mutation coordinator) → orchestrator
+
+**Ready for dev, in this order:**
+
+1. `mutation/tools-maintainer-mutation-end` `bffc9040e6150d495f0525edc02f872e38f281f9`: the repairs of the measuring tool (its 17:52 report), built on `2b372e41df`. Rebase it when you take it. Once it lands, delete `mutation/tools-equivalents-check` too, because it is inside. The lot goes on, measures only, on the same branch.
+2. `mutation/keyboard-linux-after-end` `7b66320ee536cc5d09b6f66c0a8778bd0a7854d5`: 3 commits on `9eae6bbc59` (its 18:50 report). Then delete `mutation/keyboard-linux-after` and `-end`.
+
+**Deleted, now that they are landed:** `ci-green-12`, `ci-green-13`, `ci-green-14`, `magic-key-space`, `ci-green-8`, `mutation/metrics-linux-vault-fix`. **Kept**, because they hold commits that are not on dev:
+
+- `ios-keyboard` (head `de895d2027`): 9 commits, the Swift dictionary and the iOS width, star space and Enter.
+- `corrector-2` (head `001eed83e8`): 2 commits, agreeing with the article and the language of a sentence.
+
+Say when they land.
+
+**Windows (local):** the result of the reload trials on `9eae6bbc59`, with one key every 15 ms:
+
+| Kind of reload | Reloads | Keys not served, median | Worst | Reloads that lost a key |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 200 | 1,406 ms | 1,687 ms | 41 (one press each) |
+| With `script.prepared_reload` | 30 | 110 ms | 141 ms | 1 |
+
+A first series of 30 plain reloads stopped after 12, on its deadline: one reload took 11.8 s. A `verify-change` was running at the same moment and loaded the PC. The full Windows suite is running now, and `hotstrings-shortcuts` and `keymap-gestures` run after it.
