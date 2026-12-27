@@ -51,10 +51,20 @@ jobs:
           sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
           npm ci --ignore-scripts
 
+      # For this branch alone: the keyboard of another branch, judged by the tests of this one
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ecb7bb8908278832ca4a08de3d264fa17f1ed36
+          path: .other
+
       - name: Build both with one key of their own
         run: |
           set -euo pipefail
-          node apps/*/src/android/tools/build-apk.cjs --test-key
+          ln -s "$PWD/node_modules" .other/node_modules
+          other="$(echo .other/apps/*/src/android)"
+          sed -i "s/'-0', 'arsc'\]/'-0', 'arsc'], ...['--output-text-symbols', 'out']/" "$other/tools/build-apk.cjs"
+          node "$other/tools/build-apk.cjs" --test-key
+          cp -r "$other/out" "$(echo apps/*/src/android)/out"
           node apps/*/src/android/tools/build-probe.cjs
 
       - name: Keep them for the phones
@@ -143,7 +153,8 @@ jobs:
           adb shell dumpsys window | grep -m1 -oE '(nokeys|qwerty|12key)/[^ ]*' || true
           for keyboard in $(adb shell ime list -s | tr -d '\r' | grep -E 'LatinIME|Clavier'); do
             name="$(basename "$keyboard" | tr -d '.')"
-            for turn in 1 2; do
+            for turn in 1 2 keyless; do
+              adb shell settings put secure show_ime_with_hard_keyboard "$([ "$turn" = keyless ] && echo 0 || echo 1)"
               adb shell ime set "$keyboard"
               adb shell wm user-rotation lock 1
               adb shell am start -W -a android.intent.action.MAIN -n "$(adb shell pm list packages | tr -d '\r' | sed -n 's/^package:\(.*[.]probe\)$/\1/p')/probe.Field" > /dev/null
@@ -159,6 +170,7 @@ jobs:
               adb exec-out screencap -p > "$out/home-$name-$turn-home.png"
             done
           done
+          adb shell settings put secure show_ime_with_hard_keyboard 1
           adb shell wm user-rotation lock 0
 
       - name: Install from the App Bundle and type
