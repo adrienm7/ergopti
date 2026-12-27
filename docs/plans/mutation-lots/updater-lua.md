@@ -1,7 +1,7 @@
 # Mutation lot updater-lua: handover
 
-Branch `mutation/updater-lua`, based on `dev`. Do not take it for finished: the
-goal (every mutant killed, removed with useless code, or justified) is not met.
+Do not take it for finished: the goal (every mutant killed, removed with useless
+code, or justified) is not met.
 
 ## Scope, lane, configuration
 
@@ -10,8 +10,6 @@ goal (every mutant killed, removed with useless code, or justified) is not met.
   mount of the package. About 25,000 mutants.
 - Lanes `linux`, `macos` and `node` of
   `tools/mutation/modules/updater-lua.mutation.json`.
-- The tool is not committed here: restore `tools/mutation/*.cjs` and `*.lua`
-  from `origin/mutation/tool-ahk` (b8ef502285), uncommitted.
 
 ## Command
 
@@ -23,82 +21,69 @@ node tools/mutation/run.cjs tools/mutation/modules/updater-lua.mutation.json \
 `--shard=1/16` gives a first estimate. A new test only re-judges survivors; a
 changed source re-judges its whole file.
 
-## State
+## State on 27 December, morning (Paris)
 
-28 files measured, 9591 mutants, 708 survivors open.
-`updater-lua.survivors.tsv` lists every survivor of each file's last run
-(`survived` and `uncovered` are open, `equivalent-recorded` has its reason in
-the configuration).
+Branch in use: `mutation/updater-lua-end`. The configuration now runs the package tests of both
+lanes (it only named the drivers' folders). Every file of the two driver lanes has tests aimed at
+its survivors. The `node` lane (`common/data/*.js`) is not started.
 
-Two files had tests added after their last full run, so their figures are lower
-bounds: `manager.lua` (the AppImage stage release tests) and `restarter.lua`
-(`test_restarter_rollback.lua`, refused watcher and relay, stuck rollback).
+Fixed, each with a test seen red first:
 
-| File                                                       | Mutants |    Score | Open | Measure                       |
-| ---------------------------------------------------------- | ------: | -------: | ---: | ----------------------------- |
-| `{updater.package}/src/common/engine/boot_ready_token.lua` |     142 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/channels.lua`         |     500 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_notice.lua`     |      77 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_result.lua`     |     193 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/check_session.lua`    |     358 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/install_budget.lua`   |      94 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/last_check.lua`       |      38 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/list_cache.lua`       |      55 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/minimum_system.lua`   |      96 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/rate_limit.lua`       |      37 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_assets.lua`   |     211 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_install.lua`  |     754 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_parser.lua`   |     236 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/release_sources.lua`  |     323 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/repository_url.lua`   |      89 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/schedule.lua`         |     347 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/transfer_budget.lua`  |     176 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/version_core.lua`     |     186 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/common/engine/version_label.lua`    |      63 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/appimage_update.lua`   |     503 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/asset_signature.lua`   |     307 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/config_backup.lua`     |     260 |  98.08 % |    5 | last tool run                 |
-| `{updater.package}/src/linux/engine/manager.lua`           |    3092 |  84.48 % |  480 | tests added after, not re-run |
-| `{updater.package}/src/linux/engine/ownership_receipt.lua` |     448 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/restarter.lua`         |     580 |  80.34 % |  114 | tests added after, not re-run |
-| `{updater.package}/src/linux/engine/signature_gate.lua`    |     120 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/linux/engine/version.lua`           |      65 | 100.00 % |    0 | last tool run                 |
-| `{updater.package}/src/macos/engine/config_backup.lua`     |     241 |  54.77 % |  109 | last tool run                 |
+- Linux Flatpak: a restart retried after a refused dispatch obeyed the marker of the first and left
+  no daemon; each dispatch now names its own report and abandon marker.
+- Linux AppImage: cancel, channel change or cache clear while the swap was queued deleted the
+  staged file.
+- Linux: « Update now » while paused left a download window that blocked every later one.
+- A macOS test whose stand-in application lived three seconds failed on a loaded machine.
 
-## Files never measured
+- Linux install: a refused disposal of the verified archive left the installation « installing »
+  for good. It is now asked again after 250 ms, 1 s and 4 s, then ends with the named failure
+  « archive cleanup conflict », and the next start removes the archive from the marked folder.
 
-- `{ergoptia.linux}/updater/ui/changelog/bridge.lua`
-- `{ergoptia.linux}/updater/ui/download_window/bridge.lua`
-- `{ergoptia.linux}/updater/ui/download_window/install_progress.lua`
-- `{ergoptia.linux}/updater/ui/menu_about.lua`
-- `{ergoptia.linux}/updater/ui/update_check.lua`
-- `{ergoptia.macos}/updater/ui/changelog/init.lua`
-- `{ergoptia.macos}/updater/ui/download_window/init.lua`
-- `{ergoptia.macos}/updater/ui/download_window/javascript.lua`
-- `{ergoptia.macos}/updater/ui/download_window/pending_queue.lua`
-- `{ergoptia.macos}/updater/ui/menu_about.lua`
-- `{ergoptia.macos}/updater/ui/update_check.lua`
-- `{updater.package}/src/common/data/schedule.js`
-- `{updater.package}/src/common/data/version.js`
-- `{updater.package}/src/common/engine/config_backup/binding.lua`
-- `{updater.package}/src/common/engine/config_backup/core.lua`
-- `{updater.package}/src/linux/engine/archive_output.lua`
-- `{updater.package}/src/linux/engine/archive_tar_feeder.lua`
-- `{updater.package}/src/linux/engine/archive_transfer.lua`
-- `{updater.package}/src/linux/engine/boot_ready.lua`
-- `{updater.package}/src/linux/engine/host_system.lua`
-- `{updater.package}/src/linux/engine/install_origin.lua`
-- `{updater.package}/src/linux/engine/installer.lua`
-- `{updater.package}/src/linux/engine/public_names.lua`
-- `{updater.package}/src/macos/adapters/host_system.lua`
-- `{updater.package}/src/macos/adapters/update_launcher.lua`
-- `{updater.package}/src/macos/engine/auto_check.lua`
-- `{updater.package}/src/macos/engine/boot_ready.lua`
-- `{updater.package}/src/macos/engine/channel.lua`
-- `{updater.package}/src/macos/engine/feed_handoff.lua`
-- `{updater.package}/src/macos/engine/init.lua`
-- `{updater.package}/src/macos/engine/release_installer.lua`
-- `{updater.package}/src/macos/engine/relocation_leftover.lua`
+About that last one:
+
+- The native library does answer a retryable conflict there: `archive_publication.c`, when a
+  foreign entry sits in the private folder under `$TMPDIR`, or the archive name no longer holds the
+  same file. Only another program of the same user can cause it.
+- Before the fix the install operation never settled: the updater stayed in the installing state
+  and refused any further install until the daemon restarted. The installation itself was done.
+- Now the install succeeds with « update installed but temporary cleanup was incomplete ».
+- A refusal the library does not call retryable, on the first attempt, still keeps the operation
+  open (pinned by `test_artifact_feed.lua`): not changed here.
+- macOS has no such wait (read only): its installer is a detached script with no disposal to
+  acknowledge. Windows is the fleet lot's.
+
+For the maintainer, left as they are:
+
+- the update-check window gets no pause predicate, so it updates a paused script while the menu row
+  refuses;
+- `macos/engine/auto_check.lua` `read_response()` would raise on a nil HTTP answer; the transport
+  never passes one;
+- `ui/download_window/init.lua`: a reused window keeps the previous
+  model name, hidden in the mode that shows it;
+- `linux/engine/archive_transfer.lua`: an answer after its deadline is reported as a cancellation;
+- `common/engine/config_backup/core.lua`: a folder entry with no name raises a raw error.
+
+### Stopped for lack of quota
+
+No score for the whole lot. The last run of the tool (`--check-equivalents`) measured only five
+files of `{ergoptia.linux}/updater/ui`: 3,015 mutants, 2,951 killed, 60 equivalent, 4 survivors,
+all in `changelog/bridge.lua` (99.61 % for that file, 100 % for the four others).
+
+Left, in order:
+
+1. Run the whole configuration with `--check-equivalents`, file by file (about 25,000 mutants).
+   `archive_output.lua`, `archive_abandoned.lua` and `manager.lua` changed with the disposal fix.
+2. Judge the survivors. Entries of the authors that did not say which mutant they meant (62 on
+   `manager.lua` and 3 others) were left out of the configuration and will show up there.
+3. Refute, then list, the claims the run stopped before reviewing: the changelog window
+   (`equivalent-claimed-unreviewed` rows of the survivors file), and whatever survives in the
+   macOS files, `archive_output.lua` and the Linux `updater/ui`.
+4. Kill the 4 survivors of the Linux changelog bridge.
+5. Remove this page, its list and the `TODO.md` entry.
+
+The tool is committed on `dev`; `nearest-killers.cjs` on the `coordination` branch makes a Lua run
+much faster (`node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs ...`).
 
 ## Decisions taken
 

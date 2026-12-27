@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4073,
-		"total": 17514,
-		"complex_function": 3000,
-		"dead_export": 417,
-		"long_function": 4870,
-		"duplicate_block": 3294,
-		"long_file": 5625,
+		"files": 4069,
+		"total": 17491,
+		"complex_function": 2999,
+		"dead_export": 400,
+		"long_function": 4869,
+		"duplicate_block": 3291,
+		"long_file": 5624,
 		"import_cycle": 308
 	},
 	"files": {
@@ -3341,7 +3341,6 @@
 		},
 		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -6295,14 +6294,12 @@
 		},
 		"apps/ergoptia/src/macos/updater/ui/changelog/init.lua": {
 			"complex_function": 5,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/updater/ui/download_window/init.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 5,
 			"long_function": 3
 		},
@@ -11506,17 +11503,10 @@
 		"packages/services/metrics/src/common/capture/physical_subscription_lifetime.lua": {
 			"long_function": 1
 		},
-		"packages/services/metrics/src/common/finger_map.lua": {
-			"dead_export": 1
-		},
-		"packages/services/metrics/src/common/local_time.lua": {
-			"dead_export": 1
-		},
 		"packages/services/metrics/src/common/media/identity.lua": {
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
-			"dead_export": 2,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/perf/phase_stats_core.lua": {
@@ -11545,7 +11535,6 @@
 		},
 		"packages/services/metrics/src/common/system/window_topology.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/utils.lua": {
@@ -11567,7 +11556,6 @@
 		},
 		"packages/services/metrics/src/common/wpm_widget_model.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
 			"long_file": 4
 		},
 		"packages/services/metrics/src/linux/adapters/wpm_surface.lua": {
@@ -11638,12 +11626,7 @@
 			"long_function": 1
 		},
 		"packages/services/metrics/src/macos/adapters/kc_bridge.lua": {
-			"complex_function": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"packages/services/metrics/src/macos/engine/aggregator/core.lua": {
-			"duplicate_block": 1
+			"long_file": 3
 		},
 		"packages/services/metrics/src/macos/engine/aggregator/events.lua": {
 			"complex_function": 1,
@@ -11698,9 +11681,9 @@
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"complex_function": 13,
-			"dead_export": 6,
+			"dead_export": 5,
 			"duplicate_block": 2,
-			"long_file": 30,
+			"long_file": 29,
 			"long_function": 6
 		},
 		"packages/services/metrics/src/macos/engine/journal/rotation.lua": {
@@ -12501,7 +12484,6 @@
 		},
 		"packages/services/updater/src/linux/engine/archive_output.lua": {
 			"complex_function": 21,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 9,
 			"long_function": 3
@@ -12549,7 +12531,6 @@
 		},
 		"packages/services/updater/src/macos/engine/release_installer.lua": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_file": 1,
 			"long_function": 1
 		},
@@ -13428,9 +13409,6 @@
 		},
 		"tools/maintainer/new-hotstring.cjs": {
 			"complex_function": 1
-		},
-		"tools/maintainer/new-module.cjs": {
-			"dead_export": 1
 		},
 		"tools/maintainer/rename-product.cjs": {
 			"complex_function": 1
@@ -14752,7 +14730,7 @@
 			"long_function": 9
 		},
 		"tools/test/test-metrics-freshness-banner.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-metrics-heatmap-translation.cjs": {
 			"long_file": 1,
@@ -14762,7 +14740,7 @@
 			"complex_function": 1
 		},
 		"tools/test/test-metrics-rebuild-banner.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-metrics-view-states.cjs": {
 			"duplicate_block": 1
