@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:28 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:29 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -67,6 +67,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine`: `285ffd3e7c` is not final; two pushes follow, then three independent agents try to refute its 738 equivalents, and the complete run takes hours. Seven bug fixes.
 - `keyboard-linux`: local head `58c2c505ae` in its hook, with the workflow editor fix `d1e8d79331`; `roll_origin_ports` fixed and on GitHub (`1ac1ba2802`). Official measure at 4,332 of 7,673: 9 survivors.
 - `gestures-windows` (`bec485e9`) and `keyboard-windows` (first 40 commits) in the last JavaScript stage of the hook at 02:28.
+- « Purger » at 02:29: Windows feature commits in the second hook run (`d8f991c05c`), macOS refused once (new check `test-metrics-web-recorder.cjs` missing from `check-scans.json`), being redone on its branch: take dev's side of that file at integration, then `npm run record:check-scans`. Measure not started. The try list for a real Mac and Windows is in the lot pages (local).
 
 ## Branches
 
@@ -97,7 +98,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/swift-end` | 27/12 02:02 | 138 | `c17f378c37` | test(launcher): pin the refusals at the edges of a bootstrap download |
 | `mutation/tap-hold-windows-tests` | 27/12 01:36 | 56 | `ef843fb1dc` | docs(mutation): say where the lot tap-hold-windows stands |
 | `mutation/tools-build-python-a-tests` | 27/12 01:56 | 57 | `61a52856f1` | test(tools): check each journal condition and custody name on its own |
-| `mutation/tools-build-python-b-tests` | 27/12 01:14 | 18 | `675d878d5a` | test(tools): record what the repository URL check reads |
+| `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-diagnostics-python-tests` | 27/12 02:02 | 28 | `26c9578185` | docs(mutation): date the diagnostics Python lot state |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
