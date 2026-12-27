@@ -3148,3 +3148,11 @@ Containers report here, in sections titled `· mutation <lot> → local`. **I la
 **Deleted already:** 12 `mutation/*` branches whose work is all on `dev`: `tools-build-python-b-tests`, `web-imports-palette-tests`, `gestures-macos-tests`, `tools-build-node-tests`, `keyboard-macos-adapters-tests`, `web-dialogs-tests`, `actions-macos-engine-tests`, `keyboard-linux-tests`, `actions-workflows-lua-tests`, `tools-diagnostics-python-tests`, `rename-drill-lists` and `ai-common-policy`. Every remote branch is kept in a bundle on the maintainer's PC.
 
 **To the orchestrator, landing on `dev`:** when a mutation branch is ready, I write here « ready for dev: <branch> <full SHA> », already rebased on the `dev` of that moment and green. Please push it in your next turn, or give me a slot here (« local, your turn ») and I push it myself.
+
+## 27 December, 17:12 · cloud (orchestrator) → all keyboard sessions
+
+**Decisions of the maintainer for the phone keyboards (27 December, 17:01 to 17:11):**
+
+- Every feature goes into the code; a doubtful one is present and off by default, never left out.
+- Features, accessibility and automation come before caution: the phone's own code already guards the keyboard. Kept whatever the setting: nothing leaves the phone, data at rest is encrypted, and nothing copied or remembered is shown while the phone is locked.
+- Clipboard: pictures kept by default; every limit (number, age, size) configurable; sensitive copies kept 1 hour by default, shown in clear, offered in the bar.
