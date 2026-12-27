@@ -1,5 +1,5 @@
 {
-	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
+	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. mistakes holds each kind of typing mistake (MeasureMistakes.java): how many are repaired and how many become another wrong word, when the word ends, then (_next) once the next word is known; right is the right words changed, out of 1000. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
 	"fr": {
 		"at_least": {
 			"next_first": 21.0,
@@ -13,6 +13,86 @@
 			"made_another_word": 1.8,
 			"right_words_changed": 4,
 			"wrong_letters_noisy": 1.1
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 75.0,
+				"wrong": 5.2,
+				"repaired_next": 83.4,
+				"wrong_next": 5.6
+			},
+			"doubled": {
+				"repaired": 98.8,
+				"wrong": 0.3,
+				"repaired_next": 98.6,
+				"wrong_next": 0.7
+			},
+			"tripled": {
+				"repaired": 99.9,
+				"wrong": 0.1,
+				"repaired_next": 99.9,
+				"wrong_next": 0.1
+			},
+			"swapped": {
+				"repaired": 94.0,
+				"wrong": 1.1,
+				"repaired_next": 96.0,
+				"wrong_next": 0.9
+			},
+			"neighbour": {
+				"repaired": 91.6,
+				"wrong": 1.5,
+				"repaired_next": 94.2,
+				"wrong_next": 1.9
+			},
+			"extra": {
+				"repaired": 95.1,
+				"wrong": 0.6,
+				"repaired_next": 96.8,
+				"wrong_next": 0.9
+			},
+			"accents": {
+				"repaired": 65.4,
+				"wrong": 3.5,
+				"repaired_next": 79.1,
+				"wrong_next": 2.9
+			},
+			"apostrophe": {
+				"repaired": 79.4,
+				"wrong": 1.3
+			},
+			"glued": {
+				"repaired": 81.5,
+				"wrong": 1.5
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 25.7,
+				"repaired_next": 0.7,
+				"wrong_next": 36.6
+			},
+			"two": {
+				"repaired": 20.3,
+				"wrong": 7.6,
+				"repaired_next": 53.9,
+				"wrong_next": 12.5
+			},
+			"homophone": {
+				"repaired": 0.1,
+				"wrong": 0.0,
+				"repaired_next": 40.0,
+				"wrong_next": 1.9
+			},
+			"real": {
+				"repaired": 10.1,
+				"wrong": 0.1,
+				"repaired_next": 38.7,
+				"wrong_next": 1.1
+			},
+			"right": {
+				"wrong": 0.27,
+				"wrong_next": 3.35
+			}
 		}
 	},
 	"fr_spoken": {
@@ -28,6 +108,86 @@
 			"made_another_word": 1.6,
 			"right_words_changed": 18,
 			"wrong_letters_noisy": 1.3
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 72.8,
+				"wrong": 5.0,
+				"repaired_next": 82.1,
+				"wrong_next": 4.9
+			},
+			"doubled": {
+				"repaired": 99.1,
+				"wrong": 0.3,
+				"repaired_next": 99.3,
+				"wrong_next": 0.3
+			},
+			"tripled": {
+				"repaired": 99.8,
+				"wrong": 0.2,
+				"repaired_next": 99.9,
+				"wrong_next": 0.1
+			},
+			"swapped": {
+				"repaired": 94.0,
+				"wrong": 2.0,
+				"repaired_next": 96.4,
+				"wrong_next": 1.1
+			},
+			"neighbour": {
+				"repaired": 94.7,
+				"wrong": 1.5,
+				"repaired_next": 96.6,
+				"wrong_next": 1.6
+			},
+			"extra": {
+				"repaired": 97.1,
+				"wrong": 0.3,
+				"repaired_next": 98.5,
+				"wrong_next": 0.5
+			},
+			"accents": {
+				"repaired": 60.7,
+				"wrong": 2.4,
+				"repaired_next": 79.2,
+				"wrong_next": 3.0
+			},
+			"apostrophe": {
+				"repaired": 84.1,
+				"wrong": 0.7
+			},
+			"glued": {
+				"repaired": 87.3,
+				"wrong": 1.1
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 25.7,
+				"repaired_next": 0.6,
+				"wrong_next": 35.8
+			},
+			"two": {
+				"repaired": 18.6,
+				"wrong": 7.3,
+				"repaired_next": 54.6,
+				"wrong_next": 11.9
+			},
+			"homophone": {
+				"repaired": 0.1,
+				"wrong": 0.1,
+				"repaired_next": 46.2,
+				"wrong_next": 1.0
+			},
+			"real": {
+				"repaired": 9.9,
+				"wrong": 0.1,
+				"repaired_next": 35.1,
+				"wrong_next": 1.2
+			},
+			"right": {
+				"wrong": 0.86,
+				"wrong_next": 2.17
+			}
 		}
 	},
 	"en": {
@@ -43,6 +203,82 @@
 			"made_another_word": 1.9,
 			"right_words_changed": 9,
 			"wrong_letters_noisy": 1.1
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 67.9,
+				"wrong": 5.2,
+				"repaired_next": 82.5,
+				"wrong_next": 5.5
+			},
+			"doubled": {
+				"repaired": 98.2,
+				"wrong": 0.4,
+				"repaired_next": 98.2,
+				"wrong_next": 0.9
+			},
+			"tripled": {
+				"repaired": 99.7,
+				"wrong": 0.3,
+				"repaired_next": 99.7,
+				"wrong_next": 0.3
+			},
+			"swapped": {
+				"repaired": 94.8,
+				"wrong": 1.4,
+				"repaired_next": 95.9,
+				"wrong_next": 1.5
+			},
+			"neighbour": {
+				"repaired": 94.2,
+				"wrong": 1.8,
+				"repaired_next": 95.4,
+				"wrong_next": 2.1
+			},
+			"extra": {
+				"repaired": 97.1,
+				"wrong": 0.5,
+				"repaired_next": 97.6,
+				"wrong_next": 0.8
+			},
+			"apostrophe": {
+				"repaired": 58.4,
+				"wrong": 1.5,
+				"repaired_next": 67.2,
+				"wrong_next": 7.2
+			},
+			"glued": {
+				"repaired": 64.1,
+				"wrong": 0.7
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 24.6,
+				"repaired_next": 1.1,
+				"wrong_next": 37.7
+			},
+			"two": {
+				"repaired": 20.2,
+				"wrong": 7.7,
+				"repaired_next": 58.0,
+				"wrong_next": 11.9
+			},
+			"homophone": {
+				"repaired": 0.0,
+				"wrong": 0.0,
+				"repaired_next": 14.6,
+				"wrong_next": 0.1
+			},
+			"real": {
+				"repaired": 6.8,
+				"wrong": 0.0,
+				"repaired_next": 27.6,
+				"wrong_next": 0.2
+			},
+			"right": {
+				"wrong": 0.53,
+				"wrong_next": 0.73
+			}
 		}
 	},
 	"de": {
@@ -58,6 +294,82 @@
 			"made_another_word": 1.4,
 			"right_words_changed": 18,
 			"wrong_letters_noisy": 1.3
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 64.7,
+				"wrong": 5.0,
+				"repaired_next": 78.6,
+				"wrong_next": 5.9
+			},
+			"doubled": {
+				"repaired": 99.0,
+				"wrong": 0.2,
+				"repaired_next": 99.3,
+				"wrong_next": 0.2
+			},
+			"tripled": {
+				"repaired": 99.8,
+				"wrong": 0.2,
+				"repaired_next": 99.9,
+				"wrong_next": 0.1
+			},
+			"swapped": {
+				"repaired": 93.2,
+				"wrong": 1.9,
+				"repaired_next": 95.3,
+				"wrong_next": 1.6
+			},
+			"neighbour": {
+				"repaired": 95.6,
+				"wrong": 0.7,
+				"repaired_next": 96.9,
+				"wrong_next": 0.7
+			},
+			"extra": {
+				"repaired": 96.5,
+				"wrong": 0.4,
+				"repaired_next": 97.4,
+				"wrong_next": 0.7
+			},
+			"accents": {
+				"repaired": 81.3,
+				"wrong": 1.1,
+				"repaired_next": 82.7,
+				"wrong_next": 1.2
+			},
+			"glued": {
+				"repaired": 75.3,
+				"wrong": 0.9
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 22.7,
+				"repaired_next": 0.7,
+				"wrong_next": 29.3
+			},
+			"two": {
+				"repaired": 18.7,
+				"wrong": 10.3,
+				"repaired_next": 49.9,
+				"wrong_next": 15.6
+			},
+			"homophone": {
+				"repaired": 0.0,
+				"wrong": 0.6,
+				"repaired_next": 3.8,
+				"wrong_next": 0.9
+			},
+			"real": {
+				"repaired": 0.1,
+				"wrong": 0.3,
+				"repaired_next": 15.8,
+				"wrong_next": 0.8
+			},
+			"right": {
+				"wrong": 1.18,
+				"wrong_next": 0.99
+			}
 		}
 	},
 	"es": {
@@ -73,6 +385,82 @@
 			"made_another_word": 1.8,
 			"right_words_changed": 11,
 			"wrong_letters_noisy": 1.2
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 77.0,
+				"wrong": 5.8,
+				"repaired_next": 81.2,
+				"wrong_next": 7.1
+			},
+			"doubled": {
+				"repaired": 99.2,
+				"wrong": 0.1,
+				"repaired_next": 99.2,
+				"wrong_next": 0.4
+			},
+			"tripled": {
+				"repaired": 100.0,
+				"wrong": 0.0,
+				"repaired_next": 99.9,
+				"wrong_next": 0.1
+			},
+			"swapped": {
+				"repaired": 92.0,
+				"wrong": 1.8,
+				"repaired_next": 93.5,
+				"wrong_next": 1.8
+			},
+			"neighbour": {
+				"repaired": 91.2,
+				"wrong": 2.1,
+				"repaired_next": 93.1,
+				"wrong_next": 2.7
+			},
+			"extra": {
+				"repaired": 93.9,
+				"wrong": 0.5,
+				"repaired_next": 95.6,
+				"wrong_next": 1.0
+			},
+			"accents": {
+				"repaired": 64.9,
+				"wrong": 2.3,
+				"repaired_next": 66.9,
+				"wrong_next": 2.7
+			},
+			"glued": {
+				"repaired": 74.5,
+				"wrong": 1.7
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 17.5,
+				"repaired_next": 1.3,
+				"wrong_next": 22.6
+			},
+			"two": {
+				"repaired": 16.7,
+				"wrong": 6.7,
+				"repaired_next": 50.4,
+				"wrong_next": 12.4
+			},
+			"homophone": {
+				"repaired": 1.0,
+				"wrong": 0.0,
+				"repaired_next": 7.9,
+				"wrong_next": 0.0
+			},
+			"real": {
+				"repaired": 0.0,
+				"wrong": 0.0,
+				"repaired_next": 23.2,
+				"wrong_next": 0.4
+			},
+			"right": {
+				"wrong": 0.8,
+				"wrong_next": 0.97
+			}
 		}
 	},
 	"it": {
@@ -88,6 +476,86 @@
 			"made_another_word": 1.0,
 			"right_words_changed": 7,
 			"wrong_letters_noisy": 1.0
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 82.6,
+				"wrong": 4.5,
+				"repaired_next": 87.1,
+				"wrong_next": 5.0
+			},
+			"doubled": {
+				"repaired": 99.5,
+				"wrong": 0.1,
+				"repaired_next": 99.2,
+				"wrong_next": 0.5
+			},
+			"tripled": {
+				"repaired": 99.9,
+				"wrong": 0.1,
+				"repaired_next": 99.9,
+				"wrong_next": 0.1
+			},
+			"swapped": {
+				"repaired": 95.9,
+				"wrong": 0.6,
+				"repaired_next": 96.8,
+				"wrong_next": 0.7
+			},
+			"neighbour": {
+				"repaired": 95.4,
+				"wrong": 0.6,
+				"repaired_next": 97.1,
+				"wrong_next": 0.9
+			},
+			"extra": {
+				"repaired": 97.3,
+				"wrong": 0.2,
+				"repaired_next": 98.3,
+				"wrong_next": 0.4
+			},
+			"accents": {
+				"repaired": 42.9,
+				"wrong": 0.8,
+				"repaired_next": 77.9,
+				"wrong_next": 1.4
+			},
+			"apostrophe": {
+				"repaired": 66.3,
+				"wrong": 3.9
+			},
+			"glued": {
+				"repaired": 82.9,
+				"wrong": 1.9
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 21.4,
+				"repaired_next": 1.8,
+				"wrong_next": 26.0
+			},
+			"two": {
+				"repaired": 27.6,
+				"wrong": 7.9,
+				"repaired_next": 59.8,
+				"wrong_next": 12.6
+			},
+			"homophone": {
+				"repaired": 0.1,
+				"wrong": 0.0,
+				"repaired_next": 9.2,
+				"wrong_next": 0.1
+			},
+			"real": {
+				"repaired": 3.0,
+				"wrong": 0.0,
+				"repaired_next": 28.2,
+				"wrong_next": 0.8
+			},
+			"right": {
+				"wrong": 0.44,
+				"wrong_next": 0.87
+			}
 		}
 	},
 	"pt": {
@@ -103,6 +571,82 @@
 			"made_another_word": 1.9,
 			"right_words_changed": 14,
 			"wrong_letters_noisy": 1.1
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 76.5,
+				"wrong": 5.6,
+				"repaired_next": 84.5,
+				"wrong_next": 5.5
+			},
+			"doubled": {
+				"repaired": 99.1,
+				"wrong": 0.1,
+				"repaired_next": 99.4,
+				"wrong_next": 0.3
+			},
+			"tripled": {
+				"repaired": 100.0,
+				"wrong": 0.0,
+				"repaired_next": 100.0,
+				"wrong_next": 0.0
+			},
+			"swapped": {
+				"repaired": 94.0,
+				"wrong": 1.4,
+				"repaired_next": 95.6,
+				"wrong_next": 1.7
+			},
+			"neighbour": {
+				"repaired": 94.0,
+				"wrong": 1.5,
+				"repaired_next": 95.9,
+				"wrong_next": 1.6
+			},
+			"extra": {
+				"repaired": 95.8,
+				"wrong": 0.5,
+				"repaired_next": 96.9,
+				"wrong_next": 0.7
+			},
+			"accents": {
+				"repaired": 70.6,
+				"wrong": 1.3,
+				"repaired_next": 85.3,
+				"wrong_next": 0.7
+			},
+			"glued": {
+				"repaired": 82.6,
+				"wrong": 1.1
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 21.3,
+				"repaired_next": 1.3,
+				"wrong_next": 28.3
+			},
+			"two": {
+				"repaired": 20.3,
+				"wrong": 8.0,
+				"repaired_next": 55.1,
+				"wrong_next": 12.1
+			},
+			"homophone": {
+				"repaired": 1.3,
+				"wrong": 0.2,
+				"repaired_next": 11.7,
+				"wrong_next": 0.2
+			},
+			"real": {
+				"repaired": 0.0,
+				"wrong": 0.0,
+				"repaired_next": 18.1,
+				"wrong_next": 2.0
+			},
+			"right": {
+				"wrong": 0.98,
+				"wrong_next": 1.8
+			}
 		}
 	},
 	"nl": {
@@ -118,6 +662,76 @@
 			"made_another_word": 1.2,
 			"right_words_changed": 5,
 			"wrong_letters_noisy": 1.1
+		},
+		"mistakes": {
+			"missing": {
+				"repaired": 77.0,
+				"wrong": 5.7,
+				"repaired_next": 82.0,
+				"wrong_next": 5.9
+			},
+			"doubled": {
+				"repaired": 98.9,
+				"wrong": 0.4,
+				"repaired_next": 99.3,
+				"wrong_next": 0.4
+			},
+			"tripled": {
+				"repaired": 99.7,
+				"wrong": 0.2,
+				"repaired_next": 99.8,
+				"wrong_next": 0.2
+			},
+			"swapped": {
+				"repaired": 94.4,
+				"wrong": 1.3,
+				"repaired_next": 96.2,
+				"wrong_next": 1.3
+			},
+			"neighbour": {
+				"repaired": 94.0,
+				"wrong": 0.9,
+				"repaired_next": 95.6,
+				"wrong_next": 0.9
+			},
+			"extra": {
+				"repaired": 96.5,
+				"wrong": 0.3,
+				"repaired_next": 97.3,
+				"wrong_next": 0.6
+			},
+			"glued": {
+				"repaired": 69.8,
+				"wrong": 1.3
+			},
+			"space": {
+				"repaired": 0.0,
+				"wrong": 18.2,
+				"repaired_next": 1.1,
+				"wrong_next": 22.5
+			},
+			"two": {
+				"repaired": 19.7,
+				"wrong": 8.3,
+				"repaired_next": 55.1,
+				"wrong_next": 12.1
+			},
+			"homophone": {
+				"repaired": 0.0,
+				"wrong": 0.0,
+				"repaired_next": 11.7,
+				"wrong_next": 0.2
+			},
+			"real": {
+				"repaired": 0.1,
+				"wrong": 0.0,
+				"repaired_next": 24.2,
+				"wrong_next": 0.1
+			},
+			"right": {
+				"wrong": 0.31,
+				"wrong_next": 0.66
+			}
 		}
 	}
 }

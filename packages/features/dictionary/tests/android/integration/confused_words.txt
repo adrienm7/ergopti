@@ -1,0 +1,20 @@
+# packages/features/dictionary/tests/android/integration/confused_words.txt
+# Words people write one for the other, by language: MeasureMistakes puts one in
+# the place of another. « words »: sets of whole words; « endings »: sets of
+# endings nobody hears, a dash for none, and the least letters before them.
+# The rules of the engine are elsewhere (context.toml), on purpose: a set added
+# there must not change what is measured here.
+fr words a à|et est|on ont|son sont|ces ses|ce se|ça sa|ou où|la là|peu peux peut|leur leurs|quel quelle quels quelles|tout tous|sur sûr|du dû|mais mes|quand quant|voie voix vois voit|il ils|elle elles|dans d’en|ni n’y|si s’y
+fr endings 3 - s x|- e es|er é ée és ées ez|ai ais ait aient|is it|- ent
+en words your you’re|its it’s|their there they’re|then than|to too|were we’re|whose who’s|lose loose|of off|where wear|hear here|know now|buy by|right write|affect effect|passed past|quite quiet|weather whether
+en endings 3 - s|- d
+de words das dass|seit seid|wen wenn|den denn|war wahr|wieder wider|ihm im|ihn in|man mann|viel fiel|mehr meer|hast hasst|ist isst
+de endings 3 - e|e en|er en|t te|em en
+es words a ha|e he|hay ahí ay|haber ver|echo hecho|si sí|tu tú|el él|mi mí|te té|se sé|que qué|como cómo|esta está|aun aún|porque porqué|valla vaya|haya halla|sino si
+es endings 3 - s|o ó|e é|- n
+it words e è|a ha|o ho|ai hai|anno hanno|la là|li lì|si sì|da dà|ne né|se sé|c’è ce|l’ha la|sono suono
+it endings 3 o a|e i|o ò|a à
+pt words a há à|e é|mas mais|mal mau|esta está|as às|nos nós|por pôr|se si|em têm|tem têm|vem vêm|sob sobre|trás traz|porque porquê|onde aonde
+pt endings 3 - s|ou o|m ão|a á|- m
+nl words jou jouw|me mijn|hun hen|zei zij|wil wilt|als dan|word wordt|vind vindt|kan kun|na naar|dat wat|die dat|nog noch|is eens|eens een
+nl endings 3 - t|d dt|- e|- n|de den
