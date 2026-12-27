@@ -11,7 +11,10 @@ public enum LayerState: Sendable {
 
 /// What the screen shows.
 public enum Page: Sendable {
-	case letters, signs, numbers, emojis, clips
+	case letters, signs, numbers, emojis, clips, layouts
+
+	/// Whether a list takes the place of the keys.
+	public var isList: Bool { self == .emojis || self == .clips || self == .layouts }
 }
 
 /// What a field asks of the keyboard.
@@ -25,7 +28,7 @@ public enum FieldKind: Equatable, Sendable {
 
 /// What a key asks of the screen, when it does more than write.
 public enum KeyAction: Equatable, Sendable {
-	case nextKeyboard, hide, settings, layouts, copy, cut, paste
+	case nextKeyboard, hide, settings, copy, cut, paste
 	/// Puts the keyboard at one side for one hand, or back across the screen.
 	case stand
 	/// Moves the cursor by characters.
@@ -47,7 +50,11 @@ public final class KeyboardModel {
 
 	public private(set) var settings: Settings
 	public let typist: Typist
-	public private(set) var board: Board
+	public private(set) var board: Board {
+		didSet { boardVersion += 1 }
+	}
+	/// Changes with the board: who follows its keys need not look at each of them after each letter.
+	public private(set) var boardVersion = 0
 	/// Whether a key leads to the emojis, so that the bar need not.
 	public var keysHaveEmojis: Bool { board.keys.contains { $0.kind == .emoji } }
 	public private(set) var page = Page.letters
@@ -101,7 +108,7 @@ public final class KeyboardModel {
 		case .signs: board = Board.signs()
 		case .numbers:
 			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("padOrder") == "calculator") }
-		case .letters, .emojis, .clips:
+		case .letters, .emojis, .clips, .layouts:
 			board = letters()
 			if settings.flag("digitsBelow") { board.sinkDigits() }
 		}
@@ -150,6 +157,14 @@ public final class KeyboardModel {
 		guard needsGlobe != self.needsGlobe else { return }
 		self.needsGlobe = needsGlobe
 		place()
+	}
+
+	/// Types with another layout from now on.
+	public func use(_ layout: Layout) {
+		typist.layout = layout
+		(shift, altgr) = (.off, .off)
+		show(.letters)
+		capitalize()
 	}
 
 	/// Another field: its page, and what may be written there.
@@ -266,7 +281,9 @@ public final class KeyboardModel {
 		case .hide: return .hide
 		case .settings: return .settings
 		case .stand: return .stand
-		case .layouts: return .layouts
+		case .layouts:
+			show(page == .layouts ? .letters : .layouts)
+			return nil
 		case .copy: return .copy
 		case .cut: return .cut
 		case .paste: return .paste
@@ -292,6 +309,26 @@ public final class KeyboardModel {
 
 	/// The characters to remove after the cursor for a word.
 	public var nextWord: Int { wordLength(Array(target?.after ?? "")) }
+
+	/// The words a finger that slides on Backspace removed, the last one last.
+	private var erased: [String] = []
+
+	/// A finger slides on Backspace: to the left each step removes a word, back to the right it gives the words back.
+	/// - Parameter count: How many words its place stands for, counted from where it fell.
+	public func eraseWords(_ count: Int) {
+		while erased.count < count {
+			let word = typist.backWord()
+			if word.isEmpty { return }
+			erased.append(word)
+		}
+		while erased.count > max(0, count) { target?.insert(erased.removeLast()) }
+	}
+
+	/// The finger left Backspace: what it removed is gone.
+	public func endErasing() {
+		erased = []
+		capitalize()
+	}
 
 	public func take(_ tip: Tip) {
 		typist.take(tip)

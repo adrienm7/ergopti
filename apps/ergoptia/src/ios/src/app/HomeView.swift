@@ -38,7 +38,7 @@ struct HomeView: View {
 					Text("Disposition").aroundRows()
 				}
 				Section {
-					ForEach(model.catalog.pages) { page in
+					ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
 						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
 							.accessibilityIdentifier("page-\(page.id)")
 					}
@@ -48,6 +48,8 @@ struct HomeView: View {
 					Text("Réglages").aroundRows()
 				}
 				Section {
+					NavigationLink { BackupView() } label: { Label("Sauvegarde", systemImage: "square.and.arrow.up.on.square") }
+						.accessibilityIdentifier("page-backup")
 					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 				}
 			}

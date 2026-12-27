@@ -1,0 +1,175 @@
+// apps/ergoptia/src/ios/src/core/Backup.swift
+
+import Foundation
+
+/// All the settings and the imported layouts in one file, that the Android keyboard writes and reads too (Backup.java).
+/// What one phone does not have is kept as it came, so that a file that goes to the other phone and back loses nothing.
+/// The copied texts, the words learned and what is chosen over the keys stay on the phone, out of the file.
+public struct Backup: Sendable {
+	private static let format = 1
+	/// How the names of the layouts of the user's own begin; no other may be in a file.
+	public static let ownLayout = "own-"
+	private static let ownLayoutName = "own-[a-z0-9-]*"
+
+	/// Any value of JSON: a layout goes through as it is.
+	fileprivate enum Json: Codable, Sendable {
+		case text(String), number(Double), flag(Bool), list([Json]), object([String: Json]), nothing
+
+		init(from decoder: Decoder) throws {
+			let box = try decoder.singleValueContainer()
+			if box.decodeNil() { self = .nothing } else if let flag = try? box.decode(Bool.self) { self = .flag(flag) } else if let number = try? box.decode(Double.self) {
+				self = .number(number)
+			} else if let text = try? box.decode(String.self) { self = .text(text) } else if let list = try? box.decode([Json].self) {
+				self = .list(list)
+			} else { self = .object(try box.decode([String: Json].self)) }
+		}
+
+		func encode(to encoder: Encoder) throws {
+			var box = encoder.singleValueContainer()
+			switch self {
+			case .text(let text): try box.encode(text)
+			case .number(let number): try box.encode(number)
+			case .flag(let flag): try box.encode(flag)
+			case .list(let list): try box.encode(list)
+			case .object(let object): try box.encode(object)
+			case .nothing: try box.encodeNil()
+			}
+		}
+	}
+
+	fileprivate struct File: Codable {
+		var format: Int
+		var booleans: [String: Bool]
+		var numbers: [String: Int]
+		var texts: [String: String]
+		var layouts: [String: Json]
+	}
+
+	/// What Android calls the settings that iOS names otherwise: iOS has one value where Android has one for each screen.
+	private static let names = [
+		"shape": "shapeFold", "digits": "digitsFold", "zero": "zeroFold", "last": "lastFold", "middle": "middleFold", "before": "edgeFold",
+		"beyond": "beyondFold", "center": "centerOpen", "word_fr": "words_fr", "word_en": "words_en"
+	]
+	/// The rows of keys, whose equal widths are a switch of their own on Android.
+	private static let rows = ["row": "Fold", "split_row": "Open"]
+	private static let even = "even,"
+	private static let colors = Set(["cHot", "cBack", "cKey", "cFn", "cText", "cEnter"])
+	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
+	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
+
+	/// What a file gives.
+	public let settings: Settings
+	/// The imported layouts, each as its file.
+	public let layouts: [String: Data]
+	/// How many settings this phone has no use for: they stay in the next file.
+	public let left: Int
+
+	// ======= Writing =======
+
+	/// - Parameter layouts: The imported layouts, each as its file.
+	public static func write(_ settings: Settings, layouts: [String: Data]) throws -> Data {
+		let saved = settings.saved
+		var file = File(format: format, booleans: [:], numbers: [:], texts: [:], layouts: [:])
+		for (name, value) in saved.foreign ?? [:] { file.put(value, name) }
+		for (id, value) in saved.values {
+			if let screen = rows[id], case .text(let row) = value {
+				let isEven = row.hasPrefix(even)
+				file.booleans["even\(screen)"] = isEven
+				file.texts["row\(screen)"] = isEven ? String(row.dropFirst(even.count)) : row
+			} else if colors.contains(id), case .text(let hex) = value {
+				if let color = Int(hex.dropFirst(), radix: 16) { file.numbers[id] = Int(Int32(bitPattern: 0xFF00_0000 | UInt32(color))) }
+			} else if id == split, case .flag(let isSplit) = value {
+				file.booleans[whole] = !isSplit
+			} else {
+				file.put(value, names[id] ?? id)
+			}
+		}
+		for (id, isOn) in saved.families { file.booleans[family + id] = isOn }
+		file.texts[layout] = settings.layout
+		if !settings.recentLayouts.isEmpty { file.texts[recent] = settings.recentLayouts.joined(separator: ",") }
+		if let own = saved.hotstrings {
+			file.texts[hotstrings] = own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+		}
+		file.layouts = try layouts.mapValues { try JSONDecoder().decode(Json.self, from: $0) }
+		let encoder = JSONEncoder()
+		encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+		return try encoder.encode(file)
+	}
+
+	// ======= Reading =======
+
+	/// Reads a file whole before anything is changed.
+	/// - Parameters:
+	///   - usual: The settings until the user chooses, which the file completes.
+	///   - known: Whether this phone has a layout of this name.
+	public init(_ data: Data, usual: Settings, known: (String) -> Bool) throws {
+		guard let file = try? JSONDecoder().decode(File.self, from: data) else {
+			throw KeyboardDataError("ce fichier n’est pas une sauvegarde du clavier")
+		}
+		guard file.format == Backup.format else { throw KeyboardDataError("cette sauvegarde vient d’une version plus récente") }
+		layouts = try Dictionary(uniqueKeysWithValues: file.layouts.map { id, layout in
+			let isOwn = id.range(of: "^\(Backup.ownLayoutName)$", options: .regularExpression) != nil
+			guard isOwn else { throw KeyboardDataError("nom de disposition refusé : \(id)") }
+			let json = try JSONEncoder().encode(layout)
+			_ = try Layout(id: id, json: json)
+			return (id, json)
+		})
+		var (settings, foreign) = (usual, [String: SettingsCatalog.Value]())
+		settings.reset()
+		let chosen = file.texts[Backup.layout] ?? Settings.usualLayout
+		guard known(chosen) || layouts[chosen] != nil else { throw KeyboardDataError("disposition absente : \(chosen)") }
+		settings.layout = chosen
+		let ids = Dictionary(uniqueKeysWithValues: Backup.names.map { ($1, $0) })
+		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
+			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
+		for (name, value) in values where name != Backup.layout {
+			switch (name, value) {
+			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
+			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
+			case (Backup.whole, .flag(let isWhole)): settings[Backup.split] = .flag(!isWhole)
+			case (_, .flag(let isOn)) where name.hasPrefix(Backup.family):
+				settings.set(family: String(name.dropFirst(Backup.family.count)), isOn)
+			case (_, .number(let color)) where Backup.colors.contains(name):
+				settings[name] = .text(String(format: "#%06x", UInt32(truncatingIfNeeded: color) & 0xFF_FFFF))
+			default:
+				if let (id, screen) = Backup.rows.first(where: { name == "row\($0.value)" }), case .text(let row) = value {
+					// The keys of a row are of equal widths until the user says otherwise, on Android.
+					settings[id] = .text((file.booleans["even\(screen)"] ?? true ? Backup.even : "") + row)
+				} else if name.hasPrefix("even"), file.texts["row\(name.dropFirst(4))"] != nil, name != "evenWhole" {
+					continue
+				} else if ids[name] == nil, Backup.names[name] != nil {
+					// The name is that of another setting here.
+					foreign[name] = value
+				} else if settings.accepts(value, for: ids[name] ?? name) {
+					settings[ids[name] ?? name] = value
+				} else {
+					foreign[name] = value
+				}
+			}
+		}
+		settings.saved.foreign = foreign.isEmpty ? nil : foreign
+		self.settings = settings
+		left = foreign.count
+	}
+
+	/// One « abréviation = texte » per line.
+	private static func hotstrings(_ lines: String) -> [Settings.Own] {
+		lines.split(separator: "\n").compactMap { line in
+			guard let at = line.firstIndex(of: "=") else { return nil }
+			let trigger = line[..<at].trimmingCharacters(in: .whitespaces)
+			let output = line[line.index(after: at)...].trimmingCharacters(in: .whitespaces)
+			return trigger.isEmpty || output.isEmpty
+				? nil : .init(trigger: trigger, output: output.replacingOccurrences(of: "\\n", with: "\n"))
+		}
+	}
+}
+
+extension Backup.File {
+	fileprivate mutating func put(_ value: SettingsCatalog.Value, _ name: String) {
+		switch value {
+		case .flag(let flag): booleans[name] = flag
+		case .number(let number): numbers[name] = number
+		case .text(let text): texts[name] = text
+		}
+	}
+}

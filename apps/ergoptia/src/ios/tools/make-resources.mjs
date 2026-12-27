@@ -40,6 +40,7 @@ const SHARED = [
 	'hotstrings',
 	'index.json',
 	'boards.json',
+	'scores.tsv',
 	'emoji-list.txt',
 	'emoji-words.txt',
 	'emoji-license.txt'
@@ -95,6 +96,8 @@ const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.js
 const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
+/** What the lists over the keys say, given to the keyboard as it is. */
+const TEXTS = ['emoji', 'layouts'];
 const FILES = {
 	clipboard: { ...clipboard, days: clipboard.days.map(({ count, name }) => ({ id: count, name })) },
 	look: common('look'),
@@ -180,7 +183,7 @@ function completed(own, shared) {
 	const { default_of: source, without = [], ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter((key) => key !== 'id' && key !== 'help');
+		const extra = Object.keys(own).filter((key) => !['id', 'help', 'needs'].includes(key));
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
@@ -243,6 +246,9 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages, accents, sets }));
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
+	for (const name of TEXTS)
+		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
 	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });

@@ -43,7 +43,7 @@ id = "size"
 title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
-	{ id = "stand", type = "choice", perScreen = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
+	{ id = "stand", type = "choice", perScreen = true, byKeys = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
 	{ id = "standWidth", type = "slider", perScreen = true, default = 320, wideDefault = 380, min = 264, max = 560, step = 4, label = "Largeur du clavier à une main" },
 	{ id = "height" },
 	{ id = "width" },
@@ -116,9 +116,11 @@ rows = [
 	{ id = "glideWords" },
 	{ id = "swipe" },
 	{ id = "glide" },
+	{ id = "glideBack", type = "switch", default = true, label = "Glisser sur Effacer", help = "Vers la gauche, efface un mot après l’autre ; revenir vers la droite les rend" },
 	{ id = "hold" },
 	{ id = "reach" },
 	{ id = "sound" },
+	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", type = "switch", default = true, label = "Entourer le texte sélectionné", help = "Une parenthèse, un guillemet ou une étoile tapé sur une sélection se met des deux côtés au lieu de la remplacer" },
 	{ each = "wraps" },
 ]
@@ -149,7 +151,19 @@ id = "clipboard"
 title = "Presse-papiers"
 symbol = "doc.on.clipboard"
 rows = [
-	{ id = "clips", type = "switch", default = true, needs = ["full_access"], label = "Garder les textes copiés", help = "Demande l’accès complet, dans les réglages d’iOS" },
+	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier seulement. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
+	{ id = "clipStyle" },
+]
+
+# Chosen in the list of layouts itself, in the app or over the keys.
+[[pages]]
+id = "lists"
+title = "Listes"
+symbol = "list.bullet"
+isHidden = true
+rows = [
+	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
+	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 ]
 
 # What the shared pages have and these do not, each with its reason. The build
@@ -164,7 +178,6 @@ physicalPick = "see physical"
 speller = "iOS has its own spell checker, and lets no application add one"
 "slot:speller" = "see speller"
 nameApps = "iOS tells no application which others are installed"
-vibrate = "a keyboard may vibrate only with full access"
 signsBelow = "iOS puts its own globe under the keys"
 "slot:autofill" = "iOS fills passwords itself"
 "slot:captures" = "a keyboard may not read the photos"
@@ -212,8 +225,6 @@ mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
 "slot:addresses" = "see mailLearn"
 "slot:ai" = "a prediction by a model"
-clipDays = "forgetting the copied texts after some days"
-clipStyle = "the ways to show them"
 "slot:readers" = "reading aloud"
 voiceNetwork = "see readers"
 voiceRate = "see readers"

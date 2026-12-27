@@ -96,6 +96,12 @@ enum KeySign {
 		}
 	}
 
+	/// The signs drawn for what cannot be seen, which a screen reader would pass over.
+	private static let unseen = ["⍽": "Espace insécable", "␣": "Espace", "◌": "Touche morte"]
+
+	/// What a screen reader says of a text drawn on a key.
+	static func spoken(_ drawn: String) -> String { unseen[drawn] ?? drawn }
+
 	/// What a screen reader says.
 	static func name(_ kind: KeyKind) -> String {
 		switch kind {

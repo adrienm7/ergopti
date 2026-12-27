@@ -68,6 +68,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let perMode: Bool?
 		/// Whether a narrow and a wide screen each have a value of their own, the wide one that of the narrow one at first.
 		public let perScreen: Bool?
+		/// Whether it can also be changed over the keys.
+		let byKeys: Bool?
 		/// What a wide screen has while the user chose for neither.
 		let wideDefault: Value?
 		/// The setting whose value this one has until the user changes it, that of the same mode when `followsMode`.
@@ -94,6 +96,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let title: String
 		public let symbol: String
 		public let rows: [Row]
+		/// Whether its settings are chosen elsewhere than on a page of their own.
+		public let isHidden: Bool?
 	}
 
 	/// A family of hotstrings, and whether it is on until the user chooses.
@@ -149,17 +153,19 @@ public struct Settings: Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
 
-	/// The settings that can also be changed over the keys.
-	private static let changedByKeys = Set(["layout"] + ["Fold", "Open"].map { "stand\($0)" })
 	private static let layoutName = "layout"
 
-	private struct Saved: Codable {
+	struct Saved: Codable, Sendable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
+		/// The layouts used last, the last one first.
+		var recent: [String]?
+		/// What a file of Android gave and iOS has no use for, which the next file gives back.
+		var foreign: [String: SettingsCatalog.Value]?
 	}
 
 	/// A hotstring of the user's own.
@@ -177,7 +183,7 @@ public struct Settings: Sendable {
 	private let rows: [String: SettingsCatalog.Row]
 	/// What each setting has until the user changes it, when that is another setting and not its default.
 	private let followed: [String: String]
-	private var saved: Saved
+	var saved: Saved
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
@@ -225,7 +231,7 @@ public struct Settings: Sendable {
 	// ======= Choices made over the keys =======
 
 	private mutating func turned(_ id: String) {
-		if Settings.changedByKeys.contains(id) { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
+		if id == Settings.layoutName || rows[id]?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
 	}
 
 	/// What the user chose over the keys. iOS lets a keyboard without full access write nowhere but in its own folder: the
@@ -257,6 +263,15 @@ public struct Settings: Sendable {
 		if id == Settings.layoutName, case .text(let layout) = value { saved.layout = layout } else if rows[id]?.accepts(value) == true {
 			saved.values[id] = value
 		}
+	}
+
+	/// Whether a setting of this name may have this value.
+	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
+
+	/// The layouts used last, the last one first; empty until the user chooses.
+	public var recentLayouts: [String] {
+		get { saved.recent ?? [] }
+		set { saved.recent = newValue }
 	}
 
 	/// Whether the user gave this setting a value.
@@ -318,6 +333,6 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		let turns = saved.turns
 		saved = Saved(values: [:], families: [:], turns: turns)
-		for id in Settings.changedByKeys { turned(id) }
+		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

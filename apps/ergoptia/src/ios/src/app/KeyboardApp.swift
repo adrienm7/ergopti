@@ -21,7 +21,7 @@ extension Bundle {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	let layouts: [Store.LayoutItem]
+	@Published private(set) var layouts: LayoutList
 	let families: [SettingsCatalog.Family]
 	@Published var settings: Settings {
 		didSet {
@@ -29,6 +29,8 @@ final class AppModel: ObservableObject {
 		}
 	}
 	@Published var problem: String?
+	/// What went well and is worth a word.
+	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
 
@@ -58,5 +60,30 @@ final class AppModel: ObservableObject {
 		}
 	#endif
 
-	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
+	var layoutName: String { layouts.name(of: settings.layout) }
+
+	/// Types with a layout from now on.
+	func choose(layout id: String) {
+		settings.recentLayouts = layouts.recent(settings.recentLayouts, after: id)
+		settings.layout = id
+	}
+
+	// ======= Backup =======
+
+	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
+
+	/// Replaces the settings by those of a file, read whole before anything is changed.
+	func restore(_ file: Data) {
+		do {
+			let backup = try Backup(file, usual: Settings(catalog)) { id in layouts.has(id) }
+			try Store.save(layouts: backup.layouts)
+			layouts = try Store.layouts()
+			settings = backup.settings
+			notice = backup.left == 0
+				? "Tous les réglages du fichier sont repris."
+				: "Réglages repris. \(backup.left) n’existent pas sur iOS : ils restent dans la prochaine sauvegarde."
+		} catch {
+			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+		}
+	}
 }

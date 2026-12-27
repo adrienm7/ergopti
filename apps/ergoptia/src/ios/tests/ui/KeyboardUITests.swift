@@ -99,7 +99,69 @@ final class KeyboardUITests: XCTestCase {
 		picture("emojis")
 		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden from a page")
 		app.buttons["bar-clips"].tap()
+		XCTAssertTrue(app.collectionViews["clips"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("clipboard")
+	}
+
+	/// Opens a page from the bar, or from the key that takes its place there.
+	private func openPage(_ name: String) {
+		let (inBar, inKeys) = (app.buttons["bar-\(name)"], key(name))
+		(inBar.exists ? inBar : inKeys).tap()
+	}
+
+	/// The keys write in the search of the page, then in the application again.
+	func testFindsAnEmojiByItsName() {
+		let field = open("try")
+		openPage("emoji")
+		app.buttons["page-search"].tap()
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience), "the keys come back under the search")
+		// « cat » on Ergopti, by the places of its keys, which the test of the layout holds.
+		for letter in ["c", "a", "t"] { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", letter)).firstMatch.tap() }
+		picture("emoji-search")
+		press("enter")
+		app.buttons["page-search-close"].tap()
+		openPage("page")
+		XCTAssertEqual(text(field), "🐈")
+	}
+
+	func testChoosesALayoutOverTheKeys() {
+		_ = open("try")
+		openPage("layouts")
+		XCTAssertTrue(app.tables["layouts"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("layouts")
+		app.buttons["layout-order"].tap()
+		picture("layouts-orders")
+		app.cells["choice-2"].tap()
+		picture("layouts-sorted")
+		app.buttons["layout-all"].tap()
+		app.cells["pick-azerty"].tap()
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+		XCTAssertEqual(key("KeyQ").label.lowercased(), "a", "the keys are those of the layout chosen")
+		picture("azerty")
+	}
+
+	/// A slide to the left of Backspace removes words, and gives them back on its way back.
+	func testSlidesOnBackspace() {
+		let field = open("try")
+		field.typeText("un deux trois ")
+		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -70, dy: 0)))
+		XCTAssertEqual(text(field), "un ")
+	}
+
+	func testDrawsTheSizesAndTheBackup() {
+		openSettings("size")
+		picture("size")
+		app.navigationBars.buttons.firstMatch.tap()
+		openSettings("backup")
+		XCTAssertTrue(app.buttons["backup-write"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("backup")
+	}
+
+	private func openSettings(_ page: String) {
+		let row = app.descendants(matching: .any).matching(identifier: "page-\(page)").firstMatch
+		for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+		row.tap()
 	}
 
 	func testGivesANumberFieldItsPad() {
@@ -156,9 +218,7 @@ final class KeyboardUITests: XCTestCase {
 
 	func testDrawsTheSettings() {
 		picture("home")
-		let page = app.descendants(matching: .any).matching(identifier: "page-look").firstMatch
-		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
-		page.tap()
+		openSettings("look")
 		XCTAssertTrue(app.navigationBars["Thème et touches"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("look")
 		app.buttons["preview"].tap()

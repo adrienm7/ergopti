@@ -14,9 +14,9 @@ final class TipsBar: UIView {
 	/// The width at the right of the bar, over the button that hides, whose edge belongs to the keys.
 	static let lentWidth = hideWidth + inset
 	/// The globe comes last, beside the button that hides.
-	private static let buttons: [KeyKind] = [.emoji, .clips, .undo]
+	private static let buttons: [KeyKind] = [.emoji, .clips, .layouts, .undo]
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
-	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .space, .back]
+	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .layouts, .space, .back]
 
 	/// Whether the button of the emojis stays beside the offers.
 	private let keepsEmojis: Bool

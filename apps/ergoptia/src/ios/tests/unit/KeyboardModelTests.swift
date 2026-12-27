@@ -134,6 +134,26 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.press(try key(model, .globe), time: 0), .nextKeyboard)
 	}
 
+	/// A finger that slides on Backspace removes words, and gives them back when it comes back.
+	func testASlideOnBackspaceRemovesWordsAndGivesThemBack() throws {
+		let model = try model()
+		field.before = "un deux, trois 👍 "
+		model.eraseWords(1)
+		XCTAssertEqual(field.before, "un deux, trois ")
+		model.eraseWords(3)
+		XCTAssertEqual(field.before, "un deux")
+		model.eraseWords(1)
+		XCTAssertEqual(field.before, "un deux, trois ")
+		model.eraseWords(9)
+		XCTAssertEqual(field.before, "")
+		model.eraseWords(0)
+		XCTAssertEqual(field.before, "un deux, trois 👍 ")
+		model.eraseWords(1)
+		model.endErasing()
+		model.eraseWords(0)
+		XCTAssertEqual(field.before, "un deux, trois ", "once the finger left, nothing comes back")
+	}
+
 	func testMovesByWord() throws {
 		let model = try model { $0["row"] = .text("wordleft,space,wordright,back,enter") }
 		field.before = "un deux "

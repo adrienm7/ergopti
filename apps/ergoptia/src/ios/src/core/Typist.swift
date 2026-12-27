@@ -372,16 +372,24 @@ public final class Typist {
 	}
 
 	/// Removes the word before the cursor.
-	public func backWord() {
+	/// - Returns: What was removed.
+	@discardableResult
+	public func backWord() -> String {
 		moved()
 		let scalars = Array(line.unicodeScalars)
-		guard !scalars.isEmpty else { return put(1, "") }
+		guard !scalars.isEmpty else {
+			let end = target?.before.last.map(String.init) ?? ""
+			put(1, "")
+			return end
+		}
 		var from = scalars.count
 		while from > 0, scalars[from - 1].isWhitespace { from -= 1 }
 		let end = from
 		while from > 0, scalars[from - 1].isLetterOrDigit { from -= 1 }
 		if from == end { while from > 0, !scalars[from - 1].isLetterOrDigit, !scalars[from - 1].isWhitespace { from -= 1 } }
-		put(scalars[from...].reduce(0) { $0 + UTF16.width($1) }, "")
+		let removed = String(String.UnicodeScalarView(scalars[from...]))
+		put(removed.utf16.count, "")
+		return removed
 	}
 
 	// ======= Names =======
