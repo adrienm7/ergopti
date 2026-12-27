@@ -1,4 +1,4 @@
---- tests/unit/settings/preferences/test_preferences_boundaries.lua
+--- tests/unit/settings/publication/test_preferences_boundaries.lua
 
 --- ==============================================================================
 --- MODULE: Preferences At Their Boundaries
