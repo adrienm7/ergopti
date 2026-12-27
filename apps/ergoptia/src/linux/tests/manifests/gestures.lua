@@ -55,4 +55,7 @@ return {
 	"tests.unit.gestures.engine.engine.test_tap_detector_keys",
 	"tests.unit.gestures.engine.config.test_manager_master_clicks",
 	"tests.unit.gestures.engine.engine.test_running_retirement",
+	"tests.unit.gestures.engine.config.test_manager_admission_revisions",
+	"tests.unit.gestures.engine.config.test_manager_startup_state",
+	"tests.unit.gestures.engine.config.test_manager_switch_recovery",
 }
