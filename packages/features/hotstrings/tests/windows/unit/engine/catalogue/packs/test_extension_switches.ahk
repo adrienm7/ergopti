@@ -163,7 +163,7 @@ _EXS_Click(Action, Packs := _EXS_Packs()) {
 			Seen.rows := Type(Err) . ": " . Err.Message
 		return "the receipt"
 	}
-	Scan(_This, Roots) {
+	Scan(_This, Roots, *) {
 		Seen.roots := Roots
 		return Packs
 	}

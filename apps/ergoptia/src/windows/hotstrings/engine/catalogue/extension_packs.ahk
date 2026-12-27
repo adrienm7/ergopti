@@ -319,6 +319,59 @@ _HotstringExtensions_LeftOut(Place, Err) {
 }
 
 /**
+ * Discovers the packs a switch or a scope works on, as the start does: what cannot
+ * be read is logged and left out, so one broken extension costs neither the
+ * switches of the others nor its own stored choices, which nothing then rewrites.
+ * @param {Array} Roots Absolute roots in overlay order.
+ * @param {VarRef} Failures Receives what was left out: {owner, place, error}, where
+ *   owner is the start of the categories it held (a root "ext:", a pack "ext:id:",
+ *   a file "ext:id:stem.").
+ * @returns {Array} The packs that can be read.
+ */
+HotstringExtensions_ScanReadable(Roots, &Failures := unset) {
+	Found := []
+	LeaveOut(Place, Err) {
+		_HotstringExtensions_LeftOut(Place, Err)
+		Found.Push({ owner: _HotstringExtensions_PlaceOwner(Roots, Place), place: Place, error: Err })
+	}
+	Packs := HotstringExtensions_Scan(Roots, LeaveOut)
+	Failures := Found
+	return Packs
+}
+
+; The start of every category the unreadable place held.
+_HotstringExtensions_PlaceOwner(Roots, Place) {
+	global HOTSTRING_EXTENSION_PREFIX
+	if RegExMatch(Place, "i)([^\\/]+)[\\/]hotstrings[\\/]([^\\/]+)\.toml$", &File)
+		return HOTSTRING_EXTENSION_PREFIX . File[1] . ":" . File[2] . "."
+	for Root in Roots {
+		if Root is String && Root == Place
+			return HOTSTRING_EXTENSION_PREFIX
+	}
+	SplitPath Place, &Id
+	return HOTSTRING_EXTENSION_PREFIX . Id . ":"
+}
+
+/**
+ * Why a selection no readable pack holds is refused: the broken extension it
+ * belongs to, by its place, or the reason given.
+ * @param {Array} Failures What HotstringExtensions_ScanReadable left out.
+ * @param {String} Selection "ext:id:" for a pack, "ext:id:stem" for a file, with
+ *   ".section" for a section.
+ * @param {String} Reason The refusal when nothing broken explains it.
+ * @returns {String}
+ */
+HotstringExtensions_Refusal(Failures, Selection, Reason) {
+	for Failure in Failures {
+		; A whole pack is also told by the one file of it that is broken.
+		if InStr(Selection . ".", Failure.owner) == 1
+			|| (SubStr(Selection, -1) == ":" && InStr(Failure.owner, Selection) == 1)
+			return "'" . Failure.place . "' cannot be read, its stored choices stay as they are: " . Failure.error.Message
+	}
+	return Reason
+}
+
+/**
  * Reads and validates the historical source bindings of one manifest.
  * The per-file table headers, one [extension.hotstring_bindings] table of
  * inline tables and an inline hotstring_bindings key of [extension] are the
@@ -511,7 +564,7 @@ HotstringExtensions_SetEnabled(Path, Value, Options := unset) {
 	Operations() {
 		; Rescan under the configuration lease: a menu opened before uninstall
 		; cannot persist activation for content which is no longer owned.
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			for PackFile in Pack.toml_files {
 				if Path == "hotstrings.groups." . PackFile.category
 					return [ManifestSparseOperation(Path, Value)]
@@ -521,7 +574,8 @@ HotstringExtensions_SetEnabled(Path, Value, Options := unset) {
 				}
 			}
 		}
-		throw ValueError("The extension no longer owns this preference.")
+		throw ValueError(HotstringExtensions_Refusal(Failures, RegExReplace(Path, "^hotstrings\.(groups|modules)\."),
+			"The extension no longer owns this preference."))
 	}
 	return ConfigScopeCommitOperations("hotstrings", "extension_preference", Operations, Options)
 }
@@ -544,7 +598,7 @@ HotstringExtensions_SetCategoryEnabled(Category, Value, Options := unset) {
 		Inventory := Map()
 		; Resolve current ownership under the configuration lease, including a
 		; file removed since the tray was built. No cached menu metadata can write.
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			for PackFile in Pack.toml_files {
 				if Inventory.Has(PackFile.category)
 					throw ValueError("Extension category ownership is ambiguous.")
@@ -555,7 +609,8 @@ HotstringExtensions_SetCategoryEnabled(Category, Value, Options := unset) {
 		}
 		Changes := HotstringsCategoryScopePlan(Inventory, [Category], Value, &Reason)
 		if !(Changes is Array)
-			throw ValueError("Extension category selection refused: " . Reason)
+			throw ValueError(HotstringExtensions_Refusal(Failures, Category,
+				"Extension category selection refused: " . Reason))
 		Rows := []
 		for Change in Changes {
 			Path := Change.Has("section")

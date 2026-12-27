@@ -340,7 +340,7 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 		for Id in Inventory
 			NativeIds[StrLower(StrReplace(Id, "_"))] := Id
 		OwnedPack := false
-		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
+		for Pack in HotstringExtensions_ScanReadable(RootsFn.Call(), &Failures) {
 			if Pack.id != ExtensionId
 				continue
 			if OwnedPack
@@ -369,23 +369,30 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 			}
 		}
 		if !OwnedPack
-			throw Error("The extension no longer owns this selection.")
+			throw Error(HotstringExtensions_Refusal(Failures, "ext:" . ExtensionId . ":",
+				"The extension no longer owns this selection."))
 		Choices := HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, Bound)
 		if !(Choices is Array)
-			throw Error("Extension selection refused: " . Reason)
+			throw Error(HotstringExtensions_Refusal(Failures, "ext:" . ExtensionId . ":",
+				"Extension selection refused: " . Reason))
 		return _HotstringsScopeChoiceOperations(Choices, ExtensionGroups)
 	}
 	return ConfigScopeCommitOperations("hotstrings", Enabled ? "enable_all" : "disable_all", Operations, Options)
 }
 
 ; Catalogue identity comes from the same owners as the settings window and L4.
+; It holds the packs a start would load: one that cannot be read, or whose built-in
+; section another pack already supplies, runs nowhere, so listing it refused the
+; whole scope; left out, its stored choices stay.
 _HotstringsScopeCatalogue() {
 	Entries := []
 	for Entry in _HCW_BuildCategoryList(false) {
 		if !Entry.IsExtension
 			Entries.Push(Entry)
 	}
-	for Pack in HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots()) {
+	Packs := HotstringExtensions_ScanReadable(_HotstringExtensions_CurrentRoots())
+	_HotstringExtensions_AcceptOwners(Packs)
+	for Pack in Packs {
 		for PackFile in Pack.toml_files {
 			Entries.Push({ Key: PackFile.category, Path: PackFile.path, IsPersonal: false,
 				IsExtension: true, ExtId: Pack.id })
