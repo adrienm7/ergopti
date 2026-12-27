@@ -8,7 +8,7 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 96.6,
+	"lines": 96.7,
 	"branches": 91.5,
 	"classes": {
 		"Act": {
@@ -53,7 +53,7 @@
 		},
 		"Clavier": {
 			"lines": 98.8,
-			"branches": 91.5
+			"branches": 91.6
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -115,6 +115,10 @@
 			"lines": 100,
 			"branches": 96.6
 		},
+		"Drawn": {
+			"lines": 100,
+			"branches": 86
+		},
 		"Dress": {
 			"lines": 100,
 			"branches": 100
@@ -155,6 +159,10 @@
 			"lines": 84.5,
 			"branches": 63.3
 		},
+		"Glide": {
+			"lines": 100,
+			"branches": 96.9
+		},
 		"History": {
 			"lines": 100,
 			"branches": 89.3
@@ -192,7 +200,7 @@
 			"branches": 100
 		},
 		"Languages": {
-			"lines": 97.5,
+			"lines": 97.6,
 			"branches": 88.3
 		},
 		"Layers": {
@@ -292,7 +300,7 @@
 			"branches": 100
 		},
 		"Reglages": {
-			"lines": 97.1,
+			"lines": 97.2,
 			"branches": 91
 		},
 		"Rows": {
