@@ -85,9 +85,18 @@ end
 
 --- What is remembered of the copy, read once: { folder, copied_at, purge_due,
 --- purge_told }. purge_due names the device whose ledger the copy must drop.
+--- A state the disk refuses to read is no empty one: nothing is known, so nothing
+--- is written over it, and the next call reads it again.
+--- @return table state, boolean known
 local function remembered(ports, job)
-	if job.state then return job.state end
-	local called, value = pcall(ports.json.decode, ports.read_state() or "{}")
+	if job.state then return job.state, true end
+	local text, failure = ports.read_state()
+	if failure == "unreadable" then
+		if not job.unread_told then ports.log("The remembered copy folder could not be read; it is read again later.") end
+		job.unread_told = true
+		return {}, false
+	end
+	local called, value = pcall(ports.json.decode, text or "{}")
 	job.state = {}
 	if called and type(value) == "table" then
 		if type(value.folder) == "string" and value.folder ~= "" then job.state.folder = value.folder end
@@ -95,14 +104,15 @@ local function remembered(ports, job)
 		if File.is_device_folder(value.purge_due) then job.state.purge_due = value.purge_due end
 		job.state.purge_told = value.purge_told == true or nil
 	end
-	return job.state
+	return job.state, true
 end
 
 --- Records the given fields, "none" clearing one.
 --- @return boolean
 local function remember(ports, job, changes)
-	local state = {}
-	for key, value in pairs(remembered(ports, job)) do state[key] = value end
+	local state, former, known = {}, remembered(ports, job)
+	if not known then return false end
+	for key, value in pairs(former) do state[key] = value end
 	for key, value in pairs(changes) do
 		if value == "none" then state[key] = nil else state[key] = value end
 	end
@@ -243,7 +253,7 @@ end
 
 --- Builds one driver's backup job.
 --- @param ports table {
----   read_state = function() -> string|nil, write_state = function(text) -> boolean: a small file of this computer,
+---   read_state = function() -> string|nil, failure as core.fs.engine.file_head's read, write_state = function(text) -> boolean: a small file of this computer,
 ---   json = { decode, encode }, clock = function() -> number: the time in seconds,
 ---   vault_state = function() -> string, is_sealed = function() -> boolean: no stored row is left in clear,
 ---   vault_path = function() -> string, devices = as transfer_job.lua's,
@@ -275,17 +285,20 @@ function M.new(ports)
 		--- @return boolean recorded False when the refresh it owes could not be recorded.
 		purged = function(device_id)
 			assert(File.is_device_folder(device_id), "a purged ledger names its device folder")
-			if not remembered(ports, job).folder then return true end
+			local state, known = remembered(ports, job)
+			if not known then return false end
+			if not state.folder then return true end
 			job.purges, job.refresh_at = job.purges + 1, nil
 			if not remember(ports, job, { purge_due = device_id, purge_told = "none" }) then return false end
 			refresh(ports, job)
 			return true
 		end,
-		--- Whether the copy still waits for the ledger a purge rewrote.
+		--- Whether the copy still waits for the ledger a purge rewrote, or may: a
+		--- state that could not be read says neither.
 		--- @return boolean
 		owes_refresh = function()
-			local state = remembered(ports, job)
-			return state.folder ~= nil and state.purge_due ~= nil
+			local state, known = remembered(ports, job)
+			return not known or state.folder ~= nil and state.purge_due ~= nil
 		end,
 		--- Tries that refresh again when its time came, and copies nothing else: for
 		--- a driver whose metrics are off, where nothing calls daily().
