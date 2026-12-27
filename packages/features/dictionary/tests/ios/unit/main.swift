@@ -47,11 +47,18 @@ final class Replay {
 
 	private static func numbers(_ text: some StringProtocol) -> [Float] { text.split(separator: ",").map { Float($0)! } }
 
-	/// Reads « letter,left,top,width,height;… ».
+	/// A character, or « U+002C » for one that parts the fields.
+	private static func character(_ field: String) -> UInt16 {
+		field.hasPrefix("U+") ? UInt16(field.dropFirst(2), radix: 16)! : field.utf16.first!
+	}
+
+	/// Reads « letter,left,top,width,height,shifted;… ».
 	private static func keyboard(_ text: String) -> KeyNeighbours {
 		KeyNeighbours(text.split(separator: ";").map { key in
-			let n = numbers(key.dropFirst(2))
-			return KeyNeighbours.Key(letter: key.utf16.first!, left: n[0], top: n[1], width: n[2], height: n[3])
+			let fields = key.split(separator: ",").map(String.init)
+			let n = fields[1...4].map { Float($0)! }
+			let drawn = KeyNeighbours.Key(letter: character(fields[0]), left: n[0], top: n[1], width: n[2], height: n[3])
+			return fields.count > 5 ? drawn.typing([character(fields[5])]) : drawn
 		})
 	}
 
@@ -66,12 +73,17 @@ final class Replay {
 		let context = Context(before: f[5], elisions: try rules.elisions(first), letters: letters)
 		let strength = Strength(rawValue: f[4])!
 		switch f[0] {
-		case "correct", "join":
+		case "correct", "mend", "join":
 			let n = Replay.numbers(f[6])
 			let touches = n.isEmpty ? nil : stride(from: 0, to: n.count, by: 2).map { WordEngine.Touch(x: n[$0], y: n[$0 + 1]) }
 			let next = f.count > 8 && !f[8].isEmpty ? Replay.units(f[8]) : nil
-			let made = f[0] == "join"
-				? engine.join(context, next: next, strength) : engine.correct(context, next: next, strength, touches: touches)
+			let beyond = f.count > 9 && !f[9].isEmpty ? Replay.units(f[9]) : nil
+			let made: WordEngine.Correction?
+			switch f[0] {
+			case "join": made = engine.join(context, next: next, strength)
+			case "mend": made = engine.mend(f[5], next: next, strength, touches: touches)
+			default: made = engine.correct(context, next: next, beyond: beyond, strength, touches: touches)
+			}
 			return made.map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
 		case "alternatives":
 			return engine.alternatives(context, count: Int(f[7])!).joined(separator: "|")
@@ -113,7 +125,7 @@ final class Replay {
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
 		case "each": return visited(languages[f[1]]!, f[2].split(separator: ",").map(String.init))
 		case "min-times": user.setMinTimes(Int(f[1])!)
-		case "suggest", "correct", "join", "next-letters", "alternatives": return try ask(f)
+		case "suggest", "correct", "mend", "join", "next-letters", "alternatives": return try ask(f)
 		default: fatalError("unknown operation \(f[0])")
 		}
 		return ""

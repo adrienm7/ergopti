@@ -85,7 +85,7 @@ public struct Context: Sendable {
 		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first))
 	}
 
-	private static func isLetter(_ c: UInt16) -> Bool {
+	static func isLetter(_ c: UInt16) -> Bool {
 		guard let scalar = Unicode.Scalar(c) else { return false }
 		switch scalar.properties.generalCategory {
 		case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: return true
