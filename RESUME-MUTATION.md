@@ -39,6 +39,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
 - **Node lane repair** pushed (`b88de0b3f7` on `tools-maintainer-mutation-tests`) but NOT to be brought to dev as it is: it writes every mutant to the disk, so a check that reads the source text kills it without running it. A follow-up commit is asked (write only when the script was evaluated outside the module hook, or evaluated again). Its survivors are right, its kills may be too many.
 - Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
+- `actions-workflows-lua` pushed `5dc4ffdc`: four bugs fixed; a few sources left, then the official measure.
+- `web-metrics` pushed `52e684d4`, second push in its hook; three bugs being fixed there (French labels in every language, search Enter on a vanished match, orphan `</b>`), then the official measure.
 
 ## Branches
 
