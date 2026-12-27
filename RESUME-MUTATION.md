@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:11 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:13 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -88,7 +88,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
 - AI switch and macOS key pairs: `keyboard-macos-runtime` writes the rule, `keyboard-macos-engine` puts the subscription in its single last change of `init.lua`.
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
-- `gestures-windows`: `ee49db05` on GitHub; screenshots 3 survivors of 1,564 and 186 equivalents to read; config 91.2 % (77 in the PowerShell worker, for a real Windows); final measure after the merge of dev.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
 - **`web-packages` ready: `b0db5d865e`** (every file 100 % of what can be observed, 110 equivalents read again), page and TSV stay; third batch. `web-hotstring-editor` `2e7244f2ff` in its final measure. `settings` started: `mutation/settings-end`.
@@ -103,6 +102,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-windows`: final measure 9,931 mutants, 3 survivors, 4 not reached, 2 not judged, being settled; `combinations.ahk` measuring; `d2d08a8143` being pushed, not the final SHA. Next lot there: `ai-windows-engine` (first the unstable `test_ollama_managed_origin.ahk`).
 - For Adrien: on Windows, pausing the app while a key pair waits loses the first key's letter; wanted and tested on dev (`_KCCE_NativePauseBody`). Keep, or send the letter before the pause?
 - `updater-lua`: Flatpak correction on GitHub, `fdcf6567a5` (`mutation/updater-lua-end`); the unstable test (`05df650cbd`) and AppImage (`c74738fd26`) in the next push, SHA about 06:45; third batch.
+- `gestures-windows`: `5715c703b0` on GitHub, green, NOT closed: config.ahk 91.2 %, 188 equivalents to read again, final measure with the repaired tool. Then `ai-windows-ui`.
 
 ## Branches
 
@@ -117,8 +117,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 05:40 | 59 | `5200f6e3a0` | chore(tools): lower the dead export count of pointer_warp |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
-| `mutation/gestures-windows-tests` | 27/12 05:14 | 63 | `ee49db05ba` | test(gestures): cover screenshot waiting times and unsaved selections |
-| `mutation/gestures-windows-wip` | 27/12 05:14 | 63 | `ee49db05ba` | test(gestures): cover screenshot waiting times and unsaved selections |
+| `mutation/gestures-windows-tests` | 27/12 06:10 | 65 | `5715c703b0` | docs(tests): record the screenshot scores of the gestures lot |
+| `mutation/gestures-windows-wip` | 27/12 06:10 | 65 | `5715c703b0` | docs(tests): record the screenshot scores of the gestures lot |
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 05:22 | 261 | `6d86690a05` | docs(hotstrings): list what to try on a real Windows |
