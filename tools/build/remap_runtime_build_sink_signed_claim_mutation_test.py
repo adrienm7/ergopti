@@ -8,7 +8,7 @@ import contextlib
 import unittest
 from unittest.mock import patch
 
-from remap_runtime_build_signing_mutation_support import BUILD, PRODUCTS, SigningCase, put
+from remap_runtime_build_signing_mutation_support import BUILD, CLI, PRODUCTS, SigningCase, put
 from remap_runtime_build_sink_packaging_mutation_test import PackagingCase
 
 LAST_COMMAND = "signing_2_0_arm64_leaf"
@@ -101,12 +101,13 @@ class Boundaries(SigningCase):
     def edit_input(self):
         (self.source_root / "input.txt").write_bytes(b"edited")
 
-    def test_an_input_changed_during_the_next_to_last_check_is_still_seen(self):
+    def test_the_unsigned_copy_changed_during_the_next_to_last_check_is_still_seen(self):
         def after_the_last_command(directories, files):
             return bool(self.calls) and self.calls[-1][0] == LAST_COMMAND
 
-        self.on_the_check(3, self.edit_input, after_the_last_command)
-        self.refused("source_identity")
+        program = self.owner / ".unsigned-runtime-preparation" / CLI
+        self.on_the_check(3, lambda: program.write_bytes(b"other"), after_the_last_command)
+        self.refused("identity_changed")
 
     def test_an_input_changed_before_the_first_command_runs_no_command(self):
         checks = []

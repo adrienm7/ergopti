@@ -99,6 +99,39 @@ class Folders(Case):
         self.refused("signed_inventory")
         self.assertEqual(self.calls[-1][0], "signing_0_1_verify")
 
+    def test_a_signature_folder_recreated_by_a_second_signing_is_refused(self):
+        def recreate():
+            self.exchange(self.tree / PRODUCTS[0][0] / "Contents/_CodeSignature")
+
+        self.hooks["signing_0_1_sign"] = recreate
+        self.refused("signed_inventory")
+
+    def test_an_expired_tree_listing_is_not_compared_any_further(self):
+        clock, usual, ended = Clock(), os.scandir, []
+
+        def plant():
+            # An early signature, which the comparison after the listing would refuse.
+            folder = self.tree / CONSOLE / "Contents/_CodeSignature"
+            folder.mkdir(mode=0o755)
+            folder.chmod(0o755)
+
+        @contextlib.contextmanager
+        def counting(path):
+            def rows(entries):
+                yield from entries
+                ended.append(path)
+                # The root and every folder have now been listed once.
+                if len(ended) == 1 + sum(p.is_dir() for p in self.tree.rglob("*")):
+                    clock.expire()
+
+            with usual(path) as entries:
+                yield rows(entries) if self.tree in (path, *path.parents) else entries
+
+        self.after_the_last_file(plant)
+        self.patched(BUILD.os, "scandir", counting)
+        self.patched(BUILD.time, "monotonic", clock)
+        self.refused("deadline")
+
 
 class Logs(Case):
     def test_a_clean_signing_reports_no_difference(self):

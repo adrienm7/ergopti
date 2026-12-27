@@ -62,13 +62,16 @@ class BeforeTheNextCommand(Case):
                 self.assertEqual([call[0] for call in self.calls], ["signing_identity"])
 
     def test_no_command_starts_when_the_time_ran_out_in_the_last_listing(self):
-        clock, usual = Clock(), os.scandir
+        clock, usual, listed = Clock(), os.scandir, []
 
         @contextlib.contextmanager
         def ending_late(path):
             def rows(entries):
                 yield from entries
-                clock.expire()
+                listed.append(True)
+                # The second listing is the one right before the first command.
+                if len(listed) == 2:
+                    clock.expire()
 
             with usual(path) as entries:
                 yield rows(entries) if path == self.work else entries

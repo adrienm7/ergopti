@@ -20,13 +20,14 @@ class Case(SigningCase):
         self.addCleanup(patcher.stop)
         patcher.start()
 
-    def after_the_last_seal(self, change):
-        """Apply a change to a bundle's signature once nothing rewrites it any more."""
+    def at_each_console_seal(self, change):
+        """Apply a change every time the signer writes the second product's signature."""
 
-        def once():
+        def each():
             change(self.tree / PRODUCTS[1][0] / "Contents/_CodeSignature/CodeResources")
 
-        self.hooks["signing_1_1_sign"] = once
+        for name in ("signing_1_0_sign", "signing_1_1_sign"):
+            self.hooks[name] = each
 
     def prepared(self):
         self.assertEqual(self.sign().signing.status, "prepared_signed_snapshot", self.log)
@@ -52,11 +53,11 @@ class Entries(Case):
         self.refused("signed_inventory")
 
     def test_a_signature_folder_left_private_is_refused(self):
-        self.after_the_last_seal(lambda seal: seal.parent.chmod(0o700))
+        self.at_each_console_seal(lambda seal: seal.parent.chmod(0o700))
         self.refused("signed_inventory")
 
     def test_a_signature_left_unreadable_to_others_is_refused(self):
-        self.after_the_last_seal(lambda seal: seal.chmod(0o600))
+        self.at_each_console_seal(lambda seal: seal.chmod(0o600))
         self.refused("signed_inventory")
 
 
