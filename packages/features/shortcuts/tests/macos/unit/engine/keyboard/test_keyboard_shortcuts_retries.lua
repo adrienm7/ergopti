@@ -236,11 +236,10 @@ helpers.describe("keyboard shortcuts: the AI switch", function()
 			local during
 			ctx.on.publish = function()
 				ctx.ai.on = true
-				during = subject.refresh_ai_arming()
-				helpers.assert_eq(record.enabled, false)
+				during = { subject.refresh_ai_arming(), record.enabled }
 			end
 			subject.set_action("secondary_b", "cut")
-			helpers.assert_eq(during, true)
+			helpers.assert_eq(during, { true, false }, "a save in progress keeps the chord as it is")
 			ctx.unbind_refuses = true
 			subject.stop()
 			ctx.ai.on = true

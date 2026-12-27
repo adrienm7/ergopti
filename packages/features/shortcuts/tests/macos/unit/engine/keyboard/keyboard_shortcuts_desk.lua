@@ -177,7 +177,11 @@ local function install_world(ctx, options)
 				if options.catalogue_raw ~= nil then return options.catalogue_raw or nil end
 				return Json.encode(catalogue)
 			end
-			if path == "layouts/data/keycodes/physical_keys.json" then return physical end
+			if path == "layouts/data/keycodes/physical_keys.json" then
+				ctx.physical_reads = ctx.physical_reads + 1
+				if options.physical_raw ~= nil then return options.physical_raw or nil end
+				return physical
+			end
 			return nil
 		end,
 	}
@@ -208,7 +212,7 @@ end
 
 --- Runs `scenario(subject, ctx)` over fresh real modules and restores them.
 --- @param options table|nil { store, keys, catalogue_raw, edit_catalogue,
----   no_parameter_guard }
+---   no_parameter_guard, physical_raw }
 --- @param scenario function
 function M.run(options, scenario)
 	options = options or {}
@@ -220,7 +224,7 @@ function M.run(options, scenario)
 			refusal = "no handle", execute_answer = true, parameters_answer = true, source_answer = true,
 			disk_answer = true, snapshot = { status = "ok", content = "source-1" },
 			physical_news = 0, physical_stops = 0, star_starts = 0, star_stops = 0, rebinds = 0,
-			catalogue_reads = 0,
+			catalogue_reads = 0, physical_reads = 0,
 		}
 		-- on[name] runs once a port is reached; consulted records the order.
 		ctx.on = {}
