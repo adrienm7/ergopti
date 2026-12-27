@@ -1,111 +1,111 @@
 file	line	operator	original	replacement	reason
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	22	comparison	>	>=	values[-1] is undefined, never "GMT", so an empty list behaves the same
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	22	number	0	1	differs only for the single argument ["GMT"]: weekdayRange, timeRange and dateRange all answer false either way
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	52	condition	typeof value !== 'string' || value.indexOf(':') < 0 || !/^[0-9a-fA-F:.]+$/.test(value)	false	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	52	logic	||	&&	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	52	string	':'	''	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	52	logic	||	&&	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	54	comparison	>=	>	a "." at index 0 is rejected as an invalid word without the conversion too: tried ".::1", ".::1.2.3.4"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	54	number	0	1	a "." at index 0 is rejected as an invalid word without the conversion too: tried ".::1", ".::1.2.3.4"
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	74	condition	compressed.length === 2	true	with one part left already has 8 words, so the padding loop does nothing
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	137	comparison	<	<=	index 4 compares undefined & undefined, 0 === 0
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	137	number	4	5	index 4 compares undefined & undefined, 0 === 0
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	149	comparison	<	<=	ip(undefined) is null and the entry is skipped
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	154	comparison	<	<=	remaining is at most 0 once every byte is compared, so no extra iteration runs
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	154	comparison	>	>=	with remaining 0 the mask is 0 and both sides are 0: tried /0, /8, /32
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	155	comparison	>=	>	remaining 8 gives mask (255 << 0) & 255 = 255 either way
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	155	number	8	9	remaining 8 gives mask 255 either way
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	179	number	2	3	length 3 is already refused one line above
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	196	logic	&&	||	a mixed pair gives months.indexOf -1 (false) exactly as the integer checks do: tried ("MAR", 11), (11, "MAR")
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	203	number	2147483647	2147483648	a first year of 2147483648 is after now.year, so the range is false either way
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	212	number	1	2	day is overwritten before every use
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	224	number	31	32	day 32 rolls into the next month, so the calendar comparison refuses it
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	224	logic	||	&&	an invalid day, month or year is refused by the calendar comparison anyway: tried day 0, 32, 1.5, "5", month XXX
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	224	number	2147483647	2147483648	year 2147483648 makes an Invalid Date, refused by the comparison
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	225	number	0	1	only the UTC year, month and day are read; 1 ms does not change them
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	227	statement	check.setUTCHours(0, 0, 0, 0)	void 0	only the UTC year, month and day are read, the time of day cannot change them
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read; 01:00 is the same date
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	229	logic	||	&&	every rollover or Invalid Date changes getUTCDate, which alone still refuses: tried 31 APR, 29 FEB 2025, year 300000
-apps/ergoptia/src/_shared/core/network/data/pac_helpers.js	230	logic	||	&&	month and day mismatch together on a rollover (all three on Invalid Date): tried 31 APR, 29 FEB 2025, year 300000
-apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js	73	condition	p.id	true	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
-apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js	73	condition	p.id	false	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
-apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js	73	statement	byId.set(p.id, p)	void 0	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
-apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js	168	string	/\{n\}/g	/(?!)/	the later single pass replaces {n} with the same String(n): tried "{{n}}", "{{n}language}"; no key holds a digit
-apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js	105	comparison	<=	<	0 is already caught by !maxWords
-apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js	139	comparison	<=	<	0 is already caught by !maxWords
-apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js	141	condition	buffer.length <= charLimit	false	slice(-limit) of a shorter string is the whole string (limit >= 100)
-apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js	141	comparison	<=	<	slice(-limit) of a string of exactly limit is the whole string
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	83	number	6	7	(g - b) / delta lies in [-1, 1], so % 6 and % 7 agree
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	106	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	110	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	114	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	118	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	122	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	185	string	''	'mutated'	the hex regex refuses both "" and "mutated": both parse to null
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	191	number	6	7	the string is exactly 6 characters, slice(4, 7) is slice(4, 6)
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	227	number	1.0	2	alpha is clamped to 1
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	244	condition	!accent	false	mixTint(null) returns DEFAULT_BG, the same hex
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	270	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	276	number	0.8	1.8	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	282	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	288	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	294	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x6e * 255 / 256) is still 0x6e
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x6e * 255 / 256) is still 0x6e
-apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x73 * 255 / 256) is still 0x73
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	148	number	1	2	aVkToBits is the first object, at offset 0: aligning to 1 or 2 pads nothing
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	153	statement	a.u8(0)	void 0	the 2k+2 byte list loses one zero that the CharModifiers pointer alignment writes back (k modifier keys of any model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	154	statement	a.u8(0)	void 0	the 2k+2 byte list loses one zero that the CharModifiers pointer alignment writes back (k modifier keys of any model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	168	number	0	1	the terminator row keeps an odd length that the next object alignment pads back with a zero: same bytes (rich, plain, large models)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	204	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	208	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	244	number	0	1	the terminator row keeps an odd length that the next object alignment pads back with a zero: same bytes (rich, plain, large models)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	255	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	261	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	265	statement	a.pad(P.align)	void 0	KbdTables ends with two DWORDs on a pointer boundary: nothing to pad
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	279	statement	area.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	286	statement	area.pad(4)	void 0	KbdTables ends pointer aligned, so the export directory already starts on 4
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
-packages/layout/generator/src/common/kbd-dll/reader.cjs	188	number	12	13	the 13th byte of the subarray is never read (code[0..11] only); offset() still asks for 12
-packages/layout/generator/src/common/kbd-dll/reader.cjs	309	number	6	7	field(10)+6 is 2 mod 4 for width 4 and 8, so 6 or 7 round to the same offset
-packages/layout/generator/src/common/kbd-dll/reader.cjs	329	number	16	17	reached only when flags>>>16 is not 1; flags>>>17===0 then means flags>>>16===0
-packages/layout/generator/src/common/kbd-dll/emit-c.cjs	86	number	0	1	modifierNames always lists shift (bit 1), so an initial 1 changes no maximum (columns [0] included)
-packages/features/tap-hold/src/web/events.js	65	comparison	>	>=	windowMs equal to thresholdMs returns the same number either way; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/events.js	147	string	'tap'	''	any decision other than 'hold' takes the tap branch; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/events.js	165	boolean	true	false	a swallowed key has nothing emitted: tapped and cancelled each alone already stop a tap and a mask; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/events.js	165	boolean	true	false	a swallowed key has nothing emitted: tapped and cancelled each alone already stop a tap and a mask; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/events.js	332	string	'tap'	''	any decision other than 'hold' takes the tap branch; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/events.js	398	string	'rolled'	''	the stored value is only compared with 'shift' and tested with has(); differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	33	string	'MetaRight'	''	only hold modifiers reach state.emitted and none is MetaRight; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	86	number	0	1	0 or 1 minus 1 are both not above 0 for a key nobody holds; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	93	condition	index >= 0	true	release() is only called for pressed keys, which keyOrder holds; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	173	condition	self.layerDepth === 1	true	a second layer hold is never entered, so the depth is 1 here; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	185	number	1	2	the depth is 1 on leaving, so max(0, -1) is also 0; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/output.js	186	condition	self.layerDepth === 0	true	the depth is always 0 after leaving; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/taps.js	49	condition	event.key	true	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/taps.js	49	condition	event.key	false	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/taps.js	49	statement	last.set(event.key, event.type)	void 0	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/bindings.js	48	boolean	true	false	tab is in rollover_keys, so it is never a lone modifier whatever strictTap says (tab alt_tab_monitor, lone window 1000)
-packages/features/tap-hold/src/web/bindings.js	227	comparison	>	>=	a key with no mods is a layer or instant key, both excluded by the next terms; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/tap-hold/src/web/one_shot.js	117	string	'spent'	''	the stored state is only compared with 'shift' and tested with has(); differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
-packages/features/keyboard-web/src/web/caps_word.js	137	comparison	<	<=	min is 0 and 0 is in special, so value 0 passes either way
-packages/features/keyboard-web/src/web/caps_word.js	246	string	''	'mutated'	no delimiter of the catalogue is a letter of 'mutated', so that text ends nothing either way
-apps/ergoptia/src/android/tools/build-apk.cjs	48	string	'utf8'	''	an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text
-apps/ergoptia/src/android/tools/build-apk.cjs	130	sign	-		the logo is refused unless it has exactly two stars, so slice(-1) and slice(1) both keep the second
-apps/ergoptia/src/android/tools/make-assets.mjs	23	string	'utf8'	''	an empty encoding reads bytes: the template and JSON.parse decode them as UTF-8, and the dictionary is cut at ASCII marks before its two byte slices are joined as UTF-8 text
-apps/ergoptia/src/android/tools/make-assets.mjs	171	comparison	<	<=	the second test, to < 0: to is searched from the completions mark, so it is -1 or after it and never 0
-apps/ergoptia/src/android/tools/make-assets.mjs	171	number	0	1	the second test, to < 0: to is -1 or the place of an end mark after the completions mark, which is never 0
+{ergoptia.shared}/core/network/data/pac_helpers.js	22	comparison	>	>=	values[-1] is undefined, never "GMT", so an empty list behaves the same
+{ergoptia.shared}/core/network/data/pac_helpers.js	22	number	0	1	differs only for the single argument ["GMT"]: weekdayRange, timeRange and dateRange all answer false either way
+{ergoptia.shared}/core/network/data/pac_helpers.js	52	condition	typeof value !== 'string' || value.indexOf(':') < 0 || !/^[0-9a-fA-F:.]+$/.test(value)	false	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
+{ergoptia.shared}/core/network/data/pac_helpers.js	52	logic	||	&&	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
+{ergoptia.shared}/core/network/data/pac_helpers.js	52	string	':'	''	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
+{ergoptia.shared}/core/network/data/pac_helpers.js	52	logic	||	&&	ip() only receives split() strings and every narrower rejection is repeated later (word regex, tail ipv4, 8-word count): tried "g::1", ".::1", "1234", "", ":"
+{ergoptia.shared}/core/network/data/pac_helpers.js	54	comparison	>=	>	a "." at index 0 is rejected as an invalid word without the conversion too: tried ".::1", ".::1.2.3.4"
+{ergoptia.shared}/core/network/data/pac_helpers.js	54	number	0	1	a "." at index 0 is rejected as an invalid word without the conversion too: tried ".::1", ".::1.2.3.4"
+{ergoptia.shared}/core/network/data/pac_helpers.js	74	condition	compressed.length === 2	true	with one part left already has 8 words, so the padding loop does nothing
+{ergoptia.shared}/core/network/data/pac_helpers.js	137	comparison	<	<=	index 4 compares undefined & undefined, 0 === 0
+{ergoptia.shared}/core/network/data/pac_helpers.js	137	number	4	5	index 4 compares undefined & undefined, 0 === 0
+{ergoptia.shared}/core/network/data/pac_helpers.js	149	comparison	<	<=	ip(undefined) is null and the entry is skipped
+{ergoptia.shared}/core/network/data/pac_helpers.js	154	comparison	<	<=	remaining is at most 0 once every byte is compared, so no extra iteration runs
+{ergoptia.shared}/core/network/data/pac_helpers.js	154	comparison	>	>=	with remaining 0 the mask is 0 and both sides are 0: tried /0, /8, /32
+{ergoptia.shared}/core/network/data/pac_helpers.js	155	comparison	>=	>	remaining 8 gives mask (255 << 0) & 255 = 255 either way
+{ergoptia.shared}/core/network/data/pac_helpers.js	155	number	8	9	remaining 8 gives mask 255 either way
+{ergoptia.shared}/core/network/data/pac_helpers.js	179	number	2	3	length 3 is already refused one line above
+{ergoptia.shared}/core/network/data/pac_helpers.js	196	logic	&&	||	a mixed pair gives months.indexOf -1 (false) exactly as the integer checks do: tried ("MAR", 11), (11, "MAR")
+{ergoptia.shared}/core/network/data/pac_helpers.js	203	number	2147483647	2147483648	a first year of 2147483648 is after now.year, so the range is false either way
+{ergoptia.shared}/core/network/data/pac_helpers.js	212	number	1	2	day is overwritten before every use
+{ergoptia.shared}/core/network/data/pac_helpers.js	224	number	31	32	day 32 rolls into the next month, so the calendar comparison refuses it
+{ergoptia.shared}/core/network/data/pac_helpers.js	224	logic	||	&&	an invalid day, month or year is refused by the calendar comparison anyway: tried day 0, 32, 1.5, "5", month XXX
+{ergoptia.shared}/core/network/data/pac_helpers.js	224	number	2147483647	2147483648	year 2147483648 makes an Invalid Date, refused by the comparison
+{ergoptia.shared}/core/network/data/pac_helpers.js	225	number	0	1	only the UTC year, month and day are read; 1 ms does not change them
+{ergoptia.shared}/core/network/data/pac_helpers.js	227	statement	check.setUTCHours(0, 0, 0, 0)	void 0	only the UTC year, month and day are read, the time of day cannot change them
+{ergoptia.shared}/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read; 01:00 is the same date
+{ergoptia.shared}/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
+{ergoptia.shared}/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
+{ergoptia.shared}/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
+{ergoptia.shared}/core/network/data/pac_helpers.js	229	logic	||	&&	every rollover or Invalid Date changes getUTCDate, which alone still refuses: tried 31 APR, 29 FEB 2025, year 300000
+{ergoptia.shared}/core/network/data/pac_helpers.js	230	logic	||	&&	month and day mismatch together on a rollover (all three on Invalid Date): tried 31 APR, 29 FEB 2025, year 300000
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	condition	p.id	true	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	condition	p.id	false	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	statement	byId.set(p.id, p)	void 0	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
+{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	168	string	/\{n\}/g	/(?!)/	the later single pass replaces {n} with the same String(n): tried "{{n}}", "{{n}language}"; no key holds a digit
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	105	comparison	<=	<	0 is already caught by !maxWords
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	139	comparison	<=	<	0 is already caught by !maxWords
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	141	condition	buffer.length <= charLimit	false	slice(-limit) of a shorter string is the whole string (limit >= 100)
+{ergoptia.shared}/core/text/data/domain/PromptBuilder.js	141	comparison	<=	<	slice(-limit) of a string of exactly limit is the whole string
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	83	number	6	7	(g - b) / delta lies in [-1, 1], so % 6 and % 7 agree
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	106	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	110	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	114	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	118	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	122	comparison	<	<=	hslToRgb at the sextant boundary: both neighbor branches give the same triple (x is exactly c or 0): tried hue 1/6 to 5/6
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	185	string	''	'mutated'	the hex regex refuses both "" and "mutated": both parse to null
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	191	number	6	7	the string is exactly 6 characters, slice(4, 7) is slice(4, 6)
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	227	number	1.0	2	alpha is clamped to 1
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	244	condition	!accent	false	mixTint(null) returns DEFAULT_BG, the same hex
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	270	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	276	number	0.8	1.8	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	282	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	288	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	294	number	1	2	mixTint clamps the channel to 1 and only the hue is kept, so the test vector expectation is identical
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x6e * 255 / 256) is still 0x6e
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x6e * 255 / 256) is still 0x6e
+{ergoptia.shared}/core/ui/data/tooltip/tint.js	305	number	255	256	round(0x73 * 255 / 256) is still 0x73
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	148	number	1	2	aVkToBits is the first object, at offset 0: aligning to 1 or 2 pads nothing
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	153	statement	a.u8(0)	void 0	the 2k+2 byte list loses one zero that the CharModifiers pointer alignment writes back (k modifier keys of any model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	154	statement	a.u8(0)	void 0	the 2k+2 byte list loses one zero that the CharModifiers pointer alignment writes back (k modifier keys of any model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	168	number	0	1	the terminator row keeps an odd length that the next object alignment pads back with a zero: same bytes (rich, plain, large models)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	204	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	208	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	244	number	0	1	the terminator row keeps an odd length that the next object alignment pads back with a zero: same bytes (rich, plain, large models)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	255	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	261	statement	a.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	265	statement	a.pad(P.align)	void 0	KbdTables ends with two DWORDs on a pointer boundary: nothing to pad
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	279	statement	area.pad(P.align)	void 0	every ptr() call is already aligned (explicit pad and ptr padding are redundant with each other); rich, plain and 2100-rule models give the same bytes
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	286	statement	area.pad(4)	void 0	KbdTables ends pointer aligned, so the export directory already starts on 4
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	335	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/pe-writer.cjs	341	number	0	1	the placeholder bytes are overwritten by the following u32/i32 write of the address (x86, wow64 and x64 images of the rich model)
+{packages}/layout/generator/src/common/kbd-dll/reader.cjs	188	number	12	13	the 13th byte of the subarray is never read (code[0..11] only); offset() still asks for 12
+{packages}/layout/generator/src/common/kbd-dll/reader.cjs	309	number	6	7	field(10)+6 is 2 mod 4 for width 4 and 8, so 6 or 7 round to the same offset
+{packages}/layout/generator/src/common/kbd-dll/reader.cjs	329	number	16	17	reached only when flags>>>16 is not 1; flags>>>17===0 then means flags>>>16===0
+{packages}/layout/generator/src/common/kbd-dll/emit-c.cjs	86	number	0	1	modifierNames always lists shift (bit 1), so an initial 1 changes no maximum (columns [0] included)
+{tap_hold.package}/src/web/events.js	65	comparison	>	>=	windowMs equal to thresholdMs returns the same number either way; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/events.js	147	string	'tap'	''	any decision other than 'hold' takes the tap branch; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/events.js	165	boolean	true	false	a swallowed key has nothing emitted: tapped and cancelled each alone already stop a tap and a mask; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/events.js	165	boolean	true	false	a swallowed key has nothing emitted: tapped and cancelled each alone already stop a tap and a mask; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/events.js	332	string	'tap'	''	any decision other than 'hold' takes the tap branch; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/events.js	398	string	'rolled'	''	the stored value is only compared with 'shift' and tested with has(); differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	33	string	'MetaRight'	''	only hold modifiers reach state.emitted and none is MetaRight; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	86	number	0	1	0 or 1 minus 1 are both not above 0 for a key nobody holds; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	93	condition	index >= 0	true	release() is only called for pressed keys, which keyOrder holds; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	173	condition	self.layerDepth === 1	true	a second layer hold is never entered, so the depth is 1 here; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	185	number	1	2	the depth is 1 on leaving, so max(0, -1) is also 0; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/output.js	186	condition	self.layerDepth === 0	true	the depth is always 0 after leaving; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/taps.js	49	condition	event.key	true	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/taps.js	49	condition	event.key	false	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/taps.js	49	statement	last.set(event.key, event.type)	void 0	no key still listed by heldModifierKeys has a trailing up in out: release() only lifts keys it unlists; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/bindings.js	48	boolean	true	false	tab is in rollover_keys, so it is never a lone modifier whatever strictTap says (tab alt_tab_monitor, lone window 1000)
+{tap_hold.package}/src/web/bindings.js	227	comparison	>	>=	a key with no mods is a layer or instant key, both excluded by the next terms; differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{tap_hold.package}/src/web/one_shot.js	117	string	'spent'	''	the stored state is only compared with 'shift' and tested with has(); differential fuzz of 207049 random binding sets and event scripts (lost releases included) found no difference
+{packages}/features/keyboard-web/src/web/caps_word.js	137	comparison	<	<=	min is 0 and 0 is in special, so value 0 passes either way
+{packages}/features/keyboard-web/src/web/caps_word.js	246	string	''	'mutated'	no delimiter of the catalogue is a letter of 'mutated', so that text ends nothing either way
+{ergoptia.android}/tools/build-apk.cjs	48	string	'utf8'	''	an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text
+{ergoptia.android}/tools/build-apk.cjs	130	sign	-		the logo is refused unless it has exactly two stars, so slice(-1) and slice(1) both keep the second
+{ergoptia.android}/tools/make-assets.mjs	23	string	'utf8'	''	an empty encoding reads bytes: the template and JSON.parse decode them as UTF-8, and the dictionary is cut at ASCII marks before its two byte slices are joined as UTF-8 text
+{ergoptia.android}/tools/make-assets.mjs	171	comparison	<	<=	the second test, to < 0: to is searched from the completions mark, so it is -1 or after it and never 0
+{ergoptia.android}/tools/make-assets.mjs	171	number	0	1	the second test, to < 0: to is -1 or the place of an end mark after the completions mark, which is never 0
