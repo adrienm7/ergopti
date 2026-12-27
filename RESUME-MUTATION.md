@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:59 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:17 (Paris) from what is on GitHub; dev is `0e16aa8071`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -31,7 +31,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`web-dialogs`: first lot nearly ready** (`d448c3b83c`): 8,564 mutants, 215 survivors, 97.5 %, three code fixes read by the coordinator and accepted. Under way before dev: a second, independent look at the survivors, the unreachable language editor of `action_picker`. Its container then takes `tools-dev-bench` (with the sudo fault of `install-cloud-host.sh`).
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
 - Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
-- `web-metrics` pushed `52e684d4`, second push in its hook; three bugs being fixed there (French labels in every language, search Enter on a vanished match, orphan `</b>`), then the official measure.
 - **`keyboard-macos-adapters`: finished at 100 %** (10,213 mutants, 9,729 killed, 484 equivalents, 0 survivor, 9 bugs fixed). `e013c03e93` on GitHub, three closing commits in the hook. Before dev: a second reading of the 254 equivalents of `lease_controller.lua`, removal of dead code. Its container then takes `core-windows-b`.
 - `privacy_settings_probe.lua` (lot `settings`): `sleep` without a path, fixed by `actions-macos-engine`. `apple_shortcuts_query.js`, shipped but loaded by nothing except two condemned probes: deleted with them by `tools-diagnostics-python`.
 - `keyboard-macos-runtime` pushed `d82a0fc7`: about 6,290 killed of 11,488, most of the rest still to measure; three bugs fixed.
@@ -69,6 +68,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-workflows-windows` pushed `2737e24997`: 94.6 to 100 % by file, `system_actions` and `program_*` being measured.
 - « Purger »: Windows feature on GitHub (`metrics-windows-end` `324122e6c5`, with the list of trials for a real Windows); macOS push being redone; macOS measure running, Windows measure waits for the repair of `ahk-runner.cjs`.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
+- `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
 
 ## Branches
 
@@ -82,8 +82,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 02:19 | 37 | `b6514a20a3` | docs(mutation): record the first scores of the gestures-linux lot |
 | `mutation/gestures-macos-tests` | 27/12 02:28 | 25 | `54e4e4b3f0` | docs(mutation): record the macOS gestures lot at 100 % on the gesture tests |
-| `mutation/gestures-windows-tests` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
-| `mutation/gestures-windows-wip` | 27/12 02:05 | 39 | `bec485e95d` | test(gestures): keep the gesture child process helper in its own file |
+| `mutation/gestures-windows-tests` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
+| `mutation/gestures-windows-wip` | 27/12 02:44 | 45 | `2b073eab65` | test(gestures): observe the expected clipboard change of a region capture |
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
@@ -95,17 +95,17 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 01:50 | 273 | `324122e6c5` | docs(metrics): list what to try on a real Windows computer |
 | `mutation/shortcuts-lua-tests` | 27/12 02:07 | 51 | `876591ceee` | docs(shortcuts): record the first official mutation scores |
-| `mutation/shortcuts-macos-tests` | 27/12 02:12 | 54 | `d73974cbcf` | test(shortcuts): cover script tap ownership, chord dispatch and stop edges |
+| `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
-| `mutation/swift-end` | 27/12 02:29 | 152 | `9b83e8c4c0` | test(launcher): pin the launchctl runner when its child or its descriptors fail |
-| `mutation/tap-hold-windows-tests` | 27/12 01:36 | 56 | `ef843fb1dc` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 02:29 | 59 | `5fecdd42da` | test(tools): refuse a certificate folder linked during the remap admission |
+| `mutation/swift-end` | 27/12 03:01 | 165 | `f9a3b2fb3d` | test(launcher): pin which session the Console asks about |
+| `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
+| `mutation/tools-build-python-a-tests` | 27/12 03:00 | 61 | `4692b672db` | docs(tools): record the runtime builders scores and fixes |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-diagnostics-python-tests` | 27/12 02:06 | 29 | `4cdbfc4efb` | chore(actions): delete the shortcut query script only the deleted probe used |
+| `mutation/tools-diagnostics-python-tests` | 27/12 03:01 | 34 | `afb0ac8119` | test(diagnostics): cover more refusals of the diagnostic scripts |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 02:18 | 70 | `6da3002f2f` | fix(ui): name no held key in « My keyboard » when there is no layer |
-| `mutation/web-metrics-tests` | 27/12 01:09 | 104 | `f8cff28740` | test(metrics): record what the new dashboard checks read |
+| `mutation/web-metrics-tests` | 27/12 02:29 | 109 | `f974df0e43` | fix(metrics): keep the Chinese distance note in short sentences |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
