@@ -195,6 +195,9 @@ _WVB_Unnamed() {
 	global _OnbWeb_SessionEpoch := 5
 	_WVP_Say("safety " . _OnbWeb_SafetyFlush())
 	_WVB_Sent("safety")
+	; Without a browser there is nothing to run a script in, now or later.
+	_OnbWeb_Eval("kept();")
+	_OnbWeb_RunScript(5, "lost();")
 	_WVP_Say("flush " . _OnbWeb_FlushQueue())
 	_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1))
 	_WVB_Sent("metrics")
