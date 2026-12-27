@@ -202,7 +202,9 @@ function checkStrokes() {
 		}
 		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
 	}
-	const [plugged, , , first] = uinput(TYPED[0].strokes);
+	const [plugged, ...rest] = uinput(TYPED[0].strokes);
+	const first = rest.find(({ command }) => command === 'inject');
+	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
 	assert.equal(plugged.command, 'register');
 	const { data } = plugged.configuration.find(({ type }) => type === 101);
 	assert.ok(data.includes(first.events[1]), 'The keyboard has the keys it strikes');

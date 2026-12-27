@@ -100,6 +100,8 @@ jobs:
           "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
+          # Before Android 12 no command plugs a keyboard: the phone has one of its own
+          if [ ${{ matrix.api }} -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
 
       - name: Start it
         id: phone
