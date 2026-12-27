@@ -58,8 +58,15 @@ const KEYS = ['lines', 'branches'];
 const VARYING = 2;
 /** The packages of the app: the keyboard, and the word engine of the dictionary module. */
 const OURS = 'keyboard.*:ergopti.dictionary.*';
-/** The quick compiler alone, and the files Android's own classes close through a private field of Java. */
-const QUICK = ['-XX:TieredStopAtLevel=1', '--add-opens=java.base/java.io=ALL-UNNAMED'];
+/**
+ * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
+ * and then failed at random. And the files Android's own classes close through a private field of Java.
+ */
+const QUICK = [
+	'-XX:TieredStopAtLevel=1',
+	'-XX:ReservedCodeCacheSize=240m',
+	'--add-opens=java.base/java.io=ALL-UNNAMED'
+];
 /** Installed packages, how Node resolves a module, and the watch itself. */
 const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
 const classpath = (...entries) => entries.flat().join(path.delimiter);
