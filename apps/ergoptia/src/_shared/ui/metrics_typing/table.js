@@ -1066,7 +1066,7 @@ function render_kc_heatmap(kc_data_arr) {
 
 		// Top following characters (bigrams)
 		if (label_raw && Array.from(label_raw).length === 1) {
-			const follows = follow_map[label_raw.toLowerCase()];
+			const follows = follow_map[lowercase_metric_key(label_raw, 'bg')];
 			if (follows) {
 				const top3 = Object.entries(follows)
 					.sort((a, b) => b[1] - a[1])

@@ -278,6 +278,13 @@ assert.equal(run('heatmap_geometry().geometry.keys.length'), without);
 	assert.deepEqual(lines('hm_kc', 0).slice(3), ['Top lettres suivantes :', 'A : 4']);
 }
 
+// A capital whose small form is two code points still finds what follows it.
+{
+	page.context.window.keycode_layout = { 0: '\u0130' };
+	heatmap({ 0: 1 }, { bg: { '\u0130a': entry(4) } });
+	assert.deepEqual(lines('hm_kc', 0).slice(3), ['Top lettres suivantes :', 'A : 4']);
+}
+
 // A projection without presses has none to show.
 page.setData({});
 run('delete app_state.data.kc_physical');
