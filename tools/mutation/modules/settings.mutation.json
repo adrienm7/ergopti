@@ -3529,6 +3529,20 @@
 			"original": "\"unreadable\"",
 			"replacement": "\"\"",
 			"reason": "Any status but ok reads as failed, and the reason shown is set for every preview alike."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/keyboard_publication.lua",
+			"source": "capture(keys); capture(groups); capture(contextual); capture(key_count)",
+			"original": "capture(key_count)",
+			"replacement": "do end",
+			"reason": "A key record has an id and a modifier group holds exactly its two items, so another number of keys already puts a key where the first group was captured."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/file.lua",
+			"source": "if type(retry_cleanup) == \"function\" then",
+			"original": "type(retry_cleanup) == \"function\"",
+			"replacement": "true",
+			"reason": "The writer hands back a cleanup only as a function, so anything else is nil and storing it leaves the inverse without one."
 		}
 	]
 }
