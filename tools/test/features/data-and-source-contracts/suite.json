@@ -1455,6 +1455,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-touch-keyboard-data.cjs"],
 			"repro": "npm run test:touch-keyboard-data"
+		},
+		{
+			"id": "phone-setting-defaults",
+			"ordinal": 1311,
+			"name": "every phone setting default lives once, in pages.json: Android reads Shared.Defaults and types no new copy",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-defaults.cjs"],
+			"repro": "npm run test:phone-setting-defaults",
+			"always": true
 		}
 	]
 }

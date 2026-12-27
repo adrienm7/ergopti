@@ -733,6 +733,7 @@
 		"test:keyboard-web-generated": "node ./tools/test/test-keyboard-web-generated.cjs",
 		"test:key-use": "node ./tools/test/test-key-use.cjs",
 		"test:touch-keyboard-data": "node ./tools/test/test-touch-keyboard-data.cjs",
+		"test:phone-setting-defaults": "node ./tools/test/test-phone-setting-defaults.cjs",
 		"test:format-java": "node ./tools/test/test-format-java.cjs",
 		"test:android-app": "node ./tools/test/test-android-app.cjs",
 		"test:android-store": "node ./tools/test/test-android-store.cjs",
