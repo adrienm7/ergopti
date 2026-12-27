@@ -1125,6 +1125,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/test_registry_values.ahk
 #Include unit/settings/engine/registry/test_registry_reports.ahk
 #Include unit/settings/engine/registry/test_registry_native_answers.ahk
+#Include unit/settings/engine/registry/test_review_registry_handles.ahk
 #Include unit/core/text/toml/test_build_updated_content.ahk
 #Include unit/core/text/toml/test_writer_admission.ahk
 #Include unit/core/text/toml/test_writer_case_twins.ahk
