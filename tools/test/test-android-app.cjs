@@ -130,6 +130,12 @@ function checkDownloads() {
 	assert.equal(refused.status, Android.NETWORK_EXIT);
 	assert.match(refused.stderr, /^Network: https:.*could not resolve host/m);
 	assert.deepEqual(refused.kept, []);
+	// Maven Central refused our machines for hours; its mirror holds the same files, which the lock checks.
+	const mirror = new URL(LOCK.mirrors.central).host;
+	const busy = fetchWith(
+		`case "$*" in *${mirror}*) echo mirror >&2;; *) echo "error: 429" >&2; exit 22;; esac; exit 6`
+	);
+	assert.match(busy.stderr, /429[\s\S]*mirror/, 'The mirror is asked after a refusal');
 	const wrong = fetchWith('while [ "$1" != -o ]; do shift; done; echo other > "$2"');
 	assert.equal(wrong.status, 1);
 	assert.match(wrong.stderr, /not the locked/);
