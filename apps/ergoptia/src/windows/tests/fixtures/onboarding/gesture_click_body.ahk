@@ -128,7 +128,7 @@ _GCW_Refusals() {
 	_GCW_Report("no script", _GCW_Click())
 	_GCW.writes := true, _GCW.onLaunch := _GCW_Refuse
 	_GCW_Report("refused prompt", _GCW_Click())
-	_GCW_Say("left script=" . (FileExist(_GCW_Stem(21) . ".ps1") ? "yes" : "no"))
+	_GCW_Say("left script=" . (FileExist(_GCW_Stem("*.ps1")) ? "yes" : "no"))
 	_GCW.onLaunch := 0
 	_GCW_Report("next click", _GCW_Click())
 }

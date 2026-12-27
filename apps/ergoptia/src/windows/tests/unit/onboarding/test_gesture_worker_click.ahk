@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\support\long_temp.ahk
+#Include %A_LineFile%\..\..\..\support\onboarding_child.ahk
 
 
 
@@ -22,26 +22,9 @@
 ; ====================================
 ; ====================================
 
-; Runs one scenario of the fixture and requires exactly these lines.
 _OGC_Expect(Mode, Lines) {
-	global _DriverDir
-	static Serial := 0
-	Folder := TestLongTemp() . "\ergopti-gesture-click-" . A_ScriptHwnd . "-" . A_TickCount . "-" . ++Serial
-	DirCreate(Folder)
-	try {
-		Script := Folder . "\subject.ahk", Output := Folder . "\out.txt"
-		FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n"
-			. "#Include " . _DriverDir . "\onboarding\ui\gesture_registration.ahk`n"
-			. "#Include " . _DriverDir . "\tests\fixtures\onboarding\gesture_click_body.ahk`n", Script, "UTF-8")
-		EnvSet("ERGOPTI_TEST_SETTLE_MS", TEST_NATIVE_SETTLE_TIMEOUT_MS)
-		RunWait(A_ComSpec . ' /c ""' . A_AhkPath . '" /ErrorStdOut=UTF-8 "' . Script . '" ' . Mode
-			. ' > "' . Output . '" 2>&1"', , "Hide")
-		Said := RTrim(StrReplace(FileRead(Output, "UTF-8"), "`r", ""), "`n")
-	} finally DirDelete(Folder, true)
-	Expected := ""
-	for Line in Lines
-		Expected .= (A_Index > 1 ? "`n" : "") . Line
-	AssertEqual(Expected, Said, Mode)
+	AssertEqual(OnboardingChildLines(Lines),
+		OnboardingChildRun("ui\gesture_registration.ahk", "gesture_click_body.ahk", Mode), Mode)
 }
 
 _OGC_Files() {
