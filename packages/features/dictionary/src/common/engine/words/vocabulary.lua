@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
+local WordFile = require("dictionary.engine.words.word_file")
 
 local M = {}
 local Vocabulary = {}
@@ -38,64 +39,9 @@ local less = Text.less
 
 -- ===================================
 -- ===================================
--- ======= 1/ Sections ===============
+-- ======= 1/ Numbers ================
 -- ===================================
 -- ===================================
-
-local function header(file, name)
-	local sought = "\n@" .. name
-	local at = find(file, sought, 1, true)
-	if not at then error("word data without @" .. name, 3) end
-	local from = at + #sought
-	local stop = find(file, "\n", from, true) or (#file + 1)
-	return sub(file, from, stop - 1)
-end
-
---- Where a section's lines start and end (both included, the last one a line break).
-local function section(file, name, next_name)
-	local at = find(file, "\n@" .. name .. "\n", 1, true)
-	local stop = at and find(file, "\n@" .. next_name .. "\n", at + 1, true)
-	if not stop then error("word data cut short: no @" .. next_name .. " after @" .. name, 3) end
-	return at + #name + 3, stop
-end
-
---- The sorted lines « key TAB rest » of a section.
-local function lines(file, from, to)
-	local starts = {}
-	local n = 0
-	local at = from
-	while at <= to do
-		n = n + 1
-		starts[n] = at
-		at = find(file, "\n", at, true) + 1
-	end
-	return { text = file, starts = starts }
-end
-
---- Where the rest of a key's line starts, or nil.
-local function find_line(found, key)
-	local text, starts = found.text, found.starts
-	local low, high = 1, #starts
-	while low <= high do
-		local middle = floor((low + high) / 2)
-		local at = starts[middle]
-		local tab = find(text, "\t", at, true)
-		local own = sub(text, at, tab - 1)
-		if own == key then return tab + 1 end
-		if less(own, key) then low = middle + 1 else high = middle - 1 end
-	end
-	return nil
-end
-
-local function line_end(text, from)
-	return (find(text, "\n", from, true) or (#text + 1)) - 1
-end
-
---- The bytes written as two hexadecimal digits each, in as many lines as wanted.
-local function hexadecimal(file, from, to)
-	local digits = sub(file, from, to):gsub("\n", "")
-	return (digits:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
-end
 
 local function signed(value)
 	return value < 128 and value or value - 256
@@ -133,7 +79,7 @@ local function place_all(self, file, from, to, separator)
 	local letters = self.letters
 	local at = from
 	while at <= to do
-		local stop = line_end(file, at)
+		local stop = WordFile.line_end(file, at)
 		local mark = find(file, separator, at, true)
 		local score = tonumber(sub(file, at, mark - 1))
 		if score > 127 then error("a score beyond a byte: " .. score, 3) end
@@ -150,32 +96,47 @@ local function place_all(self, file, from, to, separator)
 	end
 end
 
---- Sorts the words by their folded spelling, those alike by their place.
-local function sort_by_fold(self)
+--- The folded spelling of every word, by place, and the letters the words use, in the order of charset.txt.
+local function folds_of(self)
 	local letters = self.letters
-	local used = {}
-	local plain = {}
+	local used, plain = {}, {}
 	for place = 0, self.count - 1 do
 		local word = self.words[place + 1]
-		local fold
-		if word:find("^[a-z]*$") then
-			fold = word
-			for c in word:gmatch(".") do used[c] = true end
-		else
-			for c in word:gmatch("[^\128-\191][\128-\191]*") do used[c] = true end
-			fold = letters:fold(word)
-		end
-		if fold:find("[^a-z]") then error("a fold beyond a to z: « " .. fold .. " »", 3) end
+		for c in word:gmatch("[^\128-\191][\128-\191]*") do used[c] = true end
+		local fold = letters:fold(word)
+		if fold:find("[^a-z]") then error("a fold beyond a to z: « " .. fold .. " »", 4) end
 		plain[place + 1] = fold
 	end
 	local alphabet = {}
 	for _, letter in ipairs(letters.list) do
 		if used[letter] then alphabet[#alphabet + 1] = letter end
 	end
+	return plain, alphabet
+end
+
+--- How many letters each fold shares with the next one, a byte each, and the least of each block of them: the words
+--- that start alike are skipped together without comparing their letters (Distant).
+local function shared_of(folds)
+	local shared, least = {}, {}
+	for i = 1, #folds - 1 do
+		local a, b = folds[i], folds[i + 1]
+		local n = math.min(#a, #b, 255)
+		local same = 0
+		while same < n and byte(a, same + 1) == byte(b, same + 1) do same = same + 1 end
+		shared[i] = string.char(same)
+		local block = floor((i - 1) / BLOCK) + 1
+		if (least[block] or 255) > same then least[block] = same end
+	end
+	return table.concat(shared), least
+end
+
+--- Sorts the words by their folded spelling, those alike by their place.
+local function sort_by_fold(self)
+	local plain, alphabet = folds_of(self)
 	self.alphabet = alphabet
 	local order = {}
 	for i = 1, self.count do order[i] = i - 1 end
-	-- Folds hold a to z alone, which every locale and LuaJIT order as their bytes.
+	-- Folds hold a to z alone, which every locale and LuaJIT order as their bytes; the order is checked below.
 	table.sort(order, function(a, b)
 		local fa, fb = plain[a + 1], plain[b + 1]
 		if fa ~= fb then return fa < fb end
@@ -188,26 +149,12 @@ local function sort_by_fold(self)
 		folds[i] = plain[place + 1]
 		by_fold[i] = place
 		local block = floor((i - 1) / BLOCK) + 1
-		local score = alone[place + 1]
-		if (highest[block] or 0) < score then highest[block] = score end
+		highest[block] = math.max(highest[block] or 0, alone[place + 1])
 		if i > 1 and less(folds[i], folds[i - 1]) then error("the folds are out of order", 3) end
 	end
 	for block = 1, floor(#order / BLOCK) + 1 do highest[block] = highest[block] or 0 end
 	self.folds, self.by_fold, self.highest = folds, by_fold, highest
-	-- How many letters each fold shares with the next one, a byte each, and the least of each block of them: the
-	-- words that start alike are skipped together without comparing their letters (Distant).
-	local shared, least = {}, {}
-	for i = 1, #folds - 1 do
-		local a, b = folds[i], folds[i + 1]
-		local n = math.min(#a, #b, 255)
-		local same = 0
-		while same < n and byte(a, same + 1) == byte(b, same + 1) do same = same + 1 end
-		shared[i] = string.char(same)
-		local block = floor((i - 1) / BLOCK) + 1
-		if (least[block] or 255) > same then least[block] = same end
-	end
-	self.shared = table.concat(shared)
-	self.shared_least = least
+	self.shared, self.shared_least = shared_of(folds)
 end
 
 --- Reads one language.
@@ -219,29 +166,29 @@ function M.new(dictionary, context, letters)
 	local self = setmetatable({
 		letters = letters, words = {}, alone = {}, index = {}, shown = {}, count = 0, followers = {},
 	}, Vocabulary)
-	self.language = header(dictionary, "language ")
-	local named = header(context, "language ")
+	self.language = WordFile.header(dictionary, "language ")
+	local named = WordFile.header(context, "language ")
 	if self.language ~= named then
 		error("the context of " .. named .. " beside the words of " .. self.language, 2)
 	end
-	if header(dictionary, "format ") ~= DICTIONARY_FORMAT or header(context, "format ") ~= CONTEXT_FORMAT then
+	if WordFile.header(dictionary, "format ") ~= DICTIONARY_FORMAT or WordFile.header(context, "format ") ~= CONTEXT_FORMAT then
 		error("word data of another format", 2)
 	end
-	local from, to = section(context, "words", "pairs")
+	local from, to = WordFile.section(context, "words", "pairs")
 	place_all(self, context, from, to, ":")
 	self.predicted = self.count
-	from, to = section(dictionary, "frequent", "lexicon")
+	from, to = WordFile.section(dictionary, "frequent", "lexicon")
 	place_all(self, dictionary, from, to, "\t")
-	self.classes = hexadecimal(context, section(context, "classes", "grammar"))
+	self.classes = WordFile.hexadecimal(context, WordFile.section(context, "classes", "grammar"))
 	if #self.classes ~= self.count then
 		error(#self.classes .. " classes for " .. self.count .. " words of " .. self.language, 2)
 	end
-	self.grammar = hexadecimal(context, section(context, "grammar", "end"))
+	self.grammar = WordFile.hexadecimal(context, WordFile.section(context, "grammar", "end"))
 	self.class_count = side(#self.grammar)
-	self.pairs = lines(context, section(context, "pairs", "triples"))
-	self.triples = lines(context, section(context, "triples", "classes"))
-	self.lexicon = lines(dictionary, section(dictionary, "lexicon", "accents"))
-	self.accents = lines(dictionary, section(dictionary, "accents", "completions"))
+	self.pairs = WordFile.lines(context, WordFile.section(context, "pairs", "triples"))
+	self.triples = WordFile.lines(context, WordFile.section(context, "triples", "classes"))
+	self.lexicon = WordFile.lines(dictionary, WordFile.section(dictionary, "lexicon", "accents"))
+	self.accents = WordFile.lines(dictionary, WordFile.section(dictionary, "accents", "completions"))
 	sort_by_fold(self)
 	return self
 end
@@ -260,7 +207,7 @@ local function followers(self, found, key)
 	local cache = self.followers
 	local known = cache[key]
 	if known ~= nil then return known or nil end
-	local from = find_line(found, key)
+	local from = WordFile.find_line(found, key)
 	if not from then
 		cache[key] = false
 		return nil
@@ -269,7 +216,7 @@ local function followers(self, found, key)
 	local words, scores, by_word = {}, {}, {}
 	local n = 0
 	local score = 0
-	for token, sign in sub(text, from, line_end(text, from)):gmatch("([^ :;]*)([ :;]?)") do
+	for token, sign in sub(text, from, WordFile.line_end(text, from)):gmatch("([^ :;]*)([ :;]?)") do
 		if token == "" and sign == "" then break end
 		if sign == ":" then
 			score = tonumber(token)
@@ -367,10 +314,10 @@ function Vocabulary:is_listed(word)
 	if word == "" then return false end
 	local head = word:match("^[^\128-\191][\128-\191]*[^\128-\191]?[\128-\191]*")
 	local found = self.lexicon
-	local from = find_line(found, head)
+	local from = WordFile.find_line(found, head)
 	if not from then return false end
 	local text = found.text
-	local to = line_end(text, from) + 1
+	local to = WordFile.line_end(text, from) + 1
 	-- The words of a line are between spaces and in order: they are found by halves too.
 	while from < to do
 		local at = floor((from + to) / 2)
@@ -386,9 +333,9 @@ end
 
 --- The one accented word an unaccented spelling stands for, or nil.
 function Vocabulary:accented(fold)
-	local from = find_line(self.accents, fold)
+	local from = WordFile.find_line(self.accents, fold)
 	if not from then return nil end
-	return sub(self.accents.text, from, line_end(self.accents.text, from))
+	return sub(self.accents.text, from, WordFile.line_end(self.accents.text, from))
 end
 
 --- Goes through every known word once: those with a score, then those the dictionary only lists.
@@ -398,7 +345,7 @@ function Vocabulary:each(visit)
 	local text = self.lexicon.text
 	for _, start in ipairs(self.lexicon.starts) do
 		local tab = find(text, "\t", start, true)
-		for word in sub(text, tab + 1, line_end(text, tab)):gmatch("[^ ]+") do
+		for word in sub(text, tab + 1, WordFile.line_end(text, tab)):gmatch("[^ ]+") do
 			if not self.index[word] then visit(word, 0) end
 		end
 	end

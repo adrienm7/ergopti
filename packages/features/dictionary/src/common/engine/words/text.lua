@@ -4,7 +4,7 @@
 --- MODULE: Words In Context, Texts And Numbers (Shared)
 --- DESCRIPTION:
 --- What the word engine needs from Lua to answer exactly as the Java engine
---- (packages/features/dictionary/src/android/engine) and its Swift port do, on
+--- (WordEngine.java, the Android engine) and its Swift port do, on
 --- Lua 5.4 (macOS) and on LuaJIT (Linux) alike:
 --- 1. a text as UTF-8 characters, or as the UTF-16 code units Java counts
 ---    positions in (an emoji is two of them, as in a Java String);
@@ -175,17 +175,34 @@ end
 -- =====================================
 -- =====================================
 
-local fround
-if type(jit) == "table" then
-	local ffi = require("ffi")
-	local cell = ffi.new("float[1]")
-	fround = function(x)
-		cell[0] = x
-		return tonumber(cell[0])
+local MAX_FLOAT_EXPONENT = 127
+local MIN_FLOAT_EXPONENT = -126
+local MANTISSA_BITS = 23
+local HUGE = math.huge
+
+--- The nearest 32-bit float, halves to the even one, as Java's float holds a number. Written with arithmetic alone:
+--- LuaJIT has no string.pack, and the common code links no native library.
+--- @param x number
+--- @return number
+local function fround(x)
+	if x ~= x or x == 0 or x == HUGE or x == -HUGE then return x end
+	local sign = 1
+	if x < 0 then
+		sign = -1
+		x = -x
 	end
-else
-	local pack, unpack = string.pack, string.unpack
-	fround = function(x) return (unpack("f", pack("f", x))) end
+	local e = floor(math.log(x) / math.log(2))
+	while 2 ^ e > x do e = e - 1 end
+	while 2 ^ (e + 1) <= x do e = e + 1 end
+	if e < MIN_FLOAT_EXPONENT then e = MIN_FLOAT_EXPONENT end
+	local quantum = 2 ^ (e - MANTISSA_BITS)
+	local steps = x / quantum
+	local whole = floor(steps)
+	local rest = steps - whole
+	if rest > 0.5 or (rest == 0.5 and whole % 2 == 1) then whole = whole + 1 end
+	local y = whole * quantum
+	if y >= 2 ^ (MAX_FLOAT_EXPONENT + 1) then return sign * HUGE end
+	return sign * y
 end
 
 --- The nearest 32-bit float, as Java's float holds a number.
