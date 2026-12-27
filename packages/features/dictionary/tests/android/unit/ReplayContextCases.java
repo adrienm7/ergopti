@@ -36,7 +36,7 @@ public final class ReplayContextCases {
 		user = new UserWords(letters, rules);
 		for (String source : sources) {
 			String[] sides = source.split("=");
-			languages.put(sides[0], prepared(new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
+			languages.put(sides[0], prepared(new Vocabulary(Files.readAllBytes(Measure.dictionary(catalog, sides[0], sides[1])),
 				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters)));
 		}
 	}
@@ -120,14 +120,18 @@ public final class ReplayContextCases {
 			case "suggest":
 			case "correct":
 			case "next-letters":
+			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct")) {
-					WordEngine.Correction made = engine.correct(context, strength, touches(f));
+					// The word after it, once it is known.
+					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
+					WordEngine.Correction made = engine.correct(context, next, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
+				if (f[0].equals("alternatives")) return String.join("|", engine.alternatives(context, Integer.parseInt(f[7])));
 				List<String> texts = new ArrayList<>();
 				List<WordEngine.Suggestion> offers = f.length > 7 && !f[7].isEmpty()
 					? engine.suggest(context, strength, Integer.parseInt(f[7])) : engine.suggest(context, strength);

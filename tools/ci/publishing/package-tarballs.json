@@ -331,6 +331,102 @@
 			},
 			"max_bytes": 57000
 		},
+		"@ergopti/hotstrings": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"NOTICE.txt": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"catalogue": {
+							"autocorrection.json": true,
+							"distances_reduction.json": true,
+							"english_autocorrection.json": true,
+							"english_magickey.json": true,
+							"french_autocorrection.json": true,
+							"french_distancesreduction.json": true,
+							"french_magickey.json": true,
+							"index.json": true,
+							"labels.json": true,
+							"magic_key.json": true,
+							"rolls.json": true,
+							"sfbs_reduction.json": true
+						}
+					}
+				},
+				"package.json": true,
+				"section_licenses.json": true,
+				"src": {
+					"web": {
+						"catalogue.js": true,
+						"index.js": true,
+						"output_tokens.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"web": {
+							"catalogue.d.ts": true,
+							"index.d.ts": true,
+							"output_tokens.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 115000
+		},
+		"@ergopti/hotstrings-catalog": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"NOTICE.txt": true,
+				"README.md": true,
+				"common": {
+					"catalogue": {
+						"README.md": true,
+						"_index.toml": true,
+						"autocorrection.toml": true,
+						"magickey.toml": true,
+						"schema.md": true
+					}
+				},
+				"languages": {
+					"english": {
+						"autocorrection.toml": true,
+						"magickey.toml": true
+					},
+					"french": {
+						"autocorrection.toml": true,
+						"magickey.toml": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"node": {
+						"catalog.js": true,
+						"installed_catalog.js": true,
+						"section_licenses.json": true,
+						"smol-toml.cjs": true
+					},
+					"web": {
+						"output_tokens.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"catalog.d.ts": true,
+							"installed_catalog.d.ts": true
+						},
+						"web": {
+							"output_tokens.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 120000
+		},
 		"@ergopti/hotstrings-web": {
 			"max_bytes": 38000,
 			"files": {
@@ -751,6 +847,44 @@
 					}
 				}
 			}
+		},
+		"@ergopti/touch-keyboard": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"arrangements.json": true,
+						"emoji": {
+							"license.txt": true,
+							"list.txt": true,
+							"words.txt": true
+						},
+						"hotstrings.json": true,
+						"look.json": true,
+						"settings": {
+							"choices.json": true,
+							"pages.json": true
+						},
+						"shapes.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 235000
 		},
 		"@ergopti/updater": {
 			"files": {

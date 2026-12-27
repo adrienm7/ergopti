@@ -131,13 +131,13 @@ hotstring file.
 | Tool                                                                     | System                  | What you give the importer                                |
 | ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------- |
 | [Alfred](article:how-to-move-from-alfred-snippets)                       | macOS                   | A `.alfredsnippets` export, or the snippets folder        |
-| [Raycast](article:how-to-move-from-raycast-snippets)                     | macOS, Windows          | The `.json` file of « Export Snippets »                   |
+| [Raycast](article:how-to-move-from-raycast-snippets)                     | macOS, Windows          | The `.json` file of "Export Snippets"                     |
 | [TextExpander](article:how-to-move-from-textexpander)                    | macOS, Windows          | A `.textexpander` export, a group as CSV, or printed HTML |
 | [Espanso](article:how-to-move-from-espanso)                              | Windows, macOS, Linux   | The `match` folder                                        |
 | [Text Blaze](article:how-to-move-from-text-blaze)                        | Browser, Windows, macOS | The `.json` export of your folders                        |
 | Beeftext                                                                 | Windows                 | `comboList.json`                                          |
 | [AutoHotkey](article:how-to-move-from-autohotkey)                        | Windows                 | Your `.ahk` script                                        |
-| [macOS Text Replacements](article:how-to-import-macos-text-replacements) | macOS                   | The « Text Substitutions.plist » file                     |
+| [macOS Text Replacements](article:how-to-import-macos-text-replacements) | macOS                   | The "Text Substitutions.plist" file                       |
 | LibreOffice and Office AutoCorrect                                       | Windows, macOS, Linux   | The `acor_*.dat` file, or a list exported by a Word macro |
 | AutoKey                                                                  | Linux                   | The `~/.config/autokey/data` folder                       |
 | Circut                                                                   | macOS                   | Your `.circutprofile` file                                |
@@ -166,14 +166,14 @@ these tools, and the export steps have not been checked against their current
 versions. Their formats may also be only partly documented. Read the preview
 carefully before you confirm.
 
-- **aText**: export the items as CSV and pick « aText » as the format. Its
+- **aText**: export the items as CSV and pick "aText" as the format. Its
   placeholders are not published, so text imports as written, braces included.
 - **Typinator**: export a set as tab-delimited text or CSV, not as its own
-  `.tyset` bundle, and pick « Typinator » as the format.
+  `.tyset` bundle, and pick "Typinator" as the format.
 - **PhraseExpress**: its database layout is not published. Copy the autotext and
   phrase columns into a spreadsheet with the header
   `autotext,phrase,description,folder`, save it as CSV and pick
-  « PhraseExpress ».
+  "PhraseExpress".
 - **Rocket Typist**: drag your folder or snippets to the Finder to get
   `.rtfolder` or `.rockettypist` files.
 - **Breevy**: give the importer your `.bvy` library. Its trigger key has no

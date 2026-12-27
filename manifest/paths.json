@@ -25,6 +25,7 @@
 		"ergoptia.macos": "{ergoptia}/src/macos",
 		"ergoptia.linux": "{ergoptia}/src/linux",
 		"ergoptia.android": "{ergoptia}/src/android",
+		"ergoptia.ios": "{ergoptia}/src/ios",
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/src/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
@@ -627,6 +628,16 @@
 		{
 			"to": "{ergoptia.windows}/dictionary/engine",
 			"from": ["{dictionary.package}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned_addresses.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned_addresses.ahk"],
+			"generated": true
 		},
 		{
 			"to": "{ergoptia.macos}/dictionary/engine",

@@ -144,6 +144,7 @@
 	lead={t('app.download.lead')}
 >
 	<Downloads systems={data.systems} />
+	<p class="next-page"><a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a></p>
 </Section>
 
 <Community />

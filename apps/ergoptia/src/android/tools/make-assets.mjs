@@ -9,10 +9,14 @@
  * ==============================================================================
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import repoPaths from '#paths';
+import makeData from './make-data.cjs';
+import products from '#products';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -81,7 +85,9 @@ function boards(all) {
 }
 
 /** The hotstring families the app offers, or one section of a family, and whether each is on until the user chooses. */
-const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
+const { families: FAMILIES } = JSON.parse(
+	read(feature('touch-keyboard/catalog/common/hotstrings.json'))
+);
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
 /** The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. */
@@ -93,12 +99,14 @@ function hotstrings() {
 	);
 	const selection = [...defaultSelection(index, 'recommended')];
 	const kept = [];
-	for (const [family, on] of Object.entries(FAMILIES)) {
+	for (const { id: family, on } of FAMILIES) {
 		const list = catalogueHotstrings(
 			index,
 			families,
 			// A section offered on its own leaves its family, or it would be on twice.
-			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !(s in FAMILIES)))
+			selection.filter(
+				(s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s))
+			)
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
@@ -167,15 +175,49 @@ function withoutCompletions(dictionary) {
 	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
 }
 
-/** The dictionary of a language, and the words it expects after others. */
-function words(language, folder) {
-	const from = (...file) => feature('dictionary/catalog', ...file);
-	const to = (name) => path.join(ASSETS, 'words', name);
+/** Where a release keeps its files, for every program of the repository. */
+const { release_download: RELEASES } = repoPaths.manifest;
+
+/** The languages, whose words the app downloads: with them it would weigh twelve times as much. */
+const LANGUAGES = {
+	fr: 'french',
+	en: 'english',
+	de: 'german',
+	es: 'spanish',
+	it: 'italian',
+	pt: 'portuguese',
+	nl: 'dutch'
+};
+
+/**
+ * The files of the languages, published beside the APK, and the list the app holds of them:
+ * where they are, then the name, size and SHA-256 of each. Only a release has a place for them (ANDROID_RELEASE_TAG).
+ */
+function downloads() {
+	const folder = path.join(OUT, 'languages');
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(folder, { recursive: true });
+	const tag = process.env.ANDROID_RELEASE_TAG;
+	const place = tag ? RELEASES.replace('{tag}', tag).replace('{asset}', '') : 'none';
+	const lines = Object.entries(LANGUAGES).map(([language, name]) => {
+		const from = (file) => feature('dictionary/catalog/languages', name, file);
+		// The words the desktops ship too are with their files; the others stay beside their context.
+		const shipped = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
+		const words = fs.existsSync(shipped) ? shipped : from('words.txt');
+		const list = Buffer.from(withoutCompletions(read(words)));
+		const context = fs.readFileSync(from('context.txt'));
+		const packed = zlib.gzipSync(Buffer.concat([Buffer.from(`${list.length}\n`), list, context]), {
+			level: zlib.constants.Z_BEST_COMPRESSION
+		});
+		const file = `${products.name('app', 'asset_stem')}-android-words-${language}.gz`;
+		fs.writeFileSync(path.join(folder, file), packed);
+		const digest = crypto.createHash('sha256').update(packed).digest('hex');
+		return [language, file, packed.length, digest].join('\t');
+	});
 	fs.writeFileSync(
-		to(`${language}.txt`),
-		withoutCompletions(read(from('common/dictionaries', `${language}.txt`)))
+		path.join(ASSETS, 'words', 'downloads.tsv'),
+		`${[place, ...lines].join('\n')}\n`
 	);
-	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
 }
 
 /** The letters a word may hold, and the numbers the engine decides with. */
@@ -210,10 +252,13 @@ function scores() {
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
-words('fr', 'french');
-words('en', 'english');
+downloads();
 rules();
 scores();
-for (const file of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt', 'families.json'])
-	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
+fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
+for (const name of ['list', 'words', 'license'])
+	fs.copyFileSync(
+		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
+		path.join(ASSETS, `emoji-${name}.txt`)
+	);
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

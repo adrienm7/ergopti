@@ -286,6 +286,7 @@ cataloguing = "cataloging"
 # A name or a quotation, wherever it stands.
 [exceptions.texts]
 "Notarise" = "the name of a layout"
+"Manna Harbour" = "the name of a person, the author of Miryoku"
 "` (grey): " = "the name of a menu row's state, in the feature inventory"
 "“theatre”" = "a word the user types: the French correction changes this one, not « theater »"
 "Comparer, Optimiser" = "the French tabs of the Lab, in its documents"

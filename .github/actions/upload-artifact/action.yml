@@ -1,0 +1,74 @@
+# .github/actions/upload-artifact/action.yml
+#
+# Uploads an artifact, and once more after a pause when the first try failed. On
+# 2026-12-26 GitHub's artifact service answered nothing for the minute that
+# actions/upload-artifact tries for: one evidence file was refused, every later step
+# that runs only on success was skipped, and a Mac's hour of proof was lost.
+#
+# For an upload that other steps, or another job, come after. Its inputs are those of
+# actions/upload-artifact.
+
+name: Upload an artifact, twice if needed
+description: 'Runs actions/upload-artifact, again after a pause when it failed, and says when GitHub refused both'
+
+inputs:
+  name:
+    description: 'Name of the artifact'
+    required: true
+  path:
+    description: 'Files to upload, one path or pattern a line'
+    required: true
+  if-no-files-found:
+    description: 'warn, error or ignore'
+    default: 'warn'
+  retention-days:
+    description: 'Days GitHub keeps it; empty for the default of the repository'
+    default: ''
+  overwrite:
+    description: 'Whether to replace an artifact of the same name'
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Upload the artifact
+      id: first
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        if-no-files-found: ${{ inputs.if-no-files-found }}
+        retention-days: ${{ inputs.retention-days }}
+        overwrite: ${{ inputs.overwrite }}
+
+    - name: Wait before the second try
+      if: ${{ !cancelled() && steps.first.outcome == 'failure' }}
+      shell: bash
+      env:
+        ARTIFACT: ${{ inputs.name }}
+      run: |
+        echo "::warning::The upload of $ARTIFACT failed; it is tried once more in 60 s."
+        sleep 60
+
+    - name: Upload the artifact again
+      id: second
+      if: ${{ !cancelled() && steps.first.outcome == 'failure' }}
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        if-no-files-found: ${{ inputs.if-no-files-found }}
+        retention-days: ${{ inputs.retention-days }}
+        # The first try may have created it before it failed.
+        overwrite: true
+
+    - name: Refuse an artifact that was not uploaded
+      if: ${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}
+      shell: bash
+      env:
+        ARTIFACT: ${{ inputs.name }}
+      run: |
+        echo "::error::$ARTIFACT was not uploaded, twice: GitHub refused it, or its files are missing (the two tries above say which). The steps that run only on success are skipped after this one."
+        exit 1

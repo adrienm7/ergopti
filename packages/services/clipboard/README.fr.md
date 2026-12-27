@@ -35,9 +35,12 @@ provisoire d’une autre pour celui de l’utilisateur.
 
 ## Données
 
-<!-- translates: 945b7b1e4061 -->
+<!-- translates: dc28061ef270 -->
 
-Aucune.
+`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il
+dit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie
+signalée comme sensible, ou faite dans un champ de mot de passe, n’est jamais gardée. Les ordinateurs ne tiennent pas
+d’historique : aucun pilote ne monte ce fichier.
 
 ## Tests
 

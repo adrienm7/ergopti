@@ -5,8 +5,8 @@
 <script>
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{ids: readonly string[], commands: Record<string, string>}} */
-	let { ids, commands } = $props();
+	/** @type {{ids: readonly string[], commands: Record<string, string>, values?: Record<string, string>}} */
+	let { ids, commands, values } = $props();
 	const { t } = pageTranslator();
 </script>
 
@@ -15,7 +15,7 @@
 		<li>
 			<details class="fold">
 				<summary><h3>{t(`download.problems.items.${id}.question`)}</h3></summary>
-				<p>{t(`download.problems.items.${id}.answer`)}</p>
+				<p>{t(`download.problems.items.${id}.answer`, values)}</p>
 				{#if commands[id]}<pre><code>{commands[id]}</code></pre>{/if}
 			</details>
 		</li>

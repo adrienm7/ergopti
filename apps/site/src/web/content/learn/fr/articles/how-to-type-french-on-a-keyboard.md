@@ -2,7 +2,7 @@
 type: article
 slug: how-to-type-french-on-a-keyboard
 locale: fr
-translates: '980e6b8f280f'
+translates: '15fb401a0443'
 title: Comment taper les accents français au clavier ?
 summary: 'Sur un clavier AZERTY, é, è, à, ç et ù ont leur touche, et une touche morte ajoute ^ ou ¨. Mais É, Ç, œ et les guillemets « » sont difficiles à taper ou absents de l’ancienne disposition. Une touche morte, AltGr, une touche Compose ou une disposition conçue pour le français comblent ces manques.'
 description: 'Taper é, è, ç, œ et « » sur Windows, macOS et Linux : touches mortes, AltGr, Compose, AZERTY de l’AFNOR et dispositions conçues pour le français.'
@@ -164,14 +164,14 @@ Alt de droite, et Windows la traite comme Ctrl + Alt.
 
 ### macOS
 
-Dans **Réglages Système > Clavier > Saisie de texte > Modifier**, le bouton **+**
-sert à ajouter une méthode de saisie française. La disposition française d’Apple
-n’est pas celle des PC. La base de dispositions de Linux conserve d’ailleurs une
-variante distincte, <span lang="en">French (Macintosh)</span>, où des signes comme !
-et § ne sont pas sur les mêmes touches que sur PC. La touche Option joue le rôle
-d’AltGr. Apple propose aussi un menu qui s’ouvre quand on maintient une lettre : avec
-`e`, il donne le choix entre é, è, ê et ë. Enfin, des combinaisons avec Option servent
-de touches mortes, que le Visualiseur de clavier met en évidence.
+Dans **Réglages Système > Clavier > Entrée de texte > Modifier**, le bouton **+** sert à
+ajouter une méthode de saisie française. La disposition française d’Apple n’est pas
+celle des PC. La base de dispositions de Linux conserve d’ailleurs une variante
+distincte, <span lang="en">French (Macintosh)</span>, où des signes comme ! et § ne sont
+pas sur les mêmes touches que sur PC. La touche Option joue le rôle d’AltGr. Apple
+propose aussi un menu qui s’ouvre quand on maintient une lettre : avec `e`, il donne le
+choix entre é, è, ê et ë. Enfin, des combinaisons avec Option servent de touches mortes,
+que le Visualiseur de clavier met en évidence.
 
 ### Linux
 
@@ -201,11 +201,10 @@ qu’un « ? » ou un « ! » se retrouve seul au début de la ligne suivante. L
 les utilise pas, et elles provoquent des erreurs dans du code, car un compilateur ne
 les considère pas comme des espaces normales.
 
-Ergopti s’en occupe dans la disposition elle-même. Avec Maj, les touches ; ! et ?
-tapent une espace fine insécable avant le signe, et le : est précédé d’une espace
-insécable normale. Avec AltGr, les mêmes touches tapent le signe seul, pour le code et
-l’anglais. La règle est celle de la page de présentation d’Ergopti : Maj pour le
-français, AltGr pour la programmation.
+Ergopti s’en occupe dans la disposition elle-même. Avec Maj, les touches ; ! et ? tapent
+une espace fine insécable avant le signe, et le : est précédé d’une espace insécable
+normale. Avec AltGr, les mêmes touches tapent le signe seul, pour le code et l’anglais.
+La règle est simple : Maj pour le français, AltGr pour la programmation.
 
 ## Quelles dispositions sont conçues pour le français ?
 
@@ -233,8 +232,7 @@ Voici comment leurs auteurs les présentent :
 - **Optimot** est « une disposition optimisée pour le français et l’anglais », dont le
   premier objectif est le confort. Elle offre des milliers de caractères aux écrivains
   et aux scientifiques.
-- **Ergopti** met les lettres accentuées du français en accès direct. Sa page
-  d’autocritique en explique le prix : avec autant de touches à placer, une disposition
+- **Ergopti** met les lettres accentuées du français en accès direct. Ce choix a [un prix](post:what-ergopti-is-not-built-for) : avec autant de touches à placer, une disposition
   ne peut pas garder chacune d’elles à un pas de la rangée de repos.
 
 Aucune n’est « la meilleure ». Une disposition qui réduit l’effort pour de la prose

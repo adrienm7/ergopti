@@ -15,39 +15,22 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
 
-- [ ] **Publish the first 2.0.0 prerelease.** The complete CI run of `94b0bf23eb` publishes `v2.0.0-dev.1` when green.
-      A red is fixed on `dev`; a job that ran and failed is never run again.
-- [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
-      keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.34.0** (branch `android-016`, on `dev` up to 0.32.0): suggestions sent away by a long press, the
-      selected text changed or made a hotstring, several copies pasted together, one application apart, training.
-- [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
-- [ ] Keyboard: one-handed and floating keyboard, above all for the unfolded screen.
-- [ ] Keyboard: learn where this user touches each key and shift the areas, the drawing unchanged.
-- [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
+- [ ] **Publish the first 2.0.0 prerelease.** A complete CI run of `dev`, once green, publishes `v2.0.0-dev.1`. The reds
+      are repaired on `ci-green-3`; a job that ran and failed is never run again.
+- [ ] **Languages of the phone keyboard downloaded when chosen** (`keyboard-word-downloads`, after this batch), then the
+      words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
+- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
+      (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
+- [ ] **Keyboard, next:** suggestions and correction with a Bluetooth keyboard, names of contacts and applications (each
+      asked for, off by default), Android's spell checker, a swipe action for each direction, the case of the word at the
+      cursor, the result of a sum, separate sizes upright and on its side, swipe typing last.
+- [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
+      aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
       keys of its own; pictures of the user as memes, found by the words they give them.
-- [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
-      `apps/ergoptia/src/android`. To move into packages: the emoji list and its search, the clipboard rules, the shapes and
-      columns of the keyboard, the palettes, and the settings, described once as data and drawn by each system.
-- [ ] **Prepare the iOS keyboard** (maintainer, 2026-12-26): the word engine and the hotstrings are plain Java without
-      Android; try to translate them (J2ObjC) before writing them again in Swift, and replay the same recorded cases. Build
-      and test on the simulator in CI. Testing on an iPhone needs TestFlight, so an Apple developer account.
-- [ ] **Autofilled codes:** show the code of a message that Android offers to keyboards (inline suggestions, Android 11).
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
-- [ ] **In progress on their own branches (2026-12-26, evening):** `deps-security`, `android-performance`, `android-tests`,
-      `android-audit-fixes`, `android-shared` (data shared with the computers), `android-comfort` (one-handed, floating, touch
-      areas, Ctrl row), `keyboard-languages`, `ios-keyboard`, `site-phone-keyboard`, `ci-unstable`. Each is brought up to date on
-      the `dev` that the mutation fleet announces in `conversation.md`, then landed one by one.
-- [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
-- [ ] **More languages in the word engine:** German, Spanish, Italian, Portuguese and Dutch are ready on
-      `keyboard-intelligence` (`18726ce08f..3982b00fc8`). To land them: a `glued` line per language in `context.toml`,
-      measured with words stuck two by two; the copy of `languages/<name>/words.txt` in `make-assets.mjs`; capitals kept by a
-      correction (« Straße »); the scan records of the dictionaries, by name.
-- [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
-      and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
@@ -58,9 +41,18 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
-- [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
-- [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
-- [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.
+- [ ] **Remove `MenuRenderer_AppendFrameData`**, its private helpers, its tests and the `DeclaredFrames` path: no menu
+      declares a frame since 2026-12-20. On its own branch, after the mutation branch `menu-windows` has landed.
+- [ ] **Find why the Windows reload held a key for 3 to 4 s** in the stress job « prepared off » (2026-12-26, one hosted
+      machine out of 13 runs; the key came out late). On its next red, read whether the stall names `GameKeys.Send`. It
+      does not block a release.
+- [ ] **A key struck while the driver starts can leave it without hotkeys** (maintainer decides). AutoHotkey 2.0.26 arms
+      the 750 hotkeys written under `#HotIf` before the first statement; a key then makes it read a null pointer
+      (0xc0000005 at 0x14005F01E). Traced under Wine, about one reload in 400 at a key every 15 ms on a loaded host; not
+      measured on a real Windows. Cures: register these hotkeys from the script (sure, but it changes every tap-hold
+      file); report it to AutoHotkey and pin the repaired version; or have the previous driver start a dead successor
+      again (prepared reload only). Until then the test of the prepared reload can fail. Details: `windows-ahk.md`,
+      `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
 xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
@@ -75,9 +67,6 @@ whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **CI has installed and launched the built macOS app** since the move to `apps/ergoptia/src/`. Linux did (20 of 20,
-      run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
-      2026-12-24, a macOS end-to-end or build job being red before it.
 
 ## Priority: finish the source reorganization (maintainer, 2026-12-22)
 
@@ -90,9 +79,6 @@ whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Requests of 2026-12-24 (comparison pages)
 
-- [ ] **What the « Ergopti or Bépo » page must say:** Bépo's strength is to be a French standard (NF Z71-300, April 2019)
-      and to come with Windows 11. Neither Ergopti nor Optimot has either, and they probably never will: the process is
-      long. The improved AZERTY is in the same standard. Sources: `packages/layout/layouts/competitors.json`.
 - [ ] **Propose Ergopti to xkeyboard-config**, so that Linux includes it, as it does Bépo and Ergo-L. The MIT license
       allows it.
 
@@ -177,9 +163,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
-- **macOS "What's new" window on a slow start:** `updater/ui/changelog` still sends its queued texts after
-  `webview_ready_safety_flush_ms` even if the page has not loaded, which loses them. The download window had the same
-  fault; use its `javascript.lua` `when_loaded`.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
   - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
     description, « Ergopti login startup »; a new one has the application's name.
@@ -217,11 +200,12 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
-      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose license is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
-      (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
-      `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
-      settled, and the modules that leave the app tree.
+      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24),
+      then corpus (the frequency tables whose license is open), i18n, ai, editor, hotstrings, hotstrings-catalog and
+      touch-keyboard (2026-12-27). The Linux converter is the pip package `ergopti` (`pip install "ergopti[xkb]"`; the
+      name is free on PyPI); the other Python parts are repository scripts. Left: the dictionary data. Its license
+      allows it, and the package is written; the English list must carry the notice of AGID, which holds the address
+      its author published, and `test-package-tarballs.cjs` refuses any address: the maintainer decides.
 
 ## Ergopti Studio
 
@@ -355,9 +339,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
-      of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
-      build itself, so that a source edited elsewhere can never ship uncompiled again.
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [acceptance pass](apps/ergoptia/docs/tooling/owned-karabiner-runtime.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
@@ -410,13 +391,8 @@ effort S, M or L).
 
 ### 1. The base
 
-- [ ] **High.** Android on-screen keyboard: choose any layout of the catalog or import one, and see it drawn from the
-      same data as everywhere else. The grid must take layouts of every shape, their layers and their dead keys. Our own
-      code; HeliBoard is GPL v3, which would bind our version. (nobody has such a catalog; Android; L)
 - [ ] **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
       settings and keys translated by the input method, which also serves imported layouts. (Android; L)
-- [ ] **High.** Hotstrings, in both keyboards: the shipped lists and the user's own, the magic key, the autocorrection,
-      undo with Backspace; the engine replays the shared case tables of the three desktop drivers. (Android; L)
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
       keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
       a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)
@@ -426,12 +402,6 @@ effort S, M or L).
 
 ### 2. Touch: the key the finger meant
 
-- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the center of each key
-      always types that key; strength setting. (Gboard, iOS; Android, iOS; M, in progress)
-- [ ] **High.** Learn where this user touches each key and shift the areas to match, from about 200 touches; seen and
-      reset in the settings. (Gboard, published studies; Android, iOS; M)
-- [ ] **Medium.** Give the correction the position of each touch, so that a touch between two keys costs less than one in
-      the middle of a key. (AOSP, Gboard; Android, iOS; M)
 - [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode. (ContextType: 20.6 % fewer errors;
       Android, iOS; M)
 - [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
@@ -443,78 +413,26 @@ The engine of sections 3 to 5 is written in Java and measured
 phone has tried it. The engine has: the next word, completion in context, several languages, strengths, a learned word and
 its removal, and every correction below except accents between two real words, the word before, and what is shown.
 
-- [ ] **High.** The next word from the words before it, in French and English, with a switch and a strength. (Gboard,
-      SwiftKey, HeliBoard; all; L)
-- [ ] **High.** Complete the word being typed from its context, not from its frequency alone. (Gboard; all; M)
-- [ ] **High.** Measure on text kept aside: first and third choice, keys saved, wrong corrections, against today's
-      completion; the figures become a gate that only improves. (CleverKeys measures five keyboards; all; M)
-- [ ] **High.** Several languages at once, each word judged in all of them. (SwiftKey, HeliBoard; all; M; the computer
-      already does it for corrections)
-- [ ] **Medium.** A quiet bar: only words that save enough keys, the typed word always there, three choices that do not
-      move. Picking suggestions slows most people down. (measured on 37,000 people; Android, iOS; S)
-- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and license.
-      The app has no Internet permission, so the browser downloads. (HeliBoard, Unexpected Keyboard; all; M)
 - [ ] **Medium.** Names of contacts and of installed apps as known words, each asked for, off by default. (HeliBoard;
       Android; S)
 - [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
-- [ ] **Low.** Suggest an emoji for the word typed, and search one after a colon. (HeliBoard, FlorisBoard, FUTO; Android;
-      S)
 
 ### 4. Correction
 
-- [ ] **High.** Correct a mistyped word with the neighbors of the current layout and shape, not those of QWERTY: letter
-      beside, missing, doubled or swapped. (AOSP for its own grid; all; M)
-- [ ] **High.** One Backspace undoes a correction, and the word undone is not corrected again. (Gboard, SwiftKey, FUTO;
-      all; S; the computer already undoes)
-- [ ] **High.** Restore accents in context (« a » or « à », « ou » or « où »), only when the words around decide it. (French needs
-      it most; all; M)
-- [ ] **Medium.** A missing space: « bonjourtoi » gives « bonjour toi »; a letter beside the space bar counts as a space.
-      (AOSP, VelociTap; all; M)
-- [ ] **Medium.** Four strengths of automatic correction, from off to strong, and « suggest only ». (AOSP, AnySoftKeyboard;
-      all; S)
-- [ ] **Medium.** Underline a corrected word for a moment; a touch gives back what was typed. (iOS 17; Android, iOS; M)
-- [ ] **Medium.** Touch a word already written to see its corrections. (AOSP, Hacker's Keyboard; Android; M)
-- [ ] **Low.** Correct the word before once the next one is known, soon and only when sure. (Gboard: word errors from
-      5.78 % to 5.07 %; all; L)
 - [ ] **Low.** Android's spell checker, so that other apps underline mistakes with our dictionaries. (HeliBoard; Android; M)
-
-### 5. Learning and privacy
-
-- [ ] **High.** Learn words and pairs of words on the device only, with a switch and a list to read, search and delete.
-      (HeliBoard, LeanType; all; M)
-- [ ] **High.** A word is learned after being typed several times, the number being a setting, so that a slip is never
-      learned. (LeanType; all; S)
-- [ ] **High.** Never learn in a password field, a private browser tab, or a field that asks not to; never a long number.
-      A private mode in one touch. (HeliBoard, SwiftKey, FlorisBoard; all; S)
-- [ ] **Medium.** A long press on a suggestion forgets it or blocks it for good. (Gboard, SwiftKey, HeliBoard; Android,
-      iOS; S)
-- [ ] **Medium.** Learned words fade when they are no longer used. (AOSP; all; S)
-- [ ] **Medium.** Save and restore the settings, the learned words and the hotstrings in one file, and carry them to the
-      computer. (HeliBoard, FUTO; all; M)
 
 ### 6. Gestures and editing
 
-- [ ] **High.** Slide on the space bar to move the cursor, and from Backspace to select words to delete; sensitivity
-      setting. (Gboard, SwiftKey, HeliBoard; Android, iOS; S)
-- [ ] **Medium.** Swipe a key to a corner for more characters, taken from the AltGr and Shift layers of the layout.
-      (Unexpected Keyboard; Android, iOS; M)
 - [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
       Android, then iOS; L)
-- [ ] **Medium.** An optional row with Ctrl, Alt, Esc, Tab and the arrows. (Hacker's Keyboard; Android; S)
 - [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)
 - [ ] **Low.** Shift changes the case of the word at the cursor. (SwiftKey, LeanType; all; S)
-- [ ] **Low.** Clipboard history with pinned items, erased after a delay, that skips passwords and one-time codes. (Gboard,
-      HeliBoard, LeanType; Android; M)
 - [ ] **Low.** The result of a sum when « = » is typed. (LeanType; all; S)
 
 ### 7. Comfort and accessibility
 
-- [ ] **High.** Every key read by TalkBack and VoiceOver, with its layer and dead keys. (HeliBoard, AOSP; Android, iOS; M)
 - [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape. (HeliBoard, Unexpected Keyboard;
       Android, iOS; S)
-- [ ] **Medium.** One-handed, split and floating modes. (Samsung, SwiftKey, HeliBoard; Android; M)
-- [ ] **Medium.** Vibration, sound, long press and repeat delays, each with a strength. (all of them; Android; S)
-- [ ] **Medium.** A layout and a set of aids remembered per app. (AnySoftKeyboard, LeanType; Android; M)
 - [ ] **Low.** A mode that turns off effects and prediction when the battery is low. (AnySoftKeyboard; Android; S)
 
 ### 8. Physical keyboard on the phone
@@ -690,8 +608,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Step 1 (2026-12-18): `tools/ci/scope/change-impact.cjs` runs only the native lanes a dev push or a pull request
           affects, shared with verify-change; reasons in the run summary.
     - [ ] Check the first narrowed dev runs: the summary table and a skipped lane's Release preflight.
-    - [ ] Check the first complete run (2026-12-24, `ci-complete.yml`): its screen readers, rename drill, layout
-          installer and macOS updates in one run, how long it takes, and that `rerun-unstarted.yml` follows it.
+    - [ ] See the update of the published macOS applications in a complete run. Release makes that proof when it
+          publishes, so the first published prerelease shows it. The rest of the complete run is proven (51979527714).
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
@@ -772,6 +690,13 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
+      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
+      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
+      GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
+- [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:
+      the last row stays above the bar of Android, and Back returns to the menu of the settings.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

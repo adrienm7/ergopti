@@ -2,7 +2,7 @@
 type: post
 slug: why-colemak-dh-moved-d-and-h
 locale: fr
-translates: '8182e93f8bd0'
+translates: '856065ea48a0'
 title: Pourquoi Colemak-DH a déplacé le D et le H
 summary: Colemak gardait le D et le H dans les colonnes centrales, que l’index atteint d’un mouvement de côté. L’auteur de Workman l’a critiqué en 2010, et Colemak-DH les a placés en 2014 là où l’index se replie vers le bas. Un modèle d’effort appuie ce choix, qui vaut aussi pour les consonnes du français.
 description: Pourquoi Colemak a laissé le D et le H au centre, et ce que Workman et Mod-DH y ont changé. Comment un modèle d’effort en juge, et la leçon pour le français.
@@ -69,15 +69,14 @@ Mod-DH descend le `D` et le `H` sur la rangée du bas, sous les index :
   repliant un peu depuis sa touche de repos ;
 - le `G` retrouve sa place du QWERTY, et le `B` monte.
 
-L’essentiel est là : **aucune lettre ne change de doigt**. Le faible taux de
-[bigrammes de même doigt](term:same-finger-bigram) (SFB) de Colemak est conservé, et l’on ne
-réapprend que quelques touches en venant de Colemak. D’après le projet, l’usage des colonnes
-centrales diminue « d’environ la moitié ». Sur un clavier standard, Mod-DH s’appuie sur
-l’[Angle Mod](term:angle-mod) ; le guide de DreymaR appelle ce duo « CurlAngle », « la norme
-Colemak-DH des claviers à rangées
-décalées »{en: the Colemak-DH standard for row-staggered keyboards}. L’histoire de ces
-révisions, de DHm à DHk et retour, est racontée dans
-[Le décalage des rangées n’est pas un défaut](post:row-stagger-canary-apt-angle-mod).
+L’essentiel est là : **aucune lettre ne change de doigt**. Le faible taux de [bigrammes
+de même doigt](term:same-finger-bigram) (SFB) de Colemak est conservé, et l’on ne
+réapprend que quelques touches en venant de Colemak. D’après le projet, l’usage des
+colonnes centrales diminue « d’environ la moitié ». Sur un clavier standard, Mod-DH
+s’appuie sur l’[Angle Mod](term:angle-mod) ; le guide de DreymaR appelle ce duo «
+CurlAngle », « la norme Colemak-DH des claviers à rangées décalées »{en: the Colemak-DH
+standard for row-staggered keyboards}. Le projet a échangé `M` et `K` en 2017, dans une
+version appelée DHk. Il est revenu à son premier choix, DHm, en octobre 2020.
 
 ## Comment un modèle d’effort tranche
 

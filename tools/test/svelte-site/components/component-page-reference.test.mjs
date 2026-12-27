@@ -140,7 +140,7 @@ async function help() {
 		{ id: 'a', question: 'Q1', answer: 'A1', more: { route: `/${APP_ROUTE}/keys`, label: 'More' } },
 		{ id: 'b', question: 'Q2', answer: 'A2', more: null }
 	];
-	const { out, t } = await open(`${APP_ROUTE}/help`, { questions }, 'fr');
+	const { out, t, navigation } = await open(`${APP_ROUTE}/help`, { questions }, 'fr');
 	appTitle(out, t, 'help');
 	assert.deepEqual(
 		elements(out, 'details').map((fold) => fold.attributes.open),
@@ -148,8 +148,13 @@ async function help() {
 	);
 	assert.deepEqual(texts(out, 'h2'), ['Q1', 'Q2']);
 	assert.equal(byAttribute(out, 'div', 'id', 'b').text, 'A2');
-	const more = only(out, 'a');
-	assert.deepEqual([more.attributes.href, more.text], [`/fr/${APP_ROUTE}/keys`, 'More']);
+	assert.deepEqual(
+		elements(out, 'a').map((link) => [link.attributes.href, link.text]),
+		[
+			[`/fr/${APP_ROUTE}/keys`, 'More'],
+			[`/fr${navigation.ROUTES.phoneHelp}`, t('phone.help.name')]
+		]
+	);
 	assert.equal(given(out, 'Community').length, 1);
 }
 

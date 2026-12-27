@@ -1,0 +1,201 @@
+package keyboard;
+
+import android.view.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.ShadowLooper;
+
+/**
+ * The pictures of the website: the real keyboard, drawn as its tests draw it. make-pictures.cjs runs this class
+ * and gives the pictures to the site.
+ *
+ * Each picture first checks what its caption says, so a caption cannot outlive the behavior it tells. The theme is the
+ * one that follows the phone, light then dark, as the site shows one or the other.
+ */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34)
+public class Pictures extends Bench {
+
+	private static final String PHONE = "w390dp-h860dp",
+		UNFOLDED = "w700dp-h780dp",
+		LIGHT = "-notnight-xhdpi",
+		DARK = "-night-xhdpi";
+	/** The widths of both screens in pixels: twice their width in dp. */
+	private static final int NARROW = 780,
+		OPEN = 1400;
+
+	@Test
+	@Config(qualifiers = PHONE + LIGHT)
+	public void phoneLight() throws Exception {
+		phone("light");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE + DARK)
+	public void phoneDark() throws Exception {
+		phone("dark");
+	}
+
+	@Test
+	@Config(qualifiers = UNFOLDED + LIGHT)
+	public void openLight() throws Exception {
+		open("light");
+	}
+
+	@Test
+	@Config(qualifiers = UNFOLDED + DARK)
+	public void openDark() throws Exception {
+		open("dark");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE + LIGHT)
+	public void settingsLight() throws Exception {
+		settings("light");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE + DARK)
+	public void settingsDark() throws Exception {
+		settings("dark");
+	}
+
+	private void phone(String look) throws Exception {
+		begin(NARROW);
+		typed("bjr");
+		offers("bonjour");
+		draw("star", look);
+		write("★");
+		eq("bonjour");
+
+		typed("Ma regle");
+		offers("règle");
+		draw("accents", look);
+		write(" ");
+		eq("Ma règle ");
+
+		typed("jesuis");
+		offers("je suis");
+		draw("glued", look);
+		write(" ");
+		eq("je suis ");
+
+		// The bar of a layer shows its buttons, not a next word.
+		Store.prefs(k).edit().putBoolean(Learned.NEXT, false).commit();
+		typed("");
+		Assert.assertTrue(v.tips.isEmpty());
+		tap(Board.ALT, null);
+		draw("altgr", look);
+		tap(Board.ALT, null);
+
+		for (String id : new String[] { "azerty", "bepo" }) {
+			Store.choose(k, id);
+			settle();
+			draw(id, look);
+		}
+		k.list();
+		settle();
+		draw("list", look);
+		k.close();
+
+		Store.choose(k, Store.LAYOUT);
+		side(look);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Modifiers.ROW + Mode.NARROW.key, true)
+			.commit();
+		settle();
+		draw("computer", look);
+		thumbs(look);
+	}
+
+	/** The suggestions and the digits under the letters, which stand higher on the screen. */
+	private void thumbs(String look) throws Exception {
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Modifiers.ROW + Mode.NARROW.key, false)
+			.putBoolean(KeyboardView.BAR_BELOW, true)
+			.putBoolean(KeyboardView.DIGITS_BELOW, true)
+			.commit();
+		k.onStartInputView(k.i, false);
+		typed("bonj");
+		offers("bonjour");
+		Assert.assertTrue("the bar is below the keys", v.barTop > v.keysTop);
+		draw("thumbs", look);
+	}
+
+	/** The keyboard for the right hand, with the stage that puts it there. */
+	private void side(String look) throws Exception {
+		k.setInputView(fr);
+		Stage stage = (Stage) f(k, "stage");
+		stage.stand().use(Stand.RIGHT);
+		for (int i = 0; i < 2; i++) {
+			ShadowLooper.idleMainLooper();
+			stage.measure(
+				View.MeasureSpec.makeMeasureSpec(NARROW, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(2 * NARROW, View.MeasureSpec.AT_MOST)
+			);
+			stage.layout(0, 0, stage.getMeasuredWidth(), stage.getMeasuredHeight());
+		}
+		android.graphics.Rect keys = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
+		stage.offsetDescendantRectToMyCoords(v, keys);
+		Assert.assertEquals("the keys stand at the right edge", NARROW, keys.right);
+		Assert.assertTrue("room is left beside them", keys.left > 0);
+		shot(stage, "site-side-" + look);
+		stage.stand().forget();
+		begin(NARROW);
+	}
+
+	private void open(String look) throws Exception {
+		begin(OPEN);
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
+		draw("hands", look);
+	}
+
+	private void settings(String look) throws Exception {
+		Store.prefs(RuntimeEnvironment.getApplication()).edit().putString("theme", "system").commit();
+		Reglages app = page();
+		ViewGroup all = (ViewGroup) ((ViewGroup) app.findViewById(android.R.id.content)).getChildAt(0);
+		page(app, all, -1);
+		shot(all, "site-start-" + look);
+		page(app, all, Reglages.THEME);
+		shot(all, "site-themes-" + look);
+	}
+
+	private void page(Reglages app, ViewGroup all, int page) {
+		app.show(page);
+		ShadowLooper.idleMainLooper();
+		all.measure(
+			View.MeasureSpec.makeMeasureSpec(all.getWidth(), View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(all.getHeight(), View.MeasureSpec.EXACTLY)
+		);
+		all.layout(0, 0, all.getWidth(), all.getHeight());
+	}
+
+	/** Opens the keyboard, its dictionaries read. */
+	private void begin(int width) throws Exception {
+		start(width);
+		Store.prefs(k).edit().putString("theme", "system").putBoolean("caps", false).commit();
+		ready();
+		v.shift = 0;
+		settle();
+	}
+
+	private void typed(String text) {
+		after(text);
+		settle();
+	}
+
+	/** The first suggestion of the bar. */
+	private void offers(String text) {
+		Assert.assertFalse("nothing is offered for « " + text + " »", v.tips.isEmpty());
+		Assert.assertEquals(text, v.tips.get(0).label);
+	}
+
+	private void draw(String name, String look) throws Exception {
+		shot(fr, "site-" + name + "-" + look);
+	}
+}

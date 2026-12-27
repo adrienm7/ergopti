@@ -13,6 +13,8 @@
  *    desktop lanes and never built the app.
  * 2. EngineCheck printed its differences and ended with success, so no run of it
  *    could fail.
+ * 3. JaCoCo watched the keyboard's package alone: every line of the word engine
+ *    counted as untested, whatever ran it.
  * ==============================================================================
  */
 
@@ -33,6 +35,8 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
+const { byClass, fallen, measured, raised, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
+const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
@@ -185,7 +189,8 @@ function checkDownloads() {
 		'case " $* " in *" --connect-timeout "*" --speed-time "*) echo bounded >&2;; esac; exit 28'
 	);
 	assert.match(bounded.stderr, /bounded/, 'A download that stands still is given up');
-	const names = LOCK.libraries.map((library) => path.posix.basename(library.path));
+	const kept = new Map(LOCK.libraries.map((library) => [library.path, library.sha256]));
+	const names = [...kept.keys()].map((file) => path.posix.basename(file));
 	assert.equal(new Set(names).size, names.length, 'Each library has a file name of its own');
 	for (const { sha256, repository, path: file } of LOCK.libraries) {
 		assert.match(sha256, /^[0-9a-f]{64}$/, file);
@@ -213,7 +218,9 @@ function checkAction() {
 	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
 	assert.deepEqual(upload.with.path.trim().split('\n'), [
 		`\${{ runner.temp }}/android-apk/*${suffix}`,
-		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`
+		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
+		// The languages the app downloads: the publication attaches every file it receives.
+		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
 	]);
 }
 
@@ -235,16 +242,37 @@ function checkCallers() {
 	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
 	assert.equal(tests.step['continue-on-error'], undefined);
 	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher] of [
-		['ci-release.yml', 'android-apk', 'release'],
-		['prerelease-fast.yml', 'android', 'publish']
+	for (const [file, job, publisher, plan] of [
+		['ci-release.yml', 'android-apk', 'release', 'publication-plan'],
+		['prerelease-fast.yml', 'android', 'publish', 'plan']
 	]) {
 		const { step } = call(file, job);
 		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
 		assert.equal(step.with.release, 'true');
+		assert.equal(
+			step.with.tag,
+			`\${{ needs.${plan}.outputs.tag }}`,
+			'The app downloads from there'
+		);
 		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}
+}
+
+/** An error of the lint is refused, and so is one warning more than a rule has left. */
+function checkLint() {
+	const issue = (id, severity, file) =>
+		`<issue\n id="${id}"\n severity="${severity}"\n message="Why">\n<location\n file="/a/${file}"/></issue>`;
+	const found = Lint.findings(
+		`<issues>${issue('Slow', 'Warning', 'A.java')}${issue('Slow', 'Warning', 'B.java')}${issue('Broken', 'Error', 'C.java')}</issues>`
+	);
+	assert.equal(found.length, 3);
+	assert.deepEqual(Lint.refused(found, { Slow: 2, Broken: 9 }), ['C.java: Why [Broken]']);
+	assert.deepEqual(Lint.refused(found.slice(0, 2), { Slow: 1 }), [
+		'A.java: Why [Slow]',
+		'B.java: Why [Slow]'
+	]);
+	assert.deepEqual(Lint.refused(found.slice(0, 1), {}), ['A.java: Why [Slow]']);
 }
 
 /** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
@@ -259,11 +287,92 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
+/** The figures of the coverage: an inner class counts with its file, and R is not ours. */
+function checkCoverage() {
+	const csv = [
+		'GROUP,PACKAGE,CLASS,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED',
+		'g,keyboard,Page,1,3,0,10',
+		'g,keyboard,Page.Row,1,0,5,5',
+		'g,ergopti.dictionary,Rules,0,0,0,20',
+		'g,keyboard,R.color,0,0,9,0',
+		''
+	].join('\n');
+	assert.deepEqual(measured(csv), { lines: 87.5, branches: 60 });
+	assert.deepEqual(byClass(csv), [
+		{
+			name: 'Page',
+			lines: { covered: 15, all: 20, share: 75 },
+			branches: { covered: 3, all: 5, share: 60 }
+		},
+		{
+			name: 'Rules',
+			lines: { covered: 20, all: 20, share: 100 },
+			branches: { covered: 0, all: 0, share: 100 }
+		}
+	]);
+	checkFloor(csv);
+	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
+	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
+	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+		for (const file of fs.readdirSync(folder)) {
+			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
+			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);
+		}
+}
+
+/** The floor of the coverage: it holds each class, and only rises. */
+function checkFloor(csv) {
+	const floor = { lines: 80, branches: 60, classes: { Page: { lines: 85, branches: 60 } } };
+	assert.deepEqual(fallen(csv, floor), [], 'Two lines of a small class are no fall');
+	floor.classes.Page.lines = 86;
+	assert.deepEqual(fallen(csv, floor), ['Page lines: 75 %, at least 86 % before']);
+	assert.deepEqual(fallen(csv, { ...floor, classes: {}, branches: 61 }), [
+		'branches: 60 %, at least 61 % before'
+	]);
+	floor.classes.Gone = { lines: 1, branches: 1 };
+	assert.deepEqual(raised(csv, floor), {
+		lines: 87.5,
+		branches: 60,
+		classes: { Page: { lines: 86, branches: 60 }, Rules: { lines: 100, branches: 100 } }
+	});
+}
+
+/** A suite that was lost, is empty, leaves a test out or fails is a red, whatever its worker said. */
+function checkQueue() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-queue-'));
+	try {
+		const left = {
+			Good: '3 0 0 1500',
+			Lost: '',
+			Empty: '0 0 0 5',
+			Skips: '3 0 1 5',
+			Red: '3 2 0 5'
+		};
+		for (const [name, text] of Object.entries(left))
+			fs.writeFileSync(path.join(folder, name), text);
+		const { lines, problems } = readQueue(folder, [...Object.keys(left), 'Never']);
+		assert.equal(lines[0], 'Good: 3 tests in 1.5 s');
+		assert.deepEqual(problems, [
+			'Lost did not finish',
+			'Empty has no test',
+			'Skips leaves 1 out',
+			'Red: 2 of 3 failed',
+			'Never did not finish'
+		]);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+checkCoverage();
+checkQueue();
 checkScope();
 checkPlan();
 checkDownloads();
 checkHost();
 checkAction();
 checkCallers();
+checkLint();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

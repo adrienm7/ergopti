@@ -59,6 +59,8 @@ final class Ui {
 	final SharedPreferences prefs;
 	final float dp;
 	final int page, card, ink, dim, line, hot, soft, onHot;
+	/** The least side of what a finger presses, in dp: smaller, a trembling hand or a large finger misses it. */
+	static final int TARGET = 48;
 	/** A longer value goes under its name. */
 	private static final int WIDE = 22;
 	private LinearLayout box, into;
@@ -161,6 +163,20 @@ final class Ui {
 		return t;
 	}
 
+	/** What a press on this view does; a screen reader then calls it a button, whatever it is made of. */
+	static void tap(View v, View.OnClickListener act) {
+		v.setOnClickListener(act);
+		v.setAccessibilityDelegate(
+			new View.AccessibilityDelegate() {
+				@Override
+				public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
+					super.onInitializeAccessibilityNodeInfo(v, n);
+					n.setClassName(android.widget.Button.class.getName());
+				}
+			}
+		);
+	}
+
 	/** A row: its name and help on the left, `control` on the right. */
 	LinearLayout row(String name, String help, View control) {
 		LinearLayout r = new LinearLayout(a),
@@ -192,7 +208,7 @@ final class Ui {
 		Picture p = new Picture(a, Icons.NEXT, dim, px(18));
 		e.addView(p);
 		LinearLayout r = row(name, help, e);
-		r.setOnClickListener(act);
+		Ui.tap(r, act);
 		if (value.length() > WIDE) {
 			e.removeView(v);
 			v.setMaxWidth(Integer.MAX_VALUE);
@@ -270,7 +286,7 @@ final class Ui {
 		r.addView(new Picture(a, Icons.NEXT, dim, px(18)));
 		press(r, on ? soft : 0, 0);
 		r.setSelected(on);
-		r.setOnClickListener(act);
+		Ui.tap(r, act);
 		put(r);
 		return r;
 	}
@@ -298,6 +314,13 @@ final class Ui {
 				}
 			}
 		);
+	}
+
+	/** A line under the name of a switch, for what changes while the page is open. */
+	TextView under(Switch w) {
+		TextView t = text("", 13.5f, dim, false);
+		((LinearLayout) ((LinearLayout) w.getParent()).getChildAt(0)).addView(t);
+		return t;
 	}
 
 	void toggle(String name, String help, String key, boolean def) {
@@ -337,7 +360,7 @@ final class Ui {
 		SeekBar b = new SeekBar(a);
 		b.setMax((max - min) / step);
 		b.setProgress((now - min) / step);
-		b.setMinimumHeight(px(46));
+		b.setMinimumHeight(px(TARGET));
 		b.setPadding(px(10), px(12), px(10), px(12));
 		b.setContentDescription(name);
 		b.setProgressTintList(ColorStateList.valueOf(hot));
@@ -451,8 +474,9 @@ final class Ui {
 			final int n = i;
 			TextView t = text(names[i], 15, ink, true);
 			t.setGravity(Gravity.CENTER);
-			t.setMinHeight(px(44));
-			t.setOnClickListener(
+			t.setMinHeight(px(TARGET));
+			Ui.tap(
+				t,
 				new Act() {
 					void run() {
 						mark(r, n);
@@ -469,8 +493,8 @@ final class Ui {
 	private void mark(LinearLayout r, int at) {
 		for (int i = 0; i < r.getChildCount(); i++) {
 			TextView t = (TextView) r.getChildAt(i);
-			t.setBackground(i == at ? shape(card, px(11)) : null);
-			t.setTextColor(i == at ? hot : dim);
+			t.setBackground(i == at ? shape(hot, px(11)) : null);
+			t.setTextColor(i == at ? onHot : dim);
 			t.setSelected(i == at);
 		}
 	}
@@ -481,7 +505,7 @@ final class Ui {
 		b.setMinHeight(px(50));
 		b.setPadding(px(16), px(8), px(16), px(8));
 		press(b, strong ? hot : soft, px(14));
-		b.setOnClickListener(act);
+		Ui.tap(b, act);
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.topMargin = px(8);
 		p.bottomMargin = px(8);

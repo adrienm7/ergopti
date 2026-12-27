@@ -521,6 +521,7 @@
 			"args": [
 				"--test",
 				"packages/analysis/corpus/tests/common/unit/*.test.js",
+				"packages/features/touch-keyboard/tests/common/unit/*.test.js",
 				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
 				"packages/layout/format/tests/common/unit/*.test.cjs",
 				"packages/layout/generator/tests/common/unit/*.test.cjs",
@@ -548,7 +549,7 @@
 		},
 		{
 			"id": "finished-branches",
-			"ordinal": 1134,
+			"ordinal": 1136,
 			"name": "a remote branch is removed only when dev holds its work and a day has passed",
 			"cmd": "node",
 			"args": ["tools/test/test-finished-branches.cjs"],
