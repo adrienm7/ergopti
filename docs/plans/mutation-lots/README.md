@@ -126,6 +126,68 @@ From the largest risk to the smallest: what the user types or could lose first. 
 by file, with `--report`; for the Windows files, `--quick --mutant-budget=60`.
 Measure one file while the agents write the tests of another.
 
+## Broad equivalents to judge again
+
+An « equivalent » entry without its `occurrence` accepts every survivor that looks alike: the
+same change of the same line text, wherever it is in the file. Its reason was written for one
+of them; if another survives, the module still says 100 %, and `--check-equivalents` does not
+see it. Counted on `dev` `16b5a1b8e5` (27 December) with `tools/mutation/broad-equivalents.cjs`
+(branch `mutation/tools-equivalents-check`): 2,951 entries name 11,342 mutants. This is an
+upper bound: tests may kill many of them, and some are equivalent in every place.
+
+A separate work, one configuration at a time: take the broad entries out, run the files they
+name, kill what survives, and write the rest back with one mutant per entry. In `ai-linux`, 50 such
+entries covered 382 places; they were taken out on 27 December.
+
+| Configuration             | Entries | Mutants they name | Widest |
+| ------------------------- | ------: | ----------------: | -----: |
+| `ai-macos-models`         |     383 |             1,838 |    101 |
+| `platform-lua`            |     418 |             1,392 |     45 |
+| `ai-macos-api`            |     233 |             1,231 |     34 |
+| `ai-windows-engine`       |     276 |               904 |     34 |
+| `core-windows`            |     167 |               707 |     87 |
+| `ai-windows-ui`           |     112 |               572 |     83 |
+| `hotstrings-macos`        |     137 |               531 |     55 |
+| `diagnostics`             |     105 |               379 |     95 |
+| `hotstrings-linux`        |      84 |               315 |     28 |
+| `hotstrings-linux-daemon` |      32 |               294 |     34 |
+| `settings-windows`        |      48 |               251 |     54 |
+| `core-shared`             |      86 |               237 |      9 |
+| `settings`                |      60 |               218 |     19 |
+| `core-macos`              |      52 |               200 |     24 |
+| `hotstrings-common`       |      65 |               177 |     10 |
+| `hotstrings-linux-ui`     |      48 |               166 |     10 |
+| `layouts`                 |      53 |               160 |     17 |
+| `menu-windows`            |      14 |               147 |     34 |
+| `menu`                    |      49 |               130 |     14 |
+| `metrics-windows`         |      49 |               127 |      6 |
+| `metrics-common`          |      45 |               125 |      6 |
+| `ai-common-servers`       |      46 |               118 |      6 |
+| `tools-codegen`           |      49 |               113 |      5 |
+| `ai-linux-servers`        |      37 |               108 |     10 |
+| `ai-macos-menu`           |      16 |                98 |     51 |
+| `python-drivers`          |       9 |                85 |     46 |
+| `updater-lua`             |      30 |                83 |      7 |
+| `python-ai`               |      19 |                80 |     24 |
+| `tools-ci`                |      36 |                79 |      4 |
+| `linux-install`           |      17 |                72 |      7 |
+| `ai-macos-engine`         |      28 |                62 |      3 |
+| `layouts-windows`         |      22 |                58 |      5 |
+| `tap-hold`                |      13 |                36 |      4 |
+| `keyboard-lua`            |      15 |                34 |      4 |
+| `tools-lint`              |      16 |                32 |      2 |
+| `tools-build-python-b`    |      15 |                30 |      2 |
+| `tools-lib-a-l`           |      13 |                28 |      4 |
+| `ai-common-policy`        |      12 |                26 |      3 |
+| `keyboard-linux`          |       9 |                22 |      4 |
+| `diagnostics-windows`     |       5 |                17 |      8 |
+| `core-text-b`             |       7 |                16 |      3 |
+| `keyviz`                  |       7 |                16 |      3 |
+| `core-linux`              |       7 |                14 |      2 |
+| `tools-lib-m-z`           |       4 |                 8 |      2 |
+| `go`                      |       2 |                 4 |      2 |
+| `tools-lib-m-z-menu`      |       1 |                 2 |      2 |
+
 ## Known faults of the tool
 
 - **Node lane: false survivors.** A test that reads a script and runs it with `vm`
