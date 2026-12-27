@@ -41,6 +41,9 @@ const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matcher.ts'));
 const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
+/** The levels of a key up to its last one that writes: Layout.java fills the others, and 20 KB are saved. */
+const levelsOf = (levels) => levels.slice(0, levels.findLastIndex((v) => v !== null) + 1);
+
 /** One file per layout, and the index the lists read. */
 function layouts() {
 	const context = {};
@@ -55,7 +58,7 @@ function layouts() {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
 		const rows = {};
 		for (const [code, levels] of Object.entries(layout.rows))
-			if (code !== 'Enter' && code !== 'Tab') rows[code] = levels.slice(0, 4).map(value);
+			if (code !== 'Enter' && code !== 'Tab') rows[code] = levelsOf(levels.slice(0, 4).map(value));
 		const dead = {};
 		for (const [name, table] of Object.entries(layout.dead ?? {}))
 			dead[name] = Object.fromEntries(
@@ -105,15 +108,23 @@ function bigBoards() {
 		board.keys.forEach((key, i) => {
 			if (key.does) return;
 			if (key.signal) {
-				rows[`k${i}`] = [SIGNAL + key.signal, null, key.other ? SIGNAL + key.other : null, null];
+				rows[`k${i}`] = levelsOf([
+					SIGNAL + key.signal,
+					null,
+					key.other ? SIGNAL + key.other : null
+				]);
 				return;
 			}
 			const letter = key.tap?.length > 1 && board.guess ? GROUP + key.tap : key.tap;
 			const sides = new Set([...Object.keys(key.slides), ...Object.keys(key.numbers)]);
 			sides.delete('tap');
-			rows[`k${i}`] = [letter ?? null, null, key.numbers.tap ?? null, null];
+			rows[`k${i}`] = levelsOf([letter ?? null, null, key.numbers.tap ?? null]);
 			for (const side of sides)
-				rows[`k${i}${side}`] = [key.slides[side] ?? null, null, key.numbers[side] ?? null, null];
+				rows[`k${i}${side}`] = levelsOf([
+					key.slides[side] ?? null,
+					null,
+					key.numbers[side] ?? null
+				]);
 		});
 		const keys = board.keys.map(({ tap, slides, numbers, signal, other, ...place }) => place);
 		const { columns, rows: high, row, most, split, guess, way } = board;

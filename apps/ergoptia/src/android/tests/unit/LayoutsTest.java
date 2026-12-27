@@ -110,4 +110,22 @@ public class LayoutsTest extends Bench {
 		Assert.assertEquals("", String.join("\n", wrong));
 		Assert.assertTrue(keys + " keys, " + accents + " accents", keys > 80000 && accents > 300000);
 	}
+
+	/** The files leave out the levels that write nothing: every key still has its four. */
+	@Test
+	public void aKeyHasFourLevelsHoweverFewAreWritten() throws Exception {
+		Layout l = Layout.parse(
+			"x",
+			"{\"name\":\"x\",\"rows\":{\"KeyA\":[\"a\"],\"KeyB\":[null,null,\"b\"],\"KeyC\":[]},\"dead\":{}}"
+		);
+		Assert.assertArrayEquals(new String[] { "a", null, null, null }, l.rows.get("KeyA"));
+		Assert.assertEquals("A", l.at("KeyA", 1));
+		Assert.assertArrayEquals(new String[] { null, null, "b", null }, l.rows.get("KeyB"));
+		Assert.assertNull(l.at("KeyC", 0));
+		for (java.io.File f : new java.io.File("out/assets/layouts").listFiles())
+			Assert.assertFalse(
+				f.getName() + " writes levels that are empty",
+				new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8").contains("null]")
+			);
+	}
 }
