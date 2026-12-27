@@ -221,6 +221,35 @@ public class NamesTest extends Bench {
 		Assert.assertEquals(0, Book.asked);
 	}
 
+	/** A word of a language, or one sent away, is not offered as a name; two names at most take the bar. */
+	@Test
+	public void aNameThatIsAWordIsNotOfferedTwice() throws Exception {
+		Book.names = new String[] { "Maison Zoulou", "Zouave Zouglou", "Zoubida Zoulaga", "Zoulema Zoumba" };
+		open(true, false);
+		String l = offers("Voici Zou");
+		int names = 0;
+		for (String n : new String[] { "Zouglou", "Zoubida", "Zoulaga", "Zoulema", "Zoumba" }) if (l.contains(n)) names++;
+		Assert.assertEquals(l, 2, names);
+		Assert.assertEquals(-1, offers("Voici Maiso").indexOf("Maison;", bar().indexOf("Maison;") + 1));
+		Assert.assertFalse(offers("Voici (").contains("Zou"));
+		k.learned().ban("Zoubida");
+		Assert.assertFalse(offers("Voici Zoubi").contains("Zoubida"));
+	}
+
+	/** The names are read again after an hour, and not at each field. */
+	@Test
+	public void theyAreReadAgainWhenTheyAreOld() throws Exception {
+		open(true, false);
+		int first = Book.asked;
+		k.onStartInputView(k.i, false);
+		Thread.sleep(100);
+		Assert.assertEquals(first, Book.asked);
+		org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofHours(2));
+		k.onStartInputView(k.i, false);
+		for (int i = 0; i < 200 && Book.asked == first; i++) Thread.sleep(10);
+		Assert.assertEquals(first + 1, Book.asked);
+	}
+
 	/** The question of Android comes with the switch, and a refusal turns it off again. */
 	@Test
 	public void theSwitchAsksAndARefusalTurnsItOff() throws Exception {
@@ -235,8 +264,17 @@ public class NamesTest extends Bench {
 		int code = Shadows.shadowOf(a).getLastRequestedPermission().requestCode;
 		a.onRequestPermissionsResult(code, asked, new int[] { -1 });
 		Assert.assertFalse(Store.prefs(a).getBoolean(Names.CONTACTS, true));
+		phone().grantPermissions(Names.PERMISSION);
 		a.onRequestPermissionsResult(code, asked, new int[] { 0 });
 		Assert.assertTrue(Store.prefs(a).getBoolean(Names.CONTACTS, false));
+		// Off, then on again: Android agreed already, and is not asked twice.
+		for (int i = 0; i < 2; i++) {
+			row = says(a.getWindow().getDecorView(), "Noms des contacts");
+			while (!row.hasOnClickListeners()) row = (android.view.View) row.getParent();
+			row.performClick();
+		}
+		Assert.assertTrue(Store.prefs(a).getBoolean(Names.CONTACTS, false));
+		Assert.assertEquals(code, Shadows.shadowOf(a).getLastRequestedPermission().requestCode);
 	}
 
 	@Test
@@ -249,5 +287,8 @@ public class NamesTest extends Bench {
 		Assert.assertFalse(n.has("J"));
 		Assert.assertFalse(n.has("06"));
 		Assert.assertTrue(n.suggest("j").isEmpty());
+		n.add("Zed- Zou Zoa Zoubir");
+		Assert.assertEquals("the shortest, then by the alphabet", Arrays.asList("Zoa", "Zou", "Zoubir"), n.suggest("zo"));
+		Assert.assertEquals(Collections.singletonList("Zed"), n.suggest("ze"));
 	}
 }

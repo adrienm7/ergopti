@@ -164,6 +164,122 @@ public class PhysicalTest extends Bench {
 		Assert.assertFalse(key(KeyEvent.KEYCODE_1, 2, ALT));
 	}
 
+	/** The first key of a field calls the bar when the application did not, once: closed since, it stays closed. */
+	@Test
+	public void theFirstKeyCallsTheBar() throws Exception {
+		Hidden h = org.robolectric.Robolectric.buildService(Hidden.class).create().get();
+		h.f = new Fake(new View(h));
+		h.onStartInput(h.i, false);
+		for (int i = 0; i < 3; i++) h.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, 30));
+		Assert.assertEquals(3, h.f.e.length());
+		Assert.assertEquals(1, h.calls);
+		// No suggestion is in sight: the shortcut is the application's.
+		Assert.assertFalse(h.onKeyDown(KeyEvent.KEYCODE_1, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_1, 0, ALT, 1, 2)));
+		h.onStartInput(h.i, false);
+		h.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, 30));
+		Assert.assertEquals(2, h.calls);
+	}
+
+	static class Hidden extends K {
+
+		int calls;
+
+		@Override
+		public boolean isInputViewShown() {
+			return false;
+		}
+
+		@Override
+		void call() {
+			calls++;
+		}
+	}
+
+	/** A floating keyboard leaves its place to a bar on the whole width, and takes it back. */
+	@Test
+	public void theBarOfAFloatingKeyboardStandsAtTheBottom() throws Exception {
+		Store.prefs(RuntimeEnvironment.getApplication())
+			.edit()
+			.putString(Stand.WHERE + Stand.NARROW, Stand.FLOAT)
+			.putString(Stand.WHERE + Stand.WIDE, Stand.FLOAT)
+			.commit();
+		open();
+		Stage s = new Stage(k, fr, v, k);
+		java.lang.reflect.Field f = Clavier.class.getDeclaredField("stage");
+		f.setAccessible(true);
+		f.set(k, s);
+		place(s);
+		int narrow = v.getWidth();
+		Assert.assertTrue(narrow < 1080);
+		letters("b");
+		place(s);
+		Assert.assertEquals(1080, v.getWidth());
+		Assert.assertEquals((int) v.bar, s.getHeight());
+		android.inputmethodservice.InputMethodService.Insets o = new android.inputmethodservice.InputMethodService.Insets();
+		o.touchableInsets = -1;
+		s.insets(o);
+		Assert.assertEquals("the application is not told of a floating keyboard", -1, o.touchableInsets);
+		k.raise();
+		place(s);
+		Assert.assertEquals(narrow, v.getWidth());
+	}
+
+	private static void place(View s) {
+		s.measure(
+			View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.AT_MOST)
+		);
+		s.layout(0, 0, s.getMeasuredWidth(), s.getMeasuredHeight());
+	}
+
+	/** Only its own combination chooses: any other one is a shortcut of the application. */
+	@Test
+	public void otherShortcutsReachTheApplication() throws Exception {
+		open();
+		letters("mer");
+		draws();
+		int shift = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+		for (int meta : new int[] { ALT | CTRL, ALT | shift, ALT | KeyEvent.META_META_ON | KeyEvent.META_META_LEFT_ON })
+			Assert.assertFalse(key(KeyEvent.KEYCODE_1, 2, meta));
+		Assert.assertFalse("a letter", key(KeyEvent.KEYCODE_Q, 16, ALT));
+		set(Clavier.PHYSICAL_PICK, "function");
+		for (int meta : new int[] { ALT, CTRL }) Assert.assertFalse(key(KeyEvent.KEYCODE_F1, F1, meta));
+		Assert.assertFalse(key(KeyEvent.KEYCODE_F11, 87, 0));
+		set(Clavier.PHYSICAL_PICK, "ctrl");
+		Assert.assertFalse(key(KeyEvent.KEYCODE_1, 2, ALT | CTRL));
+		eq("mer");
+	}
+
+	/** While the buttons cover the suggestions, no number is in sight. */
+	@Test
+	public void theButtonsHideTheNumbers() throws Exception {
+		open();
+		letters("mer");
+		draws();
+		press(0, (android.graphics.RectF) g("moreBox"));
+		draws();
+		Assert.assertNull(v.numbered(0));
+		// Under the bar there is nothing to touch.
+		ev(0, 5, v.bar + 50);
+		ev(1, 5, v.bar + 50);
+		eq("mer");
+	}
+
+	@Test
+	public void aPageThatIsWrittenInKeepsTheKeysOfTheScreen() throws Exception {
+		open();
+		Emojis page = picker();
+		PageInput s = new PageInput(
+			page,
+			new Runnable() {
+				public void run() {}
+			}
+		);
+		k.aside(s);
+		k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, 30));
+		Assert.assertFalse(v.alone);
+	}
+
 	/** The pages need the height of the keys, which the bar alone does not have. */
 	@Test
 	public void aPageOpensOverTheKeys() throws Exception {

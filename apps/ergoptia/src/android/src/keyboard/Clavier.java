@@ -2325,6 +2325,12 @@ public class Clavier
 		hands();
 		if (isInputViewShown() || called || Build.VERSION.SDK_INT < 28) return;
 		called = true;
+		call();
+	}
+
+	/** Asks Android to show the keyboard, which takes a window that a test does not have. */
+	@android.annotation.TargetApi(28)
+	void call() {
 		requestShowSelf(0);
 	}
 

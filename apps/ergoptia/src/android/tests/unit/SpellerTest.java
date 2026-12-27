@@ -121,6 +121,61 @@ public class SpellerTest extends Bench {
 		Assert.assertTrue(underlined(x, wrong), underlined(x, wrong).startsWith("bonnita>"));
 	}
 
+	@Test
+	public void whatIsNoWordIsNotJudged() {
+		Speller.Session x = session("fr");
+		for (String t : new String[] {
+			"@jeann #motclez mon_fichierr C:\\dossierr chemin/versla",
+			"-- ’’ - a",
+			"Le mot2passe",
+			"Une fin de phrase.Puis",
+		})
+			Assert.assertEquals(t, "", underlined(x, t));
+		Assert.assertEquals("cœru>cœur", underlined(x, "mon cœru"));
+		// The application may want no suggestion at all: the word is a mistake all the same.
+		SuggestionsInfo none = x.onGetSuggestions(new TextInfo("probleme", COOKIE, TURN), 0);
+		Assert.assertEquals(0, none.getSuggestionsCount());
+		Assert.assertTrue((none.getSuggestionsAttributes() & SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO) != 0);
+	}
+
+	/** The page says whether ours is the one Android uses, and opens the page of Android, or the nearest one it has. */
+	@Test
+	public void thePageLeadsToAndroid() {
+		android.view.textservice.SpellCheckerInfo used = org.robolectric.shadow.api.Shadow.newInstanceOf(
+			android.view.textservice.SpellCheckerInfo.class
+		);
+		android.content.pm.ResolveInfo from = new android.content.pm.ResolveInfo();
+		from.serviceInfo = new android.content.pm.ServiceInfo();
+		from.serviceInfo.packageName = "org.ours";
+		ReflectionHelpers.setField(used, "mService", from);
+		Assert.assertEquals("Choisi", Speller.chosen(used, "org.ours"));
+		Assert.assertEquals("À choisir", Speller.chosen(used, "org.other"));
+		Assert.assertEquals("À choisir", Speller.chosen(null, "org.ours"));
+		Reglages a = Robolectric.buildActivity(
+			Reglages.class,
+			new android.content.Intent().putExtra(Reglages.PAGE, Reglages.SUGGESTIONS)
+		)
+			.setup()
+			.get();
+		android.view.View row = says(a.getWindow().getDecorView(), "Le choisir dans Android");
+		while (!row.hasOnClickListeners()) row = (android.view.View) row.getParent();
+		row.performClick();
+		Assert.assertTrue(
+			org.robolectric.Shadows.shadowOf(a)
+				.getNextStartedActivity()
+				.getComponent()
+				.getClassName()
+				.contains("SpellChecker")
+		);
+		org.robolectric.Shadows.shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true);
+		try {
+			row.performClick();
+		} catch (android.content.ActivityNotFoundException e) {
+			// This machine has no page of keyboards either.
+			Assert.assertTrue(e.getMessage(), e.getMessage().contains("INPUT_METHOD_SETTINGS"));
+		}
+	}
+
 	/** While the keyboard lives its words serve: they are not twice in memory, and what it learned counts at once. */
 	@Test
 	public void theWordsOfTheKeyboardServe() throws Exception {

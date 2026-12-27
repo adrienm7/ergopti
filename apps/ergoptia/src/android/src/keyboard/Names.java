@@ -60,14 +60,10 @@ final class Names {
 		int i = 0;
 		while (i < name.length()) {
 			int from = i;
-			while (i < name.length() && inside(name.charAt(i))) i++;
+			while (i < name.length() && Learned.inside(name.charAt(i))) i++;
 			if (i > from) word(Learned.last(name.substring(from, i)));
 			i++;
 		}
-	}
-
-	private static boolean inside(char x) {
-		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
 	}
 
 	private void word(String w) {

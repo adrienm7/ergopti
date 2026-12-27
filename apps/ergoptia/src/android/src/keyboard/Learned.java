@@ -235,7 +235,8 @@ final class Learned {
 		return w;
 	}
 
-	private static boolean inside(char x) {
+	/** Whether a word goes on with this sign. */
+	static boolean inside(char x) {
 		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
 	}
 

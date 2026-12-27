@@ -287,7 +287,8 @@ final class Predictor {
 		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
 	}
 
-	// ----- The text of an application, for the spell checker: on its own threads, and without keeping anything of it -----
+	// ----- The text of an application, for the spell checker: on its own threads, once `waited` said yes, and without
+	// keeping anything of it -----
 
 	/** Whether the words of this language are read. */
 	boolean speaks(String language) {
@@ -296,16 +297,15 @@ final class Predictor {
 
 	/** The word that ends this text, without « l’ » or « qu’ ». */
 	String ending(String before) {
-		return engine == null ? "" : word(before, fresh(before));
+		return word(before, fresh(before));
 	}
 
 	boolean begins(String before) {
-		return engine != null && fresh(before).startsSentence();
+		return fresh(before).startsSentence();
 	}
 
 	/** What the word that ends this text should have been, or null. */
 	String judged(String before) {
-		if (engine == null) return null;
 		ergopti.dictionary.Context at = fresh(before);
 		String w = word(before, at);
 		if (ligated(w)) return ligature(w);
@@ -316,7 +316,7 @@ final class Predictor {
 	/** What else it could be. */
 	List<String> others(String before, int count) {
 		List<String> r = new ArrayList<String>();
-		if (engine != null) for (String s : engine.alternatives(fresh(before), count)) r.add(mark(s, before));
+		for (String s : engine.alternatives(fresh(before), count)) r.add(mark(s, before));
 		return r;
 	}
 

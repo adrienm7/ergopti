@@ -140,7 +140,7 @@ public class Speller extends SpellCheckerService {
 			List<int[]> places = new ArrayList<int[]>();
 			for (int i = 0; l != null && i < text.length(); ) {
 				int from = i;
-				while (i < text.length() && inside(text.charAt(i))) i++;
+				while (i < text.length() && Learned.inside(text.charAt(i))) i++;
 				if (i == from) {
 					i++;
 					continue;
@@ -169,10 +169,6 @@ public class Speller extends SpellCheckerService {
 		return s;
 	}
 
-	private static boolean inside(char x) {
-		return Character.isLetterOrDigit(x) || x == '\'' || x == '’' || x == '-';
-	}
-
 	private static String before(String text, int end) {
 		String t = text.substring(Math.max(0, end - BEFORE), end);
 		return t.substring(t.lastIndexOf('\n') + 1);
@@ -198,11 +194,17 @@ public class Speller extends SpellCheckerService {
 		if (good == null && l.words().knows(w)) return right();
 		List<String> offers = new ArrayList<String>();
 		if (good != null && most > 0) offers.add(good);
-		for (String s : l.words().others(before, most))
+		// An application may want to know of the mistake alone.
+		if (most > 0) for (String s : l.words().others(before, most))
 			if (offers.size() < most && !offers.contains(s) && !s.equals(w) && l.learned().offers(s)) offers.add(s);
 		int what = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO;
 		if (good != null) what |= SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS;
 		return new SuggestionsInfo(what, offers.toArray(new String[0]));
+	}
+
+	/** What the page of the settings says of the spell checker Android uses, null when it has none. */
+	static String chosen(android.view.textservice.SpellCheckerInfo used, String ours) {
+		return used != null && used.getPackageName().equals(ours) ? "Choisi" : "À choisir";
 	}
 
 	private static SuggestionsInfo right() {
