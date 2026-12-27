@@ -4842,7 +4842,7 @@
 			]
 		},
 		"android-app": {
-			"source": "262fb4f505dde9d7",
+			"source": "7b2cd162672d67d0",
 			"scans": [
 				"**/LICENSE",
 				".gitattributes",
