@@ -151,6 +151,7 @@
 			"source": "if not current_generation() or not observed or admitted ~= true then return false end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "The generation is asked again after the second proof, before anything is sent."
 		},
 		{
@@ -172,6 +173,7 @@
 			"source": "if not current_generation() or not checked or current ~= true",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "The generation is asked again after the second proof, before anything is sent."
 		},
 		{
@@ -179,6 +181,15 @@
 			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The destination and source change only in a new run, which also changes the generation checked here."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
 			"reason": "The destination and source change only in a new run, which also changes the generation checked here."
 		},
 		{
@@ -186,6 +197,7 @@
 			"source": "if not current_generation() or not observed or admitted ~= true",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "A generation change stops the checker, which then ignores this answer."
 		},
 		{
@@ -242,13 +254,6 @@
 			"source": "local generation = 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "+",
-			"replacement": "-",
 			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
 		},
 		{

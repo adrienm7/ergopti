@@ -152,8 +152,11 @@ local _copies_once = nil     -- Whether the focus is a terminal, whose copy is n
 
 -- The catalogue action whose tap is checked against the clipboard.
 local COPY_ACTION = "copy"
+-- A record never names its engine: the engine keeps these options, and a value
+-- that reaches its own weak key keeps it for ever in Lua.
 local managed_options = setmetatable({}, { __mode = "k" })
-local managed_owners = setmetatable({}, { __mode = "k" })
+-- Weak both ways for the same reason: the pair source keeps its own issuer.
+local managed_owners = setmetatable({}, { __mode = "kv" })
 
 
 -- =========================================
@@ -434,7 +437,7 @@ function M.managed_pair_options_current(owner,configured)
  end
  return getmetatable(M)==nil and rawequal(package.loaded["tap_hold.engine.manager"],M)
   and record~=nil and rawequal(record.owner,owner) and rawequal(_combinations,owner) and rawequal(record.loaded,_loaded)
-  and rawequal(record.engine,_engine) and rawequal(_installed_engine,_engine) and record.generation==_generation
+  and rawequal(_installed_engine,_engine) and record.generation==_generation
   and _initialized and not _paused and rawequal(_hook,_native_hook) and type(_native_hook)=="table"
   and rawequal(package.loaded["shortcuts.engine.key_combinations"],Combinations)
   and rawget(Combinations,"new")==original_combination_constructor
@@ -585,7 +588,7 @@ local function _apply()
 	KeyboardsApart.read_every_node(_enabled and _loaded and _loaded.keyboards or nil)
 	for _,record in pairs(managed_options) do
 		if record.owner==_combinations and record.loaded==_loaded then
-			record.engine,record.generation=_installed_engine,_generation
+			record.generation=_generation
 		end
 	end
 	if _combinations then Combinations.set_instance(_combinations) end
@@ -671,7 +674,7 @@ local function _build(loaded, boot)
   and rawget(PairModule,"new")==original_pair_constructor,
   "original pair/base constructors required")
  local combinations = original_combination_constructor({ keys = loaded.catalog, hold_picker = loaded.hold_picker,
-		is_paused = function() return _paused end, changed = _apply,
+		is_paused = function() return _paused end, changed = _apply, issued = issued,
 		actions = { is_assignable = function(action)
 			-- Native adapter identity selects the request route; frame/source/output
 			-- admission still belongs exclusively to its original controller.

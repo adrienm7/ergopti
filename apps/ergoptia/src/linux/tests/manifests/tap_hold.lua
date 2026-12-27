@@ -21,6 +21,7 @@ return {
 	"tests.unit.keyboard.tap_hold.manager.test_manager_dry_run",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_publication",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_queries",
+	"tests.unit.keyboard.tap_hold.manager.test_manager_retired_configurations",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_tap_actions",
 	"tests.unit.keyboard.tap_hold.test_shared_contracts",
 	"tests.unit.keyboard.tap_hold.test_writer_outcomes",
