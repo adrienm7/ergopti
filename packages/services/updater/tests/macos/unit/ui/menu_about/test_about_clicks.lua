@@ -91,7 +91,9 @@ helpers.describe("about submenu: notes and the check", function()
 				{ "The update-check answer could not be notified: do not disturb." })
 		end)
 	end)
+end)
 
+helpers.describe("about submenu: a check with no window and no owner", function()
 	for label, broken in pairs({
 		no_checks = function(world) return world.context({ update_checks = false }) end,
 		no_check_now = function(world) world.checks.check_now = nil end,
