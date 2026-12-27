@@ -1520,6 +1520,7 @@ for (const [key, value] of planOutputs) {
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
 				'android',
+				'ios',
 				'common_site',
 				'common_scope',
 				'complete'

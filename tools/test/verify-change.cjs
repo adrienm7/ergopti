@@ -48,6 +48,7 @@ const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs'
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
 const Android = require('../lib/android-app.cjs');
+const Ios = require('../lib/ios-app.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -513,6 +514,11 @@ const RULES = [
 		gate: 'android',
 		why: 'the Android keyboard or the shared data its build reads changed: its engine, its layouts and its screens run without a phone',
 		match: (f) => Android.reaches(f)
+	},
+	{
+		gate: 'ios',
+		why: 'the iOS keyboard or the shared data its build reads changed: what it decides runs without a screen',
+		match: (f) => Ios.reaches(f)
 	},
 	{
 		gate: 'macos-tooltip-canvas',
@@ -1545,6 +1551,7 @@ const GATE_COMMANDS = {
 		unavailable: Android.unavailable,
 		deferral: Android.NETWORK_EXIT
 	},
+	ios: { npm: 'test:ios', unavailable: Ios.unavailable },
 	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
 	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },

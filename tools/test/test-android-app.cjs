@@ -29,8 +29,8 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
-const { ANDROID_JOB, runParts } = require('../ci/scope/part-plan.cjs');
-const { lotsOf } = require('../ci/scope/common-lots.cjs');
+const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
+const { pushAfter } = require('./lib/phone-push.cjs');
 const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
@@ -82,67 +82,15 @@ function checkScope() {
 		assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, input)), `${input} exists`);
 }
 
-/**
- * What a dev push decides for the app, against two past runs: the older proved every part, the
- * newer one ended the app's job as told.
- */
-function pushAfter(conclusion, changed) {
-	const dev = 'refs/heads/dev';
-	const heads = ['b', 'a'].map((letter) => letter.repeat(40));
-	const proofs = Object.values(runParts(lotsOf(dev))).map(({ proof }) => proof);
-	const jobs = {
-		2: [{ name: ANDROID_JOB, conclusion }],
-		1: proofs.map((name) => ({ name, conclusion: 'success' }))
-	};
-	const values = {};
-	Impact.main(
-		{
-			...Object.fromEntries(Impact.LANES.map((lane) => [`CI_LANE_${lane.toUpperCase()}`, 'true'])),
-			GITHUB_REPOSITORY: 'owner/name',
-			CI_EVENT: 'push',
-			CI_REF: dev,
-			CI_RELEASE: 'false'
-		},
-		{
-			output: (line) => {
-				const [, name, value] = /^(\w+)=(.*)\n$/.exec(line);
-				values[name] = value;
-			},
-			summary: () => {},
-			log: () => {},
-			readApi: (endpoint) => {
-				const run = /\/runs\/(\d+)\/jobs/.exec(endpoint);
-				if (run) return { total_count: jobs[run[1]].length, jobs: jobs[run[1]] };
-				return {
-					workflow_runs: heads.map((sha, index) => ({
-						id: 2 - index,
-						head_sha: sha,
-						conclusion: 'success',
-						event: 'push'
-					}))
-				};
-			},
-			repo: {
-				changedSince: () => changed,
-				// The real reads: a folder above the app, which every driver names, is none of it.
-				repositoryPorts: (files) => Impact.repositoryPorts(files),
-				unitScope: () => assert.fail('no desktop lane is scoped'),
-				commonChecks: () => new Set()
-			}
-		}
-	);
-	return values;
-}
-
 /** The plan runs the app for its change and for an older red, and never a desktop lane. */
 function checkPlan() {
 	const source = app('src', 'keyboard', 'Act.java');
-	const changed = pushAfter('success', [source]);
+	const changed = pushAfter(ANDROID_JOB, 'success', [source]);
 	assert.equal(changed.android, 'true');
 	for (const lane of Impact.LANES) assert.equal(changed[`lane_${lane}`], 'false', lane);
 	assert.equal(changed.common_site, 'false');
-	assert.equal(pushAfter('success', ['TODO.md']).android, 'false');
-	const carried = pushAfter('failure', ['TODO.md']);
+	assert.equal(pushAfter(ANDROID_JOB, 'success', ['TODO.md']).android, 'false');
+	const carried = pushAfter(ANDROID_JOB, 'failure', ['TODO.md']);
 	assert.equal(carried.android, 'true', 'An older red runs it again');
 	assert.equal(carried.carried_reds, ANDROID_JOB);
 }

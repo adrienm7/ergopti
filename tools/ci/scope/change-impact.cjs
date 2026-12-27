@@ -34,8 +34,8 @@
  *    assets, unit tests, packages, workflows, npm scripts) is classed by
  *    impact-classes.cjs. A lane's tail (Integration, E2E, Build, Install and
  *    launch) runs only when a change can reach it.
- * 8. The Android app is a part of its own, beside the three lanes: only its
- *    folder and the data its build reads (android-app.cjs) run it, and its
+ * 8. Each phone keyboard is a part of its own, beside the three lanes: only its
+ *    folder and the data its build reads (android-app.cjs, ios-app.cjs) run it, and its
  *    folder runs no desktop lane.
  * ==============================================================================
  */
@@ -56,6 +56,13 @@ const PartPlan = require('./part-plan.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
 const Android = require('../../lib/android-app.cjs');
+const Ios = require('../../lib/ios-app.cjs');
+
+/** The phone keyboards, each a part of its own: its scope, and how the reasons call it. */
+const PHONES = Object.freeze({
+	android: { scope: Android, title: 'Android app' },
+	ios: { scope: Ios, title: 'iOS keyboard' }
+});
 
 const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
@@ -152,10 +159,11 @@ function lanesOfAppFile(file) {
 function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 	const readers = (names, shared = true) =>
 		LANES.filter((lane) => names.some((name) => named(name, lane, shared)));
-	if (file.startsWith(Android.APP)) {
+	const phone = Object.values(PHONES).find(({ scope }) => file.startsWith(scope.APP));
+	if (phone) {
 		// As for a driver tree, the folders above the app are no read of it.
-		const inside = namesOf(file).filter((name) => name.length >= Android.APP.length);
-		return result('android', readers(inside, false), false, [], 'the Android app');
+		const inside = namesOf(file).filter((name) => name.length >= phone.scope.APP.length);
+		return result('phone', readers(inside, false), false, [], 'the ' + phone.title);
 	}
 	const narrower = Classes.impactClass(file, {
 		// The top folders are too broad a name to count as a read of one file.
@@ -245,10 +253,10 @@ function classifySiteFile(
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
 			: verdict(false, 'shared data no site page reads');
-	if (file.startsWith(Android.APP))
+	if (Object.values(PHONES).some(({ scope }) => file.startsWith(scope.APP)))
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
-			: verdict(false, 'Android source no site page reads');
+			: verdict(false, 'phone source no site page reads');
 	if (file.startsWith(APP + '/')) {
 		if (driverTreeOf(file) !== null) {
 			if (WEB_ASSET.test(file)) return verdict(true, 'web asset in a driver tree');
@@ -294,8 +302,8 @@ function namesOf(file) {
  * @param {string[]} files Changed repo-relative paths.
  * @param {object} ports See classifyFile and classifySiteFile.
  * @returns {{full: boolean, lanes: Record<string, boolean>, tail: Record<string, string>, features: string[],
- *   reasons: Record<string, string>, site: boolean, siteReason: string, android: string, files: object[]}}
- *   android: the first file that reaches the Android app, or an empty text.
+ *   reasons: Record<string, string>, site: boolean, siteReason: string, android: string, ios: string, files: object[]}}
+ *   android and ios: the first file that reaches that phone keyboard, or an empty text.
  */
 function planImpact(files, ports) {
 	const records = files.map((file) => ({ file, ...classifyFile(file, ports) }));
@@ -330,6 +338,7 @@ function planImpact(files, ports) {
 		site,
 		siteReason,
 		android: files.find(Android.reaches) || '',
+		ios: files.find(Ios.reaches) || '',
 		files: records
 	};
 }
@@ -1088,10 +1097,10 @@ function planSite(entry, planOf, event) {
 	return site;
 }
 
-/** Decides the job of the Android app. */
-function planAndroid(entry, planOf) {
+/** Decides the job of a phone keyboard. */
+function planPhone(phone, entry, planOf) {
 	const state = PartPlan.standing(entry, planOf);
-	const reaching = state.plan?.android || '';
+	const reaching = state.plan?.[phone] || '';
 	return {
 		runs: state.whole || reaching !== '',
 		reason: (reaching && reaching + ' — ') + state.reason,
@@ -1114,6 +1123,7 @@ function completePlan(selected, reason) {
 		lanes,
 		site: { runs: true, reason, run: '', sha: '' },
 		android: { runs: true, reason, reds: [] },
+		ios: { runs: true, reason, reds: [] },
 		common: { scope: CommonScope.fullScope(), reasons: ['every lot: ' + reason], reds: [] },
 		features: []
 	};
@@ -1148,7 +1158,8 @@ function narrowedPlan(env, io, repo, selected) {
 					reason: 'not selected'
 				};
 	const site = planSite(ledger.site, planOf, env.CI_EVENT);
-	const android = planAndroid(ledger.android, planOf);
+	const android = planPhone('android', ledger.android, planOf);
+	const ios = planPhone('ios', ledger.ios, planOf);
 	const common = PartPlan.planCommon(lots, {
 		lotEntry: (feature) => ledger['common:' + feature],
 		planOf,
@@ -1156,7 +1167,7 @@ function narrowedPlan(env, io, repo, selected) {
 	});
 	if (ledger.site.red !== null) common.reds.push(ledger.site.red.job);
 	const features = [...plans.values()].flatMap((plan) => plan?.features || []);
-	return { lanes, site, android, common, features: [...new Set(features)].sort() };
+	return { lanes, site, android, ios, common, features: [...new Set(features)].sort() };
 }
 
 /**
@@ -1166,7 +1177,7 @@ function narrowedPlan(env, io, repo, selected) {
  * common_site, common_scope (the JSON the Common jobs receive), common_checks
  * (its persisted summary), complete (whether the run is complete, which every
  * run that does not narrow is), carried_reds (the older reds this run runs again)
- * android (whether the job of the Android app runs)
+ * android and ios (whether the job of that phone keyboard runs)
  * and, when the site chain is skipped, site_source_run and site_source_sha: the
  * run whose tested site the deployment reuses, since its site inputs are the
  * same. A lane the manual selection left out stays out.
@@ -1191,9 +1202,14 @@ function main(env, io) {
 	const plan = scope.narrow
 		? narrowedPlan(env, io, repo, selected)
 		: completePlan(selected, scope.reason);
-	const { lanes, site, android, common } = plan;
+	const { lanes, site, common } = plan;
+	const phones = Object.keys(PHONES);
 	const reds = [
-		...new Set([...LANES.flatMap((lane) => lanes[lane].reds), ...android.reds, ...common.reds])
+		...new Set([
+			...LANES.flatMap((lane) => lanes[lane].reds),
+			...phones.flatMap((phone) => plan[phone].reds),
+			...common.reds
+		])
 	];
 	for (const lane of LANES)
 		io.log(
@@ -1204,7 +1220,10 @@ function main(env, io) {
 				lanes[lane].reason +
 				'.'
 		);
-	io.log('Android app ' + (android.runs ? 'runs' : 'skipped') + ': ' + android.reason + '.');
+	for (const phone of phones) {
+		const { runs, reason } = plan[phone];
+		io.log(PHONES[phone].title + ' ' + (runs ? 'runs' : 'skipped') + ': ' + reason + '.');
+	}
 	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
 	for (const red of reds) io.log('Still red from an older run, run again whole: ' + red + '.');
 	io.summary(summaryTable(scope, plan, reds));
@@ -1222,7 +1241,8 @@ function main(env, io) {
 		);
 	}
 	io.output('complete=' + String(!scope.narrow) + '\n');
-	io.output('android=' + String(android.runs) + '\n');
+	io.output('android=' + String(plan.android.runs) + '\n');
+	io.output('ios=' + String(plan.ios.runs) + '\n');
 	io.output('common_site=' + String(site.runs) + '\n');
 	io.output('common_scope=' + JSON.stringify(common.scope) + '\n');
 	io.output('common_checks=' + CommonScope.summary(common.scope) + '\n');

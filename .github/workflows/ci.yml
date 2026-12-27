@@ -191,6 +191,7 @@ jobs:
       tail_macos: ${{ steps.scope.outputs.tail_macos }}
       tail_linux: ${{ steps.scope.outputs.tail_linux }}
       android: ${{ steps.scope.outputs.android }}
+      ios: ${{ steps.scope.outputs.ios }}
       common_site: ${{ steps.scope.outputs.common_site }}
       common_scope: ${{ steps.scope.outputs.common_scope }}
       complete: ${{ steps.scope.outputs.complete }}
@@ -684,7 +685,37 @@ jobs:
           release: 'false'
 
   # ─────────────────────────────────────────────────
-  # 2.5) Common — shared JavaScript, property, mutation and site suites
+  # 2.5) iOS — tests of the keyboard that need no screen
+  # ─────────────────────────────────────────────────
+  # On Linux, in two minutes. A Mac builds the app and types with it for a commit
+  # that asks (ios-keyboard.yml): it takes a scarce runner for a quarter of an hour.
+  ios:
+    name: 'iOS'
+    needs: [validate]
+    if: needs.validate.outputs.ios == 'true'
+    # The image comes with a Swift toolchain.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Test the iOS keyboard
+        run: npm run test:ios
+
+      # Elsewhere the replay goes without Swift: here both engines answer the same questions.
+      - name: Hold the Swift engine to the Android one
+        run: npm run test:word-context
+
+  # ─────────────────────────────────────────────────
+  # 2.6) Common — shared JavaScript, property, mutation and site suites
   # ─────────────────────────────────────────────────
   core:
     name: 'Common'
@@ -704,7 +735,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
 
   # ─────────────────────────────────────────────────
-  # 2.6) What only a complete run checks
+  # 2.7) What only a complete run checks
   # ─────────────────────────────────────────────────
   complete:
     name: 'Complete checks'

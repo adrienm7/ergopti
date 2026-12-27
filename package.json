@@ -733,6 +733,7 @@
 		"test:touch-keyboard-data": "node ./tools/test/test-touch-keyboard-data.cjs",
 		"test:format-java": "node ./tools/test/test-format-java.cjs",
 		"test:android-app": "node ./tools/test/test-android-app.cjs",
+		"test:ios-app": "node ./tools/test/test-ios-app.cjs",
 		"test:android": "node ./tools/build/android.cjs test",
 		"bench:android": "node ./tools/build/android.cjs bench",
 		"build:ios": "node ./tools/build/ios.cjs prepare",
