@@ -5,6 +5,13 @@
 --- This module does not authorize pathname reopening, publication or relay policy.
 local Identifiers = require("core.text.engine.identifiers")
 local Feeder = require("updater.engine.archive_tar_feeder")
+local Logger = require("core.logger.engine.shim")
+local LOG = "updater.engine.archive_output"
+local Abandoned = require("updater.engine.archive_abandoned")
+-- A foreign file in the private folder refuses its disposal. It may leave on its
+-- own, so the disposal is asked again after each of these delays, then given up.
+local CLEANUP_RETRY_DELAYS_MS = { 250, 1000, 4000 }
+local CLEANUP_CONFLICT = "archive cleanup conflict"
 local M = {}
 local retained_leases = {} -- Physical debt outlives dropped factories/callers.
 local MAX_CHUNK, MAX_SIZE = 65536, 9007199254740991
@@ -669,7 +676,7 @@ local function native_artifact_backend()
   local after = hrtime() / 1e6
   if not finite(before) or not finite(native) or not finite(after) or before < 0
    or native < before or native > after then return nil end
-  local parent = os.getenv("TMPDIR") or "/tmp"
+  local parent = Abandoned.parent()
   if parent:sub(1, 1) ~= "/" or parent:find("\0", 1, true) then return nil end
   return { ffi = ffi, symbols = symbols, library = library, null_pointer = null_pointer,
    parent = parent, now_ms = function() return hrtime() / 1e6 end }
@@ -845,6 +852,7 @@ local function native_artifact(basename, pinned)
    end
    if not intact() or record.cancelled then return end
    record.committed, record.transfer_ack = true, true
+   record.display_path = path
    deliver(path, nil, nil) -- Information only; the brand is install authority.
    notify(record)
   end)
@@ -1237,6 +1245,21 @@ local function native_artifact(basename, pinned)
   deliver()
   return child.operation -- Only opaque feeder operation; never its native duplicate/pointer/pipe.
  end
+ --- Arms the next disposal retry. False when the delays are spent or no timer started.
+ local function await_retry(work, finish)
+  local delay = CLEANUP_RETRY_DELAYS_MS[finish.retries + 1]
+  if not delay then return false end
+  local armed, timer = pcall(function()
+   local Deadline = require("core.network.engine.managed_http_deadline")
+   return Deadline.start(now_ms() + delay, function()
+    finish.waiting, finish.due = false, true
+    finish_readers(work)
+   end)
+  end)
+  if not armed or type(timer) ~= "table" or timer.started ~= true then return false end
+  finish.retries, finish.waiting, finish.timer = finish.retries + 1, true, timer
+  return true
+ end
  finish_readers = function(work)
   if not work.finish or work.finish.done or work.finish.probing or work.constructing then return end
   local finish, record = work.finish, work.record
@@ -1247,13 +1270,25 @@ local function native_artifact(basename, pinned)
    local retired, ack = true, true
    if not work.master then retired, ack = pcall(retire_install, work.budget) end
    if not retired or ack ~= true or work.finish ~= finish or finish.done then return end
-   local settled = finish.keep == true
-   if not settled then record.cancelled = true; settled = cleanup(record) == true end
+   local settled, outcome = finish.keep == true, { ok = true }
+   if not settled then
+    if finish.waiting then return end
+    local due = finish.due
+    finish.due, record.cancelled = false, true
+    settled = cleanup(record, due) == true
+    if not settled and (record.cleanup_retry or finish.retries > 0) then
+     if record.cleanup_retry and await_retry(work, finish) then return end
+     -- The folder keeps its files: the next start removes what is ours in it.
+     Abandoned.mark(record.display_path, basename)
+     Logger.error(LOG, "Archive disposal refused after %d retries: %s.", finish.retries, CLEANUP_CONFLICT)
+     settled, outcome = true, { ok = false, detail = CLEANUP_CONFLICT }
+    end
+   end
    if not settled or work.finish ~= finish or finish.done then return end
    finish.done, work.done = true, true
    if record.install == work then record.install = nil end
    installs[work.token] = nil
-   pcall(finish.callback, { ok = true })
+   pcall(finish.callback, outcome)
    local listeners = finish.listeners; finish.listeners = {}
    for _, listener in ipairs(listeners) do pcall(listener) end
   end)
@@ -1263,7 +1298,8 @@ local function native_artifact(basename, pinned)
  function factory.finish_install(token, keep, callback)
   local work = installs[token]
   if not work or work.done or work.finish or type(keep) ~= "boolean" or type(callback) ~= "function" then return nil end
-  local finish, operation = { done = false, probing = false, keep = keep, callback = callback, listeners = {} }, {}
+  local finish, operation = { done = false, probing = false, keep = keep, callback = callback, listeners = {},
+   retries = 0, waiting = false, due = false }, {}
   work.finish, work.finishing = finish, true
   function operation:is_settled() return finish.done end
   function operation:on_settled(listener)
