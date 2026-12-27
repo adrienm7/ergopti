@@ -137,7 +137,12 @@ Test("gesture boot: without a request nothing is auto-configured", _GBOOT_NotAsk
 ; ===============================
 
 _GBOOT_Watching() {
+	; The event is raised from a timer thread: during the load itself, a new
+	; thread would copy the loading thread's settings and look like the same one.
 	Report := _GBOOT_Run("Map()", [
+		'SetTimer(Watch, -1)',
+		'return',
+		'Watch() {',
 		'global Watched := Gui("+AlwaysOnTop", "Ergopti gesture boot")',
 		'Watched.Show("w300 h200")',
 		'Owned.Call()',
@@ -149,7 +154,9 @@ _GBOOT_Watching() {
 		'		break',
 		'	Sleep(10) `; host-bound: the event is delivered on the message queue',
 		'}',
-		'Note("done")'])
+		'Note("done")',
+		'ExitApp(0)',
+		'}'])
 	AssertContains(Report, "success: Gestures module initialised — ready (window hook: active")
 	AssertContains(Report, "foreground event=3 inline=1`n",
 		"the module's own process is followed too, on the thread that receives the event")
