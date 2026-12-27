@@ -147,6 +147,31 @@ What a row opens that is no plain value (the layout list, the theme editor, the 
 it when its owner decides. The names already stored on phones are kept through a `stored_as` key, so that nobody loses
 a setting.
 
+## 6. A physical keyboard
+
+Read on 27 December 2026. **Apple** and **documentation** mark a page that was read; **reported** marks what
+developers wrote on Apple's forums, seen as search extracts only because the site refused to serve the threads.
+
+| Question                                   | Answer                                                                                                                                                                                                      | Source                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Do its keys reach a keyboard extension?    | Nothing says they do: the system sends key presses to the responder chain « of the active app », and the class of the extensions names no hardware keyboard. `pressesBegan` is reported never called there. | [Apple][presses], [the class][controller]; [reported][forum-keys] |
+| Is our keyboard shown beside it?           | Reported impossible to switch to while such a keyboard is in use. To measure.                                                                                                                               | [reported][forum-shown]                                           |
+| Can our own app read its keys?             | Yes, in its own views, press and release. A page to try layouts or to train is possible there, and nowhere else.                                                                                            | [Apple][presses]                                                  |
+| Can the user change its layout?            | Yes, for one of Apple's, by language: Settings, General, Keyboard, Hardware Keyboard.                                                                                                                       | Apple, [iPad][ipad-layout] and [iPhone][iphone-layout]            |
+| Can an app supply a layout, as on Android? | No interface for it was found. To confirm on each new version.                                                                                                                                              | absent from the pages above                                       |
+| Can the modifiers change?                  | Yes on iPad, Command and others such as Caps Lock, each to an action of Apple's list. No second role when held.                                                                                             | [Apple][ipad-modifiers]                                           |
+| Can the keyboard itself do it?             | A programmable one can hold tap-hold keys and layers: QMK and ZMK describe a key that is a modifier when held.                                                                                              | documentation, [QMK][qmk-tap], [ZMK][zmk-tap]                     |
+| Can its firmware write any sign?           | Not by itself: QMK lists a Unicode method for macOS, Linux, Windows and Emacs, none for iOS. It writes what the chosen Apple layout has.                                                                    | documentation, [QMK][qmk-unicode]                                 |
+
+What follows:
+
+- Our layouts, hotstrings, corrections and suggestions cannot serve a physical keyboard on iOS. The app should say so
+  rather than show a setting that does nothing.
+- The one path for a layout is a programmable keyboard: letters moved in its firmware, over an Apple layout that has the
+  signs. Hotstrings stay out of reach there. Generating such firmware files from the library is a separate project.
+- To measure on a real iPad: whether the extension can stay on the screen beside a keyboard, and which layouts Apple
+  offers for French.
+
 [create]: https://developer.apple.com/documentation/uikit/creating-a-custom-keyboard
 [open]: https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard
 [interface]: https://developer.apple.com/documentation/uikit/configuring-a-custom-keyboard-interface
@@ -156,3 +181,12 @@ a setting.
 [clipboard]: https://developer.apple.com/documentation/uikit/uipasteboard
 [dictation]: https://developer.apple.com/documentation/uikit/uiinputviewcontroller/hasdictationkey
 [controller]: https://developer.apple.com/documentation/uikit/uiinputviewcontroller
+[presses]: https://developer.apple.com/documentation/uikit/handling-key-presses-made-on-a-physical-keyboard
+[forum-keys]: https://developer.apple.com/forums/thread/650883
+[forum-shown]: https://developer.apple.com/forums/thread/766595
+[ipad-layout]: https://support.apple.com/guide/ipad/choose-an-alternative-keyboard-layout-ipad191d26a9/ipados
+[iphone-layout]: https://support.apple.com/guide/iphone/choose-an-alternative-keyboard-layout-iph3814bb7d5/ios
+[ipad-modifiers]: https://support.apple.com/guide/ipad/use-shortcuts-ipaddf61a0c2/ipados
+[qmk-tap]: https://docs.qmk.fm/mod_tap
+[qmk-unicode]: https://docs.qmk.fm/features/unicode
+[zmk-tap]: https://zmk.dev/docs/keymaps/behaviors/hold-tap

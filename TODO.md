@@ -447,8 +447,7 @@ effort S, M or L).
 ### 1. The base
 
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
-      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
-      a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)
+      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. (Hamster and azooKey run a full engine there; iOS; M)
 - [ ] **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure speed,
       memory and battery use first. (FUTO, a small model on the phone; Android; L)
 - [ ] **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions. (Android; L)
