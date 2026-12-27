@@ -136,6 +136,13 @@ public class WordDataTest {
 			{ "AUJOURD’HIU", "il", null },
 			{ "", "il", null },
 			{ "brrr", "il", null },
+			{ "vous avez manger", "une", "mangé" },
+			{ "as-tu manger", "du", "mangé" },
+			{ "tu ne mange", "pas", "manges" },
+			{ "tu mange", "quoi", "manges" },
+			{ "suis-je venues", "au", null },
+			{ "tu es à", Context.START, null },
+			{ "il a mange", "une", "mangé" },
 		})
 			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(french, "fr", g[0], g[1]));
 		WordEngine english = engine("en", "english", new UserWords(letters(), rules()), rules());
@@ -147,6 +154,26 @@ public class WordDataTest {
 			{ "a bellle", null, "belle" },
 		})
 			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(english, "en", g[0], g[1]));
+	}
+
+	/** What the user types often may still be a mistake, unless its correction was taken back. */
+	@Test
+	public void typedOften() throws IOException {
+		UserWords user = new UserWords(letters(), rules());
+		WordEngine french = engine("fr", "french", user, rules());
+		for (int i = 0; i < 40; i++) {
+			user.learn(new Context("", "j’ai", ""), "manger");
+			user.learn(new Context("", Context.START, ""), "bon");
+			user.learn(new Context("", "bon", ""), "jour");
+		}
+		Assert.assertEquals("mangé", corrected(french, "fr", "j’ai manger", Context.START));
+		Assert.assertEquals("bonjour", joined(french, "bon jour"));
+		Assert.assertTrue(french.isListed("manger"));
+		user.keep("manger");
+		Assert.assertNull("a word kept", corrected(french, "fr", "j’ai manger", Context.START));
+		for (int i = 0; i < 9; i++) user.learn(new Context("", Context.START, ""), "mangère");
+		Assert.assertNull("a word of the user", corrected(french, "fr", "une mangère", "est"));
+		Assert.assertFalse(french.isListed("mangère"));
 	}
 
 	/** One space too many: what is whole, short, marked or the user's own stays in two. */
@@ -168,15 +195,16 @@ public class WordDataTest {
 			{ "bon ", null },
 			{ "le 3 jour", null },
 			{ "tom ber", null },
+			{ "les voitu res", "voitures" },
 		})
 			Assert.assertEquals(g[0], g[1], joined(french, g[0]));
 		user.keep("tant");
 		Assert.assertNull("a word kept", joined(french, "impor tant"));
 		user.keep("impor");
 		Assert.assertNull("a start kept", joined(french, "impor tance"));
-		for (int i = 0; i < 9; i++) for (String own : new String[] { "restau", "rante" })
+		for (int i = 0; i < 9; i++) for (String own : new String[] { "voitu", "rante" })
 			user.learn(new Context("", Context.START, ""), own);
-		Assert.assertNull("a start of the user", joined(french, "restau rant"));
+		Assert.assertNull("a start of the user", joined(french, "les voitu res"));
 		Assert.assertNull("an end of the user", joined(french, "cou rante"));
 	}
 }
