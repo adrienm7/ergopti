@@ -2609,6 +2609,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_native_dialogs_steps.ahk
 #Include unit/core/ui/windows/steps/test_small_windows_steps.ahk
 #Include unit/core/ui/windows/steps/test_spotlight_steps.ahk
+#Include unit/core/ui/windows/steps/test_window_factory_edges.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_custody_steps.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_sender_steps.ahk
 #Include unit/core/ui/windows/steps/test_adapter_edges_steps.ahk
