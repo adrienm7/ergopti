@@ -86,13 +86,20 @@ class Server {
 		readline
 			.createInterface({ input: this.child.stdout })
 			.on('line', (line) => this.waiting.resolve(JSON.parse(line)));
-		const fail = (reason) => this.waiting?.reject(new Error(`the Python server ended: ${reason}`));
+		this.ended = null;
+		const fail = (reason) => {
+			this.ended = new Error(`the Python server ended: ${reason}`);
+			this.waiting?.reject(this.ended);
+		};
 		this.child.on('error', fail);
 		this.child.on('exit', (code, signal) => fail(signal || code));
+		// Writing to a server that just ended must not stop the run: its exit says why.
+		this.child.stdin.on('error', () => {});
 	}
 
 	request(content) {
 		return new Promise((resolve, reject) => {
+			if (this.ended) return reject(this.ended);
 			this.waiting = { resolve, reject };
 			this.child.stdin.write(`${JSON.stringify(content)}\n`);
 		});
