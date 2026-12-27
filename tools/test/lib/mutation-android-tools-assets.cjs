@@ -12,12 +12,17 @@
 
 'use strict';
 
+const repoPaths = require('../../lib/repo-paths.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const APP = 'ergoptia.android';
-const FEATURES = 'packages/features';
+const PACKAGES = repoPaths.rel('packages');
+const FEATURES = `${PACKAGES}/features`;
 const CATALOG = `${FEATURES}/dictionary/catalog`;
 const HOTSTRINGS = `${FEATURES}/hotstrings`;
+// The sandbox names its folders by path id.
+const SHARED_ID = 'ergoptia.shared';
+const BUILD_ID = 'tools.build';
 
 const CATALOGUE = `export const defaultSelection = (index, preset) => new Set(index.presets[preset]);
 export const catalogueHotstrings = (index, families, selection) =>
@@ -83,11 +88,11 @@ function assetsSandbox({ choices, presets, families, data }) {
 	const box = sandbox();
 	const { plant } = box;
 	const json = (file, value) => plant(file, JSON.stringify(value));
-	plant('packages/package.json', '{"type":"module"}');
+	plant(`${PACKAGES}/package.json`, '{"type":"module"}');
 	plant(`${HOTSTRINGS}/src/web/catalogue.js`, CATALOGUE);
 	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
 	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
-	plant('tools.build/site-library-ranking.cjs', RANKING);
+	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
 
 	const index = {
 		options: { tag: 'engine' },
@@ -102,7 +107,7 @@ function assetsSandbox({ choices, presets, families, data }) {
 	for (const name of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt'])
 		plant(`${APP}/data/${name}`, `content of ${name}\n`);
 	plant(
-		'ergoptia.shared/ui/layout_analysis/_generated/analysis_data.js',
+		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
 	);
 
