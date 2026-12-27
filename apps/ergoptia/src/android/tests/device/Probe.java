@@ -98,9 +98,21 @@ public final class Probe extends Instrumentation {
 			.put("window", place(window))
 			.put("insets", insets(window.getRootWindowInsets()))
 			.put("line", dimension("navigation_bar_height"))
+			.put("told", told())
 			.put("barFrame", bar == null ? "absent" : bar.isShown() ? "shown" : "hidden")
 			.put("keys", keys)
 			.put("tree", tree);
+	}
+
+	/** What the keyboard itself noted of the bars Android told it, or null in a version that notes nothing. */
+	private static Object told() {
+		try {
+			Field f = Class.forName("keyboard.Clavier").getDeclaredField("surroundings");
+			f.setAccessible(true);
+			return f.get(null);
+		} catch (ReflectiveOperationException e) {
+			return JSONObject.NULL;
+		}
 	}
 
 	/** A length of Android itself, in pixels, or 0 when this one has none of that name. */

@@ -50,6 +50,8 @@ const TURNS = [
 ];
 /** The time a change of the bar takes to settle; the animations are off. */
 const SETTLE_MS = 1500;
+/** A keyboard opened again on its side lost the room of the line one time in three. */
+const OPENINGS = 10;
 
 /** Asks the probe or the field; the text they answer. */
 function ask(action, what) {
@@ -257,6 +259,21 @@ function chooseAgain() {
 	sleep(SETTLE_MS);
 }
 
+/** Opens the keyboard again and again, and keeps the picture of the first time something is wrong. */
+function openOften(name) {
+	const wrong = [];
+	for (let i = 1; i <= OPENINGS; i++) {
+		reopen();
+		const problems = placed(
+			look() ?? keep(`${name}-again-${i}`),
+			` at opening ${i} of ${OPENINGS}`
+		);
+		if (problems.length > 0 && wrong.length === 0) keep(`${name}-again-${i}`);
+		wrong.push(...problems);
+	}
+	return wrong;
+}
+
 /** Presses what a screen reader calls by this name, a key or a view. */
 function press(name) {
 	const found = until(`« ${name} »`, () => {
@@ -300,6 +317,7 @@ function figures(state) {
 					captionVisible: state.insets.captionBar.visible
 				}),
 		line: state.line,
+		told: state.told,
 		barFrame: state.barFrame,
 		buttons: buttonsOf(state).map(({ says }) => says ?? '?'),
 		covered: covered(state).length
@@ -336,6 +354,7 @@ function measure(api, mode, turn) {
 			row[way] = figures(again);
 			problems.push(...placed(again, when));
 		}
+		if (turn.name === 'side') problems.push(...openOften(name));
 		problems.push(...float(name));
 	} catch (error) {
 		problems.push(error.message);
