@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:35 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:37 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -69,13 +69,14 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: `ahk-line-sampler.ahk`, `run-windows-group7-*.ps1`, `notepad-callers.*` are to CONNECT, not to delete (decision in the README of the lots).
 - `keyboard-macos-runtime` pushed `7d67ac92`: 9,651 killed of 11,554 (83.5 %), `config.lua` (1,471 mutants) still to measure, about 400 equivalents to have refuted by others. Trial merge with `285ffd3e7c`: 5,094 keyboard tests green, only conflict `code-quality-baseline.json` (`--shrink`).
 - **`web-imports-palette`: finished, read and accepted for dev, `968f8ba146`** (96.9 % raw, every one of its 217 survivors has a reason; 12 bugs fixed). Its page and TSV stay (the web tool has no `--check-equivalents`). At integration: 55 `package.json` aliases, `shared-ui/suite.json`, dev's side of `check-scans.json`. Its container takes `tools-build-node`, leaving `build-word-context.cjs`, `build-dictionaries.cjs`, `hotstring-generators.cjs` until `keyboard-languages` has landed.
+- `entry-points`: push refused at 02:36 after 113 min (lengths, folder size, product names, one Linux test, the Windows suite), 21 commits only in its container; repairing. `encryptor.lua` 100 %.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 01:37 | 64 | `4b123b5097` | test(actions): answer the shortcut transports with odd natives |
-| `mutation/actions-macos-shortcuts-tests` | 27/12 01:25 | 46 | `69643ed19b` | test(actions): pixel captures overtaken within one call |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 01:49 | 68 | `2a67a0d9e9` | test(actions): parenthesis surround transaction release and refusals |
 | `mutation/actions-workflows-lua-tests` | 27/12 01:50 | 73 | `1009202b14` | docs(tests): record the state of the actions and workflows mutation lot |
 | `mutation/actions-workflows-windows-tests` | 27/12 02:05 | 57 | `2737e24997` | test(actions): read the whole radio worker script |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
@@ -94,11 +95,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
 | `mutation/shortcuts-lua-tests` | 27/12 02:07 | 51 | `876591ceee` | docs(shortcuts): record the first official mutation scores |
-| `mutation/shortcuts-macos-tests` | 27/12 01:46 | 47 | `9890d80c58` | test(shortcuts): pin the physical key claims as one list |
+| `mutation/shortcuts-macos-tests` | 27/12 02:12 | 54 | `d73974cbcf` | test(shortcuts): cover script tap ownership, chord dispatch and stop edges |
 | `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
 | `mutation/swift-end` | 27/12 02:29 | 152 | `9b83e8c4c0` | test(launcher): pin the launchctl runner when its child or its descriptors fail |
 | `mutation/tap-hold-windows-tests` | 27/12 01:36 | 56 | `ef843fb1dc` | docs(mutation): say where the lot tap-hold-windows stands |
-| `mutation/tools-build-python-a-tests` | 27/12 01:56 | 57 | `61a52856f1` | test(tools): check each journal condition and custody name on its own |
+| `mutation/tools-build-python-a-tests` | 27/12 02:29 | 59 | `5fecdd42da` | test(tools): refuse a certificate folder linked during the remap admission |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
 | `mutation/tools-diagnostics-python-tests` | 27/12 02:02 | 28 | `26c9578185` | docs(mutation): date the diagnostics Python lot state |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
