@@ -8,6 +8,12 @@
 
 return {
 	"tests.unit.updater.engine.check.test_appimage_queued_swap",
+	"tests.unit.updater.engine.check.test_manager_a_settings",
+	"tests.unit.updater.engine.check.test_manager_a_defaults",
+	"tests.unit.updater.engine.install.test_archive_transfer_settlement",
+	"tests.unit.updater.engine.install.test_archive_transfer_gate",
+	"tests.unit.updater.engine.install.test_archive_transfer_refusals",
+	"tests.unit.updater.engine.install.test_archive_transfer_admission",
 	"tests.unit.updater.engine.install.test_restarter_flatpak_retry",
 	"tests.unit.updater.engine.vectors.test_registry_admission",
 	"tests.unit.updater.engine.check.test_check_answer_edges",
