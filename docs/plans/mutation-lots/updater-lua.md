@@ -59,7 +59,7 @@ For the maintainer, left as they are:
   refuses;
 - `macos/engine/auto_check.lua` `read_response()` would raise on a nil HTTP answer; the transport
   never passes one;
-- `ui/download_window/init.lua`: `format_size` has no caller; a reused window keeps the previous
+- `ui/download_window/init.lua`: a reused window keeps the previous
   model name, hidden in the mode that shows it;
 - `linux/engine/archive_transfer.lua`: an answer after its deadline is reported as a cancellation;
 - `common/engine/config_backup/core.lua`: a folder entry with no name raises a raw error.
