@@ -17,7 +17,8 @@ import java.util.Map;
  */
 public final class Vocabulary {
 	private static final int INDEX_BASE = 36;
-	private static final String FORMAT = "1";
+	private static final String DICTIONARY_FORMAT = "1";
+	private static final String CONTEXT_FORMAT = "2";
 	private static final String UTF_8 = "UTF-8";
 	/** Slots of the word table for each word: a power of two follows. */
 	private static final int SLOTS_PER_WORD = 2;
@@ -189,8 +190,8 @@ public final class Vocabulary {
 		if (!language.equals(named)) {
 			throw new IllegalArgumentException("the context of " + named + " beside the words of " + language);
 		}
-		for (byte[] file : new byte[][] { dictionary, context }) {
-			if (!header(file, "format ").equals(FORMAT)) throw new IllegalArgumentException("word data of another format");
+		if (!header(dictionary, "format ").equals(DICTIONARY_FORMAT) || !header(context, "format ").equals(CONTEXT_FORMAT)) {
+			throw new IllegalArgumentException("word data of another format");
 		}
 		int[] marks = marks(context);
 		int[] marked = marks(dictionary);

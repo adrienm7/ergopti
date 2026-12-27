@@ -55,7 +55,8 @@ const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
 const SOURCES = path.join(LANGUAGES_DIR, 'context_sources.json');
 const CONSTANTS = path.join(LANGUAGES_DIR, 'context.toml');
 
-const FORMAT_VERSION = 1;
+/** 2: the kinds of words follow the triples, where a reader of 1 would take them for more triples. */
+const FORMAT_VERSION = 2;
 const INDEX_BASE = 36;
 
 // =========================================

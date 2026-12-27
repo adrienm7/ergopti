@@ -37,7 +37,7 @@ public class WordDataTest {
 
 	private static String context(String classes, String grammar) {
 		return (
-			"# context\n@format 1\n@language fr\n@count 3\n@words\n60:le un\n50:mur\n@pairs\nle\t70:2\n@triples\n" +
+			"# context\n@format 2\n@language fr\n@count 3\n@words\n60:le un\n50:mur\n@pairs\nle\t70:2\n@triples\n" +
 			classes +
 			grammar +
 			"@end\n"
@@ -81,6 +81,8 @@ public class WordDataTest {
 			{ "@classes\n04040404\n", "@grammar\n0000\n" },
 		})
 			Assert.assertThrows(g[0] + g[1], IllegalArgumentException.class, () -> words(context(g[0], g[1])));
+		String former = context("@classes\n04040404\n", GRAMMAR).replace("@format 2", "@format 1");
+		Assert.assertThrows("format 1", IllegalArgumentException.class, () -> words(former));
 	}
 
 	private static WordEngine engine(String language, String folder, UserWords user, Rules rules) throws IOException {
