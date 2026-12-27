@@ -181,7 +181,7 @@ final class Palette {
 		p.accent = accent;
 		p.accentInk = readable(ink(accent), accent, SIGN);
 		p.deep = readable(accent, WHITE, DEEP);
-		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
+		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", Shared.Defaults.VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);

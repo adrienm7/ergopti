@@ -102,7 +102,10 @@ final class Dictee implements RecognitionListener {
 		r.startListening(
 			new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
 				.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-				.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Store.prefs(c).getString("dictationLanguage", "fr-FR"))
+				.putExtra(
+					RecognizerIntent.EXTRA_LANGUAGE,
+					Store.prefs(c).getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE)
+				)
 				.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
 				.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
 				.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName())

@@ -411,7 +411,7 @@ public class Clavier
 	@android.annotation.TargetApi(30)
 	private void takeSigns() {
 		SharedPreferences p = Store.prefs(this);
-		boolean ours = drawn != null && p.getBoolean("bar", true) && !p.getBoolean(SIGNS_BELOW, false);
+		boolean ours = drawn != null && p.getBoolean("bar", Shared.Defaults.BAR) && !p.getBoolean(SIGNS_BELOW, false);
 		android.view.WindowInsetsController c = getWindow().getWindow().getInsetsController();
 		if (c == null) return;
 		if (ours) c.hide(android.view.WindowInsets.Type.captionBar());
@@ -1007,7 +1007,7 @@ public class Clavier
 				n > 1 &&
 				b.charAt(n - 1) == ' ' &&
 				Character.isLetterOrDigit(b.codePointBefore(n - 1)) &&
-				Store.prefs(this).getBoolean("point", true)
+				Store.prefs(this).getBoolean("point", Shared.Defaults.POINT)
 			) {
 				put(1, ". ");
 				return true;
@@ -1254,7 +1254,7 @@ public class Clavier
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
-			Store.prefs(this).getBoolean("undo", true) &&
+			Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
 			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
@@ -1687,7 +1687,9 @@ public class Clavier
 				}
 			}
 		);
-		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
+		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS)
+			? 0
+			: Store.prefs(this).getInt("tips", Shared.Defaults.TIPS);
 		if (most == 0) return;
 		if (
 			layout.big != null &&
@@ -2627,7 +2629,7 @@ public class Clavier
 			!mailField &&
 			!siteField &&
 			a.inputType != 0 &&
-			Store.prefs(this).getBoolean("caps", true) &&
+			Store.prefs(this).getBoolean("caps", Shared.Defaults.CAPS) &&
 			c.getCursorCapsMode(a.inputType) != 0;
 		view.shift = up ? 1 : 0;
 	}
@@ -2856,7 +2858,7 @@ public class Clavier
 
 	private boolean barOnly() {
 		SharedPreferences p = Store.prefs(this);
-		return p.getBoolean(PHYSICAL, true) && p.getBoolean(PHYSICAL_BAR, true) && p.getBoolean("bar", true);
+		return p.getBoolean(PHYSICAL, true) && p.getBoolean(PHYSICAL_BAR, true) && p.getBoolean("bar", Shared.Defaults.BAR);
 	}
 
 	@Override

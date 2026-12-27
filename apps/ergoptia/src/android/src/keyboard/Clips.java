@@ -97,7 +97,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	}
 
 	static int days(Context c) {
-		return Store.prefs(c).getInt("clipDays", MONTH);
+		return Store.prefs(c).getInt("clipDays", Shared.Defaults.CLIP_DAYS);
 	}
 
 	static File file(Context c) {
