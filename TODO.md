@@ -11,6 +11,12 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## On the maintainer's computer: read TODO-local.md
+
+A session that runs on the maintainer's own computer reads [TODO-local.md](TODO-local.md) and does everything it lists:
+delete the finished branches, try the app on the real machine and the phone, bring back the mutation lots. That page also
+says who owns what, so that it and the cloud session never touch the same thing. The cloud session alone pushes `dev`.
+
 ## Resume here: state of 2026-12-26
 
 Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
@@ -88,8 +94,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
-- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
-      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
@@ -107,7 +111,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
-xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
+xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, decide
 whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Blocks every release: updates from the published versions (2026-12-23)
@@ -737,7 +741,7 @@ Two agents work on `dev` at once: the cloud agent (Linux container: Node, Lua 5.
 PowerShell) and the Windows agent (a real Windows machine). The 2026-12-01 log and the Windows agent's review list
 were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
 
-**Rules for both agents**
+**Rules for both agents** (who pushes `dev` and who owns which files: [TODO-local.md](TODO-local.md), since 2026-12-27)
 
 - `dev` is linear: `git fetch origin dev && git rebase origin/dev`, never a merge commit, never a force push, never
   `main`, never a tag, never a release. The cloud agent alone publishes releases and moves `main`.
