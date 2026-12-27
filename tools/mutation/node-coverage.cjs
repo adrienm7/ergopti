@@ -62,8 +62,15 @@ function scriptOwner(root, files) {
 			lengths.set(file, fs.readFileSync(path.join(root, file), 'utf8').length);
 		return lengths.get(file);
 	};
-	return (script, length, sandbox) => {
-		const candidates = byName.get(path.basename(script)) || [];
+	return (name, length, sandbox) => {
+		const candidates = byName.get(path.basename(name)) || [];
+		let script = name;
+		// A name from the repository says which file only when a single one ends with it.
+		if (!path.isAbsolute(name)) {
+			const named = candidates.filter((file) => file === name || file.endsWith(`/${name}`));
+			if (named.length !== 1) return null;
+			script = path.join(sandbox, named[0]);
+		}
 		const own = candidates.find((file) => path.join(root, file) === script);
 		const owner = own || candidates.find((file) => script.endsWith(`${path.sep}${file}`));
 		if (!owner) return null;
@@ -74,6 +81,8 @@ function scriptOwner(root, files) {
 }
 
 const PROCESS_ID = /^coverage-(\d+)-/;
+// Node's own scripts (`node:`) and anonymous evaluations are no file of ours.
+const SCRIPT_URL = /^(?!node:|evalmachine\.).*\.[cm]?js$/;
 
 /** How often the module hook gave each « process, script » its source. */
 function hookedLoads(log) {
@@ -86,10 +95,14 @@ function hookedLoads(log) {
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
 	fs.chmodSync(file, 0o600);
-	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) =>
-		url.startsWith('file:')
-	);
+	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) => SCRIPT_URL.test(url));
 }
+
+/**
+ * The script a report names: a file URL for a loaded or `vm` script, and as it
+ * was written for one a `sourceURL` comment or a bare `vm` name gives.
+ */
+const scriptName = (url) => (url.startsWith('file:') ? fileURLToPath(url) : url);
 
 /** Adds what one report of a script executed to what is known of its file. */
 function addExecution(found, { file, length, whole }, functions) {
@@ -123,7 +136,7 @@ function readNodeCoverage({ folder, log, owner, root }) {
 	for (const name of fs.readdirSync(folder)) {
 		const [, id] = PROCESS_ID.exec(name);
 		for (const { url, functions } of scriptsOf(path.join(folder, name))) {
-			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset, sandbox);
+			const script = owner(scriptName(url), functions[0].ranges[0].endOffset, sandbox);
 			if (!script) continue;
 			const { runs } = addExecution(found, script, functions);
 			const key = `${id}\t${url}`;
