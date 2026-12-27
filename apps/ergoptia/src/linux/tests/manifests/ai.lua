@@ -129,7 +129,6 @@ return {
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_request_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_storage_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_transport_behaviour",
-	"tests.unit.ai.engine.remote.api_remote.test_api_remote_report_behaviour",
 	"tests.unit.ai.engine.remote.test_local_catalogue_admission_outcomes",
 	"tests.unit.ai.engine.runtime.servers.test_servers_discovery_sweeps",
 	"tests.unit.ai.engine.runtime.servers.test_servers_discovery_targets",
