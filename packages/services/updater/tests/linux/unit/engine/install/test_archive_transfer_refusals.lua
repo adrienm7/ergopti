@@ -190,9 +190,12 @@ helpers.describe("archive transfer download and verification", function()
 		retired(h)
 	end)
 
+end)
+
+helpers.describe("archive transfer adoption", function()
 	helpers.it("(transfer-adopt) refuses an adoption that names no usable file", function()
 		for _, case in ipairs({
-			{ { path = "" } }, { { path = 7 } }, { { path = "/a\0b" } }, { {} },
+			{ { path = "" } }, { { path = 7 } }, { { path = "/a\0b" } }, { { path = "\0ab" } }, { {} },
 			{ { path = "/fixture/archive", error = "digest mismatch" }, "digest mismatch" },
 			{ { path = "/fixture/archive", receipt = RECEIPT }, nil, RECEIPT },
 			{ { error = "digest mismatch", receipt = RECEIPT }, "digest mismatch", RECEIPT },

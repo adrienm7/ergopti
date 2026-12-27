@@ -85,6 +85,9 @@ helpers.describe("archive transfer signature", function()
 		helpers.assert_eq({ #unsigned.calls, unsigned.calls[1].text, unsigned.calls[1].failure }, { 1 })
 	end)
 
+end)
+
+helpers.describe("archive transfer signature verdicts", function()
 	helpers.it("(transfer-signature-size) lets the gate see that the size is unknown", function()
 		local h = gated(accepts, { size = function() error("sealed size unavailable") end })
 		h.children.signature.finish({ ok = true, body = "signature text" })
