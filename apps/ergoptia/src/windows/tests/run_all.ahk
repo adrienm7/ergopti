@@ -1554,6 +1554,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_parent_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
