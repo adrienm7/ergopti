@@ -18,6 +18,8 @@
 
 local M = {}
 
+local TextUtils = require("core.text.engine.utils_core")
+
 -- A byte that continues an identifier
 local WORD_BYTE = "[A-Za-z0-9_]"
 
@@ -71,10 +73,10 @@ end
 --- @return table spellings
 local function secret_spellings(value)
 	local lines = value:gsub("\r\n", "\n"):gsub("%-%-%-%-%-[^\n]-%-%-%-%-%-", "")
-	lines = lines:gsub("^%s+", ""):gsub("%s+$", "")
+	lines = TextUtils.trim(lines)
 	local spellings = { lines, (lines:gsub("%s+", " ")), (lines:gsub("%s+", "")) }
 	spellings[#spellings + 1] = require("core.text.engine.json").quote(lines):sub(2, -2)
-	local encoded = require("core.text.engine.utils_core").percent_encode(lines)
+	local encoded = TextUtils.percent_encode(lines)
 	spellings[#spellings + 1] = encoded
 	spellings[#spellings + 1] = (encoded:gsub("%%%x%x", string.lower))
 	return spellings
