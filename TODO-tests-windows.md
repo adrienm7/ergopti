@@ -422,6 +422,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       `c★` gives `c`, `asa` + Space, comma or Enter gives `asa` and that terminator, a Backspace 1.5 s later or after
       Escape and the option off each delete one character). Left: the same in those three hosts, and the window's
       choices and free entry (« Other value… », 50 to 10000 ms) taking effect without a reload.
+- [ ] <!-- field-point: magic_key_space --> Space after ★ (hotstrings.magic_key_space_enabled, off by default,
+      Hotstrings > Parameters), in Word, Edge, Notepad and a chat: `fb★` gives `Facebook` and a space; a comma right after
+      gives `Facebook,`; Space right after adds none; Backspace removes the space alone, a second one at once gives `fb`
+      back; Enter right after sends without the space, once (Notepad keeps it); nothing in Windows Terminal; off, no space.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr

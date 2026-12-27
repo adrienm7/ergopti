@@ -2989,6 +2989,21 @@
 				"schema_version": ["number"]
 			}
 		},
+		"hotstrings-magic-key-space": {
+			"version": 1,
+			"shape": {
+				"blanks": ["string"],
+				"description": ["string"],
+				"no_break": ["string"],
+				"quote": ["string"],
+				"schema_version": ["number"],
+				"space": ["string"],
+				"spaced_language": ["string"],
+				"spaced_signs": ["string"],
+				"sticks": ["string"],
+				"word_goes_on": ["string"]
+			}
+		},
 		"hotstrings-personal-info-defaults": {
 			"version": 1,
 			"shape": {

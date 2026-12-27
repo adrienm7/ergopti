@@ -301,16 +301,18 @@ local function interceptor(event, km_buffer, ctx)
 	-- We do NOT call keystats.log_hotstring here: the result may contain private
 	-- data (phone number, SSN, IBAN) whose plaintext must never reach the log.
 	_is_injecting = true
+	local space = type(_km.magic_key_space_after) == "function" and _km.magic_key_space_after(result) or ""
 
 	local ok, err = pcall(function()
 		if _km and type(_km.inject_dynamic) == "function" then
-			local injected = _km.inject_dynamic(n_back, result, function()
+			local text = result .. space
+			local injected = _km.inject_dynamic(n_back, text, function()
 				if km_utils and type(km_utils.emit_text) == "function" then
-					return km_utils.emit_text(result)
+					return km_utils.emit_text(text)
 				else
-					assert(SyntheticInput.emit_key_strokes(result),
+					assert(SyntheticInput.emit_key_strokes(text),
 						"dynamic fallback text could not be dispatched")
-					return #result, result
+					return #text, text
 				end
 			-- is_private = true for the same reason the comment above declines
 			-- log_hotstring: the result may be a phone number, an SSN or an IBAN.
@@ -322,6 +324,7 @@ local function interceptor(event, km_buffer, ctx)
 			end, "dynamic", true)
 			assert(injected == true,
 				"keymap rejected the dynamic replacement transaction")
+			if space ~= "" then _km.note_magic_key_space() end
 		else
 			-- The fallback still needs the keymap-owned replacement transaction;
 			-- independent action tags would return to keymap as user input.
