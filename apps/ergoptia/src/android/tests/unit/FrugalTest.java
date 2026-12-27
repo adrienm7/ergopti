@@ -181,6 +181,24 @@ public class FrugalTest extends Bench {
 		Assert.assertNotNull(f(k, "emojis"));
 	}
 
+	/** With a physical keyboard alone, Android may ask before any key was ever drawn; and a mild request takes nothing. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void memoryIsAskedForAtAnyMoment() throws Exception {
+		K unseen = Robolectric.buildService(K.class).create().get();
+		unseen.shown = false;
+		unseen.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE);
+		Assert.assertNull(f(unseen, "view"));
+		Assert.assertNull(f(unseen, "emojis"));
+
+		plain();
+		idle();
+		k.onFinishInputView(true);
+		k.shown = false;
+		k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE);
+		Assert.assertNotNull(f(k, "emojis"));
+	}
+
 	/** Two to four fingers that land before the ones before them have left: each letter is there, in its order. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
