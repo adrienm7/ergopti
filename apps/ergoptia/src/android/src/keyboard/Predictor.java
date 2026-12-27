@@ -53,11 +53,6 @@ final class Predictor {
 
 	private final Context c;
 	private volatile WordEngine engine;
-	/**
-	 * The same words without those of the user. It judges a word every language book has by its sentence alone: typed often,
-	 * « manger » would win over « mangé » after « j’ai » as well.
-	 */
-	private volatile WordEngine published;
 	/** The languages whose words are read: one may be chosen, and still on its way. */
 	private volatile List<String> loaded = Collections.emptyList();
 	/** How many times the words were asked for: only the last reading counts. */
@@ -126,7 +121,6 @@ final class Predictor {
 			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, offered, keys, u);
 			loaded = codes;
-			published = new WordEngine(l, r, offered, offered, keys, new UserWords(l, r));
 			notifyAll();
 		}
 	}
@@ -200,9 +194,7 @@ final class Predictor {
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
 		keys = new KeyNeighbours(drawn);
-		if (engine == null) return;
-		engine.setNeighbours(keys);
-		published.setNeighbours(keys);
+		if (engine != null) engine.setNeighbours(keys);
 	}
 
 	/** The last text read, with its words: one key asks about the same text six times. */
@@ -262,16 +254,10 @@ final class Predictor {
 		return l != null && engine.knows(l);
 	}
 
-	/** Who tells whether a word is right before what follows it. */
-	private WordEngine judge(String typed, String next) {
-		String l = next == null ? null : letters.toLower(typed);
-		return l != null && published.knows(l) && !user.isKept(l) ? published : engine;
-	}
-
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
 		String l = engine == null ? null : letters.toLower(apart(word));
-		return l != null && published.knows(l);
+		return l != null && engine.isListed(l);
 	}
 
 	/** Whether a word is one of the user's languages without its accents: « regle ». */
@@ -370,7 +356,7 @@ final class Predictor {
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
 		ergopti.dictionary.Context at = context(before);
-		WordEngine.Correction k = judge(at.typed, next).correct(at, next, strength(), fell(at.typed));
+		WordEngine.Correction k = engine.correct(at, next, strength(), fell(at.typed));
 		if (k == null) return null;
 		// A word left before its end is not a longer way to write a shorter one.
 		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
@@ -390,7 +376,7 @@ final class Predictor {
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
 		String text = before.substring(0, before.length() - word(before).length()) + typed;
 		ergopti.dictionary.Context at = context(text);
-		WordEngine.Correction k = judge(at.typed, lower).correct(at, lower, strength(), earlier.get(at.typed));
+		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
 		return k == null ? null : mark(k.text, text);
 	}
 
@@ -402,11 +388,7 @@ final class Predictor {
 	 */
 	String joined(String before, String first, String next) {
 		if (engine == null || ligated(before)) return null;
-		ergopti.dictionary.Context at = fresh(before);
-		for (String part : new String[] { at.second, at.typed })
-			// A word of the user alone, or one given back, is no half of another.
-			if (user.isKept(letters.toLower(part)) || (engine.knows(part) && !published.knows(part))) return null;
-		WordEngine.Correction k = published.join(at, next, strength());
+		WordEngine.Correction k = engine.join(fresh(before), next, strength());
 		return k == null ? null : mark(letters.write(k.text, letters.shape(first)), before);
 	}
 

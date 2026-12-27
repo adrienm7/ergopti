@@ -1,0 +1,39 @@
+package keyboard;
+
+/**
+ * The space written by itself after a hotstring of the magic key and after a suggestion: when it is, and what the next key
+ * does with it. The text alone decides. The rule is the same on every system, which replays automatic_space_vectors.json.
+ */
+final class Apart {
+
+	/** What opens, joins or leads an address: the word goes on. No-break spaces are spaces that are there. */
+	private static final String GOES_ON = "([{«“‘¿¡'’-\u2010\u2011/\\@#_=\u00a0\u202f",
+		/** The signs that stick to the word before them. */
+		STICKS = ".,…)]}”’'-\u2010\u2011/",
+		/** Those before which French leaves a space. */
+		FRENCH = "!?;:»",
+		NO_BREAK = "\u00a0\u202f";
+
+	private Apart() {}
+
+	/**
+	 * @param before The line up to the cursor, with what was just written.
+	 * @param after What follows the cursor.
+	 */
+	static boolean wanted(String before, String after) {
+		if (before.isEmpty()) return false;
+		char last = before.charAt(before.length() - 1);
+		if (Character.isWhitespace(last) || GOES_ON.indexOf(last) >= 0) return false;
+		if (after.isEmpty() || after.charAt(0) == '\n') return true;
+		char next = after.charAt(0);
+		return !Character.isWhitespace(next) && (STICKS + FRENCH + NO_BREAK).indexOf(next) < 0;
+	}
+
+	/** Whether the key typed right after our space takes its place. */
+	static boolean takes(String key, String before, boolean french) {
+		if (key.length() != 1) return false;
+		char c = key.charAt(0);
+		if (c == '"') return before.replace("\"", "").length() % 2 != before.length() % 2;
+		return STICKS.indexOf(c) >= 0 || NO_BREAK.indexOf(c) >= 0 || (!french && FRENCH.indexOf(c) >= 0);
+	}
+}

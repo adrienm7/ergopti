@@ -5430,6 +5430,7 @@
 					"date": null,
 					"entries": [
 						"First version on npm: the web adapter and the catalog it reads, by family, with the license of each section that was built from data of others.",
+						"`matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded, and what the next character does to it, on `tests/common/unit/automatic_space_vectors.json`.",
 						"`matcher/sentence_language.lua`: a rule kept out because a word of another language fires it (`même`, kept out for English) fires again where the words before it show that the sentence is not in that language.",
 						"Typography while typing follows the rules of each of the 21 interface languages.",
 						"Typography while typing: the rules in `src/common/dynamic/typography/`, their data in `catalog/common/typography.json` and `tests/common/unit/typography_vectors.json`.",
@@ -14250,6 +14251,38 @@
 			]
 		},
 		{
+			"name": "publish-on-google-play",
+			"source": "docs/howto/publish-on-google-play.md",
+			"title": "Publish the Android keyboard on Google Play",
+			"summary": "What Google asks, what is ready, and what only the maintainer can do. The rules were\nread on Google's and F-Droid's own pages on 26 December 2026.",
+			"sections": [
+				{
+					"heading": "Decide first",
+					"markdown": "1. **The photos permission can get the app refused.** The keyboard asks for\n   `READ_MEDIA_IMAGES` to offer the last screenshot. Google\n   [allows it](https://support.google.com/googleplay/android-developer/answer/14115180)\n   only to applications whose core purpose is photos, such as a gallery, and asks for a\n   declaration. A keyboard is not named there. Recommended: a Google Play version\n   without the two photo permissions, whose screenshot option is hidden; the APK of our\n   releases keeps it.\n2. **Give Google our own signing key, before the first open test or production release.**\n   Otherwise Google makes another key, and a phone that has our APK cannot\n   update from Google Play without removing it, which loses its settings unless they were exported.\n   After that release the choice is closed."
+				},
+				{
+					"heading": "What only you can do",
+					"markdown": "1. Open a [Play Console](https://play.google.com/console) account and prove your identity.\n2. Create the app. Its identifier, `fr.ergopti.clavier`, can never change.\n3. In « Protected with Play », open the Play app signing page and « Change key », and\n   follow « Provide a copy of your app signing key ». Google gives the program that\n   encrypts it. Do this on your own computer: neither the key nor its password goes in\n   the repository, an issue or a chat.\n4. Take the bundle: open the run of the release on GitHub, « Artifacts »,\n   `android-app-bundle`. It is kept 90 days.\n5. Upload it to a closed test. A personal account opened since 13 November 2023 needs\n   [12 testers who stay for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465)\n   before it may ask for production.\n6. Fill in the forms below, then send for review. Each later version needs a larger\n   `code` in `apps/ergoptia/src/android/data/release.json`.\n\n**The APK outside Google Play is concerned too.** Since 30 September 2026\n[Google asks developers to prove who they are](https://developer.android.com/developer-verification),\nfirst in Brazil, Indonesia, Singapore and Thailand, and everywhere from 2027. The Play\nConsole account also covers the APK of our releases: register the identifier there with our key."
+				},
+				{
+					"heading": "Data safety answers",
+					"markdown": "A [privacy policy](https://support.google.com/googleplay/android-developer/answer/10787469)\nwith a public address is required even from an app that collects nothing. We have no such\npage for the keyboard yet: [network connections](../network-connections.md) holds the facts to write it from.\n\n| Question                             | Answer                                                                                                                                                                                                                     |\n| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Does the app collect or share data?  | Yes: the words of a GIF search leave the phone. Google calls that « collect », even if we never receive them.                                                                                                              |\n| Which type?                          | App activity, « In-app search history ». Our reading: Google's page does not name this case.                                                                                                                               |\n| Collected, shared, or both?          | Collected. Not shared: the user starts the search and expects the site to receive it, which Google exempts.                                                                                                                |\n| Processed for the request alone?     | No: we cannot promise it for Klipy or GIPHY.                                                                                                                                                                               |\n| Required or optional?                | Optional: the search is off until the user turns it on.                                                                                                                                                                    |\n| Why?                                 | App functionality.                                                                                                                                                                                                         |\n| Encrypted on the way?                | Yes: the app refuses any address that is not HTTPS.                                                                                                                                                                        |\n| Can users ask for deletion?          | No: we hold nothing. What the phone keeps is erased from the settings.                                                                                                                                                     |\n| Typed text, contacts, photos, sound? | Not collected: they stay on the phone, also what the spell checker of the app reads for other applications. Dictation gives the sound to the engine the user chose, which is another application and may use the Internet. |\n\nRead in the code: a search sends its words, the user's own key for the site, the language\nand the country. Before that, the page proposes the last words written, four at most, and sends\nthem only when the user starts the search. Imgflip receives no word: its list is searched on the phone.\nThe words of a language chosen in the settings are one file downloaded from our release on GitHub, which learns\nthe address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics."
+				},
+				{
+					"heading": "Permissions",
+					"markdown": "| Permission                                             | Why                                                                                      | When it is asked                  |\n| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |\n| `INTERNET`                                             | GIF search, and the words of the languages chosen                                        | Never: Android grants it          |\n| `ACCESS_NETWORK_STATE`                                 | Waits for a network without a limit of data before it downloads the words                | Never: Android grants it          |\n| `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |\n| `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |\n| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |\n| `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                                 | When the user turns the option on |"
+				},
+				{
+					"heading": "The store page",
+					"markdown": "The texts are in `apps/ergoptia/src/android/store/`, French and English, in the lengths\nGoogle takes: title 30 signs, short description 80, full description 4,000.\n`node tools/build/android.cjs store` writes them with the name of the app, ready to paste,\nand `npm run test:android-store` checks them. The app is in French only, and the English page says it.\n\nStill to make: an icon of 512 × 512 (PNG), a banner of 1024 × 500 without transparency,\nand 2 to 8 pictures of the phone, each side from 320 to 3,840 pixels and no longer\nthan 2.3 times its width."
+				},
+				{
+					"heading": "And F-Droid?",
+					"markdown": "**Worth it, after Google Play.** The app is free software with no closed library, and its\ntools come from Ubuntu's packages and Maven Central, both of which\n[F-Droid accepts](https://f-droid.org/en/docs/Inclusion_Policy/). Its users care about a\nkeyboard that keeps what they type. It costs nothing and asks for no tester. What it needs:\n\n- a build recipe in F-Droid's own repository, with Node 22;\n- a build that gives the same bytes twice, so that F-Droid keeps\n  [our signature](https://f-droid.org/en/docs/Reproducible_Builds/). Otherwise its version and ours\n  cannot update each other. This has not been tried;\n- probably the label « NonFreeNet » for the GIF sites, which are closed services even though they are off at first."
+				}
+			]
+		},
+		{
 			"name": "publish-a-package",
 			"source": "docs/howto/publish-a-package.md",
 			"title": "Publish a package",
@@ -14694,6 +14727,39 @@
 					"active_by_default": false,
 					"label": null,
 					"label_key": "menu.hotstrings.repeat_key_enabled",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.magic_key_space_enabled",
+					"id": "magic_key_space_enabled",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Add a space after a ★ expansion",
+					"label_key": "menu.hotstrings.magic_key_space_enabled",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -52759,11 +52825,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 407,
+		"settings": 408,
 		"settings_per_os": {
-			"windows": 294,
-			"macos": 370,
-			"linux": 350
+			"windows": 295,
+			"macos": 371,
+			"linux": 351
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -52795,10 +52861,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1308,
-			"windows_ahk_files": 3717,
-			"macos_lua_files": 4976,
-			"linux_lua_files": 2942,
+			"js_checks": 1310,
+			"windows_ahk_files": 3718,
+			"macos_lua_files": 4978,
+			"linux_lua_files": 2946,
 			"shared_lua_files": 4
 		}
 	},

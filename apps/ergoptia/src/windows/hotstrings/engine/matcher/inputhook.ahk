@@ -520,7 +520,8 @@ _HSE_QueueFireLog(Trigger, Replacement, HType, Category, Section, IsPrivate := f
 	; InputHook callbacks and timers survive native Suspend. A fire reaching this
 	; funnel after the lifecycle boundary is not owned by the active generation
 	; and must not create deferred work for a paused driver.
-	if A_IsSuspended
+	; A space taken back is no hotstring use (magic_key_space.ahk).
+	if A_IsSuspended or Category == MenuCommand.MAGIC_KEY_SPACE
 		return false
 	; Dynamic hotstrings (dt, date, the phone/SSN/IBAN prefixes…) store a
 	; CALLABLE in Spec.Replacement and resolve it at fire time. HSE_DispatchMatch
@@ -1261,11 +1262,14 @@ _PrefixShortcutModifierHeld() {
 ; @param VK {Integer} The key going down.
 ; @returns {Boolean} True when HSE_UndoExpansion owns this Backspace.
 _PrefixTakeUndoOnKeyDown(VK) {
-	global HSE_Undoable
-	if !IsObject(HSE_Undoable) || _PrefixIsModifierVK(VK)
+	global HSE_Undoable, _MagicKeySpacePending
+	if (!IsObject(HSE_Undoable) && !IsObject(_MagicKeySpacePending)) || _PrefixIsModifierVK(VK)
 		return false
 	Undo := HSE_Undoable
 	HSE_Undoable := ""
+	; The space after a magic-key expansion goes first, as any character does.
+	if MagicKeySpace_OnKeyDown(Undo, VK == 0x08 && !_PrefixShortcutModifierHeld()) || !IsObject(Undo)
+		return false
 	; The application's own undo brings an erased text back: the user keeps it.
 	if (VK == 0x5A && Undo.HasOwnProp("OnUndone") && _PrefixShortcutModifierHeld())
 		Undo.OnUndone.Call()
@@ -1562,6 +1566,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; on the « a », not on the comma).
 			_HseFeedTick := HotPath_Now()
 			BufferBeforeChar := HSE_Buffer
+			AfterMagicSpace := MagicKeySpace_Take()
 	                HSEMatch := HSE_FeedChar(Char, true)
 			HotstringReminder_Typed(BufferBeforeChar, Char)
 			HotPath_LogIfSlow("HSE.FeedChar", _HseFeedTick)
@@ -1627,7 +1632,14 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; hotstring and no fallback answered this end character. Its correction is
 			; an end-character Spec, dispatched below like any autocorrection.
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
-			; Above it, hotstrings.reminder_mode: a text typed by hand although a
+			; Above it, the space after a magic-key expansion: a sign of the word takes
+			; it back.
+			if (HSEMatch == "" and AfterMagicSpace) {
+				HSEMatch := MagicKeySpace_Spec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
+			}
+			; Then hotstrings.reminder_mode, above it too: a text typed by hand although a
 			; hotstring produces it is reminded, or erased with this character.
 			if (HSEMatch == "" and !WinnerExpired and HotstringReminder_OnChar(Char)) {
 				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
@@ -1973,7 +1985,7 @@ HotstringEndKeyClaim(VK, Char) {
 ; The live half of HotstringEndKeyClaim, published by the watcher's start.
 _PrefixClaimEndKey(VK, Char) {
 	global _PrefixEndKeyClaim
-	Completes := HotstringEndKeyCompletes(Char)
+	Completes := MagicKeySpace_HoldsEnter(Char) || HotstringEndKeyCompletes(Char)
 	_PrefixEndKeyClaim := Completes ? VK : 0
 	return Completes
 }
@@ -1987,6 +1999,8 @@ HotstringCompleteEndKey(Char, GateTick := 0) {
 	global HSE_LastEndChar, _PrefixPrivateResidue
 	PreviousCritical := Critical("On")
 	try {
+		if MagicKeySpace_HoldsEnter(Char)
+			return _PrefixEnsureInputContext() ? MagicKeySpace_CompleteEnter() : false
 		if !HotstringEndKeyCompletes(Char) or !_PrefixEnsureInputContext()
 			return false
 		_PrefixCancelRender()

@@ -77,6 +77,7 @@ public final class KeyboardModel {
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")
 		typist.options.sums = settings.flag("sums")
+		typist.options.recases = settings.flag("shiftCase")
 	}
 
 	// ======= Places =======
@@ -219,6 +220,7 @@ public final class KeyboardModel {
 		case .back: typist.back()
 		case .word: typist.backWord()
 		case .shift:
+			if shift == .off, typist.recase(isHeld: false) { return nil }
 			let isDouble = shiftPressed.map { time - $0 < KeyboardModel.lockSeconds } ?? false
 			shift = shift == .locked ? .off : isDouble ? .locked : shift == .once ? .off : .once
 			shiftPressed = time
@@ -277,6 +279,32 @@ public final class KeyboardModel {
 	public func take(_ tip: Tip) {
 		typist.take(tip)
 		used()
+	}
+
+	/// Shift was held: changes the case of the word at the cursor.
+	/// - Returns: Whether it did.
+	public func holdShift() -> Bool { shift == .off && typist.recase(isHeld: true) }
+
+	/// Whether a finger that slides over the letters may draw a word now.
+	public var canDraw: Bool { page == .letters && !altgr.isOn && typist.canDraw }
+
+	/// A finger drew a word over the keys.
+	/// - Parameters:
+	///   - trace: Where it went, in key units.
+	///   - ratio: The height of a key for its width.
+	/// - Returns: Whether a word was recognized.
+	public func draw(_ trace: [(x: Float, y: Float)], ratio: Float) throws -> Bool {
+		var keys: [String: SIMD2<Float>] = [:]
+		for key in board.keys where key.kind == .character {
+			guard let letter = key.code.flatMap({ typist.layout.value($0, []) }), letter.first?.isLetter == true else { continue }
+			keys[letter] = SIMD2(key.x + key.width / 2, (key.y + key.height / 2) * ratio)
+		}
+		let shift = shift
+		let isWritten = try typist.draw(trace.map { SIMD2($0.x, $0.y * ratio) }, keys: keys) { word in
+			shift == .locked ? Casing.upper(word) : shift == .once ? Casing.title(word) : word
+		}
+		if isWritten { used() }
+		return isWritten
 	}
 
 	/// Writes a text of the emoji or clipboard page.
