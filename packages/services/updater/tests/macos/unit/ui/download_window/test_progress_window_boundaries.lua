@@ -174,6 +174,9 @@ helpers.describe("progress window: what counts as progress", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("progress window: what reaches the page", function()
 	helpers.it("needs no observer to report progress", function()
 		with_window(function(Window, world, lines)
 			world.open("mlx_install")
