@@ -14,7 +14,8 @@ local helpers = require("tests.helpers")
 local LEDGER = "metrics.engine.journal.purge_ledger"
 local OWNED = { LEDGER, "core.logger.engine.logger", "core.events.timer_scheduler", "metrics.engine.journal.purge_copy",
 	"metrics.engine.journal.purge_rewrite", "metrics.engine.journal.purge_sources", "core.fs.adapters.ledger_rewrite_files",
-	"core.fs.adapters.ledger_scrub", "metrics.engine.privacy.text_migration", "hs.sqlite3" }
+	"core.fs.adapters.ledger_scrub", "metrics.engine.privacy.text_migration", "metrics.adapters.cache_meta",
+	"hs.sqlite3" }
 
 M.PATHS = { data_sql_path = "/m/data.sql", today_log_path = "/m/today.log" }
 

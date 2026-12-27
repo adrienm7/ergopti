@@ -21,11 +21,11 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local Scheduler = require("core.events.timer_scheduler")
-local sqlite3 = require("hs.sqlite3")
 local Json = require("core.text.engine.json")
 local Literal = require("core.fs.engine.sqlite.literal")
 local Queries = require("metrics.engine.queries")
 local Maintenance = require("metrics.engine.maintenance")
+local CacheMeta = require("metrics.adapters.cache_meta")
 local PurgeCopy = require("metrics.engine.journal.purge_copy")
 local Rewrite = require("metrics.engine.journal.purge_rewrite")
 local Sources = require("metrics.engine.journal.purge_sources")
@@ -81,26 +81,11 @@ local function set_meta(db, key, value)
 		.. Literal.escape(value) .. "');")
 end
 
---- Whether a cache that refused a change holds no value a later start could read:
---- it is no database, a start was stopped before its meta table, or its damage
---- covers the row itself. A busy, full or read-only database holds it still.
---- @param code integer What the refused change answered.
---- @return boolean
-local function holds_nothing(db, code, key)
-	if code == sqlite3.NOTADB then return true end
-	if code == sqlite3.CORRUPT then
-		return db:exec("SELECT value FROM meta WHERE key='" .. Literal.escape(key) .. "';") == sqlite3.CORRUPT
-	end
-	return code == sqlite3.ERROR
-		and stored(db, "SELECT COUNT(*) AS tables FROM sqlite_master WHERE type='table' AND name='meta'", "tables") == 0
-end
-
 --- Changes a meta row the cache may hold, or raises: over a refusal the old
---- value would outlive the file it speaks of. An absent row is not created.
+--- value would outlive the file it speaks of.
 local function change_meta(db, key, value)
-	local code = db:exec("UPDATE meta SET value='" .. Literal.escape(value) .. "' WHERE key='" .. Literal.escape(key) .. "';")
 	-- The refusal is not quoted: the caller names it in fixed words
-	if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error("the cache refused a change", 0) end
+	if not CacheMeta.replace(db, key, value) then error("the cache refused a change", 0) end
 end
 
 --- A replay resumed at an old byte of a replaced file would skip rows: it starts
