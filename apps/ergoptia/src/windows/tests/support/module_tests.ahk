@@ -1518,6 +1518,9 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_edges.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_lifecycle.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_options.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_resets.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_runtime_timers.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_scope_all_except.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_scoped_prefix.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_watch_pause.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
@@ -3251,6 +3254,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_edges.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_lifecycle.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_options.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_resets.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_runtime_timers.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_scope_all_except.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_scoped_prefix.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_watch_pause.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
