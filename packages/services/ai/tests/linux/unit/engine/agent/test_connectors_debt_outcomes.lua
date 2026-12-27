@@ -26,12 +26,14 @@ local config, fakes, with_connectors = World.config, World.fakes, World.with_con
 -- =============================
 
 helpers.describe("agent connectors: how a tool ends", function()
-	helpers.it("says nothing about a tool which closed without an answer", function()
+	helpers.it("says nothing about a tool which closed without an answer, even if one comes later", function()
 		local deps, world = fakes()
 		with_connectors(deps, function(Connectors, outcomes, done)
 			Connectors.run(config(), TOOL, done)
 			world.tools[1].operation.close()
 			helpers.assert_eq(outcomes, {})
+			world.tools[1].operation.answer({ ok = true, code = 0 })
+			helpers.assert_eq(outcomes, {}, "a retired tool is not reported again")
 			helpers.assert_true(Connectors.shutdown())
 		end)
 	end)
