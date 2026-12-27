@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/shortcuts/test_menu_utils_shortcut_text.lua
+--- tests/unit/menu/ui/shortcuts/utils/test_menu_utils_shortcut_text.lua
 
 --- ==============================================================================
 --- MODULE: Menu Shortcut Text and Prompt

@@ -70,26 +70,9 @@ local function builder_double(world)
 	}
 end
 
---- Installs every double and returns the world the test drives.
-local function install()
-	local world = {
-		logged = {}, files = {}, views = {}, focused = {}, channels = {}, asked = {}, panels = {},
-		aborted = 0, watched = 0, geometry = { width = 980, height = 720 },
-		menu_rows = { { value = "debug_menu/open_logs", label = "Open logs", type = "command" } },
-		picked = { save = "/out/export.json" },
-	}
-	world.owner, world.owner_world = OwnerContract.harness(
-		read_shared("shortcuts/data/workflows/steps.json"),
-		read_shared("shortcuts/data/actions/send_keys.json"), world.files)
-	world.new_view = function()
-		local view = { scripts = {}, deleted = 0 }
-		view.evaluateJavaScript = function(_, script) view.scripts[#view.scripts + 1] = script end
-		view.delete = function() view.deleted = view.deleted + 1 end
-		world.views[#world.views + 1] = view
-		return view
-	end
-	package.loaded["core.logger.engine.logger"] = recording_logger(world.logged)
-	package.loaded["core.ui.ui.builder"] = builder_double(world)
+--- Installs the doubles of the page channel, the file panels and the files.
+--- @param world table The world the test drives.
+local function install_native_ports(world)
 	package.loaded["core.ui.adapters.webview_channel"] = {
 		new = function(name)
 			if world.refusal then return nil, world.refusal end
@@ -126,6 +109,29 @@ local function install()
 			return true
 		end,
 	}
+end
+
+--- Installs every double and returns the world the test drives.
+local function install()
+	local world = {
+		logged = {}, files = {}, views = {}, focused = {}, channels = {}, asked = {}, panels = {},
+		aborted = 0, watched = 0, geometry = { width = 980, height = 720 },
+		menu_rows = { { value = "debug_menu/open_logs", label = "Open logs", type = "command" } },
+		picked = { save = "/out/export.json" },
+	}
+	world.owner, world.owner_world = OwnerContract.harness(
+		read_shared("shortcuts/data/workflows/steps.json"),
+		read_shared("shortcuts/data/actions/send_keys.json"), world.files)
+	world.new_view = function()
+		local view = { scripts = {}, deleted = 0 }
+		view.evaluateJavaScript = function(_, script) view.scripts[#view.scripts + 1] = script end
+		view.delete = function() view.deleted = view.deleted + 1 end
+		world.views[#world.views + 1] = view
+		return view
+	end
+	package.loaded["core.logger.engine.logger"] = recording_logger(world.logged)
+	package.loaded["core.ui.ui.builder"] = builder_double(world)
+	install_native_ports(world)
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "<" .. key .. ">" end }
 	package.loaded["gestures.engine"] = { name = "gesture engine" }
 	package.loaded["gestures.engine.actions"] = {

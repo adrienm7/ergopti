@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/shortcuts/test_menu_utils_parameter_flow.lua
+--- tests/unit/menu/ui/shortcuts/utils/test_menu_utils_parameter_flow.lua
 
 --- ==============================================================================
 --- MODULE: Menu Parameter Flow

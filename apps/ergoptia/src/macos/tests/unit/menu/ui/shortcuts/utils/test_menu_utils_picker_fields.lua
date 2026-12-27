@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/shortcuts/test_menu_utils_picker_fields.lua
+--- tests/unit/menu/ui/shortcuts/utils/test_menu_utils_picker_fields.lua
 
 --- ==============================================================================
 --- MODULE: Menu Picker Parameter Fields

@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/shortcuts/test_menu_utils_parameter_routes.lua
+--- tests/unit/menu/ui/shortcuts/utils/test_menu_utils_parameter_routes.lua
 
 --- ==============================================================================
 --- MODULE: Menu Parameter Routes

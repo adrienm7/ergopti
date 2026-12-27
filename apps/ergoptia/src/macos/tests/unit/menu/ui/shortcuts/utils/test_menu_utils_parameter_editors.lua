@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/shortcuts/test_menu_utils_parameter_editors.lua
+--- tests/unit/menu/ui/shortcuts/utils/test_menu_utils_parameter_editors.lua
 
 --- ==============================================================================
 --- MODULE: Menu Parameter Editors
