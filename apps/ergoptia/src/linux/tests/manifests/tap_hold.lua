@@ -55,4 +55,7 @@ return {
 	"tests.unit.keyboard.tap_hold.manager.test_manager_engine_ports",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_installation",
 	"tests.unit.keyboard.tap_hold.writer.test_writer_migration_inline_keys",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_one_press_at_a_time",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_roll_on_two_keyboards",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_stop_and_lend",
 }
