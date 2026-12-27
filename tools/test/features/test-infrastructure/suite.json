@@ -2284,6 +2284,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
 			"repro": "npm run test:check-outputs"
+		},
+		{
+			"id": "wine-batches",
+			"ordinal": 1268,
+			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
+			"cmd": "node",
+			"args": ["tools/test/test-wine-batches.cjs"],
+			"repro": "npm run test:wine-batches"
 		}
 	]
 }
