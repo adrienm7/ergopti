@@ -109,7 +109,7 @@ final class ThemePages {
 			"",
 			new Act() {
 				void run() {
-					board().setPrimaryClip(ClipData.newPlainText("Thème Ergoptia", text()));
+					board().setPrimaryClip(ClipData.newPlainText("Thème du clavier", text()));
 					ui.say("Thème copié");
 				}
 			}

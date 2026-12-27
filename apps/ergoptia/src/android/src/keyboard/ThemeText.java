@@ -5,12 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * A theme as one line of text, to send to someone or to keep: « Ergoptia:1 fond=0c1927 haut=15324d … ». Reading takes what
+ * A theme as one line of text, to send to someone or to keep: « theme-clavier:1 fond=0c1927 haut=15324d … ». Reading takes what
  * comes from anyone, so it only accepts the names below, a color for a color and a choice of this version for a choice.
  */
 final class ThemeText {
 
-	private static final String BEGINS = "Ergoptia:",
+	/** Not the name of the app: a theme sent today must still be read if that name changes. */
+	private static final String BEGINS = "theme-clavier:",
 		VERSION = "1";
 	/** Longer than any theme: what is pasted may be a whole page. */
 	private static final int LONGEST = 1000;
