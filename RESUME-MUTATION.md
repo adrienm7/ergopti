@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:13 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:17 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -84,7 +84,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
-- `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). Still to come: `?instance=`, rest of `included()`, Lua order, AHK continuation sections.
+- `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). `?instance=` repaired: `09722c96`. Still to come: rest of `included()`, Lua order, AHK continuation sections.
 - `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
 - AI switch and macOS key pairs: `keyboard-macos-runtime` writes the rule, `keyboard-macos-engine` puts the subscription in its single last change of `init.lua`.
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
@@ -143,7 +143,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-dev-bench-tests` | 27/12 05:26 | 37 | `8025af4b97` | test(tools): list the equivalent mutants of the dev and bench scripts |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 05:47 | 49 | `07369547ee` | docs(mutation): note where the diagnostics lot stands, with its test counts |
-| `mutation/tools-maintainer-mutation-tests` | 27/12 05:38 | 99 | `d87d26a9c1` | docs(mutation): name the AutoHotkey include repair on the lot page |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 06:00 | 100 | `09722c964d` | fix(mutation): keep and serve a script imported under a query |
 | `mutation/updater-lua-end` | 27/12 05:12 | 2 | `fdcf6567a5` | fix(updater): name the Flatpak dispatch a give-up cancels |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
