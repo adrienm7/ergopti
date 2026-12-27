@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_update_offer_paused",
 	"tests.unit.updater.engine.archive.test_artifact_install",
 	"tests.unit.updater.engine.archive.test_artifact_feed",
 	"tests.unit.updater.ui.downloads.test_install_progress_window",

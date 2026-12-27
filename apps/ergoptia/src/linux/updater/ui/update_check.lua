@@ -254,6 +254,11 @@ function M.download_offered(updater, release, ctx)
 		if started ~= true and not owner.terminal then done(nil, "update dispatch refused", "download") end
 		return started == true
 	end
+	-- A window opened for a dispatch that refuses is never ended (a paused script).
+	if not current() then
+		Logger.info(LOG, "Update refused: the script is paused or the offer changed.")
+		return false
+	end
 	session_id = DownloadWindow.show({
 		kind = "app_update", label = Identifiers.app.display_name .. " " .. tag,
 		is_current = current, can_retry = can_retry,
