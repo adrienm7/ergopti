@@ -39,7 +39,8 @@ const PERMISSIONS = Object.freeze([
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
 	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
-	'android.permission.RECORD_AUDIO'
+	'android.permission.RECORD_AUDIO',
+	'android.permission.VIBRATE'
 ]);
 const LOOKS = ['light', 'dark'];
 
