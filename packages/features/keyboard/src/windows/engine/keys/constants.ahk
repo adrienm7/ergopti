@@ -702,7 +702,7 @@ _TapHoldEndPressClaim(KeyId) {
 TapHoldNewOwner() {
 	global _TH_SyntheticEpoch
 	return {Epoch: _TH_SyntheticEpoch, Held: false, Closed: false,
-		ReleaseOk: false, Retracted: false}
+		ReleaseOk: false, Retracted: false, LayerBelow: 0}
 }
 
 TapHoldOwnerCurrent(Owner) {

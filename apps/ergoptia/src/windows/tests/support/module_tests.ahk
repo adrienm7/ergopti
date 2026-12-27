@@ -1185,6 +1185,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/layers/test_layer_loader_context.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_layer_loader_long_text.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_layer_loader_toml.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_two_holders.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_entry.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_helpers.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_hold.ahk"] := true
@@ -3135,6 +3136,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_context.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_long_text.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_toml.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_two_holders.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_entry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_helpers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_hold.ahk
