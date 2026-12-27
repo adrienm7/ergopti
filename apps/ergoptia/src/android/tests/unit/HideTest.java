@@ -89,6 +89,25 @@ public class HideTest extends Bench {
 			}
 	}
 
+	/** Three words that miss a few dp give up the room beside them before any of their letters. */
+	@Test
+	public void wordsAreNarrowedBeforeTheyAreCut() throws Exception {
+		open("w390dp-h860dp-port-480dpi", 1170);
+		String[] three = { "règle", "« regle »", "réglette" };
+		words(three);
+		shot(fr, "hide_narrowed");
+		List<?> tips = (List<?>) g("tipBoxes");
+		Assert.assertEquals(3, tips.size());
+		float dp = k.getResources().getDisplayMetrics().density;
+		android.graphics.Paint p = new android.graphics.Paint();
+		p.setTypeface((android.graphics.Typeface) g("face"));
+		p.setTextSize(14 * dp);
+		for (int i = 0; i < 3; i++) Assert.assertTrue(
+			three[i],
+			((RectF) tips.get(i)).width() >= p.measureText(three[i]) + 13 * dp
+		);
+	}
+
 	/** With the two signs of Android taken in, from the corner: hide, settings, the other keyboards. */
 	@Test
 	public void theOthersStandBesideIt() throws Exception {
