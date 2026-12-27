@@ -120,7 +120,9 @@ helpers.describe("tap_hold (linux): the delay prompts", function()
 				.default_for(require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
 		end)
 	end)
+end)
 
+helpers.describe("tap_hold (linux): the delay prompts that write nothing", function()
 	helpers.it("writes nothing on a canceled prompt", function()
 		for which in pairs(SETTERS) do
 			with_prompts(function(world)

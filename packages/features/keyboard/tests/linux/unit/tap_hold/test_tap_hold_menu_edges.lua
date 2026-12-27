@@ -109,7 +109,9 @@ helpers.describe("tap_hold (linux): the lists and rows of the submenu", function
 			helpers.assert_eq(world.dialogs.prompts[1].message, T("menu.tapholds.tap_hold_dialog_prompt", 1000))
 		end)
 	end)
+end)
 
+helpers.describe("tap_hold (linux): rows the manifest does not declare", function()
 	helpers.it("builds no parent row when the absent row is not declared", function()
 		for _, declared in ipairs({ false, { {}, {} } }) do
 			local double = setmetatable({ template_rows = function() return declared or nil end },

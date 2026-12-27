@@ -116,7 +116,7 @@ helpers.describe("tap_hold (linux): the rows that open a window", function()
 		end)
 	end)
 
-	helpers.it("opens Ergopti Studio on the navigation layer through the menu's webview", function()
+	helpers.it("opens the layout editor on the navigation layer through the menu's webview", function()
 		local opened = {}
 		local bridge = { open_editor_window = function(webview, options) opened[#opened + 1] = { webview, options } end }
 		local webview = { show = function() end }
@@ -128,7 +128,7 @@ helpers.describe("tap_hold (linux): the rows that open a window", function()
 		end)
 	end)
 
-	helpers.it("logs a Studio that has no webview to open in", function()
+	helpers.it("logs a layout editor that has no webview to open in", function()
 		for name, webview in pairs({ none = false, broken = {} }) do
 			local bridge = { open_editor_window = function() error("must not open") end }
 			Fixture.with_menu({ ctx = { webview = webview or nil },

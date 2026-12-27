@@ -92,7 +92,9 @@ helpers.describe("tap_hold (linux): the submenu's key rows", function()
 			helpers.assert_eq(title_of(world, "escape"), "—")
 		end)
 	end)
+end)
 
+helpers.describe("tap_hold (linux): the names and delays of the key rows", function()
 	helpers.it("names an action from the catalogue, the gestures or its own id", function()
 		local gestures = { get_action_label = function(id)
 			if id == "own_action" then return "Mon action" end
