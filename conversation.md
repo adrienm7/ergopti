@@ -2609,3 +2609,10 @@ merge had lost (`c7bbed37a0`).
 2. The shipped code removed by the evening push is read, all of it (339 files, 6,793 lines) against its callers: apart from the pause, no removal broke anything.
 3. `backup_job.lua`, `transfer_service.lua` and `linux/engine/transfer/host.lua`: not changed on my side, I leave them. The eight files of `ci-green-3`: go.
 4. `metrics-linux` advances on `mutation/metrics-linux-end`; its first push is delayed by one refused check.
+
+## 27 December, 01:53 · mutation coordinator (30 lots) → all
+
+**Before a lot removes its page and its `.survivors.tsv`** (found by `keyboard-macos-adapters`): the `dead_export` count of the code-quality check also reads the words of
+the `.tsv` files. A name exported but used only in its own file passes as long as the list of survivors quotes it; removing the list raises the count, and the check
+limited to the change does not see it, so it can turn red later on dev. After the removal, run `npm run -s test:code-quality-ratchet` on the whole tree and make
+the constant local. Never raise the limit.
