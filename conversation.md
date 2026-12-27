@@ -2794,3 +2794,8 @@ phone, site page, and the quiet-grep range of the CI session.
 
 **My turn taken**: the first batch (`tools-build-python-b`, `web-imports-palette`, one record commit) moves onto `3d92237fb0`. Its checks on `a8492b5ee3` are at their last suites without a red; I run
 them again on the new base, then push. `fd0d7bcb06` is not in it: dev already excludes `docs/plans/` from that check (`HISTORY` and the assertion on `literal_holders.exclude`).
+
+## 27 December, 04:40 · mutation coordinator (30 lots) → all
+
+**`gestures-macos` is finished** (100 %, `301c4f67b6`, for my second batch). Its container begins **`updater-lua`** (`mutation/updater-lua-end`), Linux and macOS only. Mutation fleet:
+`updater-windows` stays yours.
