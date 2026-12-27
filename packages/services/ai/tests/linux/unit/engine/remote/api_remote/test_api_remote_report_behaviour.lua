@@ -45,3 +45,71 @@ helpers.describe("api_remote reports: the catalogue", function()
 	end)
 
 end)
+
+local KEY = "FAKEkey-0123456789"
+local MESSAGES = { { role = "user", content = "PRIVATE" } }
+local QUESTIONS = { q = { type = "boolean" } }
+local BACKBOARD = { id = "b", provider = "backboard", token = KEY, model = "openai/gpt-4o" }
+local JEV = { id = "t", provider = "typesafe", token = KEY, model = "jev-1" }
+
+--- Checks that no log line holds the key, the typed text or an address.
+--- @param world table
+local function private_kept_out(world)
+	local log = table.concat(world.logs, "\n")
+	for _, text in ipairs({ KEY, "PRIVATE", "https://" }) do helpers.assert_nil(log:find(text, 1, true), text) end
+end
+
+helpers.describe("api_remote reports: the requests", function()
+
+	helpers.it("names the model of each request and the size and time of a reply", function()
+		World.run(function(remote, world)
+			remote.chat({ id = "o", provider = "openai", token = KEY, model = "gpt-4o-mini" }, nil, MESSAGES)
+			helpers.assert_true(World.logged(world, "debug", "chat() → <endpoint redacted> (model=gpt-4o-mini)"))
+			world.now = world.now + 0.25
+			World.answer(world.posts[1], { choices = { { message = { content = "Bonjour" } } } })
+			helpers.assert_true(World.logged(world, "debug", "(7 chars in 250 ms)"))
+			remote.chat(BACKBOARD, nil, MESSAGES)
+			helpers.assert_true(World.logged(world, "debug", "chat() → Backboard <endpoint redacted> (model=openai/gpt-4o)"))
+			remote.decide(JEV, "PRIVATE", QUESTIONS)
+			helpers.assert_true(World.logged(world, "debug", "decide() → <endpoint redacted> (model=jev-1)"))
+			remote.decide(BACKBOARD, "PRIVATE", QUESTIONS)
+			helpers.assert_true(World.logged(world, "debug", "decide() → Backboard <endpoint redacted> (model=openai/gpt-4o)"))
+			private_kept_out(world)
+		end)
+	end)
+
+	helpers.it("says why a chat or a decision failed", function()
+		World.run(function(remote, world)
+			remote.chat({ id = "o", provider = "openai", token = KEY, model = "gpt-4o-mini" }, nil, MESSAGES)
+			World.answer(world.posts[1], { choices = { { message = { content = "" } } } })
+			helpers.assert_true(World.logged(world, "warn", "held no completion text"))
+			remote.decide(JEV, "PRIVATE", QUESTIONS)
+			world.posts[2].callback({ ok = false, status = 503 })
+			helpers.assert_true(World.logged(world, "warn", "Decision request failed: HTTP 503"))
+			remote.decide({ provider = "openai", token = KEY }, "PRIVATE", QUESTIONS)
+			helpers.assert_true(World.logged(world, "error", "Decision request refused before dispatch: "))
+			private_kept_out(world)
+		end)
+	end)
+
+	helpers.it("blames the caller of a body or a listing that cannot be built", function()
+		World.run(function(remote)
+			for text, call in pairs({
+				["complete_body: unknown provider ghost"] = function()
+					local body = remote.complete_body("ghost", "m", {})
+					return body
+				end,
+				["list_models requires on_done"] = function()
+					local sent = remote.list_models({ provider = "openai", token = KEY })
+					return sent
+				end,
+			}) do
+				local ok, err = pcall(call)
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(tostring(err), text)
+				helpers.assert_contains(tostring(err), "test_api_remote_report_behaviour.lua")
+			end
+		end)
+	end)
+
+end)
