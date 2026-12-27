@@ -114,7 +114,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 			View.MeasureSpec.EXACTLY
 		);
 		keys.measure(wide, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-		ground.refresh(keys.colors.back);
+		ground.refresh(keys.colors);
 		stage = Math.min(prefs.getInt(DONE + layout.id, 0), last());
 		begin();
 	}

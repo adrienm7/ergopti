@@ -182,7 +182,7 @@ final class Known {
 			Reglages.PREVIEW
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
-		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
+		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		put(COUNTED, EmojiUses.COUNTS);
@@ -190,7 +190,8 @@ final class Known {
 		put(TONED, EmojiUses.TONES);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
-		put(one(Palette.THEMES), "theme");
+		put(one(both(Palette.THEMES, Palette.READY)), "theme");
+		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);
 		put(one(Dress.STYLES), "style");
 		put(one(KeyboardView.THIRDS), "third");
 		put(one(KeyboardView.WORD_SIGNS), "wordSign");
@@ -227,6 +228,12 @@ final class Known {
 	}
 
 	private Known() {}
+
+	private static String[] both(String[] a, String[] b) {
+		String[] r = Arrays.copyOf(a, a.length + b.length);
+		System.arraycopy(b, 0, r, a.length, b.length);
+		return r;
+	}
 
 	private static String[] with(String[] values) {
 		return with(values, Mode.AS_NARROW);

@@ -154,6 +154,7 @@ function sharedClass() {
 		'shapes',
 		'arrangements',
 		'look',
+		'themes',
 		'hotstrings',
 		'practice',
 		'morse',

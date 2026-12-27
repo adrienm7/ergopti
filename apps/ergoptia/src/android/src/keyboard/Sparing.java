@@ -35,6 +35,11 @@ final class Sparing {
 		return low;
 	}
 
+	/** Whether Android saves power, whatever the setting says: what moves for pleasure alone stops then. */
+	boolean saves() {
+		return ((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isPowerSaveMode();
+	}
+
 	private static boolean low(Context c) {
 		PowerManager p = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
 		if (p.isPowerSaveMode()) return true;

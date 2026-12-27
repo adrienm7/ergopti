@@ -470,7 +470,7 @@ public final class Reglages
 		picture.rebuild();
 		picture.requestLayout();
 		picture.invalidate();
-		ground.refresh(picture.colors.back);
+		ground.refresh(picture.colors);
 	}
 
 	// ----- The menu -----
@@ -542,7 +542,7 @@ public final class Reglages
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
-		entry(THEME, Palette.THEME_NAMES[Math.max(0, Arrays.asList(Palette.THEMES).indexOf(Palette.theme(prefs)))]);
+		entry(THEME, Palette.named(Palette.theme(prefs)));
 		entry(
 			STYLE,
 			KeyboardView.LOOK_NAMES[
@@ -1251,6 +1251,7 @@ public final class Reglages
 							.remove("cFn")
 							.remove("cText")
 							.remove("cEnter")
+							.remove(Palette.TOP)
 							.apply();
 						recreate();
 					}
@@ -1824,6 +1825,9 @@ public final class Reglages
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
+		else if (slot.equals("readyThemes")) new ThemePages(ui, dressed).ready();
+		else if (slot.equals("nightTheme")) new ThemePages(ui, dressed).night();
+		else if (slot.equals("shareTheme")) new ThemePages(ui, dressed).share();
 		else if (slot.equals("accents")) accentColors();
 		else if (slot.equals("ownColors")) ownColors();
 		else if (slot.equals("background")) background();
@@ -2039,12 +2043,17 @@ public final class Reglages
 		color("Autre couleur d’accent", "cHot", picture.colors.accent);
 	}
 
+	/** Makes the whole screen again, in other colors. */
+	private final Act dressed = new Act() {
+		void run() {
+			recreate();
+		}
+	};
+
 	private void ownColors() {
 		presets();
-		color("Fond", "cBack", picture.colors.back);
-		color("Touches", "cKey", picture.colors.key);
+		new ThemeEditor(ui, this, mode, again).draw();
 		color("Touches spéciales", "cFn", picture.colors.special);
-		color("Lettres", "cText", picture.colors.ink);
 		color("Entrée", "cEnter", picture.colors.enter);
 	}
 

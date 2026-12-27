@@ -14,6 +14,11 @@ has none.
   `Backup` (export and import of the settings).
 - `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
   several fingers; `Spoken`: the keys for a screen reader.
+- Themes: `themes.json` of the touch-keyboard package holds the ready-made ones, six colors each, from which `Palette` derives
+  the others; `ThemePages`, `ThemeTile` and `ThemeEditor` choose and change them, `ThemeText` writes one as a line of text.
+  A contact sheet of them all is `out/shots/themes_sheet.png` after the tests.
+- `KeyShape`: the outline of a key; `Motion`: its short movement once struck, off until asked for, in power saving and when
+  Android removes the animations.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
