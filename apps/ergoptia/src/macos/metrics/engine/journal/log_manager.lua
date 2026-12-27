@@ -1184,6 +1184,9 @@ local _abandon_maintenance
 --- start resumes the replay at the persisted batch boundary.
 local LEDGER_REPLAY_KEY = "local_ledger_replay"
 
+--- The id a new cache gives its first row.
+local FIRST_EVENT_ID = 1
+
 --- Bytes between two progress lines of a long replay.
 local LEDGER_REPLAY_PROGRESS_BYTES = 32 * 1024 * 1024
 
@@ -1223,6 +1226,32 @@ local function _write_ledger_replay_state(db, state)
 	if not ok or type(encoded) ~= "string" then return false end
 	return db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(LEDGER_REPLAY_KEY) .. ", "
 		.. _sq(encoded) .. ");") == sqlite3.OK
+end
+
+--- Admits an open cache. One that never numbered a row is new, whatever left its
+--- file there, and gets the whole ledger replayed: only an ingest or the end of a
+--- replay stores a later id, so a start stopped before them is recognized.
+---@param db userdata
+---@return table|nil replay_state The replay to run before any ingest.
+---@return boolean fresh Whether the cache holds no row of this device yet.
+local function _admit_cache(db)
+	local fresh = SqliteWriter.get_next_event_id() == FIRST_EVENT_ID
+	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
+	-- previous one could carry a revision the new one reaches with other counts.
+	if fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then
+		Logger.error(LOG, "The saved Ergopti Studio read of the previous SQLite cache could not be removed.")
+	end
+	local replay_state = _read_ledger_replay_state(db)
+	-- 320 MB replayed here held the main thread 138 s (L64): the recovery
+	-- coroutine does it in bounded steps and resumes at its last recorded batch.
+	if fresh and replay_state == nil then
+		replay_state = LedgerReplay.new_state()
+		if not _write_ledger_replay_state(db, replay_state) then
+			error("the fresh cache cannot record its pending ledger replay", 0)
+		end
+	end
+	_local_ledger_replay_pending = replay_state ~= nil
+	return replay_state, fresh
 end
 
 --- Restore the exact replay owner's durable mode before publication or release.
@@ -3059,12 +3088,6 @@ local function _init(core_state)
 	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
 		require("metrics.engine.journal.purge_sources").rewritten_files(_paths))
 	PurgeLedger.sweep(_paths.data_sql_path)
-	local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil
-	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
-	-- previous one could carry a revision the new one reaches with other counts.
-	if cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then
-		Logger.error(LOG, "The saved Ergopti Studio read of the previous SQLite cache could not be removed.")
-	end
 
 	-- Initialise submodules.
 	SqliteWriter.init({ paths = _paths, device_obj = _device_obj, device_id = _device_id })
@@ -3084,17 +3107,9 @@ local function _init(core_state)
 			_paths.today_log_path, _reset_rollover_cache) then
 			error("pending canonical ledger recovery was refused", 0)
 		end
-		-- A fresh cache replays the whole ledger: 320 MB after a reboot emptied
-		-- TMPDIR held the main thread 138 s when it ran here (L64). The replay is
-		-- now the recovery coroutine's first stage, in bounded steps, and its
-		-- persisted state makes an interrupted one resume at its last batch.
-		if cache_was_fresh and db and not _write_ledger_replay_state(db, LedgerReplay.new_state()) then
-			error("the fresh cache cannot record its pending ledger replay", 0)
-		end
-		local replay_state = db and _read_ledger_replay_state(db) or nil
-		_local_ledger_replay_pending = replay_state ~= nil
-		local recovery_due = db and (replay_state ~= nil or cache_was_fresh
-			or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
+		local replay_state, cache_is_fresh
+		if db then replay_state, cache_is_fresh = _admit_cache(db) end
+		local recovery_due = db and (replay_state ~= nil or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
 		-- Restore persisted counters and n-gram context from meta.
 		if db then
 			local offset_val = 0
@@ -3119,7 +3134,7 @@ local function _init(core_state)
 		-- It ran synchronously here and held the event taps for 22 s (issue #104).
 		if recovery_due then
 			-- A rebuild already under way has cleared rows: that is no older cache.
-			if not cache_was_fresh and _aggregate_cache_revision(db) == PRE_ENCODING_REVISION
+			if not cache_is_fresh and _aggregate_cache_revision(db) == PRE_ENCODING_REVISION
 				and _read_recovery_progress(db) == nil then
 				_keep_pre_encoding_cache(db)
 			end
@@ -3209,6 +3224,13 @@ function M.ensure_ingest_running()
 	-- Safe to re-enter: open_db() is a no-op when a handle is already live.
 	if not SqliteWriter.get_db() then
 		if SqliteWriter.open_db() then
+			-- The file may have gone meanwhile: rows wait for the history it lacks
+			local reopened = SqliteWriter.get_db()
+			if reopened and not pcall(_admit_cache, reopened) then
+				SqliteWriter.close_db()
+				Logger.error(LOG, "The re-opened SQLite cache cannot record the history it lacks — ingest stays offline.")
+				return false
+			end
 			Logger.done(LOG, "SQLite cache re-opened after stop/start cycle.")
 		else
 			Logger.error(LOG, "Cannot re-open the SQLite cache after a stop/start cycle — ingest stays offline.")

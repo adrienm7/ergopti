@@ -83,7 +83,12 @@ local function writer(world, db)
 	local next_id = 10
 	return {
 		init = function() end,
-		open_db = function() world.opened = world.opened + 1; world.closed = false; return true end,
+		open_db = function()
+			world.opened, world.closed = world.opened + 1, false
+			-- As the real writer, which creates an absent file and numbers its rows from one
+			if world.attributes and world.attributes("/cache/db.sqlite") == nil then next_id = 1 end
+			return true
+		end,
 		close_db = function() world.closed = true; return true end,
 		get_db = function() if not world.closed then return db end end,
 		build_inserts = function(entry)

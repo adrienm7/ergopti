@@ -50,6 +50,25 @@ end
 
 local function copy_ports() return require("tests.support.metrics.purge_copy_ports") end
 
+--- Ends the process around the statement a plan names, as a kill would:
+--- plan.stop_before and plan.stop_after hold a part of it, and plan.cut_before
+--- ends a script of several statements where that part begins.
+--- @param run function fn(sql) -> result code
+--- @return function exec
+local function stopping_at(run)
+	return function(sql)
+		local cut = plan.cut_before and sql:find(plan.cut_before, 1, true)
+		if cut then
+			run(sql:sub(1, cut - 1))
+			stop_here()
+		end
+		if plan.stop_before and sql:find(plan.stop_before, 1, true) then stop_here() end
+		local code = run(sql)
+		if plan.stop_after and sql:find(plan.stop_after, 1, true) then stop_here() end
+		return code
+	end
+end
+
 --- The bridge's SQLite, with the prepared statement the foreign import uses.
 local function sqlite_port()
 	local bridge = require("tests.support.metrics.python_fixture").sqlite_over_stdio()
@@ -58,7 +77,9 @@ local function sqlite_port()
 		local db = open(path, ...)
 		if not db then return nil end
 		connections[#connections + 1] = db
-		local close = db.close
+		local close, exec = db.close, db.exec
+		local stopping = stopping_at(function(sql) return exec(db, sql) end)
+		function db:exec(sql) return stopping(sql) end
 		function db:close()
 			for index, owned in ipairs(connections) do
 				if owned == self then table.remove(connections, index) break end
@@ -228,6 +249,15 @@ end
 
 function steps.rollover(manager)
 	assert(manager.day_rollover() == true, "the day must roll over")
+	settle(manager)
+end
+
+--- The metrics are switched off, the system empties the temporary folder, and
+--- they are switched on again in the same session.
+function steps.lose_cache_while_off(manager)
+	assert(manager.stop() == true, "the metrics must stop")
+	assert(os.remove(manager.get_sqlite_path()))
+	assert(manager.ensure_ingest_running() == true, "the metrics must start again")
 	settle(manager)
 end
 
