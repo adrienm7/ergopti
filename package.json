@@ -748,6 +748,7 @@
 		"codegen:site-content": "node ./tools/codegen/site/codegen-site-content.cjs",
 		"codegen:user-features": "node ./tools/codegen/site/codegen-user-features.cjs && node ./tools/codegen/site/codegen-user-feature-lists.cjs",
 		"test:user-features": "node ./tools/test/test-user-features.cjs",
+		"test:user-features-lists": "node ./tools/test/test-user-features-lists.cjs",
 		"codegen:site-layout-metrics": "node ./tools/codegen/site/codegen-site-layout-metrics.cjs",
 		"site-content:history": "node ./tools/codegen/site/codegen-site-history.cjs",
 		"test:macos-background-bundles": "node ./tools/test/test-macos-background-bundles.cjs",

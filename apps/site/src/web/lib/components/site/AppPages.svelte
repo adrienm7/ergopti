@@ -10,6 +10,7 @@
 	const { t, link } = pageTranslator();
 	const PAGES = [
 		'app',
+		'features',
 		'expansion',
 		'keys',
 		'actions',

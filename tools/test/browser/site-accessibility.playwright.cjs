@@ -94,6 +94,8 @@ const UNFOLDED_DISCLOSURES = Object.freeze({
 	'/download/linux': 'details.fold, details.unsure',
 	'/download/android': 'details.fold',
 	[`/${APP_ROUTE}/ai`]: 'details.providers',
+	[`/${APP_ROUTE}/features/windows`]: 'details.options',
+	[`/${APP_ROUTE}/features/android`]: 'details.options',
 	[`/${APP_ROUTE}/text-expansion/french-autocorrection`]: 'details.part',
 	[`/${APP_ROUTE}/actions`]: 'details.part'
 });
