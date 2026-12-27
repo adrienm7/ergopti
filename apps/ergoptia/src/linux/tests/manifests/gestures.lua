@@ -75,4 +75,6 @@ return {
 	"tests.unit.gestures.engine.config.test_manager_picker_fields",
 	"tests.unit.gestures.engine.config.test_manager_switch_refusals",
 	"tests.unit.gestures.engine.engine.test_running_capture_admission",
+	"tests.unit.gestures.engine.config.test_manager_parameterless_actions",
+	"tests.unit.gestures.engine.config.test_manager_switch_overtaken",
 }
