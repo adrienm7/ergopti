@@ -22,6 +22,10 @@ ending = { before = 100, next = 0, grammar = 120, beyond = 0 }
 # three words seen together once are no proof, so they never say more than this.
 max_beyond = 15
 
+# A dot after these shortens them and ends no sentence, whatever the capitals.
+[sentence]
+shortened = ["etc", "cf", "vs", "dr", "mr", "mrs", "prof", "st", "e.g", "i.e", "approx", "tel"]
+
 [detection]
 # Several languages: the last words typed tell which one this text is in. The
 # words of another one then lose what separates the two, up to this. A word a
@@ -117,6 +121,9 @@ cost_neighbour = 4
 # where the finger fell (« chein » is not « hein »).
 cost_brushed = 12
 cost_doubled = 4
+# The space bar hit for a letter just above it, after letters that are a word
+# already: they were meant as one most of the time (« par enir » is « parvenir »).
+cost_space_hit = 35
 cost_swapped = 5
 cost_missing = 9
 cost_other = 40
@@ -270,6 +277,7 @@ subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
 # What may stand between them.
 between = ["pas", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
+shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
 sounds = ["o au", "o eau", "au eau", "f ph", "s ss", "ss c", "s c", "k qu", "c qu", "c k", "an en", "am em", "in ain", "in ein", "ain ein", "e ai", "ai ei", "g j", "g gu", "z s", "i y", "t th", "sion tion", "x cs", "r rh", "eu oeu", "ill y", "ou ew", "ch sh"]
@@ -286,6 +294,7 @@ vocabulary = { forgotten = ["a"] }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
 ligature = false
 elisions = []
+shortened = ["ms", "jr", "sr", "inc", "ltd", "dept", "jan", "feb", "aug", "sept", "oct", "nov", "dec", "a.m", "p.m"]
 margin_homophone = { quiet = 69, normal = 53, eager = 40 }
 margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
@@ -311,6 +320,7 @@ vocabulary = { max_words = 25000, capital_share = 0.5, refuse_bare = true }
 chatty = ["ich", "mich", "mir", "mein", "meine", "meinen", "du", "dich", "dir", "dein", "deine", "deinen", "wir", "uns", "ihr", "euch", "ja", "nein", "danke", "bitte", "hallo", "tschüss", "okay", "ok"]
 ligature = false
 elisions = []
+shortened = ["z.b", "z. b", "bzw", "usw", "d.h", "d. h", "u.a", "u. a", "ca", "ggf", "evtl", "inkl", "bspw", "hr", "fr", "str", "nr", "abs", "vgl", "sog", "o.ä"]
 margin_homophone = { quiet = 83, normal = 64, eager = 48 }
 margin_real = { quiet = 65, normal = 48, eager = 36 }
 margin_form = { quiet = 52, normal = 40, eager = 30 }
@@ -332,6 +342,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["yo", "me", "mí", "mi", "mis", "tú", "te", "ti", "tu", "tus", "nos", "nosotros", "sí", "no", "gracias", "hola", "adiós", "vale", "buenos", "buenas"]
 ligature = false
 elisions = []
+shortened = ["sr", "sra", "srta", "dra", "ud", "uds", "p. ej", "p.ej", "ej", "avda", "núm", "pág", "aprox", "ecc"]
 accent_before_margin = { quiet = 22, normal = 14, eager = 9 }
 margin_homophone = { quiet = 91, normal = 70, eager = 52 }
 margin_real = { quiet = 68, normal = 50, eager = 38 }
@@ -353,6 +364,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
 ligature = false
 elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
+shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "pag", "ca"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
 sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
@@ -366,6 +378,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
 ligature = false
 elisions = []
+shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", "aprox", "ltda"]
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
@@ -385,6 +398,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["ik", "me", "mij", "mijn", "jij", "je", "jou", "jouw", "we", "wij", "ons", "jullie", "ja", "nee", "bedankt", "dank", "hallo", "hoi", "doei", "oké"]
 ligature = false
 elisions = []
+shortened = ["bijv", "enz", "o.a", "d.w.z", "m.b.t", "t.a.v", "i.p.v", "mevr", "dhr", "nr", "blz", "ca", "evt", "incl", "excl"]
 margin_homophone = { quiet = 65, normal = 50, eager = 38 }
 margin_real = { quiet = 59, normal = 44, eager = 33 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }

@@ -27,7 +27,7 @@ import java.util.Set;
  */
 public final class MeasureMistakes {
 	/** The kinds, in the order they are printed; the names are those of context_quality.json. */
-	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND }
+	enum Kind { MISSING, DOUBLED, TRIPLED, SWAPPED, NEIGHBOUR, EXTRA, ACCENTS, APOSTROPHE, GLUED, SPACE, TWO, HOMOPHONE, REAL, SHORT, SOUND, SPACED }
 
 	/** Words measured for each kind at most: more would not move a figure by one percent. */
 	private int wanted = 3000;
@@ -291,6 +291,14 @@ public final class MeasureMistakes {
 				made.before += word.lower.substring(0, cut) + " ";
 				made.isCut = true;
 				asTyped = word.lower.substring(cut);
+				break;
+			case SPACED:
+				if (word.lower.length() < SHORTEST_TWO || !isLong) return null;
+				int missed = 1 + random.nextInt(word.lower.length() - 2);
+				if (!typist.isBesideSpace(word.lower.charAt(missed))) return null;
+				made.before += word.lower.substring(0, missed) + " ";
+				made.isCut = true;
+				asTyped = word.lower.substring(missed + 1);
 				break;
 			case HOMOPHONE:
 				List<String> others = confusedWith(word.lower);

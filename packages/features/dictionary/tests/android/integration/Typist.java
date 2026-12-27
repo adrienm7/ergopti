@@ -75,6 +75,11 @@ final class Typist {
 		return plain.isEmpty() ? null : byLetter.get(plain.charAt(0));
 	}
 
+	/** Whether a letter is on a key beside the space bar. */
+	boolean isBesideSpace(char letter) {
+		return near.besideSpace(letter);
+	}
+
 	/** Whether every letter of a word has a key. */
 	boolean canType(String word) {
 		for (int i = 0; i < word.length(); i++) if (keyOf(word.charAt(i)) == null) return false;

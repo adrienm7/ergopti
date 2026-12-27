@@ -304,6 +304,41 @@
 			"language": "fr",
 			"before": "Привет je ",
 			"answer": ["#", "je", ""]
+		},
+		{
+			"language": "fr",
+			"before": "des pommes, etc. ",
+			"answer": ["", "#", ""]
+		},
+		{
+			"language": "fr",
+			"before": "voir p. ex. la",
+			"answer": ["", "#", "la"]
+		},
+		{
+			"language": "fr",
+			"before": "c’est M. Du",
+			"answer": ["", "#", "Du"]
+		},
+		{
+			"language": "fr",
+			"before": "le film. Il",
+			"answer": ["", "^", "Il"]
+		},
+		{
+			"language": "en",
+			"before": "fruits, e.g. ap",
+			"answer": ["", "#", "ap"]
+		},
+		{
+			"language": "en",
+			"before": "the item. It",
+			"answer": ["", "^", "It"]
+		},
+		{
+			"language": "de",
+			"before": "Obst, z.B. Äp",
+			"answer": ["", "#", "Äp"]
 		}
 	],
 	"suggest": [
@@ -2941,6 +2976,46 @@
 			"before": "Bon jour",
 			"next": "^",
 			"answer": ["join", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "sans pou oir",
+			"next": "dire",
+			"answer": ["join", "pouvoir"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis tou ours",
+			"next": "là",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la ille",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la vie",
+			"next": "est",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "au ourd",
+			"next": "hui",
+			"answer": []
 		}
 	],
 	"learning": [

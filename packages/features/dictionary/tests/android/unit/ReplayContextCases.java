@@ -114,7 +114,7 @@ public final class ReplayContextCases {
 				user = new UserWords(letters, rules);
 				return "";
 			case "learn":
-				user.learn(Context.of(f[2], rules.elisions(f[1]), letters), f[3]);
+				user.learn(Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters), f[3]);
 				return "";
 			case "keep":
 				user.keep(f[1]);
@@ -132,7 +132,7 @@ public final class ReplayContextCases {
 			case "each":
 				return visited(languages.get(f[1]), f[2].split(","));
 			case "context":
-				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
+				Context read = Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;
 			case "min-times":
 				user.setMinTimes(Integer.parseInt(f[1]));
@@ -143,7 +143,7 @@ public final class ReplayContextCases {
 			case "join":
 			case "next-letters":
 			case "alternatives":
-				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
+				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), rules.shortened(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct") || f[0].equals("mend") || f[0].equals("join")) {

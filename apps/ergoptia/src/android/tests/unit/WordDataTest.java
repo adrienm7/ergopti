@@ -218,6 +218,9 @@ public class WordDataTest {
 			{ "10 m?s", "est", null },
 			{ "me?s", "est", null },
 			{ "l?", "je", null },
+			{ "d.", "pain", null },
+			{ "J.", "pain", null },
+			{ "?the", "pain", null },
 			{ "zz.", "je", null },
 			{ "l'.", "je", null },
 			{ "mang.", "je", null },
@@ -265,6 +268,18 @@ public class WordDataTest {
 		Assert.assertEquals(java.util.Arrays.asList("un", "allé"), found);
 	}
 
+	/** A dot that shortens a word ends no sentence. */
+	@Test
+	public void shortened() throws IOException {
+		String[] heads = rules().elisions("fr");
+		String[] cut = rules().shortened("fr");
+		for (String before : new String[] { "des pommes, etc. ", "Etc. ", "voir p. ex. ", "(cf. " })
+			Assert.assertFalse(before, Context.of(before, heads, cut, letters()).startsSentence());
+		for (String before : new String[] { "le film. ", "un tapecf. ", "etc! ", "f. ", "2etc. " })
+			Assert.assertTrue(before, Context.of(before, heads, cut, letters()).startsSentence());
+		Assert.assertTrue(Context.of("etc. ", heads, letters()).startsSentence());
+	}
+
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
 	@Test
 	public void typedOften() throws IOException {
@@ -290,6 +305,10 @@ public class WordDataTest {
 	public void cutInTwo() throws IOException {
 		UserWords user = new UserWords(letters(), rules());
 		WordEngine french = engine("fr", "french", user, rules());
+		java.util.ArrayList<KeyNeighbours.Key> keys = new java.util.ArrayList<>();
+		keys.add(new KeyNeighbours.Key(" ", 0, 1, 4, 1));
+		for (int i = 0; i < 4; i++) keys.add(new KeyNeighbours.Key("cvbn".substring(i, i + 1), i, 0, 1, 1));
+		french.setNeighbours(new KeyNeighbours(keys));
 		for (String[] g : new String[][] {
 			{ "bon jour", "bonjour" },
 			{ "j’ai fini impor tant", "important" },
@@ -305,6 +324,8 @@ public class WordDataTest {
 			{ "le 3 jour", null },
 			{ "tom ber", null },
 			{ "les voitu res", "voitures" },
+			{ "bo jour", "bonjour" },
+			{ "la ille", null },
 		})
 			Assert.assertEquals(g[0], g[1], joined(french, g[0]));
 		user.keep("tant");

@@ -71,6 +71,7 @@ public final class WordEngine {
 	private volatile KeyNeighbours neighbours;
 	/** What stands before an apostrophe as a word of its own, in every language. */
 	private final String[] elisions;
+	private final String[] shortened;
 
 	private final int step;
 	/** How much each witness counts when a word is corrected, between two forms of one word, and for the ends offered. */
@@ -90,6 +91,7 @@ public final class WordEngine {
 	private final int costBrushed;
 	private final int costDoubled;
 	private final int costSwapped;
+	private final int costSpaceHit;
 	private final int costMissing;
 	private final int costOther;
 	private final int costUnfinished;
@@ -131,8 +133,13 @@ public final class WordEngine {
 		this.neighbours = neighbours;
 		this.user = user;
 		List<String> heads = new ArrayList<String>();
-		for (Vocabulary vocabulary : languages) heads.addAll(Arrays.asList(rules.elisions(vocabulary.language)));
+		List<String> cut = new ArrayList<String>();
+		for (Vocabulary vocabulary : languages) {
+			heads.addAll(Arrays.asList(rules.elisions(vocabulary.language)));
+			cut.addAll(Arrays.asList(rules.shortened(vocabulary.language)));
+		}
 		elisions = heads.toArray(new String[0]);
+		shortened = cut.toArray(new String[0]);
 		for (Vocabulary vocabulary : guards) {
 			spellings.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".spellings"));
 			sounds.put(vocabulary, pairs(rules, "languages." + vocabulary.language + ".sounds"));
@@ -162,6 +169,7 @@ public final class WordEngine {
 		costBrushed = rules.number("correction.cost_brushed");
 		costDoubled = rules.number("correction.cost_doubled");
 		costSwapped = rules.number("correction.cost_swapped");
+		costSpaceHit = rules.number("correction.cost_space_hit");
 		costMissing = rules.number("correction.cost_missing");
 		costOther = rules.number("correction.cost_other");
 		costSound = rules.number("correction.cost_sound");
@@ -1071,28 +1079,36 @@ public final class WordEngine {
 			&& end.indexOf(Letters.APOSTROPHE) < 0 && Character.isLetter(start.charAt(0)) && start.indexOf(Letters.APOSTROPHE) < 0;
 		if (!isWord || start.length() + end.length() < minLengthJoined || user.isKept(end) || user.isKept(start)) return null;
 		if (names.contains(start) || names.contains(end) || isOwn(end) || isOwn(start)) return null;
-		String whole = start + end;
 		Context before = context.ofPrevious();
 		Map<String, Integer> learnedAfter = user.after(before.second);
+		int apart = NEVER;
+		for (Vocabulary other : languages) {
+			int first = other.placeOf(start);
+			int second = other.placeOf(end);
+			Place there = new Place(other, before, learnedAfter, next).forAnyone();
+			int one = first < 0 ? strangerScore(start) : there.followedBy(end).score(first);
+			int two = second < 0 ? strangerScore(end) : there.after(before, start).score(second);
+			apart = Math.max(apart, one + two - CERTAIN_SCORE);
+		}
 		Correction best = null;
 		int most = 0;
 		for (Vocabulary vocabulary : languages) {
-			int joined = vocabulary.placeOf(whole);
-			if (joined < 0 || vocabulary.isOnlyName(whole)) continue;
 			Place place = new Place(vocabulary, before, learnedAfter, next).forAnyone();
-			int apart = NEVER;
-			for (Vocabulary other : languages) {
-				int first = other.placeOf(start);
-				int second = other.placeOf(end);
-				Place there = new Place(other, before, learnedAfter, next).forAnyone();
-				int one = first < 0 ? strangerScore(start) : there.followedBy(end).score(first);
-				int two = second < 0 ? strangerScore(end) : there.after(before, start).score(second);
-				apart = Math.max(apart, one + two - CERTAIN_SCORE);
+			int least = margin(vocabulary, "joined", strength);
+			int joined = joinedScore(place, start + end);
+			if (joined - apart >= least && joined - apart > most) {
+				most = joined - apart;
+				best = new Correction(vocabulary.shown(vocabulary.placeOf(start + end)), Kind.JOIN);
 			}
-			int gained = place.score(joined) - apart;
-			if (gained < margin(vocabulary, "joined", strength) || gained <= most) continue;
-			most = gained;
-			best = new Correction(vocabulary.shown(joined), Kind.JOIN);
+			if (joined - apart >= least) continue;
+			// « bo jour »: the finger hit the space bar for a letter just above it.
+			for (char missed : neighbours.around(' ').toCharArray()) {
+				String whole = start + missed + end;
+				int gained = joinedScore(place, whole) - (isListed(start) ? costSpaceHit : costNeighbour) - apart;
+				if (gained < least || gained <= most) continue;
+				most = gained;
+				best = new Correction(vocabulary.shown(vocabulary.placeOf(whole)), Kind.JOIN);
+			}
 		}
 		return best;
 	}
@@ -1119,14 +1135,16 @@ public final class WordEngine {
 		if (at < 0 && loneApostrophe(token) >= 0) {
 			// « pou' » is « pour », and « g'and » is « grand »: no word stands on both sides of it.
 			int mark = loneApostrophe(token);
-			String whole = letters.toLower(Context.of(before, elisions, letters).typed);
+			String whole = letters.toLower(Context.of(before, elisions, shortened, letters).typed);
 			if (mark == 0 || (whole != null && whole.indexOf(Letters.APOSTROPHE) >= 0 && !knows(whole))) at = mark;
 		}
 		if (at < 0 || token.length() == 1) return null;
 		// « word, » ends with a sign that was meant, unless what it leaves is no word: « bonjou. ».
 		boolean isEnd = at == token.length() - 1 && ENDS.indexOf(token.charAt(at)) >= 0;
-		String left = letters.toLower(Context.of(before.substring(0, start + at), elisions, letters).typed);
+		String left = letters.toLower(Context.of(before.substring(0, start + at), elisions, shortened, letters).typed);
 		if (isEnd && (left == null || left.isEmpty() || knows(left))) return null;
+		// « M. », « J. »: a letter and its dot are an initial.
+		if (token.length() == 2 && token.charAt(1) == '.') return null;
 		// « :s » is a smiley, and « ;e » says nothing before the word after it.
 		if (token.length() < minLengthAccent && (next == null || next.equals(Context.START) || next.equals(Context.BREAK))) return null;
 		KeyNeighbours near = neighbours;
@@ -1136,13 +1154,13 @@ public final class WordEngine {
 		// « TO.JOURS » wants a capital; the only one of « .N » tells nothing.
 		Letters.Shape written = token.length() > 2 && letters.shape(token) == Letters.Shape.UPPER ? Letters.Shape.UPPER : Letters.Shape.LOWER;
 		for (char letter : near.around(sign).toCharArray()) {
-			if (!isWritten(letter)) continue;
+			if (!isWritten(letter) || (at == 0 && isApostrophe(letter))) continue;
 			String text = before.substring(0, start + at) + letters.write(String.valueOf(letter), written) + before.substring(start + at + 1);
 			compareMended(text, start, next, costOf(near, near.plain(sign), letter, touches, at), contest);
 		}
 		if (contest.kind == null || contest.score < minScore) return null;
 		if (contest.score - Math.max(0, Math.max(apart, contest.second)) < rules.number("correction.margin_sign", strength)) return null;
-		boolean isCapital = at == 0 && ((near.plain(sign) != sign && !isApostrophe(sign)) || Context.of(before.substring(0, start), elisions, letters).startsSentence());
+		boolean isCapital = at == 0 && ((near.plain(sign) != sign && !isApostrophe(sign)) || Context.of(before.substring(0, start), elisions, shortened, letters).startsSentence());
 		return new Correction(isCapital ? letters.write(contest.shown, Letters.Shape.TITLE) : contest.shown, Kind.EDIT);
 	}
 
@@ -1179,7 +1197,7 @@ public final class WordEngine {
 		int start = at;
 		while (start > 0 && Character.isLetter(before.charAt(start - 1))) start--;
 		String left = letters.toLower(before.substring(start, at));
-		Context after = Context.of(before, elisions, letters);
+		Context after = Context.of(before, elisions, shortened, letters);
 		String right = letters.toLower(after.typed);
 		if (left == null || right == null) return CERTAIN_SCORE;
 		int best = NEVER;
@@ -1197,7 +1215,7 @@ public final class WordEngine {
 
 	/** Adds to a contest the words that a text ends with, once a letter stands where the sign was. */
 	private void compareMended(String text, int start, String next, int cost, Contest contest) {
-		Context context = Context.of(text, elisions, letters);
+		Context context = Context.of(text, elisions, shortened, letters);
 		String typed = letters.toLower(context.typed);
 		Letters.Shape shape = letters.shape(context.typed);
 		if (typed == null || typed.isEmpty() || shape == Letters.Shape.MIXED) return;
@@ -1216,6 +1234,11 @@ public final class WordEngine {
 				contest.add(shown, shown, Kind.EDIT, place.score(word) - cost);
 			}
 		}
+	}
+
+	private static int joinedScore(Place place, String whole) {
+		int joined = place.vocabulary.placeOf(whole);
+		return joined < 0 || place.vocabulary.isOnlyName(whole) ? NEVER / 2 : place.score(joined);
 	}
 
 	/** What a word no text shows scores: much less when no dictionary has it either. */
