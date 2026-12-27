@@ -166,6 +166,59 @@ public class LanguagesTest extends Bench {
 		Assert.assertEquals(2, asked.size());
 	}
 
+	/** The words of a former version of the app, in a format this one refuses: French of @format 1, and one cut short. */
+	private void former(String code, boolean cut) throws Exception {
+		byte[][] now = Languages.read(published(code));
+		byte[] context = new String(now[1], "UTF-8").replaceFirst("(?m)^@format \\d+$", "@format 1").getBytes("UTF-8");
+		if (cut) context = "@words\nx:un\n".getBytes("UTF-8");
+		for (File f : c.getFilesDir().listFiles()) if (f.getName().startsWith("words-" + code)) f.delete();
+		Files.write(
+			new File(c.getFilesDir(), "words-" + code + "-0123456789abcdef.gz").toPath(),
+			packed((now[0].length + "\n").getBytes("UTF-8"), now[0], context)
+		);
+	}
+
+	private void updatedApp(boolean carried, boolean cut) throws Exception {
+		final byte[] b = Files.readAllBytes(published("fr").toPath());
+		offer(b);
+		Languages.list = Languages.list
+			.replace("de\tgerman.gz", "fr\tfr.gz")
+			.replace(PLACE, carried ? "asset:words/" : PLACE);
+		Languages.carried = (name, most) -> b;
+		former("fr", cut);
+		Store.prefs(c)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "en", false)
+			.putBoolean(Drawn.ON, true)
+			.putBoolean("caps", false)
+			.commit();
+		refusal = new IOException("no network");
+		if (carried) Languages.carried = (name, most) -> {
+			throw new IOException("not yet");
+		};
+		start(1170);
+		came();
+		ready();
+		// Nothing to read yet: the keys write what they are told, and nothing stops.
+		Assert.assertEquals("bonjuor ", after("bonjuor "));
+		k.drew(new float[] { 1, 2 }, new float[] { 1, 1 }, 2, letter -> new float[] { 1, 1 });
+		refusal = null;
+		Languages.carried = (name, most) -> b;
+		later(1);
+		ready();
+		Assert.assertEquals("one file of French", 1, c.getFilesDir().listFiles((d, n) -> n.startsWith("words-fr")).length);
+		Assert.assertNotEquals("words-fr-0123456789abcdef.gz", Languages.stored(c, "fr").getName());
+		Assert.assertEquals("", Languages.status(c, "fr"));
+		Assert.assertEquals("bonjour ", after("bonjuor "));
+	}
+
+	/** After an update of the app, its own words take the place of those it cannot read, from the app or from the network. */
+	@Test
+	public void wordsOfAFormerFormatAreReplaced() throws Exception {
+		for (boolean carried : new boolean[] { true, false })
+			for (boolean cut : new boolean[] { false, true }) updatedApp(carried, cut);
+	}
+
 	/** A carried file is checked like one that came from the network. */
 	@Test
 	public void aDamagedCarriedFileIsNotKept() throws Exception {
@@ -382,7 +435,7 @@ public class LanguagesTest extends Bench {
 	public void beforeTheWords() {
 		Predictor p = new Predictor(c);
 		Assert.assertFalse(p.ready() || p.knows("bonjour"));
-		Assert.assertNull(p.correct("bonjuor"));
+		Assert.assertNull(p.correct("bonjuor", Predictor.END));
 		Assert.assertTrue(p.suggest("bonj").isEmpty() && p.alternatives("bonj", 2).isEmpty() && p.next("bonj").isEmpty());
 		p.keep("zorblax");
 		p.forget("zorblax");

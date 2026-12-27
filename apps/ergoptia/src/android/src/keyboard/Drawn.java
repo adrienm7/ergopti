@@ -2,6 +2,7 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -92,11 +93,16 @@ final class Drawn {
 		if (trees != null && !changed) return;
 		trees = new FutureTask<Glide.Tree[]>(
 			new Callable<Glide.Tree[]>() {
-				public Glide.Tree[] call() throws IOException {
+				public Glide.Tree[] call() {
 					List<Glide.Tree> r = new ArrayList<Glide.Tree>();
 					for (String[] l : Languages.ALL) {
 						File words = Languages.stored(c, l[0]);
-						if (words != null && Predictor.uses(c, l[0])) r.add(read(words));
+						if (words != null && Predictor.uses(c, l[0])) try {
+							r.add(read(words));
+						} catch (IOException | RuntimeException e) {
+							// Of another version of the app: its own words are on their way, and are read when they arrive.
+							Log.w("Clavier", "drawn words of " + l[0], e);
+						}
 					}
 					return r.toArray(new Glide.Tree[0]);
 				}
