@@ -87,8 +87,9 @@ test('the preflight asks about the retained descriptor with SDK constants and no
 });
 
 test('projected constants replace those of the bridge', () => {
-	const projected = { event_class: 21, event_id: 22, target_type: 3 };
-	const result = preflight({ eventClass: 'bad', eventID: 'bad' }, projected);
+	const projected = { event_class: 21, event_id: 22, target_type: 23 };
+	const descriptor = { descriptorType: 23, aeDesc: {} };
+	const result = preflight({ eventClass: 'bad', eventID: 'bad', descriptor }, projected);
 	assert.strictEqual(result.code, 0);
 	assert.deepEqual(result.calls[1].slice(1), [21, 22, false]);
 });

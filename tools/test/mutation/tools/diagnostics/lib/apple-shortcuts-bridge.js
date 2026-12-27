@@ -5,7 +5,7 @@
  * MODULE: Shortcuts Probe Fake Native Bridge
  * DESCRIPTION:
  * Loads the discovery probe on a recording bridge. The script is compiled under
- * its real file name, so that coverage sees which of its lines a test ran.
+ * its real file name, so that a failure points at the probe's own lines.
  * ==============================================================================
  */
 
