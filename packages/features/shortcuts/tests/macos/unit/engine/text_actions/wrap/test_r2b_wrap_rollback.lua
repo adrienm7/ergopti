@@ -11,24 +11,14 @@
 local helpers = require("tests.helpers")
 local World = require("tests.unit.shortcuts.engine.text_actions.wrap.wrap_world")
 
+local Wrap = require("tests.unit.shortcuts.engine.text_actions.wrap.r2b_wrap_helpers")
+
 local DELAYS = World.DELAYS
-local PLAIN = World.PLAIN_UTI
 local logged = World.logged
-local WRAPPED = { [PLAIN] = "(word)" }
-
-local function wrap(world)
-	return world.text.wrap_selection("word", "(", ")")
-end
-
-local function assert_restored(world)
-	helpers.assert_eq(world.clipboard, world.initial)
-	helpers.assert_eq(world.text.has_pending_text_action(), false)
-end
-
-local function reported(world, fragment)
-	world.run_deferred()
-	helpers.assert_true(logged(world, "error", fragment), "missing: " .. fragment)
-end
+local WRAPPED = { [World.PLAIN_UTI] = "(word)" }
+local wrap = Wrap.wrap
+local assert_restored = Wrap.assert_restored
+local reported = Wrap.reported
 
 local function not_reported(world, fragment)
 	world.run_deferred()
