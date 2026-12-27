@@ -329,6 +329,18 @@ const paragraph = (...children) => new Element('p', '', children);
 	assert.equal(page.status_text(), '1_/_1');
 }
 
+// Only a later match is redrawn: the next one asked for must be on the page.
+{
+	const first = paragraph('one key');
+	const second = paragraph('two key');
+	const page = load([first, second]);
+	page.find('key');
+	page.body.replaceChild(paragraph('new key'), second);
+	page.find('key');
+	assert.deepEqual(page.current(), [1], 'the redrawn match is highlighted');
+	assert.equal(page.status_text(), '2_/_2');
+}
+
 // ===================================================
 // ======= 5/ What is never marked ===================
 // ===================================================
