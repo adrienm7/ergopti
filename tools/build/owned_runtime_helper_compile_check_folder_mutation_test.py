@@ -18,7 +18,7 @@ SPEC.loader.exec_module(CHECK)
 
 class Folder(unittest.TestCase):
     def test_a_vanished_private_folder_is_named_before_anything_is_made_in_it(self):
-        gone = ROOT / "tools/build/no-such-private-folder"
+        gone = ROOT / "no-such-private-folder"
         self.assertFalse(gone.exists())
         temporary = mock.MagicMock()
         temporary.return_value.__enter__.return_value = str(gone)
