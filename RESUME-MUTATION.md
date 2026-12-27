@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 08:40 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 09:02 (Paris) from what is on GitHub; dev is `16b5a1b8e5`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -116,6 +116,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `metrics-macos` `4e95a6520a` on GitHub (Purge and cache corrected), measure at 38 files of 67. `tools-build-node`: 426 kills judged again, none false: closed. `shortcuts-lua` `9ca99a67`: 100 %, last checks running.
 - **Next batch adds**: `shortcuts-windows` `0ab6cbba` (100 %, read), `tools-diagnostics-python` is now `e337813cde`, `keyboard-linux-after` `c9e2485841`, `keyboard-macos-runtime` `3c0132bc3f` after the engine (its push is to be confirmed). The container of `shortcuts-windows` now shares `hotstrings-windows` on `mutation/hotstrings-windows-b-end`.
 - **Broad equivalents** (found by `ai-linux`): an entry without `occurrence` covers every mutant of the same line and change, so a real survivor can hide. On dev, Lua only: 2,070 such entries, 8,010 places (ai-macos-models, platform-lua, ai-macos-api, hotstrings-macos, diagnostics, hotstrings-linux). The tool must refuse them (`tools-maintainer-mutation`), then these closed lots are judged again: a work to share out.
+- **Batch 5 assembled on batch 4** (local branch `batch-5`, not verified): the six lots listed as « next batch », engine included, runtime not yet. After it: `tools-maintainer-mutation` `56288bac93` (kills confirmed twice and named, `--rejudge-unnamed`), `updater-lua`, `shortcuts-lua`.
+- Order of the pushes to dev: my batch 4 (verification running since 08:35), then the orchestrator's `ci-green-3-third` `c3a9ab0894`, then my batch 5.
 
 ## Branches
 
@@ -141,7 +143,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 07:28 | 103 | `99d9ca1e2b` | test(keyboard): share the helpers that start a second bridge |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 07:17 | 81 | `51ffa52ed6` | test(keyboard): finish the measure of the macOS runtime mutation lot |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 08:30 | 187 | `3c0132bc3f` | docs(keyboard): close the macOS runtime mutation lot |
 | `mutation/keyboard-windows-tests` | 27/12 07:09 | 70 | `72c580dfa1` | fix(ai): offer no prediction made only of no-break spaces |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 07:39 | 183 | `4e95a6520a` | fix(metrics): refresh the safety copy when no macOS cache can answer |
@@ -156,14 +158,14 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 08:19 | 92 | `2ae0e6788b` | test(tools): list the equivalent mutants of the runtime builders |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
+| `mutation/tools-dev-bench-tests` | 27/12 08:28 | 62 | `012d5ea429` | chore(test): record what the tool behaviour tests read after the merge |
 | `mutation/tools-diagnostics-python-tests` | 27/12 08:17 | 49 | `e337813cde` | test(diagnostics): bring the outdated tests back to the current code |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
-| `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
-| `mutation/updater-lua-end` | 27/12 06:55 | 26 | `25e60fd1ef` | test(updater): settle the installer child and signal mutants |
+| `mutation/tools-maintainer-mutation-tests` | 27/12 08:26 | 115 | `56288bac93` | test(tools): record what the kill confirmation tests read |
+| `mutation/updater-lua-end` | 27/12 08:26 | 47 | `88ef6ce24d` | chore(lint): record the dead export the changelog tests now use |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 06:09 | 71 | `2e02e7a629` | fix(hotstrings): preview a power of one as the engines type it |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
-| `mutation/web-layout-editor-tests` | 27/12 07:40 | 97 | `d647b756d6` | docs(tools): refresh the layout editor survivors again |
+| `mutation/web-layout-editor-tests` | 27/12 08:37 | 100 | `c4b42ea070` | docs(tools): refresh the layout editor survivors and who holds which lines |
 | `mutation/web-metrics-tests` | 27/12 06:30 | 144 | `7258f80ce6` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
