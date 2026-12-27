@@ -112,7 +112,22 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var touched = ProcessInfo.processInfo.systemUptime
 	private var glow: Timer?
 
-	var look: Look { didSet { refresh() } }
+	var look: Look {
+		didSet {
+			shown = nil
+			refresh()
+		}
+	}
+	/// What the picture shows: a letter that changes none of it needs no new one.
+	private struct Shown: Equatable {
+		let board: Int
+		let page: Page
+		let shift, altgr: LayerState
+		let deadKey: String?
+		let layout: String
+	}
+
+	private var shown: Shown?
 	var enableInputClicksWhenVisible: Bool { true }
 	/// The width, at the right, over which the keys also take the edge of the bar.
 	var lentWidth: CGFloat = 0
@@ -152,8 +167,23 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// Draws again after the model changed.
 	func refresh() {
+		let now = Shown(
+			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
+			layout: model.typist.layout.id)
+		guard now != shown else { return }
+		shown = now
 		setNeedsDisplay()
 		keyElements = []
+	}
+
+	/// Draws again the key of a finger and what is over it, not the whole keyboard.
+	private func redraw(_ press: Press?) {
+		guard let press else { return }
+		// A trace goes anywhere.
+		if press.draws { return setNeedsDisplay() }
+		let frame = frame(press.key)
+		setNeedsDisplay(frame.insetBy(dx: -look.space - Size.relief, dy: -look.lines - Size.relief))
+		if look.hasBubble { setNeedsDisplay(bubble(over: frame).insetBy(dx: -1, dy: -1)) }
 	}
 
 	// ======= Places =======
@@ -181,7 +211,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	// ======= Drawing =======
 
-	override func draw(_ rect: CGRect) {
+	override func draw(_ rect: CGRect) { Pace.measure(.drawing) { drawKeys(in: rect) } }
+
+	private func drawKeys(in rect: CGRect) {
 		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { draw(key) }
 		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
 		for press in presses.values where press.draws { drawTrace(press.trace ?? []) }
@@ -349,15 +381,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// What the finger hides, over the key and inside the keyboard: an extension draws nowhere else.
 	private func drawBubble(_ press: Press) {
 		guard press.key.kind == .character, let text = model.drawn(press.key, on: press.level) else { return }
-		let frame = frame(press.key)
-		let width = max(frame.width, Size.bubble.width)
-		let x = max(width / 2, min(bounds.width - width / 2, frame.midX))
-		let y = max(0, frame.minY - Size.bubble.height - Size.margin)
-		let bubble = CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
+		let bubble = bubble(over: frame(press.key))
 		UIColor(look.palette.ink).setFill()
 		UIBezierPath(roundedRect: bubble, cornerRadius: Size.bubbleCorner).fill()
 		let ink = look.palette.inkOnInk
-		drawText(text, CGPoint(x: bubble.midX, y: bubble.midY), Size.bubbleText, width - 2 * Size.margin, ink)
+		drawText(text, CGPoint(x: bubble.midX, y: bubble.midY), Size.bubbleText, bubble.width - 2 * Size.margin, ink)
+	}
+
+	private func bubble(over frame: CGRect) -> CGRect {
+		let width = max(frame.width, Size.bubble.width)
+		let x = max(width / 2, min(bounds.width - width / 2, frame.midX))
+		let y = max(0, frame.minY - Size.bubble.height - Size.margin)
+		return CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
 	}
 
 	private func drawTrace(_ points: [CGPoint]) {
@@ -463,6 +498,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			presses[touch] = Press(key: key, start: point)
 			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
 			order.append(touch)
+			redraw(presses[touch])
 			delegate?.keyboardViewFeels(self, .key)
 			if KeyboardView.repeating.contains(key.kind) {
 				write(touch)
@@ -473,7 +509,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
 			}
 		}
-		setNeedsDisplay()
 	}
 
 	private func schedule(_ touch: UITouch, after seconds: Double, _ action: @escaping @MainActor () -> Void) {
@@ -497,7 +532,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		presses[touch]?.level = .altgr
 		presses[touch]?.trace = nil
 		delegate?.keyboardViewFeels(self, .opened)
-		setNeedsDisplay()
+		redraw(presses[touch])
 	}
 
 	private func holdShift(_ touch: UITouch) {
@@ -564,14 +599,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard let level, level != press.level else { return }
 		timers.removeValue(forKey: touch)?.invalidate()
 		presses[touch]?.level = level
-		setNeedsDisplay()
+		redraw(presses[touch])
 	}
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { for touch in touches { finish(touch) } }
 
 	override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches { forget(touch) }
-		setNeedsDisplay()
 	}
 
 	private func finish(_ touch: UITouch) {
@@ -584,16 +618,16 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			}
 		}
 		forget(touch)
-		setNeedsDisplay()
 	}
 
 	private func write(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
 		presses[touch]?.isSpent = true
-		delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start))
+		Pace.measure(.key) { delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start)) }
 	}
 
 	private func forget(_ touch: UITouch) {
+		redraw(presses[touch])
 		if presses[touch]?.erasedWords != nil { delegate?.keyboardView(self, erasesWords: nil) }
 		presses.removeValue(forKey: touch)
 		order.removeAll { $0 === touch }

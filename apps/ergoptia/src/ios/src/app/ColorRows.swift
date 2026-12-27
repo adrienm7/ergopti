@@ -44,7 +44,7 @@ struct ColorRow: View {
 private enum Swatch {
 	static let side: CGFloat = 44
 	static let ring: CGFloat = 4
-	static let columns = [GridItem(.adaptive(minimum: side + ring), spacing: ring * 2)]
+	static var columns: [GridItem] { [GridItem(.adaptive(minimum: side + ring), spacing: ring * 2)] }
 }
 
 /// The accents to try, each called by its name.

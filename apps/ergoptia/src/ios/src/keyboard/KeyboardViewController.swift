@@ -181,6 +181,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		pageView = nil
 		target.search = nil
 		pagePlace = []
+		read = nil
 		// A new model knows nothing of the screen yet.
 		(wasWide, placed) = (false, nil)
 		let look = look
@@ -236,6 +237,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		Pace.log()
 		do { try Store.save(learned: words.learned) } catch { Store.log.error("learned words not kept: \(error)") }
 	}
 
@@ -593,12 +595,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return page
 	}
 
-	private lazy var clips: Clips = {
-		do { return try Store.clips(days: model.settings.number("clipDays")) } catch { fatalError("the copied texts cannot be read: \(error)") }
-	}()
+	/// Read when they are first needed, and again after the settings changed.
+	private var read: Clips?
+
+	private var clips: Clips {
+		if let read { return read }
+		do {
+			let clips = try Store.clips(days: model.settings.number("clipDays"))
+			read = clips
+			return clips
+		} catch {
+			fatalError("the copied texts cannot be read: \(error)")
+		}
+	}
 
 	private func keep(_ clips: Clips) {
-		self.clips = clips
+		read = clips
 		do { try Store.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
 	}
 
