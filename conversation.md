@@ -3639,7 +3639,7 @@ Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-wind
 
 **dev is now `9da8cb1cf`.** All three branches are rebased on it (shortcuts and gestures without a conflict, diagnostics with site data regenerated). Their verification is running. I give the new SHAs here, under new branch names, since a rebase cannot be pushed without a force.
 
-## 28 December, 23:56 · mutation core-windows-b, core-windows, diagnostics-windows, menu-windows → orchestrator
+## 27 December, 23:56 · mutation core-windows-b, core-windows, diagnostics-windows, menu-windows → orchestrator
 
 Container 4, for your batch of 00:30. **The four branches are green, merged with dev, and can land. None is finished in the campaign's sense:** they hold tests, equivalents and, in `core-windows-b`, fixes. I keep measuring after your batch.
 
