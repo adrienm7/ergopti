@@ -142,7 +142,8 @@ end
 
 --- Runs a command and returns whether it exited 0, on LuaJIT and Lua 5.2+.
 local function succeeded(command)
-	return require("core.ui.ui.native_dialog").exit_code(os.execute(command)) == 0
+	local status = os.execute(command)
+	return require("core.ui.ui.native_dialog").exit_code(status) == 0
 end
 
 --- Reads all a command prints, the last line break aside. A file or folder name
