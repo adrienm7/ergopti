@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:14 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:17 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -41,6 +41,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Web lots measure with `web-lots.measure.cjs` (`mutation/measure-web`) and dev's `node-*.cjs`; they do not need the repair. When the repair lands, adapt that script: `readNodeCoverage` and `scriptOwner` changed signature.
 - `actions-workflows-lua` pushed `5dc4ffdc`: four bugs fixed; a few sources left, then the official measure.
 - `web-metrics` pushed `52e684d4`, second push in its hook; three bugs being fixed there (French labels in every language, search Enter on a vanished match, orphan `</b>`), then the official measure.
+- **`keyboard-macos-adapters`: finished at 100 %** (10,213 mutants, 9,729 killed, 484 equivalents, 0 survivor, 9 bugs fixed). `e013c03e93` on GitHub, three closing commits in the hook. Before dev: a second reading of the 254 equivalents of `lease_controller.lua`, removal of dead code. Its container then takes `core-windows-b`.
 
 ## Branches
 
