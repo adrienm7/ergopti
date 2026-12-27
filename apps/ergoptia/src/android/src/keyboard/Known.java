@@ -201,6 +201,7 @@ final class Known {
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
+		BEGINNINGS.put(Predictor.FIXES, YES);
 		BEGINNINGS.put("gif_", YES);
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);

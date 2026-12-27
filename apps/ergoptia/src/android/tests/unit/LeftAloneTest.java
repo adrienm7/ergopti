@@ -187,6 +187,24 @@ public class LeftAloneTest extends Bench {
 		}
 	}
 
+	/** A letter erased twice and typed back twice is meant. */
+	@Test
+	public void aLetterTypedBackTwiceIsMeant() throws Exception {
+		open();
+		field(SENTENCES);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		write("il faut fiar");
+		k.back();
+		write("r");
+		k.back();
+		write("re ");
+		eq("il faut fiare ");
+		write("il faut fiar");
+		k.back();
+		write("re ");
+		eq("il faut fiare il faut faire ");
+	}
+
 	/** What one looks for is no sentence. */
 	@Test
 	public void aSearchHasNoCapitalNorPeriod() throws Exception {

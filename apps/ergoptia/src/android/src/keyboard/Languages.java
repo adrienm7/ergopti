@@ -46,6 +46,17 @@ final class Languages {
 		{ "pt", "Portugais" },
 		{ "nl", "Néerlandais" },
 	};
+
+	/** Where a language stands in the list. */
+	static int place(String code) {
+		for (int i = 0; i < ALL.length; i++) if (ALL[i][0].equals(code)) return i;
+		throw new IllegalArgumentException(code);
+	}
+
+	static String named(String code) {
+		return ALL[place(code)][1];
+	}
+
 	/** The most a file may hold once unpacked. */
 	private static final int UNPACKED_MOST = 16 << 20;
 	private static final int PERCENT = 100;

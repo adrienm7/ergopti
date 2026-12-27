@@ -18,12 +18,15 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Future;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
@@ -52,7 +55,15 @@ final class Predictor {
 	}
 
 	/** Whether coarse words are offered like any other; off. */
-	static final String COARSE = "wordsCoarse";
+	static final String COARSE = "wordsCoarse",
+		/** Whether two words that make one are offered as one; off. */
+		WHOLE = "wordsWhole",
+		/** Whether a language is corrected, by its code; on. */
+		FIXES = "wordsFix_";
+	/** « a way » says nothing of « away »: from this many letters, the two are worth offering as one. */
+	private static final int WHOLE_LEAST = 7;
+	/** The last two words of a text, with nothing but one space between them. */
+	private static final Pattern PAIR = Pattern.compile("(?:^|\\s)(\\p{L}+) (\\p{L}+)$");
 
 	private static final int LONGEST = 40;
 
@@ -69,6 +80,10 @@ final class Predictor {
 	private List<String> elisions = new ArrayList<String>();
 	/** What a dot shortens in the languages the user writes. */
 	private volatile String[] shortened = {};
+	/** How the countries of the user write some of those languages. */
+	private List<Region> regions = new ArrayList<Region>();
+	/** The languages whose mistakes are only shown. */
+	private volatile Set<String> unfixed = Collections.emptySet();
 	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
 	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
 	private final StringBuilder touched = new StringBuilder();
@@ -105,6 +120,8 @@ final class Predictor {
 		List<String> cut = new ArrayList<String>(),
 			codes = new ArrayList<String>();
 		Set<String> dots = new LinkedHashSet<String>();
+		List<Region> written = new ArrayList<Region>();
+		Set<String> left = new HashSet<String>();
 		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
 		for (String[] g : Languages.ALL) {
 			if (!uses(c, g[0])) continue;
@@ -114,6 +131,9 @@ final class Predictor {
 			try {
 				offered.add(vocabulary(words, l));
 				codes.add(g[0]);
+				if (!Store.prefs(c).getBoolean(FIXES + g[0], true)) left.add(g[0]);
+				Region own = Region.of(c, g[0], r);
+				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
 				if (!Store.prefs(c).getBoolean(COARSE, false)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
@@ -129,6 +149,8 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
+			regions = written;
+			unfixed = left;
 			shortened = dots.toArray(new String[0]);
 			read = null;
 			french = uses(c, "fr");
@@ -243,11 +265,40 @@ final class Predictor {
 	}
 
 	/**
-	 * Whether the signs of this text take the spaces of French: French is written on this phone, and the last words are not
-	 * plainly in another of its languages.
+	 * The signs that French parts from this text by a space, or nothing: French is written on this phone, and the last words
+	 * are not plainly in another of its languages. Canada parts fewer of them.
 	 */
-	synchronized boolean french(String before) {
-		return uses(c, "fr") && (engine == null || !engine.isForeign("fr", context(before)));
+	synchronized String apartIn(String before) {
+		if (!uses(c, "fr") || (engine != null && engine.isForeign("fr", context(before)))) return "";
+		return Region.country(c, "fr").equals(Region.CANADA) ? Apart.CANADIAN : Apart.FRENCH;
+	}
+
+	/** The language of this text, among those whose words are read, or null when it does not tell. */
+	String language(String before) {
+		return engine == null || loaded.size() < 2 ? null : engine.languageOf(context(before));
+	}
+
+	/** Whether mistakes are corrected in the language of this text. */
+	boolean fixes(String before) {
+		// Each key asks: the sentence is only read for whoever left a language out.
+		return unfixed.isEmpty() || !unfixed.contains(language(before));
+	}
+
+	/**
+	 * The word that the last two of this text make when they are one, « Haus tür », or two that a hyphen joins, « porte
+	 * monnaie »; or null.
+	 */
+	String whole(String before) {
+		Matcher two = PAIR.matcher(before);
+		if (engine == null || !two.find()) return null;
+		String start = two.group(1),
+			end = Hotstrings.lower(two.group(2)),
+			one = Hotstrings.lower(start) + end;
+		for (String pair : Shared.Typing.HYPHENED)
+			if (pair.equals(Hotstrings.lower(start) + " " + end)) return start + "-" + end;
+		return one.length() >= WHOLE_LEAST && engine.isListed(one)
+			? mark(letters.write(one, letters.shape(start)), before)
+			: null;
 	}
 
 	/** The words of a language that are only offered on request. */
@@ -454,9 +505,19 @@ final class Predictor {
 		String text = french
 			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
 			: word;
+		for (Region r : regions) if (isWrittenIn(r.language, word, before)) text = r.write(text, letters);
 		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
 			? text.replace(Letters.APOSTROPHE, '\'')
 			: text;
+	}
+
+	/** Whether a word is written here as one of this language: « color » is Spanish too. */
+	private boolean isWrittenIn(String language, String word, String before) {
+		List<String> known = engine.languagesOf(letters.toLower(word));
+		return (
+			known.equals(Collections.singletonList(language)) ||
+			(known.contains(language) && language.equals(language(before)))
+		);
 	}
 
 	// ----- Where the fingers fell -----

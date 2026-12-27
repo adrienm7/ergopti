@@ -22,13 +22,31 @@ final class Spoken extends AccessibilityNodeProvider {
 		final String name;
 		final Rect place;
 		final Runnable press;
+		/** What else it may write, and who writes it: a long press, for whoever sees the keys. */
+		private final List<String> more = new ArrayList<String>();
+		private Writer writer;
 
 		Part(String name, Rect place, Runnable press) {
 			this.name = name;
 			this.place = place;
 			this.press = press;
 		}
+
+		/** Offers these too, the first one left out: a tap writes it. Dead keys wait for a letter, and are not told. */
+		Part holding(java.util.Collection<String> all, Writer writer) {
+			this.writer = writer;
+			for (String s : all) if (!Layout.isDead(s)) more.add(s);
+			if (!more.isEmpty()) more.remove(0);
+			return this;
+		}
 	}
+
+	interface Writer {
+		void write(String s);
+	}
+
+	/** The first of our own actions: Android keeps the smaller numbers. */
+	static final int MORE = 0x1000000;
 
 	interface Parts {
 		List<Part> parts();
@@ -72,6 +90,9 @@ final class Spoken extends AccessibilityNodeProvider {
 		n.setVisibleToUser(true);
 		n.setAccessibilityFocused(id == focus);
 		n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+		for (int i = 0; i < p.more.size(); i++) n.addAction(
+			new AccessibilityNodeInfo.AccessibilityAction(MORE + i, p.more.get(i))
+		);
 		n.addAction(
 			id == focus
 				? AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS
@@ -113,6 +134,11 @@ final class Spoken extends AccessibilityNodeProvider {
 		if (action == AccessibilityNodeInfo.ACTION_CLICK) {
 			all.get(id).press.run();
 			send(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
+			return true;
+		}
+		List<String> more = all.get(id).more;
+		if (action >= MORE && action < MORE + more.size()) {
+			all.get(id).writer.write(more.get(action - MORE));
 			return true;
 		}
 		if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && focus != id) {

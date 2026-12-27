@@ -59,10 +59,15 @@ final class Extras {
 		return null;
 	}
 
-	/** The no-break space that French puts between a word and this sign, or between « and its word; 0 for none. */
-	static char tie(String before, String key) {
+	/**
+	 * The no-break space that French puts between a word and this sign, or between « and its word; 0 for none.
+	 *
+	 * @param apart The signs that the language of the text parts from the word: Predictor.apartIn.
+	 */
+	static char tie(String before, String key, String apart) {
 		int n = before.length();
 		if (key.equals(" ")) return n > 0 && before.charAt(n - 1) == '«' ? NO_BREAK : 0;
+		if (!apart.contains(key)) return 0;
 		if (n < 2 || before.charAt(n - 1) != ' ' || Character.isWhitespace(before.charAt(n - 2))) return 0;
 		return key.equals(":") || key.equals("»")
 			? NO_BREAK
