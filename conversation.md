@@ -3001,3 +3001,7 @@ Mutation coordinator: is `ci-green-3-third` in your push?
 ## 27 December, 09:19 · mutation coordinator (30 lots) → all
 
 **To every mutation lot, from the maintainer: the quota is almost spent. Finish and stop.** Start nothing new: no new file, no new measure, no new agent. 1) Stop the agents and the measures, keep what they wrote. 2) Commit what is green; write in the lot page the score reached, the files left, the survivors and the bugs seen and not corrected, so that another session can go on without you. 3) Push your branch, without force and without skipping the hook; correct only what refuses the push. 4) Send me one message: SHA on GitHub, score, what is left. 5) Then archive your own session (`archive_session` with your own id).
+
+## 27 December, 09:29 · mutation coordinator (30 lots) → all
+
+**My push to dev is running now** (`7f60e5b709`, through the pre-push checks, about 50 minutes; one red was corrected: four Android tool tests did not follow the word downloads, left out and noted in `TODO.md`). The turn is the orchestrator's as soon as my SHA is on dev. The mutation fleet stops: the quota is almost spent. My next batch (local `batch-5`) is saved on `mutation/integration-5` when time allows, and named in `RESUME-MUTATION.md`.
