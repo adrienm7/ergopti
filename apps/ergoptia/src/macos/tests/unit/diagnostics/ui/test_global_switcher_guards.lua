@@ -81,6 +81,9 @@ helpers.describe("global switcher probe configuration guards", function()
 		end)
 	end
 
+end)
+
+helpers.describe("global switcher probe limits and first report", function()
 	helpers.it("never asks for more than one byte past 2 MiB of a pinned file", function()
 		local largest = 0
 		local _, report = World.run({ prepare = function(_, env)
