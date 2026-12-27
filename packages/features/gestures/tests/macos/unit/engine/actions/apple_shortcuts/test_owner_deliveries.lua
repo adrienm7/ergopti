@@ -160,6 +160,22 @@ helpers.describe("a handle without one of its functions (macOS)", function()
 		end
 	end)
 
+	helpers.it("that cannot be watched is stopped, and its valid reply is left unread", function()
+		local f, calls = Fixture.new(), 0
+		f.on_query = function(task)
+			local watch = task.onSettled
+			task.onSettled = function(callback)
+				watch(callback)
+				task.done(0, f.packet(task), "")
+				return false
+			end
+		end
+		helpers.assert_eq(f.owner.discover(function() calls = calls + 1 end), false)
+		local probes = counting_probes(f)
+		f.tasks[1].settle()
+		helpers.assert_eq({ calls, f.owner.pending(), probes.count }, { 0, false, 0 })
+	end)
+
 	helpers.it("is not started when the choice is dropped while it is being watched", function()
 		local f, calls = Fixture.new(), 0
 		f.on_query = function(task) task.onSettled = function() f.owner.invalidate(); return true end end
