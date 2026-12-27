@@ -23,6 +23,10 @@ sys.path.insert(0, str(TOOL))
 
 import python_mutants  # noqa: E402
 
+# The cases of the line recorder, which this file runs too.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mutation-lanes"))
+from python_recorder_cases import Recorder  # noqa: E402, F401
+
 list_mutants = python_mutants.list_mutants
 
 
