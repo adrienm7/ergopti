@@ -35,7 +35,9 @@ final class LauncherRoleEntryTests: XCTestCase {
 
 	func testEachRoleRefusesAWrongRequestWithItsOwnStatus() throws {
 		let refused: [(String, Int32)] = [
-			(kInputSourceUpgradeFlag, 64), (kInputSourceSelectionFlag, 64), (kKeyboardSourceProbeFlag, 64),
+			// The words the driver starts them with.
+			("--upgrade-input-sources", 64), ("--select-input-source", 64), ("--select-input-source-by-name", 64),
+			(kKeyboardSourceProbeFlag, 64),
 			(kNumberRowSourceProbeFlag, 64), ("--login-startup", 64), (InputMonitoringAccessWorker.flag, 64),
 			(PrivacyAccessWorker.flag, 64), (UninstallWorker.keepDataFlag, 64),
 			(kKeychainTokenReadFlag, KeychainTokenWorkerExit.invalidArguments.rawValue),

@@ -239,6 +239,15 @@ final class LauncherEngineTrailTests: XCTestCase {
 		until("watched") { self.exits.count == 1 }
 	}
 
+	/// The names the Lua runtime reads them by.
+	func testTheEngineFindsTheReportsAndTheBundleUnderTheNamesItReads() {
+		launcher().launchHammerspoon(at: binary)
+		let environment = starts.first ?? [:]
+		XCTAssertEqual(environment["ERGOPTI_FATAL_REPORT_FILE"], folder.appendingPathComponent("fatal.txt").path)
+		XCTAssertEqual(environment["ERGOPTI_LAUNCHER_LOG_FILE"], LauncherLog.filePath)
+		XCTAssertNotNil(environment["ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE"])
+	}
+
 	func testAnInheritedNoteAboutALeftoverCopyDoesNotReachTheEngine() {
 		setenv(kLeftoverCopyEnvironment, "/Applications/Old.app", 1)
 		defer { unsetenv(kLeftoverCopyEnvironment) }
