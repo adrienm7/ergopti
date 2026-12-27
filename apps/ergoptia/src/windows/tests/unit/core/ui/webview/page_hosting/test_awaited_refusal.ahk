@@ -20,13 +20,19 @@ _UAR_Refusal(Wait) {
 	Pending := Promise((Resolve, Reject) => Refuse := Reject)
 	Heard := ""
 	OnError(Listener)
+	; The wait gives this up once it listens: the timer cannot refuse before it.
+	PreviousCritical := Critical("On")
 	try {
 		SetTimer(() => (Refuse(Error("the page is gone")), TestTimersDue(10)), -1)
 		try Wait.Call(Pending)
 		catch Error as Err
 			Heard := Err.Message
+		Critical("Off")
 		TestTimersDue(10)
-	} finally OnError(Listener, 0)
+	} finally {
+		Critical(PreviousCritical)
+		OnError(Listener, 0)
+	}
 	AssertEqual("the page is gone", Heard, "the waiting caller hears it")
 	AssertEqual(0, Unheard.Length, "and nobody else")
 }
