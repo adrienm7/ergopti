@@ -192,10 +192,20 @@ _TRAE_AnAnswerIsTakenOnce() {
 Test("tooltip requests: the answer of a caret search is taken once", () => _TTK_WithGlobals(
 	Map("_TooltipUiaHostileCache", Map(), "TOOLTIP_UIA_IDLE_REQUIRED_MS", 200), _TRAE_AnAnswerIsTakenOnce))
 
+_TRAE_APreviewWaitsForItsOwnIdleTime() {
+	F := _TPR_Fixture()
+	Request := { Items: [], Serial: 30, TimerFn: 0, Position: { Done: false, Anchor: 0 } }
+	Owner := TooltipPreviewPositionRequest(Request, () => F.State, (*) => 0, (*) => false, (*) => true, () => 150)
+	AssertEqual(50, Owner.RemainingIdle(), "what is left of 200 ms for a user idle for 150")
+}
+Test("tooltip requests: a preview waits for what is left of the idle time given to it", () => _TTK_WithGlobals(
+	Map("TOOLTIP_UIA_IDLE_REQUIRED_MS", 200), _TRAE_APreviewWaitsForItsOwnIdleTime))
+
 _TRAE_AFailedReadIsNoPlace() {
 	_TTK_WithHooks(Map(DllCall, _TPRB_Throw), () => AssertEqual(0, _TooltipNativeMonitorWorkArea(5),
 		"a call Windows does not have is no work area"))
-	AssertEqual(0, _TPRB_Read(Map("monitor", _TPRB_Throw)), "nor is a monitor that cannot be read a monitor")
+	Anywhere := (*) => Map("left", 1, "top", 2, "right", 3, "bottom", 4)
+	AssertEqual(0, _TPRB_Read(Map("monitor", _TPRB_Throw, "work", Anywhere)), "nor is a window on no known monitor placed")
 	_TTK_WithHooks(Map(UIASW_CaretFeed, () => "7:3", TooltipRWindowOrigin, (Hwnd) => "1,2"),
 		() => AssertEqual(0x7FFFFFFF, _TooltipPositionLifetime(Map("feed", "7:3", "origin", "1,2"), 9, 600),
 			"a place the live feed keeps up to date does not age"))
@@ -249,6 +259,14 @@ _TRAE_AFontThatIsNotKeptIsFreed() {
 }
 Test("tooltip requests: a font that could not be kept is freed", () => _TTK_WithGlobals(
 	Map("_TooltipMeasureGdiCleanupDebt", []), _TRAE_AFontThatIsNotKeptIsFreed))
+
+_TRAE_TheScreenIsGivenBackToTheScreen() {
+	Owners := []
+	_TTK_WithHooks(Map(DllCall, (Function, Kind, Window, *) => (Owners.Push(Window), 1)),
+		() => (_TooltipMeasureGdiNative.GetScreenDC(), _TooltipMeasureGdiNative.ReleaseScreenDC(9)))
+	AssertEqual("0,0", _TTK_Join(Owners), "a drawing context goes back to the window it was taken from")
+}
+Test("tooltip requests: the screen's drawing context is given back to the screen", _TRAE_TheScreenIsGivenBackToTheScreen)
 
 ; LOGFONT: five numbers, then eight bytes. The panels paint an upright, plain text.
 _TRAE_TextIsMeasuredInThePlainFont() {
