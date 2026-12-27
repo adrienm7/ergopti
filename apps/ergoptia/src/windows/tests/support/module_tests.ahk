@@ -694,6 +694,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_readings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_choices.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/scope/test_scope_edges.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_files.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_live.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/sections/test_names_near_meta.ahk"] := true
@@ -2428,6 +2429,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_readings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_choices.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_decisions.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_files.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_live.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/sections/test_names_near_meta.ahk
