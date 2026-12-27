@@ -1,25 +1,25 @@
 {
-	"_comment": "The behaviors more than one system implements, for tools/audit/shared-core-inventory.cjs. paths are tracked files or folder prefixes (a package side, never its app mount: the script refuses a mount); match keeps only the files whose path passes the expression. vectors are the shared corpus files that guard the behavior; the script finds who loads them. Lines and loaders are measured, never written here.",
+	"_comment": "The behaviors more than one system implements, for shared-core-inventory.cjs beside this folder. paths are tracked files or folder prefixes, written as manifest/paths.json templates (a package side, never its app mount: the script refuses a mount); match keeps only the files whose path passes the expression. vectors are the shared corpus files that guard the behavior; the script finds who loads them. Lines and loaders are measured, never written here.",
 	"behaviors": [
 		{
 			"id": "sums",
 			"title": "« = » sums and the hotstrings calculator",
 			"implementations": [
-				{ "system": "android", "paths": ["apps/ergoptia/src/android/src/keyboard/Sum.java"] },
-				{ "system": "ios", "paths": ["apps/ergoptia/src/ios/src/core/Sum.swift"] },
+				{ "system": "android", "paths": ["{ergoptia.android}/src/keyboard/Sum.java"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Sum.swift"] },
 				{
 					"system": "macos+linux",
-					"paths": ["packages/features/hotstrings/src/common/template/calc.lua"]
+					"paths": ["{hotstrings}/src/common/template/calc.lua"]
 				},
 				{
 					"system": "windows",
-					"paths": ["packages/features/hotstrings/src/windows/engine/template/calc.ahk"]
+					"paths": ["{hotstrings}/src/windows/engine/template/calc.ahk"]
 				}
 			],
 			"data": [],
 			"vectors": [
-				"packages/features/hotstrings/tests/common/unit/template_vectors.json",
-				"tools/prototypes/shared-core/sums/sum_vectors.json"
+				"{hotstrings}/tests/common/unit/template_vectors.json",
+				"{tools}/prototypes/shared-core/sums/sum_vectors.json"
 			]
 		},
 		{
@@ -29,37 +29,34 @@
 				{
 					"system": "android",
 					"paths": [
-						"packages/features/dictionary/src/android",
-						"apps/ergoptia/src/android/src/keyboard/Speller.java",
-						"apps/ergoptia/src/android/src/keyboard/Predictor.java",
-						"apps/ergoptia/src/android/src/keyboard/Known.java",
-						"apps/ergoptia/src/android/src/keyboard/Learned.java",
-						"apps/ergoptia/src/android/src/keyboard/Words.java",
-						"apps/ergoptia/src/android/src/keyboard/Lexicon.java"
+						"{dictionary.package}/src/android",
+						"{ergoptia.android}/src/keyboard/Speller.java",
+						"{ergoptia.android}/src/keyboard/Predictor.java",
+						"{ergoptia.android}/src/keyboard/Known.java",
+						"{ergoptia.android}/src/keyboard/Learned.java",
+						"{ergoptia.android}/src/keyboard/Words.java",
+						"{ergoptia.android}/src/keyboard/Lexicon.java"
 					]
 				},
 				{
 					"system": "ios",
-					"paths": [
-						"packages/features/dictionary/src/ios",
-						"apps/ergoptia/src/ios/src/core/WordService.swift"
-					]
+					"paths": ["{dictionary.package}/src/ios", "{ergoptia.ios}/src/core/WordService.swift"]
 				},
 				{
 					"system": "macos+linux",
 					"paths": [
-						"packages/features/dictionary/src/common",
-						"packages/features/dictionary/src/macos",
-						"packages/features/dictionary/src/linux"
+						"{dictionary.package}/src/common",
+						"{dictionary.package}/src/macos",
+						"{dictionary.package}/src/linux"
 					]
 				},
-				{ "system": "windows", "paths": ["packages/features/dictionary/src/windows"] }
+				{ "system": "windows", "paths": ["{dictionary.package}/src/windows"] }
 			],
-			"data": ["packages/features/dictionary/catalog"],
+			"data": ["{dictionary.package}/catalog"],
 			"vectors": [
-				"packages/features/dictionary/tests/common/unit/dictionary_vectors.json",
-				"packages/features/dictionary/tests/common/unit/learned_vectors.json",
-				"packages/features/dictionary/tests/android/unit/context.cases.json"
+				"{dictionary.package}/tests/common/unit/dictionary_vectors.json",
+				"{dictionary.package}/tests/common/unit/learned_vectors.json",
+				"{dictionary.package}/tests/android/unit/context.cases.json"
 			]
 		},
 		{
@@ -69,45 +66,45 @@
 				{
 					"system": "android",
 					"paths": [
-						"apps/ergoptia/src/android/src/keyboard/Hotstrings.java",
-						"apps/ergoptia/src/android/src/keyboard/Apart.java"
+						"{ergoptia.android}/src/keyboard/Hotstrings.java",
+						"{ergoptia.android}/src/keyboard/Apart.java"
 					]
 				},
-				{ "system": "ios", "paths": ["apps/ergoptia/src/ios/src/core/Hotstrings.swift"] },
-				{ "system": "macos+linux", "paths": ["packages/features/hotstrings/src/common"] },
-				{ "system": "macos", "paths": ["packages/features/hotstrings/src/macos"] },
-				{ "system": "linux", "paths": ["packages/features/hotstrings/src/linux"] },
-				{ "system": "windows", "paths": ["packages/features/hotstrings/src/windows"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Hotstrings.swift"] },
+				{ "system": "macos+linux", "paths": ["{hotstrings}/src/common"] },
+				{ "system": "macos", "paths": ["{hotstrings}/src/macos"] },
+				{ "system": "linux", "paths": ["{hotstrings}/src/linux"] },
+				{ "system": "windows", "paths": ["{hotstrings}/src/windows"] },
 				{
 					"system": "web",
-					"paths": ["packages/features/hotstrings/web/src", "packages/features/hotstrings/src/web"]
+					"paths": ["{hotstrings}/web/src", "{hotstrings}/src/web"]
 				}
 			],
 			"data": [
-				"packages/features/hotstrings/catalog",
-				"packages/features/touch-keyboard/catalog/common/hotstrings.json"
+				"{hotstrings}/catalog",
+				"{packages}/features/touch-keyboard/catalog/common/hotstrings.json"
 			],
-			"vectors_folder": "packages/features/hotstrings/tests/common/unit"
+			"vectors_folder": "{hotstrings}/tests/common/unit"
 		},
 		{
 			"id": "tap-hold",
 			"title": "Tap-hold and home-row decisions",
 			"implementations": [
-				{ "system": "macos+linux", "paths": ["packages/features/tap-hold/src/common"] },
-				{ "system": "linux", "paths": ["packages/features/tap-hold/src/linux"] },
-				{ "system": "macos", "paths": ["packages/features/tap-hold/src/macos"] },
-				{ "system": "windows", "paths": ["packages/features/tap-hold/src/windows"] },
-				{ "system": "web", "paths": ["packages/features/tap-hold/src/web"] }
+				{ "system": "macos+linux", "paths": ["{tap_hold.package}/src/common"] },
+				{ "system": "linux", "paths": ["{tap_hold.package}/src/linux"] },
+				{ "system": "macos", "paths": ["{tap_hold.package}/src/macos"] },
+				{ "system": "windows", "paths": ["{tap_hold.package}/src/windows"] },
+				{ "system": "web", "paths": ["{tap_hold.package}/src/web"] }
 			],
-			"data": ["packages/features/tap-hold/catalog"],
-			"vectors_folder": "packages/features/tap-hold/tests/common/unit"
+			"data": ["{tap_hold.package}/catalog"],
+			"vectors_folder": "{tap_hold.package}/tests/common/unit"
 		},
 		{
 			"id": "glide",
 			"title": "Glide typing (a word traced in one stroke)",
 			"implementations": [
-				{ "system": "android", "paths": ["apps/ergoptia/src/android/src/keyboard/Glide.java"] },
-				{ "system": "ios", "paths": ["apps/ergoptia/src/ios/src/core/Glide.swift"] }
+				{ "system": "android", "paths": ["{ergoptia.android}/src/keyboard/Glide.java"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Glide.swift"] }
 			],
 			"data": [],
 			"vectors": []
@@ -119,23 +116,23 @@
 				{
 					"system": "android",
 					"paths": [
-						"apps/ergoptia/src/android/src/keyboard/Emoji.java",
-						"apps/ergoptia/src/android/src/keyboard/Emojis.java",
-						"apps/ergoptia/src/android/src/keyboard/EmojiRows.java",
-						"apps/ergoptia/src/android/src/keyboard/EmojiTones.java",
-						"apps/ergoptia/src/android/src/keyboard/EmojiUses.java"
+						"{ergoptia.android}/src/keyboard/Emoji.java",
+						"{ergoptia.android}/src/keyboard/Emojis.java",
+						"{ergoptia.android}/src/keyboard/EmojiRows.java",
+						"{ergoptia.android}/src/keyboard/EmojiTones.java",
+						"{ergoptia.android}/src/keyboard/EmojiUses.java"
 					]
 				},
 				{
 					"system": "ios",
 					"paths": [
-						"apps/ergoptia/src/ios/src/core/Emojis.swift",
-						"apps/ergoptia/src/ios/src/keyboard/EmojiPage.swift"
+						"{ergoptia.ios}/src/core/Emojis.swift",
+						"{ergoptia.ios}/src/keyboard/EmojiPage.swift"
 					]
 				},
-				{ "system": "web", "paths": ["packages/features/touch-keyboard/src/node/index.js"] }
+				{ "system": "web", "paths": ["{packages}/features/touch-keyboard/src/node/index.js"] }
 			],
-			"data": ["packages/features/touch-keyboard/catalog/common/emoji"],
+			"data": ["{packages}/features/touch-keyboard/catalog/common/emoji"],
 			"vectors": []
 		},
 		{
@@ -144,38 +141,38 @@
 			"implementations": [
 				{
 					"system": "android",
-					"paths": ["apps/ergoptia/src/android/src/keyboard/"],
+					"paths": ["{ergoptia.android}/src/keyboard/"],
 					"match": "/Clip[A-Za-z]*\\.java$"
 				},
 				{
 					"system": "ios",
 					"paths": [
-						"apps/ergoptia/src/ios/src/keyboard/ClipPage.swift",
-						"apps/ergoptia/src/ios/src/shared/Store.swift"
+						"{ergoptia.ios}/src/keyboard/ClipPage.swift",
+						"{ergoptia.ios}/src/shared/Store.swift"
 					]
 				}
 			],
-			"data": ["packages/services/clipboard/catalog/common/clipboard.json"],
+			"data": ["{clipboard.package}/catalog/common/clipboard.json"],
 			"vectors": []
 		},
 		{
 			"id": "casing",
 			"title": "Casing and sentence start",
 			"implementations": [
-				{ "system": "ios", "paths": ["apps/ergoptia/src/ios/src/core/Casing.swift"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Casing.swift"] },
 				{
 					"system": "macos+linux",
-					"paths": ["packages/features/hotstrings/src/common/template/casing.lua"]
+					"paths": ["{hotstrings}/src/common/template/casing.lua"]
 				},
 				{
 					"system": "windows",
-					"paths": ["packages/features/hotstrings/src/windows/engine/template/functions/casing.ahk"]
+					"paths": ["{hotstrings}/src/windows/engine/template/functions/casing.ahk"]
 				}
 			],
 			"data": [],
 			"vectors": [
-				"apps/ergoptia/src/_shared/tests/corpus/text_case/vectors.json",
-				"packages/features/dictionary/tests/android/unit/context.cases.json"
+				"{ergoptia.shared}/tests/corpus/text_case/vectors.json",
+				"{dictionary.package}/tests/android/unit/context.cases.json"
 			]
 		},
 		{
@@ -185,33 +182,27 @@
 				{
 					"system": "android",
 					"paths": [
-						"apps/ergoptia/src/android/src/keyboard/Layout.java",
-						"apps/ergoptia/src/android/src/keyboard/Keylayout.java",
-						"apps/ergoptia/src/android/src/keyboard/Board.java",
-						"apps/ergoptia/src/android/src/keyboard/Rows.java"
+						"{ergoptia.android}/src/keyboard/Layout.java",
+						"{ergoptia.android}/src/keyboard/Keylayout.java",
+						"{ergoptia.android}/src/keyboard/Board.java",
+						"{ergoptia.android}/src/keyboard/Rows.java"
 					]
 				},
 				{
 					"system": "ios",
-					"paths": [
-						"apps/ergoptia/src/ios/src/core/Layout.swift",
-						"apps/ergoptia/src/ios/src/core/Board.swift"
-					]
+					"paths": ["{ergoptia.ios}/src/core/Layout.swift", "{ergoptia.ios}/src/core/Board.swift"]
 				},
 				{
 					"system": "macos+linux",
-					"paths": [
-						"packages/layout/layouts/src/common",
-						"packages/features/keyboard/src/common/engine/keyboard_map.lua"
-					]
+					"paths": ["{layouts}/src/common", "{keyboard.package}/src/common/engine/keyboard_map.lua"]
 				},
-				{ "system": "linux", "paths": ["packages/layout/layouts/src/linux"] },
-				{ "system": "macos", "paths": ["packages/layout/layouts/src/macos"] },
-				{ "system": "windows", "paths": ["packages/layout/layouts/src/windows"] },
-				{ "system": "web", "paths": ["packages/layout/layouts/src/web"] }
+				{ "system": "linux", "paths": ["{layouts}/src/linux"] },
+				{ "system": "macos", "paths": ["{layouts}/src/macos"] },
+				{ "system": "windows", "paths": ["{layouts}/src/windows"] },
+				{ "system": "web", "paths": ["{layouts}/src/web"] }
 			],
-			"data": ["packages/layout/layouts/catalog"],
-			"vectors_folder": "apps/ergoptia/src/_shared/tests/corpus/layouts"
+			"data": ["{layouts}/catalog"],
+			"vectors_folder": "{ergoptia.shared}/tests/corpus/layouts"
 		}
 	]
 }

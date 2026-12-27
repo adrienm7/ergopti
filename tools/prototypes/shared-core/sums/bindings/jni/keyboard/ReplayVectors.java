@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /**
  * Replays sum_vectors.json through the shared core (SumCore) and through the current
- * Java port (Sum.java), then times both: the figures of docs/plans/shared-core.md.
+ * Java port (Sum.java), then times both: the figures of the shared-core plan.
  * Usage: java -Djava.library.path=<dir> keyboard.ReplayVectors <sum_vectors.json>
  */
 public final class ReplayVectors {

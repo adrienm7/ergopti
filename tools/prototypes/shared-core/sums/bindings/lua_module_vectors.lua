@@ -1,16 +1,16 @@
---- tools/prototypes/shared-core/sums/bindings/lua_module_vectors.lua
+-- tools/prototypes/shared-core/sums/bindings/lua_module_vectors.lua
 
 --- ==============================================================================
 --- MODULE: Sums core through the Lua 5.4 C module
 --- DESCRIPTION:
 --- Replays sum_vectors.json through require("ergopti_core") and times one call.
 ---
---- USAGE: lua5.4 lua_module_vectors.lua <folder of ergopti_core.so> <sum_vectors.json> <repository root>
+--- USAGE: lua5.4 lua_module_vectors.lua <folder of ergopti_core.so> <sum_vectors.json> <shared Lua root>
 --- ==============================================================================
 
-local folder, vectors_path, root = arg[1], arg[2], arg[3]
+local folder, vectors_path, shared_root = arg[1], arg[2], arg[3]
 package.cpath = folder .. "/?.so;" .. package.cpath
-package.path = root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
+package.path = shared_root .. "/?.lua;" .. package.path
 local core = require("ergopti_core")
 local json = require("core.text.engine.json")
 

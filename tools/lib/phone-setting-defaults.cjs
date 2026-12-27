@@ -16,8 +16,8 @@
  * 2. A setting read with two different literal defaults, shared or not, is
  *    listed too: the app then behaves differently depending on which screen
  *    read it first (« captures » was read as true and as false).
- * 3. Shared by tools/test/test-phone-setting-defaults.cjs (the gate) and
- *    tools/audit/shared-core-inventory.cjs (the measure).
+ * 3. Shared by the gate (test-phone-setting-defaults.cjs) and the measure
+ *    (shared-core-inventory.cjs).
  * ==============================================================================
  */
 
@@ -126,4 +126,4 @@ function scan(root) {
 	};
 }
 
-module.exports = { GENERATED, PAGES, readsIn, scan, sharedDefaults };
+module.exports = { ANDROID_SOURCES, readsIn, scan };

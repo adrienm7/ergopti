@@ -6,7 +6,7 @@
 # DESCRIPTION:
 # Builds the « = » sums core for every target this Linux host can build, then
 # replays sum_vectors.json through each binding and prints its figures: the
-# measurements of docs/plans/shared-core.md.
+# measurements of the shared-core plan.
 #
 # FEATURES & RATIONALE:
 # 1. Fails fast: a missing toolchain or a failing vector stops the run, so a
@@ -23,7 +23,12 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ROOT="$(cd "$HERE/../../../.." && pwd -P)"
+ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
+# Every repository path comes from the paths manifest, by its id.
+path_of() { (cd "$ROOT" && node -p "require('#paths').abs(...process.argv.slice(1))" "$@"); }
+SHARED_LUA="$(path_of 'ergoptia.shared')"
+CALC_LUA="$(path_of 'hotstrings' src common template calc.lua)"
+SUM_JAVA="$(path_of 'ergoptia.android' src keyboard Sum.java)"
 VECTORS="$HERE/sum_vectors.json"
 OUT="${OUT:-$(mktemp -d)}"
 WITH_WINE=0
@@ -50,20 +55,20 @@ LINUX_LIB="$CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/release"
 echo "linux .so: $(size_of "$LINUX_LIB/libergopti_core.so") bytes"
 
 echo "== Linux: LuaJIT FFI"
-luajit "$HERE/bindings/luajit_ffi.lua" "$LINUX_LIB/libergopti_core.so" "$VECTORS" "$ROOT"
+luajit "$HERE/bindings/luajit_ffi.lua" "$LINUX_LIB/libergopti_core.so" "$VECTORS" "$SHARED_LUA"
 
 echo "== macOS path: Lua 5.4 C module (built for Linux here)"
 mkdir -p "$OUT/lua"
 cc -O2 -shared -fPIC -I/usr/include/lua5.4 "$HERE/bindings/lua_module.c" \
 	"$LINUX_LIB/libergopti_core.a" -o "$OUT/lua/ergopti_core.so" -Wl,--gc-sections -s
-lua5.4 "$HERE/bindings/lua_module_vectors.lua" "$OUT/lua" "$VECTORS" "$ROOT"
+lua5.4 "$HERE/bindings/lua_module_vectors.lua" "$OUT/lua" "$VECTORS" "$SHARED_LUA"
 
 echo "== Android path: JNI on the host JVM, against Sum.java"
 (cd "$HERE/core" && cargo build --quiet --release --features jni)
 mkdir -p "$OUT/jni/classes"
 cp "$CARGO_TARGET_DIR/release/libergopti_core.so" "$OUT/jni/libergopti_jni.so"
 javac -d "$OUT/jni/classes" "$HERE"/bindings/jni/keyboard/*.java \
-	"$ROOT/apps/ergoptia/src/android/src/keyboard/Sum.java"
+	"$SUM_JAVA"
 java -Djava.library.path="$OUT/jni" -cp "$OUT/jni/classes" keyboard.ReplayVectors "$VECTORS"
 
 if [ "$WITH_ANDROID" = 1 ]; then
@@ -96,8 +101,8 @@ fi
 
 if [ -n "${LUAJ:-}" ]; then
 	echo "== Option (b): calc.lua under LuaJIT, Lua 5.4 and LuaJ"
-	luajit "$HERE/bindings/lua_everywhere_bench.lua" "$ROOT"
-	lua5.4 "$HERE/bindings/lua_everywhere_bench.lua" "$ROOT"
-	java -cp "$LUAJ" lua "$HERE/bindings/lua_everywhere_bench.lua" "$ROOT"
+	luajit "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
+	lua5.4 "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
+	java -cp "$LUAJ" lua "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
 fi
 echo "== every binding passed; builds in $OUT"

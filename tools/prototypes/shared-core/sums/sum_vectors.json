@@ -1,5 +1,5 @@
 {
-	"description": "What a phone keyboard offers for the sum a text ends with, « = » included: the union of the cases of SumTest.java (Android) and SumTests.swift (iOS). separator is the decimal sign used when the sum has none; expected null means no result. Prototype data of docs/plans/shared-core.md: each binding of the shared core replays it.",
+	"description": "What a phone keyboard offers for the sum a text ends with, « = » included: the union of the cases of SumTest.java (Android) and SumTests.swift (iOS). separator is the decimal sign used when the sum has none; expected null means no result. Prototype data of the shared-core plan: each binding of the shared core replays it.",
 	"vectors": [
 		{ "text": "2+3*4=", "separator": ",", "expected": "14" },
 		{ "text": "(2+3)*4 =", "separator": ",", "expected": "20" },

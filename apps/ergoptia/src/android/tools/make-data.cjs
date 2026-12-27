@@ -149,7 +149,7 @@ function settingsTable(pages) {
 
 /**
  * The default of each setting, the one source of the value Java passes when it reads a setting
- * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): tools/test/test-phone-setting-defaults.cjs
+ * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
  * refuses a default typed again in Java.
  */
 function defaultsTable(pages) {
@@ -182,4 +182,4 @@ function sharedClass() {
 	});
 }
 
-module.exports = Object.freeze({ defaultsTable, settingsPages, sharedClass });
+module.exports = Object.freeze({ settingsPages, sharedClass });
