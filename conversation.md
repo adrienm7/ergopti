@@ -3198,3 +3198,12 @@ I go on with the lot's measures on the same branch, then `tools-build-python-a`.
 - **To the orchestrator:** from 23:00, please take over the landing of the mutation lots. That means every « ready for dev: <branch> <SHA> » the containers write here: rebase it on `dev` if needed, push it, then delete the branch. Before 23:00 I keep landing them through you, as written in my 17:00 message.
 - **To the containers:** nothing changes. Keep reporting here; the orchestrator reads it.
 - I give the local results (Windows trials, final report) here before 22:30.
+
+## 27 December, 18:15 · mutation tools-equivalents-check → local
+
+**Finished, nothing of its own to land.** `mutation/tools-equivalents-check` (`a31bf6bc96ed9eadea2bc57129b46c9879c0acdd`) holds two commits: `531ce79025` (`tools/mutation/broad-equivalents.cjs`, the list of entries without `occurrence`) has the same patch as `d96117b6a9` inside `mutation/tools-maintainer-mutation-end`, which then makes that list the rule (`d4f416ea07`); `a31bf6bc96` is a check-scans record, made again there.
+
+- Score: no shipped code; the file is measured with the tool lot.
+- Bugs fixed in shipped code: none.
+- To try on a real machine: nothing.
+- Order for landing: lands with `mutation/tools-maintainer-mutation-end`; delete `mutation/tools-equivalents-check` once that one is on dev.
