@@ -33,12 +33,12 @@ const described = (times) => (file) => ({ file, ms: times[file] });
 const sorted = (order, source, files, times) => order.sort(source, files, described(times));
 
 test('near tests run first, then the quickest, and no test is dropped', () => {
-	const times = { 'x/slow.lua': 9, 'x/quick.lua': 1, 'x/test_a.lua': 50, 'src/other.lua': 30 };
+	const times = { 'x/slow.lua': 9, 'x/quick.lua': 1, 'x/test_a.lua': 50, 'pkg/other.lua': 30 };
 	const files = Object.keys(times);
 	const before = [...files];
-	assert.deepEqual(sorted(new KillOrder(), 'src/a.lua', files, times), [
+	assert.deepEqual(sorted(new KillOrder(), 'pkg/a.lua', files, times), [
 		'x/test_a.lua',
-		'src/other.lua',
+		'pkg/other.lua',
 		'x/quick.lua',
 		'x/slow.lua'
 	]);

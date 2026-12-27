@@ -18,6 +18,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import lua from '../../../../mutation/lua-lane.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { write } from './lib/repository.js';
 
 const { LuaLane, run } = lua;
@@ -25,7 +26,7 @@ const MODULE = fileURLToPath(new URL('../../../../mutation/lua-lane.cjs', import
 const skip =
 	(spawnSync('luajit', ['-v']).error && 'needs luajit') ||
 	(process.platform !== 'linux' && 'reads /proc');
-const ROOT = 'apps/ergoptia/src/linux';
+const ROOT = repoPaths.rel('ergoptia.linux');
 
 /** A lane over a driver whose runner is the given Lua, with test files of these texts. */
 async function withRunner(runner, tests, body) {

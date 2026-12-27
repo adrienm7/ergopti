@@ -14,11 +14,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import mover from '../../../../maintainer/move-folder.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { rewritePaths, fixRelative, outsideHistory, strayUnderFormer } = mover;
 
 const MOVES = [
-	{ from: 'old/app', to: 'src/app' },
+	{ from: 'old/app', to: 'dest/app' },
 	{ from: 'old/app/ui', to: 'pkg/ui' },
 	{ from: 'a.b', to: 'c' },
 	{ from: 'web', to: 'site/web' }
@@ -27,16 +28,16 @@ const rewrite = (text) => rewritePaths(text, MOVES);
 
 test('a moved path is rewritten wherever it stands as a whole path', () => {
 	for (const end of ['', '/x', "'", '"', '`', ' ', '\t', ',', ';', ':', ')', ']', '#', '*', '\nz'])
-		assert.equal(rewrite(`old/app${end}`), `src/app${end}`, JSON.stringify(end));
+		assert.equal(rewrite(`old/app${end}`), `dest/app${end}`, JSON.stringify(end));
 	for (const start of ['', ' ', "'", '(', '=', './', '"./', '\n'])
-		assert.equal(rewrite(`${start}old/app/x`), `${start}src/app/x`, JSON.stringify(start));
-	assert.equal(rewrite('old/app/ui/p.js old/app/p.js'), 'pkg/ui/p.js src/app/p.js');
+		assert.equal(rewrite(`${start}old/app/x`), `${start}dest/app/x`, JSON.stringify(start));
+	assert.equal(rewrite('old/app/ui/p.js old/app/p.js'), 'pkg/ui/p.js dest/app/p.js');
 	assert.equal(rewrite('web web/a.b'), 'site/web site/web/a.b');
 	assert.equal(rewrite('a.b/x'), 'c/x');
 });
 
 test('every piecewise spelling is rewritten, and a new name is not moved again', () => {
-	assert.equal(rewrite("a('old', 'app') b('old', 'app')"), "a('src', 'app') b('src', 'app')");
+	assert.equal(rewrite("a('old', 'app') b('old', 'app')"), "a('dest', 'app') b('dest', 'app')");
 	const passed = [
 		{ from: 'web', to: 'n' },
 		{ from: 'lib', to: 'web' }
@@ -65,45 +66,47 @@ test('a look-alike is left as written', () => {
 });
 
 test('a path spelled segment by segment follows, with its quotes', () => {
-	assert.equal(rewrite("join(r, 'old', 'app', 'x')"), "join(r, 'src', 'app', 'x')");
-	assert.equal(rewrite('join(r, "old","app")'), 'join(r, "src", "app")');
-	assert.equal(rewrite("['old' ,\n\t'app']"), "['src', 'app']");
+	assert.equal(rewrite("join(r, 'old', 'app', 'x')"), "join(r, 'dest', 'app', 'x')");
+	assert.equal(rewrite('join(r, "old","app")'), 'join(r, "dest", "app")');
+	assert.equal(rewrite("['old' ,\n\t'app']"), "['dest', 'app']");
 	assert.equal(rewrite("'old', 'app', 'ui'"), "'pkg', 'ui'");
 	for (const same of ['\'old\', "app"', "'old' + 'app'", "'a', 'old'"])
 		assert.equal(rewrite(same), same);
 });
 
+const TOOLS = repoPaths.rel('tools');
+const TOOL = `${TOOLS}/t.js`;
 const TREE = new Set([
 	'old',
 	'old/app',
 	'old/app/a.js',
 	'old/app/d',
-	'tools',
-	'tools/t.js',
+	TOOLS,
+	TOOL,
 	'web',
 	'web/r',
 	'web/r/p.js',
 	'top.js'
 ]);
 const exists = (p) => TREE.has(p);
-const moves = [{ from: 'old/app', to: 'src/deep/app' }];
-const fromTool = (text) => fixRelative(text, 'tools/t.js', 'tools/t.js', moves, exists);
+const moves = [{ from: 'old/app', to: 'dest/deep/app' }];
+const fromTool = (text) => fixRelative(text, TOOL, TOOL, moves, exists);
 const UP = '..';
 
 test('a chain to a moved file names its new place', () => {
-	assert.equal(fromTool(`'${UP}/old/app/a.js'`), `'${UP}/src/deep/app/a.js'`);
-	assert.equal(fromTool(`'${UP}/old/app'`), `'${UP}/src/deep/app'`);
-	assert.equal(fromTool(`'${UP}\\old\\app\\a.js'`), `'${UP}\\src\\deep\\app\\a.js'`);
+	assert.equal(fromTool(`'${UP}/old/app/a.js'`), `'${UP}/dest/deep/app/a.js'`);
+	assert.equal(fromTool(`'${UP}/old/app'`), `'${UP}/dest/deep/app'`);
+	assert.equal(fromTool(`'${UP}\\old\\app\\a.js'`), `'${UP}\\dest\\deep\\app\\a.js'`);
 	// The part that does not exist yet is carried over.
-	assert.equal(fromTool(`'${UP}/old/app/out/new.txt'`), `'${UP}/src/deep/app/out/new.txt'`);
+	assert.equal(fromTool(`'${UP}/old/app/out/new.txt'`), `'${UP}/dest/deep/app/out/new.txt'`);
 	const fromRoot = (text) => fixRelative(text, 'x.js', 'x.js', moves, exists);
 	assert.equal(fromRoot(`'${UP}/old/app'`), `'${UP}/old/app'`, 'above the repository');
 });
 
 test('a chain of a moved file is counted from its new place', () => {
-	const fix = (text, from = 'old/app/d/f.js', to = 'src/deep/app/d/f.js') =>
+	const fix = (text, from = 'old/app/d/f.js', to = 'dest/deep/app/d/f.js') =>
 		fixRelative(text, from, to, moves, exists);
-	assert.equal(fix(`'${UP}/${UP}/${UP}/tools/t.js'`), `'${UP}/${UP}/${UP}/${UP}/tools/t.js'`);
+	assert.equal(fix(`'${UP}/${UP}/${UP}/${TOOLS}/t.js'`), `'${UP}/${UP}/${UP}/${UP}/${TOOLS}/t.js'`);
 	// Moving with its target, the chain still says the right thing.
 	assert.equal(fix(`'${UP}/a.js'`), `'${UP}/a.js'`);
 	// Nothing exists there and the folder is unknown: left alone.
@@ -112,7 +115,7 @@ test('a chain of a moved file is counted from its new place', () => {
 });
 
 test('a chain naming the repository root follows the depth of its file', () => {
-	const fix = (text) => fixRelative(text, 'old/app/d/f.js', 'src/deep/app/d/f.js', moves, exists);
+	const fix = (text) => fixRelative(text, 'old/app/d/f.js', 'dest/deep/app/d/f.js', moves, exists);
 	assert.equal(fix(`'${UP}/${UP}/${UP}'`), `'${UP}/${UP}/${UP}/${UP}'`);
 	assert.equal(fix(`'${UP}\\${UP}\\${UP}'`), `'${UP}\\${UP}\\${UP}\\${UP}'`);
 	// A bare chain is as often a token the code compares with: it stays.
@@ -133,22 +136,22 @@ test('a chain the moves do not concern stays as written', () => {
 });
 
 test('a chain that lands beside its new file starts with a dot', () => {
-	const near = [{ from: 'web/r', to: 'tools/r' }];
-	const fixed = fixRelative(`'${UP}/web/r/p.js'`, 'tools/t.js', 'tools/t.js', near, exists);
+	const near = [{ from: 'web/r', to: `${TOOLS}/r` }];
+	const fixed = fixRelative(`'${UP}/web/r/p.js'`, TOOL, TOOL, near, exists);
 	assert.equal(fixed, `'./r/p.js'`);
 });
 
 test('a bare chain follows a folder the caller knows, slash kept', () => {
 	const known = () => true;
-	const fixed = fixRelative(`'${UP}/'`, 'old/app/d/f.js', 'src/deep/app/d/f.js', moves, known);
+	const fixed = fixRelative(`'${UP}/'`, 'old/app/d/f.js', 'dest/deep/app/d/f.js', moves, known);
 	assert.equal(fixed, `'${UP}/'`);
-	const lifted = fixRelative(`'${UP}/${UP}/'`, 'old/app/d/f.js', 'src/deep/app/d/f.js', [], known);
+	const lifted = fixRelative(`'${UP}/${UP}/'`, 'old/app/d/f.js', 'dest/deep/app/d/f.js', [], known);
 	assert.equal(lifted, `'${UP}/${UP}/${UP}/${UP}/old/'`);
 });
 
 test('a chain that lands on the folder of its file is one dot', () => {
-	const near = [{ from: 'web/r', to: 'tools' }];
-	const fixed = fixRelative(`'${UP}/web/r'`, 'tools/t.js', 'tools/t.js', near, exists);
+	const near = [{ from: 'web/r', to: TOOLS }];
+	const fixed = fixRelative(`'${UP}/web/r'`, TOOL, TOOL, near, exists);
 	assert.equal(fixed, `'.'`);
 });
 

@@ -17,18 +17,20 @@ import products from '../../../../lib/product/products.cjs';
 import configKeys from '../../../../lib/_generated/config_keys.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertPass, assertVerdict, runCheck } from './lib/expect.cjs';
+import layoutIds from './lib/layout-ids.cjs';
 
 const { KEY } = configKeys;
+const { ERGOPTI_ID, PLUS_ID } = layoutIds;
 const read = (...parts) => JSON.parse(fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
 // The drivers show the catalogue with its product placeholders filled.
 const LOCALE = products.fillCatalogue(read('i18n', 'data', 'locales', 'en.json'));
 const NONE = LOCALE['onboarding.layout.emulated_none'];
-const ERGOPTI = LOCALE['onboarding.layout.emulated_ergopti'];
-const PLUS = LOCALE['onboarding.layout.emulated_ergopti_plus'];
+const ERGOPTI = LOCALE[`onboarding.layout.emulated_${ERGOPTI_ID}`];
+const PLUS = LOCALE[`onboarding.layout.emulated_${PLUS_ID}`];
 const OTHERS = LOCALE['menu.layout.emulation_others'];
 const SUB = LOCALE['menu.layout.emulated_layout'];
 const REGISTRY = read('layouts.registry', 'index.json')
-	.layouts.filter((layout) => !['ergopti', 'ergopti_plus'].includes(layout.id))
+	.layouts.filter((layout) => ![ERGOPTI_ID, PLUS_ID].includes(layout.id))
 	.map((layout) => layout.name || layout.id);
 const WINDOWS = repoPaths.abs('ergoptia.windows');
 const GOLDEN = read('ergoptia.windows', 'tests', 'fixtures', 'ergopti_emulation_golden.json').levels
@@ -38,8 +40,8 @@ const ABSENT = 'zz_live_absent';
 const CONFIG = 'autohotkey/config.toml';
 
 const OFFERED = [
-	{ id: 'ergopti', label: ERGOPTI },
-	{ id: 'ergopti_plus', label: PLUS },
+	{ id: ERGOPTI_ID, label: ERGOPTI },
+	{ id: PLUS_ID, label: PLUS },
 	...REGISTRY.map((name, index) => ({ id: `r${index}`, label: name }))
 ];
 const toml = (entries) =>
@@ -78,7 +80,7 @@ function world(o = {}) {
 	const choose = (label, session) => {
 		selected = label;
 		if (label !== NONE && !chosen.includes(label)) chosen.push(label);
-		const variant = { [ERGOPTI]: 'ergopti', [PLUS]: 'ergopti_plus', [NONE]: 'none' }[label];
+		const variant = { [ERGOPTI]: ERGOPTI_ID, [PLUS]: PLUS_ID, [NONE]: 'none' }[label];
 		session.write(CONFIG, toml(o.config?.(label, stored(variant)) ?? stored(variant)));
 		return o.answer?.(label) ?? 'dialog=none';
 	};

@@ -19,10 +19,13 @@ import content from '../../../../lib/site/site-content.cjs';
 import translation from '../../../../lib/modules/readme-translation.cjs';
 import competitors from '../../../../lib/site/competitors/competitors-readme.cjs';
 import { json } from './lib/repo.js';
-import { ENGINE, PKG, PREPARED, SHARED, move, world } from './lib/package-world.js';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import { ENGINE, LINT, PKG, PREPARED, SHARED, move, world } from './lib/package-world.js';
 
 const SCRIPT = 'move-to-package.cjs';
 const DATA = `${SHARED}/feature/data`;
+const PACKAGES = repoPaths.rel('packages');
+const FOLDERS = `${repoPaths.rel('docs')}/folders.md`;
 const OPTIONAL = ['README.fr.md', 'competitors.json', 'competitors.fr.json'];
 const english = `# other\n\nRead ${ENGINE}/x.ahk.\n\n## Purpose\n\nWhy.\n`;
 const french =
@@ -54,11 +57,11 @@ test('a split folder, a single file and the pages in step follow the move', (t) 
 		more: {
 			[`${ENGINE}/x.ahk`]: script,
 			[`${DATA}/b.toml`]: 'x = 1\n',
-			'packages/other/README.md': english,
-			'packages/other/README.fr.md': stamped(english),
-			'packages/stale/README.md': english,
-			'packages/stale/README.fr.md': french,
-			'docs/folders.md': `Engine \`${ENGINE}/\` and data \`${DATA}/\`.\n`
+			[`${PACKAGES}/other/README.md`]: english,
+			[`${PACKAGES}/other/README.fr.md`]: stamped(english),
+			[`${PACKAGES}/stale/README.md`]: english,
+			[`${PACKAGES}/stale/README.fr.md`]: french,
+			[FOLDERS]: `Engine \`${ENGINE}/\` and data \`${DATA}/\`.\n`
 		}
 	});
 	repo.put({ [`${PKG}/notes.txt`]: 'mine\n' });
@@ -71,12 +74,12 @@ test('a split folder, a single file and the pages in step follow the move', (t) 
 	assert.match(repo.read('.prettierignore'), /\n\*\*\/_shared\/other\.md\n/);
 	assert.match(repo.read('.prettierignore'), /\n\*\*\/_shared\/feature\/data\/\n/);
 	assert.equal(
-		repo.read('docs/folders.md'),
+		repo.read(FOLDERS),
 		`Engine \`${PKG}/src/windows/engine/\` and data \`${DATA}/\`.\n`
 	);
 	const followed = english.replace(ENGINE, `${PKG}/src/windows/engine`);
-	assert.equal(repo.read('packages/other/README.fr.md'), stamped(followed));
-	assert.equal(repo.read('packages/stale/README.fr.md'), french);
+	assert.equal(repo.read(`${PACKAGES}/other/README.fr.md`), stamped(followed));
+	assert.equal(repo.read(`${PACKAGES}/stale/README.fr.md`), french);
 	assert.deepEqual(
 		repo.json('manifest/formats.json').formats.map((format) => format.id),
 		['feature-a', 'feature-b']
@@ -115,11 +118,11 @@ test('a move prepared outside the repository leaves the mounts and data alone', 
 		more: {
 			[`${ENGINE}/shared/m.txt`]: 'mounted\n',
 			'manifest/products.json': products,
-			'tools/lint/conf.toml': 'a = 1\n',
-			'tools/lint/sizes.json': counts
+			[`${LINT}/conf.toml`]: 'a = 1\n',
+			[`${LINT}/sizes.json`]: counts
 		},
 		fake: {
-			paths: "require('fs').writeFileSync('tools/lint/name-baseline.json','{\"files\":{}}');"
+			paths: `require('fs').writeFileSync('${LINT}/name-baseline.json','{"files":{}}');`
 		}
 	});
 	const folder = path.join(repo.base, 'prepared');
@@ -133,9 +136,9 @@ test('a move prepared outside the repository leaves the mounts and data alone', 
 	assert.equal(repo.read(`${PKG}/README.md`), readme);
 	assert.equal(repo.read(`${PKG}/competitors.fr.json`), '{ "a": 1 }\n');
 	assert.equal(repo.read('manifest/products.json'), products);
-	assert.equal(repo.read('tools/lint/note-baseline.json'), json({ files: { 'kept.md': 1 } }));
-	assert.equal(repo.read('tools/lint/name-baseline.json'), '{ "files": {} }\n');
-	assert.deepEqual(Object.keys(repo.json('tools/lint/sizes.json').files), [
+	assert.equal(repo.read(`${LINT}/note-baseline.json`), json({ files: { 'kept.md': 1 } }));
+	assert.equal(repo.read(`${LINT}/name-baseline.json`), '{ "files": {} }\n');
+	assert.deepEqual(Object.keys(repo.json(`${LINT}/sizes.json`).files), [
 		`${PKG}/src/windows/engine/x.ahk`
 	]);
 	assert.equal(repo.read('manifest/formats.json'), json({ schema: 1, formats: [] }));

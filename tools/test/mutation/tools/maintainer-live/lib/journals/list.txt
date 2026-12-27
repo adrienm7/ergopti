@@ -1,7 +1,7 @@
 # The identifier and title of every check, as --list prints them
 harness-boot  The isolated driver boots and serves its tray tree
 reload-click-joins  A second Reload click made during a reload joins it: one reload, one driver afterwards
-reload-command  tools/control/request_driver_reload.ps1: idle, paused, and during a reload
+reload-command  {tools}/control/request_driver_reload.ps1: idle, paused, and during a reload
 tap-delay-row  Tap-Hold > a key > "Tap delay: N ms" opens the input box with N; OK saves it and the row follows without a restart
 keyboard-group-scope  Shortcuts > a modifier group > Clear all, then Restore: only that group changes
 private-browsing-click-during-startup  The private-browsing metrics filter, clicked during startup, toggles once with no error window

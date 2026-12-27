@@ -12,7 +12,7 @@ emulation: type [["mode","event"],["level","100"],["gap","80"],["key","{Blind}{S
 emulation: run edit_value
 emulation: run foreground_chars ["10","11","12","13"]
 emulation: run edit_close
-emulation: run emulation_choose ["ergopti_plus"] {"followReload":true}
+emulation: run emulation_choose ["{layout.plus_id}"] {"followReload":true}
 emulation: quiesce 102 {"quietMs":4000}
 emulation: run rows [".","> Layout to emulate"]
 emulation: run click_confirming [".","t:menu.layout.title","re:^Layout to emulate: ","re:^None: the system layout types(?:\\x{200B})*$"] {"followReload":true}

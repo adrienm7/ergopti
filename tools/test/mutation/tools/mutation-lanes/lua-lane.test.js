@@ -17,13 +17,14 @@ import path from 'node:path';
 import test from 'node:test';
 
 import lua from '../../../../mutation/lua-lane.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { write } from './lib/repository.js';
 
 const { LuaLane, openLuaLane, run } = lua;
 const skip =
 	(spawnSync('luajit', ['-v']).error && 'needs luajit') ||
 	(process.platform === 'win32' && 'the lanes end process groups');
-const ROOT = 'apps/ergoptia/src/linux';
+const ROOT = repoPaths.rel('ergoptia.linux');
 const unit = (name) => `${ROOT}/tests/unit/${name}.lua`;
 
 const RUNNER = `local list = arg[1]:match("^%-%-files=(.*)$")
@@ -265,7 +266,7 @@ test('a Lua lane names no file it did not measure', () => {
 	const lane = new LuaLane({ driver: 'macos', files: [], roots: ['/none/w0'], repo: '/none' });
 	assert.equal(lane.hashOf('any'), 'not measured');
 	assert.equal(lane.interpreter, 'lua');
-	assert.equal(lane.root, 'apps/ergoptia/src/macos');
+	assert.equal(lane.root, repoPaths.rel('ergoptia.macos'));
 });
 
 test('a command that cannot be started is refused, its time limit dropped', { skip }, async () => {
