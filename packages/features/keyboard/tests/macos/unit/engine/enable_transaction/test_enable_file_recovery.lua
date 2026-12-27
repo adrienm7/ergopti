@@ -158,6 +158,19 @@ helpers.describe("a quit during an enable that wrote the settings file", functio
 		end)
 	end)
 
+	helpers.it("only restores the file once the stop is proven", function()
+		with_saved_enable({ { true, receipt() } }, function(world, answers)
+			world.calls.resume_callback(false, "resume-lost")
+			world.calls.stop_callback(true, "stopped")
+			assert_owed(world, answers)
+			local stops = world.calls.stop
+			world.inverse.restores = true
+			helpers.assert_eq(world.remap.revoke("quit"), true)
+			helpers.assert_eq(answers, { { false, "resume-lost" } })
+			helpers.assert_eq(world.calls.stop, stops + 1, "the quit's own stop, and no other")
+		end)
+	end)
+
 	helpers.it("goes through at once when both settle at once", function()
 		with_saved_enable({ { true, receipt() } }, function(world, answers)
 			world.inverse.restores = true
