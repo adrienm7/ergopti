@@ -29,7 +29,7 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
 
 ## Données
 
-<!-- translates: 520c980c625b -->
+<!-- translates: 84e747e1a239 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
