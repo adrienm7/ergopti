@@ -2552,7 +2552,7 @@
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde deux autres de lui-même : l’accès à Internet, et l’état du réseau, pour attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
+					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde trois autres de lui-même : l’accès à Internet, l’état du réseau, pour attendre le Wi-Fi quand l’économiseur de données est activé, et la vibration des touches. {internet}"
 				},
 				"corrected": {
 					"question": "Quelles langues corrige-t-il ?",
