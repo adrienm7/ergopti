@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 02:32 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 02:35 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -22,7 +22,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Commands without an absolute path: Linux `keep_awake.lua:130` (`shortcuts-lua`), Windows `user_actions.ahk:247` `chcp` (fixed by `actions-workflows-windows`, `0fc32306f0`, not pushed at 00:30). `test-absolute-command-paths.cjs` sees neither: it reads neither the text after `cmd /c` nor a script given to `sh -c` in an argument list. To extend with the tools lots.
 - **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
-- `web-imports-palette`: tests for every source pushed (`d36028dd15`, hook green), 11 bugs fixed, NOT measured. Being fixed: the report of an unrecognized import file lists JSON key names, so it can hold triggers (`hotstring_import/core/diagnose.js`). Bring the lot as one squashed commit.
 - `shortcuts-macos` pushed `5994ed06`, with the lone modifier fix for macOS (`55b8b4b1`).
 - Workflow run going on after a cancel (between `on_step` and `perform`) or after a deadline (`ports.cancel` called before the token is spent): fixed in Lua (`411b385c`, `b041f9bb`, `actions-workflows-lua`, local at 00:38); `runner.ahk` with `actions-workflows-windows`.
 - `tap-hold-windows`: about 45 commits in the hook at 00:38 (branch still at dev's start), quick scores 88 to 99.6 %, three Windows bugs fixed.
@@ -69,6 +68,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Question for the maintainer:** `packages/analysis/corpus/src/common/conversion_corpus.py`, offered by the site, maps many sequences to old layout shortcuts (« j’étais » → « gx★ », « âne » → « éêne »): which table is intended?
 - `tools-diagnostics-rest`: `ahk-line-sampler.ahk`, `run-windows-group7-*.ps1`, `notepad-callers.*` are to CONNECT, not to delete (decision in the README of the lots).
 - `keyboard-macos-runtime` pushed `7d67ac92`: 9,651 killed of 11,554 (83.5 %), `config.lua` (1,471 mutants) still to measure, about 400 equivalents to have refuted by others. Trial merge with `285ffd3e7c`: 5,094 keyboard tests green, only conflict `code-quality-baseline.json` (`--shrink`).
+- **`web-imports-palette`: finished, read and accepted for dev, `968f8ba146`** (96.9 % raw, every one of its 217 survivors has a reason; 12 bugs fixed). Its page and TSV stay (the web tool has no `--check-equivalents`). At integration: 55 `package.json` aliases, `shared-ui/suite.json`, dev's side of `check-scans.json`. Its container takes `tools-build-node`, leaving `build-word-context.cjs`, `build-dictionaries.cjs`, `hotstring-generators.cjs` until `keyboard-languages` has landed.
 
 ## Branches
 
@@ -77,11 +77,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-engine-tests` | 27/12 01:37 | 64 | `4b123b5097` | test(actions): answer the shortcut transports with odd natives |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 01:25 | 46 | `69643ed19b` | test(actions): pixel captures overtaken within one call |
 | `mutation/actions-workflows-lua-tests` | 27/12 01:50 | 73 | `1009202b14` | docs(tests): record the state of the actions and workflows mutation lot |
-| `mutation/actions-workflows-windows-tests` | 27/12 01:31 | 55 | `66792b4124` | test(actions): pin the closed windows, the missing configuration file and the plain sequence |
+| `mutation/actions-workflows-windows-tests` | 27/12 02:05 | 57 | `2737e24997` | test(actions): read the whole radio worker script |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 02:19 | 37 | `b6514a20a3` | docs(mutation): record the first scores of the gestures-linux lot |
-| `mutation/gestures-macos-tests` | 27/12 01:52 | 19 | `8fd8662198` | test(gestures): kill the recognizer mutants the review refuted |
+| `mutation/gestures-macos-tests` | 27/12 01:59 | 21 | `3e0f303553` | test(gestures): expect the next swipe after a refused step count |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 01:29 | 220 | `6b81b38f3e` | test(hotstrings): expect the reason of a refused configuration |
@@ -104,7 +104,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
-| `mutation/web-imports-palette-tests` | 27/12 01:55 | 70 | `c9d7003d2f` | test(tools): record what the new import tests read |
+| `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 01:32 | 64 | `b1550f6a95` | docs(tools): record the dead key fix in the layout editor lot |
 | `mutation/web-metrics-tests` | 27/12 01:09 | 104 | `f8cff28740` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
