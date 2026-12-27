@@ -1995,6 +1995,9 @@ end
 function M.set_action_parameter(binding, action_name, value)
 	if not admit_mutation() then return false end
 	if M.action_parameter_binding_fits(binding) == false then return false end
+	-- The validator accepts any value for an action that takes none, and a stored
+	-- one names no parameter: the runtime could then never be applied again.
+	if M.get_action_parameter_spec(action_name) == nil then return false end
 	if not M.validate_action_parameter(action_name, value) then return false end
 	local key = parameter_key(binding, action_name)
 	local staged = copy_state(_action_params)
