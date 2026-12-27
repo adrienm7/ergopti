@@ -163,3 +163,23 @@ test('an empty tab name keeps its field while the refusal is shown', async () =>
 	assert.ok(page.$('#le-tab-rename'));
 	assert.equal(page.message().kind, 'error');
 });
+
+test('a typed name stays with its own layout when a file is opened', async () => {
+	const page = await mounted();
+	await typing(page, 'Typed');
+	await page.open('second');
+	assert.equal(page.run('__editor.current().layout.name'), 'second');
+	page.click('#le-undo');
+	assert.equal(page.run('__editor.current().layout.name'), 'Typed');
+});
+
+test('a typed name stays with its own layout when another tab is shown', async () => {
+	const page = await mounted();
+	page.click('#le-tab-add');
+	await page.settle();
+	await typing(page, 'Typed');
+	page.fire('[data-tab="0"]', 'click');
+	assert.equal(page.run('__editor.current().layout.name'), 'first');
+	page.click('[data-tab="1"]');
+	assert.equal(page.run('__editor.current().layout.name'), 'Typed');
+});
