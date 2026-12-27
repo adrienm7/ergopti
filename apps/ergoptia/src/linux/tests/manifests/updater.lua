@@ -8,6 +8,10 @@
 
 return {
 	"tests.unit.updater.engine.check.test_appimage_queued_swap",
+	"tests.unit.updater.engine.check.test_manager_a_schedule",
+	"tests.unit.updater.engine.install.test_config_backup_edges",
+	"tests.unit.updater.engine.install.test_restarter_commands",
+	"tests.unit.updater.engine.install.test_restarter_dispatch",
 	"tests.unit.updater.engine.install.test_archive_transfer_reentrancy",
 	"tests.unit.updater.engine.check.test_manager_a_check",
 	"tests.unit.updater.engine.check.test_manager_a_transport",
