@@ -20,6 +20,13 @@ _KCSL_PairIds() {
 }
 Test("combination slots: only two different keys of the catalogue make a pair", _KCSL_PairIds)
 
+_KCSL_CatalogueKeys() {
+	Defs := [Map("id", "a", "hand", "left"), Map("id", "b", "hand", "right", "combinations", false), Map("id", "c", "hand", "right", "combinations", true)]
+	Ids := (Hand) => KCX_Play(Map("TapHoldKeyDefs", Defs), () => KeyCombinationKeyDefs(Hand).Length)
+	AssertEqual("2 1 1", SubStr(Ids(""), 1, 1) . " " . SubStr(Ids("left"), 1, 1) . " " . SubStr(Ids("right"), 1, 1), "every key makes pairs but one the catalogue keeps out")
+}
+Test("combination slots: a key makes pairs unless the catalogue says otherwise", _KCSL_CatalogueKeys)
+
 _KCSL_KnownHolds() {
 	for Known in ["ctrl", "ctrl+shift", "alt_gr", "nav"]
 		AssertEqual(1, KeyCombinationHoldIsKnown(Known), Known . " can be held")

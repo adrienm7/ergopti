@@ -61,7 +61,7 @@ _KCES_WorldBody(Body) {
 	Stage := KCES_Stage(), Epoch := _TH_SyntheticEpoch, Ports := Stage.Ports()
 	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Map("caps_lock_then_tab", "copy"), KeyCombinationChordSettings(100, 0)))
 	try KCX_Watch(Map("_KeyCombinationChordPorts", (*) => Ports, "_KeyCombinationChordIsCurrent", (Owner) => Stage.IsCurrent(Owner), "LoggerInfo", (*) => Stage.Step("log"),
-		"KS_IsDown", (Name) => Name == "SC138" && Stage.AltGr, "KeyCombinationFire", (Id) => Stage.Step("pair of " . Id)),
+		"KS_IsDown", (Name) => Name == "SC138" && Stage.AltGr, "KeyCombinationFire", (Id) => Stage.Step("pair of " . Id . (_KeyCombinationChordBusy ? " with typing blocked" : ""))),
 		(*) => Body.Call(Stage))
 	finally _TH_SyntheticEpoch := Epoch
 }
@@ -112,6 +112,7 @@ _KCES_PlayBody(Told, Scene, At, During, Stage) {
 }
 
 _KCES_EachScene() {
+	Level := A_SendLevel
 	Expected := Map("first key", "'wait' | poll 1 | waiting 'caps_lock' taken {} queue [] busy", "first key asked", "1 | | waiting '' taken {} queue [] busy", "first key again", "'swallowed' | | waiting 'caps_lock' taken {} queue [] busy", "chord", "'chord' | poll 1 log runs caps_lock+tab=copy | waiting '' taken {caps_lock: 1, tab: 1} queue []", "chord key again", "'swallowed' | | waiting '' taken {caps_lock: 1, tab: 1} queue []", "too late", "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:tab'] busy",
 		"other key", "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:enter'] busy", "third key", "'queued' | drain | waiting '' taken {} queue ['key:enter', 'key:space'] busy", "letter", "'' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue [16] busy", "letter after a release", "'' | {Blind}{SC03A} at 1 as caps_lock! drain | waiting '' taken {} queue [16] busy", "drain", "'' | {Blind}{SC010} at 1 as ! {Blind}{SC01C} at 1 as enter! {Blind}{SC011} at 1 as ! | waiting '' taken {} queue []",
 		"drain of a held key", "'' | {Blind}{SC01C down} at 1 as enter! | waiting '' taken {} queue []", "look, still waiting", "'' | | waiting 'caps_lock' taken {} queue [] busy", "look, too long", "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []", "look, released", "'' | {Blind}{SC03A} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []",
@@ -119,7 +120,7 @@ _KCES_EachScene() {
 	Expected["drain of a pair"] := "'' | pair of enter | waiting '' taken {} queue []", Expected["AltGr of a pair"] := "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:alt_gr'] busy", Expected["look, AltGr down"] := "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []"
 	for Name in _KCES_Scenes()
 		AssertEqual(Expected[Name], _KCES_Play(Name).Text, Name)
-	AssertEqual(0, A_SendLevel, "the send level is given back")
+	AssertEqual(Level, A_SendLevel, "the send level is given back")
 }
 Test("key chord steps: each step of a wait sends, runs and keeps what it should", _KCES_EachScene)
 

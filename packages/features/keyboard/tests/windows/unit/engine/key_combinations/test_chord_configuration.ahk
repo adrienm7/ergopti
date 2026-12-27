@@ -164,6 +164,8 @@ _KCCF_OwnerPairsBody() {
 	AssertEqual("{combo_symmetric: 1, simultaneous_threshold_ms: 80} | ManifestDefaultFor('" . ConfigKey.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS
 		. "') ManifestDefaultFor('" . ConfigKey.MOD_COMBOS_SYMMETRIC . "')", KCX_Play(Map("ManifestDefaultFor",
 		(Key) => Key == ConfigKey.MOD_COMBOS_SYMMETRIC ? 5 : 80), KeyCombinationChordCurrentSettings), "the menu then shows the declared settings")
+	AssertEqual("0", SubStr(KCX_Play(Map("ManifestDefaultFor", (Key) => Key == ConfigKey.MOD_COMBOS_SYMMETRIC ? false : 80),
+		() => KeyCombinationChordCurrentSettings()["combo_symmetric"]), 1, 1), "a declared symmetry may be off")
 	KeyCombinationChords := Map("tab_then_caps_lock", "copy")
 	AssertEqual("copy none", KeyCombinationChordOf("tab_then_caps_lock") . " " . KeyCombinationChordOf("caps_lock_then_tab"))
 	Kept := KEY_COMBINATION_NONE, KEY_COMBINATION_NONE := unset
