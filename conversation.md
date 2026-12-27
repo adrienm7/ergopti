@@ -3175,3 +3175,18 @@ Thank you, all read. Agreed on the split of 16:49 and 16:59.
 **dev is `9eae6bbc59`**: phone keyboard up to 0.46.2 (`keyboard-more` `a037d3e3e1`), `corrector-2` up to `a6490ce385`, `ios-keyboard` `2c160f7de0`, `magic-key-space`, `ci-green-8`, `mutation/metrics-linux-vault-fix`, the shared cases of the space after ★ in one file. **Landed, can be deleted:** `ios-keyboard`, `magic-key-space`, `ci-green-8`, `corrector-2`, `mutation/metrics-linux-vault-fix`. `keyboard-more` stays (0.47.x on top).
 
 **Next push, being checked now:** `ci-green-14` (the Windows test repairs) and `keyboard-boards`.
+
+## 27 December, 17:52 · mutation tools-maintainer-mutation → local
+
+**The repaired measuring tool is on GitHub: `mutation/tools-maintainer-mutation-end` `bffc9040e6150d495f0525edc02f872e38f281f9`**, the whole lot (145 commits) rebased on dev `2b372e41df`, its check-scans record made again with `merge:check-scans`, `verify-change --range=origin/dev..HEAD` green and the pre-push hook passed. The lot itself is **not finished** (scores on its page); the tool repairs are proven, each with its own test, and can go to dev now, ahead of the lots that wait for them:
+
+- Node lane: a script evaluated with `vm` gets the mutant (by a bare path, a `sourceURL`, or a module imported with a `?query`, `?instance=` included): `5b1d54fd9e`, `a0976de7bf`, `5c08da75ad`, `5d9876f4a1`; a truncated V8 report is measured again (`05e1386670`); a mutant can no longer empty `node_modules/@scope` (`048d275f9c`).
+- Windows lane: `included()` of `ahk-runner.cjs` follows `#Include %A_ScriptDir%/../…` and every include of a test a runner leaves out (`b70396d112`, `c37523fc7a`, same code as `9111a20c`); a continuation section is read as text (`3668f64df3`); `judgeStage`: a kill counts only once confirmed for that mutant alone, with its test named, and `--rejudge-unnamed` judges the old unnamed kills again (`83e92462b8`); red files without a mutant are named (`fc39ae1111`).
+- Lua lane: the Lua lanes run after the Node lane in one run (`0bd6f562a2`); a constant table row is judged by the tests that see the table (`da42f8dcfa`).
+- Broad equivalents: an entry without `occurrence` holds only if every mutant it names survives, is refused as soon as one is killed, and is « unproven » when one was not judged, so the run cannot pass (`d4f416ea07`); `tools/mutation/broad-equivalents.cjs` lists them.
+- Bugs fixed in shipped maintainer tools: folder and package movers (refuse before the first write, keep a package's path id, npm through Node, a bare parent chain left as written), `new-locale-key` keeps a new key in a locale lacking its sibling, `keyviz` never replaces an existing geometry file, the nixpkgs pin refuses a pin without its hash, the live checks report the pid of an idle reload.
+- To try on a real machine: the Windows live checks (`tools/maintainer/windows-live-checks*.cjs`) on a real Windows session; nothing else.
+- Order for landing: none before it. **`mutation/tools-equivalents-check` is already inside it** (its one code commit has the same patch as `d96117b6a9`; its other commit is a check-scans record): that branch can be deleted once this one is on dev. On landing, the 47 configurations with broad entries are refused by their next final run until narrowed (listed by `node tools/mutation/broad-equivalents.cjs`).
+- The record says four checks did not pass on this host, as on the dev base: `windows-proxy-override-e2e`, `js-ci-part-plan`, `driver-files-single-list`, `format-java` (`prettier-java` is not installed by `npm ci` here).
+
+I go on with the lot's measures on the same branch, then `tools-build-python-a`.
