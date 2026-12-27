@@ -77,9 +77,15 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 				World.drain(world, steps)
 				local pending = {}
 				for _, entry in ipairs(world.queue) do if not entry.stopped then pending[entry.handle] = true end end
+				local held, probes = 0, 0
 				for timer in pairs(world.state.timers) do
+					held = held + 1
 					helpers.assert_true(pending[timer] == true, "a fired timer is still held after " .. steps)
 				end
+				for _, entry in ipairs(world.queue) do
+					if not entry.stopped and (entry.delay == 0.05 or entry.delay == 35) then probes = probes + 1 end
+				end
+				helpers.assert_eq(held, probes, "a pending probe timer is not held after " .. steps)
 			end
 		end)
 

@@ -221,6 +221,7 @@ local function hammerspoon(world)
 	hs.webview = { new = Ports.native(function() return Ports.userdata(views) end),
 		usercontent = { new = Ports.native(function() return Ports.userdata(controllers) end) } }
 	hs.getObjectMetatable = function(name)
+		assert(name == "hs.webview" or name == "hs.webview.usercontent", "foreign metatable " .. name)
 		if world.fault("metatable", name) then return nil end
 		return name == "hs.webview" and views or controllers
 	end
