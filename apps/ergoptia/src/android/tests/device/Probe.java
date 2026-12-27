@@ -62,8 +62,8 @@ public final class Probe extends Instrumentation {
 			return "done";
 		}
 		if (what.startsWith("choose:")) {
-			// « choose:physicalShortcuts:layout » : what a choice of the settings does.
-			String[] f = what.split(":");
+			// « choose:physicalShortcuts:layout » : what a choice of the settings does; nothing after the colon is a value too.
+			String[] f = what.split(":", -1);
 			settings().edit().putString(f[1], f[2]).commit();
 			return "done";
 		}

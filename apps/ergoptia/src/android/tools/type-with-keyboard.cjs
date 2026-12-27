@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * On a running Android, types with a hardware keyboard: the letters, the levels, a
  * dead key, a hotstring and a correction, the shortcuts of the application, then
- * the keys with two roles and the layer. Red when the field holds something else,
+ * the keys with two roles, tapped several times or held after a tap, the layer and
+ * what the user puts on it, and the letters that hold a modifier. Red when the field holds something else,
  * when the keys of the screen stay, or when the keyboard crashed.
  *
  * FEATURES & RATIONALE:
@@ -48,6 +49,8 @@ const UINPUT = { eventBit: 100, keyBit: 101, key: 1, sync: 0 };
 const PRESS_MS = 80;
 const HOLD_MS = 350;
 const BETWEEN_MS = 60;
+/** After this rest, a letter of the home row held is a modifier: in the middle of a word it stays a letter. */
+const REST_MS = 500;
 /** What Android takes to see a keyboard just plugged. */
 const PLUG_MS = 2000;
 /** How many answers in a row must be the same before a text is taken for the last one. */
@@ -81,6 +84,8 @@ const chord = (code, held = [], before = BETWEEN_MS) => [
 	{ key: code, down: false, wait: PRESS_MS },
 	...held.toReversed().map((key) => ({ key, down: false, wait: BETWEEN_MS }))
 ];
+/** A hand that rests. */
+const rest = { wait: REST_MS };
 const written = (text) =>
 	[...text].flatMap((sign) => chord(placeOf(sign).code, placeOf(sign).held));
 
@@ -122,7 +127,7 @@ function strike(api, strokes) {
 	} else
 		for (const { key, down, wait } of strokes) {
 			sleep(wait);
-			adb(['emu', 'event', 'send', `1:${REGISTRY[key].evdev}:${down ? 1 : 0}`, '0:0:0']);
+			if (key) adb(['emu', 'event', 'send', `1:${REGISTRY[key].evdev}:${down ? 1 : 0}`, '0:0:0']);
 		}
 }
 
@@ -201,6 +206,101 @@ const roles = (api) => [
 	}
 ];
 
+/** What the user may add to these keys: several taps, a hold after a tap, a layer of their own. */
+const added = () => [
+	{
+		// Shift tapped twice cuts, Ctrl tapped pastes. Only copied, the text would stay before the « c ».
+		// To the right and not End, which hangs up on the emulated phone of Android 8 and turns its screen off.
+		name: 'two taps cut',
+		strokes: [
+			...[...written('ab'), ...chord(placeOf('a').code, ['ControlLeft'], HOLD_MS), rest],
+			...[...chord('ShiftLeft'), ...chord('ShiftLeft'), rest],
+			...[...chord('ArrowRight'), ...written('c'), rest, ...chord('ControlLeft')]
+		],
+		wanted: 'cab'
+	},
+	{
+		// The key Delete does nothing at the end of a text; held after one tap, it is Shift here.
+		name: 'held after a tap',
+		strokes: [
+			...[...written('a'), ...chord('Delete')],
+			...chord(placeOf('b').code, ['Delete'], HOLD_MS)
+		],
+		wanted: 'aB'
+	},
+	{
+		// The place of E selects all here and that of K writes its letter, where they go to the end and to the left.
+		name: 'layer of the user',
+		strokes: [
+			...[...written('ab'), ...chord('KeyE', ['AltLeft'], HOLD_MS)],
+			...chord(placeOf('n').code, ['AltLeft'], HOLD_MS)
+		],
+		wanted: 'n'
+	},
+	{
+		// On the layer, the left index is Shift for the next key: the one that goes left selects.
+		name: 'one-shot modifier of the layer',
+		strokes: [
+			...[...written('ab'), { key: 'AltLeft', down: true, wait: BETWEEN_MS }, rest],
+			...[...chord('KeyF'), ...chord('KeyJ')],
+			...[{ key: 'AltLeft', down: false, wait: BETWEEN_MS }, ...written('c')]
+		],
+		wanted: 'c'
+	}
+];
+/** Once the letters of the home row hold a modifier for the other hand. */
+const home = (api) => [
+	{
+		name: 'home row typed',
+		strokes: written('le chat et la souris'),
+		wanted: 'le chat et la souris'
+	},
+	{
+		name: 'home row Shift',
+		strokes: [
+			...[...written('le '), rest],
+			...chord(placeOf('t').code, ['KeyF'], HOLD_MS),
+			...[rest, ...written('a')]
+		],
+		wanted: 'le Ta'
+	},
+	{
+		name: 'home row Ctrl',
+		strokes: [
+			...[...written('le chat'), rest],
+			...[...chord(keyOfA(api), ['KeyK'], HOLD_MS), rest, ...written('b')]
+		],
+		wanted: 'b'
+	}
+];
+
+/** The settings below as a new user has them: the phone keeps those of the last run, even when the keyboard is installed anew. */
+const DEFAULTS = [
+	...['turn-off:roles', 'turn-off:homeOnce', 'turn-off:home', 'choose:physicalShortcuts:place'],
+	...['choose:role_delete_hold2:', 'choose:nav_KeyE:', 'choose:nav_KeyK:']
+];
+
+/** The lines in their order, each group after the settings it needs. */
+const groups = (api) => [
+	{ settings: DEFAULTS, lines: typed(api) },
+	{ settings: ['choose:physicalShortcuts:layout'], lines: followed() },
+	{ settings: ['choose:physicalShortcuts:place', 'turn-on:roles'], lines: roles(api) },
+	{
+		settings: [
+			...['choose:physicalShortcuts:layout', 'choose:role_delete_hold2:shift'],
+			...['choose:nav_KeyE:all', 'choose:nav_KeyK:letter', 'turn-on:homeOnce']
+		],
+		lines: added()
+	},
+	{
+		settings: [
+			...['choose:physicalShortcuts:place', 'turn-off:roles'],
+			...['turn-off:homeOnce', 'turn-on:home']
+		],
+		lines: home(api)
+	}
+];
+
 /** Types one line, again when it is wrong, and says what the field held each time. */
 function play(api, { name, strokes, wanted }) {
 	const wrong = [];
@@ -248,14 +348,15 @@ function main() {
 	ask('KEYBOARD', 'write-french');
 	// The capital of a sentence is not what is measured here
 	ask('KEYBOARD', 'turn-off:caps');
-	const lines = typed(api).filter(({ words }) => CARRIES_WORDS || !words);
-	const results = lines.map((line) => play(api, line));
+	const results = [];
+	for (const { settings, lines } of groups(api)) {
+		for (const setting of settings) ask('KEYBOARD', setting);
+		const possible = lines.filter(({ words }) => CARRIES_WORDS || !words);
+		results.push(...possible.map((line) => play(api, line)));
+	}
 	results.push(...around(api));
-	ask('KEYBOARD', 'choose:physicalShortcuts:layout');
-	results.push(...followed().map((line) => play(api, line)));
-	ask('KEYBOARD', 'choose:physicalShortcuts:place');
-	ask('KEYBOARD', 'turn-on:roles');
-	results.push(...roles(api).map((line) => play(api, line)));
+	// The next tool finds letters that are letters
+	for (const setting of DEFAULTS) ask('KEYBOARD', setting);
 	for (const { name, ok, why } of results)
 		console.log(`${ok ? 'ok ' : 'RED'}  ${name}  ${why && ok ? `at last: ${why}` : why}`);
 	const log = logged();
@@ -267,4 +368,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ chord, followed, roles, typed, uinput });
+module.exports = Object.freeze({ groups, roles, typed, uinput });

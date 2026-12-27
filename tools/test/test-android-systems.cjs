@@ -28,7 +28,7 @@ const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
-const { followed, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { groups, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -193,10 +193,10 @@ function checkBundleUpload() {
 
 /** A key left down by one line would hold in the next, and Android wants each command of uinput whole. */
 function checkStrokes() {
-	const lines = [34, 35].flatMap((api) => [...typed(api), ...followed(), ...roles(api)]);
+	const lines = [34, 35].flatMap((api) => groups(api).flatMap((group) => group.lines));
 	for (const { name, strokes } of lines) {
 		const down = new Set();
-		for (const { key, down: pressed } of strokes) {
+		for (const { key, down: pressed } of strokes.filter((stroke) => stroke.key)) {
 			assert.equal(down.has(key), !pressed, `${name}: ${key}`);
 			if (pressed) down.add(key);
 			else down.delete(key);
