@@ -83,6 +83,9 @@ helpers.describe("a pair row", function()
 		end)
 	end
 
+end)
+
+helpers.describe("a pair's chord and editors", function()
 	helpers.it("reads its own chord while the order matters", function()
 		run(function(world)
 			world.values.combo_combo_action = { ls_rs = "cut" }

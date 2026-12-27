@@ -165,6 +165,9 @@ helpers.describe("the kept picker rows", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("the reuse of the picker rows", function()
 	helpers.it("are served again until something changes", function()
 		run(function(world)
 			local first_keys, first_pairs = world.menu._build_picker_trees(world.native, nil, true)
