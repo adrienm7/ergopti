@@ -56,7 +56,7 @@ final class SuspendedImageRelayEdgeTests: XCTestCase {
 	}
 
 	func testARelayThatLeavesIsRefusedAtOnce() throws {
-		try assertRefusedAtOnce("exec >&-; cat", "relay_unavailable")
+		try assertRefusedAtOnce("exec >/dev/null; cat", "relay_unavailable")
 		try assertRefusedAtOnce("sleep 5 & exit 3", "relay_listen_failed")
 	}
 
