@@ -270,6 +270,13 @@ const lastBlock = relocBytes([[0x2000, null, [0x3004, 0]]]);
 const atEnd = image({ dirs: { 5: [0x1100 - lastBlock.length, lastBlock.length] } });
 lastBlock.copy(atEnd, atEnd.length - lastBlock.length);
 assert.deepEqual([...parsePe(atEnd).relocs], [[0x2004, 3]]);
+const emptyBlock = image({ dirs: { 5: [0x10f8, 8] } });
+emptyBlock.writeUInt32LE(8, emptyBlock.length - 4);
+assert.equal(parsePe(emptyBlock).relocs.size, 0);
+assert.deepEqual(parsePe(withExports({ index: [0, 1] })).exports, [
+	{ name: 'One', ordinal: 1, rva: 0xaaaa },
+	{ name: 'Two', ordinal: 2, rva: 0xbbbb }
+]);
 const lastDirectory = withExports({ names: [] });
 lastDirectory.writeUInt32LE(0x1100 - 40, OPT + 96);
 assert.deepEqual(parsePe(lastDirectory).exports, []);
