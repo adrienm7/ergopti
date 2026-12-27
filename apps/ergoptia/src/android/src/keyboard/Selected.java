@@ -100,6 +100,7 @@ final class Selected {
 			}
 		};
 		star.left = Hotstrings.MAGIC;
+		star.change = true;
 		l.add(star);
 		String turned = turned(s),
 			low = s.toLowerCase(Locale.getDefault());
@@ -115,13 +116,13 @@ final class Selected {
 	}
 
 	private void change(List<Tip> l, String label, final String to) {
-		l.add(
-			new Tip("", label, null) {
-				public void run() {
-					replace(to);
-				}
+		Tip t = new Tip("", label, null) {
+			public void run() {
+				replace(to);
 			}
-		);
+		};
+		t.change = true;
+		l.add(t);
 	}
 
 	/** Writes over the selection and selects the result, so that several changes can follow. */

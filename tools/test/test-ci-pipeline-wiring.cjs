@@ -570,8 +570,7 @@ const WINDOWS_FILE_RETENTION = [
 	}
 ];
 
-// The shared build-android action signs and uploads for a release alone; its report is
-// kept whatever the tests say, and its last step names the failure of a release.
+// Only a release is signed, uploaded and said to have failed; the report is always kept.
 const ANDROID_STEP_CONDITIONS = [
 	[ENTRY, 'android'],
 	[RELEASE_BOX, 'android-apk']
@@ -581,6 +580,7 @@ const ANDROID_STEP_CONDITIONS = [
 		['Keep the coverage report and the pictures of the screens', 'always()'],
 		['Sign the APK of the release', "inputs.release == 'true'"],
 		['Upload the APK as a release asset', "inputs.release == 'true'"],
+		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
 		[
 			'Say that the release goes on without the APK',
 			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"

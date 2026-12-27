@@ -67,22 +67,13 @@ struct HomeView: View {
 
 /// The keyboard as the settings make it, drawn by the code of the real one.
 struct PreviewView: UIViewRepresentable {
-	/// Takes the keys of the preview, which writes nowhere.
-	fileprivate final class Nowhere: TextTarget {
-		let before = " "
-		let after = ""
-		func insert(_ text: String) {}
-		func deleteBackward() {}
-		func move(_ characters: Int) {}
-	}
-
 	let settings: Settings
 	@Environment(\.colorScheme) private var scheme
 
 	func makeCoordinator() -> Coordinator { Coordinator() }
 
 	final class Coordinator {
-		fileprivate let target = Nowhere()
+		fileprivate let target = NoText()
 	}
 
 	func makeUIView(context: Context) -> UIView {

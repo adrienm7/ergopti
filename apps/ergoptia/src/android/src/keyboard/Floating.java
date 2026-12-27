@@ -14,13 +14,13 @@ class Floating extends FrameLayout {
 	private final View near;
 	private final Rect it = new Rect();
 	private final ScrollView panel;
-	private final int margin;
+	final int margin;
 
 	Floating(Context c, Palette colors, View near, String close) {
 		super(c);
 		this.near = near;
 		dp = getResources().getDisplayMetrics().density;
-		margin = (int) (4 * dp);
+		margin = Page.gap(c, c.getResources().getDisplayMetrics().widthPixels);
 		setContentDescription(close);
 		Ui.tap(
 			this,
@@ -31,7 +31,7 @@ class Floating extends FrameLayout {
 			}
 		);
 		panel = new ScrollView(c);
-		panel.setBackground(Page.floating(colors, dp));
+		panel.setBackground(Page.floating(c, colors));
 		panel.setElevation(6 * dp);
 		addView(panel, new LayoutParams(-2, -2));
 	}

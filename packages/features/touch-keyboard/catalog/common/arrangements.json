@@ -170,6 +170,7 @@
 		"hands": "alt,shift,star,space:3,|,space:3,back,word,enter",
 		"handsFree": "alt,shift,star,space:3,|,space:3,emoji,voice,enter",
 		"side": "clips,cut,copy,paste",
+		"sideKey": "layout=Backquote,cut,copy,paste",
 		"wide": "alt,shift,left,right,star,space:3,back,word,delete,deleteword,enter",
 		"compact": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
 	},

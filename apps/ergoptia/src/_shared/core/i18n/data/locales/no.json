@@ -3527,6 +3527,7 @@
 	"menu.hotstrings.personal_header": "Mine hotstrings",
 	"menu.hotstrings.preview_bubbles": "Forhåndsvis bobler",
 	"menu.hotstrings.repeat_key_toggle": "★-tasten gjentar siste tastetrykk",
+	"menu.hotstrings.magic_key_space_enabled": "Legg til et mellomrom etter en utvidelse med ★",
 	"menu.hotstrings.backspace_restore_enabled": "Tilbake angrer den siste utvidelsen",
 	"menu.hotstrings.backspace_restore_window": "Tidsrom for angre med Tilbake",
 	"menu.hotstrings.backspace_restore_window_custom": "Annen verdi…",
