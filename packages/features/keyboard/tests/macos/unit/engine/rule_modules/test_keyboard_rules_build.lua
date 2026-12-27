@@ -126,6 +126,9 @@ local function build_cases()
 			manipulators = { { conditions = { unless, { type = "general" } } }, { conditions = { unless } } } } })
 	end)
 
+end
+
+local function combination_cases()
 	--- The general build of one combination.
 	local function combination(name, first, second, rules)
 		return { name = name, rules = rules, combo_def = { from = { simultaneous = { { key_code = first }, { key_code = second } } } } }
@@ -146,6 +149,14 @@ local function build_cases()
 			{ rule = rebuilt("second:a held:held by copy"), before = second.rules[1] } })
 		helpers.assert_true(combinations[1].before == first.rules[1])
 		helpers.assert_eq(general.held, { tab = "general", a = "a held" }, "another keyboard starts from the general holds")
+	end)
+
+	helpers.it("rebuilds a combination of one key like any other", function()
+		local alone = { name = "alone", rules = { { description = "alone" } }, combo_def = { from = { simultaneous = { { key_code = "tab" } } } } }
+		local _, combinations = Rules.build({ [PAD] = { keys = { tab = { tap = "copy" } }, definitions = {}, chords = {} } }, { key("tab") },
+			{ rules = { tab = general_rule("tab") }, held = {}, combinations = { alone } }, ports({}))
+		helpers.assert_eq({ #combinations, combinations[1].rule.description },
+			{ 1, "alone:held by copy:held by copy [" .. PAD .. "]" })
 	end)
 
 	helpers.it("leaves the combinations to a key only that keyboard has", function()
@@ -186,4 +197,5 @@ end
 
 helpers.describe("Keyboard rules: naming (keyboard-rules-build)", naming_cases)
 helpers.describe("Keyboard rules: building (keyboard-rules-build)", build_cases)
+helpers.describe("Keyboard rules: combinations (keyboard-rules-build)", combination_cases)
 helpers.describe("Keyboard rules: placing (keyboard-rules-build)", placing_cases)

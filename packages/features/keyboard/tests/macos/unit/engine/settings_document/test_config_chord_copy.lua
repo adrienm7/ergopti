@@ -116,6 +116,8 @@ local function publish_cases()
 			local function cleanup() end
 			result = publish(world, function() return true, nil, cleanup end)
 			helpers.assert_true(result[1] == true and result[3].publication_cleanup == cleanup)
+			result = publish(world, function() return true, nil, "not a cleanup" end)
+			helpers.assert_nil(result[3].publication_cleanup)
 		end)
 	end)
 

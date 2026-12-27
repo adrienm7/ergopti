@@ -42,13 +42,14 @@ local function with_catalogues(files, body)
 		Layout.key_code_for_char = function(char, product) return (world.codes[char] or char) .. "@" .. product end
 		Layout.keyboard_form = function() return "ansi" end
 		Layout.default_virtual_keyboard_product = function() return "default" end
-		io.open = function(path, ...)
-			if type(path) ~= "string" or path:sub(1, 6) ~= "/data/" then return kept.open(path, ...) end
+		io.open = function(path, mode)
+			if type(path) ~= "string" or path:sub(1, 6) ~= "/data/" then return kept.open(path, mode) end
+			assert(mode == "r", "a shipped list is read, never written")
 			world.opens[path] = (world.opens[path] or 0) + 1
 			local text = world.json[path]
 			if text == nil then return nil, "no such file" end
 			world.handles = world.handles + 1
-			return { read = function() return text end, close = function() world.handles = world.handles - 1 end }
+			return { read = function(_, format) return assert(format == "*a" and text, "the whole list is read") end, close = function() world.handles = world.handles - 1 end }
 		end
 		world.paths, world.layout = Paths, Layout
 		local ok, err = pcall(body, world)
@@ -96,7 +97,7 @@ local function name_cases()
 	helpers.it("names a modifier hold, a layer hold, a key and a category", function()
 		with_catalogues({}, function(world)
 			local list = actions(world, '[{"id":"a","modifiers":["cmd","shift"]},{"id":"hyper","modifiers":["cmd"]},'
-				.. '{"id":"b","hold_layer":"nav"},{"id":"c","key_name":"alt_gr"},{"id":"d","key_name":"tab"},'
+				.. '{"id":"b","hold_layer":"nav"},{"id":"c","key_name":"alt_gr"},{"id":"d","key_name":"cmd"},'
 				.. '{"id":"e","label":"E","category":"keyboard_shortcuts"}]')
 			local KeyNames = require("platform.input.keycodes.key_names")
 			local get = package.loaded["core.i18n.engine.i18n"].get
@@ -105,9 +106,10 @@ local function name_cases()
 			helpers.assert_eq({ list[2].label, list[2].short_label },
 				{ "Hyper — " .. KeyNames.modifiers_heading({ "cmd" }, "macos", get), "Hyper" })
 			helpers.assert_eq({ list[3].label, list[3].short_label }, { "🗂 Navigation", "Navigation" })
-			for index, key in pairs({ [4] = "alt_gr", [5] = "tab" }) do
+			for index, key in pairs({ [4] = "alt_gr", [5] = "cmd" }) do
 				local name = KeyNames.label(key, "macos", get)
-				local glyph = KeyNames.has_macos_symbol(key) and KeyNames.macos_symbol(key) .. " " or ""
+				-- Command has a symbol on its keys; the AltGr level has none.
+				local glyph = key == "cmd" and "⌘ " or ""
 				helpers.assert_eq({ list[index].label, list[index].short_label }, { glyph .. name, name })
 			end
 			helpers.assert_eq({ list[6].label, list[6].category }, { "E", "Raccourcis" })
@@ -165,6 +167,7 @@ local function chord_cases()
 			helpers.assert_eq(by_id.cmd_shift_e, { id = "cmd_shift_e", label = typed, short_label = typed, category = "Raccourcis",
 				holdable = false, logical_char = "e", karabiner_modifiers = { "command", "shift" },
 				karabiner_to = { { key_code = "key_e@default", modifiers = { "command", "shift" } } } })
+			helpers.assert_eq(by_id.shift_e.karabiner_to, { { key_code = "key_e@default", modifiers = { "shift" } } })
 			local fixed = KeyNames.chord_label({ "cmd" }, { id = "tab", key_name = "tab" }, "macos", get)
 			helpers.assert_eq(by_id.cmd_tab, { id = "cmd_tab", label = fixed, short_label = fixed, category = "Raccourcis",
 				holdable = false, karabiner_to = { { key_code = "tab", modifiers = { "command" } } } })

@@ -52,7 +52,7 @@ end
 local function timing_cases()
 	local place = "tap_hold.time_activation_seconds"
 	for name, case in pairs({
-		["a delay in range"] = { written = "0.3", ms = 300 },
+		["a delay in range"] = { written = "0.301", ms = 301 },
 		["the longest delay"] = { written = "10", ms = 10000 },
 		["a delay over the longest"] = { written = "10.001",
 			detail = "10001 is refused (above_maximum, 0.001..10); the canonical default is used" },
@@ -144,7 +144,7 @@ local function switch_cases()
 			local read = world.config._read_config_part
 			world.config._read_config_part = function(path)
 				local _, source = read(path)
-				return { category_enabled = "on" }, source, nil
+				return { category_enabled = 3 }, source, nil
 			end
 			local state, status = World.load(world)
 			world.config._read_config_part = read
@@ -181,8 +181,10 @@ local function binding_cases()
 	helpers.it("runs a combination as neutral when it is unusable, naming it", function()
 		check({ config = "[mod_combos.config]\nescape_then_tab = 3\n",
 			says = { outdated("mod_combos.config.escape_then_tab", CONFIG, NOT_A_TABLE) } })
-		check({ config = "[mod_combos.config]\nescape_then_tab = []\n",
-			says = { outdated("mod_combos.config.escape_then_tab", CONFIG, AN_ARRAY) } })
+		for _, array in ipairs({ "[]", "[1]" }) do
+			check({ config = "[mod_combos.config]\nescape_then_tab = " .. array .. "\n",
+				says = { outdated("mod_combos.config.escape_then_tab", CONFIG, AN_ARRAY) } })
+		end
 		check({ config = "[mod_combos]\nconfig = 3\n", says = {
 			"warn karabiner Ignoring the non-table [mod_combos.config] in the saved config — using neutral bindings." } })
 		check({ config = "[mod_combos]\nconfig = []\n", says = { outdated("mod_combos.config", CONFIG, AN_ARRAY) } })
