@@ -16,9 +16,7 @@ Rules.__index = Rules
 --- How much an aid does; the user's choice, beside its own switch.
 M.STRENGTHS = { quiet = true, normal = true, eager = true }
 
-local function trim(text)
-	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = require("core.text.engine.utils_core").trim
 
 --- Java's String.split on one character: the empty texts at the end are dropped.
 local function split(text, sign)

@@ -11,6 +11,7 @@
 
 local Text = require("dictionary.engine.words.text")
 local Context = require("dictionary.engine.words.context")
+local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 local UserWords = {}
@@ -170,11 +171,9 @@ function UserWords:clear()
 	self.word_count, self.pair_count = 0, 0
 end
 
+--- The keys of a map, in the order of their bytes.
 local function sorted_keys(map)
-	local out = {}
-	for key in pairs(map) do out[#out + 1] = key end
-	table.sort(out, less)
-	return out
+	return TableUtil.sorted_keys(map, less)
 end
 
 --- Every word remembered, for the user to read, in alphabetical order.
