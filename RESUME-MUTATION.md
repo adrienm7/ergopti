@@ -74,7 +74,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
-- `keyboard-macos-runtime`: `caef18b858` on GitHub, six bugs, 217 equivalents kept; final measure of 11,207 mutants running. Default taken, for Adrien to confirm: a general delay of 0.3005 s is rounded on macOS as on Linux and Windows.
 - `keyboard-macos-engine`: slice 8 of `init.lua` 99.70 % in 20 minutes; the faster order was checked, 20 verdicts of 20 the same. A last pass of the eight slices follows its final corrections.
 - `core-windows-b`: `47146ce614` on GitHub; two faults of `logger.ahk` fixed (a rollback could empty the log of the day). The terminal output consumers are built by nothing: for Adrien.
 - `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
@@ -82,7 +81,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`tools-diagnostics-python`: `48ee5bf46f`, 99.98 % of 35,181 mutants**, four bugs; merging dev and removing its page, final SHA to come; then `diagnostics-windows`.
 - `tools-maintainer-mutation`: `d87d26a9` on GitHub, not finished. **Repaired Windows tool: `git show 9111a20c:tools/mutation/ahk-runner.cjs`** (uncommitted in each lot). `?instance=` repaired: `09722c96`. Still to come: rest of `included()`, Lua order, AHK continuation sections.
 - `web-layout-editor`: `01acee5e6d`, ten of eleven files done, `editor_page.js` about 1,500 of 5,638 (about 7 hours).
-- AI switch and macOS key pairs: `keyboard-macos-runtime` writes the rule, `keyboard-macos-engine` puts the subscription in its single last change of `init.lua`.
 - `tap-hold-windows`: `668bb654` on GitHub, hook green; final measure 8 of 12 files at 100 %, four slow ones left; three bugs. Windows refuses a dotted key (`keys.KeyF` under `[home_row]`) that macOS and Linux apply: given to `hotstrings-windows`.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
@@ -106,6 +104,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-linux`: `5200f6e3a0` on GitHub, all 21 files scored; manager.lua 95.0 %, 182 survivors in hand; then equivalents and the final SHA.
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 - `keyboard-macos-engine`: init.lua slices 8, 7, 6, 5, 4 settled, 3 running, then 2 and 1 (about 07:15); page and equivalents being pushed since 06:29; last judgment at 07:15 with or without the AI lines of `keyboard-macos-runtime`.
+- `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 
 ## Branches
 
