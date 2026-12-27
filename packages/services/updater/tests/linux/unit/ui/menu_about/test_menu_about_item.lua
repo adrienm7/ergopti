@@ -200,3 +200,47 @@ helpers.describe("about uninstall command, part 2", function()
 		end, function(world) world.renderer.command_caption_receiver = nil end)
 	end)
 end)
+
+helpers.describe("about item guards", function()
+	helpers.it("reads no renderer when the manifest menu is not a module", function()
+		World.with(function(world)
+			helpers.assert_nil(world.about.build(world.ctx))
+			helpers.assert_nil(world.reads[1].renderer)
+		end, function(world)
+			package.loaded["menu.engine.manifest_menu"] = "broken"
+			world.sources = { {} }
+		end)
+	end)
+
+	helpers.it("rechecks the source for the same platform", function()
+		built(function(world)
+			helpers.assert_eq(world.reads[2].platform, "linux")
+			helpers.assert_eq(world.reads[2].id, "about")
+		end)
+	end)
+
+	helpers.it("asks no title from a stale or partial caption receiver", function()
+		local function noop() return true end
+		for index, pair in ipairs({ { "title", noop }, { noop, "current" } }) do
+			World.with(function(world)
+				world.about.build(world.ctx)
+				helpers.assert_eq(world.built.ctx.commands.uninstall(), false, "pair " .. index)
+			end, function(world)
+				world.renderer.command_caption_receiver = function() return pair[1], pair[2] end
+			end)
+		end
+		built(function(world, _, commands)
+			local asked = 0
+			world.on_receive = function() asked = asked + 1; return "title" end
+			setmetatable(world.renderer, {})
+			helpers.assert_eq(commands.uninstall(), false)
+			helpers.assert_eq(asked, 0)
+		end)
+		World.with(function(world)
+			world.about.build(world.ctx)
+			helpers.assert_eq(world.built.ctx.commands.uninstall(), false)
+		end, function(world)
+			world.renderer.command_caption_receiver = function() return nil, function() return false end end
+		end)
+	end)
+end)

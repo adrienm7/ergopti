@@ -136,7 +136,7 @@ local function updater_of(world)
 end
 
 local function fresh_world()
-	local world = { separator = { "sep" }, dense = true, unchanged = true, built_rows = { "row" }, confirm = true,
+	local world = { texts = {}, separator = { "sep" }, dense = true, unchanged = true, built_rows = { "row" }, confirm = true,
 		toggle_answer = true, state = "idle", interval = 3600, store_answer = true, start_answer = true,
 		open_answer = true, completions = 0, toggles = 0, snapshots = 0, starts = 0,
 		startup = { command_available = true, enabled = false },
@@ -172,7 +172,7 @@ function M.with(body, prepare)
 		end }
 		rawset(_G, "i18n_safe", function(key)
 			if world.on_translate then world.on_translate(key) end
-			return key
+			return world.texts[key] or key
 		end)
 		world.renderer = renderer_of(world)
 		package.loaded["menu.engine.manifest_menu"] = world.renderer

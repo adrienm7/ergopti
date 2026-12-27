@@ -300,15 +300,36 @@ end)
 helpers.describe("about pending restart and install rows, part 2", function()
 	helpers.it("ends with the two frequency rows and the last check", function()
 		World.with(function(world)
-			world.record = { at = 1000000, state = "up_to_date" }
+			world.texts["menu.about.last_check"] = "Checked {date}"
+			world.texts["menu.about.date_time"] = "{year}-{month}-{day} {hour}:{minute}"
+			world.record = { last_check_at = 1000000, last_success_at = 1000000 }
 			local rows = world.rows()
 			helpers.assert_eq(rows[#rows - 2], world.choices.about_update_mode_menu)
 			helpers.assert_eq(rows[#rows - 1], world.choices.about_update_frequency_menu)
 			helpers.assert_eq(rows[#rows], { disabled = true,
-				label = LastCheck.format(world.record, function(at) return os.date("*t", at) end, identity_t) })
+				label = "Checked " .. os.date("%Y-%m-%d %H:%M", 1000000) })
 			world.updater.check_record = nil
 			rows = world.rows()
 			helpers.assert_eq(rows[#rows].label, LastCheck.format(nil, nil, identity_t))
+		end)
+	end)
+
+	helpers.it("places the restart, check or install rows before the frequency", function()
+		World.with(function(world)
+			world.pending = { tag = "v3" }
+			helpers.assert_eq(world.rows()[4].label, "menu.about.restart_to_finish_install|{tag}=v3")
+			world.pending = nil
+			helpers.assert_eq(world.rows()[4].label, "Check label")
+			for _, release in ipairs({ { tag = "v2" }, { tag = "v2", check_only = true } }) do
+				world.state, world.release = "available", release
+				local rows = world.rows()
+				helpers.assert_eq(rows[4].label, "Check label")
+				helpers.assert_eq(rows[5].label, UPDATE_NOW .. "|{tag}=v2")
+				helpers.assert_eq(#rows, 8)
+			end
+			world.updater.installation_kind = function() return "flatpak" end
+			world.release = { tag = "v2" }
+			helpers.assert_eq(world.rows()[5].label, UPDATE_NOW .. "|{tag}=v2")
 		end)
 	end)
 
@@ -316,7 +337,7 @@ helpers.describe("about pending restart and install rows, part 2", function()
 		World.with(function(world)
 			world.source_run, world.pending = true, { tag = "v3" }
 			world.state, world.release = "available", { tag = "v2" }
-			world.record = { at = 1000000, state = "up_to_date" }
+			world.record = { last_check_at = 1000000, last_success_at = 1000000 }
 			local rows = world.rows()
 			helpers.assert_nil(World.row(rows, "menu.about.restart_to_finish_install"))
 			helpers.assert_nil(World.row(rows, "Check label"))
