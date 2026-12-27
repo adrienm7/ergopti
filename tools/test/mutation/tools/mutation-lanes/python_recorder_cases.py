@@ -147,3 +147,26 @@ class Recorder(unittest.TestCase):
         self.assertEqual(
             self.target.read_text(encoding="ascii"), f"{self.digest}\t5\n{self.digest}\t6\n"
         )
+
+    def test_without_a_target_nothing_is_written_even_where_it_runs(self) -> None:
+        # A recorder started before any test has no file to write to; it must not
+        # write to a path relative to the folder the interpreter runs in.
+        space, _ = load(str(self.home))
+        before = os.getcwd()
+        os.chdir(self.home)
+        self.addCleanup(os.chdir, before)
+        space["RECORDER"].line(Code(str(self.known)), 1)
+        self.assertEqual(sorted(os.listdir(self.home)), ["coverage-index", "known.py", "other.py"])
+
+    def test_each_line_written_closes_its_file(self) -> None:
+        # A line is written by every first execution, so a descriptor left open
+        # each time would exhaust the process's descriptors in a long test.
+        space, _ = load(str(self.home))
+        recorder = space["RECORDER"]
+        recorder.begin(str(self.target))
+        opened: list[int] = []
+        recorder._open = lambda *given: opened.append(os.open(*given)) or opened[-1]
+        recorder.line(Code(str(self.known)), 1)
+        self.assertEqual(len(opened), 1)
+        with self.assertRaises(OSError):
+            os.fstat(opened[0])
