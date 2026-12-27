@@ -4129,6 +4129,143 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "Any other value lets the subscription go: nothing reads the number written. The browser host is over then."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "PublishFn, 0, OwnerToken, 0, 0, Source)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The fourth of these arguments is the source of a hotstring file to keep, and every step that receives it asks only « is it a Map »: the native admission, the check before the rename and the choice of replacing. 1 is no Map, as 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "next_generation: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first number given is one higher, and so is every later one: numbers are only made by adding to this one and only compared with each other, for equality or order. The state is read nowhere else."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "CompletionFn: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Nothing reads the function kept in what is left to take over: this copy is only reloaded, compared by its number and copied again, which writes the field afresh; it is never put in the queue nor told an end."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Superseded := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Asked only whether it is an object: true is none, as false. A request that waited replaces it before that question."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if Superseded is Object",
+			"original": "Superseded is Object",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "What is not an object here is the false of the start, and the function called returns at once, without a word, on anything that is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "NextRequest := false",
+			"original": "NextRequest := false",
+			"replacement": "",
+			"reason": "Never read before the branch that writes it: only the lines after its own assignment use it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "NextRequest := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Never read before the branch that writes it: only the lines after its own assignment use it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "RejectedRequest := false",
+			"original": "RejectedRequest := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Read only in the answer built after the assignment two lines above it; the other answer writes its own false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "RejectedRequest := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Read only in the answer built after the assignment two lines above it; the other answer writes its own false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "OwnerToken := false",
+			"original": "OwnerToken := false",
+			"replacement": "",
+			"reason": "The next block writes it before anything reads it; an error of the function that takes the file leaves this function without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "OwnerToken := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The next block writes it before anything reads it; an error of the function that takes the file leaves this function without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Superseded := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Asked only whether it is an object: true is none, as false. A request that waited replaces it before that question."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if Superseded is Object",
+			"original": "Superseded is Object",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "What is not an object here is the false of the start, and the function called returns at once, without a word, on anything that is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "RejectedRequest := false",
+			"original": "RejectedRequest := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Both places that read it write it on a line just before: the end of the loop from the claim, the final block from the queue. An error between leaves without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "RejectedRequest := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Both places that read it write it on a line just before: the end of the loop from the claim, the final block from the queue. An error between leaves without reading it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if RejectedRequest is Object",
+			"original": "RejectedRequest is Object",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "The function called returns at once, without a word, on anything that is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if RejectedRequest is Object",
+			"original": "RejectedRequest is Object",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "The function called returns at once, without a word, on anything that is not an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "if IsSet(HotstringPrefixWatcherRebuildIndex) {",
+			"original": "IsSet(HotstringPrefixWatcherRebuildIndex)",
+			"replacement": "(true)",
+			"reason": "The name of a function of the program is always set, and this file is only loaded with the one that defines it: the driver and its unit tests are the two programs that include it, and both include the one with the rebuild."
 		}
 	]
 }

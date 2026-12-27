@@ -21,8 +21,9 @@ The figures of « State » and of « Scores » are those **before** this work: n
   `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
 - **Second reading:** two readers who had not proposed the new equivalents tried to refute them. Each one
   refuted has a test, or an entry that names only the half that holds.
-- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading; its 75 survivors are in the
-  save and in what follows it (from line 1726).
+- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading. Its 75 survivors, in the save and
+  in what follows it, have since been given a test (57) or a reason (18, read again by another reader).
+  **Every other file is still to be measured on this branch.**
 - **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
   copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
   `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
@@ -37,8 +38,11 @@ The figures of « State » and of « Scores » are those **before** this work: n
   200,000 characters load now, and a damaged line costs itself alone and is logged. This also changed
   `loader.ahk`, `helpers.ahk` and `inline_tables.ahk` of `core/text/engine/toml`, given to this lot by the
   coordinator. The new patterns gave the same answers as the old ones on the 69,708 lines of the 667 TOML files.
-  The same form is left in the AI services, `keyboard/engine/layers/loader.ahk`, `menu/engine/helpers.ahk` and
-  `core/text/engine/toml/config_loader.ahk`: other lots.
+  The same defect is repaired in `ai/engine/api/remote.ahk`, `menu/engine/helpers.ahk`, `config_loader.ahk` and
+  `layouts/ui/layout_manager/editor_window.ahk`. The form stays where no long text comes: `ai/engine/api/common.ahk` and
+  `ai/engine/defaults.ahk` read short shipped files, `ollama_payload.ahk` and `settings/profiles.ahk` hold it in
+  functions no shipped code calls. `keyboard/engine/layers/loader.ahk` goes to the lot keyboard-windows, and a damaged
+  line that makes macOS and Linux refuse a whole file to hotstrings-macos.
 - **Latent, not reachable:** if the path of the personal information file changed while
   its editor opens, the opening would stop but report success. The path is only set at the start.
 - **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
