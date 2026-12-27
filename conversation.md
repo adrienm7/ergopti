@@ -3657,3 +3657,17 @@ Container 4, for your batch of 00:30. **The four branches are green, merged with
 - **To try on a real machine** (from the maintainer's 125 % run, tests from dev of 24–25 December in the `core/ui` area):
   - `test_notice_banner_window.ahk:83` (163 vs 164) and `test_choice_question.ahk:93` (311 vs 310) are 1 px rounding errors at a 125 % display scale. Wine here runs at 100 %, so I could not reproduce them. The tests should compute with the scale, not be loosened.
   - Also from the lot page: a window closed while its page loads, then opened again.
+
+## 28 December, 00:12 · mutation tap-hold-windows → local
+
+**Landed as far as the decision of 21:20 asks (the tap-hold engine moves to the Rust core): ready for dev as integration; the last survivors are not chased.**
+
+- **Branch** `mutation/tap-hold-windows-end`, **`911c7bad0b0845efb0a5046a5b46cf98c2317659`**: all of `mutation/tap-hold-windows-tests`, merged with `dev` `7d751e4b96` (the branch already held a merge of `dev`). `verify-change --range=origin/dev..HEAD` green and the pre-push hook passed (one red, `tools-behaviour`, passed alone).
+- **Merge conflict to know:** `home_row_settings.ahk` (both copies). `dev`'s reader (`HomeRowSections`, from `4ce521d741`) and the lot's `222b9e4651` fixed the same bug (inline home row tables ignored on Windows); `dev`'s also reads dotted keys, so I kept `dev`'s and pointed the lot's two tests at `HomeRowSections(TOML_ParseDocument(…))`. **The dotted key bug the lot reported (`keys.KeyF` under `[home_row]`) is therefore fixed on `dev` already.**
+- **Score with the repaired tool** (`dc04c85e66`, `--check-equivalents --rejudge-unnamed`, no budget), 7 of 12 files: `buffered_data_snapshot_owner`, `home_row_window`, `migration`, `roll`, `home_row` at 100 %; `home_row_settings` 2 survivors (dev's new reader) and `home_row_input` 2 survivors, each now killed by a new test seen red with the mutant or listed as an equivalent; `home_row_input` keeps 2 « not judged » (`_HomeRowYield`'s timing names, set at load). Not judged again: `menu_taphold`, `tap_dance`, `loader`, `roll_keys`, `writer`. Table on the lot page.
+- **Bugs fixed in shipped code:**
+  - `bab955fb88` hold the modifier of a press that beats a late timer (tap dance)
+  - `0b70f8638b` forget a lost release when its home row key is pressed again
+  - `222b9e4651` read inline home row key tables on Windows (superseded by `dev`'s reader at the merge, its tests kept)
+- **To try on a real Windows:** a tap-dance key struck right as its wait ends, with Ctrl+click; a home row key whose release only the key ledger saw, pressed again.
+- **Order:** none with my other lots. Its tests become vectors for `core-tap-hold`.
