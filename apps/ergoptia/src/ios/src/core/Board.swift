@@ -624,9 +624,10 @@ public struct Board: Sendable {
 		var x = from
 		for (cell, width) in zip(cells, widths) {
 			put(cell, x: x, y: height, width: width, height: 1)
-			self.width = max(self.width, x + width)
 			x += width
 		}
+		// Not the end of the last key: the sum of the widths rounds.
+		self.width = max(self.width, from + width)
 	}
 
 	private static func ownWidths(_ cells: [ThumbRow.Cell], _ width: Float) -> [Float] {

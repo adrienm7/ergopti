@@ -138,6 +138,9 @@ function named(name) {
 	return found;
 }
 
+/** Put before a row of keys, it gives them one width, as both phones do until the user says otherwise. */
+const EVEN = 'even,';
+
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
 
@@ -232,7 +235,7 @@ function completed(own, shared) {
 		...(isShared ? shared.get(own.id) : {}),
 		...rest
 	};
-	if (source) row.default = named(source);
+	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
 	// What only code draws has its own texts there.
 	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
 	if (choices) {
@@ -265,6 +268,7 @@ function checkedPages() {
 			color: () => row.default === '',
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
+			row: () => row.default.startsWith(EVEN),
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
 			action: () =>
 				row.default === undefined &&
@@ -282,7 +286,17 @@ function checkedPages() {
 function settings() {
 	const pages = checkedPages();
 	const { accents, sets } = FILES.look;
-	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages, accents, sets }));
+	const { actions, androidOnly, bottom } = FILES.arrangements;
+	fs.writeFileSync(
+		path.join(RESOURCES, 'settings.json'),
+		JSON.stringify({
+			pages,
+			accents,
+			sets,
+			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
+			rows: bottom
+		})
+	);
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)

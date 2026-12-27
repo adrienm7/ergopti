@@ -66,9 +66,9 @@ struct ThumbRow {
 		if names[0] == ofLayout, names.count > 1 { return Cell(kind: .character, width: width, code: String(names[1])) }
 		guard let kind = KeyKind(rawValue: String(names[0])), kind != .character else { return nil }
 		guard kind == .text else { return Cell(kind: kind, width: width) }
-		guard names.count > 1, let text = String(names[1]).removingPercentEncoding, !text.isEmpty else { return nil }
-		let label = names.count > 2 ? String(names[2]).removingPercentEncoding : nil
-		return Cell(kind: .text, width: width, text: text, label: label)
+		guard names.count > 1, let text = RowKeys.decoded(String(names[1])), !text.isEmpty else { return nil }
+		let label = names.count > 2 ? RowKeys.decoded(String(names[2])) : nil
+		return Cell(kind: .text, width: width, text: text, label: label.flatMap { $0.isEmpty ? nil : $0 })
 	}
 
 	func has(_ kind: KeyKind) -> Bool { parts.joined().contains { $0.kind == kind } }

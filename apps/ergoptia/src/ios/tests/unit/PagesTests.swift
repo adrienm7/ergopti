@@ -131,4 +131,38 @@ final class PagesTests: XCTestCase {
 		XCTAssertEqual(model.page, .numbers)
 		XCTAssertEqual(field.before, "1234", "the way back writes nothing")
 	}
+
+	/// A row is written as it was read, on both phones.
+	func testARowOfKeysIsArranged() throws {
+		var keys = RowKeys("even,alt:1.3,|,text=a%2Cb+c=d%3D:2,updown,space:20")
+		XCTAssertTrue(keys.isEven)
+		XCTAssertEqual(keys.items.map(\.action), ["alt", "|", "text", "updown", "space"])
+		XCTAssertEqual(keys.items[2].text, "a,b c")
+		XCTAssertEqual(keys.items[2].label, "d=")
+		XCTAssertEqual(keys.items[4].width, 9, "no key is wider")
+		XCTAssertEqual(keys.row, "even,alt:1.3,|,text=a%2Cb%20c=d%3D:2,updown:1,space:9")
+		XCTAssertEqual(RowKeys(keys.row).row, keys.row)
+		keys.move([0], to: 3)
+		XCTAssertEqual(keys.items.map(\.action), ["|", "text", "alt", "updown", "space"])
+		keys.move([3, 4], to: 0)
+		XCTAssertEqual(keys.items.map(\.action), ["updown", "space", "|", "text", "alt"])
+		keys.remove([0, 2])
+		keys.isEven = false
+		keys.add("text")
+		XCTAssertEqual(keys.row, "space:9,text=a%2Cb%20c=d%3D:2,alt:1.3", "a key that writes nothing is none")
+		let label = ThumbRow("text=a%2Cb+c==:1").parts[0][0]
+		XCTAssertEqual(label.text, "a,b c")
+		XCTAssertNil(label.label, "without a sign of its own, it shows what it writes")
+	}
+
+	/// Every action offered is a key here, and every row to take is whole.
+	func testTheActionsOfferedAreKeys() throws {
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		XCTAssertGreaterThan(catalog.actions.count, 25)
+		for action in catalog.actions where action.id != "|" && action.id != "text" {
+			XCTAssertFalse(ThumbRow(action.id).parts[0].isEmpty, action.id)
+		}
+		XCTAssertFalse(catalog.rows.isEmpty)
+		for row in catalog.rows { XCTAssertTrue(ThumbRow(row.keys).has(.space), row.name) }
+	}
 }

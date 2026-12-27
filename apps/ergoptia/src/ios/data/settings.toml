@@ -9,7 +9,8 @@
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
 # needs = ["full_access"] says what iOS allows only then. perMode and perScreen
 # give a value to each way of showing the keyboard, as on Android; « each » makes
-# one switch for each group of the catalog it names; « slot:name » is what only
+# one switch for each group of the catalog it names; « row » is a row of keys, of
+# one width until the user says otherwise; « slot:name » is what only
 # code can draw. A row of type « action » is a button: restores = the settings it
 # puts back, forgets = what it makes the keyboard forget. asNarrow gives a wide
 # screen the value of the narrow one until it has its own.
@@ -28,10 +29,11 @@ rows = [
 	{ id = "middle", perMode = true, asNarrow = true, type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
 	{ id = "before", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
 	{ id = "beyond", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
-	{ id = "row", type = "text", default_of = "arrangements.rows.compact", label = "Rangée du bas", help = "Les touches de gauche à droite, avec leur largeur" },
+	{ id = "row", type = "row", default_of = "arrangements.rows.compact", label = "Rangée du bas" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés", when = { id = "center", in = [""] } },
-	{ id = "split_row", type = "text", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
+	{ id = "split_row", type = "row", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
+	{ id = "whole_row", type = "row", default_of = "arrangements.rows.wide", label = "Rangée du bas, écran large fusionné" },
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "apartOpen", type = "slider", follows = "space", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu", help = "Sur un écran large, clavier coupé", when = { id = "center", notIn = [""] } },
 	{ id = "apart_flatOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran couché", when = { id = "sizesApart", in = [true] } },

@@ -84,6 +84,7 @@ struct SettingsPageView: View {
 				TextField(row.label, text: text(row)).autocorrectionDisabled().textInputAutocapitalization(.never)
 					.multilineTextAlignment(.trailing)
 			}
+		case .row: NavigationLink { RowView(row: row) } label: { Text(row.label) }.accessibilityIdentifier(row.id)
 		case .color: ColorRow(row: row)
 		case .slot: slot(row)
 		}

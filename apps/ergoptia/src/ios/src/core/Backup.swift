@@ -51,7 +51,7 @@ public struct Backup: Sendable {
 		"word_fr": "words_fr", "word_en": "words_en"
 	]
 	/// The rows of keys, whose equal widths are a switch of their own on Android.
-	private static let rows = ["row": "Fold", "split_row": "Open"]
+	private static let rows = ["row": "Fold", "split_row": "Open", "whole_row": "Whole"]
 	private static let even = "even,"
 	/// What stays on this phone: the picture behind the keys is not in the file.
 	private static let local = Set(["back"])
@@ -149,7 +149,7 @@ public struct Backup: Sendable {
 				if let (id, screen) = Backup.rows.first(where: { name == "row\($0.value)" }), case .text(let row) = value {
 					// The keys of a row are of equal widths until the user says otherwise, on Android.
 					settings[id] = .text((file.booleans["even\(screen)"] ?? true ? Backup.even : "") + row)
-				} else if name.hasPrefix("even"), file.texts["row\(name.dropFirst(4))"] != nil, name != "evenWhole" {
+				} else if name.hasPrefix("even"), file.texts["row\(name.dropFirst(4))"] != nil {
 					continue
 				} else if ids[name] == nil, Backup.names[name] != nil {
 					// The name is that of another setting here.

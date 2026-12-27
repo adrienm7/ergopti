@@ -18,7 +18,7 @@ tells the features and that file the settings.
 | Shapes: compact, ISO, ANSI, column keyboards                     | has        |                                                                                          |
 | Row of digits, last column, middle key, digits under the letters | has        |                                                                                          |
 | Side columns, the key of the layout left of 1                    | has        | `before`, « La touche à gauche du 1… »                                                   |
-| Bottom row and keys between the hands of the user's choice       | has        | the bottom row is typed as a text: no editor by touch yet                                |
+| Bottom row and keys between the hands of the user's choice       | has        | the row is arranged by touch; the keys between the hands are chosen among the models     |
 | Page of signs, number pad, order of its digits, its size         | has        | telephone fields get Apple's pad ([Apple][interface])                                    |
 | Code just copied, offered in a field of numbers                  | has        | with full access only; also taken out of a longer message                                |
 | Digits of a secret code in another order each time               | impossible | iOS puts its own keyboard in such a field ([Apple][interface])                           |

@@ -33,6 +33,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	public enum Kind: String, Decodable, Sendable {
 		case `switch`, choice, slider, text
+		/// The keys of a row, a text that has a page of its own.
+		case row
 		/// « #6cb6ff », or an empty text for the one the theme gives.
 		case color
 		/// A button, which holds nothing.
@@ -96,7 +98,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// Whether a value may be stored: a file of another version may hold what this one no longer offers.
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
-			case (.switch, .flag), (.text, .text): return true
+			case (.switch, .flag), (.text, .text), (.row, .text): return true
 			case (.choice, _): return values?.contains(value) ?? false
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
@@ -136,6 +138,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public let pages: [Page]
 	public let accents: [Accent]
 	public let sets: [ColorSet]
+	/// What may stand in a row of keys, and the rows ready to be taken.
+	public let actions: [RowKeys.Action]
+	public let rows: [RowKeys.Model]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
 }

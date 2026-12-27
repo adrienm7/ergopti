@@ -136,7 +136,7 @@ public final class KeyboardModel {
 		shape.zero = settings.text(own("zero"))
 		shape.center = settings.text("center")
 		shape.needsGlobe = needsGlobe
-		shape.row = settings.text(isSplit ? "split_row" : "row")
+		shape.row = settings.text(isSplit ? "split_row" : isWide ? "whole_row" : "row")
 		func drawn(_ gap: Float) -> Board {
 			shape.gap = gap
 			switch settings.text(own("shape")) {
