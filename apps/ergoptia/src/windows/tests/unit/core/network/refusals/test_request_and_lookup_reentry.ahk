@@ -84,6 +84,7 @@ _ReqRee_EndedOnce(Worker) {
 	Worker.OnDone.Call(0, _ReqEx_Receipt(200), "")
 	AssertFalse(Again, "both ends came")
 	AssertEqual(0, Request.Status, "the end published first stays")
+	AssertFalse(Request.Aborted, "and the second one does not make it an abort")
 	AssertEqual("", Request.ResponseText)
 	AssertEqual(0, Request.DeadlineFn, "an ended request holds no deadline, which would hold the request")
 
