@@ -42,6 +42,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { data } = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
@@ -68,12 +69,13 @@ const OWNERS = new Set([
 	'TODO-tests-windows.md',
 	'tools/test/test-legacy-folder-names.cjs'
 ]);
-const HISTORY = /^docs\/(?:audits|plans)\//;
+const HISTORY = /^docs\/audits\//;
+const PLANS = `${repoPaths.rel('docs.plans')}/`;
 // A rename leaves the plans as written, so this gate cannot ask them for the new
 // name: a list of 2026-12-26 that quoted a source kept the rename drill red.
 assert(
-	require('../lib/product/products.cjs').manifest.literal_holders.exclude.includes('docs/plans/**'),
-	'a rename rewrites docs/plans again: this gate must read it again too'
+	require('../lib/product/products.cjs').manifest.literal_holders.exclude.includes(`${PLANS}**`),
+	'a rename rewrites the plans again: this gate must read it again too'
 );
 // The helpers that cannot read the generated files and spell the macOS
 // support root themselves.
@@ -319,7 +321,7 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, maxBuffer: 
 	.toString()
 	.split('\0')
 	.filter(Boolean)
-	.filter((file) => !OWNERS.has(file) && !HISTORY.test(file))
+	.filter((file) => !OWNERS.has(file) && !HISTORY.test(file) && !file.startsWith(PLANS))
 	.filter(
 		(file) =>
 			!/\.(png|jpe?g|gif|ico|icns|webp|woff2?|ttf|otf|zip|gz|exe|dll|bin|mp4|webm|keylayout|pdf)$/i.test(
