@@ -263,6 +263,48 @@ public class GlideTest extends Bench {
 		Assert.assertNull(f(k, "others"));
 	}
 
+	/** Before a text that goes on, the other words would replace it by halves: none is offered. */
+	@Test
+	public void insideATextNoOtherWordIsOffered() throws Exception {
+		open();
+		k.f.e.insert(0, " demain");
+		k.f.setSelection(0, 0);
+		k.onUpdateSelection(0, 0, 0, 0, -1, -1);
+		draw("maison");
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().toLowerCase().startsWith("maison"));
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith(" demain"));
+		Assert.assertNull(f(k, "others"));
+	}
+
+	/** The word before the drawn one is learned as any other, unless nothing is learned. */
+	@Test
+	public void theWordBeforeIsLearnedOnlyWhereWordsAre() throws Exception {
+		for (boolean learns : new boolean[] { false, true }) {
+			open();
+			if (!learns) k.i.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+			field(k.i.inputType);
+			for (int i = 0; i < 3; i++) {
+				k.f.e.clear();
+				v.shift = 0;
+				type("zorblax");
+				draw("maison");
+				eq("zorblax maison");
+			}
+			Assert.assertEquals(learns, ((Predictor) f(k, "words")).knows("zorblax"));
+		}
+	}
+
+	/** The application may take its field away while the finger is on the keys. */
+	@Test
+	public void withoutAFieldNothingIsWritten() throws Exception {
+		open();
+		Fake field = k.f;
+		k.f = null;
+		k.drew(new float[] { 0 }, new float[] { 0 }, 1, null);
+		Assert.assertEquals(0, field.e.length());
+		Assert.assertNull(f(k, "others"));
+	}
+
 	@Test
 	public void aTapStaysATap() throws Exception {
 		open();

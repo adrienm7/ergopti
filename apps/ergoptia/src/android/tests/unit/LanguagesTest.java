@@ -45,6 +45,27 @@ public class LanguagesTest extends Bench {
 		return out.toByteArray();
 	}
 
+	/** Holds back what the site answers until it is let go. */
+	private static java.util.concurrent.CountDownLatch held() {
+		final java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+		final Web.Net quick = Web.net;
+		Web.net = new Web.Net() {
+			public byte[] read(String address, int most) throws IOException {
+				return read(address, most, null);
+			}
+
+			public byte[] read(String address, int most, Web.Progress told) throws IOException {
+				try {
+					go.await();
+				} catch (InterruptedException e) {
+					throw new IOException(e);
+				}
+				return quick.read(address, most, told);
+			}
+		};
+		return go;
+	}
+
 	private void offer(byte[] f) throws Exception {
 		file = f;
 		StringBuilder hex = new StringBuilder();
@@ -103,7 +124,7 @@ public class LanguagesTest extends Bench {
 
 	private void later(int minutes) throws Exception {
 		ShadowLooper.idleMainLooper(minutes, java.util.concurrent.TimeUnit.MINUTES);
-		idle();
+		came();
 	}
 
 	/** An app built by hand carries its words: a first start has French and English, whatever the network and the data saver. */
@@ -131,7 +152,7 @@ public class LanguagesTest extends Bench {
 		ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
 		Shadows.shadowOf(m).setActiveNetworkInfo(null);
 		start(1170);
-		idle();
+		came();
 		ready();
 		Assert.assertNotNull(Languages.stored(c, "fr"));
 		Assert.assertNotNull(Languages.stored(c, "en"));
@@ -141,7 +162,7 @@ public class LanguagesTest extends Bench {
 		Assert.assertTrue(after("Elle etait "), after("Elle etait ").contains("était"));
 		// Another start finds them there.
 		start(1170);
-		idle();
+		came();
 		Assert.assertEquals(2, asked.size());
 	}
 
@@ -156,7 +177,7 @@ public class LanguagesTest extends Bench {
 			.putBoolean(Predictor.LANGUAGE + "de", true)
 			.commit();
 		start(1170);
-		idle();
+		came();
 		Assert.assertNull(Languages.stored(c, "de"));
 		Assert.assertTrue(Languages.status(c, "de"), Languages.status(c, "de").contains("abîmés"));
 	}
@@ -168,18 +189,18 @@ public class LanguagesTest extends Bench {
 		start(1170);
 		Store.prefs(k).edit().putBoolean("caps", false).commit();
 		ready();
-		idle();
+		came();
 		Assert.assertEquals("natürlcih ", after("natürlcih "));
 		Assert.assertTrue("Only what is chosen comes", asked.isEmpty());
 		Reglages a = opened();
 		row(a, "Allemand").setChecked(true);
-		idle();
+		came();
 		Assert.assertEquals("[" + PLACE + "german.gz]", asked.toString());
 		Assert.assertEquals("", Languages.status(c, "de"));
 		shot(all(a), "languages");
 		Assert.assertEquals("natürlich ", after("natürlcih "));
 		row(a, "Allemand").setChecked(false);
-		idle();
+		came();
 		Assert.assertNull(Languages.stored(c, "de"));
 		Assert.assertEquals("natürlcih ", after("natürlcih "));
 	}
@@ -189,9 +210,11 @@ public class LanguagesTest extends Bench {
 	public void firstOpening() throws Exception {
 		RuntimeEnvironment.setQualifiers("+de");
 		published();
+		java.util.concurrent.CountDownLatch go = held();
 		start(1170);
 		Assert.assertEquals("natürlcih ", after("natürlcih "));
-		idle();
+		go.countDown();
+		came();
 		Assert.assertNotNull(Languages.stored(c, "de"));
 		Assert.assertEquals("natürlich ", after("natürlcih "));
 	}
@@ -209,7 +232,7 @@ public class LanguagesTest extends Bench {
 		refusal = new IOException("no network");
 		start(1170);
 		ready();
-		idle();
+		came();
 		Assert.assertEquals("natürlich ", after("natürlcih "));
 		File former = Languages.stored(c, "de");
 		refusal = null;
@@ -225,6 +248,7 @@ public class LanguagesTest extends Bench {
 	public void progress() throws Exception {
 		published();
 		final java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+		final java.util.concurrent.CountDownLatch half = new java.util.concurrent.CountDownLatch(1);
 		final Web.Net quick = Web.net;
 		Web.net = new Web.Net() {
 			public byte[] read(String address, int most) throws IOException {
@@ -233,6 +257,7 @@ public class LanguagesTest extends Bench {
 
 			public byte[] read(String address, int most, Web.Progress told) throws IOException {
 				told.read(most / 2 + 1);
+				half.countDown();
 				try {
 					go.await();
 				} catch (InterruptedException e) {
@@ -244,14 +269,15 @@ public class LanguagesTest extends Bench {
 		Reglages a = opened();
 		row(a, "Allemand").setChecked(true);
 		Languages.sync(c);
-		idle();
+		half.await();
+		ShadowLooper.idleMainLooper();
 		Assert.assertNotNull(says(all(a), size(file) + ", 50 %"));
 		a.show(Reglages.SUGGESTIONS);
 		Assert.assertNotNull(says(all(a), size(file) + ", 50 %"));
 		// Not wanted any more while it comes: it leaves as soon as it is there.
 		row(a, "Allemand").setChecked(false);
 		go.countDown();
-		idle();
+		came();
 		Assert.assertEquals(1, asked.size());
 		Assert.assertNull(Languages.stored(c, "de"));
 		Assert.assertEquals("", Languages.status(c, "de"));
@@ -271,7 +297,7 @@ public class LanguagesTest extends Bench {
 		refusal = (IOException) all[0][0];
 		Reglages a = opened();
 		row(a, "Allemand").setChecked(true);
-		idle();
+		came();
 		for (Object[] g : all) {
 			refusal = (IOException) g[0];
 			later(30);
@@ -290,7 +316,7 @@ public class LanguagesTest extends Bench {
 			(ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)
 		).getNetworkCallbacks())
 			n.onAvailable(null);
-		idle();
+		came();
 		Assert.assertNotNull(Languages.stored(c, "de"));
 		Assert.assertEquals("", Languages.status(c, "de"));
 	}
@@ -306,13 +332,13 @@ public class LanguagesTest extends Bench {
 		m.setRestrictBackgroundStatus(ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED);
 		Reglages a = opened();
 		row(a, "Allemand").setChecked(true);
-		idle();
+		came();
 		Assert.assertTrue(asked.isEmpty());
 		String wait = size(file) + " : en attente du Wi-Fi, car l’économiseur de données est activé";
 		Assert.assertNotNull(says(all(a), wait));
 		m.setRestrictBackgroundStatus(ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED);
 		Languages.sync(c);
-		idle();
+		came();
 		Assert.assertEquals("Without the saver, a phone plan is good enough", 1, asked.size());
 	}
 
@@ -328,7 +354,7 @@ public class LanguagesTest extends Bench {
 		for (String w : new String[] { "", "x\n", "3\nab", "-4\nabc", "3\nabcdef" }) {
 			offer(packed(w.getBytes("UTF-8")));
 			Languages.sync(c);
-			idle();
+			came();
 			Assert.assertNotNull(w, Languages.stored(c, "de"));
 			ready();
 			Assert.assertEquals(w, "see you tomorrow ", after("see you tomorow "));
@@ -343,7 +369,7 @@ public class LanguagesTest extends Bench {
 		Assert.assertTrue(taken.mkdirs());
 		Reglages a = opened();
 		row(a, "Allemand").setChecked(true);
-		idle();
+		came();
 		Assert.assertNotNull(says(all(a), "Plus de place pour les mots : nouvel essai bientôt"));
 		Assert.assertNull(Languages.stored(c, "de"));
 		Assert.assertTrue(taken.delete() && taken.getParentFile().delete());

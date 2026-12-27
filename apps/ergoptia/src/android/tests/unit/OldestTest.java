@@ -62,4 +62,36 @@ public class OldestTest extends Bench {
 		View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
 		Assert.assertTrue(root.getHeight() > 0);
 	}
+
+	/** Its bar cannot show the keyboard behind it: it takes its color, and that of nothing around a floating one. */
+	@Test
+	@SuppressWarnings("deprecation")
+	public void theBarOfAndroidTakesTheColorOfTheKeys() {
+		for (String where : new String[] { Stand.FULL, Stand.FLOAT })
+			for (String theme : new String[] { "light", "dark" }) {
+				Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
+					.edit()
+					.putString("theme", theme)
+					.putString(Stand.WHERE + Stand.NARROW, where)
+					.commit();
+				start(1170);
+				k.setInputView(fr);
+				k.onStartInputView(k.i, false);
+				View stage = fr;
+				while (!(stage instanceof Stage)) stage = (View) stage.getParent();
+				// The width of the screen tells which place the keyboard has on it.
+				stage.measure(
+					View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+					View.MeasureSpec.makeMeasureSpec(2580, View.MeasureSpec.AT_MOST)
+				);
+				Window w = k.getWindow().getWindow();
+				String said = where + " " + theme;
+				Assert.assertEquals(said, where.equals(Stand.FLOAT) ? 0 : v.colors.back, w.getNavigationBarColor());
+				Assert.assertEquals(
+					said,
+					theme.equals("light"),
+					(w.getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) != 0
+				);
+			}
+	}
 }
