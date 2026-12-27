@@ -143,6 +143,7 @@ return {
 	"tests.unit.ai.engine.runtime.servers.test_servers_warmup",
 	"tests.unit.ai.engine.runtime.serving.test_api_ollama_admission_outcomes",
 	"tests.unit.ai.engine.runtime.serving.test_api_ollama_authority_outcomes",
+	"tests.unit.ai.engine.runtime.serving.test_api_ollama_edge_outcomes",
 	"tests.unit.ai.engine.runtime.serving.test_api_ollama_reply_outcomes",
 	"tests.unit.ai.engine.runtime.serving.test_inference_refusal_messages",
 	"tests.unit.ai.engine.runtime.serving.test_model_delete_reentry_outcomes",
