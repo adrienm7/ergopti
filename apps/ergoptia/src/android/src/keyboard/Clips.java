@@ -413,12 +413,22 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		if (d == null || d.getItemCount() == 0) return;
 		ClipDescription s = d.getDescription();
 		if (s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE)) return;
-		CharSequence t = d.getItemAt(0).getText();
-		if (t != null) add(t.toString());
+		String t = texts(d);
+		if (!t.isEmpty()) add(t);
 		else if (days(c) >= 0 && !place.secret()) {
 			ready();
 			copied.copied(d, this);
 		}
+	}
+
+	/** The texts of a copy, one per line: some applications give one for each thing chosen. Empty for a picture, even one with a blank text. */
+	private static String texts(ClipData d) {
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < d.getItemCount(); i++) {
+			CharSequence t = d.getItemAt(i).getText();
+			if (t != null && t.length() > 0) b.append(b.length() == 0 ? "" : "\n").append(t);
+		}
+		return b.toString();
 	}
 
 	/** As much of a text as a card or the bar shows: a whole book is copied now and then. */
