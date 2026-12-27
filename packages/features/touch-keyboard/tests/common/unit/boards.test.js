@@ -18,7 +18,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const TOOLS = path.join(__dirname, '../../../../../../tools/codegen/touch-keyboard');
-const { BOARDS, FIGURES, FOLDER, placesOf, slidesOf, slotsOf, speeds, texts } = require(
+const { BOARDS, FIGURES, chordsFile, FOLDER, placesOf, slidesOf, slotsOf, speeds, texts } = require(
 	path.join(TOOLS, 'build-boards.cjs')
 );
 const { CHARACTERS } = require(path.join(TOOLS, 'board-designs.cjs'));
@@ -41,7 +41,10 @@ test('every board has its file, and no file is without a board', () => {
 	assert.deepEqual(Object.keys(figures.boards), Object.keys(BOARDS));
 });
 
-for (const id of Object.keys(BOARDS)) {
+/** The boards whose keys write: the signals of the others are made letters of by the application. */
+const WRITING = Object.keys(BOARDS).filter((id) => !BOARDS[id].design.way);
+
+for (const id of WRITING) {
 	const board = read(`${id}.json`);
 	const writing = board.keys.filter(({ does }) => !does);
 
@@ -101,8 +104,8 @@ for (const id of Object.keys(BOARDS)) {
 
 test('a slide has a wide angle, and the frequent letters have none beside them', () => {
 	for (const [id, { pairs }] of Object.entries(BOARDS)) {
-		const { keys, guess } = read(`${id}.json`);
-		if (guess) continue;
+		const { keys, guess, way } = read(`${id}.json`);
+		if (guess || way) continue;
 		for (const { does, tap, slides } of keys) {
 			if (does) continue;
 			for (const side of Object.keys(slides)) assert.ok('nesw'.includes(side), `${id}: ${side}`);
@@ -143,4 +146,73 @@ test('words are told apart by their keys', () => {
 	const found = (among) => nine.found(['abc', 'mno', 'et'], words, among).toFixed(4);
 	assert.equal(found(1), (5 / 6).toFixed(4));
 	assert.equal(found(2), '1.0000');
+});
+
+test('the Morse code has every letter and digit, each code once and none lost', () => {
+	const { signs, more } = JSON.parse(
+		fs.readFileSync(path.join(FOLDER, '..', 'morse.json'), 'utf8')
+	);
+	const all = [...signs, ...more];
+	assert.equal(new Set(all.map(({ code }) => code)).size, all.length);
+	for (const character of [...ALPHABET, ...'0123456789éàçè'])
+		assert.ok(
+			all.some(({ text }) => text === character),
+			character
+		);
+	for (const { code } of all) assert.match(code, /^[.-]{1,6}$/);
+	const of = Object.fromEntries(all.map(({ text, code }) => [text, code]));
+	assert.deepEqual([of.s, of.o, of.q, of['@']], ['...', '---', '--.-', '.--.-.']);
+});
+
+test('a board of signals has them, and the keys that end a word', () => {
+	for (const id of Object.keys(BOARDS).filter((name) => !WRITING.includes(name))) {
+		const { keys } = read(`${id}.json`);
+		assert.ok(keys.some(({ signal, tap }) => signal || tap));
+		for (const key of ['back', 'shift', 'star', 'space', 'enter'])
+			assert.ok(
+				keys.some(({ does }) => does === key),
+				`${id}: ${key}`
+			);
+	}
+});
+
+test('with one button, the frequent keys wait the least', () => {
+	const { keys } = read('board-scan.json');
+	const steps = (text) => {
+		const { x, y } = keys.find(({ tap, does }) => (tap ?? does) === text);
+		return x + y;
+	};
+	assert.equal(steps('space'), 0);
+	assert.ok(steps('e') < steps('l') && steps('l') < steps('k'));
+	for (const character of CHARACTERS) assert.ok(steps(character) >= 1, character);
+	const digits = keys.flatMap(({ numbers }) => (numbers?.tap ? [numbers.tap] : []));
+	for (const digit of '0123456789') assert.ok(digits.includes(digit), digit);
+});
+
+test('each chord writes one character, and each hand can make it', () => {
+	const { signs } = JSON.parse(fs.readFileSync(path.join(FOLDER, '..', 'chords.json'), 'utf8'));
+	assert.deepEqual(chordsFile().signs, signs, 'the file is that of its rules');
+	assert.equal(new Set(signs.map(({ fingers }) => fingers)).size, signs.length);
+	assert.deepEqual(signs.map(({ text }) => text).sort(), [...CHARACTERS].sort());
+	for (const { fingers } of signs) assert.match(fingers, /^(?:[1-8]{1,2}|123|234|567|678)$/);
+	assert.equal(signs.find(({ text }) => text === 'e').fingers.length, 1);
+});
+
+test('the braille cells are those of the French code, each once', () => {
+	const { letters, digits, pairs } = JSON.parse(
+		fs.readFileSync(path.join(FOLDER, '..', 'braille.json'), 'utf8')
+	);
+	for (const list of [letters, digits, pairs]) {
+		assert.equal(new Set(list.map(({ dots }) => dots)).size, list.length);
+		for (const { dots } of list) assert.match(dots, /^1?2?3?4?5?6?(?: 1?2?3?4?5?6?)?$/);
+	}
+	const of = Object.fromEntries(letters.map(({ text, dots }) => [text, dots]));
+	for (const letter of ALPHABET) assert.ok(of[letter], letter);
+	// A primer: the second line of ten letters adds the dot 3 to the first one.
+	for (const [i, letter] of [...'abcdefghij'].entries())
+		assert.equal(of['klmnopqrst'[i]], [...of[letter], '3'].sort().join(''));
+	assert.equal(
+		new Set([...'123456789', '0'].map((d) => digits.find(({ text }) => text === d).dots)).size,
+		10
+	);
 });

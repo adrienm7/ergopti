@@ -69,9 +69,61 @@ function layouts() {
 		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
+	index.unshift(...bigBoards());
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
 	boards(data.boards);
 	return index.length;
+}
+
+/** What comes before the letters of a key that may mean any of them (Guess.java). */
+const GROUP = '\u0002';
+/** What comes before a signal that is only a part of a letter (Way.java). */
+const SIGNAL = '\u0003';
+
+/**
+ * The boards of big keys, each as a layout whose codes name a key and a side (Big.java): « k3 » is the touch of the
+ * fourth key, « k3ne » its slide up and right. The digits and signs are the level of AltGr.
+ */
+function bigBoards() {
+	const folder = feature('touch-keyboard/catalog/common/boards');
+	const files = fs.readdirSync(folder).filter((name) => name.startsWith('board-'));
+	return files.map((name) => {
+		const {
+			id,
+			name: title,
+			hint,
+			languages,
+			...board
+		} = JSON.parse(read(path.join(folder, name)));
+		const rows = {};
+		board.keys.forEach((key, i) => {
+			if (key.does) return;
+			if (key.signal) {
+				rows[`k${i}`] = [SIGNAL + key.signal, null, null, null];
+				return;
+			}
+			const letter = key.tap?.length > 1 && board.guess ? GROUP + key.tap : key.tap;
+			const sides = new Set([...Object.keys(key.slides), ...Object.keys(key.numbers)]);
+			sides.delete('tap');
+			rows[`k${i}`] = [letter ?? null, null, key.numbers.tap ?? null, null];
+			for (const side of sides)
+				rows[`k${i}${side}`] = [key.slides[side] ?? null, null, key.numbers[side] ?? null, null];
+		});
+		const keys = board.keys.map(({ tap, slides, numbers, signal, ...place }) => place);
+		const { columns, rows: high, row, most, split, guess, way } = board;
+		fs.writeFileSync(
+			path.join(ASSETS, 'layouts', `${id}.json`),
+			JSON.stringify({
+				name: title,
+				language: languages[0],
+				source: hint,
+				rows,
+				dead: {},
+				board: { columns, rows: high, row, most, split, guess, way, keys }
+			})
+		);
+		return [id, title, languages[0], hint];
+	});
 }
 
 /** The column keyboards the app draws: « code x y row » per key, without the thumb keys. */

@@ -1,0 +1,92 @@
+{
+	"_comment": "Written by tools/codegen/touch-keyboard/build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-braille",
+	"name": "Braille, six points",
+	"hint": "Trois points par main, pressés ensemble : le code français",
+	"languages": ["fr"],
+	"columns": 4,
+	"rows": 4,
+	"row": 64,
+	"most": 130,
+	"split": 2,
+	"way": "braille",
+	"keys": [
+		{
+			"signal": "1",
+			"x": 0,
+			"y": 0,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"signal": "2",
+			"x": 0,
+			"y": 1,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"signal": "3",
+			"x": 0,
+			"y": 2,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"signal": "4",
+			"x": 2,
+			"y": 0,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"signal": "5",
+			"x": 2,
+			"y": 1,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"signal": "6",
+			"x": 2,
+			"y": 2,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 3,
+			"w": 0.65,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 0.65,
+			"y": 3,
+			"w": 0.6,
+			"h": 1
+		},
+		{
+			"does": "back",
+			"x": 1.25,
+			"y": 3,
+			"w": 0.75,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 2,
+			"y": 3,
+			"w": 1.35,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 3.35,
+			"y": 3,
+			"w": 0.65,
+			"h": 1
+		}
+	]
+}

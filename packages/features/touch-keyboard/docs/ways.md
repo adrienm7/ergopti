@@ -1,0 +1,53 @@
+# Morse, braille, one button, chords
+
+Boards whose keys are only a part of a letter. Each is chosen in the list of layouts; until then nothing of it is
+loaded. The board gives signals (`signal` in its file), and one class of the application makes letters of them
+(`Way.java`). What is written then goes through the hotstrings, the corrections and the suggestions as any letter.
+
+## Morse
+
+- The code is that of [Recommendation ITU-R M.1677-1](https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en)
+  (`catalog/common/morse.json`). It has « é » but neither « à », « ç », « è » nor « ! »: those are the usual ones,
+  as Wikipedia lists them, and stand apart in the file.
+- **Two keys**: one for the dot, one for the dash. **One key**: a press of 250 ms or more is a dash (`morseDash`).
+- A silence ends the letter (`morsePause`, 900 ms). The recommendation has three dots there; a beginner needs time to
+  find the next letter, so the silence is a length of its own. Space, ★ and Enter end the letter at once.
+- The bar shows the signals so far, their letter, and the shortest letters that begin the same way.
+- Backspace takes the last signal back, then the last letter. The phone vibrates longer when the signals are no letter.
+- The sound is off until asked for (`morseSound`).
+
+## Braille
+
+- Six dots, three for each hand, pressed together: the letter comes when the last finger lifts. On a wide screen the
+  hands stand apart.
+- The code is the uncontracted French one,
+  [CBFU](https://www2.banq.qc.ca/documents/services/services_specialises/services_adaptes/CBFU.pdf), tables 1 to 3
+  (`catalog/common/braille.json`), with its signs for a capital (46, twice for a whole word) and for numbers (6). Its
+  digits are those of table 2, not the older ones of Louis Braille.
+- With `braillePause` above zero, the dots may come one after the other, from a single finger.
+
+## One button
+
+For who can press one button only (`Scan.java`): the row of suggestions then each row of keys light up in turn, a press
+chooses the row, then the same goes on with its keys. The button is the whole keyboard on the screen, or any key of a
+switch or of a physical keyboard.
+
+- The most frequent keys are along the diagonals from the first corner, where the light comes first. A review of
+  studies gives [1.27 words a minute](https://pmc.ncbi.nlm.nih.gov/articles/PMC5967995) with letters alone and 2.49 with
+  word prediction, read in a summary only: hence the suggestions first.
+- Each step lasts one second (`scanStep`, 300 ms to 5 s). A row whose keys went by twice is let go; after five turns
+  without a press the light rests, and a press wakes it.
+- The frequencies of Backspace, Shift, ★, Enter and the key of the signs are guesses of ours.
+
+## Chords
+
+Eight fingers laid on an open screen (`Chords.java`): one finger for the eight most frequent letters, two or three
+pressed together for the others. The order of the chords is a rule of ours (`chords.cjs`), not a measure. The words of
+stenography are not there: one chord is one letter.
+
+## Not known yet
+
+- No one who writes Morse or braille every day, or with a switch, has tried them.
+- TalkBack has a braille keyboard of its own. While it explores by touch it keeps the fingers for itself, so this
+  board is for who writes braille without it.
+- Contracted braille and the English code are not there.

@@ -107,7 +107,7 @@ How often it is, on 4,000 sentences the word data never learned from, French and
 | Neuf touches                  |        93.2 % |      97.6 % |         94.6 % |      97.6 % |
 | Douze touches                 |        95.3 % |      97.7 % |         96.9 % |      98.1 % |
 
-About two words in a hundred are not found at all, mostly names: a slide gives each letter for certain. One key takes
+About two words in a hundred are not found at all, mostly names: a long press gives each letter for certain. One key takes
 0.02 ms on a computer, 0.15 ms for the slowest in a hundred; on a phone it is not measured.
 
 ## What is known of such keyboards

@@ -1,0 +1,336 @@
+{
+	"_comment": "French six-dot braille, uncontracted: Code braille français uniformisé (CBFU, 2008), tables 1 to 3, read at https://www2.banq.qc.ca/documents/services/services_specialises/services_adaptes/CBFU.pdf. letters: one cell. digits: what a cell is after the sign « number ». pairs: a sign of two cells.",
+	"letters": [
+		{
+			"text": "a",
+			"dots": "1"
+		},
+		{
+			"text": "b",
+			"dots": "12"
+		},
+		{
+			"text": "c",
+			"dots": "14"
+		},
+		{
+			"text": "d",
+			"dots": "145"
+		},
+		{
+			"text": "e",
+			"dots": "15"
+		},
+		{
+			"text": "f",
+			"dots": "124"
+		},
+		{
+			"text": "g",
+			"dots": "1245"
+		},
+		{
+			"text": "h",
+			"dots": "125"
+		},
+		{
+			"text": "i",
+			"dots": "24"
+		},
+		{
+			"text": "j",
+			"dots": "245"
+		},
+		{
+			"text": "k",
+			"dots": "13"
+		},
+		{
+			"text": "l",
+			"dots": "123"
+		},
+		{
+			"text": "m",
+			"dots": "134"
+		},
+		{
+			"text": "n",
+			"dots": "1345"
+		},
+		{
+			"text": "o",
+			"dots": "135"
+		},
+		{
+			"text": "p",
+			"dots": "1234"
+		},
+		{
+			"text": "q",
+			"dots": "12345"
+		},
+		{
+			"text": "r",
+			"dots": "1235"
+		},
+		{
+			"text": "s",
+			"dots": "234"
+		},
+		{
+			"text": "t",
+			"dots": "2345"
+		},
+		{
+			"text": "u",
+			"dots": "136"
+		},
+		{
+			"text": "v",
+			"dots": "1236"
+		},
+		{
+			"text": "x",
+			"dots": "1346"
+		},
+		{
+			"text": "y",
+			"dots": "13456"
+		},
+		{
+			"text": "z",
+			"dots": "1356"
+		},
+		{
+			"text": "ç",
+			"dots": "12346"
+		},
+		{
+			"text": "é",
+			"dots": "123456"
+		},
+		{
+			"text": "à",
+			"dots": "12356"
+		},
+		{
+			"text": "è",
+			"dots": "2346"
+		},
+		{
+			"text": "ù",
+			"dots": "23456"
+		},
+		{
+			"text": "â",
+			"dots": "16"
+		},
+		{
+			"text": "ê",
+			"dots": "126"
+		},
+		{
+			"text": "î",
+			"dots": "146"
+		},
+		{
+			"text": "ô",
+			"dots": "1456"
+		},
+		{
+			"text": "û",
+			"dots": "156"
+		},
+		{
+			"text": "ë",
+			"dots": "1246"
+		},
+		{
+			"text": "ï",
+			"dots": "12456"
+		},
+		{
+			"text": "ü",
+			"dots": "1256"
+		},
+		{
+			"text": "œ",
+			"dots": "246"
+		},
+		{
+			"text": "w",
+			"dots": "2456"
+		},
+		{
+			"text": ",",
+			"dots": "2"
+		},
+		{
+			"text": ";",
+			"dots": "23"
+		},
+		{
+			"text": ":",
+			"dots": "25"
+		},
+		{
+			"text": ".",
+			"dots": "256"
+		},
+		{
+			"text": "?",
+			"dots": "26"
+		},
+		{
+			"text": "!",
+			"dots": "235"
+		},
+		{
+			"text": "\"",
+			"dots": "2356"
+		},
+		{
+			"text": "(",
+			"dots": "236"
+		},
+		{
+			"text": ")",
+			"dots": "356"
+		},
+		{
+			"text": "'",
+			"dots": "3"
+		},
+		{
+			"text": "/",
+			"dots": "34"
+		},
+		{
+			"text": "@",
+			"dots": "345"
+		},
+		{
+			"text": "-",
+			"dots": "36"
+		}
+	],
+	"digits": [
+		{
+			"text": "1",
+			"dots": "16"
+		},
+		{
+			"text": "2",
+			"dots": "126"
+		},
+		{
+			"text": "3",
+			"dots": "146"
+		},
+		{
+			"text": "4",
+			"dots": "1456"
+		},
+		{
+			"text": "5",
+			"dots": "156"
+		},
+		{
+			"text": "6",
+			"dots": "1246"
+		},
+		{
+			"text": "7",
+			"dots": "12456"
+		},
+		{
+			"text": "8",
+			"dots": "1256"
+		},
+		{
+			"text": "9",
+			"dots": "246"
+		},
+		{
+			"text": "0",
+			"dots": "3456"
+		},
+		{
+			"text": "+",
+			"dots": "235"
+		},
+		{
+			"text": "-",
+			"dots": "36"
+		},
+		{
+			"text": "×",
+			"dots": "35"
+		},
+		{
+			"text": "÷",
+			"dots": "25"
+		},
+		{
+			"text": "=",
+			"dots": "2356"
+		}
+	],
+	"pairs": [
+		{
+			"text": "€",
+			"dots": "45 15"
+		},
+		{
+			"text": "£",
+			"dots": "45 123"
+		},
+		{
+			"text": "$",
+			"dots": "45 234"
+		},
+		{
+			"text": "[",
+			"dots": "45 236"
+		},
+		{
+			"text": "°",
+			"dots": "5 135"
+		},
+		{
+			"text": "§",
+			"dots": "5 1234"
+		},
+		{
+			"text": "©",
+			"dots": "5 14"
+		},
+		{
+			"text": "&",
+			"dots": "5 123456"
+		},
+		{
+			"text": "<",
+			"dots": "5 126"
+		},
+		{
+			"text": ">",
+			"dots": "5 345"
+		},
+		{
+			"text": "~",
+			"dots": "5 26"
+		},
+		{
+			"text": "*",
+			"dots": "5 35"
+		},
+		{
+			"text": "\\",
+			"dots": "5 34"
+		}
+	],
+	"capital": "46",
+	"number": "6",
+	"letter": "56"
+}

@@ -149,9 +149,16 @@ function settingsTable(pages) {
 
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
-	const files = ['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
-		touch(`${name}.json`)
-	);
+	const files = [
+		'shapes',
+		'arrangements',
+		'look',
+		'hotstrings',
+		'practice',
+		'morse',
+		'braille',
+		'chords'
+	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages())
 	});

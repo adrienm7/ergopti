@@ -68,6 +68,11 @@
 			"slid": 12.9,
 			"missed": 0.17
 		},
+		"board-morse-two": {},
+		"board-morse-one": {},
+		"board-braille": {},
+		"board-scan": {},
+		"board-chords": {},
 		"board-wheel": {
 			"size": [6.8, 6.8],
 			"speed": {
