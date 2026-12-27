@@ -9,7 +9,12 @@ enum ClipKind {
 	MAIL(Shared.Clipboard.KINDS_MAIL_NAME, Icons.MAIL),
 	COLOR(Shared.Clipboard.KINDS_COLOR_NAME, Icons.COLORS),
 	CODE(Shared.Clipboard.KINDS_CODE_NAME, Icons.CODE),
-	PICTURE(Shared.Clipboard.KINDS_PICTURE_NAME, Icons.PICTURE);
+	PHONE(Shared.Clipboard.KINDS_PHONE_NAME, Icons.PHONE),
+	DATE(Shared.Clipboard.KINDS_DATE_NAME, Icons.DATES),
+	AMOUNT(Shared.Clipboard.KINDS_AMOUNT_NAME, Icons.MONEY),
+	PICTURE(Shared.Clipboard.KINDS_PICTURE_NAME, Icons.PICTURE),
+	/** A picture copied in another application. */
+	IMAGE(Shared.Clipboard.KINDS_IMAGE_NAME, Icons.PICTURE);
 
 	private static final int LONGEST = Shared.Clipboard.RECOGNIZED_UP_TO;
 	private static final Pattern LINKED = Pattern.compile(Shared.Clipboard.KINDS_LINK_PATTERN),
@@ -31,7 +36,8 @@ enum ClipKind {
 		if (LINKED.matcher(t).matches()) return LINK;
 		if (MAILED.matcher(t).matches()) return MAIL;
 		if (COLORED.matcher(t).matches()) return COLOR;
-		return CODED.matcher(t).matches() ? CODE : TEXT;
+		if (CODED.matcher(t).matches()) return CODE;
+		return ClipParts.whole(t);
 	}
 
 	/** The color a text such as #6cb6ff or #6cf names. */

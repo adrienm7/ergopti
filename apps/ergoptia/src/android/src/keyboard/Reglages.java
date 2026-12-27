@@ -1316,6 +1316,7 @@ public final class Reglages
 							.edit()
 							.putString(Web.KEY + s.key, t.getText().toString().trim())
 							.apply();
+						if (s.ready(prefs)) GifKeys.check(Reglages.this, ui, s);
 						show(page);
 					}
 				}
@@ -1827,6 +1828,10 @@ public final class Reglages
 		else if (slot.equals("ownColors")) ownColors();
 		else if (slot.equals("background")) background();
 		else if (slot.equals("gifSites")) gifSites();
+		else if (slot.equals("clipStorage")) new ClipSafe(this, ui, again).storage();
+		else if (slot.equals("clipForget")) new ClipSafe(this, ui, again).sensitive();
+		else if (slot.equals("typedForget")) new ClipSafe(this, ui, again).typed();
+		else if (slot.equals("memes")) new MemesPage(this, ui, again).rows();
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
@@ -2077,6 +2082,7 @@ public final class Reglages
 	private void gifSites() {
 		String last = "";
 		for (final Web.Source s : Web.Source.values()) {
+			if (s == Web.Source.MINE) continue;
 			if (s.key != null && !s.key.equals(last)) {
 				last = s.key;
 				ui.link(
@@ -2147,6 +2153,7 @@ public final class Reglages
 							new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface d, int w) {
 									prefs.edit().clear().apply();
+									Memes.recount(Reglages.this);
 									Aims.forget(Reglages.this);
 									Fond.file(Reglages.this).delete();
 									recreate();
@@ -2162,7 +2169,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2241,6 +2248,10 @@ public final class Reglages
 	@Override
 	protected void onActivityResult(int q, int r, Intent d) {
 		super.onActivityResult(q, r, d);
+		if (q == MemesPage.ASKED && r == RESULT_OK && d != null) {
+			new MemesPage(this, ui, again).chosen(d);
+			return;
+		}
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));

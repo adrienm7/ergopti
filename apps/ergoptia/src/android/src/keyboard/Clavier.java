@@ -33,6 +33,7 @@ public class Clavier
 		Emojis.Host,
 		ClipPage.Host,
 		Clips.Place,
+		ClipTips.To,
 		Captures.Host,
 		Gifs.Host,
 		Chooser.Host,
@@ -72,6 +73,7 @@ public class Clavier
 	private long lastAt;
 	private Captures captures;
 	private Clips clips;
+	private Typed typed;
 	private volatile Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
@@ -92,7 +94,13 @@ public class Clavier
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
 		readEmojis();
-		clips = new Clips(this, this);
+		clips = Clips.starting(this, this);
+		typed = new Typed(this);
+		clips.then = new Runnable() {
+			public void run() {
+				captured();
+			}
+		};
 		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
@@ -124,6 +132,7 @@ public class Clavier
 		hand.removeCallbacks(unseen);
 		captures.close();
 		clips.stop();
+		typed.stop();
 		dictee.stop();
 		lecture.stop();
 		Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this);
@@ -144,7 +153,8 @@ public class Clavier
 			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
-			if (key == null || key.equals("clipDays")) clips.save();
+			if (key == null || key.startsWith("clip")) clips.save();
+			if (key == null || key.equals(ClipLimits.TYPED)) typed.tidy();
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
 				named.refresh(true);
 				drawing.disown();
@@ -661,6 +671,7 @@ public class Clavier
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		secret = locked || password;
+		typed.enter(app, password && !locked && learns);
 		if (view != null) view.dead = null;
 		hearing = false;
 		if (!restarting || secret) history.clear();
@@ -761,6 +772,7 @@ public class Clavier
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
 		chosen = s != e;
 		read = null;
+		if (typed.listens()) heard();
 		if (spaced != null && !spaced()) spaced = null;
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
@@ -768,6 +780,14 @@ public class Clavier
 		auto();
 		tips();
 		view.invalidate();
+	}
+
+	/** Tells what a password field holds, only while the user wants passwords kept. */
+	private void heard() {
+		InputConnection c = connection();
+		CharSequence a = c == null ? null : c.getTextBeforeCursor(BEFORE, 0),
+			b = c == null ? null : c.getTextAfterCursor(BEFORE, 0);
+		if (a != null && b != null) typed.saw(a.toString() + b);
 	}
 
 	// ----- Text -----
@@ -1329,6 +1349,11 @@ public class Clavier
 			}
 			done();
 		} else {
+			String clean = i == 3 ? clips.cleaned() : null;
+			if (clean != null) {
+				paste(clean);
+				return;
+			}
 			if (i == 3) remember(History.OTHER);
 			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
 			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);
@@ -1646,7 +1671,7 @@ public class Clavier
 			return;
 		}
 		if (captures.picture != null && !locked) {
-			final boolean direct = image(captures.mime);
+			final boolean direct = takes(captures.mime);
 			l.add(
 				new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
 					public void run() {
@@ -1657,6 +1682,14 @@ public class Clavier
 		}
 		view.likely.clear();
 		if (!secret && typing == null) sum(l);
+		if (password && !locked && typing == null) ClipTips.secrets(
+			l,
+			Store.prefs(this),
+			clips,
+			typed.of(app),
+			numbers,
+			this
+		);
 		if (numbers && typing == null) {
 			numbers(l);
 			return;
@@ -1678,15 +1711,8 @@ public class Clavier
 		else if (!w.equals(token)) token = "";
 		seen = around();
 		if (!sparing) view.likely.putAll(words.next(before()));
-		final String copied = clips.fresh();
-		if (w.isEmpty() && copied != null) l.add(
-			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
-				public void run() {
-					clips.used();
-					paste(copied);
-				}
-			}
-		);
+		if (w.isEmpty()) ClipTips.add(l, Store.prefs(this), clips, this);
+		else ClipTips.named(l, clips, w, this);
 		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
 		if (
@@ -1865,24 +1891,13 @@ public class Clavier
 				}
 			}
 		);
-		final String copied = locked ? null : clips.fresh(),
-			code = Pad.code(copied);
-		if (code != null) l.add(
-			new Tip(Icons.CLIPS, code, null) {
-				public void run() {
-					clips.used();
-					put(0, code);
-					done();
-				}
-			}
-		);
-		else if (copied != null && !secret && copied.trim().matches("[\\d+*#., /:()-]{1,30}")) l.add(
-			new Tip(Icons.CLIPS, copied.trim(), null) {
-				public void run() {
-					clips.used();
-					paste(copied.trim());
-				}
-			}
+		if (!locked) ClipTips.digits(
+			l,
+			Store.prefs(this),
+			clips,
+			secret,
+			Pad.of(getCurrentInputEditorInfo().inputType),
+			this
 		);
 	}
 
@@ -2383,8 +2398,15 @@ public class Clavier
 		}
 	}
 
+	@Override
+	public void instead(int letters, String text) {
+		last = null;
+		put(letters, text);
+		done();
+	}
+
 	/** Whether the application takes an image straight into its field. */
-	private boolean image(String mime) {
+	public boolean takes(String mime) {
 		EditorInfo a = getCurrentInputEditorInfo();
 		if (a == null || a.contentMimeTypes == null) return false;
 		for (String m : a.contentMimeTypes) if (android.content.ClipDescription.compareMimeTypes(mime, m)) return true;
@@ -2401,7 +2423,7 @@ public class Clavier
 			clips,
 			new Captures.Given() {
 				public void got(java.io.File f, String mime) {
-					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : colle-la dans le champ");
+					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : à coller dans le champ");
 				}
 
 				public void lost() {
@@ -2412,10 +2434,40 @@ public class Clavier
 		done();
 	}
 
+	/** Gives a picture in its own form, or in one the field takes. */
+	private void fit(final java.io.File f, final String mime, final String name, final String copied) {
+		String other = Fit.asked(this, mime);
+		if (other == null) {
+			give(f, mime, takes(mime), name, copied);
+			return;
+		}
+		final int here = visit;
+		Fit.make(
+			this,
+			f,
+			other,
+			new Fit.Then() {
+				public void fits(java.io.File made, String type) {
+					if (here == visit) give(made, type, true, name, copied);
+				}
+
+				public void lost() {
+					if (here == visit) give(f, mime, false, name, copied);
+				}
+			}
+		);
+	}
+
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
 		android.net.Uri u = Partage.uri(this, f);
 		android.content.ClipDescription d = new android.content.ClipDescription(name, new String[] { mime });
+		if (Sealed.is(f)) {
+			// Android then hides it where it shows what was copied.
+			android.os.PersistableBundle x = new android.os.PersistableBundle();
+			x.putBoolean(Clips.SENSITIVE, true);
+			d.setExtras(x);
+		}
 		InputConnection c = getCurrentInputConnection();
 		if (
 			direct &&
@@ -2439,7 +2491,13 @@ public class Clavier
 	public void picture(Clips.Clip k) {
 		closeList();
 		last = null;
-		give(clips.picture(k), k.mime, image(k.mime), "Capture d’écran", "Capture copiée : colle-la dans le champ");
+		boolean image = ClipPictures.is(k);
+		fit(
+			clips.picture(k),
+			k.mime,
+			image ? "Image" : "Capture d’écran",
+			image ? "Image copiée : à coller dans le champ" : "Capture copiée : à coller dans le champ"
+		);
 	}
 
 	@Override
@@ -2470,21 +2528,32 @@ public class Clavier
 	}
 
 	@Override
+	public boolean password() {
+		return password;
+	}
+
+	@Override
+	public boolean locked() {
+		return locked;
+	}
+
+	@Override
 	public void onFinishInput() {
 		super.onFinishInput();
 		// With a physical keyboard alone, the view that saves them never opens.
 		if (learnedWords.isDone()) learned().save();
 		// What is copied from now on comes from no field.
 		app = "";
+		typed.enter("", false);
 		visit++;
-		secret = false;
+		secret = password = false;
 		learns = true;
 	}
 
 	@Override
 	public void clips() {
 		if (locked) {
-			said("Déverrouille le téléphone pour voir les textes copiés");
+			said("Les textes copiés se voient une fois le téléphone déverrouillé");
 			return;
 		}
 		view.stop();
@@ -2693,7 +2762,7 @@ public class Clavier
 
 	/** The page of GIFs, on the words just written, which wait there for a touch; a private field gives none. */
 	private void gifs() {
-		if (locked || !Web.on(Store.prefs(this))) return;
+		if (locked || !Web.shown(Store.prefs(this))) return;
 		String words = secret || !learns || !plain ? "" : Web.asked(before());
 		view.stop();
 		closeList();
@@ -2708,7 +2777,8 @@ public class Clavier
 		try {
 			java.io.File f = Web.ready(this, b);
 			close();
-			give(f, mime, image(mime), "Image", "Image copiée : colle-la dans le champ");
+			if (Sticker.is(b) && takes(Sticker.TYPE)) mime = Sticker.TYPE;
+			fit(f, mime, "Image", "Image copiée : à coller dans le champ");
 		} catch (java.io.IOException e) {
 			said("Image illisible");
 		}

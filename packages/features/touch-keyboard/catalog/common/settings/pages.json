@@ -933,9 +933,41 @@
 						"type": "choice",
 						"id": "clipDays",
 						"label": "Garder les textes copiés",
-						"help": "Dans l’application seulement, sans les mots de passe signalés ; un code de 4 à 8 chiffres part après dix minutes",
+						"help": "Dans le téléphone seulement",
 						"choices": "clipboard.days",
 						"default": 30
+					},
+					{
+						"type": "choice",
+						"id": "clipMost",
+						"label": "Nombre de textes gardés",
+						"help": "Les plus anciens partent les premiers ; un texte épinglé reste",
+						"choices": "clipboard.counts",
+						"default": 1000
+					},
+					{
+						"type": "choice",
+						"id": "clipCodes",
+						"label": "Durée des codes copiés",
+						"help": "Un code de 4 à 8 chiffres sert une seule fois",
+						"choices": "clipboard.codeMinutes",
+						"default": 60
+					},
+					{
+						"type": "choice",
+						"id": "clipLongest",
+						"label": "Texte le plus long",
+						"help": "Un texte plus long n’est pas gardé",
+						"choices": "clipboard.lengths",
+						"default": 100000
+					},
+					{
+						"type": "choice",
+						"id": "clipWeight",
+						"label": "Longueur totale des textes",
+						"help": "Les plus anciens partent les premiers. Plus elle est grande, plus le clavier prend de mémoire",
+						"choices": "clipboard.weights",
+						"default": 4000000
 					},
 					{
 						"type": "choice",
@@ -944,6 +976,155 @@
 						"help": "Se change aussi depuis la page du presse-papiers",
 						"choices": "clipboard.styles",
 						"default": "cards"
+					},
+					{
+						"type": "slot",
+						"slot": "clipStorage"
+					}
+				]
+			},
+			{
+				"title": "Coller",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "clipParts",
+						"label": "Proposer une partie de la copie",
+						"help": "Lien, adresse, téléphone, code, date ou montant trouvé dans le texte copié, à coller seul depuis la barre",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "clipClean",
+						"label": "Liens sans traceurs",
+						"help": "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid ». Un appui long sur la copie colle le lien d’origine",
+						"default": false
+					},
+					{
+						"type": "choice",
+						"id": "clipJoin",
+						"label": "Copies collées ensemble",
+						"help": "Se change aussi pendant le choix de plusieurs copies",
+						"choices": "clipboard.joins",
+						"default": "line"
+					}
+				]
+			},
+			{
+				"title": "Images copiées",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "clipPictures",
+						"label": "Garder les images copiées",
+						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesMost",
+						"label": "Nombre d’images gardées",
+						"help": "Les plus anciennes partent les premières",
+						"choices": "clipboard.pictureCounts",
+						"default": 50,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesDays",
+						"label": "Durée des images gardées",
+						"help": "Une image épinglée reste",
+						"choices": "clipboard.pictureDays",
+						"default": 7,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesEach",
+						"label": "Taille d’une image",
+						"help": "Une image plus lourde n’est pas gardée",
+						"choices": "clipboard.pictureSizes",
+						"default": 16,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "clipPicturesTotal",
+						"label": "Place de toutes les images",
+						"help": "Il reste toujours au moins 200 Mo libres sur le téléphone",
+						"choices": "clipboard.pictureTotals",
+						"default": 256,
+						"when": {
+							"id": "clipPictures",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Copies sensibles",
+				"help": "Les mots de passe et ce que les applications signalent comme privé. Ces copies restent sur ce téléphone, chiffrées, et ne sont dans aucune sauvegarde.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "clipSensitive",
+						"label": "Garder les copies sensibles",
+						"help": "Elles partent à la fin de ce temps, même clavier fermé",
+						"choices": "clipboard.sensitiveMinutes",
+						"default": 60
+					},
+					{
+						"type": "switch",
+						"id": "clipSensitiveTips",
+						"label": "Les proposer dans la barre",
+						"help": "Surtout dans un champ de mot de passe ou de code",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "clipSensitiveMask",
+						"label": "Les masquer",
+						"help": "Des points à la place du texte ; un appui long l’affiche",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "clipPrivate",
+						"label": "Garder aussi les fenêtres privées",
+						"help": "Ce qui y est copié devient une copie sensible, chiffrée et gardée aussi longtemps",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "clipForget"
+					}
+				]
+			},
+			{
+				"title": "Mots de passe tapés",
+				"help": "Le clavier peut retenir ce qui est tapé dans un champ de mot de passe et le proposer de nouveau dans la même application, jamais dans une autre. Dans un navigateur, il le propose sur tous les sites. Un gestionnaire de mots de passe reste plus sûr.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "typedSecrets",
+						"label": "Retenir les mots de passe tapés",
+						"help": "Reste sur ce téléphone, chiffré",
+						"choices": "clipboard.typedMinutes",
+						"default": 0
+					},
+					{
+						"type": "slot",
+						"slot": "typedForget"
 					}
 				]
 			}
@@ -1390,6 +1571,16 @@
 			}
 		],
 		"gifs": [
+			{
+				"title": "Mes images",
+				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "memes"
+					}
+				]
+			},
 			{
 				"title": "GIF et mèmes",
 				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi au lancement de la recherche, avec la clé de ce site, la langue du téléphone et, pour Klipy, son pays. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",

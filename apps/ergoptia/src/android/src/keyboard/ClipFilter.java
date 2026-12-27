@@ -20,6 +20,8 @@ final class ClipFilter {
 	int hour = ALL;
 	/** The package asked, or null for all. */
 	String app;
+	/** The group asked, or null for all. */
+	String group;
 
 	void typed(String s) {
 		words = Emoji.split(s);
@@ -56,7 +58,7 @@ final class ClipFilter {
 	}
 
 	boolean empty() {
-		return words.length == 0 && to == 0 && app == null;
+		return words.length == 0 && to == 0 && app == null && group == null;
 	}
 
 	/** The start of the day of a moment, some days later; a day may last 23 or 25 hours. */
@@ -83,14 +85,22 @@ final class ClipFilter {
 
 	boolean keeps(Clips.Clip k) {
 		if (!inDays(k) || (hour != ALL && hour(k.at) != hour) || (app != null && !app.equals(k.app))) return false;
+		if (group != null && !group.equals(k.group)) return false;
 		for (String w : words) if (!k.words().contains(" " + w)) return false;
 		return true;
 	}
 
-	/** Those asked, the pinned ones first. */
+	private static final Comparator<Clips.Clip> RANKED = new Comparator<Clips.Clip>() {
+		public int compare(Clips.Clip a, Clips.Clip b) {
+			return a.rank - b.rank;
+		}
+	};
+
+	/** Those asked, the pinned ones first, in the order the user gave them. */
 	List<Clips.Clip> of(List<Clips.Clip> all) {
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : all) if (k.pinned && keeps(k)) l.add(k);
+		Collections.sort(l, RANKED);
 		for (Clips.Clip k : all) if (!k.pinned && keeps(k)) l.add(k);
 		return l;
 	}
@@ -126,8 +136,13 @@ final class ClipFilter {
 	/** Each day when something was copied, the last one first, with how many texts it has. */
 	static Map<Long, Integer> days(List<Clips.Clip> all) {
 		Map<Long, Integer> days = new LinkedHashMap<Long, Integer>();
+		long d = 0,
+			next = 0;
 		for (Clips.Clip k : all) {
-			long d = midnight(k.at, 0);
+			if (k.at < d || k.at >= next) {
+				d = midnight(k.at, 0);
+				next = midnight(k.at, 1);
+			}
 			Integer n = days.get(d);
 			days.put(d, n == null ? 1 : n + 1);
 		}
