@@ -129,6 +129,7 @@ return {
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_request_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_storage_behaviour",
 	"tests.unit.ai.engine.remote.api_remote.test_api_remote_transport_behaviour",
+	"tests.unit.ai.engine.remote.api_remote.test_api_remote_report_behaviour",
 	"tests.unit.ai.engine.remote.test_local_catalogue_admission_outcomes",
 	"tests.unit.ai.engine.runtime.servers.test_servers_discovery_sweeps",
 	"tests.unit.ai.engine.runtime.servers.test_servers_discovery_targets",
@@ -249,4 +250,5 @@ return {
 	"tests.unit.ai.ui.test_prompt_editor_saving_outcomes",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_native_timer_reentry",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_tone_late_answers",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_explicit_never_held",
 }
