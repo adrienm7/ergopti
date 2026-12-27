@@ -1809,6 +1809,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-shared-data-s-profile-vectors.cjs"],
 			"repro": "node tools/test/test-mutation-shared-data-s-profile-vectors.cjs"
+		},
+		{
+			"id": "site-former-address",
+			"ordinal": 1307,
+			"name": "a former address of the site is opened again only when the browser showed no page",
+			"cmd": "node",
+			"args": ["tools/test/test-site-former-address.cjs"],
+			"repro": "npm run test:site-former-address"
 		}
 	]
 }

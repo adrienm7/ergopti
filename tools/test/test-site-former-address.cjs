@@ -1,0 +1,70 @@
+// tools/test/test-site-former-address.cjs
+
+/**
+ * ==============================================================================
+ * TEST MODULE: Opening A Former Address Of The Site
+ * DESCRIPTION:
+ * WebKit once followed the server's slash redirect, asked for the page and stayed on its
+ * blank one for ten minutes (run 52085243180): the site check turned red for a browser
+ * that had shown nothing. Such an opening is made again; a page that leads elsewhere,
+ * and an address that never opens, are still refused.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { reachFormer } = require('./browser/site-structure.playwright.cjs');
+
+const TARGET = 'http://site.test/dev/help#faq';
+const TIMEOUT = 'page.goto: Timeout 15000ms exceeded.';
+
+/** A browser whose pages stand, one after the other, where the case says. */
+function browserOf(...openings) {
+	const context = { opened: 0, closed: 0 };
+	const browser = { browserType: () => ({ name: () => 'webkit' }) };
+	context.browser = () => browser;
+	context.newPage = async () => {
+		const { at, says } = openings[context.opened++];
+		return {
+			on() {},
+			context: () => context,
+			route: async () => {},
+			goto: async () => {
+				if (says) throw new Error(says);
+			},
+			evaluate: async () => at.shift() ?? 'about:blank',
+			locator: () => ({ waitFor: async () => {} }),
+			close: async () => context.closed++
+		};
+	};
+	return context;
+}
+const reach = (context) =>
+	reachFormer(context, 'http://site.test', '/dev', { from: '/old#faq', target: TARGET });
+const stuck = () => ({ at: [], says: TIMEOUT });
+
+async function main() {
+	const first = browserOf({ at: [TARGET] });
+	await reach(first);
+	assert.deepEqual([first.opened, first.closed], [1, 1]);
+
+	const second = browserOf(stuck(), { at: ['http://site.test/dev/old/', TARGET] });
+	await reach(second);
+	assert.deepEqual([second.opened, second.closed], [2, 2], 'a blank page is opened again');
+
+	// The navigation is replaced while it opens: an error of its own, then the target.
+	const replaced = browserOf({ at: ['about:blank', TARGET], says: 'WebKit internal error' });
+	await reach(replaced);
+	assert.equal(replaced.opened, 1);
+
+	const never = browserOf(stuck(), stuck(), stuck());
+	await assert.rejects(reach(never), /Former address \/old#faq never opened[^]*Timeout 15000ms/);
+	assert.equal(never.closed, 3);
+	console.log('[OK] A former address is judged by the page the browser shows.');
+}
+
+main().catch((error) => {
+	console.error(error);
+	process.exitCode = 1;
+});

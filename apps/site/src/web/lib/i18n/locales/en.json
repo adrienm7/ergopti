@@ -2386,7 +2386,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things: to download the words of the languages you choose, and to search GIFs and memes, which is off until you turn it on.",
+			"internet": "The app uses the Internet for two things only. It downloads the words of the languages you choose, and it searches GIFs and memes once you turn that on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
