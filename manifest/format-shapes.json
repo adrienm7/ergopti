@@ -2546,6 +2546,8 @@
 				"languages.*.agreed_by[]": ["string"],
 				"languages.*.agreed_endings": ["list"],
 				"languages.*.agreed_endings[]": ["string"],
+				"languages.*.articles": ["list"],
+				"languages.*.articles[]": ["string"],
 				"languages.*.between": ["list"],
 				"languages.*.between[]": ["string"],
 				"languages.*.bound_by": ["list"],
@@ -2588,6 +2590,8 @@
 				"languages.*.pairs": ["table"],
 				"languages.*.pairs.min_context": ["number"],
 				"languages.*.pairs.min_count": ["number"],
+				"languages.*.regions": ["list"],
+				"languages.*.regions[]": ["string"],
 				"languages.*.shortened": ["list"],
 				"languages.*.shortened[]": ["string"],
 				"languages.*.silent_endings": ["list"],
@@ -2610,6 +2614,12 @@
 				"languages.*.vocabulary.max_words": ["number"],
 				"languages.*.vocabulary.min_count_unlisted": ["number"],
 				"languages.*.vocabulary.refuse_bare": ["boolean"],
+				"languages.*.written_ch": ["list"],
+				"languages.*.written_ch[]": ["string"],
+				"languages.*.written_endings": ["list"],
+				"languages.*.written_endings[]": ["string"],
+				"languages.*.written_gb": ["list"],
+				"languages.*.written_gb[]": ["string"],
 				"learning": ["table"],
 				"learning.gain": ["number"],
 				"learning.max_entries": ["number"],
@@ -5999,6 +6009,18 @@
 				"signs": ["list"],
 				"signs[]": ["list"],
 				"signs[][]": ["string"]
+			}
+		},
+		"touch-keyboard-typing": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"hyphened": ["list"],
+				"hyphened[]": ["string"],
+				"titles": ["list"],
+				"titles[]": ["string"],
+				"units": ["list"],
+				"units[]": ["string"]
 			}
 		},
 		"updater-asset-signing": {

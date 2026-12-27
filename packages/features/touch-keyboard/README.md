@@ -74,6 +74,8 @@ keys and their codes stay here: only the applications read them.
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
+- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
+  number, and the words that a hyphen joins.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 
@@ -85,7 +87,8 @@ Run the module's test from the repository root:
 npm run test:touch-keyboard-data
 ```
 
-It holds the files to each other and to the catalogs they name.
+It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
+sign typed over a selection: the suite of each phone keyboard answers them.
 
 ## How to add…
 

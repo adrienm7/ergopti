@@ -161,10 +161,17 @@ final class Stage extends FrameLayout {
 			tall = stand.floatKeys();
 		}
 		// A finger may be on the bar: its views only change with the place or the colors.
-		String look = where() + colors.back + colors.contrastOnBack();
+		String look = where() + colors.back + colors.contrastOnBack() + solid();
 		if (look.equals(dressed)) return;
 		dressed = look;
 		dress();
+	}
+
+	static final String SOLID = "floatSolid";
+
+	/** How much a floating keyboard hides of the text under it, in percent. */
+	private int solid() {
+		return Store.prefs(getContext()).getInt(SOLID, 100);
 	}
 
 	/** Shows what goes with this place. */
@@ -177,6 +184,7 @@ final class Stage extends FrameLayout {
 		boolean bare = full && getPaddingLeft() + getPaddingRight() == 0;
 		setBackgroundColor(floats || bare ? 0 : colors.back);
 		panel.setClipToOutline(floats);
+		panel.setAlpha(floats ? solid() / 100f : 1);
 		panel.setElevation(floats ? RAISED * dp : 0);
 		panel.setBackgroundColor(floats ? colors.back : 0);
 		grip.removeAllViews();

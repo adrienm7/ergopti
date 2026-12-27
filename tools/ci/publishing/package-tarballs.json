@@ -936,7 +936,8 @@
 							"choices.json": true,
 							"pages.json": true
 						},
-						"shapes.json": true
+						"shapes.json": true,
+						"typing.json": true
 					}
 				},
 				"package.json": true,

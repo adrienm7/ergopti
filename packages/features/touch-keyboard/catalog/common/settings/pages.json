@@ -21,6 +21,20 @@
 					},
 					{
 						"type": "switch",
+						"id": "lettersBack",
+						"label": "Retour aux lettres après un signe",
+						"help": "Espace ou l’apostrophe quitte la page des chiffres et des signes",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "listCase",
+						"label": "Listes : majuscule comme la ligne d’avant",
+						"help": "Après « - », « • » ou « 1. », la première ligne décide pour les suivantes",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "shiftCase",
 						"label": "Majuscule change la casse du mot",
 						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
@@ -40,6 +54,13 @@
 						"min": 150,
 						"max": 800,
 						"step": 10
+					},
+					{
+						"type": "switch",
+						"id": "heldByUse",
+						"label": "Les plus utilisés d’abord",
+						"help": "Les accents et les signes d’un appui long suivent leur usage ; sinon, chacun garde sa place",
+						"default": false
 					},
 					{
 						"type": "switch",
@@ -185,6 +206,108 @@
 				]
 			},
 			{
+				"title": "Texte sélectionné",
+				"help": "Un signe tapé se met des deux côtés, au lieu de remplacer le texte. Les lettres, les chiffres et l’espace le remplacent toujours.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "wrap",
+						"label": "Entourer avec un signe",
+						"help": "« ( » ou « ) » sur un mot sélectionné écrit (mot). Le texte reste sélectionné, pour ajouter un autre signe",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "wrap_delimiters",
+						"label": "Parenthèses et crochets",
+						"help": "( ) [ ] { } < >",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_quotes",
+						"label": "Guillemets et apostrophes",
+						"help": "« » “ ” \" ' ‘ ’ „",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_formatting",
+						"label": "Mise en forme",
+						"help": "* _ ~ `",
+						"default": true,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_dashes",
+						"label": "Tirets",
+						"help": "- – —",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_decorative",
+						"label": "Crochets décoratifs",
+						"help": "【 】 《 》 ❬ ❭",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_punctuation",
+						"label": "Ponctuation",
+						"help": "! ? . , ; :",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_operators",
+						"label": "Barres et opérateurs",
+						"help": "| / \\ + = ^ %",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "wrap_signs",
+						"label": "Autres signes",
+						"help": "@ # $ & °",
+						"default": false,
+						"when": {
+							"id": "wrap",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
 				"title": "Précision",
 				"help": "Autour d’une lettre probable, un appui un peu à côté compte pour elle. Le centre de chaque touche reste toujours le sien.",
 				"rows": [
@@ -228,6 +351,13 @@
 						"type": "switch",
 						"id": "point",
 						"label": "Deux espaces font un point",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "glideBack",
+						"label": "Effacer retire tout un mot tracé",
+						"help": "Sinon, une lettre à la fois",
 						"default": true
 					},
 					{
@@ -343,6 +473,13 @@
 						"step": 1
 					},
 					{
+						"type": "switch",
+						"id": "enterSign",
+						"label": "Entrée montre ce qu’elle fait",
+						"help": "Envoyer, rechercher, champ suivant… Là où elle envoie, un appui long va à la ligne",
+						"default": true
+					},
+					{
 						"type": "slider",
 						"id": "space",
 						"label": "Espace entre les touches",
@@ -365,6 +502,13 @@
 			{
 				"title": "Lettres",
 				"rows": [
+					{
+						"type": "switch",
+						"id": "languageCue",
+						"label": "Langue de la phrase sur Espace",
+						"help": "Son nom, dans une couleur propre à chaque langue, dès que les mots la disent",
+						"default": false
+					},
 					{
 						"type": "choice",
 						"id": "font",
@@ -484,6 +628,13 @@
 						"id": "emojiStays",
 						"label": "Emojis toujours visibles",
 						"help": "Un bouton au bout de la barre, à côté des mots proposés",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "quiet",
+						"label": "Bouton « Laisser mon texte tranquille »",
+						"help": "Toujours visible. Un appui coupe corrections, majuscules et espaces ajoutés ; un autre, ou fermer le clavier, les rend",
 						"default": true
 					},
 					{
@@ -661,6 +812,36 @@
 				]
 			},
 			{
+				"title": "Pays",
+				"help": "Pour les mots que le clavier écrit. Ce qui est tapé reste comme il est.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "wordsEnglish",
+						"label": "Anglais",
+						"help": "colour ou color, realise ou realize",
+						"choices": "choices.wordsEnglish",
+						"default": "phone"
+					},
+					{
+						"type": "choice",
+						"id": "wordsFrench",
+						"label": "Français",
+						"help": "Au Québec, pas d’espace avant ! ? ;",
+						"choices": "choices.wordsFrench",
+						"default": "phone"
+					},
+					{
+						"type": "choice",
+						"id": "wordsGerman",
+						"label": "Allemand",
+						"help": "Strasse ou Straße",
+						"choices": "choices.wordsGerman",
+						"default": "phone"
+					}
+				]
+			},
+			{
 				"title": "Mots et hotstrings",
 				"rows": [
 					{
@@ -694,6 +875,20 @@
 					},
 					{
 						"type": "switch",
+						"id": "wordsWhole",
+						"label": "Proposer deux mots en un seul",
+						"help": "« Haus tür » propose Haustür, « porte monnaie » propose porte-monnaie",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "wordsMild",
+						"label": "Masquer les gros mots",
+						"help": "Aucune suggestion ni correction n’en écrit ; tapés en entier, ils restent tels quels",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "tipSpace",
 						"label": "Espace après une suggestion",
 						"default": true
@@ -703,6 +898,27 @@
 						"id": "starSpace",
 						"label": "Espace après la touche ★",
 						"help": "bjr★ écrit bonjour et une espace, que la ponctuation reprend",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "frenchSpace",
+						"label": "Espace insécable avant ? ! : ;",
+						"help": "À la place de l’espace tapée, en français. Dans un SMS, un message qui en contient peut compter double",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "unitSpace",
+						"label": "Espace insécable avant une unité",
+						"help": "5 km, 20 %, 10 € ne se coupent plus en fin de ligne",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "hotCode",
+						"label": "Hotstrings dans les champs sans aide",
+						"help": "Code, identifiants ; ★ y marche toujours",
 						"default": true
 					},
 					{
@@ -777,6 +993,13 @@
 						"help": "Effacer juste après rend ce qui était tapé",
 						"choices": "choices.correct",
 						"default": "auto"
+					},
+					{
+						"type": "switch",
+						"id": "trustSlow",
+						"label": "Laisser les mots épelés lentement",
+						"help": "Près d’une seconde entre les lettres : le mot est voulu tel quel",
+						"default": false
 					},
 					{
 						"type": "choice",
@@ -921,6 +1144,13 @@
 					{
 						"type": "slot",
 						"slot": "captures"
+					},
+					{
+						"type": "switch",
+						"id": "copyDrops",
+						"label": "Copier enlève la sélection",
+						"help": "La touche suivante n’efface plus ce qui vient d’être copié",
+						"default": false
 					},
 					{
 						"type": "switch",
@@ -1245,6 +1475,17 @@
 					},
 					{
 						"type": "slider",
+						"id": "backGap",
+						"label": "Vide avant Effacer",
+						"help": "Une part de touche où un appui n’écrit rien et n’efface rien",
+						"unit": " %",
+						"default": 0,
+						"min": 0,
+						"max": 50,
+						"step": 5
+					},
+					{
+						"type": "slider",
 						"id": "below",
 						"label": "Marge sous le clavier",
 						"default": 4,
@@ -1260,6 +1501,17 @@
 					{
 						"type": "slot",
 						"slot": "stand"
+					},
+					{
+						"type": "slider",
+						"id": "floatSolid",
+						"label": "Opacité du clavier flottant",
+						"help": "Moins opaque, il laisse voir le texte en dessous",
+						"unit": " %",
+						"default": 100,
+						"min": 40,
+						"max": 100,
+						"step": 5
 					}
 				]
 			},
@@ -1432,6 +1684,13 @@
 					{
 						"type": "slot",
 						"slot": "accents"
+					},
+					{
+						"type": "switch",
+						"id": "appColor",
+						"label": "Couleur de l’application",
+						"help": "L’accent prend la couleur de l’icône de l’application où l’on écrit",
+						"default": false
 					},
 					{
 						"type": "choice",

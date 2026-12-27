@@ -349,6 +349,30 @@ public class KeptTest extends Bench {
 		return null;
 	}
 
+	/** What a long press on a key offers is among its actions, for who hears the keys. */
+	@Test
+	public void aScreenReaderWritesTheAccents() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		settle();
+		v.shift = 0;
+		lay();
+		AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
+		int all = n.createAccessibilityNodeInfo(View.NO_ID).getChildCount(),
+			offered = 0;
+		for (int i = 0; i < all; i++) for (AccessibilityNodeInfo.AccessibilityAction a : n
+			.createAccessibilityNodeInfo(i)
+			.getActionList()) {
+			if (a.getId() < Spoken.MORE) continue;
+			offered++;
+			k.f.e.clear();
+			Assert.assertTrue(n.performAction(i, a.getId(), null));
+			Assert.assertTrue(a.getLabel().toString(), k.f.e.toString().contains(a.getLabel()));
+			Assert.assertFalse("past the last one", n.performAction(i, a.getId() + 100, null));
+		}
+		Assert.assertTrue("" + offered, offered > 20);
+	}
+
 	/** A screen reader meets every key once, says the one it is on, and presses the one it chose. */
 	@Test
 	public void screenReader() throws Exception {
@@ -391,5 +415,25 @@ public class KeptTest extends Bench {
 		v.dispatchHoverEvent(MotionEvent.obtain(t, t, 7, b[0], b[1], 0));
 		v.dispatchHoverEvent(MotionEvent.obtain(t, t, 10, b[0], b[1], 0));
 		eq(((keyboard.Layout) g("layout")).at("KeyK", 0));
+	}
+
+	/** A keyboard that still reads when its test ends would read in the next one: the bench waits for it. */
+	@Test
+	public void noThreadOutlivesItsTest() throws Exception {
+		start(1170);
+		Thread slow = new Thread("words") {
+			@Override
+			public void run() {
+				try {
+					Thread.sleep(300);
+				} catch (InterruptedException e) {
+					throw new IllegalStateException(e);
+				}
+			}
+		};
+		slow.start();
+		Assert.assertTrue(readers().contains(slow));
+		noRelease();
+		Assert.assertTrue(readers().toString(), readers().isEmpty());
 	}
 }

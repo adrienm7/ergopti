@@ -138,6 +138,11 @@ final class Palette {
 	}
 
 	static Palette of(Context c, String theme) {
+		return of(c, theme, 0);
+	}
+
+	/** The theme with another accent, unless it is 0. */
+	static Palette of(Context c, String theme, int instead) {
 		SharedPreferences s = Store.prefs(c);
 		int hue = Math.max(-1, java.util.Arrays.asList(THEMES).indexOf(theme));
 		boolean tinted = hue >= 0 && hue < HUES.length;
@@ -151,6 +156,7 @@ final class Palette {
 			neutral = mix(BLACK, c.getColor(android.R.color.system_neutral1_900), .8f);
 			accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
 		}
+		if (instead != 0) accent = instead;
 		Palette p = new Palette();
 		p.settings(neutral, accent, system);
 		if (own) {
@@ -244,6 +250,12 @@ final class Palette {
 	/** What is written on it. */
 	int chosenInk(int beside) {
 		return readable(accentInk, chosen(beside), TEXT);
+	}
+
+	/** The color of a language on the keys: each has its hue, as far from the others as can be. */
+	int language(String code) {
+		float hue = (360f * Languages.place(code)) / Languages.ALL.length;
+		return readable(Color.HSVToColor(new float[] { hue, ACCENT_FULL, 1 }), key, TEXT);
 	}
 
 	/** What reads best straight on the background. */

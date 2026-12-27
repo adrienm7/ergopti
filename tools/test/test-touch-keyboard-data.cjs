@@ -139,6 +139,21 @@ const lists = {
 	look: JSON.parse(data('look.json')),
 	clipboard
 };
+/** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */
+const wraps = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json'),
+		'utf8'
+	)
+).groups.map((group) => [
+	group.i18n.replace('menu.shortcuts.wrap_group_', 'wrap_'),
+	group.default_enabled
+]);
+assert.deepEqual(
+	rows.filter(({ id }) => id?.startsWith('wrap_')).map((row) => [row.id, row.default]),
+	wraps,
+	'pages.json: the signs around a selection follow wrap_symbols.json'
+);
 const TYPES = { switch: 'boolean', slider: 'number' };
 for (const row of rows) {
 	if (row.type === 'slot') continue;

@@ -71,6 +71,12 @@ final class Known {
 				return true;
 			}
 		},
+		/** A sign and its count on each line. */
+		TAKEN = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && ((String) v).matches("([^\\n]+ \\d{1,3}\\n)*");
+			}
+		},
 		/** « emoji its tone;… » */
 		TONED = new Rule() {
 			boolean takes(Object v) {
@@ -188,6 +194,7 @@ final class Known {
 		put(COUNTED, EmojiUses.COUNTS);
 		put(number(0, Memes.MOST), Memes.COUNT);
 		put(TONED, EmojiUses.TONES);
+		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
 		put(one(Palette.THEMES), "theme");
@@ -220,6 +227,7 @@ final class Known {
 		BEGINNINGS.put(Practice.BEST, number(0, Integer.MAX_VALUE));
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
+		BEGINNINGS.put(Predictor.FIXES, YES);
 		BEGINNINGS.put("gif_", YES);
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);

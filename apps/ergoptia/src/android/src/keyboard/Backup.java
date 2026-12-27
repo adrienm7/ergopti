@@ -20,6 +20,7 @@ final class Backup {
 		"backAt",
 		"captureSeen",
 		EmojiUses.COUNTS,
+		HeldUses.COUNTS,
 		Mails.KNOWN,
 		Clavier.LEARNED,
 		PerApp.SEEN,

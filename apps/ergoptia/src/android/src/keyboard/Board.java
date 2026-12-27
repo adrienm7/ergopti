@@ -59,7 +59,9 @@ final class Board {
 		float x,
 			y,
 			w,
-			h = 1;
+			h = 1,
+			/** How much was left empty on its left. */
+			freed;
 
 		Key(int kind, String code, float x, float y, float w) {
 			this.kind = kind;
@@ -116,6 +118,24 @@ final class Board {
 		width = Math.max(width, x + w);
 		return k;
 	}
+
+	/** Leaves this much of a key empty before each Backspace that has a key on its left, never more than half of it. */
+	void free(float gap) {
+		if (gap <= 0) return;
+		for (Key back : keys) {
+			if (back.kind != BACK) continue;
+			for (Key k : keys)
+				if (k.y == back.y && Math.abs(k.x + k.w - back.x) < TOUCHING) {
+					back.freed = Math.min(gap, back.w / 2);
+					break;
+				}
+			back.x += back.freed;
+			back.w -= back.freed;
+		}
+	}
+
+	/** Two keys this near each other, in keys, stand side by side. */
+	private static final float TOUCHING = .01f;
 
 	/** Puts a key of the user's choice on this row; the two arrows share one place, one above the other. */
 	private void put(Bottom.Cell c, float x, float w, float row) {

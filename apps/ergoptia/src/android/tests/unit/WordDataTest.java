@@ -142,6 +142,15 @@ public class WordDataTest {
 			{ "tu ne mange", "pas", "manges" },
 			{ "tu mange", "quoi", "manges" },
 			{ "suis-je venues", "au", null },
+			{ "les voiture", "son", "voitures" },
+			{ "on les torture", "avec", null },
+			{ "elle est parti", "hier", "partie" },
+			{ "la voitures", "rouge", "voiture" },
+			{ "la mer", "rouge", null },
+			{ "la mortes", "saison", "mort" },
+			{ "un gouts", "amer", "gout" },
+			{ "ne les aide", "pas", null },
+			{ "elles sont parti", "hier", null },
 			{ "tu es à", Context.START, null },
 			{ "il a mange", "une", "mangé" },
 		})
@@ -189,6 +198,7 @@ public class WordDataTest {
 			KeyNeighbours.Key key = new KeyNeighbours.Key(letter, i + row / 2f, row, 1, 1);
 			keys.add(letter.equals(",") ? key.typing(";").aimed(0, 0) : key);
 		}
+		keys.add(new KeyNeighbours.Key(" ", 0, 3, 8, 1));
 		return new KeyNeighbours(keys);
 	}
 
@@ -296,6 +306,13 @@ public class WordDataTest {
 			{ "les samdis", new Stray(3, 2.4f, 0.4f, ""), "samedis" },
 			{ "les saedis", new Stray(2, 7.1f, 1.6f, ""), "samedis" },
 			{ "boour", new Stray(2, 4.2f, 1.6f, "n"), "bonjour" },
+			{ "avecelle", new Stray(4, -0.2f, 3.5f, ""), "avec elle" },
+			{ "avecelle", new Stray(4, 8.2f, 3.5f, ""), "avec elle" },
+			{ "avecxxxx", new Stray(4, 4, 4.9f, ""), null },
+			{ "avecxxxx", new Stray(4, 9, 3.5f, ""), null },
+			{ "avecxxxx", new Stray(4, -2, 3.5f, ""), null },
+			{ "avecxxxx", new Stray(4, -0.2f, 3.5f, ""), null },
+			{ "xxxxelle", new Stray(4, -0.2f, 3.5f, ""), null },
 			{ "boour", new Stray(9, 4.2f, 1.6f, "n"), null },
 			{ "boour", new Stray(2, 40, 1.6f, "n"), null },
 		}) {
@@ -317,6 +334,69 @@ public class WordDataTest {
 		for (String none : new String[] { "", "ж", "bOn" })
 			Assert.assertTrue(none, french.alternatives(Context.of(none, rules().elisions("fr"), letters()), 3).isEmpty());
 		Assert.assertNull(corrected(french, "fr", "alors mmmmh", "il"));
+	}
+
+	/** Each list of endings has its words: one without them is a mistake in the rules. */
+	@Test
+	public void endingsWithoutWords() throws IOException {
+		String text = text(CATALOG.resolve("languages/context.toml"));
+		Rules cut = new Rules(text.replaceFirst("bound_endings = \\[\"", "bound_endings = [\"x\", \""));
+		Assert.assertThrows(IllegalArgumentException.class, () ->
+			engine("fr", "french", new UserWords(letters(), rules()), cut)
+		);
+	}
+
+	/** A coarse word is neither offered nor written by a correction, unless the user wants it; typed, it stays. */
+	@Test
+	public void coarse() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
+		french.setCoarse(Collections.singletonMap("fr", java.util.Arrays.asList("putain", "bonjour")));
+		Assert.assertNull(corrected(french, "fr", "oh putian", "il"));
+		Assert.assertNull(corrected(french, "fr", "oh putain", "il"));
+		// A letter held too long: the user wrote the word.
+		Assert.assertEquals("putain", corrected(french, "fr", "oh puttain", "il"));
+		Assert.assertNull(joined(french, "bon jour"));
+		Assert.assertNull(mended(french, "bon,our", null, null));
+		Context at = Context.of("oh pu", rules().elisions("fr"), letters());
+		for (WordEngine.Suggestion s : french.suggest(at, Rules.Strength.NORMAL, 20))
+			Assert.assertNotEquals("putain", s.text);
+		Assert.assertFalse(
+			french.alternatives(Context.of("oh putian", rules().elisions("fr"), letters()), 20).contains("putain")
+		);
+		french.setCoarse(Collections.<String, List<String>>emptyMap());
+		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
+	}
+
+	/** The language of a sentence, as its last words tell it. */
+	@Test
+	public void languageOf() throws IOException {
+		Letters letters = letters();
+		Rules rules = rules();
+		List<Vocabulary> both = new java.util.ArrayList<>();
+		for (String[] g : new String[][] {
+			{ "fr", "french" },
+			{ "en", "english" },
+		})
+			both.add(
+				new Vocabulary(
+					Files.readAllBytes(CATALOG.resolve("common/dictionaries/" + g[0] + ".txt")),
+					Files.readAllBytes(CATALOG.resolve("languages/" + g[1] + "/context.txt")),
+					letters
+				)
+			);
+		WordEngine two = new WordEngine(
+			letters,
+			rules,
+			both,
+			both,
+			new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList()),
+			new UserWords(letters, rules)
+		);
+		Assert.assertEquals("fr", two.languageOf(Context.of("je pense que nous allons ", rules.elisions("fr"), letters)));
+		Assert.assertEquals("en", two.languageOf(Context.of("I think that we will ", rules.elisions("en"), letters)));
+		Assert.assertNull(two.languageOf(Context.of("", rules.elisions("fr"), letters)));
+		Assert.assertNull(two.languageOf(Context.of("zzz ", rules.elisions("fr"), letters)));
 	}
 
 	/** What the user types often may still be a mistake, unless its correction was taken back. */
