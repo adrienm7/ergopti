@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:30 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:32 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -51,6 +51,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Still nothing new on GitHub at 01:27: `shortcuts-windows`, `hotstrings-windows`, `actions-workflows-windows`, `metrics-macos`, `gestures-linux`, `gestures-windows`, `keyboard-windows`.
 - `hotstrings-windows`: merge with dev done in the container (22 conflicts), second push started about 01:15 to 01:30; it changes the expectations of three TOML tests of dev (reason of a refusal, 64-bit integers), read that at integration. 131 proposed equivalents of 316 are being read again.
 - `actions-workflows-windows`: both `runner.ahk` faults fixed (`7ff63fbc7f`, `0b67d96100`), local. `shortcuts-windows` (69 commits, 6 bugs) and `gestures-linux` (35 commits) in their hook at 01:28.
+- `shortcuts-lua` pushed `072d0b5b`: tests for every file, 5 bugs fixed, official measure running. `web-layout-editor` pushed `44661e8631`: about 600 tests, 9 bugs fixed, measure starting; it adds a source, `layout_editor/editor_view.js`. `gestures-windows`: 35 commits, push restarted at 01:31.
 
 ## Branches
 
@@ -60,7 +61,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-shortcuts-tests` | 27/12 01:18 | 44 | `c5b943a5e0` | docs(actions): record every shortcut action score |
 | `mutation/actions-workflows-lua-tests` | 27/12 01:13 | 68 | `b9c5212b73` | test(gestures): pin the module the system actions log under |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/gestures-linux-tests` | 27/12 00:48 | 34 | `8553a5fa9d` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 00:56 | 12 | `61cf5654d6` | docs(mutation): record the measured scores of the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
@@ -71,7 +72,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-windows-end` | 27/12 00:13 | 263 | `45e3a4dea7` | test(metrics): name the purge in the live focus check of the closing rows |
-| `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
+| `mutation/shortcuts-lua-tests` | 27/12 00:55 | 50 | `072d0b5bd0` | docs(shortcuts): bring the state of the mutation lot up to date |
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 27/12 00:38 | 46 | `1958434094` | docs(mutation): say where the lot tap-hold-windows stands |
@@ -83,5 +84,5 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:39 | 60 | `cd625a8be2` | docs(repo): review the candidate equivalents of the web-imports-palette lot |
 | `mutation/web-layout-editor-tests` | 27/12 01:08 | 62 | `44661e8631` | docs(tools): write where the layout editor lot stands |
-| `mutation/web-metrics-tests` | 27/12 00:41 | 95 | `52e684d41c` | test(metrics): record what the new dashboard checks read |
+| `mutation/web-metrics-tests` | 27/12 01:09 | 104 | `f8cff28740` | test(metrics): record what the new dashboard checks read |
 | `mutation/web-packages-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
