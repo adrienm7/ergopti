@@ -40,7 +40,8 @@ final class VHIDReportHelperEndTests: XCTestCase {
 		ends.wait()
 		return status
 	}
-	private var stageIsThere: Bool { FileManager.default.fileExists(atPath: fixture.program.path) }
+	/// The folder itself: a removal under way has already lost the program while the rest is still there.
+	private var stageIsThere: Bool { FileManager.default.fileExists(atPath: fixture.stage.path) }
 	private func met() throws -> (Root, VHIDReportEnd) {
 		let root = try offMainThread { [system = fixture.system] in Root.acquire(in: system) }
 		return (root, try XCTUnwrap(fixture.meeting).accept())

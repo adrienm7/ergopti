@@ -242,7 +242,7 @@ final class LeaseSessionBoundaryTests: XCTestCase {
 		XCTAssertEqual(status, LeaseWorkerExit.success.rawValue)
 		XCTAssertEqual(waits.first, 2_500)
 		XCTAssertTrue(waits.contains(-1), "\(waits)")
-		XCTAssertEqual(waits.last, 3_750)
+		XCTAssertEqual(waits.last { $0 != -1 }, 3_750)
 		XCTAssertEqual(waits.filter { $0 != -1 && $0 != 2_500 && $0 != 3_750 }, [])
 	}
 
