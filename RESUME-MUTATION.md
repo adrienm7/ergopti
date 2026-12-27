@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:36 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:39 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -57,7 +57,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
 - `shortcuts-macos`: 28 files at 100 % with reduced test lists, head `eda922ae` being pushed at 04:29; then dev merged and a complete measure.
-- `shortcuts-windows`: every file measured (86.8 to 100 % before the last tests), `9431659b3f` on GitHub, `fa066cd7` being pushed; survivors of `action_picker_webview` (107) and `auto_click_matcher` (36) in progress.
 - Trap: `git push origin HEAD:…` sends commits made while the hook runs. Push a written SHA, from a worktree kept for pushes.
 - `shortcuts-macos`: dev merged (`43a6c11b`), complete measure running (hours), its 557 equivalents being read by four fresh agents.
 - **First batch**: `tools-build-python-b` + `web-imports-palette`, every gate green on `a8492b5ee3` at 04:45; put on `3d92237fb0` and checked again, then pushed to dev. The orchestrator waits for it.
@@ -90,18 +89,19 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-macos`: 48 of 128 and 81 of 148 equivalents fell; two groups left, then the complete measure.
 - `actions-macos-shortcuts`: `dd1924f09e` being pushed (five more bugs), official measure running, 583 equivalents.
 - `updater-lua`: Flatpak restart fix `953d73acbe` + `fdcf6567a5`, then the fragile test of `test_release_installer.lua` `05df650cbd` (it refuses other pushes on a busy machine), all being pushed; AppImage bug found (a cancel deletes the file of an accepted installation), being corrected. Slice 1 of `init.lua` starts after the push.
+- `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
-| `mutation/actions-macos-engine-tests` | 27/12 03:28 | 78 | `d370f05018` | test(actions): drop a question asked before the last closing |
+| `mutation/actions-macos-engine-tests` | 27/12 03:56 | 82 | `8d436a3b60` | chore(repo): merge dev into the macOS action tests |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 02:51 | 69 | `1891710583` | docs(actions): record the second round shortcut action scores |
 | `mutation/actions-workflows-lua-tests` | 27/12 04:15 | 81 | `8e2e8df6e3` | chore(test): keep only the proven equivalent workflow mutants |
 | `mutation/actions-workflows-windows-tests` | 27/12 03:37 | 66 | `286dcdae86` | docs(actions): record the scores of the Windows actions and workflows lot |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
-| `mutation/gestures-linux-tests` | 27/12 05:08 | 51 | `f8506c790c` | docs(mutation): name the test that kills the table mutants of combo_emitter |
+| `mutation/gestures-linux-tests` | 27/12 05:19 | 57 | `9e59704b62` | test(gestures): record the size of the linux test suite |
 | `mutation/gestures-macos-tests` | 27/12 03:50 | 28 | `301c4f67b6` | docs(mutation): close the macOS gestures lot |
 | `mutation/gestures-windows-tests` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
 | `mutation/gestures-windows-wip` | 27/12 04:48 | 62 | `d988b2b20e` | test(gestures): cover screenshot release at shutdown and refused starts |
@@ -111,7 +111,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:55 | 86 | `886384550e` | chore(site): count the new keyboard tests |
-| `mutation/keyboard-macos-runtime-tests` | 27/12 04:30 | 72 | `d524cc6e13` | test(keyboard): adopt a layout's second name without reporting it |
+| `mutation/keyboard-macos-runtime-tests` | 27/12 04:53 | 77 | `caef18b858` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 27/12 04:12 | 59 | `84cfb41e5f` | fix(keyboard): read a layer file whatever the length of its texts |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
