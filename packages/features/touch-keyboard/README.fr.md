@@ -24,8 +24,8 @@ Les fichiers de `catalog/common/`. La construction de chaque application les cop
 n’est téléchargé ni modifié sur le téléphone.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`. Les
-claviers à grandes touches et leurs codes restent ici : seules les applications les lisent.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et
+`hotstrings.json`. Les claviers à grandes touches et leurs codes restent ici : seules les applications les lisent.
 
 ## Données
 
@@ -42,6 +42,7 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
+- `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.
 - `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).
   `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont
   dans `board-designs.cjs`.
